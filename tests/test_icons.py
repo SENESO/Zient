@@ -89,3 +89,85 @@ class NoStraySizes(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TheAppIcons(unittest.TestCase):
+    """One geometry for every app icon: same canvas, same mark, same stroke."""
+
+    APPS_DIR = THEME / "scalable" / "apps"
+
+    def test_every_app_with_a_launcher_entry_has_an_icon(self):
+        for desktop in (ROOT / "mkosi.extra/usr/share/applications").glob("*.desktop"):
+            text = desktop.read_text(encoding="utf-8")
+            for name in re.findall(r"^Icon=(\S+)$", text, re.M):
+                if not name.startswith("io.zient."):
+                    continue  # an Adwaita icon name, which the theme inherits
+                self.assertTrue((self.APPS_DIR / (name + ".svg")).is_file(), name)
+
+    def test_every_app_icon_is_on_the_shared_canvas(self):
+        for name in icons_build.APPS:
+            text = (self.APPS_DIR / (name + ".svg")).read_text(encoding="utf-8")
+            self.assertIn('width="512" height="512" viewBox="0 0 512 512"', text, name)
+
+    def test_the_mark_is_a_superellipse_not_a_rounded_rectangle(self):
+        for name in icons_build.APPS:
+            text = (self.APPS_DIR / (name + ".svg")).read_text(encoding="utf-8")
+            mark = icons_build.squircle(icons_build.APP_MARK)
+            self.assertIn(mark, text, name)
+            # The mark itself is the first thing drawn: nothing rectangular in it.
+            self.assertNotIn("<rect", text.split("<g transform=\"translate(")[2].split(">")[0], name)
+            self.assertLess(text.index(mark), text.find("<rect") if "<rect" in text else len(text), name)
+
+    def test_every_app_icon_has_exactly_two_gradient_stops(self):
+        for name in icons_build.APPS:
+            text = (self.APPS_DIR / (name + ".svg")).read_text(encoding="utf-8")
+            self.assertEqual(text.count("<stop"), 2, name)
+
+    def test_the_glyph_uses_the_same_stroke_ratio_as_the_symbolic_set(self):
+        for name in icons_build.APPS:
+            text = (self.APPS_DIR / (name + ".svg")).read_text(encoding="utf-8")
+            self.assertIn('stroke-width="1.5"', text, name)
+            self.assertIn("scale(%s)" % icons_build.APP_GLYPH_SCALE, text, name)
+
+    def test_nothing_but_white_is_drawn_on_the_mark(self):
+        for name in icons_build.APPS:
+            text = (self.APPS_DIR / (name + ".svg")).read_text(encoding="utf-8")
+            glyph = text.split('stroke="#FFFFFF"')[1]
+            self.assertNotIn("stroke=\"#", glyph, name)
+            self.assertNotIn("fill=\"#", glyph, name)
+
+    def test_a_white_glyph_stays_readable_on_every_hue(self):
+        def luminance(colour):
+            parts = [int(colour[i:i + 2], 16) / 255 for i in (1, 3, 5)]
+            linear = [c / 12.92 if c <= 0.03928 else ((c + 0.055) / 1.055) ** 2.4 for c in parts]
+            return 0.2126 * linear[0] + 0.7152 * linear[1] + 0.0722 * linear[2]
+
+        for name, (_, light, dark) in icons_build.APPS.items():
+            for colour in (light, dark):
+                ratio = 1.05 / (luminance(colour) + 0.05)
+                self.assertGreaterEqual(ratio, 3.0, "%s: %s is %.2f:1 against white" % (name, colour, ratio))
+
+    def test_the_app_icon_set_is_one_hue_per_app(self):
+        hues = [light for _, light, _ in icons_build.APPS.values()]
+        self.assertEqual(len(hues), len(set(hues)))
+
+
+class TheDistroMark(unittest.TestCase):
+    NAMES = ("distributor-logo.svg", "distributor-logo-zient.svg", "zient-logo.svg")
+
+    def test_every_name_gnome_asks_for_is_the_same_mark(self):
+        texts = set()
+        for name in self.NAMES:
+            path = ROOT / "mkosi.extra/usr/share/icons/hicolor/scalable/apps" / name
+            self.assertTrue(path.is_file(), name)
+            texts.add(path.read_text(encoding="utf-8"))
+        self.assertEqual(len(texts), 1, "the three logo files have drifted apart")
+
+    def test_the_mark_is_built_on_the_app_icon_geometry(self):
+        text = (ROOT / "mkosi.extra/usr/share/icons/hicolor/scalable/apps/zient-logo.svg").read_text(encoding="utf-8")
+        self.assertIn(icons_build.squircle(icons_build.APP_MARK), text)
+        self.assertIn('stroke-width="1.5"', text)
+
+    def test_the_mark_is_not_the_placeholder_any_more(self):
+        text = (ROOT / "mkosi.extra/usr/share/icons/hicolor/scalable/apps/zient-logo.svg").read_text(encoding="utf-8")
+        self.assertNotIn("placeholder", text.lower())
