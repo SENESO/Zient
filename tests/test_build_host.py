@@ -14,6 +14,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 WORKFLOW = ROOT / ".github/workflows/build-image.yml"
 CAPTURE = ROOT / "tools/capture-screenshots.sh"
+PUBLISH = ROOT / "tools/ci-publish.sh"
 KEYS = ROOT / "tools/vm-keys.sh"
 BUILD = ROOT / "tools/build-image.sh"
 RUN = ROOT / "tools/run-vm.sh"
@@ -23,18 +24,18 @@ DOC = ROOT / "docs/building.md"
 
 class TheScripts(unittest.TestCase):
     def test_they_are_executable(self):
-        for path in (BUILD, RUN, SHOT, CAPTURE, KEYS):
+        for path in (BUILD, RUN, SHOT, CAPTURE, KEYS, PUBLISH):
             self.assertTrue(path.is_file(), path)
             self.assertTrue(path.stat().st_mode & 0o111, "%s is not executable" % path)
 
     @unittest.skipUnless(shutil.which("sh"), "no shell")
     def test_their_syntax_is_valid(self):
-        for path in (BUILD, RUN, SHOT, CAPTURE, KEYS):
+        for path in (BUILD, RUN, SHOT, CAPTURE, KEYS, PUBLISH):
             result = subprocess.run(["sh", "-n", str(path)], capture_output=True, text=True)
             self.assertEqual(result.returncode, 0, "%s: %s" % (path.name, result.stderr))
 
     def test_they_say_they_are_untested(self):
-        for path in (BUILD, RUN, SHOT, CAPTURE, KEYS):
+        for path in (BUILD, RUN, SHOT, CAPTURE, KEYS, PUBLISH):
             self.assertIn("UNTESTED", path.read_text(encoding="utf-8"), path.name)
 
 
@@ -117,36 +118,69 @@ class TheWorkflow(unittest.TestCase):
         self.assertIn("sudo tools/build-image.sh --min-free-gb", body)
         self.assertIn("tee mkosi-build.log", body)
 
-    def test_it_can_write_the_results_branch_and_nothing_else(self):
+    def publishes(self):
+        return [(i, step) for i, step in enumerate(self.steps)
+                if "ci-publish.sh" in str(step.get("run", ""))]
+
+    def test_it_publishes_after_every_stage_not_only_at_the_end(self):
+        publishes = self.publishes()
+        self.assertGreaterEqual(len(publishes), 6, "one publish per stage")
+        names = [step["name"] for _, step in publishes]
+        self.assertIn("Publish status (checkout)", names)
+        for stage in ("disk", "mkosi", "kvm", "build"):
+            self.assertIn("Publish status (%s)" % stage, names, stage)
+        self.assertIn("Publish the screenshots and the log tails", names)
+        # The first one comes before any work, so a broken token is known in seconds.
+        first_index = publishes[0][0]
+        self.assertLess(first_index, 4)
+        self.assertEqual(self.steps[0].get("uses", "").split("@")[0], "actions/checkout")
+
+    def test_every_publish_runs_even_when_the_stage_failed(self):
+        for _, step in self.publishes():
+            self.assertEqual(step.get("if"), "always()", step["name"])
+
+    def test_it_can_write_only_the_results_branch(self):
         self.assertEqual(self.workflow["permissions"], {"contents": "write"})
-        body = self.step("Write the run report to ci-results")
-        self.assertIn("HEAD:ci-results", body)
+        body = PUBLISH.read_text(encoding="utf-8")
+        self.assertIn("HEAD:$BRANCH", body)
         self.assertNotIn("HEAD:main", body)
         self.assertNotIn("push origin main", body)
         self.assertIn("x-access-token", body)
 
-    def test_every_stage_leaves_a_line_so_a_failure_names_where_it_died(self):
-        body = self.step("Write the run report to ci-results")
-        for stage in ("free disk space", "install mkosi", "enable kvm", "build", "boot and capture"):
-            self.assertIn(stage, body, stage)
-        # Each stage writes a start and a done line into ci-status.txt.
+    def test_a_refused_push_is_reported_once_and_never_fails_the_job(self):
+        body = PUBLISH.read_text(encoding="utf-8")
+        self.assertIn("403", body)
+        self.assertIn("ci-push-blocked", body)
+        self.assertIn("::warning::", body)
+        # Every exit path is a success, so publishing can never break a run.
+        self.assertNotIn("exit 1", body)
+
+    def test_the_branch_stays_small(self):
+        body = PUBLISH.read_text(encoding="utf-8")
+        self.assertIn("status.md", body)
+        self.assertNotIn("runs/", body)
+        # Screenshots and log tails only arrive at the end.
+        final_block = body[body.index("if [ \"$FINAL\" -eq 1 ]"):body.index("else\n    # The measured numbers")]
+        self.assertIn("screenshots/*.png", final_block)
+        self.assertIn("build-tail.txt", final_block)
+
+    def test_each_stage_still_leaves_a_line_so_a_failure_names_where_it_died(self):
         for name in ("Free disk space", "Install mkosi", "Enable KVM and install qemu", "Build the image"):
             self.assertIn('mark "start:', self.step(name), name)
             self.assertIn('mark "done:', self.step(name), name)
 
-    def test_the_report_carries_the_facts_the_status_and_the_pictures(self):
-        body = self.step("Write the run report to ci-results")
-        for needle in ("report.md", "STATUS.md", "build-tail.txt", "screenshots/*.png", "status.txt"):
-            self.assertIn(needle, body, needle)
+    def test_the_measurements_reach_the_branch(self):
         self.assertIn("free_after_gb", self.step("Free disk space"))
         self.assertIn("kvm_present", self.step("Enable KVM and install qemu"))
         self.assertIn("mkosi_version", self.step("Install mkosi"))
+        self.assertIn("ci-facts/*.txt", PUBLISH.read_text(encoding="utf-8"))
 
     def test_it_keeps_a_manual_trigger_with_an_input(self):
         triggers = self.workflow[True] if True in self.workflow else self.workflow["on"]
         self.assertIn("workflow_dispatch", triggers)
         self.assertIn("capture", triggers["workflow_dispatch"]["inputs"])
         self.assertIn(".github/workflows/build-image.yml", triggers["push"]["paths"])
+        self.assertIn("tools/ci-publish.sh", triggers["push"]["paths"])
 
     def test_it_boots_headless_and_uploads_what_it_got(self):
         self.assertIn("capture-screenshots.sh", self.step("Boot headless and take the four screenshots"))
@@ -181,6 +215,16 @@ class TheCapture(unittest.TestCase):
         self.assertIn("sendkey", body)
         self.assertIn("meta_l", body)
         self.assertIn("ret", body)
+
+
+class TheRecord(unittest.TestCase):
+    def test_the_verification_doc_points_at_the_only_real_evidence(self):
+        # Nothing has booted. The doc has to say where the evidence will appear,
+        # so the next person looks at the branch instead of at the rig output.
+        body = (ROOT / "docs/verification.md").read_text(encoding="utf-8")
+        self.assertIn("ci-results", body)
+        self.assertIn("ما اقلعت", body)
+        self.assertIn("docs/building.md", body)
 
 
 if __name__ == "__main__":

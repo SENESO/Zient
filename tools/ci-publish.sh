@@ -1,0 +1,95 @@
+#!/bin/sh
+# Publish one line of CI status to the ci-results branch.
+#
+# UNTESTED: no workflow has run on the machine this was written on. It exists so
+# a run is readable within seconds of starting instead of only when it ends: the
+# very first call after checkout also proves whether the workflow token may push
+# at all, which is the one failure that would leave a reader blind.
+#
+#   tools/ci-publish.sh disk        append what the stage measured
+#   tools/ci-publish.sh --final     add the screenshots and the log tail
+#
+# Nothing here is allowed to fail the job: a run that cannot publish still has
+# its artifact, and the log says why the push failed.
+set -eu
+
+TOKEN=${TOKEN:-}
+REPOSITORY=${REPOSITORY:-}
+RUN=${RUN:-}
+BRANCH=${BRANCH:-ci-results}
+BLOCKED="${RUNNER_TEMP:-/tmp}/ci-push-blocked"
+
+say() { printf 'zient: %s\n' "$*"; }
+warn() { printf '::warning::%s\n' "$*"; }
+
+[ -n "$TOKEN" ] || { warn "no token in the environment, skipping the ci-results push"; exit 0; }
+[ -n "$REPOSITORY" ] || { warn "no repository in the environment, skipping the ci-results push"; exit 0; }
+if [ -e "$BLOCKED" ]; then
+    say "a push to $BRANCH was refused earlier in this run, not trying again"
+    exit 0
+fi
+
+STAGE=${1:?pass a stage name, or --final}
+FINAL=0
+[ "$STAGE" = "--final" ] && FINAL=1
+
+work=$(mktemp -d)
+remote="https://x-access-token:${TOKEN}@github.com/${REPOSITORY}.git"
+git config --global user.name "zient-ci" 2>/dev/null || true
+git config --global user.email "ci@zient.invalid" 2>/dev/null || true
+
+if ! git clone --depth 1 --branch "$BRANCH" "$remote" "$work/repo" 2>/dev/null; then
+    git clone --depth 1 "$remote" "$work/repo" || { warn "cannot clone $REPOSITORY"; exit 0; }
+    git -C "$work/repo" checkout --orphan "$BRANCH"
+    git -C "$work/repo" rm -rf . >/dev/null 2>&1 || true
+fi
+repo=$work/repo
+
+if [ "$FINAL" -eq 1 ]; then
+    for shot in screenshots/*.png; do
+        [ -e "$shot" ] && cp "$shot" "$repo/"
+    done
+    [ -f mkosi-build.log ] && tail -200 mkosi-build.log > "$repo/build-tail.txt"
+    [ -f screenshots/vm.log ] && tail -200 screenshots/vm.log > "$repo/vm-tail.txt"
+    line="final: $(ls -1 screenshots/*.png 2>/dev/null | wc -l) screenshots, build log tail $( [ -f mkosi-build.log ] && wc -l < mkosi-build.log || echo 0) lines"
+else
+    # The measured numbers, whatever exists by now.
+    line=""
+    for fact in ci-facts/*.txt; do
+        [ -e "$fact" ] || continue
+        line="$line $(tr '\n' ' ' < "$fact")"
+    done
+    last=$(tail -1 ci-status.txt 2>/dev/null || true)
+    [ -n "$last" ] && line="$line | last: $last"
+    [ -n "$line" ] || line="no measurements yet"
+fi
+
+{
+    printf '\n### %s UTC  %s\n\n' "$(date -u +%H:%M:%S)" "${STAGE#--}"
+    printf '%s\n' "$line" | fold -s -w 100 | sed 's/^/    /'
+} >> "$repo/status.md"
+
+{
+    printf '# Zient CI, run %s\n\n' "${RUN:-unknown}"
+    printf 'The newest lines are at the bottom of status.md. Screenshots and the\n'
+    printf 'tail of the logs land when the run reaches --final.\n'
+} > "$repo/README.md"
+
+git -C "$repo" add -A
+if ! git -C "$repo" commit -q -m "run ${RUN:-unknown}: $STAGE" 2>/dev/null; then
+    say "nothing changed to publish for $STAGE"
+    exit 0
+fi
+
+if git -C "$repo" push origin "HEAD:$BRANCH" 2>"$work/push.err"; then
+    say "published $STAGE to $BRANCH"
+    exit 0
+fi
+
+if grep -qiE "403|denied|not permitted|protected" "$work/push.err"; then
+    warn "the workflow token may not push to $BRANCH, so this run stays invisible until it ends. The artifact is still uploaded. Fix it in Settings, Actions, General, Workflow permissions."
+    : > "$BLOCKED"
+else
+    warn "pushing $BRANCH failed: $(tail -3 "$work/push.err" | tr '\n' ' ')"
+fi
+exit 0
