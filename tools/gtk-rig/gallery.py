@@ -21,7 +21,7 @@ gi.require_version("Gtk", "4.0")
 gi.require_version("Gdk", "4.0")
 from gi.repository import Gtk, Gdk, GLib, Gio
 
-SCENES = ["plain", "widgets", "buttons", "scroll", "menu", "glass"]
+SCENES = ["plain", "widgets", "buttons", "scroll", "menu", "glass", "chrome"]
 
 STRINGS = {
     "en": dict(
@@ -345,6 +345,72 @@ class Rig:
                    "widths=%s" % [round(rect_xywh(b.compute_bounds(w)[1])[2], 1) for b in btns]])
         subprocess.run(["xdotool", "mouseup", "1"], check=True)
         pump(300)
+        w.destroy(); pump(250)
+
+    def scene_chrome(self):
+        """The chrome a real app is mostly made of: header bar, sidebar, rows.
+
+        Nothing in the other scenes draws these, which is why a theme can look
+        right in a gallery and wrong in Files.
+        """
+        w = self.window("chrome")
+        hb = Gtk.HeaderBar()
+        hb.set_show_title_buttons(True)
+        title = Gtk.Label(label="Files")
+        title.add_css_class("title")
+        hb.set_title_widget(title)
+        for icon in ("folder-symbolic", "view-list-symbolic"):
+            b = Gtk.Button.new_from_icon_name(icon)
+            hb.pack_start(b)
+        hb.pack_end(Gtk.Button(label="New"))
+        w.set_titlebar(hb)
+
+        body = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=0)
+        w.set_child(body)
+
+        sidebar = Gtk.ListBox()
+        sidebar.add_css_class("navigation-sidebar")
+        sidebar.set_size_request(260, -1)
+        for name in ("Home", "Documents", "Downloads", "Pictures", "Music"):
+            row = Gtk.ListBoxRow()
+            box = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=12)
+            box.set_margin_top(8); box.set_margin_bottom(8)
+            box.set_margin_start(12); box.set_margin_end(12)
+            box.append(Gtk.Image.new_from_icon_name("folder-symbolic"))
+            box.append(Gtk.Label(label=name, xalign=0))
+            row.set_child(box)
+            sidebar.append(row)
+        sidebar.select_row(sidebar.get_row_at_index(1))
+        body.append(sidebar)
+
+        right = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12)
+        right.set_margin_top(24); right.set_margin_start(24); right.set_margin_end(24)
+        right.set_hexpand(True)
+        right.append(self.label("Rows, one selected, one insensitive", "zient-title-3"))
+        rows = Gtk.ListBox()
+        rows.add_css_class("boxed-list")
+        for i, name in enumerate(("Report.pdf", "Notes.txt", "Budget.ods")):
+            row = Gtk.ListBoxRow()
+            box = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=12)
+            box.set_margin_top(10); box.set_margin_bottom(10)
+            box.set_margin_start(14); box.set_margin_end(14)
+            box.append(Gtk.Label(label=name, xalign=0))
+            row.set_child(box)
+            rows.append(row)
+        rows.select_row(rows.get_row_at_index(1))
+        right.append(rows)
+
+        state = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=12)
+        disabled = Gtk.Button(label="Insensitive")
+        disabled.set_sensitive(False)
+        state.append(disabled)
+        state.append(Gtk.Button(label="Normal"))
+        right.append(state)
+        body.append(right)
+
+        pump(500)
+        self.shot("%s-10-chrome.png" % self.a.mode, "chrome",
+                  ["headerbar=1 sidebar=1 rows=3 selected=1 insensitive=1"])
         w.destroy(); pump(250)
 
     def scene_scroll(self):
