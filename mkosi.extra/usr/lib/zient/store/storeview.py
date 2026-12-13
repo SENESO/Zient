@@ -109,6 +109,7 @@ def detail(catalog, app_id, locale=None):
             ],
         },
     ]
+    blocks.append({"heading": _("How it looks"), "lines": _looks_like(app)})
     if app.get("blocked"):
         blocks.insert(0, {"heading": _("Not installable"), "lines": [app["blocked"]]})
     if not blocks[1]["lines"]:
@@ -120,6 +121,46 @@ def detail(catalog, app_id, locale=None):
         "blocks": blocks,
         "installable": not app.get("blocked"),
     }
+
+
+def _looks_like(app):
+    """Whether Zient's own look reaches this app, said plainly.
+
+    An app that draws its whole window itself (a Wine program, a game, a canvas
+    app) is not themed by us and will not be. Saying that on the page is the
+    promise: the store never implies a look it cannot deliver. Where the
+    catalog does not say, this says it does not know rather than guessing.
+    """
+    chrome = app.get("chrome")
+    if chrome == "self-drawn":
+        return [_("This app draws its own window. Zient will not change how it looks.")]
+    if chrome == "system":
+        return [_("This app uses the system look, so it follows Zient's colours.")]
+    if chrome == "partial":
+        return [_("Zient colours this app's standard controls. Anything the app draws itself stays as the app drew it.")]
+    return [_("How much of this app follows Zient's look is not recorded yet.")]
+
+
+def installed_rows(catalog, installed_ids):
+    """The apps from our catalog that are on this machine.
+
+    `installed_ids` is what the system actually reports; nothing here is
+    inferred from the catalog, so an app we offer but nobody installed does not
+    appear.
+    """
+    import zientstore as store
+
+    rows = []
+    for app in catalog["apps"]:
+        if app["id"] in installed_ids:
+            rows.append({
+                "id": app["id"],
+                "title": app["name"],
+                "subtitle": app.get("category", ""),
+                "version": store.version_of(app),
+                "status": app.get("status", ""),
+            })
+    return rows
 
 
 def _checked_on(app):

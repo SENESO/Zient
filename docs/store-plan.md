@@ -95,6 +95,20 @@
 3. `store: search that finds it without the name` — البحث بالعربي والإنجليزي.
 4. `store: the install queue` — الطابور والتقدّم والإلغاء وإعادة المحاولة.
 5. `store: the screens` — الواجهة على النموذج ده.
+
+**اللي اتعمل:** `storewindow.py` (نافذة GTK4: الأقسام التمانية، كارت لكل تطبيق،
+بحث بالعربي والإنجليزي، صفحة تفاصيل بتقول التطبيق مش بيعمله إيه، وزرار تركيب
+بيشغّل `zient-store install` نفسه) و`storeview.py` (كل الكلام اللي بيتعرض، من غير
+GTK، فبيتختبر على جهاز مالوش شاشة). و`io.zient.Store.desktop` عشان التطبيق
+يظهر في الـ overview.
+
+اتصورت فعلًا على GTK 4.6.9 تحت Xvfb، وده الدليل اللي في الريبو:
+`docs/store-window-grid.png` (كل التطبيقات)، و`docs/store-window-detail.png`
+(صفحة تفاصيل PhotoCraft بكل البلوكات الأربعة)، و`docs/store-window-updates.png`.
+الصور دي من نافذة حقيقية بتقرا الفهرس الحقيقي، مش من الـ rig.
+
+اللي لسه: مفيش تثبيت حقيقي اشتغل من النافذة، فزرار التركيب متأكدين إنه بينادي
+`zient-store install` بس مش إنه بيثبّت فعلًا.
 6. `store: updates and installed` — التحديثات واللي مثبّت.
 7. `store: the completeness check` — فحص بيفشل لو قسم فيه أقل من حد، أو تطبيق
    من غير طريق تركيب، أو تطبيق محجوب من غير سبب.

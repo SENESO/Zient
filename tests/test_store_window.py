@@ -106,6 +106,43 @@ class TheDetailPage(unittest.TestCase):
         self.assertTrue(any("not recorded" in line for line in source_block["lines"]))
 
 
+class TheLooksBlock(unittest.TestCase):
+    """The store never promises a look it cannot deliver."""
+
+    def block(self, chrome):
+        app = json.loads(json.dumps(next(a for a in catalog["apps"] if a["id"] == "photocraft")))
+        if chrome is None:
+            app.pop("chrome", None)
+        else:
+            app["chrome"] = chrome
+        page = view.detail(dict(catalog, apps=[app]), "photocraft")
+        return [b for b in page["blocks"] if b["heading"] == "How it looks"][0]["lines"][0]
+
+    def test_an_app_that_draws_its_own_window_says_so(self):
+        self.assertIn("draws its own window", self.block("self-drawn"))
+
+    def test_an_app_that_follows_the_system_says_so(self):
+        self.assertIn("system look", self.block("system"))
+
+    def test_a_partly_themed_app_says_which_part(self):
+        self.assertIn("standard controls", self.block("partial"))
+
+    def test_an_unrecorded_app_says_it_is_not_recorded_rather_than_guessing(self):
+        self.assertIn("not recorded", self.block(None))
+
+
+class TheInstalledList(unittest.TestCase):
+    def test_only_what_the_system_reports_appears(self):
+        rows = view.installed_rows(catalog, {"photocraft"})
+        self.assertEqual([row["id"] for row in rows], ["photocraft"])
+
+    def test_nothing_installed_is_an_empty_list_not_a_guess(self):
+        self.assertEqual(view.installed_rows(catalog, set()), [])
+
+    def test_an_unknown_id_is_ignored(self):
+        self.assertEqual(view.installed_rows(catalog, {"not-in-catalog"}), [])
+
+
 class TheDesktopEntry(unittest.TestCase):
     def setUp(self):
         import configparser
@@ -163,6 +200,11 @@ class TheTranslation(unittest.TestCase):
             "Install",
             "Details",
             "Search, in Arabic or English",
+            "All apps",
+            "How it looks",
+            "Installed from the store",
+            "Updates",
+            "Nothing from the store is installed yet.",
         ):
             self.assertIn('msgid "%s"' % msgid, body, msgid)
 

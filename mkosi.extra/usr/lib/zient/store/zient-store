@@ -284,6 +284,8 @@ def main(argv=None):
     p.set_defaults(func=cmd_defaults)
 
     p = sub.add_parser("gui", parents=[common], help=_("open the store window"))
+    p.add_argument("--page", default=None,
+                   help=_("open on a page: detail:<app>, installed or updates"))
     p.set_defaults(func=None)
 
     p = sub.add_parser("sources", parents=[common])
@@ -297,7 +299,7 @@ def main(argv=None):
         # The window reads the catalog itself, so this runs before the load below.
         import storewindow
 
-        return storewindow.run([])
+        return storewindow.run([], catalog_path=args.catalog, page=args.page)
     if not getattr(args, "func", None):
         parser.print_help()
         return 2

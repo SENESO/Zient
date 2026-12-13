@@ -22,7 +22,34 @@ if HERE not in sys.path:
     sys.path.insert(0, HERE)
 
 
-def run(argv=None):
+def system_installed(catalog):
+    """Which catalog apps are actually on this machine.
+
+    Asked of dpkg and flatpak, not guessed from the catalog. An app whose route
+    is an AppImage has no package to ask about, so it never appears here: we do
+    not keep a list of things we think we installed.
+    """
+    import zientstore as store
+
+    def output(argv):
+        try:
+            return subprocess.run(argv, capture_output=True, text=True).stdout
+        except OSError:
+            return ""
+
+    packages = set(output(["dpkg-query", "-W", "-f=${Package}\n"]).split())
+    flatpaks = set(output(["flatpak", "list", "--app", "--columns=application"]).split())
+    found = set()
+    for app in catalog["apps"]:
+        install = app.get("install") or {}
+        app_id = (install.get("flatpak") or {}).get("app_id")
+        package = (install.get("apt") or {}).get("package") or app.get("package")
+        if (app_id and app_id in flatpaks) or (package and package in packages):
+            found.add(app["id"])
+    return found
+
+
+def run(argv=None, catalog_path=None, page=None):
     try:
         import gi
 
@@ -36,7 +63,19 @@ def run(argv=None):
     import storeview
     import zientstore as store
 
-    catalog = store.load(None)
+    # The theme is loaded explicitly when asked, because a screenshot taken from
+    # a checkout has no /etc/gtk-4.0 to read. In the image it is the session's
+    # own stylesheet and this does nothing.
+    css = os.environ.get("ZIENT_CSS")
+    if css and os.path.exists(css):
+        provider = Gtk.CssProvider()
+        provider.load_from_path(css)
+        from gi.repository import Gdk
+
+        Gtk.StyleContext.add_provider_for_display(
+            Gdk.Display.get_default(), provider, Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION)
+
+    catalog = store.load(catalog_path)
     app = Gtk.Application(application_id="io.zient.Store", flags=Gio.ApplicationFlags.NON_UNIQUE)
 
     def on_activate(application):
@@ -45,7 +84,10 @@ def run(argv=None):
         window.set_default_size(1100, 720)
 
         header = Gtk.HeaderBar()
-        search = Gtk.SearchEntry()
+        # Gtk.Entry rather than Gtk.SearchEntry: the placeholder setter on
+        # SearchEntry only exists from GTK 4.8, and 4.6 is what the rig and
+        # Ubuntu's own apps may be built against.
+        search = Gtk.Entry()
         search.set_placeholder_text(_("Search, in Arabic or English"))
         search.set_hexpand(True)
         header.set_title_widget(search)
@@ -145,6 +187,48 @@ def run(argv=None):
 
             GLib.timeout_add(200, pump)
 
+        # --- installed and updates ---------------------------------------
+        extra = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8)
+        extra.set_margin_top(18)
+        extra.set_margin_start(18)
+        extra.set_margin_end(18)
+        extra_scroll = Gtk.ScrolledWindow()
+        extra_scroll.set_child(extra)
+        stack.add_named(extra_scroll, "extra")
+
+        def clear(box):
+            while (child := box.get_first_child()) is not None:
+                box.remove(child)
+
+        def show_installed():
+            clear(extra)
+            installed = storeview.installed_rows(catalog, system_installed(catalog))
+            heading = Gtk.Label(label=_("Installed from the store"), xalign=0)
+            heading.add_css_class("title-2")
+            extra.append(heading)
+            if not installed:
+                extra.append(Gtk.Label(label=_("Nothing from the store is installed yet."), xalign=0))
+            for row in installed:
+                line = Gtk.Label(label=_("%s - %s") % (row["title"], row["version"]), xalign=0)
+                extra.append(line)
+            stack.set_visible_child_name("extra")
+
+        def show_updates():
+            clear(extra)
+            heading = Gtk.Label(label=_("Updates"), xalign=0)
+            heading.add_css_class("title-2")
+            extra.append(heading)
+            # The updater is the one that knows; the window shows what it says
+            # rather than repeating its logic in a second place.
+            try:
+                report = subprocess.run(["zient-update", "check"], capture_output=True, text=True)
+                text = (report.stdout + report.stderr).strip() or _("The updater said nothing.")
+            except OSError:
+                text = _("zient-update is not installed on this machine.")
+            body = Gtk.Label(label=text, xalign=0, wrap=True)
+            extra.append(body)
+            stack.set_visible_child_name("extra")
+
         def refresh():
             while (child := flow.get_first_child()) is not None:
                 flow.remove(child)
@@ -172,7 +256,19 @@ def run(argv=None):
             stack.set_visible_child_name("cards")
             refresh()
 
-        search.connect("search-changed", on_search)
+        search.connect("changed", on_search)
+
+        all_row = Gtk.ListBoxRow()
+        all_row.section = None
+        all_row.set_child(Gtk.Label(label=_("All apps"), xalign=0, margin_start=6, margin_end=6))
+        sidebar.append(all_row)
+
+        for label_text, handler in ((_("Installed"), show_installed), (_("Updates"), show_updates)):
+            row = Gtk.ListBoxRow()
+            row.section = None
+            row.set_child(Gtk.Label(label=label_text, xalign=0, margin_start=6, margin_end=6))
+            sidebar.append(row)
+            row.handler = handler
 
         for row_data in storeview.section_rows(catalog):
             label = _("%s (%d)") % (row_data["name"], row_data["count"])
@@ -184,13 +280,40 @@ def run(argv=None):
         def on_section(_listbox, row):
             if row is None:
                 return
+            if getattr(row, "handler", None) is not None:
+                row.handler()
+                return
             state["section"] = row.section
             stack.set_visible_child_name("cards")
             refresh()
 
-        sidebar.connect("row-selected", on_section)
+        # The grid opens on every app, and the handler is connected after the
+        # first refresh so that building the list does not count as a click.
         refresh()
+        sidebar.select_row(all_row)
+        sidebar.connect("row-selected", on_section)
         window.present()
+        if page:
+            # Not "_" for the separator: that name is gettext here, and binding
+            # it locally turns every later _() into an UnboundLocalError.
+            kind, separator, value = page.partition(":")
+
+            # Switched after the window is mapped and on the next main-loop
+            # turn: a stack that changes its visible child before the window is
+            # mapped keeps drawing the page it started on.
+            def later(callback):
+                def run_once():
+                    callback()
+                    return False
+
+                GLib.timeout_add(300, run_once)
+
+            if kind == "detail" and value:
+                later(lambda: show_detail(value))
+            elif kind == "installed":
+                later(show_installed)
+            elif kind == "updates":
+                later(show_updates)
 
     app.connect("activate", on_activate)
     return app.run(argv or [])
