@@ -1,0 +1,17 @@
+# The login screen, drawn by the same settings the desktop uses.
+#
+# The bar this exists for: the handoff from the boot splash to the login screen
+# must not flash, must not change resolution, and must not change the picture.
+# One background file, one colour, two programs drawing it.
+[org/gnome/desktop/background]
+picture-uri='file:///usr/share/backgrounds/zient/default.png'
+picture-uri-dark='file:///usr/share/backgrounds/zient/default.png'
+primary-color='#0B0E17'
+
+[org/gnome/desktop/screensaver]
+picture-uri='file:///usr/share/backgrounds/zient/default.png'
+picture-uri-dark='file:///usr/share/backgrounds/zient/default.png'
+primary-color='#0B0E17'
+
+[org/gnome/login-screen]
+logo='/usr/share/icons/hicolor/scalable/apps/zient-logo.svg'
