@@ -35,6 +35,7 @@
 @define-color zient-control-bg-hover #F4F2EF;
 @define-color zient-control-bg-active #EAE7E2;
 @define-color zient-switch-off #D8D4CE;
+@define-color zient-switch-knob #FFFFFF;
 
 /* One family, one scale. Nothing else is a text style. */
 * { font-family: "Inter"; }
@@ -144,7 +145,13 @@ entry:focus-within, entry:focus, spinbutton:focus-within {
 }
 switch { background-image: none; background-color: @zient-switch-off; border: 1px solid @zient-border-strong; }
 switch:checked:checked { background-image: none; background-color: @zient-accent; border-color: @zient-accent; }
-switch > slider { background-color: @zient-surface-raised; }
+/* The knob is its own token: in dark mode the surface colour would put a
+   dark knob on a light track, which reads as a hole. */
+switch > slider, switch:checked > slider {
+  background-image: none;
+  background-color: @zient-switch-knob;
+  border: 1px solid @zient-border;
+}
 checkbutton check, radiobutton radio {
   background-image: none;
   background-color: @zient-control-bg;
@@ -155,6 +162,19 @@ checkbutton check:checked:checked, radiobutton radio:checked:checked {
   background-color: @zient-accent;
   color: @zient-on-accent;
   border-color: @zient-accent;
+}
+/* GTK draws a popover's surface on its contents node, so the popover
+   itself has no background to set. */
+popover, popover.menu, menu, .menu, popover > contents {
+  background-image: none;
+  background-color: @zient-surface-raised;
+  color: @zient-text;
+  border: 1px solid @zient-border;
+  border-radius: 12px;
+  box-shadow: 0 8px 24px @zient-shadow-color;
+}
+popover modelbutton:hover, popover row:hover {
+  background-color: @zient-control-bg-hover;
 }
 *:focus-visible { outline: 2px solid @zient-accent; outline-offset: 1px; }
 selection, *:selected { background-color: @zient-accent; color: @zient-on-accent; }
