@@ -152,7 +152,8 @@
         "برنامج",
         "تصميم",
         "محرر"
-      ]
+      ],
+      "size_bytes": 194345464
     },
     {
       "id": "vectorcraft",
@@ -221,7 +222,8 @@
         "صور",
         "محرر",
         "تحرير"
-      ]
+      ],
+      "size_bytes": 231315960
     },
     {
       "id": "filmcraft",
@@ -293,7 +295,8 @@
         "صوت",
         "محرر",
         "تحرير"
-      ]
+      ],
+      "size_bytes": 114760184
     },
     {
       "id": "lightcraft",
@@ -368,7 +371,8 @@
         "تصميم",
         "محرر",
         "تحرير"
-      ]
+      ],
+      "size_bytes": 125008376
     },
     {
       "id": "pdfcraft",
@@ -441,7 +445,8 @@
         "مستند",
         "محرر",
         "تحرير"
-      ]
+      ],
+      "size_bytes": 151304696
     },
     {
       "id": "effectcraft",
@@ -511,7 +516,8 @@
         "فيديو",
         "محرر",
         "تحرير"
-      ]
+      ],
+      "size_bytes": 93252088
     },
     {
       "id": "anicraft",
@@ -581,7 +587,8 @@
         "فيديو",
         "محرر",
         "تحرير"
-      ]
+      ],
+      "size_bytes": 33978872
     },
     {
       "id": "designcraft",
@@ -653,7 +660,8 @@
         "مستند",
         "محرر",
         "تحرير"
-      ]
+      ],
+      "size_bytes": 130800120
     },
     {
       "id": "figcraft",
@@ -724,7 +732,8 @@
         "صور",
         "محرر",
         "تحرير"
-      ]
+      ],
+      "size_bytes": 118143480
     },
     {
       "id": "texturecraft",
@@ -792,7 +801,8 @@
         "صور",
         "محرر",
         "تحرير"
-      ]
+      ],
+      "size_bytes": 67111416
     },
     {
       "id": "materialcraft",
@@ -863,7 +873,8 @@
         "صور",
         "محرر",
         "تحرير"
-      ]
+      ],
+      "size_bytes": 85092856
     },
     {
       "id": "soundcraft",
@@ -935,7 +946,8 @@
         "فيديو",
         "محرر",
         "تحرير"
-      ]
+      ],
+      "size_bytes": 27711992
     },
     {
       "id": "wordcraft",
@@ -1006,7 +1018,8 @@
         "مكتب",
         "محرر",
         "تحرير"
-      ]
+      ],
+      "size_bytes": 161446392
     },
     {
       "id": "deckcraft",
@@ -1074,7 +1087,8 @@
         "مستند",
         "محرر",
         "تحرير"
-      ]
+      ],
+      "size_bytes": 104925688
     },
     {
       "id": "cadcraft",
@@ -1143,7 +1157,8 @@
         "صور",
         "محرر",
         "تحرير"
-      ]
+      ],
+      "size_bytes": 85723640
     },
     {
       "id": "gridcraft",
@@ -1214,7 +1229,8 @@
         "مستند",
         "محرر",
         "تحرير"
-      ]
+      ],
+      "size_bytes": 60115448
     },
     {
       "id": "craft-anything",
@@ -1283,7 +1299,8 @@
         "أداة",
         "أدوات",
         "برنامج"
-      ]
+      ],
+      "size_bytes": 70179320
     },
     {
       "id": "gnome-calculator",
@@ -1326,7 +1343,8 @@
         "أدوات",
         "أداة",
         "برنامج"
-      ]
+      ],
+      "size_bytes": 454750
     },
     {
       "id": "gnome-disk-utility",
@@ -1369,7 +1387,8 @@
         "أدوات",
         "أداة",
         "برنامج"
-      ]
+      ],
+      "size_bytes": 198886
     },
     {
       "id": "gnome-system-monitor",
@@ -1412,7 +1431,8 @@
         "أدوات",
         "أداة",
         "برنامج"
-      ]
+      ],
+      "size_bytes": 854274
     },
     {
       "id": "gnome-sushi",
@@ -1455,7 +1475,9 @@
         "أدوات",
         "أداة",
         "برنامج"
-      ]
+      ],
+      "size_bytes": 70664,
+      "size_is_lower_bound": true
     },
     {
       "id": "file-roller",
@@ -1498,7 +1520,8 @@
         "أدوات",
         "أداة",
         "برنامج"
-      ]
+      ],
+      "size_bytes": 262100
     },
     {
       "id": "gnome-tweaks",
@@ -1541,7 +1564,8 @@
         "أدوات",
         "أداة",
         "برنامج"
-      ]
+      ],
+      "size_bytes": 216356
     },
     {
       "id": "gnome-shell-extension-manager",
@@ -1584,7 +1608,8 @@
         "أدوات",
         "أداة",
         "برنامج"
-      ]
+      ],
+      "size_bytes": 203358
     },
     {
       "id": "seahorse",
@@ -1627,7 +1652,8 @@
         "أدوات",
         "أداة",
         "برنامج"
-      ]
+      ],
+      "size_bytes": 413634
     },
     {
       "id": "gnome-text-editor",
@@ -1670,7 +1696,8 @@
         "أدوات",
         "أداة",
         "برنامج"
-      ]
+      ],
+      "size_bytes": 199286
     },
     {
       "id": "steam",
@@ -1726,7 +1753,15 @@
         "ألعاب",
         "gaming",
         "لعبة"
-      ]
+      ],
+      "size_bytes": 1534996,
+      "screenshots": [
+        "https://dl.flathub.org/media/com/valvesoftware/Steam/71bd4338705ac5f74c133bfbaacaa3d8/screenshots/image-1_orig.png",
+        "https://dl.flathub.org/media/com/valvesoftware/Steam/71bd4338705ac5f74c133bfbaacaa3d8/screenshots/image-2_orig.png",
+        "https://dl.flathub.org/media/com/valvesoftware/Steam/71bd4338705ac5f74c133bfbaacaa3d8/screenshots/image-3_orig.png",
+        "https://dl.flathub.org/media/com/valvesoftware/Steam/71bd4338705ac5f74c133bfbaacaa3d8/screenshots/image-4_orig.png"
+      ],
+      "size_is_lower_bound": true
     },
     {
       "id": "libreoffice",
@@ -1778,7 +1813,15 @@
         "مكتب",
         "برنامج",
         "مستند"
-      ]
+      ],
+      "size_bytes": 14434,
+      "screenshots": [
+        "https://dl.flathub.org/media/org/libreoffice/LibreOffice/9bc0d4cdf95bcb5be93498017ff893a3/screenshots/image-1_orig.png",
+        "https://dl.flathub.org/media/org/libreoffice/LibreOffice/9bc0d4cdf95bcb5be93498017ff893a3/screenshots/image-2_orig.png",
+        "https://dl.flathub.org/media/org/libreoffice/LibreOffice/9bc0d4cdf95bcb5be93498017ff893a3/screenshots/image-3_orig.png",
+        "https://dl.flathub.org/media/org/libreoffice/LibreOffice/9bc0d4cdf95bcb5be93498017ff893a3/screenshots/image-4_orig.png"
+      ],
+      "size_is_lower_bound": true
     },
     {
       "id": "gimp",
@@ -1830,6 +1873,13 @@
         "تصميم",
         "برنامج",
         "صور"
+      ],
+      "size_bytes": 7351688,
+      "screenshots": [
+        "https://dl.flathub.org/media/org/gimp/GIMP/800933a572869e1c8daee367dc2287cb/screenshots/image-1_orig.png",
+        "https://dl.flathub.org/media/org/gimp/GIMP/800933a572869e1c8daee367dc2287cb/screenshots/image-2_orig.png",
+        "https://dl.flathub.org/media/org/gimp/GIMP/800933a572869e1c8daee367dc2287cb/screenshots/image-3_orig.png",
+        "https://dl.flathub.org/media/org/gimp/GIMP/800933a572869e1c8daee367dc2287cb/screenshots/image-4_orig.png"
       ]
     },
     {
@@ -1882,6 +1932,13 @@
         "تصميم",
         "برنامج",
         "صور"
+      ],
+      "size_bytes": 23942336,
+      "screenshots": [
+        "https://dl.flathub.org/media/org/inkscape/Inkscape/d06b79da7ad6df73032683fbcf8c4d56/screenshots/image-1_orig.png",
+        "https://dl.flathub.org/media/org/inkscape/Inkscape/d06b79da7ad6df73032683fbcf8c4d56/screenshots/image-2_orig.png",
+        "https://dl.flathub.org/media/org/inkscape/Inkscape/d06b79da7ad6df73032683fbcf8c4d56/screenshots/image-3_orig.png",
+        "https://dl.flathub.org/media/org/inkscape/Inkscape/d06b79da7ad6df73032683fbcf8c4d56/screenshots/image-4_orig.png"
       ]
     },
     {
@@ -1934,6 +1991,13 @@
         "تصميم",
         "برنامج",
         "صور"
+      ],
+      "size_bytes": 26031634,
+      "screenshots": [
+        "https://dl.flathub.org/media/org/kde/krita/fd8997858cedcfabc3b4278d54d5cb47/screenshots/image-1_orig.png",
+        "https://dl.flathub.org/media/org/kde/krita/fd8997858cedcfabc3b4278d54d5cb47/screenshots/image-2_orig.png",
+        "https://dl.flathub.org/media/org/kde/krita/fd8997858cedcfabc3b4278d54d5cb47/screenshots/image-3_orig.png",
+        "https://dl.flathub.org/media/org/kde/krita/fd8997858cedcfabc3b4278d54d5cb47/screenshots/image-4_orig.png"
       ]
     },
     {
@@ -1987,6 +2051,13 @@
         "برنامج",
         "تصميم",
         "صور"
+      ],
+      "size_bytes": 64983410,
+      "screenshots": [
+        "https://dl.flathub.org/media/org/blender/Blender/01beb69fc29f78483cfd73d724fc8fc8/screenshots/image-1_orig.png",
+        "https://dl.flathub.org/media/org/blender/Blender/01beb69fc29f78483cfd73d724fc8fc8/screenshots/image-2_orig.png",
+        "https://dl.flathub.org/media/org/blender/Blender/01beb69fc29f78483cfd73d724fc8fc8/screenshots/image-3_orig.png",
+        "https://dl.flathub.org/media/org/blender/Blender/01beb69fc29f78483cfd73d724fc8fc8/screenshots/image-4_orig.png"
       ]
     },
     {
@@ -2041,6 +2112,10 @@
         "صوت",
         "مشغل",
         "تشغيل"
+      ],
+      "size_bytes": 6187824,
+      "screenshots": [
+        "https://dl.flathub.org/media/com/obsproject/Studio/96d6415bfdde18eb1806407f2d4bb361/screenshots/image-1_orig.png"
       ]
     },
     {
@@ -2096,7 +2171,14 @@
         "فيديو",
         "مشغل",
         "تشغيل"
-      ]
+      ],
+      "size_bytes": 36130,
+      "screenshots": [
+        "https://dl.flathub.org/media/org/videolan/VLC/c1c97dde88a22efc4a61b9737d318570/screenshots/image-1_orig.png",
+        "https://dl.flathub.org/media/org/videolan/VLC/c1c97dde88a22efc4a61b9737d318570/screenshots/image-2_orig.png",
+        "https://dl.flathub.org/media/org/videolan/VLC/c1c97dde88a22efc4a61b9737d318570/screenshots/image-3_orig.png"
+      ],
+      "size_is_lower_bound": true
     },
     {
       "id": "thunderbird",
@@ -2141,6 +2223,11 @@
         "برنامج",
         "إنترنت",
         "شبكة"
+      ],
+      "size_unknown_reason": "a Flatpak's size is only known once the remote is added",
+      "screenshots": [
+        "https://dl.flathub.org/media/org.mozilla.Thunderbird-stable/1504x846/org.mozilla.Thunderbird-6d680df8fa5a1a0c374882c019e09714.png",
+        "https://dl.flathub.org/media/org.mozilla.Thunderbird-stable/1504x846/org.mozilla.Thunderbird-70c1d7576c238e58e02e7ae0fcb7906b.png"
       ]
     },
     {
@@ -2181,7 +2268,8 @@
         "أداة",
         "أدوات",
         "برنامج"
-      ]
+      ],
+      "size_unknown_reason": "there is no install route"
     }
   ],
   "sections": [
@@ -2225,5 +2313,9 @@
       "title": "Education",
       "title_ar": "التعليم"
     }
-  ]
+  ],
+  "filled": {
+    "at": "2026-12-13",
+    "sizes_from": "the 26.04 archive index and the catalog's own AppImage digests"
+  }
 }

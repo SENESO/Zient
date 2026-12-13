@@ -369,6 +369,28 @@
               "minLength": 1
             },
             "description": "What a person might type, in either language."
+          },
+          "size_bytes": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "How big it is, before installing, in bytes."
+          },
+          "size_unknown_reason": {
+            "type": "string",
+            "minLength": 8,
+            "description": "Why the size is not known. Present instead of size_bytes, never with it."
+          },
+          "screenshots": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uri"
+            },
+            "description": "Real screenshots, from the project or its Flathub listing."
+          },
+          "size_is_lower_bound": {
+            "type": "boolean",
+            "description": "The route installs a metapackage, so the real size is larger than the number."
           }
         },
         "if": {
@@ -437,6 +459,21 @@
             "type": "string",
             "minLength": 1
           }
+        }
+      }
+    },
+    "filled": {
+      "type": "object",
+      "required": [
+        "at",
+        "sizes_from"
+      ],
+      "properties": {
+        "at": {
+          "type": "string"
+        },
+        "sizes_from": {
+          "type": "string"
         }
       }
     }
