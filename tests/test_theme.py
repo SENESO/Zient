@@ -42,6 +42,23 @@ class Tokens(unittest.TestCase):
         for token in ("material-tint", "rim", "shadow-color", "accent"):
             self.assertNotEqual(self.light[token], self.dark[token], token)
 
+    def test_the_motion_vocabulary_is_closed(self):
+        # The brief's rule: one vocabulary, no exceptions. A stray curve or a
+        # duration that is not in the tokens is how a system starts feeling
+        # like several systems.
+        motion = self.document["motion"]
+        allowed_durations = set(motion["duration"].values())
+        allowed_curves = set(motion["easing"].values())
+        for path in (ROOT / "mkosi.extra/etc/gtk-4.0/gtk.css",
+                     ROOT / "mkosi.extra/etc/gtk-4.0/gtk-dark.css"):
+            css = path.read_text(encoding="utf-8")
+            for value in re.findall(r"\b\d+(?:\.\d+)?ms\b", css):
+                self.assertIn(value, allowed_durations, "%s uses %s" % (path.name, value))
+            for value in re.findall(r"cubic-bezier\([^)]*\)", css):
+                self.assertIn(value, allowed_curves, "%s uses %s" % (path.name, value))
+            for keyword in ("ease-in", "ease-out", "ease-in-out"):
+                self.assertNotIn(keyword, css, path.name)
+
     def test_the_radii_and_motion_are_defined_once(self):
         for group in ("radii", "motion", "ladder", "shadows", "material"):
             self.assertIn(group, self.document)
@@ -228,5 +245,5 @@ class Scrollbars(unittest.TestCase):
 
     def test_the_motion_comes_from_the_tokens(self):
         motion = self.document["motion"]
-        self.assertIn("transition: background-color %s %s" % (motion["hover"], motion["spring"]),
-                      self.css)
+        self.assertIn("transition: background-color %s %s"
+                      % (motion["duration"]["fast"], motion["easing"]["enter"]), self.css)

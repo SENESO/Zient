@@ -61,7 +61,7 @@
   border-radius: 10px;
   border: 1px solid @zient-border;
   box-shadow: 0 8px 24px @zient-shadow-color;
-  transition: transform 120ms cubic-bezier(0.2, 0.9, 0.2, 1), box-shadow 120ms cubic-bezier(0.2, 0.9, 0.2, 1);
+  transition: transform 167ms cubic-bezier(0,0,0,1), box-shadow 167ms cubic-bezier(0,0,0,1);
 }
 
 .zient-card:hover {
@@ -71,7 +71,7 @@
 
 button.zient {
   border-radius: 8px;
-  transition: transform 90ms cubic-bezier(0.2, 0.9, 0.2, 1);
+  transition: transform 83ms linear;
 }
 
 button.zient:active {
@@ -105,7 +105,7 @@ button {
   border: 1px solid @zient-border-strong;
   border-radius: 8px;
   box-shadow: 0 1px 2px;
-  transition: background-color 120ms cubic-bezier(0.2, 0.9, 0.2, 1);
+  transition: background-color 167ms cubic-bezier(0,0,0,1);
 }
 button:hover { background-color: @zient-control-bg-hover; }
 button:active, button:checked {
@@ -247,7 +247,7 @@ scrollbar slider {
   min-width: 6px;
   min-height: 6px;
   margin: 3px;
-  transition: background-color 120ms cubic-bezier(0.2, 0.9, 0.2, 1), min-width 120ms cubic-bezier(0.2, 0.9, 0.2, 1), min-height 120ms cubic-bezier(0.2, 0.9, 0.2, 1);
+  transition: background-color 167ms cubic-bezier(0,0,0,1), min-width 167ms cubic-bezier(0,0,0,1), min-height 167ms cubic-bezier(0,0,0,1);
 }
 scrollbar:hover slider {
   background-color: @zient-scrollbar-slider-hover;

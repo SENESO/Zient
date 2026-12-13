@@ -61,6 +61,8 @@ def stylesheet(document, mode="light"):
     radii = document["radii"]
     motion = document["motion"]
     scrollbar = document["scrollbar"]
+    duration = motion["duration"]
+    easing = motion["easing"]
     shadows = document["shadows"]
     lines += [
         "/* The material, applied to the surfaces we draw ourselves. */",
@@ -77,7 +79,7 @@ def stylesheet(document, mode="light"):
         "  border: 1px solid @zient-border;",
         "  box-shadow: %s @zient-shadow-color;" % shadows["card"],
         "  transition: transform %s %s, box-shadow %s %s;"
-        % (motion["hover"], motion["spring"], motion["hover"], motion["spring"]),
+        % (duration["fast"], easing["enter"], duration["fast"], easing["enter"]),
         "}",
         "",
         ".zient-card:hover {",
@@ -88,7 +90,7 @@ def stylesheet(document, mode="light"):
         "button.zient {",
         "  border-radius: %s;" % radii["button"],
         "  transition: transform %s %s;"
-        % (motion["press"], motion["spring"]),
+        % (duration["instant"], easing["linear"]),
         "}",
         "",
         "button.zient:active {",
@@ -122,7 +124,7 @@ def stylesheet(document, mode="light"):
         "  border: 1px solid @zient-border-strong;",
         "  border-radius: %s;" % radii["button"],
         "  box-shadow: %s;" % shadows["control"],
-        "  transition: background-color %s %s;" % (motion["hover"], motion["spring"]),
+        "  transition: background-color %s %s;" % (duration["fast"], easing["enter"]),
         "}",
         "button:hover { background-color: @zient-control-bg-hover; }",
         "button:active, button:checked {",
@@ -263,8 +265,8 @@ def stylesheet(document, mode="light"):
         "  min-height: %s;" % scrollbar["rest"],
         "  margin: %s;" % scrollbar["inset"],
         "  transition: background-color %s %s, min-width %s %s, min-height %s %s;"
-        % (motion["hover"], motion["spring"], motion["hover"], motion["spring"],
-           motion["hover"], motion["spring"]),
+        % (duration["fast"], easing["enter"], duration["fast"], easing["enter"],
+           duration["fast"], easing["enter"]),
         "}",
         "scrollbar:hover slider {",
         "  background-color: @zient-scrollbar-slider-hover;",
