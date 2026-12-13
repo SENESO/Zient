@@ -39,6 +39,48 @@ def languages():
     return [(code, names.get(code, code)) for code in ordered]
 
 
+# Timezones whose region is mostly Arabic-speaking. Used only to pre-select a
+# language in the wizard; the person still chooses, and nothing is applied
+# until they press Continue. This is a list of places, not of people: an
+# English speaker in Cairo gets Arabic pre-selected and changes it in one
+# click, which is the right way round for the market this is built for.
+ARABIC_TIMEZONES = frozenset({
+    "Africa/Cairo", "Africa/Alexandria", "Africa/Algiers", "Africa/Casablanca",
+    "Africa/El_Aaiun", "Africa/Khartoum", "Africa/Tripoli", "Africa/Tunis",
+    "Africa/Mogadishu", "Africa/Nouakchott", "Asia/Aden", "Asia/Amman",
+    "Asia/Baghdad", "Asia/Bahrain", "Asia/Beirut", "Asia/Damascus", "Asia/Dubai",
+    "Asia/Gaza", "Asia/Hebron", "Asia/Kuwait", "Asia/Muscat", "Asia/Qatar",
+    "Asia/Riyadh", "Asia/Sanaa",
+})
+
+
+def timezone_name(localtime=None, timezone_file=None):
+    """The machine's timezone, from the two places it is written down."""
+    localtime = localtime or Path("/etc/localtime")
+    timezone_file = timezone_file or Path("/etc/timezone")
+    try:
+        target = os.readlink(localtime)
+        if "zoneinfo/" in target:
+            return target.split("zoneinfo/", 1)[1]
+    except OSError:
+        pass
+    try:
+        return timezone_file.read_text(encoding="utf-8").strip() or None
+    except OSError:
+        return None
+
+
+def suggested_language(zone=None):
+    """What the language list should have selected when the wizard opens.
+
+    "en" when the region says nothing, so English is the default everywhere it
+    is not obviously otherwise. Never the language the system runs in: the
+    caller applies whatever the person picked, and only that.
+    """
+    zone = timezone_name() if zone is None else zone
+    return "ar" if zone in ARABIC_TIMEZONES else "en"
+
+
 def network_state(run=subprocess.run, which=shutil.which, netdir=Path("/sys/class/net")):
     """(connected, description). Never raises: a wizard that crashes on a
     missing NetworkManager is worse than one that says 'unknown'."""

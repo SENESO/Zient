@@ -56,6 +56,50 @@ class Languages(unittest.TestCase):
             self.assertEqual(names["ar"], "العربية")
 
 
+class SuggestedLanguage(unittest.TestCase):
+    """The wizard opens on a language. It never picks one for the person."""
+
+    def test_an_arabic_region_pre_selects_arabic(self):
+        for zone in ("Africa/Cairo", "Asia/Riyadh", "Asia/Dubai", "Africa/Casablanca"):
+            self.assertEqual(fr.suggested_language(zone), "ar", zone)
+
+    def test_everything_else_pre_selects_english(self):
+        for zone in ("Europe/London", "America/New_York", "Asia/Tokyo", "Europe/Berlin"):
+            self.assertEqual(fr.suggested_language(zone), "en", zone)
+
+    def test_an_unknown_region_pre_selects_english(self):
+        self.assertEqual(fr.suggested_language(None), "en")
+        self.assertEqual(fr.suggested_language(""), "en")
+
+    def test_the_zone_is_read_from_localtime(self):
+        import tempfile
+        from pathlib import Path
+
+        with tempfile.TemporaryDirectory() as work:
+            link = Path(work) / "localtime"
+            link.symlink_to("/usr/share/zoneinfo/Africa/Cairo")
+            self.assertEqual(fr.timezone_name(localtime=link,
+                                              timezone_file=Path(work) / "absent"), "Africa/Cairo")
+
+    def test_the_zone_falls_back_to_the_timezone_file(self):
+        import tempfile
+        from pathlib import Path
+
+        with tempfile.TemporaryDirectory() as work:
+            zone = Path(work) / "timezone"
+            zone.write_text("Asia/Riyadh\n")
+            self.assertEqual(fr.timezone_name(localtime=Path(work) / "absent",
+                                              timezone_file=zone), "Asia/Riyadh")
+
+    def test_no_zone_at_all_is_english(self):
+        from pathlib import Path
+
+        self.assertIsNone(fr.timezone_name(localtime=Path("/nonexistent"),
+                                           timezone_file=Path("/nonexistent")))
+        self.assertEqual(fr.suggested_language(fr.timezone_name(
+            localtime=Path("/nonexistent"), timezone_file=Path("/nonexistent"))), "en")
+
+
 class Network(unittest.TestCase):
     """nmcli and the sysfs fallback are both injected, so these tests do not
     depend on what the machine running them happens to have."""

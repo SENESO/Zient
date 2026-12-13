@@ -69,6 +69,11 @@ class Wizard(Adw.ApplicationWindow):
         languages = zientfirstrun.languages()
         self.language_codes = [code for code, _name in languages]
         dropdown = Gtk.DropDown.new_from_strings([name for _code, name in languages])
+        # Pre-selected from the region, never applied from it: the list opens
+        # on the likely answer and the person changes it if it is wrong.
+        suggested = zientfirstrun.suggested_language()
+        if suggested in self.language_codes:
+            dropdown.set_selected(self.language_codes.index(suggested))
         box.append(dropdown)
         self.language_dropdown = dropdown
         box.append(self._next_button(_("Continue"), "network"))

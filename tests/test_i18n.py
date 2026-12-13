@@ -5,6 +5,7 @@ translation, no catalogue carries a string the code no longer uses, and a
 missing catalogue falls back to English instead of to empty output.
 """
 
+import ast
 import importlib.machinery
 import importlib.util
 import gettext
@@ -74,6 +75,16 @@ SOURCES = {
     ],
 }
 PLACEHOLDER = re.compile(r"%(?:\([a-z_]+\))?[sdr]")
+ARABIC = re.compile(r"[\u0600-\u06FF]")
+
+# Files where Arabic is data rather than text a person reads. Each one needs a
+# reason, because the reason is the thing that stops the next Arabic string
+# from being written straight into the code with no English original.
+ARABIC_IS_DATA = {
+    "usr/lib/zient/text/zienttext.py": "the folding table that makes Arabic search work",
+    "usr/lib/zient/launcher/zientlauncher.py": "the words a calculator accepts as 'in'",
+    "usr/lib/zient/firstrun/zientfirstrun.py": "the name of Arabic, written in Arabic",
+}
 
 
 def load_module(name, path):
@@ -108,6 +119,51 @@ def msgids(domain):
             ):
                 found.add(node.args[0].value)
     return found
+
+
+class EnglishFirst(unittest.TestCase):
+    """The other direction of the same bug.
+
+    English is the source language: every string a person reads starts as
+    English, goes through gettext, and has an Arabic translation beside it. An
+    Arabic string written straight into the code has no English original, so an
+    English session would show Arabic, and no catalogue would ever tell anyone.
+    """
+
+    def test_no_msgid_contains_arabic(self):
+        for domain, paths in SOURCES.items():
+            for path in paths:
+                tree = ast.parse(path.read_text(encoding="utf-8"))
+                for node in ast.walk(tree):
+                    if not isinstance(node, ast.Call) or not node.args:
+                        continue
+                    called = (isinstance(node.func, ast.Name) and node.func.id == "_") or (
+                        isinstance(node.func, ast.Attribute) and node.func.attr == "_")
+                    argument = node.args[0]
+                    if not called or not isinstance(argument, ast.Constant):
+                        continue
+                    if isinstance(argument.value, str) and ARABIC.search(argument.value):
+                        self.fail("%s: %r is an Arabic msgid; the English original is missing"
+                                  % (path.name, argument.value))
+
+    def test_arabic_in_the_code_is_data_not_text(self):
+        base = ROOT / "mkosi.extra"
+        found = {}
+        for path in sorted(base.rglob("*")):
+            if not path.is_file() or path.suffix not in ("", ".py"):
+                continue
+            try:
+                text = path.read_text(encoding="utf-8")
+            except (UnicodeDecodeError, OSError):
+                continue
+            if ARABIC.search(text):
+                found[str(path.relative_to(base))] = True
+        unexplained = sorted(set(found) - set(ARABIC_IS_DATA))
+        self.assertEqual(unexplained, [],
+                         "Arabic appears in code with no English original and no reason: %s"
+                         % unexplained)
+        stale = sorted(set(ARABIC_IS_DATA) - set(found))
+        self.assertEqual(stale, [], "these files no longer carry Arabic: %s" % stale)
 
 
 class Catalogues(unittest.TestCase):

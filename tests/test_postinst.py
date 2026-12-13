@@ -36,7 +36,7 @@ LIB = EXTRA / "usr/lib/zient"
 # record what they were asked to do instead. glib-compile-schemas is in the
 # list because a fake root has the override but not GNOME's schemas, so the
 # real one would have nothing to compile and would say so.
-STUBS = ("systemctl", "dconf", "fc-cache", "glib-compile-schemas")
+STUBS = ("systemctl", "dconf", "fc-cache", "glib-compile-schemas", "locale-gen")
 
 
 class FakeRoot(unittest.TestCase):
@@ -141,6 +141,13 @@ class FakeRoot(unittest.TestCase):
                             "%s was never asked for: %s" % (expected, calls))
         for call in calls:
             self.assertIn("--root=%s" % self.root, call)
+
+    def test_the_locales_are_generated(self):
+        """A language the wizard offers has to exist on the machine before it
+        is offered: without locale-gen, choosing Arabic sets LANG and the
+        session still comes up in English."""
+        self.assertEqual(self.called("locale-gen"), [""])
+        self.assertIn("ar_EG.UTF-8", (self.root / "etc/locale.gen").read_text())
 
     def test_the_shortcut_profile_is_compiled(self):
         self.assertIn("update", self.called("dconf"))

@@ -1,0 +1,11 @@
+# Locales the image generates.
+#
+# English is the system default (mkosi.conf, Locale=). Arabic is generated here
+# because a language a person can pick at first run has to exist on the machine
+# before they pick it: without this, choosing Arabic sets LANG=ar_EG.UTF-8 and
+# the session still comes up in English, because glibc has no such locale and
+# gettext silently falls back to C.
+#
+# The charset is UTF-8 for both. Arabic in ISO-8859-6 would be a downgrade.
+en_US.UTF-8 UTF-8
+ar_EG.UTF-8 UTF-8

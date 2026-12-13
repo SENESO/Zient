@@ -33,6 +33,15 @@ if [ -f "$R/usr/share/zient/boot/grub.cfg" ]; then
     install -m 0644 "$R/usr/share/zient/boot/grub.cfg" "$R/efi/grub/grub.cfg"
 fi
 
+# --- locales ---------------------------------------------------------------
+# /etc/locale.gen ships in mkosi.extra, and mkosi generates the locale named by
+# Locale= in mkosi.conf. That covers English; this covers every other language
+# a person can pick at first run.
+if command -v locale-gen >/dev/null 2>&1; then
+    locale-gen >/dev/null 2>&1 || say "WARNING: locale-gen failed; only the default locale exists"
+    say "generated the locales in /etc/locale.gen"
+fi
+
 # --- desktop defaults ------------------------------------------------------
 # The gschema override lands after dpkg's trigger has run, so compile again.
 if command -v glib-compile-schemas >/dev/null 2>&1; then
