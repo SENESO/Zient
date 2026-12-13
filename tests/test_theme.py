@@ -1,0 +1,88 @@
+"""The design tokens, and the rule that keeps them honest.
+
+Two failures this catches. A colour that exists in one mode and not the other,
+which is how a light theme ends up with one invisible label. And a surface of
+ours that hard-codes a colour instead of using a token, which is how a theme
+stops being a theme and becomes a pile of exceptions.
+"""
+
+import json
+import re
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+TOKENS = ROOT / "mkosi.extra/usr/share/zient/theme/tokens.json"
+DOC = ROOT / "docs/design-language.md"
+THEME_DIR = ROOT / "mkosi.extra/usr/share/zient/theme"
+
+# Colours are allowed in the token file and nowhere else.
+HEX = re.compile(r"#[0-9A-Fa-f]{3,8}\b")
+RGBA = re.compile(r"rgba?\(")
+
+
+class Tokens(unittest.TestCase):
+    def setUp(self):
+        self.document = json.loads(TOKENS.read_text(encoding="utf-8"))
+        self.light = self.document["modes"]["light"]
+        self.dark = self.document["modes"]["dark"]
+
+    def test_both_modes_define_the_same_names(self):
+        self.assertEqual(sorted(self.light), sorted(self.dark),
+                         "a token that exists in one mode only")
+
+    def test_every_token_has_a_value_in_both_modes(self):
+        for mode, values in self.document["modes"].items():
+            for name, value in values.items():
+                self.assertTrue(str(value).strip(), "%s: %s is empty" % (mode, name))
+
+    def test_the_material_differs_between_the_modes(self):
+        # Light is not dark with the numbers flipped: the tint, the rim and the
+        # shadow all have to differ, or one of them is wrong.
+        for token in ("material-tint", "rim", "shadow", "accent"):
+            self.assertNotEqual(self.light[token], self.dark[token], token)
+
+    def test_the_radii_and_motion_are_defined_once(self):
+        for group in ("radii", "motion", "ladder"):
+            self.assertIn(group, self.document)
+
+    def test_the_ladder_goes_from_glass_to_opaque(self):
+        ladder = self.document["ladder"]
+        self.assertEqual([rung["rung"] for rung in ladder], [1, 2, 3, 4])
+        self.assertEqual(ladder[0]["blur"], "24px")
+        self.assertEqual(ladder[-1]["blur"], "0px")
+
+
+class NoHardCodedColours(unittest.TestCase):
+    """Every surface we own draws from the tokens."""
+
+    def test_only_the_token_file_carries_colours(self):
+        offenders = []
+        for path in THEME_DIR.rglob("*"):
+            if path.is_file() and path.name != "tokens.json":
+                text = path.read_text(encoding="utf-8", errors="replace")
+                if HEX.search(text) or RGBA.search(text):
+                    offenders.append(str(path.relative_to(ROOT)))
+        self.assertEqual(offenders, [])
+
+
+class TheDocument(unittest.TestCase):
+    def test_the_document_covers_what_it_must(self):
+        doc = DOC.read_text(encoding="utf-8")
+        for section in ("المادة", "الحركة", "ميزانية الأداء", "الوضع الليلي",
+                        "فين الشل مش قادر", "شكله رخيص", "الحراس"):
+            self.assertIn(section, doc)
+
+    def test_the_unverified_numbers_are_marked_unverified(self):
+        doc = DOC.read_text(encoding="utf-8")
+        self.assertIn("مش متأكد", doc)
+        self.assertGreaterEqual(doc.count("مش متأكد"), 4)
+
+    def test_it_names_what_the_shell_cannot_do_and_what_it_costs(self):
+        doc = DOC.read_text(encoding="utf-8")
+        self.assertIn("mutter", doc)
+        self.assertIn("المستوى التالت", doc)
+
+
+if __name__ == "__main__":
+    unittest.main()
