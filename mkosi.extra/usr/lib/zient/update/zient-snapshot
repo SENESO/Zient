@@ -53,7 +53,7 @@ def cmd_create(args):
         print(_("btrfs is not available; this system cannot snapshot"), file=sys.stderr)
         return 2
     if not args.dry_run and os.geteuid() != 0:
-        print(_("snapshots need root"), file=sys.stderr)
+        print(_("this needs an administrator's approval, and it was not given"), file=sys.stderr)
         return 2
     snap.SNAPSHOT_DIR.mkdir(parents=True, exist_ok=True)
     identifier = snap.snapshot_id(args.reason)

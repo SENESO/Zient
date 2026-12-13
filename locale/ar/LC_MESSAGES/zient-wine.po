@@ -76,8 +76,8 @@ msgstr "تجاوز %s = %s"
 msgid "plan for %s (%s)"
 msgstr "خطة %s (%s)"
 
-msgid "prefix root"
-msgstr "مجلد الـ prefixes"
+msgid "where the Windows files live"
+msgstr "مكان ملفات ويندوز"
 
 msgid "recipe status is broken"
 msgstr "حالة الـ recipe: broken"

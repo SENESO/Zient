@@ -152,7 +152,7 @@ def route(catalog, app, prefer=None, have=None):
         if name == "flatpak":
             return "flatpak", _("flatpak is installed, so a signed remote keeps it updated")
         if name == "apt":
-            return "apt", _("apt installs it from the Ubuntu archive, so it updates with the system")
+            return "apt", _("it installs with the system, so it updates with it")
         if name == "appimage":
             return "appimage", _("flatpak is not installed, so the AppImage is downloaded and checked instead")
         if name == "deb":

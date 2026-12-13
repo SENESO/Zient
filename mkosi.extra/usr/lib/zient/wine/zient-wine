@@ -627,7 +627,7 @@ def cmd_doctor(recipes, runtimes, args):
     checks.append((_("winetricks"), shutil.which("winetricks") or _("not found")))
     checks.append((_("steam"), shutil.which("steam") or _("not found")))
     checks.append((_("umu-launcher"), shutil.which("umu-run") or _("not found (Proton outside Steam needs it)")))
-    checks.append((_("prefix root"), str(Path(args.prefix_root).expanduser())))
+    checks.append((_("where the Windows files live"), str(Path(args.prefix_root).expanduser())))
     checks.append((_("recipes"), str(len(recipes))))
     bad = [recipe["id"] for recipe in recipes.values() if validate_recipe(recipe)]
     checks.append((_("recipes failing the schema"), ", ".join(bad) if bad else _("none")))

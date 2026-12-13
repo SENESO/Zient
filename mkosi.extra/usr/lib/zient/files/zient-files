@@ -32,7 +32,7 @@ def run_action(action, dry_run=False):
     if needs_root(argv) and os.geteuid() != 0:
         pkexec = shutil.which("pkexec")
         if not pkexec:
-            print(zientfiles._("this needs root and pkexec is not installed"), file=sys.stderr)
+            print(zientfiles._("this change needs an administrator's approval, and the prompt that asks for it is not on this machine"), file=sys.stderr)
             return 2
         argv = [pkexec, *argv]
     print("$ " + " ".join(argv))

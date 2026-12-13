@@ -162,7 +162,7 @@ class Routes(unittest.TestCase):
         steam = store.find(self.catalog, "steam")
         route, reason = store.route(self.catalog, steam, have={"flatpak": False, "apt": True})
         self.assertEqual(route, "apt")
-        self.assertIn("apt", reason)
+        self.assertIn("with the system", reason)
 
     def test_a_utility_with_no_flatpak_build_uses_apt(self):
         calc = store.find(self.catalog, "gnome-calculator")

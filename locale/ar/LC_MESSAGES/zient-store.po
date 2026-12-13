@@ -22,8 +22,8 @@ msgstr "%s يطابق أكثر من تطبيق: %s"
 msgid "apt could not satisfy the dependencies, so nothing was installed"
 msgstr "apt لم يستطع تلبية الاعتماديات، فلم يُثبّت شيء"
 
-msgid "apt installs it from the Ubuntu archive, so it updates with the system"
-msgstr "apt يركّبه من أرشيف أوبنتو، فيتحدث مع النظام"
+msgid "it installs with the system, so it updates with it"
+msgstr "بيتثبت مع النظام، فبيتحدّث معاه"
 
 msgid "apt stopped before it changed anything"
 msgstr "apt توقف قبل أن يغيّر أي شيء"

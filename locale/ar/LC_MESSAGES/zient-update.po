@@ -127,8 +127,8 @@ msgstr "نفّذ: zient-update rollback"
 msgid "snapshot taken: %s"
 msgstr "تم أخذ snapshot: %s"
 
-msgid "snapshots need root"
-msgstr "الـ snapshots تحتاج صلاحيات root"
+msgid "this needs an administrator's approval, and it was not given"
+msgstr "هذا يحتاج موافقة مدير النظام، ولم تُعطَ"
 
 msgid "the boot menu is back to the normal entry"
 msgstr "قائمة الإقلاع رجعت للمدخل العادي"
