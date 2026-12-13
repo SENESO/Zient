@@ -8,16 +8,16 @@ msgstr ""
 "Plural-Forms: nplurals=6; plural=(n==0 ? 0 : n==1 ? 1 : n==2 ? 2 : n%100>=3 && n%100<=10 ? 3 : n%100>=11 ? 4 : 5);\n"
 
 msgid "%s is not valid JSON: %s"
-msgstr "%s مش JSON صالح: %s"
+msgstr "%s ليس JSON صالحًا: %s"
 
 msgid "(not applied)"
-msgstr "(مش مطبّق)"
+msgstr "(غير مطبّق)"
 
 msgid "board"
-msgstr "البورد"
+msgstr "اللوحة الأم"
 
 msgid "cmdline"
-msgstr "سطر أوامر الكيرنل"
+msgstr "سطر أوامر النواة"
 
 msgid "cpu"
 msgstr "المعالج"
@@ -29,13 +29,13 @@ msgid "firmware"
 msgstr "الفرموير"
 
 msgid "gpu"
-msgstr "كارت الشاشة"
+msgstr "بطاقة الرسوميات"
 
 msgid "hardware database not found at %s"
-msgstr "قاعدة بيانات الهاردوير مش موجودة في %s"
+msgstr "قاعدة بيانات الهاردوير غير موجودة في %s"
 
 msgid "kernel"
-msgstr "الكيرنل"
+msgstr "النواة"
 
 msgid "machine"
 msgstr "الجهاز"
@@ -44,19 +44,19 @@ msgid "memory"
 msgstr "الذاكرة"
 
 msgid "modules"
-msgstr "الموديولات"
+msgstr "الوحدات"
 
 msgid "none"
-msgstr "مفيش"
+msgstr "لا يوجد"
 
 msgid "none found"
-msgstr "مفيش"
+msgstr "لا يوجد"
 
 msgid "off"
-msgstr "مقفول"
+msgstr "متوقف"
 
 msgid "on"
-msgstr "شغال"
+msgstr "مفعّل"
 
 msgid "packages"
 msgstr "الحزم"
@@ -77,7 +77,7 @@ msgid "support"
 msgstr "الدعم"
 
 msgid "unknown"
-msgstr "مش معروف"
+msgstr "غير معروف"
 
 msgid "unknown machine"
 msgstr "جهاز غير معروف"

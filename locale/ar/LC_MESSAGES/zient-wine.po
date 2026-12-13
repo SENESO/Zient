@@ -8,22 +8,22 @@ msgstr ""
 "Plural-Forms: nplurals=6; plural=(n==0 ? 0 : n==1 ? 1 : n==2 ? 2 : n%100>=3 && n%100<=10 ? 3 : n%100>=11 ? 4 : 5);\n"
 
 msgid "%s: ready to install"
-msgstr "%s: جاهز للتركيب"
+msgstr "%s: جاهز للتثبيت"
 
 msgid "(--allow-unverified overrides the checks, not your judgement)"
-msgstr "(--allow-unverified بيتخطى الفحوصات، مش حكمك)"
+msgstr "(--allow-unverified يتجاوز الفحوصات، وليس حكمك)"
 
 msgid "actual   %s"
 msgstr "الموجود  %s"
 
 msgid "cannot plan %s: %s"
-msgstr "مش قادر أخطط %s: %s"
+msgstr "تعذّر إعداد خطة لـ %s: %s"
 
 msgid "copy %s to %s"
 msgstr "نسخ %s إلى %s"
 
 msgid "could not read a version out of %s; expected Wine %s or newer"
-msgstr "مش قادر أقرا نسخة من %s؛ المطلوب Wine %s أو أحدث"
+msgstr "تعذّرت قراءة الإصدار من %s؛ المطلوب Wine %s أو أحدث"
 
 msgid "create prefix %s"
 msgstr "إنشاء prefix في %s"
@@ -32,40 +32,40 @@ msgid "expected %s"
 msgstr "المتوقع  %s"
 
 msgid "failed (optional, continuing): exit %d"
-msgstr "فشل (اختياري، هنكمل): خروج %d"
+msgstr "فشل (اختياري، وتتم المتابعة): رمز الخروج %d"
 
 msgid "initialise the prefix"
 msgstr "تهيئة الـ prefix"
 
 msgid "install.sha256 is empty: nothing would verify the installer"
-msgstr "install.sha256 فاضي: مفيش حاجة هتتحقق من المثبّت"
+msgstr "الحقل install.sha256 فارغ: لا شيء سيتحقق من المثبّت"
 
 msgid "jsonschema available"
-msgstr "jsonschema موجود"
+msgstr "jsonschema متوفر"
 
 msgid "jsonschema missing, falling back to key checks"
-msgstr "jsonschema مش موجود، هنفحص المفاتيح الأساسية بس"
+msgstr "jsonschema غير متوفر، وسيتم فحص الحقول الأساسية فقط"
 
 msgid "known: %s"
 msgstr "المعروف: %s"
 
 msgid "launcher written to %s"
-msgstr "الاختصار اتكتب في %s"
+msgstr "تم إنشاء الاختصار في %s"
 
 msgid "no recipes found in: %s"
-msgstr "مفيش recipes في: %s"
+msgstr "لا توجد recipes في: %s"
 
 msgid "no wine binary found; pass --wine or install wine64"
-msgstr "مفيش wine؛ مرّر --wine أو ثبّت wine64"
+msgstr "لا يوجد ملف wine؛ مرّر --wine أو ثبّت wine64"
 
 msgid "none"
-msgstr "مفيش"
+msgstr "لا يوجد"
 
 msgid "not found"
-msgstr "مش موجود"
+msgstr "غير موجود"
 
 msgid "not found (Proton outside Steam needs it)"
-msgstr "مش موجود (Proton خارج Steam محتاجه)"
+msgstr "غير موجود (Proton خارج Steam يحتاجه)"
 
 msgid "ok"
 msgstr "تم"
@@ -83,31 +83,31 @@ msgid "recipe status is broken"
 msgstr "حالة الـ recipe: broken"
 
 msgid "recipe status is draft: the installer, the checksum or the runtime is still unknown"
-msgstr "حالة الـ recipe: draft، المثبّت أو الـ checksum أو الـ runtime لسه مش معروف"
+msgstr "حالة الـ recipe: draft، فالمثبّت أو الـ checksum أو الـ runtime غير معروف بعد"
 
 msgid "recipes"
 msgstr "الـ recipes"
 
 msgid "recipes failing the schema"
-msgstr "recipes فاشلة في الـ schema"
+msgstr "recipes لا تطابق الـ schema"
 
 msgid "run %s"
 msgstr "تشغيل %s"
 
 msgid "run it with: zient-wine run %s"
-msgstr "شغّله بـ: zient-wine run %s"
+msgstr "شغّله بالأمر: zient-wine run %s"
 
 msgid "run the installer %s"
 msgstr "تشغيل المثبّت %s"
 
 msgid "runtime %s has no command configured in runtimes.json"
-msgstr "الـ runtime %s مفيهوش command في runtimes.json"
+msgstr "الـ runtime ‏%s ليس له command في runtimes.json"
 
 msgid "runtime %s has no command configured; fill it in runtimes.json before installing"
-msgstr "الـ runtime %s مفيهوش command؛ املاها في runtimes.json قبل التركيب"
+msgstr "الـ runtime ‏%s ليس له command؛ املأه في runtimes.json قبل التثبيت"
 
 msgid "runtime needs Wine %s, this machine has %s"
-msgstr "الـ runtime محتاج Wine %s، والجهاز فيه %s"
+msgstr "الـ runtime يحتاج Wine %s، والجهاز يحتوي على %s"
 
 msgid "schema validation"
 msgstr "فحص الـ schema"
@@ -116,28 +116,28 @@ msgid "set %s\\%s"
 msgstr "ضبط %s\\%s"
 
 msgid "set Windows version to %s"
-msgstr "ضبط نسخة ويندوز على %s"
+msgstr "ضبط إصدار ويندوز على %s"
 
 msgid "start Steam and install the title"
-msgstr "تشغيل Steam وتركيب اللعبة"
+msgstr "تشغيل Steam وتثبيت اللعبة"
 
 msgid "steam"
 msgstr "Steam"
 
 msgid "the installer file was not found"
-msgstr "ملف المثبّت مش موجود"
+msgstr "ملف المثبّت غير موجود"
 
 msgid "the installer is licensed media; put %s in %s or pass --installer"
-msgstr "المثبّت وسائط مرخّصة؛ حط %s في %s أو مرّر --installer"
+msgstr "المثبّت وسائط مرخّصة؛ ضع %s في %s أو مرّر --installer"
 
 msgid "this recipe needs winetricks and it is not installed"
-msgstr "الـ recipe محتاجة winetricks وهو مش مثبّت"
+msgstr "هذه الـ recipe تحتاج winetricks وهو غير مثبّت"
 
 msgid "this recipe uses winetricks and winetricks is not installed"
-msgstr "الـ recipe بتستخدم winetricks وهو مش مثبّت"
+msgstr "هذه الـ recipe تستخدم winetricks وهو غير مثبّت"
 
 msgid "this runtime has no command configured"
-msgstr "الـ runtime ده مفيهوش command"
+msgstr "هذا الـ runtime ليس له command"
 
 msgid "umu-launcher"
 msgstr "umu-launcher"
@@ -158,28 +158,28 @@ msgid "winetricks %s"
 msgstr "winetricks %s"
 
 msgid "would run %d steps for %s; add --yes to do it"
-msgstr "هيتنفّذ %d خطوة لـ %s؛ ضيف --yes للتنفيذ"
+msgstr "سيتم تنفيذ %d خطوة لـ %s؛ أضف --yes للتنفيذ"
 
 msgid "zient-wine: %s has no launch command"
-msgstr "zient-wine: %s مفيهوش أمر تشغيل"
+msgstr "zient-wine: ‏%s ليس له أمر تشغيل"
 
 msgid "zient-wine: cannot read %s: %s"
-msgstr "zient-wine: مش قادر أقرا %s: %s"
+msgstr "zient-wine: تعذّرت قراءة %s: %s"
 
 msgid "zient-wine: checksum mismatch for %s"
-msgstr "zient-wine: الـ checksum مش مطابق لـ %s"
+msgstr "zient-wine: الـ checksum غير مطابق لـ %s"
 
 msgid "zient-wine: no recipe called %s"
-msgstr "zient-wine: مفيش recipe اسمها %s"
+msgstr "zient-wine: لا توجد recipe بالاسم %s"
 
 msgid "zient-wine: no wine binary found"
-msgstr "zient-wine: مفيش wine"
+msgstr "zient-wine: لا يوجد ملف wine"
 
 msgid "zient-wine: refusing to install %s:"
-msgstr "zient-wine: رافض يثبّت %s:"
+msgstr "zient-wine: يرفض تثبيت %s:"
 
 msgid "zient-wine: runtime %s has no command configured"
-msgstr "zient-wine: الـ runtime %s مفيهوش command"
+msgstr "zient-wine: الـ runtime ‏%s ليس له command"
 
 msgid "zient-wine: step failed with exit %d: %s"
-msgstr "zient-wine: خطوة فشلت بكود %d: %s"
+msgstr "zient-wine: فشلت خطوة برمز الخروج %d: %s"

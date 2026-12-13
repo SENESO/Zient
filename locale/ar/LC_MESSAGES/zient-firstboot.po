@@ -8,43 +8,43 @@ msgstr ""
 "Plural-Forms: nplurals=6; plural=(n==0 ? 0 : n==1 ? 1 : n==2 ? 2 : n%100>=3 && n%100<=10 ? 3 : n%100>=11 ? 4 : 5);\n"
 
 msgid "(not applied)"
-msgstr "(مش مطبّق)"
+msgstr "(غير مطبّق)"
 
 msgid "Zient first boot report"
 msgstr "تقرير أول تشغيل لـ Zient"
 
 msgid "cmdline"
-msgstr "سطر أوامر الكيرنل"
+msgstr "سطر أوامر النواة"
 
 msgid "device id"
 msgstr "معرّف الجهاز"
 
 msgid "kernel"
-msgstr "الكيرنل"
+msgstr "النواة"
 
 msgid "machine"
 msgstr "الجهاز"
 
 msgid "modules"
-msgstr "الموديولات"
+msgstr "الوحدات"
 
 msgid "none"
-msgstr "مفيش"
+msgstr "لا يوجد"
 
 msgid "note: %s"
 msgstr "ملاحظة: %s"
 
 msgid "off"
-msgstr "مقفول"
+msgstr "متوقف"
 
 msgid "on"
-msgstr "شغال"
+msgstr "مفعّل"
 
 msgid "packages"
 msgstr "الحزم"
 
 msgid "pending: %s"
-msgstr "مستني: %s"
+msgstr "قيد الانتظار: %s"
 
 msgid "profiles"
 msgstr "البروفايلات"
@@ -59,13 +59,13 @@ msgid "support"
 msgstr "الدعم"
 
 msgid "the retry timer will keep trying every 30 minutes"
-msgstr "هيجرّب تاني كل ٣٠ دقيقة"
+msgstr "ستتم إعادة المحاولة كل ٣٠ دقيقة"
 
 msgid "unknown"
-msgstr "مش معروف"
+msgstr "غير معروف"
 
 msgid "unknown machine"
 msgstr "جهاز غير معروف"
 
 msgid "would install %s (dry run, nothing changed)"
-msgstr "هيتركّب %s (تجربة، مفيش حاجة اتغيرت)"
+msgstr "سيتم تثبيت %s (تجربة، لم يتغير شيء)"
