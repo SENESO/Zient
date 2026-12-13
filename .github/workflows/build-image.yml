@@ -1,0 +1,269 @@
+# Build the Zient image on a GitHub-hosted runner, boot it headless, keep the
+# four screenshots, and write everything that happened to a ci-results branch.
+#
+# Two facts about the runner this is written against, both from runner research
+# rather than documentation:
+#   * /dev/kvm exists on amd64 ubuntu-latest and works, but the runner user is
+#     not in the kvm group, so the udev rule below is required, not optional.
+#     It is undocumented, so the KVM step fails loudly instead of silently
+#     dropping to emulation.
+#   * a private repository gets a 2-core runner with about 14 GB free on /. The
+#     free-space step deletes the preinstalled toolchains and prints the real
+#     number before and after. If that number is under the 60 GB the docs ask
+#     for, the report says so and the build proceeds with what exists.
+#
+# The workflow never pushes to main. Its only write is the ci-results branch,
+# so a run can be read without access to the Actions API: pull the branch and
+# the newest run is in runs/ and in latest/.
+name: build-image
+
+on:
+  workflow_dispatch:
+    inputs:
+      capture:
+        description: "boot the image and take the four screenshots"
+        type: boolean
+        default: true
+  push:
+    branches: [main]
+    paths:
+      - "mkosi.conf"
+      - "mkosi.conf.d/**"
+      - "mkosi.extra/**"
+      - "mkosi.repart/**"
+      - "mkosi.postinst.chroot"
+      - "mkosi.version"
+      - "tools/build-image.sh"
+      - "tools/run-vm.sh"
+      - "tools/capture-screenshots.sh"
+      - ".github/workflows/build-image.yml"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: build-image-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Start the status log
+        run: |
+          set -eu
+          : > ci-status.txt
+          mkdir -p ci-facts screenshots
+          printf 'run %s attempt %s on %s at %s\n' \
+            "$GITHUB_RUN_NUMBER" "$GITHUB_RUN_ATTEMPT" "$GITHUB_SHA" "$(date -u +%FT%TZ)" >> ci-status.txt
+
+      - name: Disk space before
+        run: |
+          set -eu
+          mark() { printf '%s %s\n' "$*" "$(date -u +%H:%M:%S)" >> ci-status.txt; }
+          mark "start: disk before"
+          df -Pk / | awk 'NR==2 {printf "free_before_gb=%d\n", $4/1024/1024}' | tee ci-facts/disk.txt
+          mark "done: disk before"
+
+      - name: Free disk space
+        run: |
+          set -eu
+          mark() { printf '%s %s\n' "$*" "$(date -u +%H:%M:%S)" >> ci-status.txt; }
+          mark "start: free disk space"
+          before=$(df -Pk / | awk 'NR==2 {print $4}')
+          sudo rm -rf \
+            /usr/share/dotnet \
+            /usr/local/lib/android \
+            /opt/ghc \
+            /opt/hostedtoolcache \
+            /usr/local/.ghcup \
+            /usr/lib/jvm \
+            /usr/share/swift \
+            /usr/local/share/boost \
+            /opt/az \
+            /usr/local/aws-cli \
+            /usr/share/miniconda \
+            /opt/microsoft \
+            /usr/local/lib/node_modules \
+            /var/lib/docker 2>/dev/null || true
+          sudo apt-get clean
+          after=$(df -Pk / | awk 'NR==2 {print $4}')
+          free_gb=$((after / 1024 / 1024))
+          freed_gb=$(( (after - before) / 1024 / 1024 ))
+          {
+            printf 'free_before_gb=%d\n' "$((before / 1024 / 1024))"
+            printf 'free_after_gb=%d\n' "$free_gb"
+            printf 'freed_gb=%d\n' "$freed_gb"
+          } > ci-facts/disk.txt
+          df -h / >> ci-facts/disk.txt
+          cat ci-facts/disk.txt | tee -a "$GITHUB_STEP_SUMMARY"
+          echo "FREE_GB=$free_gb" >> "$GITHUB_ENV"
+          if [ "$free_gb" -lt 60 ]; then
+            printf '::warning::%d GB free after cleanup, below the 60 GB docs/building.md asks for. The build runs anyway and the log will show what it ran out of.\n' "$free_gb"
+            printf 'shortfall_gb=%d\n' "$((60 - free_gb))" >> ci-facts/disk.txt
+          fi
+          mark "done: free disk space, ${free_gb} GB free"
+
+      - name: Install mkosi
+        run: |
+          set -eu
+          mark() { printf '%s %s\n' "$*" "$(date -u +%H:%M:%S)" >> ci-status.txt; }
+          mark "start: install mkosi"
+          candidate=$(apt-cache policy mkosi 2>/dev/null | awk '/Candidate:/ {print $2}')
+          major=${candidate%%.*}
+          if [ -n "$candidate" ] && [ "$candidate" != "(none)" ] && [ "${major:-0}" -ge 26 ] 2>/dev/null; then
+            sudo apt-get install -y mkosi
+            source="apt $candidate"
+          else
+            # 24.04 ships mkosi 20.2, and mkosi.conf needs MinimumVersion=26.
+            sudo apt-get install -y python3-pip
+            sudo python3 -m pip install --break-system-packages "mkosi>=26"
+            source="pip $(mkosi --version)"
+          fi
+          {
+            printf 'mkosi_source=%s\n' "$source"
+            printf 'mkosi_version=%s\n' "$(mkosi --version)"
+            printf 'systemd_version=%s\n' "$(systemctl --version | head -1)"
+            printf 'runner_os=%s\n' "$(lsb_release -ds)"
+          } > ci-facts/versions.txt
+          cat ci-facts/versions.txt | tee -a "$GITHUB_STEP_SUMMARY"
+          mark "done: install mkosi ($(mkosi --version))"
+
+      - name: Enable KVM and install qemu
+        run: |
+          set -eu
+          mark() { printf '%s %s\n' "$*" "$(date -u +%H:%M:%S)" >> ci-status.txt; }
+          mark "start: enable kvm"
+          if [ -e /dev/kvm ]; then
+            printf 'kvm_present=yes\n' > ci-facts/kvm.txt
+            echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' \
+              | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+            sudo udevadm control --reload-rules
+            sudo udevadm trigger --name-match=kvm
+            sudo apt-get install -y qemu-system-x86 ovmf
+            if [ -w /dev/kvm ]; then
+              printf 'kvm_writable=yes\n' >> ci-facts/kvm.txt
+            else
+              printf 'kvm_writable=no\n' >> ci-facts/kvm.txt
+              printf '::error::/dev/kvm exists but is not writable after the udev rule\n'
+              exit 1
+            fi
+          else
+            printf 'kvm_present=no\nkvm_writable=no\n' > ci-facts/kvm.txt
+            printf '::error::/dev/kvm is absent on this runner, so the guest could only run emulated.\n'
+            exit 1
+          fi
+          printf 'qemu=%s\n' "$(qemu-system-x86_64 --version | head -1)" >> ci-facts/kvm.txt
+          cat ci-facts/kvm.txt | tee -a "$GITHUB_STEP_SUMMARY"
+          mark "done: enable kvm"
+
+      - name: Build the image
+        run: |
+          set -eu
+          mark() { printf '%s %s\n' "$*" "$(date -u +%H:%M:%S)" >> ci-status.txt; }
+          mark "start: build"
+          set -o pipefail
+          sudo tools/build-image.sh --min-free-gb "$FREE_GB" 2>&1 | tee mkosi-build.log
+          mark "done: build"
+          ls -l mkosi.output/ >> ci-facts/image.txt 2>&1 || printf 'mkosi.output is empty\n' >> ci-facts/image.txt
+
+      - name: Boot headless and take the four screenshots
+        if: ${{ github.event_name != 'workflow_dispatch' || inputs.capture }}
+        run: |
+          set -eu
+          mark() { printf '%s %s\n' "$*" "$(date -u +%H:%M:%S)" >> ci-status.txt; }
+          mark "start: boot and capture"
+          MEMORY=4096 CPUS=2 tools/capture-screenshots.sh screenshots
+          mark "done: boot and capture"
+          ls -l screenshots/ >> ci-facts/image.txt 2>&1 || true
+
+      - name: Upload screenshots and the build log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: zient-screenshots
+          if-no-files-found: warn
+          path: |
+            screenshots/*.png
+            screenshots/vm.log
+            mkosi-build.log
+            ci-facts/*.txt
+
+      - name: Write the run report to ci-results
+        if: always()
+        env:
+          TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -eu
+          mark() { printf '%s %s\n' "$*" "$(date -u +%H:%M:%S)" >> ci-status.txt; }
+          mark "start: write the report"
+
+          status=unknown
+          if grep -q "done: boot and capture" ci-status.txt; then status="captured"
+          elif grep -q "done: build" ci-status.txt; then status="built, no screenshots"
+          elif grep -q "done: enable kvm" ci-status.txt; then status="built nothing: failed after kvm"
+          elif grep -q "done: install mkosi" ci-status.txt; then status="failed at kvm"
+          elif grep -q "done: free disk space" ci-status.txt; then status="failed installing mkosi"
+          else status="failed before the build"; fi
+          last=$(tail -1 ci-status.txt)
+          mark "done: write the report ($status)"
+
+          work=$(mktemp -d)
+          remote="https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+          git config --global user.name "zient-ci"
+          git config --global user.email "ci@zient.invalid"
+          if ! git clone --depth 1 --branch ci-results "$remote" "$work" 2>/dev/null; then
+            git clone --depth 1 "$remote" "$work"
+            git -C "$work" checkout --orphan ci-results
+            git -C "$work" rm -rf . >/dev/null 2>&1 || true
+          fi
+
+          run_dir="$work/runs/${GITHUB_RUN_NUMBER}-${GITHUB_RUN_ATTEMPT}"
+          rm -rf "$run_dir" "$work/latest"
+          mkdir -p "$run_dir" "$work/latest"
+
+          # The facts, the status, and the tail of the build log.
+          cp -r ci-facts "$run_dir/facts" 2>/dev/null || mkdir -p "$run_dir/facts"
+          cp ci-status.txt "$run_dir/status.txt"
+          if [ -f mkosi-build.log ]; then
+            tail -300 mkosi-build.log > "$run_dir/build-tail.txt"
+          else
+            printf 'no build log: the build step did not run\n' > "$run_dir/build-tail.txt"
+          fi
+          if [ -f screenshots/vm.log ]; then
+            tail -200 screenshots/vm.log > "$run_dir/vm-tail.txt"
+          fi
+          for shot in screenshots/*.png; do
+            [ -e "$shot" ] && cp "$shot" "$run_dir/"
+          done
+
+          {
+            printf '# Run %s, attempt %s\n\n' "$GITHUB_RUN_NUMBER" "$GITHUB_RUN_ATTEMPT"
+            printf '* status: **%s**\n' "$status"
+            printf '* commit: `%s`\n' "$GITHUB_SHA"
+            printf '* last line of the status log: `%s`\n' "$last"
+            printf '* started: %s\n\n' "$(head -1 ci-status.txt)"
+            for fact in "$run_dir"/facts/*.txt; do
+              [ -e "$fact" ] || continue
+              printf '## %s\n\n```\n' "$(basename "$fact" .txt)"
+              cat "$fact"
+              printf '```\n\n'
+            done
+            printf '## what happened, in order\n\n```\n'
+            cat ci-status.txt
+            printf '```\n\n## tail of the build log\n\n```\n'
+            cat "$run_dir/build-tail.txt"
+            printf '```\n'
+          } > "$run_dir/report.md"
+
+          # latest/ mirrors the newest run so one pull shows what happened.
+          cp -r "$run_dir/." "$work/latest/"
+          cp "$run_dir/report.md" "$work/STATUS.md"
+
+          git -C "$work" add -A
+          git -C "$work" commit -m "run ${GITHUB_RUN_NUMBER}: ${status}"
+          git -C "$work" push origin HEAD:ci-results

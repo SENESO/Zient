@@ -8,6 +8,8 @@
 #
 #   tools/run-vm.sh --image mkosi.output/zient_26.04.raw
 #   tools/run-vm.sh --image ... --screenshot 1-desktop.png
+#   tools/run-vm.sh --image ... --headless      no window, no VNC, for CI
+#   tools/run-vm.sh --image ... --allow-tcg     run without KVM (about 10x slower)
 #
 # A guest wants 4 GB: GNOME Shell with the overview open is not happy below it.
 # The disk needs 60 GB free on the host, half of it for the image and half for
@@ -18,6 +20,8 @@ IMAGE=""
 MEMORY=4096
 CPUS=2
 DISPLAY_BACKEND=gtk
+HEADLESS=0
+ALLOW_TCG=0
 SCREENSHOT=""
 MONITOR=""
 
@@ -30,6 +34,8 @@ while [ $# -gt 0 ]; do
         --memory) MEMORY=$2; shift 2 ;;
         --cpus) CPUS=$2; shift 2 ;;
         --display) DISPLAY_BACKEND=$2; shift 2 ;;
+        --headless) HEADLESS=1; DISPLAY_BACKEND=none; shift ;;
+        --allow-tcg) ALLOW_TCG=1; shift ;;
         --screenshot) SCREENSHOT=$2; shift 2 ;;
         --monitor) MONITOR=$2; shift 2 ;;
         -h|--help) sed -n '2,16p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
@@ -43,8 +49,17 @@ done
 command -v qemu-system-x86_64 >/dev/null 2>&1 \
     || die "qemu is not installed: apt install qemu-system-x86 qemu-utils"
 
-[ -e /dev/kvm ] || die "no /dev/kvm: this host cannot run a guest with KVM. On Windows, WSL2 needs nested virtualisation on (wslconfig: [wsl2] nestedVirtualization=true) and Windows 11."
-[ -r /dev/kvm ] && [ -w /dev/kvm ] || die "/dev/kvm is not readable and writable by $(id -un): add yourself to the kvm group"
+ACCEL="-enable-kvm"
+if [ ! -e /dev/kvm ]; then
+    if [ "$ALLOW_TCG" -eq 1 ]; then
+        say "WARNING: no /dev/kvm, so the guest runs emulated and about ten times slower"
+        ACCEL="-accel tcg"
+    else
+        die "no /dev/kvm: this host cannot run a guest with KVM. On Windows, WSL2 needs nested virtualisation on (wslconfig: [wsl2] nestedVirtualization=true) and Windows 11. Pass --allow-tcg to run emulated."
+    fi
+else
+    [ -r /dev/kvm ] && [ -w /dev/kvm ] || die "/dev/kvm is not readable and writable by $(id -un): add yourself to the kvm group"
+fi
 
 available_mb=$(awk '/^MemAvailable:/ {printf "%d", $2/1024}' /proc/meminfo)
 need_mb=$((MEMORY + 1024))
@@ -76,17 +91,27 @@ say "booting $IMAGE with ${MEMORY} MB, ${CPUS} cpus, $OVMF_CODE"
 say "monitor socket: $MONITOR"
 say "screenshot of the running guest: tools/vm-screenshot.sh $MONITOR out.png"
 
-set -- -enable-kvm -machine q35 -cpu host -smp "$CPUS" -m "$MEMORY" \
+if [ "$HEADLESS" -eq 1 ]; then
+    # No GL, no window: a plain framebuffer the monitor can screendump.
+    GRAPHICS="-device virtio-vga -display none -vnc none"
+    CPU_MODEL=max
+else
+    GRAPHICS="-device virtio-vga-gl -display $DISPLAY_BACKEND"
+    CPU_MODEL=host
+fi
+
+# shellcheck disable=SC2086
+set -- $ACCEL -machine q35 -cpu "$CPU_MODEL" -smp "$CPUS" -m "$MEMORY" \
        -drive "if=pflash,format=raw,readonly=on,file=$OVMF_CODE" \
        -drive "if=pflash,format=raw,file=$VARS" \
        -drive "file=$IMAGE,format=raw,if=virtio,cache=writeback" \
        -netdev user,id=net0 -device virtio-net-pci,netdev=net0 \
-       -device virtio-vga-gl -display "$DISPLAY_BACKEND" \
+       $GRAPHICS \
        -monitor "unix:$MONITOR,server,nowait"
 
 if [ -n "$SCREENSHOT" ]; then
     # Boot, give the desktop time to come up, take one picture, stay running.
-    ( sleep 90; "$(dirname "$0")/vm-screenshot.sh" "$MONITOR" "$SCREENSHOT" ) &
+    ( sleep 90; "$(dirname "$0")/vm-screenshot.sh" --wait 20 --retry 12 "$MONITOR" "$SCREENSHOT" ) &
 fi
 
 exec qemu-system-x86_64 "$@"

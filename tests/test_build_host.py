@@ -12,6 +12,9 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+WORKFLOW = ROOT / ".github/workflows/build-image.yml"
+CAPTURE = ROOT / "tools/capture-screenshots.sh"
+KEYS = ROOT / "tools/vm-keys.sh"
 BUILD = ROOT / "tools/build-image.sh"
 RUN = ROOT / "tools/run-vm.sh"
 SHOT = ROOT / "tools/vm-screenshot.sh"
@@ -20,18 +23,18 @@ DOC = ROOT / "docs/building.md"
 
 class TheScripts(unittest.TestCase):
     def test_they_are_executable(self):
-        for path in (BUILD, RUN, SHOT):
+        for path in (BUILD, RUN, SHOT, CAPTURE, KEYS):
             self.assertTrue(path.is_file(), path)
             self.assertTrue(path.stat().st_mode & 0o111, "%s is not executable" % path)
 
     @unittest.skipUnless(shutil.which("sh"), "no shell")
     def test_their_syntax_is_valid(self):
-        for path in (BUILD, RUN, SHOT):
+        for path in (BUILD, RUN, SHOT, CAPTURE, KEYS):
             result = subprocess.run(["sh", "-n", str(path)], capture_output=True, text=True)
             self.assertEqual(result.returncode, 0, "%s: %s" % (path.name, result.stderr))
 
     def test_they_say_they_are_untested(self):
-        for path in (BUILD, RUN, SHOT):
+        for path in (BUILD, RUN, SHOT, CAPTURE, KEYS):
             self.assertIn("UNTESTED", path.read_text(encoding="utf-8"), path.name)
 
 
@@ -41,7 +44,8 @@ class ThePreconditions(unittest.TestCase):
         self.assertIn('id -u', body)
         self.assertIn("mkosi is not installed", body)
         self.assertIn("MinimumVersion=26", body)
-        self.assertIn("60 GB", body)
+        self.assertIn("MIN_FREE_GB=60", body)
+        self.assertIn('--min-free-gb', body)
         self.assertIn("archive.ubuntu.com", body)
 
     def test_the_vm_refuses_without_kvm_memory_or_firmware(self):
@@ -58,6 +62,125 @@ class ThePreconditions(unittest.TestCase):
         body = DOC.read_text(encoding="utf-8")
         for needle in ("٦٠ جيجا", "٤ جيجا", "/dev/kvm", "nestedVirtualization", "vm-screenshot.sh"):
             self.assertIn(needle, body, needle)
+
+
+class TheWorkflow(unittest.TestCase):
+    """The CI path is the only one that can actually build: it is the only
+    environment with root, KVM and a disk. What can be checked here is that it
+    frees space, says the real number, sets KVM up the way a runner needs, and
+    uploads what it produced."""
+
+    def setUp(self):
+        import yaml
+
+        self.text = WORKFLOW.read_text(encoding="utf-8")
+        self.workflow = yaml.safe_load(self.text)
+        self.steps = self.workflow["jobs"]["build"]["steps"]
+
+    def step(self, name):
+        for step in self.steps:
+            if step.get("name") == name:
+                return step["run"]
+        self.fail("no step called %r" % name)
+
+    def test_it_runs_on_a_hosted_runner_with_a_long_timeout(self):
+        job = self.workflow["jobs"]["build"]
+        self.assertEqual(job["runs-on"], "ubuntu-latest")
+        self.assertGreaterEqual(job["timeout-minutes"], 300)
+
+    def test_it_reports_the_real_disk_number_before_and_after(self):
+        body = self.step("Free disk space")
+        for directory in ("/usr/share/dotnet", "/opt/hostedtoolcache", "/usr/local/lib/android", "/opt/ghc", "/usr/lib/jvm"):
+            self.assertIn(directory, body, directory)
+        self.assertIn("before=", body)
+        self.assertIn("after=", body)
+        self.assertIn("GITHUB_STEP_SUMMARY", body)
+        self.assertIn("FREE_GB=", body)
+
+    def test_it_installs_a_mkosi_new_enough_for_the_repo(self):
+        body = self.step("Install mkosi")
+        self.assertIn("MinimumVersion=26", self.text)
+        self.assertIn("-ge 26", body)
+        self.assertIn("mkosi>=26", body)
+        self.assertIn("mkosi --version", body)
+
+    def test_it_sets_kvm_up_the_way_a_runner_needs(self):
+        body = self.step("Enable KVM and install qemu")
+        self.assertIn('OPTIONS+="static_node=kvm"', body)
+        self.assertIn("udevadm trigger", body)
+        self.assertIn("[ -w /dev/kvm ]", body)
+        self.assertIn("qemu-system-x86", body)
+        self.assertIn("ovmf", body)
+
+    def test_the_build_runs_as_root_with_the_measured_disk(self):
+        body = self.step("Build the image")
+        self.assertIn("sudo tools/build-image.sh --min-free-gb", body)
+        self.assertIn("tee mkosi-build.log", body)
+
+    def test_it_can_write_the_results_branch_and_nothing_else(self):
+        self.assertEqual(self.workflow["permissions"], {"contents": "write"})
+        body = self.step("Write the run report to ci-results")
+        self.assertIn("HEAD:ci-results", body)
+        self.assertNotIn("HEAD:main", body)
+        self.assertNotIn("push origin main", body)
+        self.assertIn("x-access-token", body)
+
+    def test_every_stage_leaves_a_line_so_a_failure_names_where_it_died(self):
+        body = self.step("Write the run report to ci-results")
+        for stage in ("free disk space", "install mkosi", "enable kvm", "build", "boot and capture"):
+            self.assertIn(stage, body, stage)
+        # Each stage writes a start and a done line into ci-status.txt.
+        for name in ("Free disk space", "Install mkosi", "Enable KVM and install qemu", "Build the image"):
+            self.assertIn('mark "start:', self.step(name), name)
+            self.assertIn('mark "done:', self.step(name), name)
+
+    def test_the_report_carries_the_facts_the_status_and_the_pictures(self):
+        body = self.step("Write the run report to ci-results")
+        for needle in ("report.md", "STATUS.md", "build-tail.txt", "screenshots/*.png", "status.txt"):
+            self.assertIn(needle, body, needle)
+        self.assertIn("free_after_gb", self.step("Free disk space"))
+        self.assertIn("kvm_present", self.step("Enable KVM and install qemu"))
+        self.assertIn("mkosi_version", self.step("Install mkosi"))
+
+    def test_it_keeps_a_manual_trigger_with_an_input(self):
+        triggers = self.workflow[True] if True in self.workflow else self.workflow["on"]
+        self.assertIn("workflow_dispatch", triggers)
+        self.assertIn("capture", triggers["workflow_dispatch"]["inputs"])
+        self.assertIn(".github/workflows/build-image.yml", triggers["push"]["paths"])
+
+    def test_it_boots_headless_and_uploads_what_it_got(self):
+        self.assertIn("capture-screenshots.sh", self.step("Boot headless and take the four screenshots"))
+        upload = [s for s in self.steps if s.get("uses", "").startswith("actions/upload-artifact")][0]
+        self.assertEqual(upload["if"], "always()")
+        self.assertIn("screenshots/*.png", upload["with"]["path"])
+        self.assertIn("mkosi-build.log", upload["with"]["path"])
+        self.assertIn("ci-facts/*.txt", upload["with"]["path"])
+
+
+class TheCapture(unittest.TestCase):
+    def test_the_guest_is_headless_and_not_emulated_unless_it_must_be(self):
+        body = RUN.read_text(encoding="utf-8")
+        self.assertIn("--headless", body)
+        self.assertIn("-display none -vnc none", body)
+        self.assertIn("--allow-tcg", body)
+        self.assertIn("-accel tcg", body)
+
+    def test_a_blank_frame_is_retried_rather_than_uploaded(self):
+        body = SHOT.read_text(encoding="utf-8")
+        self.assertIn("--retry", body)
+        self.assertIn("len(seen) > 24", body)
+        self.assertIn("--retry 15", CAPTURE.read_text(encoding="utf-8"))
+
+    def test_the_four_shots_are_the_four_the_brief_asks_for(self):
+        body = CAPTURE.read_text(encoding="utf-8")
+        for name in ("1-desktop.png", "2-blur.png", "3-window.png", "4-store.png"):
+            self.assertIn(name, body)
+
+    def test_keys_reach_the_guest_through_the_monitor(self):
+        body = KEYS.read_text(encoding="utf-8")
+        self.assertIn("sendkey", body)
+        self.assertIn("meta_l", body)
+        self.assertIn("ret", body)
 
 
 if __name__ == "__main__":

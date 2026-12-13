@@ -9,10 +9,21 @@
 #
 #   tools/build-image.sh              build with the repo's mkosi.conf
 #   tools/build-image.sh --force      rebuild from scratch
+#   tools/build-image.sh --min-free-gb 45   lower the disk bar (CI reports the
+#                                           real number first, then passes it)
 set -eu
 
 say() { printf 'zient: %s\n' "$*"; }
 die() { printf 'zient: %s\n' "$*" >&2; exit 1; }
+
+MIN_FREE_GB=60
+ARGS=""
+while [ $# -gt 0 ]; do
+    case $1 in
+        --min-free-gb) MIN_FREE_GB=$2; shift 2 ;;
+        *) ARGS="$ARGS $1"; shift ;;
+    esac
+done
 
 [ "$(id -u)" -eq 0 ] || die "mkosi builds as root: run this with sudo, or as root"
 
@@ -25,7 +36,8 @@ esac
 [ "$version" -ge 26 ] || die "mkosi $version is too old: mkosi.conf needs MinimumVersion=26"
 
 free_gb=$(df -Pk "$(dirname "$0")/.." | awk 'NR==2 {printf "%d", $4/1024/1024}')
-[ "$free_gb" -ge 60 ] || die "need 60 GB free for the output and the package cache, this has ${free_gb} GB"
+[ "$free_gb" -ge "$MIN_FREE_GB" ] \
+    || die "need ${MIN_FREE_GB} GB free for the output and the package cache, this has ${free_gb} GB"
 
 mem_mb=$(awk '/^MemTotal:/ {printf "%d", $2/1024}' /proc/meminfo)
 [ "$mem_mb" -ge 2000 ] || die "need 2 GB of memory for the build, this has ${mem_mb} MB"
@@ -35,7 +47,8 @@ getent hosts archive.ubuntu.com >/dev/null 2>&1 \
 
 cd "$(dirname "$0")/.."
 say "building in $(pwd) with mkosi $version, ${free_gb} GB free, ${mem_mb} MB memory"
-mkosi build "$@"
+# shellcheck disable=SC2086
+mkosi build $ARGS
 
 image=$(ls -1t mkosi.output/*.raw 2>/dev/null | head -1 || true)
 [ -n "$image" ] || die "mkosi finished but mkosi.output has no .raw image"
