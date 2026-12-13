@@ -39,11 +39,11 @@ class Tokens(unittest.TestCase):
     def test_the_material_differs_between_the_modes(self):
         # Light is not dark with the numbers flipped: the tint, the rim and the
         # shadow all have to differ, or one of them is wrong.
-        for token in ("material-tint", "rim", "shadow", "accent"):
+        for token in ("material-tint", "rim", "shadow-color", "accent"):
             self.assertNotEqual(self.light[token], self.dark[token], token)
 
     def test_the_radii_and_motion_are_defined_once(self):
-        for group in ("radii", "motion", "ladder"):
+        for group in ("radii", "motion", "ladder", "shadows", "material"):
             self.assertIn(group, self.document)
 
     def test_the_ladder_goes_from_glass_to_opaque(self):
@@ -99,6 +99,7 @@ class TheStylesheet(unittest.TestCase):
     """The file the desktop actually loads, generated from the tokens."""
 
     CSS = ROOT / "mkosi.extra/etc/gtk-4.0/gtk.css"
+    CSS_DARK = ROOT / "mkosi.extra/etc/gtk-4.0/gtk-dark.css"
 
     def setUp(self):
         import importlib.machinery, importlib.util
@@ -107,25 +108,39 @@ class TheStylesheet(unittest.TestCase):
         self.module = importlib.util.module_from_spec(spec)
         loader.exec_module(self.module)
 
-    def test_the_file_on_disk_matches_the_tokens(self):
+    def test_both_files_on_disk_match_the_tokens(self):
         document = json.loads(TOKENS.read_text(encoding="utf-8"))
-        self.assertEqual(self.CSS.read_text(encoding="utf-8"), self.module.stylesheet(document),
-                         "run tools/theme-build.py")
+        for mode, path in (("light", self.CSS), ("dark", self.CSS_DARK)):
+            self.assertEqual(path.read_text(encoding="utf-8"),
+                             self.module.stylesheet(document, mode),
+                             "%s is out of date; run tools/theme-build.py" % path.name)
 
-    def test_every_token_is_defined_for_both_modes(self):
-        css = self.CSS.read_text(encoding="utf-8")
+    def test_each_file_defines_every_token_of_its_own_mode(self):
         document = json.loads(TOKENS.read_text(encoding="utf-8"))
-        for mode in ("light", "dark"):
+        for mode, path in (("light", self.CSS), ("dark", self.CSS_DARK)):
+            css = path.read_text(encoding="utf-8")
             for name in document["modes"][mode]:
-                self.assertIn("@define-color zient-%s-%s" % (mode, name), css, name)
+                self.assertIn("@define-color zient-%s " % name, css, "%s: %s" % (mode, name))
+
+    def test_neither_file_carries_a_switch_block(self):
+        # GTK rejects custom properties, so a .zient-dark block can only be
+        # declarations that do nothing. One file per mode replaces it.
+        for path in (self.CSS, self.CSS_DARK):
+            css = path.read_text(encoding="utf-8")
+            self.assertNotIn(".zient-dark", css)
+            self.assertNotIn("--zient-", css)
+
+    def test_the_two_files_are_the_two_modes(self):
+        light = self.CSS.read_text(encoding="utf-8")
+        dark = self.CSS_DARK.read_text(encoding="utf-8")
+        document = json.loads(TOKENS.read_text(encoding="utf-8"))
+        self.assertIn(document["modes"]["light"]["surface"], light)
+        self.assertIn(document["modes"]["dark"]["surface"], dark)
+        self.assertNotIn(document["modes"]["dark"]["surface"], light)
 
     def test_it_does_not_pretend_gtk_supports_media_queries(self):
-        self.assertNotIn("@media", self.CSS.read_text(encoding="utf-8"))
-
-    def test_the_dark_switch_exists(self):
-        css = self.CSS.read_text(encoding="utf-8")
-        self.assertIn(".zient-dark", css)
-        self.assertIn("zient-dark-surface-raised", css)
+        for path in (self.CSS, self.CSS_DARK):
+            self.assertNotIn("@media", path.read_text(encoding="utf-8"))
 
 
 class TheDocument(unittest.TestCase):
@@ -205,8 +220,11 @@ class Scrollbars(unittest.TestCase):
 
     def test_both_modes_style_the_scrollbar(self):
         for mode in ("light", "dark"):
-            self.assertIn("@define-color zient-%s-scrollbar-slider " % mode, self.css)
-        self.assertIn(".zient-dark scrollbar slider {", self.css)
+            path = (self.CSS if mode == "light" else self.CSS.parent / "gtk-dark.css")
+            css = path.read_text(encoding="utf-8")
+            document = json.loads(TOKENS.read_text(encoding="utf-8"))
+            self.assertIn("@define-color zient-scrollbar-slider %s;"
+                          % document["modes"][mode]["scrollbar-slider"], css)
 
     def test_the_motion_comes_from_the_tokens(self):
         motion = self.document["motion"]

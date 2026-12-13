@@ -18,6 +18,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 TOKENS = ROOT / "mkosi.extra/usr/share/zient/theme/tokens.json"
 OUTPUT = ROOT / "mkosi.extra/etc/gtk-4.0/gtk.css"
+OUTPUT_DARK = ROOT / "mkosi.extra/etc/gtk-4.0/gtk-dark.css"
 
 HEADER = """/* Generated from /usr/share/zient/theme/tokens.json by tools/theme-build.py.
  *
@@ -27,7 +28,7 @@ HEADER = """/* Generated from /usr/share/zient/theme/tokens.json by tools/theme-
 """
 
 
-def stylesheet(document):
+def stylesheet(document, mode="light"):
     """Both modes as named colours, and one class that switches between them.
 
     GTK4 has no reliable prefers-color-scheme media query, so the stylesheet
@@ -37,19 +38,14 @@ def stylesheet(document):
     did.
     """
     lines = [HEADER]
-    for mode, values in document["modes"].items():
-        lines.append("/* %s */" % mode)
-        for name, value in values.items():
-            lines.append("@define-color zient-%s-%s %s;" % (mode, name, value))
-        lines.append("")
-
-    # The names our own surfaces use. They point at light until .zient-dark.
-    for name in document["modes"]["light"]:
-        lines.append("@define-color zient-%s @zient-light-%s;" % (name, name))
-    lines += ["", ".zient-dark {"]
-    for name in document["modes"]["dark"]:
-        lines.append("  --zient-%s: @zient-dark-%s;" % (name, name))
-    lines += ["}", ""]
+    # One file per mode. GTK has no prefers-color-scheme query and no custom
+    # properties on @define-color, so a single file carrying both modes can only
+    # express the second one as declarations GTK rejects. This file is one mode,
+    # written out, and the session picks which of the two to load.
+    lines.append("/* %s mode, generated from tokens.json */" % mode)
+    for name, value in document["modes"][mode].items():
+        lines.append("@define-color zient-%s %s;" % (name, value))
+    lines.append("")
 
     type_tokens = document.get("type", {})
     if type_tokens:
@@ -65,27 +61,28 @@ def stylesheet(document):
     radii = document["radii"]
     motion = document["motion"]
     scrollbar = document["scrollbar"]
+    shadows = document["shadows"]
     lines += [
         "/* The material, applied to the surfaces we draw ourselves. */",
         ".zient-glass {",
         "  background-color: @zient-material-tint;",
         "  border-radius: %s;" % radii["window"],
         "  border: 1px solid @zient-border;",
-        "  box-shadow: inset 0 1px 0 @zient-inner-glow, @zient-shadow;",
+        "  box-shadow: inset 0 1px 0 @zient-inner-glow, %s @zient-shadow-color;" % shadows["card"],
         "}",
         "",
         ".zient-card {",
         "  background-color: @zient-surface-raised;",
         "  border-radius: %s;" % radii["card"],
         "  border: 1px solid @zient-border;",
-        "  box-shadow: @zient-shadow;",
+        "  box-shadow: %s @zient-shadow-color;" % shadows["card"],
         "  transition: transform %s %s, box-shadow %s %s;"
         % (motion["hover"], motion["spring"], motion["hover"], motion["spring"]),
         "}",
         "",
         ".zient-card:hover {",
         "  transform: translateY(-2px);",
-        "  box-shadow: @zient-shadow-raised;",
+        "  box-shadow: %s @zient-shadow-raised-color;" % shadows["raised"],
         "}",
         "",
         "button.zient {",
@@ -109,13 +106,6 @@ def stylesheet(document):
         "/* The degradation ladder. Rung 1 is the default; a machine that cannot",
         "   afford it gets a lower rung, and nobody is asked about it. */",
         "/* A dark session: the same surfaces, the other set of colours. */",
-        ".zient-dark .zient-glass { background-color: @zient-dark-material-tint;",
-        "  box-shadow: inset 0 1px 0 @zient-dark-inner-glow, @zient-dark-shadow; }",
-        ".zient-dark .zient-card { background-color: @zient-dark-surface-raised;",
-        "  box-shadow: @zient-dark-shadow; }",
-        ".zient-dark .zient-dim { color: @zient-dark-text-dim; }",
-        ".zient-dark .zient-faint { color: @zient-dark-text-faint; }",
-        "",
         "/* Scrollbars: a thin rail that is always there, a slider that thickens",
         "   when the pointer comes near it. No steppers, no arrows, no trough",
         "   border: every one of those is a thing a person has to aim at. */",
@@ -156,13 +146,9 @@ def stylesheet(document):
         "  min-width: %s;" % scrollbar["rest"],
         "  min-height: %s;" % scrollbar["rest"],
         "}",
-        ".zient-dark scrollbar slider { background-color: @zient-dark-scrollbar-slider; }",
-        ".zient-dark scrollbar:hover slider { background-color: @zient-dark-scrollbar-slider-hover; }",
-        ".zient-dark scrollbar slider:hover, .zient-dark scrollbar slider:active {",
-        "  background-color: @zient-dark-scrollbar-slider-active;",
-        "}",
-        "",
-        ".zient-rung-2 .zient-glass { backdrop-filter: blur(12px); }",
+        "/* Rung 2 is the compositor's job: GTK cannot blur behind a window, and",
+        "   a declaration GTK rejects is worse than no declaration. See",
+        "   docs/compositor.md. */",
         ".zient-rung-3 .zient-glass { background-color: @zient-surface-raised; }",
         ".zient-rung-4 .zient-glass { background-color: @zient-surface; }",
         "",
@@ -176,17 +162,22 @@ def main(argv=None):
     args = parser.parse_args(argv)
 
     document = json.loads(TOKENS.read_text(encoding="utf-8"))
-    text = stylesheet(document)
+    files = {"light": OUTPUT, "dark": OUTPUT_DARK}
     if args.check:
-        current = OUTPUT.read_text(encoding="utf-8") if OUTPUT.exists() else ""
-        if current != text:
-            print("the stylesheet is out of date; run tools/theme-build.py", file=sys.stderr)
+        stale = []
+        for mode, path in files.items():
+            current = path.read_text(encoding="utf-8") if path.exists() else ""
+            if current != stylesheet(document, mode):
+                stale.append(str(path.relative_to(ROOT)))
+        if stale:
+            print("out of date: %s; run tools/theme-build.py" % ", ".join(stale), file=sys.stderr)
             return 1
-        print("the stylesheet matches the tokens")
+        print("both stylesheets match the tokens")
         return 0
-    OUTPUT.parent.mkdir(parents=True, exist_ok=True)
-    OUTPUT.write_text(text, encoding="utf-8")
-    print("wrote %s" % OUTPUT.relative_to(ROOT))
+    for mode, path in files.items():
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(stylesheet(document, mode), encoding="utf-8")
+        print("wrote %s" % path.relative_to(ROOT))
     return 0
 
 

@@ -4,109 +4,29 @@
  * below comes from there, so light and dark cannot drift apart.
  */
 
-/* light */
-@define-color zient-light-surface #FBF9F6;
-@define-color zient-light-surface-raised #FFFFFF;
-@define-color zient-light-surface-sunken #F1EEE9;
-@define-color zient-light-material-tint rgba(255,255,255,0.72);
-@define-color zient-light-material-blur 24px;
-@define-color zient-light-material-desaturate 12%;
-@define-color zient-light-rim rgba(255,255,255,0.32);
-@define-color zient-light-inner-glow rgba(255,255,255,0.55);
-@define-color zient-light-text #14161A;
-@define-color zient-light-text-dim #5A5F68;
-@define-color zient-light-text-faint #8B9099;
-@define-color zient-light-border rgba(0,0,0,0.07);
-@define-color zient-light-border-strong rgba(0,0,0,0.14);
-@define-color zient-light-accent #2F6BFF;
-@define-color zient-light-accent-dim #5B8BFF;
-@define-color zient-light-on-accent #FFFFFF;
-@define-color zient-light-danger #C62828;
-@define-color zient-light-warning #B26A00;
-@define-color zient-light-success #1F7A45;
-@define-color zient-light-shadow 0 8px 24px rgba(40,60,110,0.14);
-@define-color zient-light-shadow-raised 0 14px 36px rgba(40,60,110,0.18);
-@define-color zient-light-scrollbar-slider rgba(0,0,0,0.45);
-@define-color zient-light-scrollbar-slider-hover rgba(0,0,0,0.60);
-@define-color zient-light-scrollbar-slider-active rgba(0,0,0,0.75);
-
-/* dark */
-@define-color zient-dark-surface #0B0E17;
-@define-color zient-dark-surface-raised #161B26;
-@define-color zient-dark-surface-sunken #070910;
-@define-color zient-dark-material-tint rgba(0,0,0,0.68);
-@define-color zient-dark-material-blur 24px;
-@define-color zient-dark-material-desaturate 12%;
-@define-color zient-dark-rim rgba(255,255,255,0.14);
-@define-color zient-dark-inner-glow rgba(255,255,255,0.06);
-@define-color zient-dark-text #F2F4F8;
-@define-color zient-dark-text-dim #A6AEBC;
-@define-color zient-dark-text-faint #6E7686;
-@define-color zient-dark-border rgba(255,255,255,0.08);
-@define-color zient-dark-border-strong rgba(255,255,255,0.16);
-@define-color zient-dark-accent #6E9BFF;
-@define-color zient-dark-accent-dim #4A78D6;
-@define-color zient-dark-on-accent #0B0E17;
-@define-color zient-dark-danger #FF6B6B;
-@define-color zient-dark-warning #E0A030;
-@define-color zient-dark-success #4CC38A;
-@define-color zient-dark-shadow 0 8px 24px rgba(0,0,0,0.55);
-@define-color zient-dark-shadow-raised 0 14px 36px rgba(0,0,0,0.62);
-@define-color zient-dark-scrollbar-slider rgba(255,255,255,0.45);
-@define-color zient-dark-scrollbar-slider-hover rgba(255,255,255,0.60);
-@define-color zient-dark-scrollbar-slider-active rgba(255,255,255,0.75);
-
-@define-color zient-surface @zient-light-surface;
-@define-color zient-surface-raised @zient-light-surface-raised;
-@define-color zient-surface-sunken @zient-light-surface-sunken;
-@define-color zient-material-tint @zient-light-material-tint;
-@define-color zient-material-blur @zient-light-material-blur;
-@define-color zient-material-desaturate @zient-light-material-desaturate;
-@define-color zient-rim @zient-light-rim;
-@define-color zient-inner-glow @zient-light-inner-glow;
-@define-color zient-text @zient-light-text;
-@define-color zient-text-dim @zient-light-text-dim;
-@define-color zient-text-faint @zient-light-text-faint;
-@define-color zient-border @zient-light-border;
-@define-color zient-border-strong @zient-light-border-strong;
-@define-color zient-accent @zient-light-accent;
-@define-color zient-accent-dim @zient-light-accent-dim;
-@define-color zient-on-accent @zient-light-on-accent;
-@define-color zient-danger @zient-light-danger;
-@define-color zient-warning @zient-light-warning;
-@define-color zient-success @zient-light-success;
-@define-color zient-shadow @zient-light-shadow;
-@define-color zient-shadow-raised @zient-light-shadow-raised;
-@define-color zient-scrollbar-slider @zient-light-scrollbar-slider;
-@define-color zient-scrollbar-slider-hover @zient-light-scrollbar-slider-hover;
-@define-color zient-scrollbar-slider-active @zient-light-scrollbar-slider-active;
-
-.zient-dark {
-  --zient-surface: @zient-dark-surface;
-  --zient-surface-raised: @zient-dark-surface-raised;
-  --zient-surface-sunken: @zient-dark-surface-sunken;
-  --zient-material-tint: @zient-dark-material-tint;
-  --zient-material-blur: @zient-dark-material-blur;
-  --zient-material-desaturate: @zient-dark-material-desaturate;
-  --zient-rim: @zient-dark-rim;
-  --zient-inner-glow: @zient-dark-inner-glow;
-  --zient-text: @zient-dark-text;
-  --zient-text-dim: @zient-dark-text-dim;
-  --zient-text-faint: @zient-dark-text-faint;
-  --zient-border: @zient-dark-border;
-  --zient-border-strong: @zient-dark-border-strong;
-  --zient-accent: @zient-dark-accent;
-  --zient-accent-dim: @zient-dark-accent-dim;
-  --zient-on-accent: @zient-dark-on-accent;
-  --zient-danger: @zient-dark-danger;
-  --zient-warning: @zient-dark-warning;
-  --zient-success: @zient-dark-success;
-  --zient-shadow: @zient-dark-shadow;
-  --zient-shadow-raised: @zient-dark-shadow-raised;
-  --zient-scrollbar-slider: @zient-dark-scrollbar-slider;
-  --zient-scrollbar-slider-hover: @zient-dark-scrollbar-slider-hover;
-  --zient-scrollbar-slider-active: @zient-dark-scrollbar-slider-active;
-}
+/* light mode, generated from tokens.json */
+@define-color zient-surface #FBF9F6;
+@define-color zient-surface-raised #FFFFFF;
+@define-color zient-surface-sunken #F1EEE9;
+@define-color zient-material-tint rgba(255,255,255,0.72);
+@define-color zient-rim rgba(255,255,255,0.32);
+@define-color zient-inner-glow rgba(255,255,255,0.55);
+@define-color zient-text #14161A;
+@define-color zient-text-dim #5A5F68;
+@define-color zient-text-faint #8B9099;
+@define-color zient-border rgba(0,0,0,0.07);
+@define-color zient-border-strong rgba(0,0,0,0.14);
+@define-color zient-accent #2F6BFF;
+@define-color zient-accent-dim #5B8BFF;
+@define-color zient-on-accent #FFFFFF;
+@define-color zient-danger #C62828;
+@define-color zient-warning #B26A00;
+@define-color zient-success #1F7A45;
+@define-color zient-scrollbar-slider rgba(0,0,0,0.45);
+@define-color zient-scrollbar-slider-hover rgba(0,0,0,0.60);
+@define-color zient-scrollbar-slider-active rgba(0,0,0,0.75);
+@define-color zient-shadow-color rgba(40,60,110,0.14);
+@define-color zient-shadow-raised-color rgba(40,60,110,0.18);
 
 /* One family, one scale. Nothing else is a text style. */
 * { font-family: "Inter"; }
@@ -124,20 +44,20 @@
   background-color: @zient-material-tint;
   border-radius: 12px;
   border: 1px solid @zient-border;
-  box-shadow: inset 0 1px 0 @zient-inner-glow, @zient-shadow;
+  box-shadow: inset 0 1px 0 @zient-inner-glow, 0 8px 24px @zient-shadow-color;
 }
 
 .zient-card {
   background-color: @zient-surface-raised;
   border-radius: 10px;
   border: 1px solid @zient-border;
-  box-shadow: @zient-shadow;
+  box-shadow: 0 8px 24px @zient-shadow-color;
   transition: transform 120ms cubic-bezier(0.2, 0.9, 0.2, 1), box-shadow 120ms cubic-bezier(0.2, 0.9, 0.2, 1);
 }
 
 .zient-card:hover {
   transform: translateY(-2px);
-  box-shadow: @zient-shadow-raised;
+  box-shadow: 0 14px 36px @zient-shadow-raised-color;
 }
 
 button.zient {
@@ -160,13 +80,6 @@ button.zient:active {
 /* The degradation ladder. Rung 1 is the default; a machine that cannot
    afford it gets a lower rung, and nobody is asked about it. */
 /* A dark session: the same surfaces, the other set of colours. */
-.zient-dark .zient-glass { background-color: @zient-dark-material-tint;
-  box-shadow: inset 0 1px 0 @zient-dark-inner-glow, @zient-dark-shadow; }
-.zient-dark .zient-card { background-color: @zient-dark-surface-raised;
-  box-shadow: @zient-dark-shadow; }
-.zient-dark .zient-dim { color: @zient-dark-text-dim; }
-.zient-dark .zient-faint { color: @zient-dark-text-faint; }
-
 /* Scrollbars: a thin rail that is always there, a slider that thickens
    when the pointer comes near it. No steppers, no arrows, no trough
    border: every one of those is a thing a person has to aim at. */
@@ -205,12 +118,8 @@ scrollbar.overlay-indicator:not(.hovering):not(.dragging) slider {
   min-width: 6px;
   min-height: 6px;
 }
-.zient-dark scrollbar slider { background-color: @zient-dark-scrollbar-slider; }
-.zient-dark scrollbar:hover slider { background-color: @zient-dark-scrollbar-slider-hover; }
-.zient-dark scrollbar slider:hover, .zient-dark scrollbar slider:active {
-  background-color: @zient-dark-scrollbar-slider-active;
-}
-
-.zient-rung-2 .zient-glass { backdrop-filter: blur(12px); }
+/* Rung 2 is the compositor's job: GTK cannot blur behind a window, and
+   a declaration GTK rejects is worse than no declaration. See
+   docs/compositor.md. */
 .zient-rung-3 .zient-glass { background-color: @zient-surface-raised; }
 .zient-rung-4 .zient-glass { background-color: @zient-surface; }
