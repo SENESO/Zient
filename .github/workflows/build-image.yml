@@ -247,6 +247,9 @@ jobs:
           set -eu
           mark() { printf '%s %s\n' "$*" "$(date -u +%H:%M:%S)" >> ci-status.txt; }
           mark "start: boot and capture"
+          printf 'image perms: %s\n' "$(ls -l mkosi.output/*.raw 2>&1 | head -2)"
+          printf 'whoami: %s, groups: %s\n' "$(id -un)" "$(id -Gn)"
+          printf 'dir perms: %s\n' "$(ls -ld mkosi.output 2>&1)"
           MEMORY=4096 CPUS=2 tools/capture-screenshots.sh screenshots
           mark "done: boot and capture"
           ls -l screenshots/ > ci-facts/image.txt 2>&1 || true
