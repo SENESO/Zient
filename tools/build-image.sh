@@ -62,5 +62,12 @@ image=$(ls -1t mkosi.output/*.raw 2>/dev/null | head -1 || true)
 # the user who boots it.
 chmod 755 mkosi.output 2>/dev/null || true
 chmod 644 "$image" 2>/dev/null || true
+# chmod alone has not been enough on the runner: give the invoking user the file
+# outright when we know who that is.
+if [ -n "${SUDO_UID:-}" ]; then
+    chown "${SUDO_UID}:${SUDO_GID:-$SUDO_UID}" "$image" 2>/dev/null || true
+    chown "${SUDO_UID}:${SUDO_GID:-$SUDO_UID}" mkosi.output 2>/dev/null || true
+fi
+say "image readable by: $(stat -c '%U:%G %a' "$image" 2>/dev/null || echo unknown)"
 say "image: $(pwd)/$image"
 say "next: tools/run-vm.sh --image $image"
