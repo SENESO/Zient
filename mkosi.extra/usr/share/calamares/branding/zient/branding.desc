@@ -1,8 +1,8 @@
 # Calamares branding for Zient. Read by Calamares 3.3 (Ubuntu 26.04 ships
 # 3.3.14). Image paths are relative to this directory.
 #
-# Not wired to an installer yet: settings.conf and the module list live in the
-# live-image work, not in this repo's first pass.
+# The module sequence that uses this branding is in /etc/calamares/settings.conf,
+# and tools/calamares-modules.txt is the list of modules the package ships.
 ---
 componentName: zient
 
@@ -24,8 +24,8 @@ images:
 
 style:
     sidebarBackground: "#0B0E17"
-    sidebarText: "#E6EAF2"
-    sidebarTextSelect: "#4C8DFF"
+    sidebarText: "#F2F4F8"
+    sidebarTextSelect: "#6E9BFF"
 
 strings:
     bootLoaderEntryName: Zient

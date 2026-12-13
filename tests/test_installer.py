@@ -1,0 +1,210 @@
+"""The installer: a module sequence that names only modules that exist.
+
+Calamares shipped branding in this repository and no settings at all, so the
+installer had no sequence to run. What is checked here is that the sequence
+names modules the Ubuntu package really ships, that every module in it has the
+config it needs, that the files are valid YAML, and that the branding points at
+images that exist.
+
+What is not checked here, and is the honest gap: none of this has been run. No
+disk has been partitioned by it, no squashfs unpacked, no bootloader installed.
+docs/verification.md records that, and docs/installer.md says what a build host
+has to do to change it.
+"""
+
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+EXTRA = ROOT / "mkosi.extra"
+CALAMARES = EXTRA / "etc/calamares"
+MODULES = CALAMARES / "modules"
+BRANDING = EXTRA / "usr/share/calamares/branding/zient"
+SHIPPED = ROOT / "tools/calamares-modules.txt"
+BASE = ROOT / "tools/calamares-modules-base.txt"
+UBUNTU = ROOT / "tools/calamares-modules-ubuntu.txt"
+DEBIAN_ONLY = ROOT / "tools/calamares-modules-debian-only.txt"
+
+
+def module_list(path):
+    return [line.strip() for line in Path(path).read_text(encoding="utf-8").splitlines()
+            if line.strip() and not line.strip().startswith("#")]
+
+
+def load_yaml(path):
+    import yaml
+    return yaml.safe_load(Path(path).read_text(encoding="utf-8"))
+
+
+class TheModuleList(unittest.TestCase):
+    def test_the_list_comes_from_the_packages(self):
+        text = SHIPPED.read_text(encoding="utf-8")
+        self.assertIn("calamares 3.3.14-0ubuntu25", text)
+        self.assertEqual(len(module_list(BASE)), 60)
+        self.assertEqual(len(module_list(UBUNTU)), 2)
+        self.assertEqual(len(module_list(DEBIAN_ONLY)), 6)
+
+    def test_the_inventory_has_no_duplicates(self):
+        names = module_list(BASE) + module_list(UBUNTU)
+        self.assertEqual(len(names), len(set(names)))
+
+    def test_the_debian_only_modules_are_kept_separate(self):
+        # They exist in Debian's settings package and nowhere on our image.
+        inventory = set(module_list(BASE)) | set(module_list(UBUNTU))
+        for name in module_list(DEBIAN_ONLY):
+            self.assertNotIn(name, inventory, "%s is Debian-only" % name)
+
+    def test_every_module_we_name_is_on_the_image(self):
+        inventory = set(module_list(BASE)) | set(module_list(UBUNTU))
+        settings = load_yaml(CALAMARES / "settings.conf")
+        instance_ids = {instance["id"] for instance in settings.get("instances", [])}
+        used = set()
+        for step in settings["sequence"]:
+            for kind, modules in step.items():
+                for name in modules:
+                    used.add(name.split("@")[0])
+        self.assertTrue(used)
+        for name in used:
+            if name in instance_ids:
+                continue
+            self.assertIn(name, inventory, "%s is not a module the package ships" % name)
+
+    def test_no_debian_only_module_is_named(self):
+        text = (CALAMARES / "settings.conf").read_text(encoding="utf-8")
+        for name in module_list(DEBIAN_ONLY):
+            self.assertNotIn(name, text, "%s would fail mid-install" % name)
+
+    def test_an_instance_is_declared_before_a_sequence_names_it(self):
+        settings = load_yaml(CALAMARES / "settings.conf")
+        declared = {instance["id"]: instance["module"] for instance in settings.get("instances", [])}
+        for step in settings["sequence"]:
+            for kind, modules in step.items():
+                for name in modules:
+                    if "@" in name:
+                        self.assertIn(name, declared, "%s is named without an instance" % name)
+
+
+class TheSequence(unittest.TestCase):
+    def setUp(self):
+        self.settings = load_yaml(CALAMARES / "settings.conf")
+
+    def test_it_shows_then_installs_then_finishes(self):
+        kinds = [list(step)[0] for step in self.settings["sequence"]]
+        self.assertEqual(kinds[0], "show")
+        self.assertIn("exec", kinds)
+        self.assertEqual(kinds[-1], "show")
+        self.assertIn("finished", self.settings["sequence"][-1]["show"])
+
+    def test_partition_runs_before_the_disk_is_written(self):
+        exec_modules = []
+        for step in self.settings["sequence"]:
+            if "exec" in step:
+                exec_modules = step["exec"]
+        self.assertEqual(exec_modules[0], "partition")
+        self.assertLess(exec_modules.index("partition"), exec_modules.index("unpackfs"))
+        self.assertLess(exec_modules.index("unpackfs"), exec_modules.index("bootloader"))
+        self.assertEqual(exec_modules[-1], "umount")
+
+    def test_every_module_in_the_sequence_has_its_config(self):
+        instances = {instance["id"]: instance for instance in self.settings.get("instances", [])}
+        for step in self.settings["sequence"]:
+            for kind, modules in step.items():
+                for name in modules:
+                    if name in instances:
+                        config = instances[name]["config"]
+                    else:
+                        config = name + ".conf"
+                    if name in ("finished",):
+                        config = "finished.conf"
+                    self.assertTrue((MODULES / config).is_file(), "%s has no %s" % (name, config))
+
+    def test_the_sequence_asks_nothing_technical(self):
+        # The product promise: the installer does not ask a person to choose a
+        # filesystem, a swap size, a bootloader or a package set.
+        settings = self.settings
+        self.assertFalse(settings.get("prompt-install", False))
+        self.assertFalse(settings.get("oem-setup", False))
+        for step in settings["sequence"]:
+            for kind, modules in step.items():
+                for name in modules:
+                    self.assertNotIn(name, ("packages", "netinstall", "packagechooser",
+                                            "rawfs", "zfs", "shellprocess"),
+                                     "%s would ask a person a question they cannot answer" % name)
+
+    def test_the_cancel_button_goes_away_once_the_disk_is_written(self):
+        self.assertTrue(self.settings["disable-cancel-during-exec"])
+        self.assertFalse(self.settings["disable-cancel"])
+
+
+class TheModuleConfigs(unittest.TestCase):
+    def test_every_config_parses(self):
+        files = sorted(MODULES.glob("*.conf")) + [CALAMARES / "settings.conf"]
+        self.assertGreater(len(files), 10)
+        for path in files:
+            load_yaml(path)
+
+    def test_the_partition_screen_preselects_one_answer(self):
+        config = load_yaml(MODULES / "partition.conf")
+        self.assertEqual(config["initialPartitioningChoice"], "erase")
+        self.assertEqual(config["initialSwapChoice"], "none")
+        self.assertEqual(config["defaultFileSystemType"], "ext4")
+
+    def test_the_account_screen_asks_for_one_password_and_no_root_password(self):
+        config = load_yaml(MODULES / "users.conf")
+        self.assertFalse(config["setRootPassword"])
+        self.assertFalse(config["doAutologin"])
+        self.assertGreaterEqual(config["passwordRequirements"]["minLength"], 8)
+
+    def test_the_installer_installs_our_splash(self):
+        self.assertEqual(load_yaml(MODULES / "plymouthcfg.conf")["plymouththeme"], "zient")
+
+    def test_the_bootloader_is_grub_on_efi_and_its_efi_entry_is_ours(self):
+        config = load_yaml(MODULES / "bootloader.conf")
+        self.assertEqual(config["efiBootLoader"], "grub")
+        self.assertEqual(config["grubCfg"], "/boot/grub/grub.cfg")
+        self.assertEqual(config["efiBootloaderId"], "zient")
+
+    def test_the_splash_is_installed_before_the_initramfs_is_built(self):
+        # Otherwise the theme is installed and never drawn.
+        exec_modules = []
+        for step in load_yaml(CALAMARES / "settings.conf")["sequence"]:
+            if "exec" in step:
+                exec_modules = step["exec"]
+        self.assertLess(exec_modules.index("plymouthcfg"), exec_modules.index("initramfs"))
+        self.assertLess(exec_modules.index("grubcfg"), exec_modules.index("bootloader"))
+
+    def test_the_session_manager_installed_is_gdm(self):
+        self.assertEqual(load_yaml(MODULES / "displaymanager.conf")["displaymanagers"], ["gdm"])
+
+
+class TheBranding(unittest.TestCase):
+    def setUp(self):
+        self.desc = load_yaml(BRANDING / "branding.desc")
+
+    def test_the_images_it_names_exist(self):
+        for name in ("productLogo", "productIcon", "productWelcome"):
+            self.assertTrue((BRANDING / self.desc["images"][name]).is_file(), name)
+
+    def test_it_no_longer_says_it_is_not_wired(self):
+        text = (BRANDING / "branding.desc").read_text(encoding="utf-8")
+        self.assertNotIn("Not wired to an installer yet", text)
+
+    def test_the_colours_are_the_theme_s_own(self):
+        import json
+        tokens = json.loads((EXTRA / "usr/share/zient/theme/tokens.json").read_text(encoding="utf-8"))
+        dark = tokens["modes"]["dark"]
+        qss = (BRANDING / "stylesheet.qss").read_text(encoding="utf-8")
+        self.assertIn(dark["accent"], qss)
+        self.assertIn(dark["text"], qss)
+        # The accent the desktop used before the theme was tokenised.
+        self.assertNotIn("#4C8DFF", qss)
+        self.assertNotIn("#4C8DFF", (BRANDING / "branding.desc").read_text(encoding="utf-8"))
+
+    def test_the_product_name_and_version_are_ours(self):
+        self.assertEqual(self.desc["productName"], "Zient")
+        self.assertEqual(self.desc["shortVersion"], "26.04")
+        self.assertEqual(self.desc["componentName"], "zient")
+
+
+if __name__ == "__main__":
+    unittest.main()

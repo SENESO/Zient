@@ -1,0 +1,17 @@
+# What can be named in Zient's Calamares sequence, and what must not be.
+#
+# Taken from the real Ubuntu 26.04 (resolute) amd64 universe packages on
+# 2026-12-13, not from memory:
+#   calamares 3.3.14-0ubuntu25, calamares-data,
+#   calamares-settings-ubuntu-common 1:26.04.12 (+ -data)
+#
+# calamares-modules-base.txt   60 modules from the calamares package itself.
+# calamares-modules-ubuntu.txt 2 modules Ubuntu's settings package adds.
+#                              Those 62 are the whole inventory on a Zient image.
+# calamares-modules-debian-only.txt
+#                              6 modules that exist only in Debian's settings
+#                              package. Naming any of them fails at runtime,
+#                              mid-install, in front of the person installing.
+#
+# No Ubuntu package ships /etc/calamares/settings.conf, so this repository owns
+# that file.

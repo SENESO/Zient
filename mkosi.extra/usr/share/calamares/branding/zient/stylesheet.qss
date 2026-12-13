@@ -1,8 +1,12 @@
 /* Calamares styling for Zient. Keep it small: Calamares' own layout does the
-   work, this only sets the colours and the button shape. */
+   work, this only sets the colours and the button shape.
+
+   The colours are the dark mode's, copied from
+   /usr/share/zient/theme/tokens.json: Calamares is Qt, so it cannot read the
+   GTK tokens, and a test fails if these drift from them. */
 
 QWidget {
-    color: #E6EAF2;
+    color: #F2F4F8;
     background-color: #0B0E17;
 }
 
@@ -11,7 +15,7 @@ QPushButton {
     border: 1px solid #2B3550;
     border-radius: 6px;
     padding: 8px 18px;
-    color: #E6EAF2;
+    color: #F2F4F8;
 }
 
 QPushButton:hover {
@@ -19,8 +23,8 @@ QPushButton:hover {
 }
 
 QPushButton:default {
-    background-color: #4C8DFF;
-    border-color: #4C8DFF;
+    background-color: #6E9BFF;
+    border-color: #6E9BFF;
     color: #FFFFFF;
 }
 
@@ -32,5 +36,5 @@ QProgressBar {
 }
 
 QProgressBar::chunk {
-    background-color: #4C8DFF;
+    background-color: #6E9BFF;
 }
