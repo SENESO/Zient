@@ -21,6 +21,7 @@ recipe should say so, not install something and fail three screens later.
 """
 
 import argparse
+import gettext
 import hashlib
 import json
 import os
@@ -28,6 +29,12 @@ import shutil
 import subprocess
 import sys
 from pathlib import Path
+
+DOMAIN = "zient-wine"
+LOCALEDIR = os.environ.get("ZIENT_LOCALEDIR", "/usr/share/locale")
+# User-facing text goes through gettext; recipe ids, paths, commands and the
+# "$ cmd" lines do not. A translated shell command is a broken shell command.
+_ = gettext.translation(DOMAIN, localedir=LOCALEDIR, fallback=True).gettext
 
 RECIPE_DIRS = [
     "/usr/share/zient/wine/recipes",
@@ -170,7 +177,7 @@ class PlanError(Exception):
 def build_plan(recipe, runtime, args, installer_path=None):
     """Turn a recipe into an ordered list of steps. No side effects."""
     if not runtime:
-        raise PlanError(f"unknown runtime {recipe.get('runtime')!r}")
+        raise PlanError(_("unknown runtime %s") % recipe.get("runtime"))
 
     kind = runtime.get("kind")
     steps = []
@@ -178,38 +185,38 @@ def build_plan(recipe, runtime, args, installer_path=None):
     if kind == "steam":
         command = runtime.get("command")
         if not command:
-            raise PlanError("this runtime has no command configured")
+            raise PlanError(_("this runtime has no command configured"))
         appid = (recipe.get("install") or {}).get("appid")
         argv = [str(appid) if part == "{appid}" else part for part in command]
-        steps.append({"what": "start Steam and install the title", "argv": argv, "env": {}, "optional": False})
+        steps.append({"what": _("start Steam and install the title"), "argv": argv, "env": {}, "optional": False})
         return steps
 
     if kind == "external":
         command = runtime.get("command")
         if not command:
             raise PlanError(
-                f"runtime {recipe.get('runtime')!r} has no command configured; "
-                "fill it in runtimes.json before installing"
+                _("runtime %s has no command configured; fill it in runtimes.json before installing")
+                % recipe.get("runtime")
             )
 
     wine = args.wine
     if not wine:
-        raise PlanError("no wine binary found; pass --wine or install wine64")
+        raise PlanError(_("no wine binary found; pass --wine or install wine64"))
 
     prefix = Path(args.prefix_root).expanduser() / (recipe.get("prefix") or recipe["id"])
     env = {"WINEPREFIX": str(prefix), "WINEARCH": recipe.get("arch", "win64")}
     env.update(runtime.get("env", {}))
     env.update(recipe.get("env", {}))
 
-    steps.append({"what": f"create prefix {prefix}", "argv": None, "env": env, "optional": False})
+    steps.append({"what": _("create prefix %s") % prefix, "argv": None, "env": env, "optional": False})
 
     if kind == "wine":
-        steps.append({"what": "initialise the prefix", "argv": [wine, "wineboot", "-u"], "env": env, "optional": False})
+        steps.append({"what": _("initialise the prefix"), "argv": [wine, "wineboot", "-u"], "env": env, "optional": False})
         winver = recipe.get("winver")
         if winver:
             steps.append(
                 {
-                    "what": f"set Windows version to {winver}",
+                    "what": _("set Windows version to %s") % winver,
                     "argv": [wine, "reg", "add", "HKCU\\Software\\Wine", "/v", "Version", "/d", winver, "/f"],
                     "env": env,
                     "optional": False,
@@ -218,7 +225,7 @@ def build_plan(recipe, runtime, args, installer_path=None):
         for name, value in sorted((recipe.get("dll_overrides") or {}).items()):
             steps.append(
                 {
-                    "what": f"override {name} = {value}",
+                    "what": _("override %s = %s") % (name, value),
                     "argv": [
                         wine,
                         "reg",
@@ -238,7 +245,7 @@ def build_plan(recipe, runtime, args, installer_path=None):
             reg_type = entry.get("type", "REG_SZ")
             steps.append(
                 {
-                    "what": f"set {entry['key']}\\{entry['name']}",
+                    "what": _("set %s\\%s") % (entry["key"], entry["name"]),
                     "argv": [
                         wine,
                         "reg",
@@ -260,10 +267,10 @@ def build_plan(recipe, runtime, args, installer_path=None):
         if verbs:
             winetricks = shutil.which("winetricks")
             if not winetricks:
-                raise PlanError("this recipe needs winetricks and it is not installed")
+                raise PlanError(_("this recipe needs winetricks and it is not installed"))
             steps.append(
                 {
-                    "what": f"winetricks {' '.join(verbs)}",
+                    "what": _("winetricks %s") % " ".join(verbs),
                     "argv": [winetricks, "-q", *verbs],
                     "env": env,
                     "optional": False,
@@ -273,12 +280,12 @@ def build_plan(recipe, runtime, args, installer_path=None):
         silent = (recipe.get("install") or {}).get("silent_args") or []
         if install_type in ("exe", "msi", "iso", "zip"):
             if not installer_path:
-                raise PlanError("the installer file was not found")
+                raise PlanError(_("the installer file was not found"))
             if install_type == "msi":
                 argv = [wine, "msiexec", "/i", str(installer_path), *silent]
             else:
                 argv = [wine, str(installer_path), *silent]
-            steps.append({"what": f"run the installer {Path(installer_path).name}", "argv": argv, "env": env, "optional": False})
+            steps.append({"what": _("run the installer %s") % Path(installer_path).name, "argv": argv, "env": env, "optional": False})
 
     for extra in recipe.get("steps") or []:
         action = extra.get("action")
@@ -287,14 +294,14 @@ def build_plan(recipe, runtime, args, installer_path=None):
                 str(installer_path) if part == "{installer}" else part.replace("{wine}", wine)
                 for part in extra.get("argv", [])
             ]
-            steps.append({"what": extra.get("note") or "run " + " ".join(argv), "argv": argv, "env": env, "optional": extra.get("optional", False)})
+            steps.append({"what": extra.get("note") or _("run %s") % " ".join(argv), "argv": argv, "env": env, "optional": extra.get("optional", False)})
         elif action == "winetricks":
             winetricks = shutil.which("winetricks")
             if not winetricks:
-                raise PlanError("this recipe needs winetricks and it is not installed")
+                raise PlanError(_("this recipe needs winetricks and it is not installed"))
             steps.append(
                 {
-                    "what": f"winetricks {extra.get('verb')}",
+                    "what": _("winetricks %s") % extra.get("verb"),
                     "argv": [winetricks, "-q", extra.get("verb", "")],
                     "env": env,
                     "optional": extra.get("optional", False),
@@ -303,7 +310,7 @@ def build_plan(recipe, runtime, args, installer_path=None):
         elif action == "copy":
             steps.append(
                 {
-                    "what": f"copy {extra.get('source')} to {extra.get('dest')}",
+                    "what": _("copy %s to %s") % (extra.get("source"), extra.get("dest")),
                     "argv": None,
                     "copy": (extra.get("source"), extra.get("dest")),
                     "env": env,
@@ -313,7 +320,7 @@ def build_plan(recipe, runtime, args, installer_path=None):
         elif action == "registry":
             steps.append(
                 {
-                    "what": f"set {extra.get('key')}\\{extra.get('name')}",
+                    "what": _("set %s\\%s") % (extra.get("key"), extra.get("name")),
                     "argv": [
                         wine,
                         "reg",
@@ -330,7 +337,7 @@ def build_plan(recipe, runtime, args, installer_path=None):
                 }
             )
         elif action == "wait":
-            steps.append({"what": f"wait {extra.get('seconds', 5)}s", "argv": None, "wait": extra.get("seconds", 5), "env": env, "optional": True})
+            steps.append({"what": _("wait %ss") % extra.get("seconds", 5), "argv": None, "wait": extra.get("seconds", 5), "env": env, "optional": True})
 
     return steps
 
@@ -340,33 +347,33 @@ def blocking_problems(recipe, runtime, args, installer_path):
     problems = []
 
     if recipe.get("status") == "draft":
-        problems.append("recipe status is draft: the installer, the checksum or the runtime is still unknown")
+        problems.append(_("recipe status is draft: the installer, the checksum or the runtime is still unknown"))
     if recipe.get("status") == "broken":
-        problems.append("recipe status is broken")
+        problems.append(_("recipe status is broken"))
 
     install = recipe.get("install") or {}
     if install.get("type") in ("exe", "msi", "iso", "zip"):
         if not install.get("sha256"):
-            problems.append("install.sha256 is empty: nothing would verify the installer")
+            problems.append(_("install.sha256 is empty: nothing would verify the installer"))
         if install.get("requires_user_file") and not installer_path:
             problems.append(
-                f"the installer is licensed media; put {install.get('filename')} in {Path(args.source_dir).expanduser()} "
-                "or pass --installer"
+                _("the installer is licensed media; put %s in %s or pass --installer")
+                % (install.get("filename"), Path(args.source_dir).expanduser())
             )
 
     if recipe.get("winetricks") and not shutil.which("winetricks"):
-        problems.append("this recipe uses winetricks and winetricks is not installed")
+        problems.append(_("this recipe uses winetricks and winetricks is not installed"))
 
     if runtime.get("kind") == "external" and not runtime.get("command"):
-        problems.append(f"runtime {recipe.get('runtime')!r} has no command configured in runtimes.json")
+        problems.append(_("runtime %s has no command configured in runtimes.json") % recipe.get("runtime"))
 
     if runtime.get("kind") == "wine":
         minimum = runtime.get("minimum_version")
         have = wine_version(args.wine) if args.wine else None
         if minimum and have is None:
-            problems.append(f"could not read a version out of {args.wine}; expected Wine {minimum} or newer")
+            problems.append(_("could not read a version out of %s; expected Wine %s or newer") % (args.wine, minimum))
         elif minimum and (version_tuple(have) or (0,)) < (version_tuple(minimum) or (0,)):
-            problems.append(f"runtime needs Wine {minimum}, this machine has {have}")
+            problems.append(_("runtime needs Wine %s, this machine has %s") % (minimum, have))
 
     return problems
 
@@ -390,20 +397,20 @@ def execute(steps, dry_run=False, log=print):
             dest_path = Path(os.path.expandvars(dest)).expanduser()
             dest_path.parent.mkdir(parents=True, exist_ok=True)
             shutil.copy2(Path(source).expanduser(), dest_path)
-            log(f"{label}: ok")
+            log(f"{label}: " + _("ok"))
             continue
 
         if step.get("argv") is None and step.get("wait"):
             import time
 
             time.sleep(step["wait"])
-            log(f"{label}: ok")
+            log(f"{label}: " + _("ok"))
             continue
 
         if step.get("argv") is None:
             # prefix creation
             Path(step["env"]["WINEPREFIX"]).mkdir(parents=True, exist_ok=True)
-            log(f"{label}: ok")
+            log(f"{label}: " + _("ok"))
             continue
 
         log(f"{label}")
@@ -412,9 +419,9 @@ def execute(steps, dry_run=False, log=print):
         result = subprocess.run(step["argv"], env=env)
         if result.returncode != 0:
             if step.get("optional"):
-                log(f"         failed (optional, continuing): exit {result.returncode}")
+                log("         " + _("failed (optional, continuing): exit %d") % result.returncode)
                 continue
-            raise SystemExit(f"zient-wine: step failed with exit {result.returncode}: {step['what']}")
+            raise SystemExit(_("zient-wine: step failed with exit %d: %s") % (result.returncode, step["what"]))
 
 
 def write_launcher(recipe, args):
@@ -457,7 +464,7 @@ def cmd_list(recipes, args):
         print(json.dumps(rows, indent=2))
         return 0
     if not rows:
-        print("no recipes found in: " + ", ".join(args.recipes_dir))
+        print(_("no recipes found in: %s") % ", ".join(args.recipes_dir))
         return 0
     width = max(len(r["id"]) for r in rows)
     for row in rows:
@@ -511,7 +518,7 @@ def cmd_check(recipes, runtimes, args):
         for problem in problems:
             print(f"  - {problem}")
     if not errors and not problems:
-        print(f"{recipe['id']}: ready to install")
+        print(_("%s: ready to install") % recipe["id"])
     return 0 if not errors and not problems else 1
 
 
@@ -522,14 +529,14 @@ def cmd_plan(recipes, runtimes, args):
     try:
         steps = build_plan(recipe, runtime, args, installer)
     except PlanError as error:
-        print(f"cannot plan {recipe['id']}: {error}", file=sys.stderr)
+        print(_("cannot plan %s: %s") % (recipe["id"], error), file=sys.stderr)
         return 1
 
     if args.json:
         print(json.dumps(steps, indent=2))
         return 0
 
-    print(f"plan for {recipe['id']} ({recipe['runtime']})")
+    print(_("plan for %s (%s)") % (recipe["id"], recipe["runtime"]))
     for index, step in enumerate(steps, start=1):
         print(f"  {index}. {step['what']}")
         if step.get("argv"):
@@ -546,19 +553,19 @@ def cmd_install(recipes, runtimes, args):
 
     problems = blocking_problems(recipe, runtime, args, installer)
     if problems and not args.allow_unverified:
-        print(f"zient-wine: refusing to install {recipe['id']}:", file=sys.stderr)
+        print(_("zient-wine: refusing to install %s:") % recipe["id"], file=sys.stderr)
         for problem in problems:
             print(f"  - {problem}", file=sys.stderr)
-        print("  (--allow-unverified overrides the checks, not your judgement)", file=sys.stderr)
+        print("  " + _("(--allow-unverified overrides the checks, not your judgement)"), file=sys.stderr)
         return 2
 
     if installer and (recipe.get("install") or {}).get("sha256"):
         expected = recipe["install"]["sha256"]
         actual = sha256_of(installer)
         if actual != expected:
-            print(f"zient-wine: checksum mismatch for {installer}", file=sys.stderr)
-            print(f"  expected {expected}", file=sys.stderr)
-            print(f"  actual   {actual}", file=sys.stderr)
+            print(_("zient-wine: checksum mismatch for %s") % installer, file=sys.stderr)
+            print("  " + _("expected %s") % expected, file=sys.stderr)
+            print("  " + _("actual   %s") % actual, file=sys.stderr)
             return 2
 
     try:
@@ -568,7 +575,7 @@ def cmd_install(recipes, runtimes, args):
         return 2
 
     if not args.yes:
-        print(f"would run {len(steps)} steps for {recipe['id']}; add --yes to do it")
+        print(_("would run %d steps for %s; add --yes to do it") % (len(steps), recipe["id"]))
         for index, step in enumerate(steps, start=1):
             print(f"  {index}. {step['what']}")
         return 0
@@ -576,8 +583,8 @@ def cmd_install(recipes, runtimes, args):
     execute(steps, dry_run=args.dry_run)
     if not args.dry_run:
         launcher = write_launcher(recipe, args)
-        print(f"launcher written to {launcher}")
-        print(f"run it with: zient-wine run {recipe['id']}")
+        print(_("launcher written to %s") % launcher)
+        print(_("run it with: zient-wine run %s") % recipe["id"])
     return 0
 
 
@@ -586,7 +593,7 @@ def cmd_run(recipes, runtimes, args):
     runtime = runtimes.get(recipe.get("runtime"), {})
     launch = recipe.get("launch") or {}
     if not launch.get("exe"):
-        print(f"zient-wine: {recipe['id']} has no launch command", file=sys.stderr)
+        print(_("zient-wine: %s has no launch command") % recipe["id"], file=sys.stderr)
         return 2
 
     kind = runtime.get("kind")
@@ -594,7 +601,7 @@ def cmd_run(recipes, runtimes, args):
         argv = [str(launch["exe"]), *launch.get("args", [])]
     elif kind == "wine":
         if not args.wine:
-            print("zient-wine: no wine binary found", file=sys.stderr)
+            print(_("zient-wine: no wine binary found"), file=sys.stderr)
             return 2
         prefix = Path(args.prefix_root).expanduser() / (recipe.get("prefix") or recipe["id"])
         os.environ["WINEPREFIX"] = str(prefix)
@@ -602,7 +609,7 @@ def cmd_run(recipes, runtimes, args):
     else:
         command = runtime.get("command")
         if not command:
-            print(f"zient-wine: runtime {recipe['runtime']!r} has no command configured", file=sys.stderr)
+            print(_("zient-wine: runtime %s has no command configured") % recipe["runtime"], file=sys.stderr)
             return 2
         argv = [launch["exe"] if part == "{exe}" else part for part in command]
 
@@ -616,20 +623,20 @@ def cmd_doctor(recipes, runtimes, args):
     checks = []
     wine = args.wine
     version = wine_version(wine) if wine else None
-    checks.append(("wine", version or "not found"))
-    checks.append(("winetricks", shutil.which("winetricks") or "not found"))
-    checks.append(("steam", shutil.which("steam") or "not found"))
-    checks.append(("umu-launcher", shutil.which("umu-run") or "not found (Proton outside Steam needs it)"))
-    checks.append(("prefix root", str(Path(args.prefix_root).expanduser())))
-    checks.append(("recipes", str(len(recipes))))
+    checks.append((_("wine"), version or _("not found")))
+    checks.append((_("winetricks"), shutil.which("winetricks") or _("not found")))
+    checks.append((_("steam"), shutil.which("steam") or _("not found")))
+    checks.append((_("umu-launcher"), shutil.which("umu-run") or _("not found (Proton outside Steam needs it)")))
+    checks.append((_("prefix root"), str(Path(args.prefix_root).expanduser())))
+    checks.append((_("recipes"), str(len(recipes))))
     bad = [recipe["id"] for recipe in recipes.values() if validate_recipe(recipe)]
-    checks.append(("recipes failing the schema", ", ".join(bad) if bad else "none"))
+    checks.append((_("recipes failing the schema"), ", ".join(bad) if bad else _("none")))
     try:
         import jsonschema  # noqa: F401
 
-        checks.append(("schema validation", "jsonschema available"))
+        checks.append((_("schema validation"), _("jsonschema available")))
     except ImportError:
-        checks.append(("schema validation", "jsonschema missing, falling back to key checks"))
+        checks.append((_("schema validation"), _("jsonschema missing, falling back to key checks")))
 
     if args.json:
         print(json.dumps(dict(checks), indent=2))
@@ -716,7 +723,7 @@ def main(argv=None):
     try:
         runtimes = load_runtimes(args.runtimes)
     except (OSError, json.JSONDecodeError) as error:
-        print(f"zient-wine: cannot read {args.runtimes}: {error}", file=sys.stderr)
+        print(_("zient-wine: cannot read %s: %s") % (args.runtimes, error), file=sys.stderr)
         return 2
     recipes = load_recipes(args.recipes_dir)
 
@@ -728,9 +735,9 @@ def main(argv=None):
         return cmd_validate(recipes, args)
 
     if args.id not in recipes:
-        print(f"zient-wine: no recipe called {args.id!r}", file=sys.stderr)
+        print(_("zient-wine: no recipe called %s") % args.id, file=sys.stderr)
         known = ", ".join(sorted(recipes)) or "none"
-        print(f"  known: {known}", file=sys.stderr)
+        print("  " + _("known: %s") % known, file=sys.stderr)
         return 2
 
     if args.command == "show":

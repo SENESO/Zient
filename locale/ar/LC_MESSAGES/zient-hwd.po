@@ -1,0 +1,83 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: zient 26.04\n"
+"Language: ar\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=6; plural=(n==0 ? 0 : n==1 ? 1 : n==2 ? 2 : n%100>=3 && n%100<=10 ? 3 : n%100>=11 ? 4 : 5);\n"
+
+msgid "%s is not valid JSON: %s"
+msgstr "%s مش JSON صالح: %s"
+
+msgid "(not applied)"
+msgstr "(مش مطبّق)"
+
+msgid "board"
+msgstr "البورد"
+
+msgid "cmdline"
+msgstr "سطر أوامر الكيرنل"
+
+msgid "cpu"
+msgstr "المعالج"
+
+msgid "device id"
+msgstr "معرّف الجهاز"
+
+msgid "firmware"
+msgstr "الفرموير"
+
+msgid "gpu"
+msgstr "كارت الشاشة"
+
+msgid "hardware database not found at %s"
+msgstr "قاعدة بيانات الهاردوير مش موجودة في %s"
+
+msgid "kernel"
+msgstr "الكيرنل"
+
+msgid "machine"
+msgstr "الجهاز"
+
+msgid "memory"
+msgstr "الذاكرة"
+
+msgid "modules"
+msgstr "الموديولات"
+
+msgid "none"
+msgstr "مفيش"
+
+msgid "none found"
+msgstr "مفيش"
+
+msgid "off"
+msgstr "مقفول"
+
+msgid "on"
+msgstr "شغال"
+
+msgid "packages"
+msgstr "الحزم"
+
+msgid "plan"
+msgstr "الخطة"
+
+msgid "profiles"
+msgstr "البروفايلات"
+
+msgid "rules"
+msgstr "القواعد"
+
+msgid "suggested"
+msgstr "مقترح"
+
+msgid "support"
+msgstr "الدعم"
+
+msgid "unknown"
+msgstr "مش معروف"
+
+msgid "unknown machine"
+msgstr "جهاز غير معروف"

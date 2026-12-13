@@ -1,0 +1,71 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: zient 26.04\n"
+"Language: ar\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=6; plural=(n==0 ? 0 : n==1 ? 1 : n==2 ? 2 : n%100>=3 && n%100<=10 ? 3 : n%100>=11 ? 4 : 5);\n"
+
+msgid "(not applied)"
+msgstr "(مش مطبّق)"
+
+msgid "Zient first boot report"
+msgstr "تقرير أول تشغيل لـ Zient"
+
+msgid "cmdline"
+msgstr "سطر أوامر الكيرنل"
+
+msgid "device id"
+msgstr "معرّف الجهاز"
+
+msgid "kernel"
+msgstr "الكيرنل"
+
+msgid "machine"
+msgstr "الجهاز"
+
+msgid "modules"
+msgstr "الموديولات"
+
+msgid "none"
+msgstr "مفيش"
+
+msgid "note: %s"
+msgstr "ملاحظة: %s"
+
+msgid "off"
+msgstr "مقفول"
+
+msgid "on"
+msgstr "شغال"
+
+msgid "packages"
+msgstr "الحزم"
+
+msgid "pending: %s"
+msgstr "مستني: %s"
+
+msgid "profiles"
+msgstr "البروفايلات"
+
+msgid "secure boot"
+msgstr "Secure Boot"
+
+msgid "suggested"
+msgstr "مقترح"
+
+msgid "support"
+msgstr "الدعم"
+
+msgid "the retry timer will keep trying every 30 minutes"
+msgstr "هيجرّب تاني كل ٣٠ دقيقة"
+
+msgid "unknown"
+msgstr "مش معروف"
+
+msgid "unknown machine"
+msgstr "جهاز غير معروف"
+
+msgid "would install %s (dry run, nothing changed)"
+msgstr "هيتركّب %s (تجربة، مفيش حاجة اتغيرت)"

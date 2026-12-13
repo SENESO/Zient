@@ -16,6 +16,7 @@
 - `zient-hwd`: بيقرا DMI وPCI وUSB والـ CPU، بيطلع device fingerprint ثابت، وبيحوّله لخطة من `devices.json`. اتشغّل على الجهاز اللي كتبت عليه الكود وطلع نتيجة صح.
 - `zient-firstboot`: بيوصل الاكتشاف بالفعل (modules، kernel cmdline، باكيدجات الدرايفر) وبيعمل report. اتشغّل `--dry-run` كامل.
 - `zient-wine`: schema + runner + تلات recipes. الـ install اتجرب end-to-end على wine مزيّف وwinetricks مزيّف، فالتوصيلات كلها متأكدة.
+- **الترجمة**: كل نص المستخدم بيشوفه بيعدّي على gettext، والكاتالوج العربي كامل (١٠٥ رسالة في تلات domains). جرّبته بـ `LANGUAGE=ar` وطلع عربي، وبـ `LANGUAGE=en` ورجع إنجليزي.
 - ٤٨ اختبار في `tests/` كلهم بيعدّوا.
 
 اللي لسه مش شغال، ومش هقول عليه شغال:
@@ -55,6 +56,9 @@ zient/
 │   ├── usr/share/zient/hardware/devices.json
 │   ├── usr/share/zient/wine/{schema,recipes,runtimes.json}
 │   └── usr/lib/systemd/system/zient-firstboot*.{service,timer}
+├── mkosi.sandbox/etc/apt/         # repo Mozilla وقت البناء (قبل تركيب الحزم)
+├── locale/ar/LC_MESSAGES/*.po     # الكاتالوج العربي (المصدر)
+├── tools/po2mo.py                 # يترجم .po لـ .mo من غير gettext
 ├── branding/                      # مصادر التصميم + اللي لازم يتبدل
 ├── docs/{decisions,verification}.md
 ├── tests/                         # ٤٨ اختبار + fixtures
@@ -100,7 +104,7 @@ make check       # الاختبارات كلها
 حاجتين لازم تعرفهم عن الطبقة التالتة:
 
 - **Wine في أوبنتو 10.0، إحنا عايزين 11.** السطر موجود، بس الـ recipes بتاعتنا بتقول `minimum_version: 11.0`، فالـ runner بيرفض يثبّت لحد ما Wine 11 يبقى في repo بتاعنا. ده مقصود: الفشل الواضح أرحم من prefix بيتبني على نسخة غلط.
-- **مفيش browser.** Firefox في أوبنتو 26.04 بقى snap، وسحب snapd جوّه الصورة بيجرّ معاه Snap Store branding. القرار لسه مفتوح: snapd + Firefox، ولا Firefox deb من Mozilla في repo بتاعنا، ولا Epiphany كافتراضي مؤقت. مسجّل في `docs/decisions.md` كقرار رقم ٤.
+- **Firefox من repo Mozilla، وsnapd مش موجود خالص.** الحزمة `firefox` في أوبنتو 26.04 هي `1:1snap1-0ubuntu8`، يعني deb انتقالي بيقوم بتركيب الـ snap. ونسخة Mozilla هي `160.0.1~build1`، والـ epoch بتاع أوبنتو بيغلبها في المقارنة. عشان كده فيه pin في `/etc/apt/preferences.d/mozilla.pref`: repo Mozilla بأولوية ١٠٠٠، وfirefox من أوبنتو بـ ‎-1 (يعني مستحيل، مش "أولوية قليلة"). لو repo Mozilla وقع، apt بيفشل بدل ما يركّب الـ snap من ورا المستخدم.
 
 ---
 
@@ -246,7 +250,32 @@ UnifiedKernelImages=none
 
 ---
 
-## 11. أول حاجة تتصلح
+## 11. اللغة والترجمة
+
+كل نص المستخدم بيشوفه بيعدّي على gettext، والإنجليزي هو لغة المصدر:
+
+| Domain | الملف | فيه إيه |
+|---|---|---|
+| `zient-hwd` | `usr/lib/zient/hwd/zient-hwd` | مخرجات البصمة والخطة |
+| `zient-firstboot` | `usr/lib/zient/firstboot/zient-firstboot` | تقرير أول تشغيل |
+| `zient-wine` | `usr/lib/zient/wine/zient-wine` | الأخطاء والرسائل وخطوات الخطة |
+
+اللي **مش** مترجم عن قصد: أسماء الحزم، مسارات الملفات، أوامر الشل (`$ ...`)، وأسطر الـ log. رسالة خطأ مترجمة بمسار ملف متترجم هي رسالة مش قابلة للبحث.
+
+إضافة لغة تالتة:
+
+```sh
+mkdir -p locale/de/LC_MESSAGES
+cp locale/ar/LC_MESSAGES/zient-wine.po locale/de/LC_MESSAGES/zient-wine.po
+# ترجم الـ msgstr، وغيّر Language: في الهيدر
+make messages        # يبني .mo من غير ما يكون gettext متثبت
+```
+
+الـ `.mo` بتتحط في `mkosi.extra/usr/share/locale/<lang>/LC_MESSAGES/` وبتتشحن في الصورة. اللغة اللي مفيش لها كاتالوج بترجع إنجليزي، مش بتطلع فاضية.
+
+Calamares شغّال بـ Qt، فترجمته `.ts` مش `.po`: `usr/share/calamares/branding/zient/lang/ar.ts`.
+
+## 12. أول حاجة تتصلح
 
 **بناء الصورة نفسها مرة واحدة، على جهاز حقيقي، والتأكد إنها بتقلع.**
 
@@ -261,10 +290,9 @@ UnifiedKernelImages=none
 
 ---
 
-## 12. قرارات لسه مفتوحة
+## 13. قرارات لسه مفتوحة
 
-1. الـ browser الافتراضي (snap ولا deb من Mozilla ولا Epiphany).
-2. كودنيم Zient نفسه (`VERSION_CODENAME` بياخد `resolute` مؤقتًا).
-3. قايمة إزالة علامات Canonical: `ubuntu-pro-client`، `ubuntu-report`، plymouth theme بتاع أوبنتو، وأيقونات. Canonical IPRights Policy بتطلب الإزالة قبل أي redistribution، والقايمة دي محتاجة مراجعة بند بند.
-4. `InitrdProfiles=plymouth` بيحط plymouth في الـ initrd، بس الثيم جوّه الـ initrd لسه stock. الحل: `zient-plymouth-theme` كـ .deb في `InitrdPackages`.
-5. `update-grub` مش بيحدّث قايمة الـ ESP. تغيير الـ kernel cmdline بعد التثبيت محتاج أداة `zient-boot sync` لسه مش موجودة.
+1. كودنيم Zient نفسه (`VERSION_CODENAME` بياخد `resolute` مؤقتًا).
+2. قايمة إزالة علامات Canonical: `ubuntu-pro-client`، `ubuntu-report`، plymouth theme بتاع أوبنتو، وأيقونات. Canonical IPRights Policy بتطلب الإزالة قبل أي redistribution، والقايمة دي محتاجة مراجعة بند بند.
+3. `InitrdProfiles=plymouth` بيحط plymouth في الـ initrd، بس الثيم جوّه الـ initrd لسه stock. الحل: `zient-plymouth-theme` كـ .deb في `InitrdPackages`.
+4. `update-grub` مش بيحدّث قايمة الـ ESP. تغيير الـ kernel cmdline بعد التثبيت محتاج أداة `zient-boot sync` لسه مش موجودة.

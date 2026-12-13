@@ -21,12 +21,20 @@ Options:
 """
 
 import argparse
+import gettext
 import json
 import os
 import shutil
 import subprocess
 import sys
 from pathlib import Path
+
+DOMAIN = "zient-firstboot"
+LOCALEDIR = os.environ.get("ZIENT_LOCALEDIR", "/usr/share/locale")
+# Only what the user reads is translated: the report file and the messages on
+# screen. The log lines stay in English on purpose, so a bug report is readable
+# by anyone regardless of the reporter's locale.
+_ = gettext.translation(DOMAIN, localedir=LOCALEDIR, fallback=True).gettext
 
 HWD = os.environ.get("ZIENT_HWD", "/usr/lib/zient/hwd/zient-hwd")
 DEFAULT_STATE = "/var/lib/zient"
@@ -188,33 +196,46 @@ def apply(actions, root, state_dir, dry_run, log):
 
 def write_report(facts, pending, state_dir, log, dry_run=False):
     plan = facts["plan"]
-    lines = [
-        "Zient first boot report",
-        "=======================",
-        "",
-        f"device id     {facts['device_id']}",
-        f"machine       {(facts.get('dmi') or {}).get('vendor', '')} {(facts.get('dmi') or {}).get('product', '')}".strip(),
-        f"kernel        {facts['host']['kernel']}",
-        f"secure boot   {'on' if facts['host']['secure_boot'] else 'off' if facts['host']['secure_boot'] is False else 'unknown'}",
-        "",
-        f"profiles      {', '.join(plan['profiles']) or 'none'}",
-        f"support       {plan['support']}",
-        f"packages      {', '.join(plan['packages']) or 'none'}",
-        f"modules       {', '.join(plan['modules']) or 'none'}",
-        f"cmdline       {', '.join(plan['kernel_cmdline']) or 'none'}",
+    dmi = facts.get("dmi") or {}
+    machine = " ".join(part for part in (dmi.get("vendor"), dmi.get("product")) if part) or _("unknown machine")
+
+    if facts["host"]["secure_boot"] is True:
+        secure = _("on")
+    elif facts["host"]["secure_boot"] is False:
+        secure = _("off")
+    else:
+        secure = _("unknown")
+
+    rows = [
+        (_("device id"), facts["device_id"]),
+        (_("machine"), machine),
+        (_("kernel"), facts["host"]["kernel"]),
+        (_("secure boot"), secure),
+        (_("profiles"), ", ".join(plan["profiles"]) or _("none")),
+        (_("support"), plan["support"]),
+        (_("packages"), ", ".join(plan["packages"]) or _("none")),
+        (_("modules"), ", ".join(plan["modules"]) or _("none")),
+        (_("cmdline"), ", ".join(plan["kernel_cmdline"]) or _("none")),
     ]
     if plan.get("suggested_cmdline"):
-        lines.append(f"suggested     {', '.join(plan['suggested_cmdline'])} (not applied)")
+        rows.append((_("suggested"), ", ".join(plan["suggested_cmdline"]) + " " + _("(not applied)")))
+
+    title = _("Zient first boot report")
+    width = max(len(label) for label, _value in rows) + 2
+    lines = [title, "=" * len(title), ""]
+    lines += [f"{label:<{width}}{value}" for label, value in rows]
     lines.append("")
     for note in plan.get("notes", []):
-        lines.append(f"note: {note}")
+        lines.append(_("note: %s") % note)
+
     if pending:
         lines.append("")
         if dry_run:
-            lines.append(f"would install {' '.join(pending)} (dry run, nothing changed)")
+            lines.append(_("would install %s (dry run, nothing changed)") % " ".join(pending))
         else:
-            lines.append(f"pending       {' '.join(pending)}")
-            lines.append("              the retry timer will keep trying every 30 minutes")
+            lines.append(_("pending: %s") % " ".join(pending))
+            lines.append(_("the retry timer will keep trying every 30 minutes"))
+
     text = "\n".join(lines) + "\n"
     (state_dir / "report.txt").write_text(text)
     log(f"report written to {state_dir / 'report.txt'}")
