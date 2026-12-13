@@ -115,7 +115,8 @@ for pair in "zient-files:/usr/lib/zient/files/zient-files" \
             "zient-keys:/usr/lib/zient/keys/zient-keys" \
             "zient-system-monitor:/usr/lib/zient/keys/zient-system-monitor" \
             "zient-bootguard:/usr/lib/zient/boot/zient-bootguard" \
-            "zient-wallpaper:/usr/lib/zient/wallpaper/zient-wallpaper"; do
+            "zient-wallpaper:/usr/lib/zient/wallpaper/zient-wallpaper" \
+            "zient-print:/usr/lib/zient/print/zient-print"; do
     name=${pair%%:*}
     target=${pair#*:}
     ln -sfn "$target" "$R/usr/bin/$name"
@@ -149,7 +150,8 @@ for f in /usr/lib/zient/hwd/zient-hwd \
          /usr/share/applications/io.zient.Notes.desktop \
          /usr/share/applications/io.zient.Preview.desktop \
          /usr/lib/zient/boot/zient-bootguard \
-         /usr/lib/zient/wallpaper/zient-wallpaper; do
+         /usr/lib/zient/wallpaper/zient-wallpaper \
+         /usr/lib/zient/print/zient-print; do
     [ -e "$R$f" ] || say "WARNING: missing $f"
 done
 

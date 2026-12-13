@@ -1,0 +1,89 @@
+#!/usr/bin/env python3
+"""Printers, in plain words.
+
+    zient-print list                  the printers, and which one is the default
+    zient-print add NAME ADDRESS      add a network printer and make it the default
+    zient-print test [NAME]           print a page that says which printer it is
+    zient-print jobs                  what is waiting
+
+An address can be a hostname, a host and port, or a full ipp:// URI. The same
+printers appear in Settings under Printers, because that panel is CUPS.
+"""
+
+import argparse
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import zientprint as printer  # noqa: E402
+
+_ = printer._
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(prog="zient-print", description=__doc__.splitlines()[0])
+    parser.add_argument("--dry-run", action="store_true")
+    sub = parser.add_subparsers(dest="command")
+    sub.add_parser("list")
+    sub.add_parser("jobs")
+    adder = sub.add_parser("add")
+    adder.add_argument("name")
+    adder.add_argument("address")
+    adder.add_argument("--location", default=None)
+    tester = sub.add_parser("test")
+    tester.add_argument("name", nargs="?")
+    args = parser.parse_args(argv)
+
+    if args.command == "list":
+        code, text = printer.run(["lpstat", "-p", "-d"])
+        if code != 0:
+            print(_("there is no printer service on this machine: %s") % text.strip(),
+                  file=sys.stderr)
+            return 1
+        printers = printer.parse_printers(text)
+        default = printer.parse_default(text)
+        if not printers:
+            print(_("no printers yet. Add one with: zient-print add NAME ADDRESS"))
+            return 0
+        for entry in printers:
+            mark = "*" if entry["name"] == default else " "
+            print("%s %-24s %s" % (mark, entry["name"], entry["state"]))
+        return 0
+
+    if args.command == "add":
+        for command in printer.add_commands(args.name, args.address, args.location):
+            code, text = printer.run(command, dry_run=args.dry_run)
+            if code != 0:
+                print(_("the printer could not be added: %s") % text.strip(), file=sys.stderr)
+                return 1
+        print(_("%s is now the default printer") % args.name)
+        return 0
+
+    if args.command == "test":
+        name = args.name
+        if not name:
+            code, text = printer.run(["lpstat", "-d"])
+            name = printer.parse_default(text)
+        if not name:
+            print(_("there is no default printer yet"), file=sys.stderr)
+            return 1
+        code, text = printer.run(printer.test_page(name),
+                                 input_text="Zient test page for %s\n" % name,
+                                 dry_run=args.dry_run)
+        if code != 0:
+            print(_("the test page did not print: %s") % text.strip(), file=sys.stderr)
+            return 1
+        print(_("a test page was sent to %s") % name)
+        return 0
+
+    if args.command == "jobs":
+        code, text = printer.run(["lpstat", "-o"])
+        print(text.strip() or _("nothing is waiting to print"))
+        return 0
+
+    parser.print_help()
+    return 2
+
+
+if __name__ == "__main__":
+    sys.exit(main())

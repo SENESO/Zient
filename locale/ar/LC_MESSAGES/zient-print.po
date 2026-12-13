@@ -1,0 +1,31 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: zient 26.04\n"
+"Language: ar\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "there is no printer service on this machine: %s"
+msgstr "لا توجد خدمة طباعة على هذا الجهاز: %s"
+
+msgid "no printers yet. Add one with: zient-print add NAME ADDRESS"
+msgstr "لا توجد طابعات بعد. أضف واحدة بالأمر: zient-print add NAME ADDRESS"
+
+msgid "the printer could not be added: %s"
+msgstr "تعذّرت إضافة الطابعة: %s"
+
+msgid "%s is now the default printer"
+msgstr "%s هي الطابعة الافتراضية الآن"
+
+msgid "there is no default printer yet"
+msgstr "لا توجد طابعة افتراضية بعد"
+
+msgid "the test page did not print: %s"
+msgstr "لم تُطبع صفحة الاختبار: %s"
+
+msgid "a test page was sent to %s"
+msgstr "أُرسلت صفحة اختبار إلى %s"
+
+msgid "nothing is waiting to print"
+msgstr "لا يوجد شيء في انتظار الطباعة"
