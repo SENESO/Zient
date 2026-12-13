@@ -10,7 +10,7 @@
 #   1-firstrun.png  the session as it first appears, with the first-run window
 #   2-desktop.png   the same desktop with the first-run window closed
 #   3-overview.png  Super, for the overview and the blur behind it
-#   4-window.png    Files, opened from the overview's search
+#   4-window.png    Files, opened with Alt-F2
 #   5-store.png     the store, opened the same way
 #
 # There is no login screen to photograph: the image signs its own account in.
@@ -139,22 +139,30 @@ say "opening the overview for the blur"
 sleep 3
 shot 3-overview.png 5 8 || true
 
-# The overview is already open from the shot above and its search field has
-# focus, so the typing goes there. Pressing Super again first closes the
-# overview and the keystrokes land in whatever window had focus: that is how
-# run 27 ended up photographing a language dropdown and a second overview.
-say "opening Files from the overview search"
-"$HERE/vm-keys.sh" "$MON" type files || true
+# Applications are opened with Alt-F2, the shell's own command prompt, rather
+# than by typing into the overview's search: run 30 showed that the typing
+# never reaches that search (the entry keeps its placeholder and nothing
+# launches), and a command prompt is one field that always has the keyboard.
+say "leaving the overview"
+"$HERE/vm-keys.sh" "$MON" key esc || true
+sleep 2
+
+say "opening Files with Alt-F2"
+"$HERE/vm-keys.sh" "$MON" key alt-f2 || true
+sleep 2
+"$HERE/vm-keys.sh" "$MON" type zient-files || true
 "$HERE/vm-keys.sh" "$MON" key ret || true
-sleep 6
+sleep 8
 shot 4-window.png 5 8 || true
 
-say "opening the store from the overview search"
-"$HERE/vm-keys.sh" "$MON" super || true
+say "closing it and opening the store with Alt-F2"
+"$HERE/vm-keys.sh" "$MON" key alt-f4 || true
+sleep 3
+"$HERE/vm-keys.sh" "$MON" key alt-f2 || true
 sleep 2
-"$HERE/vm-keys.sh" "$MON" type store || true
+"$HERE/vm-keys.sh" "$MON" type zient-store || true
 "$HERE/vm-keys.sh" "$MON" key ret || true
-sleep 6
+sleep 10
 shot 5-store.png 5 8 || true
 
 say "guest run state at the end: $(monitor_cmd 'info status' | tr '\n' ' ')"

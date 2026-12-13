@@ -46,6 +46,10 @@ fi
 repo=$work/repo
 
 if [ "$FINAL" -eq 1 ]; then
+    # The branch only ever holds this run's pictures: a shot renamed between
+    # runs would otherwise sit there for ever next to the new ones, and a
+    # reader cannot tell which of the two is the current picture.
+    rm -f "$repo"/*.png
     for shot in screenshots/*.png; do
         [ -e "$shot" ] && cp "$shot" "$repo/"
     done

@@ -50,10 +50,14 @@ case ${1:?usage: vm-keys.sh SOCKET super|key NAME|type TEXT} in
         send "$(keyname "$1")"
         ;;
     type)
+        # One character at a time without `read -n`, which dash does not have:
+        # under /bin/sh it failed and sent nothing at all, which is why the
+        # typing meant for the overview's search never appeared.
         shift
-        text=$1
-        printf '%s' "$text" | while IFS= read -r -n1 char; do
-            [ -n "$char" ] || continue
+        rest=$1
+        while [ -n "$rest" ]; do
+            char=$(printf '%s' "$rest" | cut -c1)
+            rest=$(printf '%s' "$rest" | cut -c2-)
             send "$(keyname "$char")"
             sleep 0.15
         done
