@@ -4,30 +4,57 @@
   What makes the Zient wallpapers appear in Settings under Appearance.
   Without this file they exist on disk and nothing offers them, which is how a
   wallpaper ends up needing an app to set it.
+
+  Two files per wallpaper: the 4K render, and a 1440p one for laptops that
+  would rather not scale a 3840 wide image down on every redraw.
 -->
 <wallpapers>
   <wallpaper deleted="false">
-    <name>Zient Midnight</name>
-    <filename>/usr/share/backgrounds/zient/midnight.png</filename>
+    <name>Zient Midnight (4K)</name>
+    <filename>/usr/share/backgrounds/zient/midnight.jpg</filename>
     <options>zoom</options>
     <shade_type>solid</shade_type>
     <pcolor>#0B0E17</pcolor>
-    <scolor>#16223A</scolor>
+    <scolor>#1A2034</scolor>
   </wallpaper>
   <wallpaper deleted="false">
-    <name>Zient Dawn</name>
-    <filename>/usr/share/backgrounds/zient/dawn.png</filename>
+    <name>Zient Midnight (1440p)</name>
+    <filename>/usr/share/backgrounds/zient/midnight-1440p.jpg</filename>
     <options>zoom</options>
     <shade_type>solid</shade_type>
-    <pcolor>#FAF6EE</pcolor>
-    <scolor>#DEE7F1</scolor>
+    <pcolor>#0B0E17</pcolor>
+    <scolor>#1A2034</scolor>
   </wallpaper>
   <wallpaper deleted="false">
-    <name>Zient Dune</name>
-    <filename>/usr/share/backgrounds/zient/dune.png</filename>
+    <name>Zient Dawn (4K)</name>
+    <filename>/usr/share/backgrounds/zient/dawn.jpg</filename>
     <options>zoom</options>
     <shade_type>solid</shade_type>
-    <pcolor>#181410</pcolor>
-    <scolor>#3E2E20</scolor>
+    <pcolor>#FCF8F1</pcolor>
+    <scolor>#D6E2EE</scolor>
+  </wallpaper>
+  <wallpaper deleted="false">
+    <name>Zient Dawn (1440p)</name>
+    <filename>/usr/share/backgrounds/zient/dawn-1440p.jpg</filename>
+    <options>zoom</options>
+    <shade_type>solid</shade_type>
+    <pcolor>#FCF8F1</pcolor>
+    <scolor>#D6E2EE</scolor>
+  </wallpaper>
+  <wallpaper deleted="false">
+    <name>Zient Dune (4K)</name>
+    <filename>/usr/share/backgrounds/zient/dune.jpg</filename>
+    <options>zoom</options>
+    <shade_type>solid</shade_type>
+    <pcolor>#0E0C0B</pcolor>
+    <scolor>#2E2218</scolor>
+  </wallpaper>
+  <wallpaper deleted="false">
+    <name>Zient Dune (1440p)</name>
+    <filename>/usr/share/backgrounds/zient/dune-1440p.jpg</filename>
+    <options>zoom</options>
+    <shade_type>solid</shade_type>
+    <pcolor>#0E0C0B</pcolor>
+    <scolor>#2E2218</scolor>
   </wallpaper>
 </wallpapers>

@@ -33,15 +33,20 @@ class Shipped(unittest.TestCase):
 
     def test_every_wallpaper_on_disk_is_offered(self):
         offered = set(re.findall(r"<filename>([^<]+)</filename>", PROPS.read_text(encoding="utf-8")))
-        for path in DIR.glob("*.png"):
-            if path.name == "default.png":
+        for path in list(DIR.glob("*.jpg")):
+            if path.stem.endswith("-1440p"):
                 continue
             self.assertIn("/usr/share/backgrounds/zient/%s" % path.name, offered,
                           "%s is on disk and nothing offers it" % path.name)
 
+    def test_both_resolutions_are_shipped(self):
+        for name in ("midnight", "dawn", "dune"):
+            self.assertTrue((DIR / ("%s.jpg" % name)).is_file())
+            self.assertTrue((DIR / ("%s-1440p.jpg" % name)).is_file())
+
     def test_the_wallpapers_are_a_usable_size(self):
         from PIL import Image
-        for path in DIR.glob("*.png"):
+        for path in DIR.glob("*.jpg"):
             with Image.open(path) as image:
                 self.assertGreaterEqual(image.size[0], 1920, path.name)
                 self.assertGreaterEqual(image.size[1], 1080, path.name)
@@ -88,12 +93,12 @@ class Changing(unittest.TestCase):
         calls = self.calls.read_text()
         self.assertIn("picture-uri file://", calls)
         self.assertIn("picture-uri-dark file://", calls)
-        self.assertIn("dawn.png", calls.split("picture-uri ")[1])
+        self.assertIn("dawn.jpg", calls.split("picture-uri ")[1])
 
     def test_next_moves_to_the_following_one(self):
         result = self.run_cli("next")
         self.assertEqual(result.returncode, 0, result.stderr)
-        self.assertIn("dawn.png", self.calls.read_text())
+        self.assertIn("dawn.jpg", self.calls.read_text())
 
     def test_an_unknown_wallpaper_is_refused(self):
         result = self.run_cli("set", "nothing")

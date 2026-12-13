@@ -37,9 +37,13 @@ def catalogue(folder=None):
     """The wallpapers we ship, by the name a person would call them."""
     folder = directory() if folder is None else Path(folder)
     found = []
-    for path in sorted(folder.glob("*.png")):
-        if path.name == "default.png":
+    seen = set()
+    for path in sorted(list(folder.glob("*.jpg")) + list(folder.glob("*.png"))):
+        if path.name == "default.png" or path.stem.endswith("-1440p"):
             continue
+        if path.stem in seen:
+            continue
+        seen.add(path.stem)
         found.append({"name": path.stem, "path": path,
                       "title": {"midnight": _("Midnight"), "dawn": _("Dawn"),
                                 "dune": _("Dune")}.get(path.stem, path.stem.title())})
