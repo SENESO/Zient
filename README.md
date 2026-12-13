@@ -78,6 +78,7 @@ zient/
 ├── mkosi.extra/usr/share/zient/store/ # catalog.json + الـ schema
 ├── locale/ar/LC_MESSAGES/*.po     # الكاتالوج العربي (المصدر)
 ├── tools/po2mo.py                 # يترجم .po لـ .mo من غير gettext
+├── tools/preflight.py             # إيه اللي هيمنع البناء، قبل البناء
 ├── .github/workflows/image.yml    # بناء + إقلاع على runner
 ├── branding/                      # مصادر التصميم + اللي لازم يتبدل
 ├── docs/{decisions,verification,roadmap}.md
@@ -731,7 +732,25 @@ zient-phone notifications          # إشعارات الهاتف على الشا
 
 ---
 
-## 23. أول حاجة تتصلح
+## 23. Preflight: إيه اللي هيمنع البناء قبل ما تبدأ
+
+`tools/preflight.py` بيجاوب سؤال واحد: لو بنيت دلوقتي، إيه اللي هيفشل وليه. من غير ما يبني حاجة.
+
+```sh
+./tools/preflight.py            # كل حاجة، مع الشبكة وفهرس الحزم
+./tools/preflight.py --offline  # الريبو بس، من غير شبكة
+./tools/preflight.py --json
+```
+
+اللي بيفحصه في الريبو: كل ملف الـ config بيشاور عليه، كل أمر Zient موجود وقابل للتنفيذ، كل `.desktop` بيعدي `desktop-file-validate`، كل unit بيعدي `systemd-analyze verify`، الـ gschema override بيتصرّف بـ `glib-compile-schemas --strict`، كل ملف Python بيترجم، والـ grub.cfg بيفتح الـ grubenv والـ snapshots.
+
+وفي الجهاز: mkosi ٢٦ أو أحدث، القدرة على root (أو user namespaces)، ٤٠ جيجا فاضية، keyrings بتاعة أرشيف دبيان وأوبنتو، والوصول لأرشيف أوبنتو وrepo Mozilla. وبعدين بيقرا فهرس أوبنتو 26.04 الحقيقي ويتأكد إن كل اسم باكيدج في القوايم موجود (٧٧ اسم دلوقتي).
+
+`tests/run.sh` بيشغّل الجزء الخاص بالريبو في كل مرة، والـ CI بيشغّل الكل قبل البناء.
+
+---
+
+## 24. أول حاجة تتصلح
 
 **بناء الصورة نفسها مرة واحدة، على جهاز حقيقي، والتأكد إنها بتقلع.**
 
@@ -746,7 +765,7 @@ zient-phone notifications          # إشعارات الهاتف على الشا
 
 ---
 
-## 24. قرارات لسه مفتوحة
+## 25. قرارات لسه مفتوحة
 
 1. كودنيم Zient نفسه (`VERSION_CODENAME` بياخد `resolute` مؤقتًا).
 2. قايمة إزالة علامات Canonical: `ubuntu-pro-client`، `ubuntu-report`، plymouth theme بتاع أوبنتو، وأيقونات. Canonical IPRights Policy بتطلب الإزالة قبل أي redistribution، والقايمة دي محتاجة مراجعة بند بند.

@@ -340,6 +340,30 @@ ToolsTreePackages=debian-archive-keyring ubuntu-keyring
 - عرض الإشعارات الحقيقي عبر DBus (الكود موجود، ومحتاج جلسة شغالة).
 - إن الهاتف بيظهر على نفس الشبكة.
 
+### ١٧. Preflight: أقرب حاجة للبناء من غير بناء
+
+شغّلت `tools/preflight.py` على الريبو والجهاز. النتيجة:
+
+| الفحص | النتيجة |
+|---|---|
+| ملفات الـ config موجودة | ok |
+| كل أوامر Zient موجودة وقابلة للتنفيذ (١٧ أمر) | ok |
+| `.desktop` بـ `desktop-file-validate` | ok |
+| units بـ `systemd-analyze verify` | ok |
+| `glib-compile-schemas --strict` للـ override | ok |
+| كل ملف Python بيترجم | ok |
+| grub.cfg بيفتح grubenv وsnapshots.cfg | ok |
+| أسماء الحزم (٧٧) في فهرس أوبنتو 26.04 | ok، ٧٥٣١٧ اسم اتقرا |
+| الوصول لأرشيف أوبنتو وrepo Mozilla | ok |
+| mkosi ٢٦+ | **فشل**: مش مثبّت هنا |
+| keyrings بتاعة دبيان | **فشل**: مش موجودة هنا |
+| مساحة ٤٠ جيجا | ok، ٥٢٧ جيجا |
+| `mkosi summary` على mkosi v27.1 | ok، مفيش stderr |
+
+الفحص لقى حاجتين حقيقيتين وأنا بظبطه: `systemd-analyze` بيفشل على units بتشاور على برامج جوّه الصورة (ودي مش مشكلة، فاتظبط الفحص)، ومسار Release بتاع Mozilla في الفحص كان غلط (`dists/firefox` بدل `dists/mozilla`) والاتنين اتراجعوا. كمان الـ YAML بتاع الـ CI كان بيقع بسبب `:` في اسم خطوة، واتصلح.
+
+**اللي لسه بيمنع البناء هنا:** مفيش mkosi، ومفيش keyring بتاع دبيان، ومفيش root. التلاتة بيتحلوا بأمرين على host أوبنتو، وهما مكتوبين في المخرجات نفسها.
+
 ### حاجات تانية ما اتجربتش
 
 - plymouth: مفيش plymouth runtime في البيئة. الـ `.script` مكتوب بالـ spec بس مش متأكد ١٠٠٪ من الـ syntax.

@@ -20,6 +20,9 @@ echo "   ok"
 echo "== unit tests"
 python3 -m unittest discover -s tests -p 'test_*.py'
 
+echo "== preflight (repository only)"
+./tools/preflight.py --offline >/dev/null && echo "   ok"
+
 echo "== recipes"
 python3 mkosi.extra/usr/lib/zient/wine/zient-wine \
     --runtimes mkosi.extra/usr/share/zient/wine/runtimes.json \

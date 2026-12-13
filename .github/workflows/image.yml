@@ -57,6 +57,9 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: Preflight, what would stop the build
+        run: ./tools/preflight.py
+
       - name: Report disk, then make room
         run: |
           set -euo pipefail
