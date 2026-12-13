@@ -62,6 +62,9 @@ jobs:
       - name: Preflight, what would stop the build in this repository
         run: ./tools/preflight.py --repository-only
 
+      - name: Run the tests
+        run: ./tests/run.sh
+
       - name: Prove the apt chains before anything installs from them
         run: ./tools/verify-repos.py
 

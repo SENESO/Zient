@@ -3,6 +3,12 @@
 set -eu
 cd "$(dirname "$0")/.."
 
+# mkosi.extra is copied into the image byte for byte, so a __pycache__ written
+# next to a module there would be shipped to users. The tests import those
+# modules and py_compile compiles them; this sends every cache to /tmp instead.
+export PYTHONDONTWRITEBYTECODE=1
+export PYTHONPYCACHEPREFIX="${TMPDIR:-/tmp}/zient-pycache"
+
 echo "== shell syntax"
 sh -n mkosi.postinst.chroot
 sh -n tests/run.sh
@@ -21,6 +27,7 @@ echo "== unit tests"
 python3 -m unittest discover -s tests -p 'test_*.py'
 
 echo "== preflight (repository only)"
+find mkosi.extra -name __pycache__ -type d -prune -exec rm -rf {} + 2>/dev/null || true
 ./tools/preflight.py --repository-only >/dev/null
 echo "   ok"
 

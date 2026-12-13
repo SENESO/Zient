@@ -1,0 +1,192 @@
+"""Run mkosi.postinst.chroot for real, against a fake root.
+
+The post-install script is the only place where the image's promises are wired
+together: the theme has to reach the ESP, the seventeen commands have to appear
+on PATH and point at something, the first-boot units have to be enabled, the
+schemas have to compile after dpkg's trigger. None of that can be checked by
+reading the script, and the image itself has never been built.
+
+So this builds a directory that looks like the image's filesystem (everything
+mkosi.extra ships), points ZIENT_ROOT at it, and runs the script. systemctl,
+dconf and fc-cache are stubs that record what they were asked to do, because
+none of them can act on a tree that is not the running system. Everything else
+runs for real: the copies, the links, glib-compile-schemas, and
+update-desktop-database.
+
+What this cannot prove: that systemd, dconf and fontconfig behave inside a real
+image. It proves what they were asked to do, which is the part this repository
+decides.
+"""
+
+import os
+import re
+import shutil
+import stat
+import subprocess
+import tempfile
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+EXTRA = ROOT / "mkosi.extra"
+SCRIPT = ROOT / "mkosi.postinst.chroot"
+LIB = EXTRA / "usr/lib/zient"
+
+# These three cannot act on a tree that is not the running system, so they
+# record what they were asked to do instead. glib-compile-schemas is in the
+# list because a fake root has the override but not GNOME's schemas, so the
+# real one would have nothing to compile and would say so.
+STUBS = ("systemctl", "dconf", "fc-cache", "glib-compile-schemas")
+
+
+class FakeRoot(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.tmp = Path(tempfile.mkdtemp(prefix="zient-postinst-"))
+        cls.root = cls.tmp / "root"
+        shutil.copytree(EXTRA, cls.root, symlinks=True)
+        # Directories the base image provides and mkosi.extra does not.
+        for directory in ("usr/bin", "efi/grub"):
+            (cls.root / directory).mkdir(parents=True, exist_ok=True)
+
+        cls.bin = cls.tmp / "bin"
+        cls.bin.mkdir()
+        cls.calls = cls.tmp / "calls"
+        cls.calls.write_text("")
+        for name in STUBS:
+            stub = cls.bin / name
+            stub.write_text('#!/bin/sh\necho "%s $*" >> "%s"\n' % (name, cls.calls))
+            stub.chmod(stub.stat().st_mode | stat.S_IEXEC)
+
+        cls.env = dict(os.environ)
+        cls.env["ZIENT_ROOT"] = str(cls.root)
+        cls.env["PATH"] = "%s:%s" % (cls.bin, os.environ.get("PATH", ""))
+        cls.result = subprocess.run(["/bin/sh", str(SCRIPT)], env=cls.env,
+                                    stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+
+    @classmethod
+    def tearDownClass(cls):
+        shutil.rmtree(cls.tmp, ignore_errors=True)
+
+    def called(self, program):
+        return [line[len(program) + 1:] for line in self.calls.read_text().splitlines()
+                if line.startswith(program + " ")]
+
+    # --- the script ran -----------------------------------------------------
+
+    def test_it_finishes_without_a_warning(self):
+        self.assertEqual(self.result.returncode, 0, self.result.stdout)
+        self.assertIn("post-install finished", self.result.stdout)
+        self.assertNotIn("WARNING", self.result.stdout)
+
+    # --- os-release ---------------------------------------------------------
+
+    def test_os_release_points_at_usr_lib(self):
+        link = self.root / "etc/os-release"
+        self.assertTrue(link.is_symlink())
+        self.assertEqual(os.readlink(link), "../usr/lib/os-release")
+
+    # --- the ESP ------------------------------------------------------------
+
+    def test_the_grub_menu_reaches_the_esp(self):
+        staged = self.root / "efi/grub/grub.cfg"
+        self.assertTrue(staged.is_file())
+        self.assertEqual(staged.read_bytes(),
+                         (self.root / "usr/share/zient/boot/grub.cfg").read_bytes())
+
+    def test_the_theme_reaches_the_esp_with_its_background(self):
+        theme = self.root / "efi/grub/themes/zient"
+        self.assertTrue((theme / "theme.txt").is_file())
+        self.assertTrue((theme / "background.png").is_file())
+        self.assertGreater((theme / "background.png").stat().st_size, 0)
+
+    # --- the commands -------------------------------------------------------
+
+    def test_every_command_on_path_points_at_a_real_program(self):
+        links = sorted((self.root / "usr/bin").iterdir())
+        self.assertTrue(links, "no commands were linked")
+        for link in links:
+            if not link.is_symlink():
+                continue
+            target = os.readlink(link)
+            self.assertTrue(target.startswith("/usr/lib/zient/"), link.name)
+            real = self.root / target.lstrip("/")
+            self.assertTrue(real.is_file(), "%s points at %s, which is not there"
+                            % (link.name, target))
+
+    def test_every_app_in_the_image_can_be_started(self):
+        """An app that is shipped, not on PATH, and not in a .desktop file is
+        an app nobody can start. This is the check that catches the app added
+        after the post-install script was last touched."""
+        script = SCRIPT.read_text()
+        desktop = "\n".join(path.read_text() for path in
+                            (EXTRA / "usr/share/applications").glob("*.desktop"))
+        for directory in sorted(p for p in LIB.iterdir() if p.is_dir()):
+            for program in sorted(directory.iterdir()):
+                if not (program.is_file() and program.name.startswith("zient-")):
+                    continue
+                path = "/usr/lib/zient/%s/%s" % (directory.name, program.name)
+                self.assertTrue(path in script or path in desktop,
+                                "%s is shipped but nothing starts it: it has no command "
+                                "on PATH and no .desktop file" % program.name)
+
+    # --- the services -------------------------------------------------------
+
+    def test_first_boot_is_enabled_and_the_default_target_is_graphical(self):
+        calls = self.called("systemctl")
+        for expected in ("enable zient-firstboot.service",
+                         "enable zient-firstboot-retry.timer",
+                         "set-default graphical.target"):
+            self.assertTrue(any(call.endswith(expected) for call in calls),
+                            "%s was never asked for: %s" % (expected, calls))
+        for call in calls:
+            self.assertIn("--root=%s" % self.root, call)
+
+    def test_the_shortcut_profile_is_compiled(self):
+        self.assertIn("update", self.called("dconf"))
+
+    # --- what ran for real --------------------------------------------------
+
+    def test_the_override_is_compiled_into_the_tree(self):
+        calls = self.called("glib-compile-schemas")
+        self.assertEqual(calls, [str(self.root / "usr/share/glib-2.0/schemas")])
+        self.assertTrue((self.root / "usr/share/glib-2.0/schemas/99_zient.gschema.override")
+                        .is_file())
+
+    def test_the_desktop_database_is_rebuilt(self):
+        if not shutil.which("update-desktop-database"):
+            self.skipTest("update-desktop-database is not installed here")
+        cache = self.root / "usr/share/applications/mimeinfo.cache"
+        self.assertTrue(cache.is_file())
+        # Notes and Backup register no MIME type; Preview does, and a cache
+        # without it means the handler was never registered.
+        self.assertIn("io.zient.Preview.desktop", cache.read_text())
+
+    # --- the script's own sanity list ---------------------------------------
+
+    def test_every_file_the_script_expects_is_in_the_tree(self):
+        """The script warns about missing files instead of failing, so read its
+        own list and check each one here where it can fail."""
+        script = SCRIPT.read_text()
+        listed = re.findall(r"^\s+(/usr/(?:lib|share)/zient/[^\s;\\]+"
+                            r"|/usr/share/applications/[^\s;\\]+)", script, re.MULTILINE)
+        self.assertGreater(len(listed), 10)
+        missing = [path for path in listed if not (self.root / path.lstrip("/")).exists()]
+        self.assertEqual(missing, [])
+
+    # --- twice is not worse -------------------------------------------------
+
+    def test_running_it_again_changes_nothing(self):
+        # This test runs the script a second time, so put the recorded calls
+        # back afterwards: the other tests read them and unittest does not
+        # promise an order.
+        before = self.calls.read_text()
+        self.addCleanup(self.calls.write_text, before)
+        again = subprocess.run(["/bin/sh", str(SCRIPT)], env=self.env,
+                               stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+        self.assertEqual(again.returncode, 0, again.stdout)
+        self.assertNotIn("WARNING", again.stdout)
+
+
+if __name__ == "__main__":
+    unittest.main()

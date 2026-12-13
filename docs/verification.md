@@ -398,6 +398,33 @@ ToolsTreePackages=debian-archive-keyring ubuntu-keyring
 
 **اللي ما اتجربش:** `apt install` حقيقي (تنزيل وتفكيك باكدج في root). اللي اتجرب هو `apt update` والـ policy resolution، لأن dpkg محتاج root. الـ `dpkg-deb --build` اشتغل، فالباكدج نفسه سليم.
 
+### ١٩. الـ post-install script: اشتغل فعلًا، على root مزيف
+
+`mkosi.postinst.chroot` هو المكان الوحيد اللي فيه وعود الصورة بتتربط ببعضها: الثيم لازم يوصل للـ ESP، والأوامر السبعتاشر لازم تظهر على PATH وتشاور على حاجة موجودة، ووحدات أول إقلاع لازم تتفعّل. مفيش حاجة من دي بتتأكد بقراية السكريبت، والصورة نفسها ما اتبنتش.
+
+فاتعمل حاجة تالتة: السكريبت بقى بيقرا `ZIENT_ROOT` (زي `DPKG_ROOT` في سكريبتات دبيان)، و`tests/test_postinst.py` بيبني مجلد شبه نظام الملفات بتاع الصورة (كل حاجة في `mkosi.extra`)، ويشاور `ZIENT_ROOT` عليه، ويشغّل السكريبت كله.
+
+| الفحص | النتيجة |
+|---|---|
+| السكريبت بيخلص من غير أي WARNING | ok |
+| `/etc/os-release` سيملينك على `../usr/lib/os-release` | ok |
+| `grub.cfg` وصل لـ `/efi/grub/` بنفس البايتات | ok |
+| الثيم وصل للـ ESP مع `background.png` | ok، الحجم أكبر من صفر |
+| كل أمر على PATH بيشاور على برنامج موجود | ok، ١٧ أمر |
+| كل تطبيق في الصورة ليه طريقة تتشغّل | ok، على PATH أو في `.desktop` |
+| `zient-firstboot.service` و`-retry.timer` اتفعّلوا | ok، مع `--root=` |
+| `set-default graphical.target` | ok |
+| `dconf update` اتنفّذ | ok |
+| `update-desktop-database` بنى `mimeinfo.cache` | ok، بـ Preview.desktop جواه |
+| كل ملف في قايمة السكريبت موجود في الشجرة | ok |
+| تشغيل تاني مبيغيّرش حاجة | ok |
+
+`systemctl` و`dconf` و`fc-cache` و`glib-compile-schemas` بدائل بتسجّل اللي اتطلب منها، لأنهم مش بيقدروا يشتغلوا على شجرة مش النظام الشغّال. الباقي كله اشتغل بجد: النسخ، والروابط، و`update-desktop-database`.
+
+**اللي الفحص طلّعه:** `zient-files-gui` موجود ومش مربوط بأي حاجة على PATH، وده صح لأنه بيتنادى من `Exec=` في `io.zient.Files.desktop`، فالفحص بقى بيقبل أي من الاتنين. وكمان لقى إن `__pycache__` بتتكتب جوّه `mkosi.extra` من تشغيل الاختبارات، وmkosi بينسخ `mkosi.extra` بايت بايت، يعني كانت هتتشحن للمستخدم في كل صورة. اتصلح بـ `PYTHONPYCACHEPREFIX` في `tests/run.sh`، وبقى فيه فحص في الـ preflight بيمنع أي زبالة build من إنها تدخل `mkosi.extra`.
+
+**اللي ما اتجربش:** إن systemd وdconf وfontconfig بيعملوا الصح جوّه صورة حقيقية. اللي اتجرب هو اللي اتطلب منهم، وده الجزء اللي الريبو ده بيقرره.
+
 ### حاجات تانية ما اتجربتش
 
 - plymouth: مفيش plymouth runtime في البيئة. الـ `.script` مكتوب بالـ spec بس مش متأكد ١٠٠٪ من الـ syntax.

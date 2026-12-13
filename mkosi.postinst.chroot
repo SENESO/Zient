@@ -2,55 +2,72 @@
 # Runs inside the image during `mkosi build`, after packages and after
 # mkosi.extra has been copied in. The .chroot suffix is what tells mkosi to run
 # it in the image instead of on the host.
+#
+# Every path goes through $R. Inside the image ZIENT_ROOT is unset and $R is
+# empty, so the paths are the absolute ones this script was written for. Set
+# ZIENT_ROOT to a directory and the same steps run against that directory
+# instead, which is how tests/test_postinst.py runs this whole script on a
+# machine that is not an image and has no root. Debian maintainer scripts use
+# $DPKG_ROOT for the same reason.
 set -eu
+
+R=${ZIENT_ROOT:-}
 
 say() { printf 'zient: %s\n' "$*"; }
 
 # --- os-release ------------------------------------------------------------
 # /etc/os-release is a symlink to /usr/lib/os-release on every systemd distro.
-ln -sfn ../usr/lib/os-release /etc/os-release
+ln -sfn ../usr/lib/os-release "$R/etc/os-release"
 
 # --- boot menu -------------------------------------------------------------
 # The ESP is assembled from /efi after this script runs, so the theme and the
 # menu config are staged there now. mkosi appends its kernel entries to
 # /efi/grub/grub.cfg because it already exists.
-if [ -d /usr/share/grub/themes/zient ]; then
-    install -d -m 0755 /efi/grub/themes/zient
-    cp -a /usr/share/grub/themes/zient/. /efi/grub/themes/zient/
+if [ -d "$R/usr/share/grub/themes/zient" ]; then
+    install -d -m 0755 "$R/efi/grub/themes/zient"
+    cp -a "$R/usr/share/grub/themes/zient/." "$R/efi/grub/themes/zient/"
     say "staged GRUB theme into /efi/grub/themes/zient"
 fi
-if [ -f /usr/share/zient/boot/grub.cfg ]; then
-    install -m 0644 /usr/share/zient/boot/grub.cfg /efi/grub/grub.cfg
+if [ -f "$R/usr/share/zient/boot/grub.cfg" ]; then
+    install -d -m 0755 "$R/efi/grub"
+    install -m 0644 "$R/usr/share/zient/boot/grub.cfg" "$R/efi/grub/grub.cfg"
 fi
 
 # --- desktop defaults ------------------------------------------------------
 # The gschema override lands after dpkg's trigger has run, so compile again.
 if command -v glib-compile-schemas >/dev/null 2>&1; then
-    glib-compile-schemas /usr/share/glib-2.0/schemas
+    glib-compile-schemas "$R/usr/share/glib-2.0/schemas"
     say "compiled GSettings schemas"
 fi
 if command -v fc-cache >/dev/null 2>&1; then
     fc-cache -f >/dev/null 2>&1 || true
 fi
 
-# --- file handlers ---
+# --- file handlers ---------------------------------------------------------
 # /usr/share/applications/mimeapps.list is the system-wide default; some
 # desktops only read /etc/xdg/mimeapps.list, so both are shipped. The database
 # has to be rebuilt here because the .desktop file arrived after dpkg ran.
 if command -v update-desktop-database >/dev/null 2>&1; then
-    update-desktop-database -q /usr/share/applications || true
+    update-desktop-database -q "$R/usr/share/applications" || true
     say "registered the Zient file handlers"
 fi
 
 # --- services --------------------------------------------------------------
-systemctl enable zient-firstboot.service >/dev/null
-systemctl enable zient-firstboot-retry.timer >/dev/null
-systemctl set-default graphical.target >/dev/null
+# systemctl takes --root= for a tree that is not the running system, and
+# refuses an empty one, so the flag only appears when ZIENT_ROOT is set.
+SYSTEMCTL=systemctl
+if [ -n "$R" ]; then
+    SYSTEMCTL="systemctl --root=$R"
+fi
+$SYSTEMCTL enable zient-firstboot.service >/dev/null
+$SYSTEMCTL enable zient-firstboot-retry.timer >/dev/null
+$SYSTEMCTL set-default graphical.target >/dev/null
 say "enabled first-boot setup, default target graphical"
 
-# --- commands on PATH ---
+# --- commands on PATH ------------------------------------------------------
 # The real programs live in /usr/lib/zient so they can import their modules
 # from the same directory; these links are what a person types.
+install -d -m 0755 "$R/usr/bin"
 for pair in "zient-files:/usr/lib/zient/files/zient-files" \
             "zient-wine:/usr/lib/zient/wine/zient-wine" \
             "zient-hwd:/usr/lib/zient/hwd/zient-hwd" \
@@ -70,7 +87,7 @@ for pair in "zient-files:/usr/lib/zient/files/zient-files" \
             "zient-system-monitor:/usr/lib/zient/keys/zient-system-monitor"; do
     name=${pair%%:*}
     target=${pair#*:}
-    ln -sf "$target" "/usr/bin/$name"
+    ln -sfn "$target" "$R/usr/bin/$name"
 done
 
 # --- keyboard shortcuts ----------------------------------------------------
@@ -100,7 +117,7 @@ for f in /usr/lib/zient/hwd/zient-hwd \
          /usr/share/applications/io.zient.Backup.desktop \
          /usr/share/applications/io.zient.Notes.desktop \
          /usr/share/applications/io.zient.Preview.desktop; do
-    [ -e "$f" ] || say "WARNING: missing $f"
+    [ -e "$R$f" ] || say "WARNING: missing $f"
 done
 
 say "post-install finished"

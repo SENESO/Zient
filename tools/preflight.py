@@ -165,6 +165,25 @@ def check_schemas(report):
                        result.stderr.strip(), fatal=True)
 
 
+def check_extra_clean(report):
+    """mkosi.extra is copied into the image byte for byte.
+
+    So a __pycache__ left behind by running the tools here, or an editor's
+    backup file, is shipped to every user. Nothing in it is dangerous, and all
+    of it is noise in a filesystem people are supposed to be able to read.
+    """
+    junk = []
+    for path in EXTRA.rglob("*"):
+        if not path.is_file():
+            continue
+        name = path.name
+        if "__pycache__" in path.parts or name.endswith((".pyc", ".pyo", "~", ".orig",
+                                                          ".rej", ".swp", ".bak")):
+            junk.append(str(path.relative_to(ROOT)))
+    report.add("mkosi.extra carries no build junk", not junk,
+               "%d files, e.g. %s" % (len(junk), ", ".join(junk[:3])) if junk else "", fatal=True)
+
+
 def check_python(report):
     broken = []
     for path in sorted(EXTRA.rglob("*")):
@@ -287,7 +306,7 @@ def main(argv=None):
 
     report = Report()
     for check in (check_files, check_desktop_files, check_units, check_schemas,
-                  check_python, check_grub_config):
+                  check_extra_clean, check_python, check_grub_config):
         check(report)
     if not args.repository_only:
         for check in (check_mkosi, check_root, check_space, check_keyrings):
