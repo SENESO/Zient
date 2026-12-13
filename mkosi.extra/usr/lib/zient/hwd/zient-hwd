@@ -23,11 +23,19 @@ Environment (for tests): ZIENT_SYSFS, ZIENT_PROCFS.
 
 import argparse
 import fnmatch
+import gettext
 import hashlib
 import json
 import os
 import sys
 from pathlib import Path
+
+DOMAIN = "zient-hwd"
+LOCALEDIR = os.environ.get("ZIENT_LOCALEDIR", "/usr/share/locale")
+# English msgids, the catalogue for the user's locale. Falls back to English
+# when the locale has no catalogue, which is what a missing translation should
+# do: never leave a user with a blank line.
+_ = gettext.translation(DOMAIN, localedir=LOCALEDIR, fallback=True).gettext
 
 SYSFS = Path(os.environ.get("ZIENT_SYSFS", "/sys"))
 PROCFS = Path(os.environ.get("ZIENT_PROCFS", "/proc"))
@@ -339,34 +347,51 @@ def collect(data_path=DEFAULT_DATA):
 
 def describe(facts):
     dmi = facts.get("dmi") or {}
-    model = " ".join(part for part in (dmi.get("vendor"), dmi.get("product")) if part) or "unknown machine"
+    model = " ".join(part for part in (dmi.get("vendor"), dmi.get("product")) if part) or _("unknown machine")
     gpus = [d for d in facts["pci"] if d["class"].startswith("03")]
-    lines = [
-        f"device id     {facts['device_id']}",
-        f"machine       {model}",
-        f"board         {dmi.get('board_name', 'unknown')}",
-        f"firmware      {facts['host']['mode']}, secure boot "
-        + ("on" if facts["host"]["secure_boot"] else "off" if facts["host"]["secure_boot"] is False else "unknown"),
-        f"kernel        {facts['host']['kernel']} ({facts['host']['arch']})",
-        f"cpu           {facts['cpu'].get('model') or 'unknown'} x{facts['cpu']['cores']}",
-        f"memory        {facts['memory_gb']} GB" if facts.get("memory_gb") else "memory        unknown",
+
+    if facts["host"]["secure_boot"] is True:
+        secure = _("on")
+    elif facts["host"]["secure_boot"] is False:
+        secure = _("off")
+    else:
+        secure = _("unknown")
+
+    rows = [
+        (_("device id"), facts["device_id"]),
+        (_("machine"), model),
+        (_("board"), dmi.get("board_name") or _("unknown")),
+        (_("firmware"), f"{facts['host']['mode']}, {_('secure boot')} {secure}"),
+        (_("kernel"), f"{facts['host']['kernel']} ({facts['host']['arch']})"),
+        (_("cpu"), f"{facts['cpu'].get('model') or _('unknown')} x{facts['cpu']['cores']}"),
+        (_("memory"), f"{facts['memory_gb']} GB" if facts.get("memory_gb") else _("unknown")),
     ]
     for gpu in gpus:
-        lines.append(f"gpu           {gpu['id']} ({gpu['class_name']}, driver: {gpu['driver'] or 'none'})")
+        driver = gpu["driver"] or _("none")
+        rows.append((_("gpu"), f"{gpu['id']} ({gpu['class_name']}, {_('driver')}: {driver})"))
     if not gpus:
-        lines.append("gpu           none found")
-    lines.append("")
-    lines.append("plan")
+        rows.append((_("gpu"), _("none found")))
+
+    width = max(len(label) for label, _value in rows) + 2
+    lines = [f"{label:<{width}}{value}" for label, value in rows]
+
     plan = facts["plan"]
-    lines.append(f"  profiles    {', '.join(plan['profiles']) or 'none'}")
-    lines.append(f"  support     {plan['support']}")
-    lines.append(f"  packages    {', '.join(plan['packages']) or 'none'}")
-    lines.append(f"  modules     {', '.join(plan['modules']) or 'none'}")
-    lines.append(f"  cmdline     {', '.join(plan['kernel_cmdline']) or 'none'}")
+    lines.append("")
+    lines.append(_("plan"))
+    plan_rows = [
+        (_("profiles"), ", ".join(plan["profiles"]) or _("none")),
+        (_("support"), plan["support"]),
+        (_("packages"), ", ".join(plan["packages"]) or _("none")),
+        (_("modules"), ", ".join(plan["modules"]) or _("none")),
+        (_("cmdline"), ", ".join(plan["kernel_cmdline"]) or _("none")),
+    ]
     if plan["suggested_cmdline"]:
-        lines.append(f"  suggested   {', '.join(plan['suggested_cmdline'])} (not applied)")
+        plan_rows.append((_("suggested"), ", ".join(plan["suggested_cmdline"]) + " " + _("(not applied)")))
+    plan_width = max(len(label) for label, _value in plan_rows) + 2
+    for label, value in plan_rows:
+        lines.append(f"  {label:<{plan_width}}{value}")
     for note in plan["notes"]:
-        lines.append(f"  note        {note}")
+        lines.append(f"  {_('note'):<{plan_width}}{note}")
     return "\n".join(lines)
 
 
@@ -381,10 +406,10 @@ def main(argv=None):
     try:
         facts = collect(args.data)
     except FileNotFoundError:
-        print(f"zient-hwd: hardware database not found at {args.data}", file=sys.stderr)
+        print(f"zient-hwd: " + _("hardware database not found at %s") % args.data, file=sys.stderr)
         return 2
     except json.JSONDecodeError as error:
-        print(f"zient-hwd: {args.data} is not valid JSON: {error}", file=sys.stderr)
+        print(f"zient-hwd: " + _("%s is not valid JSON: %s") % (args.data, error), file=sys.stderr)
         return 2
 
     if args.id:
@@ -398,7 +423,7 @@ def main(argv=None):
     print(describe(facts))
     if args.explain:
         print("")
-        print("rules")
+        print(_("rules"))
         for match in facts["matches"]:
             print(f"  {match['priority']:>3}  {match['rule']:<14} -> {match['profile']}: {match['why']}")
     return 0

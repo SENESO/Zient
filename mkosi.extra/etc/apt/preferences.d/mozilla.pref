@@ -1,0 +1,17 @@
+# Why this file exists:
+#
+# Ubuntu 26.04 ships "firefox" as a transitional deb, version 1:1snap1-0ubuntu8,
+# whose only job is to install the snap. Mozilla's repository ships the real
+# deb as 160.0.1~build1. On version comparison alone Ubuntu's package wins,
+# because its epoch (1:) outranks Mozilla's version number. Pinning is the only
+# thing that keeps apt from resolving "firefox" back to the snap.
+
+Package: *
+Pin: origin "packages.mozilla.org"
+Pin-Priority: 1000
+
+# -1 means "never", not "low priority": if Mozilla's repository is unreachable,
+# apt fails instead of quietly installing the snap behind the user's back.
+Package: firefox firefox-locale-* firefox-geckodriver
+Pin: release o=Ubuntu
+Pin-Priority: -1
