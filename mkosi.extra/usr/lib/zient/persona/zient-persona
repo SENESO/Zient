@@ -72,6 +72,8 @@ def main(argv=None):
     sub = parser.add_subparsers(dest="command")
     sub.add_parser("list")
     sub.add_parser("suggest")
+    sub.add_parser("noticed")
+    sub.add_parser("autodetect")
     sub.add_parser("status")
     shower = sub.add_parser("show")
     shower.add_argument("id")
@@ -89,6 +91,27 @@ def main(argv=None):
     if args.command == "suggest":
         guessed, reasons = infer()
         print(json.dumps({"persona": guessed, "reasons": reasons}, ensure_ascii=False))
+        return 0
+
+    if args.command == "noticed":
+        print(json.dumps(persona.noticed(), ensure_ascii=False))
+        return 0
+
+    if args.command == "autodetect":
+        # No question, no screen: apply what the machine already is, and keep
+        # whatever the person has changed by hand.
+        guessed, reasons = infer()
+        for persona_id in [guessed] + persona.noticed():
+            entry = persona.find(document, persona_id)
+            state = persona.read_state()
+            new_state, writes = persona.apply(entry, state, gsettings_get)
+            for schema, key, value in writes:
+                if not args.dry_run:
+                    gsettings_set(schema, key, value)
+            if not args.dry_run:
+                persona.write_state(new_state)
+            print(_("applied %(persona)s: %(count)d settings")
+                  % {"persona": persona_id, "count": len(writes)})
         return 0
 
     if args.command == "status":

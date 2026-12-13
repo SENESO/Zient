@@ -119,6 +119,32 @@ def plan(persona, state, current):
     return writes
 
 
+# What a machine looks like when it is used for something in particular. Used to
+# notice, silently, that this is now a development machine or a gaming one.
+SIGNALS = {
+    "development": ["/usr/bin/dotnet", "/usr/bin/code", "/usr/bin/cargo", "/usr/bin/go",
+                    "/usr/bin/node", "/usr/lib/zient/persona/markers/development"],
+    "gaming": ["/usr/bin/steam", "/usr/bin/lutris", "/usr/bin/gamemoderun",
+               "/usr/lib/zient/persona/markers/gaming"],
+    "design": ["/usr/bin/krita", "/usr/bin/inkscape", "/usr/bin/gimp",
+               "/usr/lib/zient/persona/markers/design"],
+    "media": ["/usr/bin/kdenlive", "/usr/bin/ardour", "/usr/bin/obs",
+              "/usr/lib/zient/persona/markers/media"],
+}
+
+
+def noticed(paths=None):
+    """Which personas the machine already looks like, by what is installed."""
+    root = Path(os.environ.get("ZIENT_ROOT", "/"))
+    found = []
+    for persona_id, markers in SIGNALS.items():
+        for marker in markers:
+            if (root / marker.lstrip("/")).exists():
+                found.append(persona_id)
+                break
+    return found
+
+
 def apply(persona, state, current):
     """The new state after applying a persona, and what it changed."""
     writes = plan(persona, state, current)
