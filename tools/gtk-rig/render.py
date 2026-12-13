@@ -8,7 +8,7 @@ toolkit's own event handling.
 
     xvfb-run -a -s "-screen 0 2880x1800x24" bash -c 'xcompmgr & python3 render.py light'
 """
-import gi, os, subprocess, sys, time, json
+import gi, os, pathlib, subprocess, sys, time, json
 gi.require_version("Gtk", "4.0")
 gi.require_version("Gdk", "4.0")
 from gi.repository import Gtk, Gdk, GLib, Gio

@@ -16,8 +16,9 @@
 # No compile step, no apt, no root. Everything lands under $WORK.
 set -eu
 
-WORK=${WORK:-$HOME/gtk4work}
-PREFIX=${PREFIX:-$WORK/prefix}
+HERE_REPO=$(cd "$(dirname "$0")/../.." && pwd)
+WORK=${WORK:-$HERE_REPO/build/gtk4}
+PREFIX=${PREFIX:-$HERE_REPO/build/gtk4-prefix}
 RIG_OUT=${RIG_OUT:-$WORK/shots}
 HERE=$(cd "$(dirname "$0")" && pwd)
 UBU=http://archive.ubuntu.com/ubuntu

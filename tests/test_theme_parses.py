@@ -36,9 +36,16 @@ def environment(prefix):
 
 class TheStylesheetParses(unittest.TestCase):
     def setUp(self):
-        if not (PREFIX / "usr/lib/x86_64-linux-gnu").is_dir():
-            self.skipTest("no GTK4 prefix; build one with sh tools/gtk-rig/gtk-rig.sh "
-                          "and point ZIENT_GTK4_PREFIX at it")
+        if (PREFIX / "usr/lib/x86_64-linux-gnu").is_dir():
+            return
+        # A skip is how a test stops protecting anything: it goes green on every
+        # clean checkout and nobody notices. Missing GTK4 is a failure unless
+        # someone deliberately says this machine cannot have it.
+        if os.environ.get("ZIENT_ALLOW_NO_GTK4") == "1":
+            self.skipTest("ZIENT_ALLOW_NO_GTK4=1: this machine has no GTK4 prefix")
+        self.fail("no GTK4 prefix at %s. Build one with sh tools/gtk-rig/gtk-rig.sh "
+                  "and set ZIENT_GTK4_PREFIX, or set ZIENT_ALLOW_NO_GTK4=1 to say "
+                  "this machine cannot run GTK4." % PREFIX)
 
     def test_gtk_accepts_every_declaration(self):
         result = subprocess.run(["python3", str(PARSE), str(CSS)],
