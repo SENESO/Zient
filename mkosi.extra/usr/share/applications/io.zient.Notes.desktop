@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Notes
+Name[ar]=الملاحظات
+Comment=Notes and reminders, kept on this machine
+Comment[ar]=ملاحظات وتذكيرات، محفوظة على هذا الجهاز
+Exec=zient-notes view
+Icon=io.zient.Notes
+Terminal=false
+Categories=Utility;Office;
+Keywords=notes;reminders;todo;ملاحظات;تذكير;

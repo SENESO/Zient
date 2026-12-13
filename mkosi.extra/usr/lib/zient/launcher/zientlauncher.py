@@ -9,7 +9,6 @@ import gettext
 import math
 import os
 import re
-import unicodedata
 from pathlib import Path
 
 DOMAIN = "zient-launcher"
@@ -17,50 +16,20 @@ LOCALEDIR = os.environ.get("ZIENT_LOCALEDIR", "/usr/share/locale")
 _ = gettext.translation(DOMAIN, localedir=LOCALEDIR, fallback=True).gettext
 
 # --- Arabic -----------------------------------------------------------------
-# People type the same word in several ways: with or without the vowel marks,
-# with أ or ا, with ى or ي, with ة or ه. A launcher that only matches the exact
-# spelling is a launcher that "does not work" for Arabic.
-TASHKEEL = "\u0610-\u061a\u064b-\u065f\u0670\u06d6-\u06ed\u08d3-\u08ff"
-TATWEEL = "\u0640"
-ARABIC_LETTER_MAP = {
-    "أ": "ا", "إ": "ا", "آ": "ا", "ٱ": "ا", "ا": "ا",
-    "ى": "ي", "ئ": "ي", "ي": "ي",
-    "ة": "ه", "ه": "ه",
-    "ؤ": "و", "و": "و",
-    "ک": "ك", "گ": "ك", "ژ": "ز", "چ": "ج", "پ": "ب", "ڤ": "ف",
-}
-ARABIC_DIGITS = {"٠": "0", "١": "1", "٢": "2", "٣": "3", "٤": "4",
-                 "٥": "5", "٦": "6", "٧": "7", "٨": "8", "٩": "9",
-                 "۰": "0", "۱": "1", "۲": "2", "۳": "3", "۴": "4",
-                 "۵": "5", "۶": "6", "۷": "7", "۸": "8", "۹": "9"}
-ARABIC_RANGES = ((0x0600, 0x06FF), (0x0750, 0x077F), (0x08A0, 0x08FF),
-                 (0xFB50, 0xFDFF), (0xFE70, 0xFEFF))
+# The folding lives in zienttext so the launcher, the notes and anything else
+# treat the same word the same way.
+import sys as _sys
+from pathlib import Path as _Path
 
+_text_dir = _Path(__file__).resolve().parent.parent / "text"
+if str(_text_dir) not in _sys.path:
+    _sys.path.insert(0, str(_text_dir))
+import zienttext as _text  # noqa: E402
 
-def fold(text):
-    """A form of the text that two spellings of the same word share."""
-    if not text:
-        return ""
-    text = unicodedata.normalize("NFKC", text)
-    text = re.sub("[%s]" % TASHKEEL, "", text)
-    text = text.replace(TATWEEL, "")
-    text = "".join(ARABIC_DIGITS.get(char, char) for char in text)
-    text = "".join(ARABIC_LETTER_MAP.get(char, char) for char in text)
-    return text.casefold().strip()
-
-
-def is_arabic(text):
-    return any(start <= ord(char) <= end for char in text for start, end in ARABIC_RANGES)
-
-
-def base_direction(text):
-    """Left or right, decided by the first strong character, as Unicode says."""
-    for char in text:
-        if is_arabic(char):
-            return "rtl"
-        if char.isalpha():
-            return "ltr"
-    return "ltr"
+fold = _text.fold
+is_arabic = _text.is_arabic
+base_direction = _text.base_direction
+ARABIC_DIGITS = _text.DIGITS
 
 
 def display(text, locale=None):

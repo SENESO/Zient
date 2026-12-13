@@ -70,13 +70,15 @@ zient/
 ├── mkosi.extra/usr/lib/zient/preview/ # المعاينة: المحرك + النافذة
 ├── mkosi.extra/usr/lib/zient/keys/    # بروفايلات الاختصارات + zient-keys
 ├── mkosi.extra/usr/lib/zient/launcher/ # البحث: المحرك + النافذة
+├── mkosi.extra/usr/lib/zient/notes/   # الملاحظات والتذكيرات + المزامنة
+├── mkosi.extra/usr/lib/zient/text/    # تفكيك العربي والاتجاه، مشترك
 ├── mkosi.extra/usr/share/zient/store/ # catalog.json + الـ schema
 ├── locale/ar/LC_MESSAGES/*.po     # الكاتالوج العربي (المصدر)
 ├── tools/po2mo.py                 # يترجم .po لـ .mo من غير gettext
 ├── .github/workflows/image.yml    # بناء + إقلاع على runner
 ├── branding/                      # مصادر التصميم + اللي لازم يتبدل
 ├── docs/{decisions,verification,roadmap}.md
-├── tests/                         # ٢٩٥ اختبار + fixtures
+├── tests/                         # ٣٢٧ اختبار + fixtures
 ├── Makefile
 └── README.md
 ```
@@ -316,7 +318,7 @@ UnifiedKernelImages=none
 | `zient-update` | `usr/lib/zient/update/zient*.py` + `zient-update*` | التحديث والـ snapshots والـ rollback |
 | `zient-store` | `usr/lib/zient/store/zientstore.py` + `zient-store` | المتجر: الحالة، الأسباب، الأخطاء |
 
-الكاتالوج العربي كامل: ٤٢٦ رسالة في ١٠ domains، والاختبارات بتفشل لو رسالة واحدة فاضية أو لو `%s` ضاعت في الترجمة.
+الكاتالوج العربي كامل: ٤٧١ رسالة في ١١ domains، والاختبارات بتفشل لو رسالة واحدة فاضية أو لو `%s` ضاعت في الترجمة.
 
 اللي **مش** مترجم عن قصد: أسماء الحزم، مسارات الملفات، أوامر الشل (`$ ...`)، وأسطر الـ log. رسالة خطأ مترجمة بمسار ملف متترجم هي رسالة مش قابلة للبحث.
 
@@ -599,7 +601,40 @@ zient-launcher rates update                 # أسعار الصرف (محتاج 
 
 ---
 
-## 19. أول حاجة تتصلح
+## 19. الملاحظات والتذكيرات
+
+`zient-notes`: مخزن واحد محلي، مفيش حساب ومفيش سيرفر. ملاحظة تبقى تذكير، والتذكير بيفضل شايف الملاحظة اللي جاي منها.
+
+```sh
+zient-notes add "قائمة التسوق" --body "حليب وخبز"
+zient-notes list
+zient-notes remind <id> --due +2h          # الملاحظة بقت تذكير
+zient-notes reminders                      # اللي مستني
+zient-notes due                            # اللي وقته جه
+zient-notes note-of <reminder-id>          # التذكير ده جاي من أنهي ملاحظة
+zient-notes done <reminder-id>
+zient-notes search "التسوق"
+```
+
+### المزامنة: ملفات، مش سحابة
+
+```sh
+zient-notes export notes.json              # خد الملف على الجهاز التاني
+zient-notes import notes.json              # ادمجه هناك
+zient-notes sync ~/Nextcloud/zient-notes   # أو تبادلوا bundles في فولدر
+```
+
+كل سجل عنده `uuid` و`updated` و`rev`. الدمج بيحصل لكل سجل لوحده: الأحدث بيكسب، وبعدين الـ rev الأعلى، وبعدين الـ uuid — فأي جهازين بيوصلوا لنفس النتيجة. الحذف بيبقى tombstone، عشان اللي اتحذف مايرجعش مع أول مزامنة من الجهاز التاني. الدمج idempotent: نفس الملف مرتين مش بيغيّر حاجة تانية.
+
+**اللي مش موجود:** مزامنة تلقائية، وحساب، وسيرفر. أي حاجة من دول كانت هتبقى وعد مش قادرين نختبره هنا.
+
+### العربي
+
+النص بيتخزن زي ما اتكتب بالظبط، بالتشكيل، ويرجع زي ما هو. البحث بيفكك زي اللانشر (`التسوق` و`التسوّق` و`قائمه` كلهم بيلاقوا `قائمة التسوق`)، والقايمة والمحرر بيتعرضوا RTL لو أول حرف قوي عربي.
+
+---
+
+## 20. أول حاجة تتصلح
 
 **بناء الصورة نفسها مرة واحدة، على جهاز حقيقي، والتأكد إنها بتقلع.**
 
@@ -614,7 +649,7 @@ zient-launcher rates update                 # أسعار الصرف (محتاج 
 
 ---
 
-## 20. قرارات لسه مفتوحة
+## 21. قرارات لسه مفتوحة
 
 1. كودنيم Zient نفسه (`VERSION_CODENAME` بياخد `resolute` مؤقتًا).
 2. قايمة إزالة علامات Canonical: `ubuntu-pro-client`، `ubuntu-report`، plymouth theme بتاع أوبنتو، وأيقونات. Canonical IPRights Policy بتطلب الإزالة قبل أي redistribution، والقايمة دي محتاجة مراجعة بند بند.

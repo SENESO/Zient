@@ -1,0 +1,143 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: zient 26.04\n"
+"Language: ar\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=6; plural=(n==0 ? 0 : n==1 ? 1 : n==2 ? 2 : n%100>=3 && n%100<=10 ? 3 : n%100>=11 ? 4 : 5);\n"
+
+msgid "%d reminders"
+msgstr "%d تذكيرات"
+
+msgid "%s matches more than one; give more of the id"
+msgstr "%s يطابق أكثر من واحد؛ أعطِ جزءًا أكبر من الـ id"
+
+msgid "(no title)"
+msgstr "(بدون عنوان)"
+
+msgid "Delete"
+msgstr "حذف"
+
+msgid "I could not read that time: %s"
+msgstr "لم أستطع قراءة هذا الوقت: %s"
+
+msgid "New note"
+msgstr "ملاحظة جديدة"
+
+msgid "Notes"
+msgstr "الملاحظات"
+
+msgid "Reminders"
+msgstr "التذكيرات"
+
+msgid "Title"
+msgstr "العنوان"
+
+msgid "Turn into a reminder"
+msgstr "حوّلها إلى تذكير"
+
+msgid "a bundle record is a note or a reminder, not %s"
+msgstr "سجل الـ bundle إما ملاحظة أو تذكير، وليس %s"
+
+msgid "a note needs a title or a body"
+msgstr "الملاحظة تحتاج عنوانًا أو نصًا"
+
+msgid "a reminder needs a title or a note"
+msgstr "التذكير يحتاج عنوانًا أو ملاحظة"
+
+msgid "a reminder was added"
+msgstr "تمت إضافة تذكير"
+
+msgid "added %(added)d, updated %(updated)d, kept %(kept)d"
+msgstr "أُضيف %(added)d، وحُدِّث %(updated)d، وبقي %(kept)d"
+
+msgid "added %s"
+msgstr "أُضيفت %s"
+
+msgid "deleted %s"
+msgstr "حُذفت %s"
+
+msgid "done"
+msgstr "منتهٍ"
+
+msgid "due %s"
+msgstr "الاستحقاق %s"
+
+msgid "merged %(bundles)d bundles: added %(added)d, updated %(updated)d, kept %(kept)d"
+msgstr "تم دمج %(bundles)d ملفات: أُضيف %(added)d، وحُدِّث %(updated)d، وبقي %(kept)d"
+
+msgid "no date"
+msgstr "بدون تاريخ"
+
+msgid "no note with that id"
+msgstr "لا توجد ملاحظة بهذا الـ id"
+
+msgid "no notes yet"
+msgstr "لا توجد ملاحظات بعد"
+
+msgid "no reminder with that id"
+msgstr "لا يوجد تذكير بهذا الـ id"
+
+msgid "no reminders"
+msgstr "لا توجد تذكيرات"
+
+msgid "note"
+msgstr "ملاحظة"
+
+msgid "notes"
+msgstr "ملاحظات"
+
+msgid "notes and reminders"
+msgstr "ملاحظات وتذكيرات"
+
+msgid "nothing found for %s"
+msgstr "لا شيء يطابق %s"
+
+msgid "nothing is due"
+msgstr "لا شيء مستحق"
+
+msgid "nothing matches %s"
+msgstr "لا شيء يطابق %s"
+
+msgid "nothing waiting"
+msgstr "لا شيء في الانتظار"
+
+msgid "put back %s"
+msgstr "أُعيد %s"
+
+msgid "reminder"
+msgstr "تذكير"
+
+msgid "reminder %s for %s"
+msgstr "تذكير %s في %s"
+
+msgid "reminder: %s (%s)"
+msgstr "تذكير: %s (%s)"
+
+msgid "reminders"
+msgstr "تذكيرات"
+
+msgid "saved %s"
+msgstr "تم حفظ %s"
+
+msgid "the same work without a display: zient-notes list"
+msgstr "نفس العمل بدون شاشة: zient-notes list"
+
+msgid "the window needs GTK4 and libadwaita: %s"
+msgstr "النافذة تحتاج GTK4 وlibadwaita: %s"
+
+msgid "this bundle is not version 1"
+msgstr "هذا الـ bundle ليس الإصدار 1"
+
+msgid "this reminder does not point at a note"
+msgstr "هذا التذكير لا يشير إلى ملاحظة"
+
+msgid "ticked off %s"
+msgstr "تم تعليم %s كمنتهٍ"
+
+msgid "wrote %d records to %s"
+msgstr "تم كتابة %d سجلًا في %s"
+
+msgid "wrote %s"
+msgstr "تم كتابة %s"

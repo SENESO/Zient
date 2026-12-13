@@ -1,0 +1,232 @@
+#!/usr/bin/env python3
+"""Notes and reminders, in one local store, with no account.
+
+    zient-notes list [QUERY]         notes, newest first
+    zient-notes add "TITLE" --body "TEXT"
+    zient-notes show ID              one note, with its reminders
+    zient-notes edit ID [--title] [--body]
+    zient-notes delete ID
+    zient-notes remind ID --due +2h  turn a note into a reminder that points at it
+    zient-notes reminders [--all]    what is waiting
+    zient-notes due                  what is due now
+    zient-notes done RID             tick one off
+    zient-notes note-of RID          the note a reminder belongs to
+    zient-notes search "TEXT"
+    zient-notes export FILE          a bundle to carry to another machine
+    zient-notes import FILE          merge a bundle in
+    zient-notes sync DIR             exchange bundles through a folder
+
+Ids can be shortened to any unique prefix. Times: '2026-12-14 09:00',
+'2026-12-14', or '+2h'.
+"""
+
+import argparse
+import json
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import zientnotes as notes  # noqa: E402
+
+_ = notes._
+
+
+def resolve(connection, prefix, kind="note"):
+    """A uuid from a prefix, refusing anything ambiguous."""
+    table = "notes" if kind == "note" else "reminders"
+    rows = connection.execute("SELECT uuid FROM %s WHERE uuid LIKE ?" % table,
+                              (prefix + "%",)).fetchall()
+    if not rows:
+        raise KeyError(_("nothing matches %s") % prefix)
+    if len(rows) > 1:
+        raise KeyError(_("%s matches more than one; give more of the id") % prefix)
+    return rows[0]["uuid"]
+
+
+def _mark(direction):
+    return "\u200f" if direction == "rtl" else ""
+
+
+def cmd_list(connection, args):
+    items = notes.list_notes(connection, args.query)
+    if not items:
+        print(_("no notes yet"))
+        return 0
+    for note in items:
+        title = note["title"] or _("(no title)")
+        print("%s %s  %s" % (note["uuid"][:8], _mark(note["direction"]), title))
+        linked = notes.reminders_for_note(connection, note["uuid"])
+        for reminder in linked:
+            state = _("done") if reminder["done"] else (reminder["due_at"] or _("no date"))
+            print("    " + _("reminder: %s (%s)") % (reminder["title"], state))
+    return 0
+
+
+def cmd_add(connection, args):
+    note = notes.add_note(connection, args.title, args.body or "")
+    print(_("added %s") % note["uuid"][:8])
+    return 0
+
+
+def cmd_show(connection, args):
+    note = notes.get_note(connection, resolve(connection, args.id))
+    if not note:
+        print(_("nothing matches %s") % args.id, file=sys.stderr)
+        return 1
+    print("%s %s" % (note["uuid"][:8], _mark(note["direction"])))
+    print(note["title"])
+    if note["body"]:
+        print()
+        print(note["body"])
+    linked = notes.reminders_for_note(connection, note["uuid"])
+    if linked:
+        print()
+        for reminder in linked:
+            print(_("reminder: %s (%s)") % (reminder["title"],
+                                            _("done") if reminder["done"] else (reminder["due_at"] or _("no date"))))
+    return 0
+
+
+def cmd_edit(connection, args):
+    note_uuid = resolve(connection, args.id)
+    notes.update_note(connection, note_uuid, title=args.title, body=args.body)
+    print(_("saved %s") % note_uuid[:8])
+    return 0
+
+
+def cmd_delete(connection, args):
+    note_uuid = resolve(connection, args.id)
+    notes.delete_note(connection, note_uuid)
+    print(_("deleted %s") % note_uuid[:8])
+    return 0
+
+
+def cmd_remind(connection, args):
+    note_uuid = resolve(connection, args.id)
+    reminder = notes.note_to_reminder(connection, note_uuid, due_at=args.due)
+    print(_("reminder %s for %s") % (reminder["uuid"][:8], reminder["due_at"] or _("no date")))
+    return 0
+
+
+def cmd_reminders(connection, args):
+    items = notes.list_reminders(connection, include_done=args.all)
+    if not items:
+        print(_("nothing waiting"))
+        return 0
+    for reminder in items:
+        state = _("done") if reminder["done"] else (reminder["due_at"] or _("no date"))
+        print("%s %s  %s  [%s]" % (reminder["uuid"][:8], _mark(reminder["direction"]),
+                                   reminder["title"], state))
+    return 0
+
+
+def cmd_due(connection, args):
+    items = notes.due_now(connection)
+    if not items:
+        print(_("nothing is due"))
+        return 0
+    for reminder in items:
+        print("%s  %s" % (reminder["due_at"], reminder["title"]))
+    return 0
+
+
+def cmd_done(connection, args):
+    reminder_uuid = resolve(connection, args.id, kind="reminder")
+    notes.complete_reminder(connection, reminder_uuid, done=not args.undo)
+    print(_("ticked off %s") % reminder_uuid[:8] if not args.undo else _("put back %s") % reminder_uuid[:8])
+    return 0
+
+
+def cmd_note_of(connection, args):
+    reminder_uuid = resolve(connection, args.id, kind="reminder")
+    reminder = notes.get_reminder(connection, reminder_uuid)
+    if not reminder.get("note_uuid"):
+        print(_("this reminder does not point at a note"))
+        return 1
+    note = notes.get_note(connection, reminder["note_uuid"])
+    print("%s %s" % (note["uuid"][:8], _mark(note["direction"])))
+    print(note["title"])
+    return 0
+
+
+def cmd_search(connection, args):
+    hits = notes.search(connection, args.text)
+    if not hits:
+        print(_("nothing found for %s") % args.text)
+        return 1
+    for hit in hits:
+        print("%s %s  %s  (%s)" % (hit["uuid"][:8], _mark(hit["direction"]), hit["title"],
+                                   _("note") if hit["kind"] == "note" else _("reminder")))
+    return 0
+
+
+def cmd_export(connection, args):
+    bundle = notes.export_bundle(connection)
+    Path(args.file).write_text(json.dumps(bundle, ensure_ascii=False, indent=2), encoding="utf-8")
+    print(_("wrote %d records to %s") % (len(bundle["records"]), args.file))
+    return 0
+
+
+def cmd_import(connection, args):
+    bundle = json.loads(Path(args.file).read_text(encoding="utf-8"))
+    stats = notes.import_bundle(connection, bundle)
+    print(_("added %(added)d, updated %(updated)d, kept %(kept)d") % stats)
+    return 0
+
+
+def cmd_sync(connection, args):
+    stats = notes.sync_folder(connection, args.directory)
+    print(_("merged %(bundles)d bundles: added %(added)d, updated %(updated)d, kept %(kept)d") % stats)
+    print(_("wrote %s") % stats["wrote"])
+    return 0
+
+
+def cmd_view(connection, args):
+    try:
+        import gi
+        gi.require_version("Gtk", "4.0")
+        gi.require_version("Adw", "1")
+    except (ImportError, ValueError) as error:
+        print(_("the window needs GTK4 and libadwaita: %s") % error, file=sys.stderr)
+        print(_("the same work without a display: zient-notes list"), file=sys.stderr)
+        return 2
+    import window  # noqa: E402
+
+    return window.run(args.database)
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(prog="zient-notes", description=_("notes and reminders"))
+    parser.add_argument("--db", default=None)
+    sub = parser.add_subparsers(dest="command")
+
+    p = sub.add_parser("list"); p.add_argument("query", nargs="?"); p.set_defaults(func=cmd_list)
+    p = sub.add_parser("add"); p.add_argument("title"); p.add_argument("--body", default=""); p.set_defaults(func=cmd_add)
+    p = sub.add_parser("show"); p.add_argument("id"); p.set_defaults(func=cmd_show)
+    p = sub.add_parser("edit"); p.add_argument("id"); p.add_argument("--title", default=None); p.add_argument("--body", default=None); p.set_defaults(func=cmd_edit)
+    p = sub.add_parser("delete"); p.add_argument("id"); p.set_defaults(func=cmd_delete)
+    p = sub.add_parser("remind"); p.add_argument("id"); p.add_argument("--due", default=None); p.set_defaults(func=cmd_remind)
+    p = sub.add_parser("reminders"); p.add_argument("--all", action="store_true"); p.set_defaults(func=cmd_reminders)
+    p = sub.add_parser("due"); p.set_defaults(func=cmd_due)
+    p = sub.add_parser("done"); p.add_argument("id"); p.add_argument("--undo", action="store_true"); p.set_defaults(func=cmd_done)
+    p = sub.add_parser("note-of"); p.add_argument("id"); p.set_defaults(func=cmd_note_of)
+    p = sub.add_parser("search"); p.add_argument("text"); p.set_defaults(func=cmd_search)
+    p = sub.add_parser("export"); p.add_argument("file"); p.set_defaults(func=cmd_export)
+    p = sub.add_parser("import"); p.add_argument("file"); p.set_defaults(func=cmd_import)
+    p = sub.add_parser("sync"); p.add_argument("directory"); p.set_defaults(func=cmd_sync)
+    p = sub.add_parser("view"); p.add_argument("database", nargs="?", default=None); p.set_defaults(func=cmd_view)
+
+    args = parser.parse_args(argv)
+    if not getattr(args, "func", None):
+        parser.print_help()
+        return 2
+    try:
+        connection = notes.connect(args.db)
+        return args.func(connection, args)
+    except (ValueError, KeyError, OSError, json.JSONDecodeError) as error:
+        print(str(error), file=sys.stderr)
+        return 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())
