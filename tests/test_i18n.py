@@ -64,6 +64,8 @@ SOURCES = {
         ROOT / "mkosi.extra/usr/lib/zient/store/zientstore.py",
         ROOT / "mkosi.extra/usr/lib/zient/store/zientqueue.py",
         ROOT / "mkosi.extra/usr/lib/zient/store/zient-store",
+        ROOT / "mkosi.extra/usr/lib/zient/store/storeview.py",
+        ROOT / "mkosi.extra/usr/lib/zient/store/storewindow.py",
     ],
     "zient-update": [
         ROOT / "mkosi.extra/usr/lib/zient/update/zientsnapshot.py",

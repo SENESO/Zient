@@ -1,0 +1,171 @@
+"""The store window's words, and the fact that it exists at all.
+
+The window itself needs GTK and a display, neither of which exists on the
+machine this repo is built on, so what is tested here is the view model that
+decides every line, the desktop entry that makes the app reachable from the
+overview, and that the window refuses politely instead of crashing when GTK is
+missing.
+"""
+
+import importlib.machinery
+import importlib.util
+import json
+import os
+import subprocess
+import sys
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+STORE_DIR = ROOT / "mkosi.extra/usr/lib/zient/store"
+CATALOG = ROOT / "mkosi.extra/usr/share/zient/store/catalog.json"
+DESKTOP = ROOT / "mkosi.extra/usr/share/applications/io.zient.Store.desktop"
+PO = ROOT / "locale/ar/LC_MESSAGES/zient-store.po"
+
+
+def load(name, path):
+    loader = importlib.machinery.SourceFileLoader(name, str(path))
+    spec = importlib.util.spec_from_loader(name, loader)
+    module = importlib.util.module_from_spec(spec)
+    loader.exec_module(module)
+    return module
+
+
+sys.path.insert(0, str(STORE_DIR))
+store = load("zientstore_window_test", STORE_DIR / "zientstore.py")
+view = load("zientstoreview", STORE_DIR / "storeview.py")
+catalog = json.loads(CATALOG.read_text(encoding="utf-8"))
+
+
+class TheSections(unittest.TestCase):
+    def test_all_eight_are_there_with_their_counts(self):
+        rows = view.section_rows(catalog)
+        self.assertEqual(len(rows), 8)
+        self.assertEqual(sum(row["count"] for row in rows), len(catalog["apps"]))
+        for row in rows:
+            self.assertTrue(row["name"])
+
+    def test_an_empty_section_is_kept_and_says_zero(self):
+        thin = dict(catalog, apps=[a for a in catalog["apps"] if a.get("section") != "education"])
+        rows = {row["id"]: row for row in view.section_rows(thin)}
+        self.assertEqual(rows["education"]["count"], 0)
+        self.assertTrue(rows["education"]["empty"])
+
+
+class TheCards(unittest.TestCase):
+    def test_every_app_gets_a_card(self):
+        self.assertEqual(len(view.cards(catalog)), len(catalog["apps"]))
+
+    def test_a_section_filters_and_a_term_searches(self):
+        graphics = view.cards(catalog, section="graphics")
+        self.assertTrue(graphics)
+        self.assertTrue(all(card["section"] == "graphics" for card in graphics))
+        hits = view.cards(catalog, term="محرر")
+        self.assertTrue(hits, "the Arabic search found nothing")
+
+    def test_an_early_alpha_app_says_so_on_its_card(self):
+        card = view.cards(catalog, term="photocraft")[0]
+        self.assertTrue(card["early"])
+        self.assertIn("alpha", card["status"])
+
+    def test_a_blocked_app_is_marked_on_the_card(self):
+        blocked = [a for a in catalog["apps"] if a.get("blocked")]
+        if not blocked:
+            self.skipTest("no blocked app in the catalog")
+        card = view.cards(catalog, term=blocked[0]["id"])[0]
+        self.assertTrue(card["blocked"])
+
+
+class TheDetailPage(unittest.TestCase):
+    def test_it_leads_with_what_the_app_is_and_what_it_does_not_do(self):
+        page = view.detail(catalog, "photocraft")
+        headings = [block["heading"] for block in page["blocks"]]
+        self.assertEqual(headings[0], "What it is")
+        self.assertEqual(headings[1], "What it does not do yet")
+        self.assertIn("Where this came from", headings)
+        self.assertTrue(page["blocks"][1]["lines"])
+
+    def test_gaps_and_untested_items_are_both_shown(self):
+        page = view.detail(catalog, "photocraft")
+        app = next(a for a in catalog["apps"] if a["id"] == "photocraft")
+        for gap in app["compat"]["gaps"]:
+            self.assertIn(gap, page["blocks"][1]["lines"])
+        for item in app["compat"]["not_tested"]:
+            self.assertIn(item, page["blocks"][1]["lines"])
+
+    def test_an_unknown_app_has_no_page(self):
+        self.assertIsNone(view.detail(catalog, "no-such-app"))
+
+    def test_a_missing_check_date_says_not_recorded_rather_than_inventing_one(self):
+        app = json.loads(json.dumps(next(a for a in catalog["apps"] if a["id"] == "photocraft")))
+        app["upstream"].pop("read", None)
+        app["compat"].pop("verified", None)
+        thin = dict(catalog, apps=[app])
+        page = view.detail(thin, "photocraft")
+        source_block = [b for b in page["blocks"] if b["heading"] == "Where this came from"][0]
+        self.assertTrue(any("not recorded" in line for line in source_block["lines"]))
+
+
+class TheDesktopEntry(unittest.TestCase):
+    def setUp(self):
+        import configparser
+
+        parser = configparser.ConfigParser()
+        parser.optionxform = str
+        parser.read_string(DESKTOP.read_text(encoding="utf-8"))
+        self.entry = parser["Desktop Entry"]
+
+    def test_it_opens_the_window_and_nothing_else(self):
+        self.assertEqual(self.entry["Exec"], "zient-store gui")
+        self.assertEqual(self.entry["Type"], "Application")
+        self.assertEqual(self.entry["Terminal"], "false")
+
+    def test_it_is_named_in_both_languages(self):
+        self.assertIn("Name", self.entry)
+        self.assertIn("Name[ar]", self.entry)
+        self.assertIn("Comment[ar]", self.entry)
+
+    def test_the_icon_is_one_the_builder_knows(self):
+        icons = (ROOT / "tools/icons-build.py").read_text(encoding="utf-8")
+        self.assertIn('"%s"' % self.entry["Icon"], icons)
+
+
+class TheCommand(unittest.TestCase):
+    def test_gui_is_a_command(self):
+        result = subprocess.run(
+            [sys.executable, str(STORE_DIR / "zient-store"), "--help"],
+            capture_output=True, text=True,
+        )
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("gui", result.stdout)
+
+    def test_without_gtk_it_says_so_instead_of_a_traceback(self):
+        env = dict(os.environ)
+        env.pop("DISPLAY", None)
+        env["GI_TYPELIB_PATH"] = "/nonexistent"
+        result = subprocess.run(
+            [sys.executable, str(STORE_DIR / "zient-store"), "gui"],
+            capture_output=True, text=True, env=env,
+        )
+        self.assertIn(result.returncode, (0, 2))
+        self.assertNotIn("Traceback", result.stderr)
+
+
+class TheTranslation(unittest.TestCase):
+    def test_every_new_msgid_is_translated(self):
+        body = PO.read_text(encoding="utf-8")
+        for msgid in (
+            "What it is",
+            "What it does not do yet",
+            "Where this came from",
+            "Not installable",
+            "not recorded",
+            "Install",
+            "Details",
+            "Search, in Arabic or English",
+        ):
+            self.assertIn('msgid "%s"' % msgid, body, msgid)
+
+
+if __name__ == "__main__":
+    unittest.main()

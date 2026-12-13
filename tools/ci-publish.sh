@@ -86,10 +86,24 @@ if git -C "$repo" push origin "HEAD:$BRANCH" 2>"$work/push.err"; then
     exit 0
 fi
 
-if grep -qiE "403|denied|not permitted|protected" "$work/push.err"; then
-    warn "the workflow token may not push to $BRANCH, so this run stays invisible until it ends. The artifact is still uploaded. Fix it in Settings, Actions, General, Workflow permissions."
+{
+    printf 'stage: %s\n' "$STAGE"
+    printf 'branch: %s\n' "$BRANCH"
+    printf 'repository: %s\n\n' "$REPOSITORY"
+    printf 'git push said:\n'
+    cat "$work/push.err"
+} > ci-push-failure.txt 2>/dev/null || true
+
+if grep -qiE "403|denied|not permitted|protected|permission" "$work/push.err"; then
+    say "---- git push said ----"
+    cat "$work/push.err"
+    say "-----------------------"
+    printf '::error title=zient-ci::cannot push to %s, so this run is only visible in its artifacts. Open Settings, Actions, General, Workflow permissions and choose Read and write permissions.\n' "$BRANCH"
     : > "$BLOCKED"
 else
-    warn "pushing $BRANCH failed: $(tail -3 "$work/push.err" | tr '\n' ' ')"
+    say "---- git push said ----"
+    cat "$work/push.err"
+    say "-----------------------"
+    printf '::error title=zient-ci::pushing %s failed for another reason, see ci-push-failure.txt\n' "$BRANCH"
 fi
 exit 0

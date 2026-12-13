@@ -283,6 +283,9 @@ def main(argv=None):
                    help=_("pretend these app ids are installed (for --dry-run)"))
     p.set_defaults(func=cmd_defaults)
 
+    p = sub.add_parser("gui", parents=[common], help=_("open the store window"))
+    p.set_defaults(func=None)
+
     p = sub.add_parser("sources", parents=[common])
     p.set_defaults(func=cmd_sources)
 
@@ -290,6 +293,11 @@ def main(argv=None):
     p.set_defaults(func=cmd_doctor)
 
     args = parser.parse_args(argv)
+    if args.command == "gui":
+        # The window reads the catalog itself, so this runs before the load below.
+        import storewindow
+
+        return storewindow.run([])
     if not getattr(args, "func", None):
         parser.print_help()
         return 2

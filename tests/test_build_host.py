@@ -100,10 +100,30 @@ class TheWorkflow(unittest.TestCase):
 
     def test_it_installs_a_mkosi_new_enough_for_the_repo(self):
         body = self.step("Install mkosi")
-        self.assertIn("MinimumVersion=26", self.text)
+        self.assertIn("MinimumVersion=26", (ROOT / "mkosi.conf").read_text(encoding="utf-8"))
         self.assertIn("-ge 26", body)
         self.assertIn("mkosi>=26", body)
         self.assertIn("mkosi --version", body)
+        # 24.04's python is externally managed: pip there refuses a system-wide
+        # install, so mkosi goes into a venv and one symlink makes it work under
+        # sudo, which resets PATH.
+        self.assertIn("python3 -m venv", body)
+        self.assertIn("/opt/mkosi-venv", body)
+        self.assertIn("ln -sf /opt/mkosi-venv/bin/mkosi /usr/local/bin/mkosi", body)
+        self.assertNotIn("--break-system-packages", body)
+
+    def test_a_refused_push_is_loud_at_the_top_of_the_run(self):
+        body = PUBLISH.read_text(encoding="utf-8")
+        self.assertIn("::error title=zient-ci::", body)
+        self.assertIn("Workflow permissions", body)
+        self.assertIn("ci-push-failure.txt", body)
+        self.assertIn("cat \"$work/push.err\"", body)
+
+    def test_the_run_page_names_the_stage_it_reached(self):
+        body = self.step("Announce the stage the run reached")
+        self.assertIn("::error title=zient-ci::failed at:", body)
+        self.assertIn("::notice title=zient-ci::reached:", body)
+        self.assertIn("ci-push-failure.txt", body)
 
     def test_it_sets_kvm_up_the_way_a_runner_needs(self):
         body = self.step("Enable KVM and install qemu")

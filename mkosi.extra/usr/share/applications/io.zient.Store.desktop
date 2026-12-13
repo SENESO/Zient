@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Store
+Name[ar]=المتجر
+Comment=The apps Zient offers, with what each one does not do yet
+Comment[ar]=التطبيقات اللي Zient بيقدمها، ومكتوب جنب كل واحد إيه اللي لسه مش بيعمله
+Exec=zient-store gui
+Icon=io.zient.Store
+Terminal=false
+Categories=System;PackageManager;
+Keywords=store;apps;install;متجر;تطبيقات;تثبيت;

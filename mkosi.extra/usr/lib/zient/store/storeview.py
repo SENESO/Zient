@@ -1,0 +1,133 @@
+"""What the store window shows, with no GTK in it.
+
+The window is the part that needs a display; this is the part that decides what
+a card says and what a detail page claims. Keeping them apart means the text can
+be tested on a machine with no GTK, which is every machine this repo is built
+on so far.
+
+Nothing here invents a fact: every line comes from the catalog, and an app whose
+compatibility we do not know says so instead of looking finished.
+"""
+
+DOMAIN = "zient-store"
+
+
+def _gettext():
+    import gettext
+    import os
+
+    return gettext.translation(
+        DOMAIN, localedir=os.environ.get("ZIENT_LOCALEDIR", "/usr/share/locale"), fallback=True
+    ).gettext
+
+
+_ = _gettext()
+
+
+def section_rows(catalog):
+    """The eight sections as the sidebar wants them.
+
+    A section with no apps is kept and says zero: the promise is that a thing
+    the system does not carry is found here, so hiding an empty section would
+    hide the work still to do.
+    """
+    import zientstore as store
+
+    rows = []
+    for section in store.sections(catalog):
+        rows.append({
+            "id": section["id"],
+            # The catalog carries both names; the window picks by language.
+            "name": section["title"],
+            "name_ar": section.get("title_ar", section["title"]),
+            "count": section["count"],
+            "empty": section["count"] == 0,
+        })
+    return rows
+
+
+def cards(catalog, section=None, term=None):
+    """One entry per app card, in the order a person should meet them."""
+    import zientstore as store
+
+    if term:
+        apps = store.search(catalog, term)
+        if section:
+            apps = [app for app in apps if app.get("section") == section]
+    elif section:
+        apps = store.in_section(catalog, section)
+    else:
+        apps = list(catalog["apps"])
+
+    out = []
+    for app in apps:
+        status = app.get("status", "")
+        out.append({
+            "id": app["id"],
+            "title": app["name"],
+            "subtitle": app.get("category", ""),
+            "summary": app.get("summary", ""),
+            "status": status,
+            # The badge is upstream's own word for the app, and it is shown as
+            # upstream's word, never as ours.
+            "badge": app.get("upstream_badge", ""),
+            "section": app.get("section", ""),
+            "blocked": bool(app.get("blocked")),
+            "early": "alpha" in status or "beta" in status,
+        })
+    return out
+
+
+def detail(catalog, app_id, locale=None):
+    """The detail page for one app, as headings and lines.
+
+    The three groups are the promise of the store in order: what it is, what it
+    will not do yet, and where the claim came from.
+    """
+    import zientstore as store
+
+    app = next((a for a in catalog["apps"] if a["id"] == app_id), None)
+    if app is None:
+        return None
+    compat = app.get("compat", {})
+    blocks = [
+        {
+            "heading": _("What it is"),
+            "lines": [app.get("summary", ""), _("Good for: %s") % compat.get("usable_for", "")],
+        },
+        {
+            "heading": _("What it does not do yet"),
+            "lines": list(compat.get("gaps", [])) + list(compat.get("not_tested", [])),
+        },
+        {
+            "heading": _("Where this came from"),
+            "lines": [
+                _("Version: %s") % store.version_of(app),
+                _("Status: %s") % app.get("status", ""),
+                _("Source: %s") % (app.get("upstream", {}).get("repo") or app.get("upstream", {}).get("site", "")),
+                _("Checked: %s") % _checked_on(app),
+            ],
+        },
+    ]
+    if app.get("blocked"):
+        blocks.insert(0, {"heading": _("Not installable"), "lines": [app["blocked"]]})
+    if not blocks[1]["lines"]:
+        blocks[1]["lines"] = [_("Nothing known yet. That is not the same as nothing wrong.")]
+    return {
+        "id": app["id"],
+        "title": app["name"],
+        "subtitle": "%s - %s" % (app.get("category", ""), app.get("status", "")),
+        "blocks": blocks,
+        "installable": not app.get("blocked"),
+    }
+
+
+def _checked_on(app):
+    """When we last looked at this app's own page, from the catalog itself."""
+    upstream = app.get("upstream") or {}
+    if upstream.get("read"):
+        return upstream["read"]
+    for entry in app.get("compat", {}).get("verified", []) or []:
+        if entry.get("checked"):
+            return entry["checked"]
+    return _("not recorded")

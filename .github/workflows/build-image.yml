@@ -132,10 +132,16 @@ jobs:
             sudo apt-get install -y mkosi
             source="apt $candidate"
           else
-            # 24.04 ships mkosi 20.2, and mkosi.conf needs MinimumVersion=26.
-            sudo apt-get install -y python3-pip
-            sudo python3 -m pip install --break-system-packages "mkosi>=26"
-            source="pip"
+            # 24.04 ships mkosi 20.2 and its Python is externally managed, so
+            # pip refuses a system-wide install. A venv under /opt with one
+            # symlink is the shortest path that keeps sudo working, because
+            # sudo resets PATH and would not see a venv in the home directory.
+            sudo apt-get install -y python3-venv
+            sudo python3 -m venv /opt/mkosi-venv
+            sudo /opt/mkosi-venv/bin/pip install --quiet --upgrade pip
+            sudo /opt/mkosi-venv/bin/pip install --quiet "mkosi>=26"
+            sudo ln -sf /opt/mkosi-venv/bin/mkosi /usr/local/bin/mkosi
+            source="venv /opt/mkosi-venv"
           fi
           {
             printf 'mkosi_source=%s\n' "$source"
@@ -210,6 +216,21 @@ jobs:
         if: always()
         run: tools/ci-publish.sh --final
 
+      - name: Announce the stage the run reached
+        if: always()
+        run: |
+          set -eu
+          last=$(tail -1 ci-status.txt 2>/dev/null || echo "no status line was written")
+          if [ -f "${RUNNER_TEMP:-/tmp}/ci-push-blocked" ] || [ -f ci-push-failure.txt ]; then
+            printf '::error title=zient-ci::ci-results could not be written, so this run is only visible here. Check Settings, Actions, General, Workflow permissions: Read and write permissions. %s\n' \
+              "$(head -1 ci-push-failure.txt 2>/dev/null || echo 'no detail recorded')"
+          fi
+          case "$last" in
+            done:*) printf '::notice title=zient-ci::reached: %s\n' "$last" ;;
+            *) printf '::error title=zient-ci::failed at: %s\n' "$last" ;;
+          esac
+          printf 'last status line: %s\n' "$last" >> "$GITHUB_STEP_SUMMARY"
+
       - name: Upload screenshots and the build log
         if: always()
         uses: actions/upload-artifact@v4
@@ -222,3 +243,4 @@ jobs:
             mkosi-build.log
             ci-facts/*.txt
             ci-status.txt
+            ci-push-failure.txt
