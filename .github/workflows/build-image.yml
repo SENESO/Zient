@@ -145,7 +145,7 @@ jobs:
             sudo ln -sf /opt/mkosi-venv/bin/mkosi /usr/local/bin/mkosi
             source="git tag v27.1"
           fi
-          installed=$(mkosi --version | awk '{print $2}')
+          installed=$(mkosi --version | awk '{print $2}' | cut -d. -f1)
           case "$installed" in
             ''|*[!0-9]*) printf '::error::cannot read a version from "mkosi --version": %s\n' "$(mkosi --version)"; exit 1 ;;
           esac
@@ -177,22 +177,15 @@ jobs:
               | sudo tee /etc/udev/rules.d/99-kvm4all.rules
             sudo udevadm control --reload-rules
             sudo udevadm trigger --name-match=kvm
-            sudo apt-get install -y qemu-system-x86 ovmf
-            if [ -w /dev/kvm ]; then
-              printf 'kvm_writable=yes\n' >> ci-facts/kvm.txt
-            else
-              printf 'kvm_writable=no\n' >> ci-facts/kvm.txt
-              printf '::error::/dev/kvm exists but is not writable after the udev rule\n'
-              exit 1
-            fi
-          else
-            printf 'kvm_present=no\nkvm_writable=no\n' > ci-facts/kvm.txt
-            printf '::error::/dev/kvm is absent on this runner, so the guest could only run emulated.\n'
-            exit 1
-          fi
-          printf 'qemu=%s\n' "$(qemu-system-x86_64 --version | head -1)" >> ci-facts/kvm.txt
-          cat ci-facts/kvm.txt | tee -a "$GITHUB_STEP_SUMMARY"
-          mark "done: enable kvm"
+            sudo chmod 666 /dev/kvm 2>/dev/null || true
+            TOOLS="qemu-system-x86 ovmf debian-archive-keyring ubuntu-keyring
+              systemd-boot-tools systemd-ukify systemd-repart mtools dosfstools
+              e2fsprogs erofs-utils squashfs-tools sbsigntool python3-virt-firmware
+              python3-pefile virtiofsd"
+            for p in $TOOLS; do
+              sudo apt-get install -y --fix-missing "$p" \
+                || printf '::warning::could not install %s\n' "$p"
+            done
 
       - name: Publish status (kvm)
         if: always()

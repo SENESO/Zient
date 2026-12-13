@@ -29,7 +29,7 @@ done
 
 command -v mkosi >/dev/null 2>&1 || die "mkosi is not installed: apt install mkosi (version 26 or newer)"
 
-version=$(mkosi --version 2>/dev/null | awk '{print $2}')
+version=$(mkosi --version 2>/dev/null | awk '{print $2}' | cut -d. -f1)
 case "$version" in
     ''|*[!0-9]*) die "cannot read the mkosi version from 'mkosi --version'" ;;
 esac
@@ -49,6 +49,12 @@ cd "$(dirname "$0")/.."
 say "building in $(pwd) with mkosi $version, ${free_gb} GB free, ${mem_mb} MB memory"
 # shellcheck disable=SC2086
 mkosi build $ARGS
+
+for compressed in mkosi.output/*.raw.zst; do
+    [ -e "$compressed" ] || continue
+    say "decompressing $compressed"
+    zstd -d --rm "$compressed"
+done
 
 image=$(ls -1t mkosi.output/*.raw 2>/dev/null | head -1 || true)
 [ -n "$image" ] || die "mkosi finished but mkosi.output has no .raw image"
