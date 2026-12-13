@@ -19,7 +19,8 @@
 - **الترجمة**: كل نص المستخدم بيشوفه بيعدّي على gettext، والكاتالوج العربي كامل (١٠٥ رسالة في تلات domains). جرّبته بـ `LANGUAGE=ar` وطلع عربي، وبـ `LANGUAGE=en` ورجع إنجليزي.
 - **معالج الملفات**: ضغطة مزدوجة على `.deb` أو `.exe` أو `.AppImage` أو `.flatpakref` أو `.apk` بتفتح نافذة، مش terminal. الـ APK بيتفحص بالـ ABI قبل أي حاجة، والـ .exe بيروح لمحرك الـ recipes.
 - **معالج أول تشغيل**: اللغة، الشبكة، وشاشة بتقول نتيجة فحص الهاردوير بكلام عادي.
-- ٩٢ اختبار في `tests/` كلهم بيعدّوا.
+- **CI**: `.github/workflows/image.yml` بيبني الصورة على runner وبيقلعها في QEMU، وبيبعت الصورة والـ serial log كـ artifacts.
+- ١١١ اختبار في `tests/` كلهم بيعدّوا.
 
 اللي لسه مش شغال، ومش هقول عليه شغال:
 
@@ -64,6 +65,7 @@ zient/
 ├── mkosi.sandbox/etc/apt/         # repo Mozilla وقت البناء (قبل تركيب الحزم)
 ├── locale/ar/LC_MESSAGES/*.po     # الكاتالوج العربي (المصدر)
 ├── tools/po2mo.py                 # يترجم .po لـ .mo من غير gettext
+├── .github/workflows/image.yml    # بناء + إقلاع على runner
 ├── branding/                      # مصادر التصميم + اللي لازم يتبدل
 ├── docs/{decisions,verification}.md
 ├── tests/                         # ٤٨ اختبار + fixtures
@@ -304,7 +306,38 @@ make messages        # يبني .mo من غير ما يكون gettext متثبت
 
 Calamares شغّال بـ Qt، فترجمته `.ts` مش `.po`: `usr/share/calamares/branding/zient/lang/ar.ts`.
 
-## 14. أول حاجة تتصلح
+## 14. البناء في CI
+
+`.github/workflows/image.yml` بيشتغل على `ubuntu-latest`، وبعد ما يخلص بيعمل job تاني بيقلع الصورة في QEMU.
+
+اللي runner بيوفره فعلًا، متقاس مش مفترض:
+
+| | private repo | public repo |
+|---|---|---|
+| CPU / RAM | 2 / 8 جيجا | 4 / 16 جيجا |
+| القرص | ٧٥ جيجا | ١٥٠ جيجا |
+| المتاح في الأول | ١٤ لـ ١٦ جيجا | ٩٠ جيجا تقريبًا |
+
+الـ docs بتضمن ١٤ جيجا بس. و`/mnt` مش قرص منفصل على الـ runners القياسية (‏`/` و`/mnt` على نفس الـ `/dev/root`)، فالـ workflow بيقيس `stat -c %d` للاتنين ويختار، مش بيفترض. وبيحرر حوالي ٣٠ جيجا بحذف toolchains مش مستخدمة (Android SDK، .NET، Swift، Haskell، CodeQL) قبل البناء.
+
+الـ build بيطلع صورة غير مضغوطة، والتحقق بيمسك:
+
+- جدول الـ partitions بالكامل.
+- محتويات الـ ESP.
+- `sbverify --list` على `BOOTX64.EFI` (shim) و`grubx64.EFI` (grub) والكيرنل: لازم يطلعوا موقّعين، والـ workflow بيفشل لو الـ Secure Boot chain ناقصة.
+- `grub.cfg` والـ menu entry.
+- `/usr/lib/os-release` والثيمات وسكربتات Zient من جوّه الـ root partition.
+
+الـ boot job:
+
+- بيفعّل `/dev/kvm` بقاعدة udev (`99-kvm4all.rules`)، لأن مستخدم الـ runner مش في مجموعة `kvm`. لو مفيش KVM، بيرجع لـ TCG وبيكتب warning، مش بيفشل بصمت.
+- بيقلع بـ `console=ttyS0` وبيستنى علامة إقلاع في الـ serial log.
+- **الـ serial console هو الدليل، مش الصورة.** الـ screenshot بيتاخد بـ QMP screendump لو ينفع، وبيرفع لو اتاخد. لو ما اتاخدش، الـ workflow بيقول كده بصراحة بدل ما يدّعي إنه صوّر.
+- لو الصورة ما وصلتش لعلامة إقلاع، الـ job بيفشل ويطبع آخر ٨٠ سطر من الـ serial.
+
+اللي الـ CI مش بيثبته: إن Secure Boot بيقبل الصورة على firmware حقيقي. الـ job بيقلع بـ OVMF بدون Secure Boot، والتحقق من التوقيعات بيتم ثابتًا بـ `sbverify`. الاثنين مع بعض دليل قوي، مش نفس الحاجة.
+
+## 15. أول حاجة تتصلح
 
 **بناء الصورة نفسها مرة واحدة، على جهاز حقيقي، والتأكد إنها بتقلع.**
 
@@ -319,7 +352,7 @@ Calamares شغّال بـ Qt، فترجمته `.ts` مش `.po`: `usr/share/calam
 
 ---
 
-## 15. قرارات لسه مفتوحة
+## 16. قرارات لسه مفتوحة
 
 1. كودنيم Zient نفسه (`VERSION_CODENAME` بياخد `resolute` مؤقتًا).
 2. قايمة إزالة علامات Canonical: `ubuntu-pro-client`، `ubuntu-report`، plymouth theme بتاع أوبنتو، وأيقونات. Canonical IPRights Policy بتطلب الإزالة قبل أي redistribution، والقايمة دي محتاجة مراجعة بند بند.

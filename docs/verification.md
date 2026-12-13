@@ -100,11 +100,21 @@ dry run: no marker written
 
 ما اتأكدتش: النافذتين نفسهم. GTK4 وlibadwaita مش موجودين هنا، فالكود بيتحقق منه بـ py_compile بس. لازم desktop حقيقي.
 
-### ١٠. الاختبارات كلها
+### ١٠. الـ CI
+
+- الـ workflow بيتقرا كـ YAML، والـ jobs والاعتماديات صح.
+- كل بلوك `run:` بيتحقق بـ `bash -n`، وسكربت QMP المدمج بيتحقق بـ `compile()`.
+- الأعلام اللي الـ workflow بيستخدمها اتجربت فعلًا على mkosi 27.1 بـ `mkosi summary`:
+  - `--compress-output=no` بيطلّع `Compression: none`.
+  - `--kernel-command-line=console=ttyS0 loglevel=5` بيضيف على سطر الأوامر الموجود.
+  - **لقيت مشكلة**: الشكل `--kernel-command-line "value"` (بمسافة) بيتبلع بصمت ومش بيتطبق. لو كان فضي كده، الـ serial log كان هيطلع فاضي والـ boot job كان هيفشل من غير سبب واضح. اتصلح للشكل بـ `=`.
+- الـ workflow ما اشتغلش على GitHub لسه، لأن مفيش repo. كل اللي فوق تحقق محلي.
+
+### ١١. الاختبارات كلها
 
 ```
 $ ./tests/run.sh
-92 tests, OK
+111 tests, OK
 ```
 
 ---

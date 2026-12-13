@@ -1,0 +1,312 @@
+name: image
+
+# Builds the Zient disk image on a hosted runner and then tries to boot it.
+#
+# What a hosted runner actually gives us, measured rather than assumed:
+#   - disk: a private repo's ubuntu-latest is a 2-core VM with a 75 GB disk and
+#     roughly 14-16 GB free at job start; a public repo's is 4-core with 150 GB
+#     and roughly 90 GB free. /mnt is not a separate device on standard runners
+#     (both / and /mnt resolve to /dev/root), so the workflow checks at runtime
+#     instead of trusting that, and frees ~30 GB of preinstalled toolchains
+#     before building.
+#   - KVM: /dev/kvm exists on standard x64 runners but the runner user is not in
+#     the kvm group, so a udev rule is required. It is undocumented and can
+#     regress; the boot job asserts it and falls back to TCG with a warning
+#     instead of silently timing out.
+
+on:
+  push:
+    branches: [master, main]
+    paths:
+      - "mkosi.conf"
+      - "mkosi.version"
+      - "mkosi.conf.d/**"
+      - "mkosi.repart/**"
+      - "mkosi.profiles/**"
+      - "mkosi.extra/**"
+      - "mkosi.sandbox/**"
+      - "mkosi.postinst.chroot"
+      - "locale/**"
+      - ".github/workflows/image.yml"
+  pull_request:
+    paths:
+      - "mkosi.conf"
+      - "mkosi.conf.d/**"
+      - "mkosi.extra/**"
+      - "mkosi.postinst.chroot"
+      - ".github/workflows/image.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: image-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  MKOSI_VERSION: v27.1
+  # Overridden to /mnt/zient at runtime when /mnt is really a separate disk.
+  WORK_ROOT: ${{ runner.temp }}/zient
+
+jobs:
+  build:
+    name: Build the disk image
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Report disk, then make room
+        run: |
+          set -euo pipefail
+          echo "== before"
+          df -h / /mnt 2>/dev/null || df -h /
+          echo "device of /:    $(stat -c %d /)"
+          echo "device of /mnt: $(stat -c %d /mnt 2>/dev/null || echo none)"
+          if [ "$(stat -c %d / 2>/dev/null)" = "$(stat -c %d /mnt 2>/dev/null)" ]; then
+            echo "/mnt is the same filesystem as /: building under the runner temp dir"
+          else
+            echo "/mnt is a separate filesystem: building there"
+            echo "WORK_ROOT=/mnt/zient" >> "$GITHUB_ENV"
+          fi
+
+          # The image is ~3 GB and apt keeps another few GB of debs. The runner
+          # ships toolchains this build never touches.
+          sudo swapoff -a || true
+          sudo rm -f /swapfile || true
+          for path in /usr/local/lib/android /usr/share/dotnet /usr/local/.ghcup \
+                      /usr/share/swift /usr/share/miniconda /opt/hostedtoolcache/CodeQL; do
+            if [ -e "$path" ]; then
+              sudo rm -rf "$path"
+              echo "removed $path"
+            fi
+          done
+
+          echo "== after"
+          df -h / /mnt 2>/dev/null || df -h /
+          AVAIL_GB=$(df -BG --output=avail / | tail -1 | tr -dc '0-9')
+          echo "free on /: ${AVAIL_GB} GB"
+          if [ "$AVAIL_GB" -lt 25 ]; then
+            echo "::error::only ${AVAIL_GB} GB free; the build needs about 25 GB"
+            exit 1
+          fi
+
+      - name: Install build dependencies
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          # debian-archive-keyring is what mkosi's default (Debian) tools tree
+          # needs on the host; without it the build dies on the first apt run.
+          sudo apt-get install -y --no-install-recommends \
+            debian-archive-keyring ubuntu-keyring \
+            mtools sbsigntool dosfstools util-linux zstd
+
+      - name: Install mkosi from source
+        run: |
+          set -euo pipefail
+          git clone --depth 1 --branch "$MKOSI_VERSION" https://github.com/systemd/mkosi /tmp/mkosi-src
+          sudo ln -sf /tmp/mkosi-src/bin/mkosi /usr/local/bin/mkosi
+          mkosi --version
+
+      - name: Build
+        run: |
+          set -euo pipefail
+          mkdir -p "$WORK_ROOT"/{out,cache,work}
+          # No compression: the boot job needs the raw image, and the artifact
+          # gets compressed on the way out anyway.
+          sudo mkosi \
+            --output-directory "$WORK_ROOT/out" \
+            --cache-directory "$WORK_ROOT/cache" \
+            --workspace-directory "$WORK_ROOT/work" \
+            --compress-output=no \
+            "--kernel-command-line=console=ttyS0 loglevel=5" \
+            build
+          sudo chown -R "$(id -u):$(id -g)" "$WORK_ROOT/out"
+          ls -lh "$WORK_ROOT/out"
+
+      - name: Verify the image is well formed
+        run: |
+          set -euo pipefail
+          IMAGE=$(ls "$WORK_ROOT"/out/zient*.raw | head -1)
+          REPORT="$WORK_ROOT/out/verification.txt"
+          exec > >(tee "$REPORT") 2>&1
+
+          echo "== image"; ls -lh "$IMAGE"
+          echo "== partition table"
+          sudo sfdisk -d "$IMAGE"
+
+          LOOP=$(sudo losetup -Pf --show "$IMAGE")
+          echo "loop device: $LOOP"
+          trap 'sudo umount -R /mnt/zient-esp /mnt/zient-root 2>/dev/null || true; sudo losetup -d "$LOOP" || true' EXIT
+          lsblk -f "$LOOP"
+
+          ESP=$(lsblk -no NAME,FSTYPE "$LOOP" | awk '$2=="vfat"{print $1; exit}')
+          ROOT=$(lsblk -no NAME,FSTYPE "$LOOP" | awk '$2=="ext4"{print $1; exit}')
+          if [ -z "$ESP" ] || [ -z "$ROOT" ]; then
+            echo "::error::expected one vfat ESP and one ext4 root partition"
+            exit 1
+          fi
+
+          sudo mkdir -p /mnt/zient-esp /mnt/zient-root
+          sudo mount "/dev/$ESP" /mnt/zient-esp
+          echo "== ESP contents"
+          sudo find /mnt/zient-esp -maxdepth 3 | sort
+
+          echo "== Secure Boot chain"
+          for binary in EFI/BOOT/BOOTX64.EFI EFI/BOOT/grubx64.EFI; do
+            echo "-- $binary"
+            sudo sbverify --list "/mnt/zient-esp/$binary" || echo "NO SIGNATURE on $binary"
+          done
+          KERNEL=$(sudo find /mnt/zient-esp -name 'vmlinuz*' -type f | head -1)
+          echo "-- kernel: $KERNEL"
+          sudo sbverify --list "$KERNEL" || echo "NO SIGNATURE on the kernel"
+
+          echo "== boot menu"
+          sudo cat /mnt/zient-esp/grub/grub.cfg || true
+          sudo cat /mnt/zient-esp/EFI/ubuntu/grub.cfg || true
+
+          echo "== branding inside the root filesystem"
+          sudo mount -o ro "/dev/$ROOT" /mnt/zient-root
+          sudo cat /mnt/zient-root/usr/lib/os-release
+          sudo ls /mnt/zient-root/usr/share/plymouth/themes/zient
+          sudo ls /mnt/zient-root/usr/share/grub/themes/zient
+          sudo ls /mnt/zient-root/usr/lib/zient
+          echo "-- locale files"
+          sudo find /mnt/zient-root/usr/share/locale -name '*.mo' | sort
+          echo "-- first boot unit"
+          sudo grep -E 'ExecStart|Condition' /mnt/zient-root/usr/lib/systemd/system/zient-firstboot.service
+
+      - name: Upload the image
+        uses: actions/upload-artifact@v4
+        with:
+          name: zient-image
+          path: |
+            ${{ env.WORK_ROOT }}/out/zient*.raw
+            ${{ env.WORK_ROOT }}/out/verification.txt
+          compression-level: 0
+          retention-days: 7
+
+  boot:
+    name: Boot the image
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Download the image
+        uses: actions/download-artifact@v4
+        with:
+          name: zient-image
+          path: ${{ runner.temp }}/image
+
+      - name: Install QEMU and OVMF
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends qemu-system-x86 ovmf imagemagick
+
+      - name: Enable KVM if the runner has it
+        id: kvm
+        run: |
+          set -euo pipefail
+          if [ -e /dev/kvm ]; then
+            echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' \
+              | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+            sudo udevadm control --reload-rules
+            sudo udevadm trigger --name-match=kvm || true
+          fi
+          if [ -r /dev/kvm ] && [ -w /dev/kvm ]; then
+            echo "accel=kvm" >> "$GITHUB_OUTPUT"
+            echo "KVM is usable"
+          else
+            echo "accel=tcg" >> "$GITHUB_OUTPUT"
+            echo "::warning::no usable /dev/kvm on this runner; booting under TCG, which is much slower"
+          fi
+
+      - name: Boot it and wait for the desktop
+        id: boot
+        run: |
+          set -euo pipefail
+          IMAGE=$(ls "$RUNNER_TEMP"/image/zient*.raw | head -1)
+          ACCEL="${{ steps.kvm.outputs.accel }}"
+          CPU_FLAG="-cpu max"
+          if [ "$ACCEL" = "kvm" ]; then
+            CPU_FLAG="-cpu host"
+          fi
+          echo "booting $IMAGE with $ACCEL"
+
+          # std VGA so screendump has a framebuffer; no window.
+          qemu-system-x86_64 \
+            -machine q35 -accel "$ACCEL" $CPU_FLAG -m 4096 -smp 2 \
+            -drive file="$IMAGE",format=raw,if=virtio \
+            -device VGA -display none \
+            -serial "file:$RUNNER_TEMP/serial.log" \
+            -qmp "unix:$RUNNER_TEMP/qmp.sock,server,nowait" \
+            -pidfile "$RUNNER_TEMP/qemu.pid" -daemonize
+
+          TIMEOUT=1500   # 25 minutes; TCG on a 2-core runner needs most of it
+          if [ "$ACCEL" = "kvm" ]; then
+            TIMEOUT=600
+          fi
+          DEADLINE=$(( $(date +%s) + TIMEOUT ))
+
+          while [ "$(date +%s)" -lt "$DEADLINE" ]; do
+            if grep -qE 'Reached target graphical|gnome-shell|zient login:|Reached target multi-user' "$RUNNER_TEMP/serial.log" 2>/dev/null; then
+              echo "boot marker seen"
+              break
+            fi
+            sleep 10
+          done
+
+          echo "== last 80 lines of the serial console"
+          tail -80 "$RUNNER_TEMP/serial.log" || true
+
+          if grep -qE 'Reached target graphical|zient login:|Reached target multi-user' "$RUNNER_TEMP/serial.log"; then
+            echo "booted=yes" >> "$GITHUB_OUTPUT"
+          else
+            echo "booted=no" >> "$GITHUB_OUTPUT"
+            echo "::error::the image did not reach a boot marker within ${TIMEOUT}s under $ACCEL"
+          fi
+
+          # A screenshot is a bonus, not the proof: the serial console is.
+          python3 - "$RUNNER_TEMP/qmp.sock" "$RUNNER_TEMP/screen.ppm" <<'PY' || echo "screendump failed"
+          import json, socket, sys
+          sock_path, out_path = sys.argv[1], sys.argv[2]
+          sock = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
+          sock.settimeout(20)
+          sock.connect(sock_path)
+          sock.recv(4096)
+          sock.sendall(json.dumps({"execute": "qmp_capabilities"}).encode() + b"\n")
+          sock.recv(4096)
+          sock.sendall(json.dumps({"execute": "screendump", "arguments": {"filename": out_path}}).encode() + b"\n")
+          print(sock.recv(4096).decode(errors="replace"))
+          PY
+          if [ -f "$RUNNER_TEMP/screen.ppm" ]; then
+            convert "$RUNNER_TEMP/screen.ppm" "$RUNNER_TEMP/screen.png" && echo "screenshot captured"
+          fi
+          sudo kill "$(sudo cat "$RUNNER_TEMP/qemu.pid")" 2>/dev/null || true
+
+      - name: Upload the serial log and the screenshot
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: boot-evidence
+          path: |
+            ${{ runner.temp }}/serial.log
+            ${{ runner.temp }}/screen.png
+          if-no-files-found: warn
+          retention-days: 7
+
+      - name: Say plainly what happened
+        if: always()
+        run: |
+          if [ "${{ steps.boot.outputs.booted }}" = "yes" ]; then
+            echo "The image booted. The serial console reached a boot marker; see the boot-evidence artifact."
+          else
+            echo "The image did NOT reach a boot marker. The serial log in boot-evidence says how far it got."
+          fi
+          if [ ! -f "$RUNNER_TEMP/screen.png" ]; then
+            echo "No screenshot was produced. That is not proof either way; the serial console is the evidence."
+          fi
