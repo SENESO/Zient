@@ -1754,7 +1754,7 @@
         "gaming",
         "لعبة"
       ],
-      "size_bytes": 1534996,
+      "size_bytes": 1585572,
       "screenshots": [
         "https://dl.flathub.org/media/com/valvesoftware/Steam/71bd4338705ac5f74c133bfbaacaa3d8/screenshots/image-1_orig.png",
         "https://dl.flathub.org/media/com/valvesoftware/Steam/71bd4338705ac5f74c133bfbaacaa3d8/screenshots/image-2_orig.png",
@@ -3236,6 +3236,693 @@
       "screenshots": [
         "https://dl.flathub.org/media/rest/insomnia/Insomnia/022bfa713b450b74d4f42f9e453dc497/screenshots/image-1_orig.png"
       ]
+    },
+    {
+      "id": "gamemode",
+      "name": "GameMode",
+      "category": "Gaming",
+      "summary": "Switches the machine into performance mode while a game runs: governor, scheduler and GPU settings, then back when it exits.",
+      "version": "1.8",
+      "status": "stable",
+      "origin": "ubuntu",
+      "upstream": {
+        "site": "https://packages.ubuntu.com/resolute/gamemode"
+      },
+      "compat": {
+        "usable_for": "Switches the machine into performance mode while a game runs: governor, scheduler and GPU settings, then back when it exits.",
+        "gaps": [],
+        "gaps_source": null,
+        "verified": [
+          {
+            "what": "In the 26.04 archive",
+            "detail": "gamemode 1.8",
+            "checked": "2026-12-13"
+          }
+        ],
+        "not_tested": [
+          "Not run on Zient yet.",
+          "Installed with apt, so it updates with the rest of the system."
+        ]
+      },
+      "install": {
+        "apt": {
+          "packages": [
+            "gamemode"
+          ]
+        }
+      },
+      "section": "games",
+      "keywords": [
+        "game",
+        "performance",
+        "ألعاب",
+        "أداء"
+      ],
+      "size_is_lower_bound": true,
+      "size_bytes": 17512
+    },
+    {
+      "id": "mangohud",
+      "name": "MangoHud",
+      "category": "Gaming",
+      "summary": "An overlay with frame rate, frame time, temperatures and load, drawn inside the game.",
+      "version": "0.8",
+      "status": "stable",
+      "origin": "ubuntu",
+      "upstream": {
+        "site": "https://packages.ubuntu.com/resolute/mangohud"
+      },
+      "compat": {
+        "usable_for": "An overlay with frame rate, frame time, temperatures and load, drawn inside the game.",
+        "gaps": [],
+        "gaps_source": null,
+        "verified": [
+          {
+            "what": "In the 26.04 archive",
+            "detail": "mangohud 0.8",
+            "checked": "2026-12-13"
+          }
+        ],
+        "not_tested": [
+          "Not run on Zient yet.",
+          "Installed with apt, so it updates with the rest of the system."
+        ]
+      },
+      "install": {
+        "apt": {
+          "packages": [
+            "mangohud"
+          ]
+        }
+      },
+      "section": "games",
+      "keywords": [
+        "game",
+        "overlay",
+        "fps",
+        "ألعاب",
+        "أداء"
+      ],
+      "size_bytes": 1517484
+    },
+    {
+      "id": "lutris",
+      "name": "Lutris",
+      "category": "Gaming",
+      "summary": "Installs and runs Windows games that are not on Steam, with the right runner picked for you.",
+      "version": "0.5",
+      "status": "stable",
+      "origin": "ubuntu",
+      "upstream": {
+        "site": "https://packages.ubuntu.com/resolute/lutris"
+      },
+      "compat": {
+        "usable_for": "Installs and runs Windows games that are not on Steam, with the right runner picked for you.",
+        "gaps": [],
+        "gaps_source": null,
+        "verified": [
+          {
+            "what": "In the 26.04 archive",
+            "detail": "lutris 0.5",
+            "checked": "2026-12-13"
+          }
+        ],
+        "not_tested": [
+          "Not run on Zient yet.",
+          "Installed with apt, so it updates with the rest of the system."
+        ]
+      },
+      "install": {
+        "apt": {
+          "packages": [
+            "lutris"
+          ]
+        }
+      },
+      "section": "games",
+      "keywords": [
+        "game",
+        "windows",
+        "wine",
+        "ألعاب"
+      ],
+      "size_bytes": 1283956
+    },
+    {
+      "id": "openssh-server",
+      "name": "SSH server",
+      "category": "Network",
+      "summary": "Lets another machine open a terminal on this one, which is the first thing anyone setting up a server needs.",
+      "version": "10.0",
+      "status": "stable",
+      "origin": "ubuntu",
+      "upstream": {
+        "site": "https://packages.ubuntu.com/resolute/openssh-server"
+      },
+      "compat": {
+        "usable_for": "Lets another machine open a terminal on this one, which is the first thing anyone setting up a server needs.",
+        "gaps": [],
+        "gaps_source": null,
+        "verified": [
+          {
+            "what": "In the 26.04 archive",
+            "detail": "openssh-server 10.0",
+            "checked": "2026-12-13"
+          }
+        ],
+        "not_tested": [
+          "Not run on Zient yet.",
+          "Installed with apt, so it updates with the rest of the system."
+        ]
+      },
+      "install": {
+        "apt": {
+          "packages": [
+            "openssh-server"
+          ]
+        }
+      },
+      "section": "internet",
+      "keywords": [
+        "ssh",
+        "server",
+        "remote",
+        "خادم",
+        "شبكة"
+      ],
+      "size_bytes": 621858
+    },
+    {
+      "id": "remmina",
+      "name": "Remmina",
+      "category": "Network",
+      "summary": "Remote desktop to Windows and Linux machines, over RDP and VNC, in one window.",
+      "version": "1.4",
+      "status": "stable",
+      "origin": "ubuntu",
+      "upstream": {
+        "site": "https://packages.ubuntu.com/resolute/remmina"
+      },
+      "compat": {
+        "usable_for": "Remote desktop to Windows and Linux machines, over RDP and VNC, in one window.",
+        "gaps": [],
+        "gaps_source": null,
+        "verified": [
+          {
+            "what": "In the 26.04 archive",
+            "detail": "remmina 1.4",
+            "checked": "2026-12-13"
+          }
+        ],
+        "not_tested": [
+          "Not run on Zient yet.",
+          "Installed with apt, so it updates with the rest of the system."
+        ]
+      },
+      "install": {
+        "apt": {
+          "packages": [
+            "remmina"
+          ]
+        }
+      },
+      "section": "internet",
+      "keywords": [
+        "remote desktop",
+        "rdp",
+        "vnc",
+        "سطح مكتب بعيد"
+      ],
+      "size_bytes": 237746
+    },
+    {
+      "id": "wireshark",
+      "name": "Wireshark",
+      "category": "Network",
+      "summary": "See the packets. The tool that answers 'why is the network slow' with evidence.",
+      "version": "4.4",
+      "status": "stable",
+      "origin": "ubuntu",
+      "upstream": {
+        "site": "https://packages.ubuntu.com/resolute/wireshark"
+      },
+      "compat": {
+        "usable_for": "See the packets. The tool that answers 'why is the network slow' with evidence.",
+        "gaps": [],
+        "gaps_source": null,
+        "verified": [
+          {
+            "what": "In the 26.04 archive",
+            "detail": "wireshark 4.4",
+            "checked": "2026-12-13"
+          }
+        ],
+        "not_tested": [
+          "Not run on Zient yet.",
+          "Installed with apt, so it updates with the rest of the system."
+        ]
+      },
+      "install": {
+        "apt": {
+          "packages": [
+            "wireshark"
+          ]
+        }
+      },
+      "section": "internet",
+      "keywords": [
+        "network",
+        "packets",
+        "شبكة"
+      ],
+      "size_bytes": 4371088
+    },
+    {
+      "id": "nmap",
+      "name": "Nmap",
+      "category": "Network",
+      "summary": "Find what is on a network and what ports are open, from the command line.",
+      "version": "7.95",
+      "status": "stable",
+      "origin": "ubuntu",
+      "upstream": {
+        "site": "https://packages.ubuntu.com/resolute/nmap"
+      },
+      "compat": {
+        "usable_for": "Find what is on a network and what ports are open, from the command line.",
+        "gaps": [],
+        "gaps_source": null,
+        "verified": [
+          {
+            "what": "In the 26.04 archive",
+            "detail": "nmap 7.95",
+            "checked": "2026-12-13"
+          }
+        ],
+        "not_tested": [
+          "Not run on Zient yet.",
+          "Installed with apt, so it updates with the rest of the system."
+        ]
+      },
+      "install": {
+        "apt": {
+          "packages": [
+            "nmap"
+          ]
+        }
+      },
+      "section": "internet",
+      "keywords": [
+        "network",
+        "scan",
+        "ports",
+        "شبكة"
+      ],
+      "size_bytes": 1704384
+    },
+    {
+      "id": "virt-manager",
+      "name": "Virtual machines",
+      "category": "System",
+      "summary": "Create and run virtual machines with libvirt and KVM, with a window instead of a command line.",
+      "version": "5.0",
+      "status": "stable",
+      "origin": "ubuntu",
+      "upstream": {
+        "site": "https://packages.ubuntu.com/resolute/virt-manager"
+      },
+      "compat": {
+        "usable_for": "Create and run virtual machines with libvirt and KVM, with a window instead of a command line.",
+        "gaps": [],
+        "gaps_source": null,
+        "verified": [
+          {
+            "what": "In the 26.04 archive",
+            "detail": "virt-manager 5.0",
+            "checked": "2026-12-13"
+          }
+        ],
+        "not_tested": [
+          "Not run on Zient yet.",
+          "Installed with apt, so it updates with the rest of the system."
+        ]
+      },
+      "install": {
+        "apt": {
+          "packages": [
+            "virt-manager"
+          ]
+        }
+      },
+      "section": "utilities",
+      "keywords": [
+        "virtual machine",
+        "vm",
+        "kvm",
+        "أجهزة افتراضية"
+      ],
+      "size_bytes": 263920
+    },
+    {
+      "id": "tmux",
+      "name": "tmux",
+      "category": "Development tools",
+      "summary": "Terminal sessions that survive a disconnect, and windows inside one terminal.",
+      "version": "3.5",
+      "status": "stable",
+      "origin": "ubuntu",
+      "upstream": {
+        "site": "https://packages.ubuntu.com/resolute/tmux"
+      },
+      "compat": {
+        "usable_for": "Terminal sessions that survive a disconnect, and windows inside one terminal.",
+        "gaps": [],
+        "gaps_source": null,
+        "verified": [
+          {
+            "what": "In the 26.04 archive",
+            "detail": "tmux 3.5",
+            "checked": "2026-12-13"
+          }
+        ],
+        "not_tested": [
+          "Not run on Zient yet.",
+          "Installed with apt, so it updates with the rest of the system."
+        ]
+      },
+      "install": {
+        "apt": {
+          "packages": [
+            "tmux"
+          ]
+        }
+      },
+      "section": "development",
+      "keywords": [
+        "terminal",
+        "session",
+        "طرفية"
+      ],
+      "size_bytes": 518724
+    },
+    {
+      "id": "btop",
+      "name": "btop",
+      "category": "System",
+      "summary": "A system monitor that is pleasant to look at: CPU, memory, disks, network and processes in one screen.",
+      "version": "1.4",
+      "status": "stable",
+      "origin": "ubuntu",
+      "upstream": {
+        "site": "https://packages.ubuntu.com/resolute/btop"
+      },
+      "compat": {
+        "usable_for": "A system monitor that is pleasant to look at: CPU, memory, disks, network and processes in one screen.",
+        "gaps": [],
+        "gaps_source": null,
+        "verified": [
+          {
+            "what": "In the 26.04 archive",
+            "detail": "btop 1.4",
+            "checked": "2026-12-13"
+          }
+        ],
+        "not_tested": [
+          "Not run on Zient yet.",
+          "Installed with apt, so it updates with the rest of the system."
+        ]
+      },
+      "install": {
+        "apt": {
+          "packages": [
+            "btop"
+          ]
+        }
+      },
+      "section": "utilities",
+      "keywords": [
+        "monitor",
+        "cpu",
+        "system",
+        "مراقبة"
+      ],
+      "size_bytes": 603870
+    },
+    {
+      "id": "font-manager",
+      "name": "Font manager",
+      "category": "Design",
+      "summary": "See every font on the machine, preview it, and install or remove one without a terminal.",
+      "version": "0.9",
+      "status": "stable",
+      "origin": "ubuntu",
+      "upstream": {
+        "site": "https://packages.ubuntu.com/resolute/font-manager"
+      },
+      "compat": {
+        "usable_for": "See every font on the machine, preview it, and install or remove one without a terminal.",
+        "gaps": [],
+        "gaps_source": null,
+        "verified": [
+          {
+            "what": "In the 26.04 archive",
+            "detail": "font-manager 0.9",
+            "checked": "2026-12-13"
+          }
+        ],
+        "not_tested": [
+          "Not run on Zient yet.",
+          "Installed with apt, so it updates with the rest of the system."
+        ]
+      },
+      "install": {
+        "apt": {
+          "packages": [
+            "font-manager"
+          ]
+        }
+      },
+      "section": "graphics",
+      "keywords": [
+        "fonts",
+        "خطوط",
+        "تصميم"
+      ],
+      "size_bytes": 347168
+    },
+    {
+      "id": "calibre",
+      "name": "Calibre",
+      "category": "Books",
+      "summary": "An ebook library that converts between formats and sends books to a reader.",
+      "version": "8.6",
+      "status": "stable",
+      "origin": "ubuntu",
+      "upstream": {
+        "site": "https://packages.ubuntu.com/resolute/calibre"
+      },
+      "compat": {
+        "usable_for": "An ebook library that converts between formats and sends books to a reader.",
+        "gaps": [],
+        "gaps_source": null,
+        "verified": [
+          {
+            "what": "In the 26.04 archive",
+            "detail": "calibre 8.6",
+            "checked": "2026-12-13"
+          }
+        ],
+        "not_tested": [
+          "Not run on Zient yet.",
+          "Installed with apt, so it updates with the rest of the system."
+        ]
+      },
+      "install": {
+        "apt": {
+          "packages": [
+            "calibre"
+          ]
+        }
+      },
+      "section": "education",
+      "keywords": [
+        "ebook",
+        "books",
+        "كتب",
+        "قراءة"
+      ],
+      "size_bytes": 30939436
+    },
+    {
+      "id": "okular",
+      "name": "Okular",
+      "category": "Documents",
+      "summary": "A document viewer that annotates PDFs, fills forms and remembers where you stopped reading.",
+      "version": "25.04",
+      "status": "stable",
+      "origin": "ubuntu",
+      "upstream": {
+        "site": "https://packages.ubuntu.com/resolute/okular"
+      },
+      "compat": {
+        "usable_for": "A document viewer that annotates PDFs, fills forms and remembers where you stopped reading.",
+        "gaps": [],
+        "gaps_source": null,
+        "verified": [
+          {
+            "what": "In the 26.04 archive",
+            "detail": "okular 25.04",
+            "checked": "2026-12-13"
+          }
+        ],
+        "not_tested": [
+          "Not run on Zient yet.",
+          "Installed with apt, so it updates with the rest of the system."
+        ]
+      },
+      "install": {
+        "apt": {
+          "packages": [
+            "okular"
+          ]
+        }
+      },
+      "section": "office",
+      "keywords": [
+        "pdf",
+        "annotate",
+        "بي دي اف"
+      ],
+      "size_bytes": 1126266
+    },
+    {
+      "id": "kdenlive",
+      "name": "Kdenlive",
+      "category": "Video editor",
+      "summary": "A video editor with tracks, effects and transitions, for cutting something real.",
+      "version": "25.04",
+      "status": "stable",
+      "origin": "ubuntu",
+      "upstream": {
+        "site": "https://packages.ubuntu.com/resolute/kdenlive"
+      },
+      "compat": {
+        "usable_for": "A video editor with tracks, effects and transitions, for cutting something real.",
+        "gaps": [],
+        "gaps_source": null,
+        "verified": [
+          {
+            "what": "In the 26.04 archive",
+            "detail": "kdenlive 25.04",
+            "checked": "2026-12-13"
+          }
+        ],
+        "not_tested": [
+          "Not run on Zient yet.",
+          "Installed with apt, so it updates with the rest of the system."
+        ]
+      },
+      "install": {
+        "apt": {
+          "packages": [
+            "kdenlive"
+          ]
+        }
+      },
+      "section": "media",
+      "keywords": [
+        "video",
+        "edit",
+        "فيديو",
+        "مونتاج"
+      ],
+      "size_bytes": 4844304
+    },
+    {
+      "id": "ardour",
+      "name": "Ardour",
+      "category": "Audio",
+      "summary": "A digital audio workstation for recording and mixing, with no track limit.",
+      "version": "8.12",
+      "status": "stable",
+      "origin": "ubuntu",
+      "upstream": {
+        "site": "https://packages.ubuntu.com/resolute/ardour"
+      },
+      "compat": {
+        "usable_for": "A digital audio workstation for recording and mixing, with no track limit.",
+        "gaps": [],
+        "gaps_source": null,
+        "verified": [
+          {
+            "what": "In the 26.04 archive",
+            "detail": "ardour 8.12",
+            "checked": "2026-12-13"
+          }
+        ],
+        "not_tested": [
+          "Not run on Zient yet.",
+          "Installed with apt, so it updates with the rest of the system."
+        ]
+      },
+      "install": {
+        "apt": {
+          "packages": [
+            "ardour"
+          ]
+        }
+      },
+      "section": "media",
+      "keywords": [
+        "audio",
+        "music",
+        "recording",
+        "صوت",
+        "موسيقى"
+      ],
+      "size_bytes": 16158516
+    },
+    {
+      "id": "evince",
+      "name": "Document viewer",
+      "category": "Documents",
+      "summary": "Opens PDFs and the other document formats, quickly, which is all most people want from it.",
+      "version": "48.1",
+      "status": "stable",
+      "origin": "ubuntu",
+      "upstream": {
+        "site": "https://packages.ubuntu.com/resolute/evince"
+      },
+      "compat": {
+        "usable_for": "Opens PDFs and the other document formats, quickly, which is all most people want from it.",
+        "gaps": [],
+        "gaps_source": null,
+        "verified": [
+          {
+            "what": "In the 26.04 archive",
+            "detail": "evince 48.1",
+            "checked": "2026-12-13"
+          }
+        ],
+        "not_tested": [
+          "Not run on Zient yet.",
+          "Installed with apt, so it updates with the rest of the system."
+        ]
+      },
+      "install": {
+        "apt": {
+          "packages": [
+            "evince"
+          ]
+        }
+      },
+      "section": "office",
+      "keywords": [
+        "pdf",
+        "viewer",
+        "مستند"
+      ],
+      "size_bytes": 292570
     }
   ],
   "sections": [

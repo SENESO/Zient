@@ -1,0 +1,587 @@
+{
+  "schema": 1,
+  "about": "What each kind of user needs, and where it comes from. image: shipped in the image and listed in mkosi.conf.d. app: in the store, one click. desktop: pulled in by ubuntu-desktop-minimal, so present but only a booted image proves it.",
+  "personas": [
+    {
+      "id": "everyday",
+      "title": "Everyday",
+      "title_ar": "الاستخدام اليومي",
+      "essential": [
+        {
+          "what": "Browser",
+          "image": "firefox"
+        },
+        {
+          "what": "Office",
+          "app": "libreoffice"
+        },
+        {
+          "what": "Media player",
+          "app": "vlc"
+        },
+        {
+          "what": "Photos",
+          "desktop": "loupe"
+        },
+        {
+          "what": "Printing",
+          "image": "cups"
+        },
+        {
+          "what": "Phone",
+          "image": "kdeconnect"
+        },
+        {
+          "what": "Backup",
+          "image": "btrfs-progs"
+        },
+        {
+          "what": "Screenshots",
+          "image": "grim"
+        }
+      ],
+      "nice": [
+        "thunderbird",
+        "calibre",
+        "okular"
+      ],
+      "defaults": [
+        "wallpaper: dawn",
+        "font size 11"
+      ],
+      "services_on": [
+        "bluetooth",
+        "cups",
+        "avahi-daemon"
+      ],
+      "services_off": [
+        "openssh-server"
+      ],
+      "settings_first": [
+        "wifi",
+        "background",
+        "power",
+        "sound"
+      ],
+      "shortcuts": {},
+      "layout": {
+        "dock": "bottom, autohide off",
+        "workspaces": "dynamic",
+        "panel": "clock left of tray"
+      },
+      "power": "balanced",
+      "no_terminal": [
+        {
+          "task": "connect to wifi",
+          "path": "top bar network menu"
+        },
+        {
+          "task": "change wallpaper",
+          "path": "Settings, Appearance"
+        },
+        {
+          "task": "install a program",
+          "path": "Store, section"
+        },
+        {
+          "task": "print",
+          "path": "Settings, Printers"
+        },
+        {
+          "task": "screenshot",
+          "path": "Super+Shift+S"
+        },
+        {
+          "task": "pair a phone",
+          "path": "Settings, Phone"
+        },
+        {
+          "task": "back up",
+          "path": "Backup app"
+        },
+        {
+          "task": "restore a deleted file",
+          "path": "Trash, right click, Restore"
+        }
+      ]
+    },
+    {
+      "id": "gaming",
+      "title": "Gaming",
+      "title_ar": "الألعاب",
+      "essential": [
+        {
+          "what": "Graphics stack",
+          "desktop": "mesa-vulkan-drivers"
+        },
+        {
+          "what": "Steam",
+          "app": "steam"
+        },
+        {
+          "what": "GameMode",
+          "app": "gamemode"
+        },
+        {
+          "what": "Performance overlay",
+          "app": "mangohud"
+        },
+        {
+          "what": "Controllers",
+          "desktop": "joystick"
+        }
+      ],
+      "nice": [
+        "lutris",
+        "bottles"
+      ],
+      "defaults": [
+        "gamemode on",
+        "mangohud in the games list"
+      ],
+      "services_on": [
+        "gamemode",
+        "bluetooth"
+      ],
+      "services_off": [
+        "cups"
+      ],
+      "settings_first": [
+        "power",
+        "display",
+        "sound"
+      ],
+      "shortcuts": {
+        "desktop.screenshot": "F12"
+      },
+      "layout": {
+        "dock": "bottom, autohide on",
+        "workspaces": "dynamic",
+        "panel": "minimal"
+      },
+      "power": "performance",
+      "no_terminal": [
+        {
+          "task": "install a game",
+          "path": "Store, Games, Steam"
+        },
+        {
+          "task": "see frame rate",
+          "path": "MangoHud overlay, on by default"
+        },
+        {
+          "task": "switch GPU profile",
+          "path": "Settings, Power"
+        },
+        {
+          "task": "pair a controller",
+          "path": "bluetooth menu"
+        }
+      ]
+    },
+    {
+      "id": "development",
+      "title": "Development",
+      "title_ar": "البرمجة",
+      "essential": [
+        {
+          "what": "C# and .NET",
+          "app": "dotnet-sdk"
+        },
+        {
+          "what": "Python",
+          "app": "python-tools"
+        },
+        {
+          "what": "Node.js",
+          "app": "nodejs"
+        },
+        {
+          "what": "Rust",
+          "app": "rust-toolchain"
+        },
+        {
+          "what": "Go",
+          "app": "go-toolchain"
+        },
+        {
+          "what": "Editor",
+          "app": "vscode"
+        },
+        {
+          "what": "Terminal",
+          "image": "gnome-terminal"
+        },
+        {
+          "what": "Containers",
+          "app": "podman"
+        },
+        {
+          "what": "Database",
+          "app": "postgresql"
+        },
+        {
+          "what": "Version control",
+          "app": "git"
+        }
+      ],
+      "nice": [
+        "zed",
+        "neovim",
+        "bruno",
+        "jupyter",
+        "wireshark"
+      ],
+      "defaults": [
+        "show hidden files",
+        "terminal font 12"
+      ],
+      "services_on": [
+        "docker",
+        "postgresql"
+      ],
+      "services_off": [
+        "cups"
+      ],
+      "settings_first": [
+        "power",
+        "display",
+        "network"
+      ],
+      "shortcuts": {
+        "desktop.files": "Super+E"
+      },
+      "layout": {
+        "dock": "left, autohide off",
+        "workspaces": "static, 4",
+        "panel": "clock with seconds"
+      },
+      "power": "performance",
+      "no_terminal": [
+        {
+          "task": "install a toolchain",
+          "path": "Store, Development"
+        },
+        {
+          "task": "see what is running",
+          "path": "Ctrl+Shift+Esc system monitor"
+        },
+        {
+          "task": "run a container",
+          "path": "Podman Desktop style panel in the store entry"
+        },
+        {
+          "task": "open a project",
+          "path": "Files, right click, Open in editor"
+        }
+      ]
+    },
+    {
+      "id": "design",
+      "title": "Design and photo",
+      "title_ar": "التصميم والصور",
+      "essential": [
+        {
+          "what": "Colour management",
+          "image": "colord"
+        },
+        {
+          "what": "Colour profiles",
+          "image": "gnome-color-manager"
+        },
+        {
+          "what": "Fonts",
+          "image": "fonts-inter"
+        },
+        {
+          "what": "Font manager",
+          "app": "font-manager"
+        },
+        {
+          "what": "Painting",
+          "app": "krita"
+        },
+        {
+          "what": "Vectors",
+          "app": "inkscape"
+        },
+        {
+          "what": "Photo editing",
+          "app": "gimp"
+        },
+        {
+          "what": "3D",
+          "app": "blender"
+        }
+      ],
+      "nice": [
+        "photocraft",
+        "vectorcraft",
+        "lightcraft"
+      ],
+      "defaults": [
+        "sRGB workspace"
+      ],
+      "services_on": [
+        "colord",
+        "bluetooth"
+      ],
+      "services_off": [
+        "cups"
+      ],
+      "settings_first": [
+        "color",
+        "display",
+        "wacom",
+        "fonts"
+      ],
+      "shortcuts": {
+        "desktop.screenshot-region": "Super+Shift+4"
+      },
+      "layout": {
+        "dock": "left, autohide on",
+        "workspaces": "static, 4",
+        "panel": "clean"
+      },
+      "power": "balanced",
+      "no_terminal": [
+        {
+          "task": "calibrate the display",
+          "path": "Settings, Color"
+        },
+        {
+          "task": "install a font",
+          "path": "Font manager, Install"
+        },
+        {
+          "task": "set pen pressure",
+          "path": "Settings, Wacom Tablet"
+        },
+        {
+          "task": "install a design app",
+          "path": "Store, Graphics"
+        }
+      ]
+    },
+    {
+      "id": "media",
+      "title": "Video and audio",
+      "title_ar": "الفيديو والصوت",
+      "essential": [
+        {
+          "what": "Sound stack",
+          "desktop": "pipewire"
+        },
+        {
+          "what": "Video tools",
+          "image": "ffmpeg"
+        },
+        {
+          "what": "Editing",
+          "app": "kdenlive"
+        },
+        {
+          "what": "Recording",
+          "app": "obs-studio"
+        },
+        {
+          "what": "Audio work",
+          "app": "ardour"
+        }
+      ],
+      "nice": [
+        "shotcut",
+        "filmcraft",
+        "effectcraft"
+      ],
+      "defaults": [
+        "48 kHz"
+      ],
+      "services_on": [
+        "pipewire",
+        "wireplumber"
+      ],
+      "services_off": [
+        "cups"
+      ],
+      "settings_first": [
+        "sound",
+        "display",
+        "power"
+      ],
+      "shortcuts": {
+        "desktop.screenshot": "Print"
+      },
+      "layout": {
+        "dock": "bottom, autohide off",
+        "workspaces": "static, 4",
+        "panel": "clock left"
+      },
+      "power": "performance",
+      "no_terminal": [
+        {
+          "task": "record the screen",
+          "path": "Screenshot menu, Record"
+        },
+        {
+          "task": "choose an audio device",
+          "path": "Settings, Sound"
+        },
+        {
+          "task": "edit a video",
+          "path": "Store, Kdenlive"
+        },
+        {
+          "task": "check levels",
+          "path": "Sound menu, input level"
+        }
+      ]
+    },
+    {
+      "id": "office",
+      "title": "Office and study",
+      "title_ar": "المكتب والدراسة",
+      "essential": [
+        {
+          "what": "Office suite",
+          "app": "libreoffice"
+        },
+        {
+          "what": "Documents",
+          "app": "evince"
+        },
+        {
+          "what": "PDF work",
+          "app": "pdfcraft"
+        },
+        {
+          "what": "Mail",
+          "app": "thunderbird"
+        },
+        {
+          "what": "Notes",
+          "image": "zient-notes"
+        }
+      ],
+      "nice": [
+        "calibre",
+        "okular"
+      ],
+      "defaults": [
+        "A4 paper"
+      ],
+      "services_on": [
+        "cups",
+        "avahi-daemon"
+      ],
+      "services_off": [],
+      "settings_first": [
+        "printers",
+        "display",
+        "region"
+      ],
+      "shortcuts": {},
+      "layout": {
+        "dock": "bottom, autohide off",
+        "workspaces": "dynamic",
+        "panel": "clock with date"
+      },
+      "power": "balanced",
+      "no_terminal": [
+        {
+          "task": "print a document",
+          "path": "Ctrl+P in any app"
+        },
+        {
+          "task": "add a printer",
+          "path": "Settings, Printers, Add"
+        },
+        {
+          "task": "scan a document",
+          "path": "Document Scanner"
+        },
+        {
+          "task": "join a meeting",
+          "path": "Calendar, join link"
+        }
+      ]
+    },
+    {
+      "id": "it",
+      "title": "IT and servers",
+      "title_ar": "تكنولوجيا المعلومات والسيرفرات",
+      "essential": [
+        {
+          "what": "SSH",
+          "app": "openssh-server"
+        },
+        {
+          "what": "Virtual machines",
+          "app": "virt-manager"
+        },
+        {
+          "what": "Remote desktop",
+          "app": "remmina"
+        },
+        {
+          "what": "Network scanning",
+          "app": "nmap"
+        },
+        {
+          "what": "Containers",
+          "app": "podman"
+        },
+        {
+          "what": "Terminal multiplexer",
+          "app": "tmux"
+        }
+      ],
+      "nice": [
+        "wireshark",
+        "btop",
+        "docker"
+      ],
+      "defaults": [
+        "ssh server off until enabled"
+      ],
+      "services_on": [
+        "openssh-server",
+        "docker",
+        "libvirtd"
+      ],
+      "services_off": [],
+      "settings_first": [
+        "network",
+        "sharing",
+        "users"
+      ],
+      "shortcuts": {
+        "desktop.system-monitor": "Ctrl+Shift+Esc"
+      },
+      "layout": {
+        "dock": "left, autohide off",
+        "workspaces": "static, 6",
+        "panel": "system tray always visible"
+      },
+      "power": "performance",
+      "no_terminal": [
+        {
+          "task": "enable remote login",
+          "path": "Settings, Sharing, Remote Login"
+        },
+        {
+          "task": "start a virtual machine",
+          "path": "Virtual Machines app"
+        },
+        {
+          "task": "connect to a server",
+          "path": "Remmina, new connection"
+        },
+        {
+          "task": "see open ports",
+          "path": "Settings, Sharing"
+        }
+      ]
+    }
+  ]
+}

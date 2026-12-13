@@ -29,7 +29,7 @@ ROOT = Path(__file__).resolve().parents[1]
 CATALOG = ROOT / "mkosi.extra/usr/share/zient/store/catalog.json"
 ARCHIVE = "http://archive.ubuntu.com/ubuntu"
 SUITES = ("resolute", "resolute-updates", "resolute-security")
-COMPONENTS = ("main", "universe")
+COMPONENTS = ("main", "universe", "multiverse", "restricted")
 FLATHUB = "https://flathub.org/api/v2/appstream/%s"
 
 
