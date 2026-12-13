@@ -65,6 +65,7 @@ APP_EXPONENT = 5.0        # superellipse; a circular-corner rectangle reads chea
 APP_GLYPH = 0.60          # glyph box as a fraction of the mark
 APP_GLYPH_SCALE = (APP_MARK * APP_GLYPH) / GRID
 APP_RIM = 2.0             # inner light rim, in canvas units
+APP_LOGO_BACK = 0.50      # the mark's back plane: white at half strength
 APP_GLOBAL_LIGHT = "0.10"  # top of the gradient is 10% lighter than the base
 
 # name -> (glyph body on the 16 grid, light hue, dark hue). Every hue is dark
@@ -145,12 +146,22 @@ def build_apps():
     return written
 
 
+# The distro mark. A filled letter Z on the same tile as the app icons: the top
+# and bottom bars are the front plane, the letter's own diagonal is the back
+# plane at half strength. Two values, one silhouette, so the fold survives at
+# 32 pixels where a stroke drawing turns to mush.
+#   M3 3 H13 V6 H3 Z            top bar, front plane
+#   M13 6 L9.5 6 L3 10 L6.5 10  the diagonal, back plane
+#   M3 10 H13 V13 H3 Z          bottom bar, front plane
+LOGO = ('<path d="M3 3 H13 V6 H3 Z" fill="#FFFFFF" stroke="none"/>'
+        '<path d="M13 6 L9.5 6 L3 10 L6.5 10 Z" fill="#FFFFFF" fill-opacity="%s" stroke="none"/>'
+        '<path d="M3 10 H13 V13 H3 Z" fill="#FFFFFF" stroke="none"/>') % APP_LOGO_BACK
+APP_GLYPHS["logo"] = LOGO
+
+
 def build_logo():
-    """The distro mark is a glyph from the same family, on the same mark."""
+    """The distro mark is the letter, filled, on the app icons' own tile."""
     written = []
-    body = ('<path d="M4.5 4 H11.5"/><path d="M11.5 4 L4.5 12"/><path d="M4.5 12 H11.5"/>')
-    text = render_app("io.zient.Logo", "logo", "#2B3A67", "#141C33") if False else None
-    APP_GLYPHS["logo"] = body
     text = render_app("zient", "logo", "#2B3A67", "#141C33")
     for name in ("distributor-logo.svg", "distributor-logo-zient.svg", "zient-logo.svg"):
         target = ROOT / "mkosi.extra/usr/share/icons/hicolor/scalable/apps" / name

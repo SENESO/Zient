@@ -163,10 +163,49 @@ class TheDistroMark(unittest.TestCase):
             texts.add(path.read_text(encoding="utf-8"))
         self.assertEqual(len(texts), 1, "the three logo files have drifted apart")
 
+    def mark(self):
+        return (ROOT / "mkosi.extra/usr/share/icons/hicolor/scalable/apps/zient-logo.svg").read_text(encoding="utf-8")
+
     def test_the_mark_is_built_on_the_app_icon_geometry(self):
-        text = (ROOT / "mkosi.extra/usr/share/icons/hicolor/scalable/apps/zient-logo.svg").read_text(encoding="utf-8")
+        text = self.mark()
         self.assertIn(icons_build.squircle(icons_build.APP_MARK), text)
-        self.assertIn('stroke-width="1.5"', text)
+        self.assertIn(icons_build.squircle(icons_build.APP_MARK), text.replace(icons_build.squircle(icons_build.APP_MARK), "", 1))
+
+    def test_the_mark_is_a_filled_form_not_a_stroke_drawing(self):
+        # A stroke drawing dies at 32 pixels: the thin line turns to mush before
+        # the shape reads. The mark is filled, like every vendor mark it is
+        # judged against, and every glyph path says so itself.
+        glyph = self.mark().rsplit("<g transform=", 1)[1]
+        paths = glyph.split("<path d=")[1:]
+        self.assertEqual(len(paths), 3, "the mark is three filled planes")
+        for path in paths:
+            self.assertIn('stroke="none"', path)
+            self.assertIn('fill="#FFFFFF"', path)
+
+    def test_the_mark_has_exactly_two_values(self):
+        # Two planes of one colour: the front face at full strength and the back
+        # face at half. A third value would be a third plane and a muddier mark.
+        text = self.mark()
+        self.assertEqual(text.count("fill-opacity"), 1)
+        self.assertIn('fill-opacity="%s"' % icons_build.APP_LOGO_BACK, text)
+        self.assertGreater(icons_build.APP_LOGO_BACK, 0.4)
+        self.assertLess(icons_build.APP_LOGO_BACK, 0.7)
+
+    def test_the_letter_stays_inside_the_glyph_box(self):
+        # The letter is drawn on the 16 grid and must keep the family's margin:
+        # a glyph that touches the tile edge reads as a mistake at dock size.
+        import re
+        body = icons_build.LOGO
+        numbers = [float(n) for n in re.findall(r"-?\d+(?:\.\d+)?", re.sub(r"(?:fill|stroke|opacity)[a-z-]*=\"[^\"]*\"", "", body))]
+        xs = numbers[0::2]
+        ys = numbers[1::2]
+        self.assertGreaterEqual(min(xs), 3.0)
+        self.assertLessEqual(max(xs), 13.0)
+        self.assertGreaterEqual(min(ys), 3.0)
+        self.assertLessEqual(max(ys), 13.0)
+
+    def test_the_mark_is_registered_as_a_glyph_of_the_family(self):
+        self.assertEqual(icons_build.APP_GLYPHS["logo"], icons_build.LOGO)
 
     def test_the_mark_is_not_the_placeholder_any_more(self):
         text = (ROOT / "mkosi.extra/usr/share/icons/hicolor/scalable/apps/zient-logo.svg").read_text(encoding="utf-8")
