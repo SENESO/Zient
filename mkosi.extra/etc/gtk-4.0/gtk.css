@@ -54,14 +54,14 @@
      against the border. The space scale is a token like everything else. */
   padding: 16px;
   background-color: @zient-material-tint;
-  border-radius: 12px;
+  border-radius: 16px;
   border: 1px solid @zient-border;
   box-shadow: inset 0 1px 0 @zient-inner-glow, 0 2px 6px rgba(0,0,0,0.08), 0 1px 2px rgba(0,0,0,0.06);
 }
 
 .zient-window {
   background-color: @zient-window-tint;
-  border-radius: 12px;
+  border-radius: 16px;
   border: 1px solid @zient-border-strong;
   box-shadow: 0 8px 24px rgba(0,0,0,0.16), 0 2px 6px rgba(0,0,0,0.08);
 }
@@ -246,7 +246,7 @@ popover, popover.menu, menu, .menu, popover > contents {
   background-color: @zient-surface-raised;
   color: @zient-text;
   border: 1px solid @zient-border;
-  border-radius: 12px;
+  border-radius: 16px;
   box-shadow: 0 8px 24px rgba(0,0,0,0.16), 0 2px 6px rgba(0,0,0,0.08);
 }
 popover modelbutton:hover, popover row:hover {

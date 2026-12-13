@@ -106,6 +106,13 @@ class Tokens(unittest.TestCase):
         for group in ("radii", "motion", "ladder", "elevation", "material"):
             self.assertIn(group, self.document)
 
+    def test_window_corners_follow_the_golden_gate_reference(self):
+        self.assertEqual(self.document["radii"]["window"], "16px")
+        self.assertIn("`16px`", DOC.read_text(encoding="utf-8"))
+        for name in ("gtk.css", "gtk-dark.css"):
+            css = (ROOT / "mkosi.extra/etc/gtk-4.0" / name).read_text(encoding="utf-8")
+            self.assertRegex(css, r"\.zient-window \{[^}]*border-radius: 16px;")
+
     def test_the_ladder_goes_from_glass_to_opaque(self):
         ladder = self.document["ladder"]
         self.assertEqual([rung["rung"] for rung in ladder], [1, 2, 3, 4])
