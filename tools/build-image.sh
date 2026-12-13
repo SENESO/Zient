@@ -50,6 +50,14 @@ say "building in $(pwd) with mkosi $version, ${free_gb} GB free, ${mem_mb} MB me
 # shellcheck disable=SC2086
 mkosi build $ARGS
 
+# CompressOutput=zstd leaves a .raw.zst and no .raw, so decompress it here:
+# everything downstream (run-vm, the screenshots) wants a plain image file.
+for compressed in mkosi.output/*.raw.zst; do
+    [ -e "$compressed" ] || continue
+    say "decompressing $compressed"
+    zstd -d --rm "$compressed"
+done
+
 image=$(ls -1t mkosi.output/*.raw 2>/dev/null | head -1 || true)
 [ -n "$image" ] || die "mkosi finished but mkosi.output has no .raw image"
 say "image: $(pwd)/$image"
