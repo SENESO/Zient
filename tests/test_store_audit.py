@@ -148,7 +148,7 @@ class TheRealCatalogue(unittest.TestCase):
         # person sees it. When a section is filled, this test is updated with it.
         findings = self.module.audit(self.catalog)
         thin = {f["subject"] for f in findings if f["rule"] == "section-is-worth-opening"}
-        self.assertEqual(thin, {"internet", "games", "education"})
+        self.assertEqual(thin, set(), "every section is at the floor or above")
 
     def test_every_section_in_the_catalogue_is_one_of_the_eight(self):
         self.assertEqual(len(self.catalog["sections"]), 8)

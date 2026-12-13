@@ -122,16 +122,21 @@
 النتيجة النهاردة، من الفحص نفسه:
 
 ```
-74 apps across 8 sections
-  graphics       12   media 8   office 8   internet 5
-  development    23   games 4   utilities 13   education 1
-3 failures
-  FAIL  section-is-worth-opening  internet   5 apps, the floor is 8
-  FAIL  section-is-worth-opening  games      4 apps, the floor is 8
-  FAIL  section-is-worth-opening  education  1 apps, the floor is 8
+89 apps across 8 sections
+  graphics       12   (artcraft 7, flathub 4, ubuntu 1)
+  media           8   (artcraft 4, flathub 2, ubuntu 2)
+  office          8   (artcraft 5, flathub 1, ubuntu 2)
+  internet        9   (flathub 5, ubuntu 4)
+  development    23   (flathub 5, ubuntu 18)
+  games           8   (flathub 5, ubuntu 3)
+  utilities      13   (artcraft 1, flathub 1, ubuntu 11)
+  education       8   (flathub 7, ubuntu 1)
+
+0 failures, 0 warnings
 ```
 
-التلاتة دول هما اللي فاضل في المتجر، غير الشاشات.
+يعني الأقسام التمانية كلها فوق الأرضية، واللي فاضل في المتجر هو الشاشات بس.
+
 
 ## اللي الشاشة محتاجاه من الطابور، حقل بحقل
 
