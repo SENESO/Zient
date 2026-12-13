@@ -56,7 +56,13 @@ if [ "$FINAL" -eq 1 ]; then
     [ -f mkosi-build.log ] && tail -200 mkosi-build.log > "$repo/build-tail.txt"
     [ -f screenshots/vm.log ] && tail -200 screenshots/vm.log > "$repo/vm-tail.txt"
     [ -f screenshots/console.log ] && tail -200 screenshots/console.log > "$repo/console-tail.txt"
-    [ -f screenshots/console-session.log ] && tail -100 screenshots/console-session.log > "$repo/console-session.txt"
+    # The whole session, with the terminal's escape codes stripped: tail -100
+    # cut it off inside the failed-units table, so the journal and the
+    # application logs never reached the branch at all.
+    if [ -f screenshots/console-session.log ]; then
+        sed 's/\x1b\[[0-9;?]*[a-zA-Z]//g' screenshots/console-session.log \
+            | sed 's/\x1b\][^\x07]*\x07//g' > "$repo/console-session.txt"
+    fi
     line="final: $(ls -1 screenshots/*.png 2>/dev/null | wc -l) screenshots, build log tail $( [ -f mkosi-build.log ] && wc -l < mkosi-build.log || echo 0) lines"
 else
     # The measured numbers, whatever exists by now.
