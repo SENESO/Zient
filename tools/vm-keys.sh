@@ -1,10 +1,10 @@
 #!/bin/sh
 # Press keys in a running guest, through its monitor socket.
 #
-# UNTESTED: written for CI, never used against a guest. The monitor's sendkey
+# It drives the guest in CI (see capture-screenshots.sh). The monitor's sendkey
 # command takes Linux key names; this maps the few a desktop needs and types a
 # string one key at a time, which is enough to open the overview, launch an app
-# by name, or press Enter.
+# by name, close a window, or press Enter.
 #
 #   tools/vm-keys.sh SOCKET super
 #   tools/vm-keys.sh SOCKET type files

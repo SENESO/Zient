@@ -7,11 +7,16 @@
 # run whose only screenshots were the boot menu, twice.
 #
 #   0-boot.png      the boot menu, as the guest shows it
-#   1-login.png     the login screen, once gdm.service has started
-#   2-desktop.png   the session, once the user session exists
+#   1-firstrun.png  the session as it first appears, with the first-run window
+#   2-desktop.png   the same desktop with the first-run window closed
 #   3-overview.png  Super, for the overview and the blur behind it
-#   4-window.png    Files, opened from the shell
-#   5-store.png     the store, opened from the shell
+#   4-window.png    Files, opened from the overview's search
+#   5-store.png     the store, opened the same way
+#
+# There is no login screen to photograph: the image signs its own account in.
+# The first-run window has to be closed before the app shots, because while it
+# holds focus the keystrokes go into its own widgets: run 27 and run 29 both
+# photographed its language dropdown instead of the window they asked for.
 #
 # A shot that never draws does not stop the ones after it: the point of the run
 # is to learn what the guest is doing, and a blank frame next to the console log
@@ -115,12 +120,18 @@ shot 0-boot.png 1 0 || true
 # the picture is worth taking.
 wait_for_console 'Started gdm.service' 420 || true
 sleep 20
-shot 1-login.png 8 10 || true
+shot 1-firstrun.png 8 10 || true
 
 # The session is a user@1000.service; automatic login starts it a moment after
 # gdm is up. Give the shell its own time to draw the desktop and the dock.
 wait_for_console 'user@1000.service' 180 || true
 sleep 30
+
+# Close the first-run window so the desktop is clean and the shell has the
+# keyboard for the shots that open applications.
+say "closing the first-run window"
+"$HERE/vm-keys.sh" "$MON" key alt-f4 || true
+sleep 4
 shot 2-desktop.png 10 10 || true
 
 say "opening the overview for the blur"

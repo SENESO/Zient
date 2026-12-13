@@ -38,7 +38,7 @@ class TheScripts(unittest.TestCase):
         # These have run: CI boots the image, waits for gdm, signs in and takes
         # the pictures. A header that still said UNTESTED would be wrong in the
         # other direction, and the next person would not trust the output.
-        for path in (RUN, SHOT, CAPTURE):
+        for path in (RUN, SHOT, CAPTURE, KEYS):
             self.assertNotIn("UNTESTED", path.read_text(encoding="utf-8"), path.name)
 
 
@@ -234,7 +234,7 @@ class TheCapture(unittest.TestCase):
 
     def test_the_shots_are_the_ones_the_brief_asks_for(self):
         body = CAPTURE.read_text(encoding="utf-8")
-        for name in ("0-boot.png", "1-login.png", "2-desktop.png",
+        for name in ("0-boot.png", "1-firstrun.png", "2-desktop.png",
                      "3-overview.png", "4-window.png", "5-store.png"):
             self.assertIn(name, body)
 
