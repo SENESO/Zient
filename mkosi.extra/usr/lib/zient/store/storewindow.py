@@ -81,9 +81,15 @@ def run(argv=None, catalog_path=None, page=None):
     def on_activate(application):
         window = Gtk.ApplicationWindow(application=application)
         window.set_title(_("Store"))
-        window.set_default_size(1100, 720)
+        window.add_css_class("zient-window")
+        # Smaller than a full screen on purpose: the window is translucent, and
+        # a window that fills the display shows nothing of what is behind it.
+        window.set_default_size(1000, 680)
+        if os.environ.get("ZIENT_MODE") == "dark":
+            window.add_css_class("zient-dark")
 
         header = Gtk.HeaderBar()
+        header.add_css_class("zient-header")
         # Gtk.Entry rather than Gtk.SearchEntry: the placeholder setter on
         # SearchEntry only exists from GTK 4.8, and 4.6 is what the rig and
         # Ubuntu's own apps may be built against.
@@ -295,6 +301,22 @@ def run(argv=None, catalog_path=None, page=None):
         refresh()
         sidebar.select_row(all_row)
         sidebar.connect("row-selected", on_section)
+        # A screenshot harness, not a feature: with ZIENT_BACKDROP set, a
+        # fullscreen window paints the wallpaper behind the store so the
+        # translucent surface has something to be translucent over. On a real
+        # desktop the compositor and the wallpaper do this.
+        backdrop_path = os.environ.get("ZIENT_BACKDROP")
+        if backdrop_path and os.path.exists(backdrop_path):
+            backdrop = Gtk.Window(application=application)
+            backdrop.set_decorated(False)
+            picture = Gtk.Picture.new_for_filename(backdrop_path)
+            # GTK 4.6 has neither set_content_fit nor a content-fit property,
+            # so the wallpaper keeps Picture's default fit. For a screenshot
+            # that is enough; it is not a feature anyone uses.
+            backdrop.set_child(picture)
+            backdrop.fullscreen()
+            backdrop.present()
+
         window.present()
         if page:
             # Not "_" for the separator: that name is gettext here, and binding

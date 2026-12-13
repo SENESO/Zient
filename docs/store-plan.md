@@ -103,9 +103,14 @@ GTK، فبيتختبر على جهاز مالوش شاشة). و`io.zient.Store.d
 يظهر في الـ overview.
 
 اتصورت فعلًا على GTK 4.6.9 تحت Xvfb، وده الدليل اللي في الريبو:
-`docs/store-window-grid.png` (كل التطبيقات)، و`docs/store-window-detail.png`
-(صفحة تفاصيل PhotoCraft بكل البلوكات الأربعة)، و`docs/store-window-updates.png`.
-الصور دي من نافذة حقيقية بتقرا الفهرس الحقيقي، مش من الـ rig.
+`docs/store-window-light.png` و`docs/store-window-dark.png` (النافذة فوق خلفية
+حقيقية، سطح شفاف بحدود مستديرة وكروت جوّه المادة)، و`docs/store-window-detail-dark.png`،
+و`docs/store-window-grid-before.png` / `docs/store-window-grid.png` (قبل وبعد
+تغيير قاعدة الصف المختار والكروت).
+
+الخلفية في الصور دي بترسمها نافذة تانية جوّه نفس البرنامج (`ZIENT_BACKDROP`)،
+مش الكومبوزيتور: الضبابية الحقيقية ورا النافذة بتيجي من امتداد الشل، والنافذة
+نفسها بتعمل الشفافية بس.
 
 اللي لسه: مفيش تثبيت حقيقي اشتغل من النافذة، فزرار التركيب متأكدين إنه بينادي
 `zient-store install` بس مش إنه بيثبّت فعلًا.

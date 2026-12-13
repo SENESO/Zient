@@ -34,6 +34,8 @@
 @define-color zient-control-bg-active #232B3C;
 @define-color zient-switch-off #333A4A;
 @define-color zient-switch-knob #F2F4F8;
+@define-color zient-window-tint rgba(11,14,23,0.72);
+@define-color zient-card-tint rgba(22,27,38,0.66);
 
 /* One family, one scale. Nothing else is a text style. */
 * { font-family: Inter, "IBM Plex Sans Arabic", "Noto Sans Arabic", sans-serif; }
@@ -57,9 +59,24 @@
   box-shadow: inset 0 1px 0 @zient-inner-glow, 0 2px 6px rgba(0,0,0,0.08), 0 1px 2px rgba(0,0,0,0.06);
 }
 
+.zient-window {
+  background-color: @zient-window-tint;
+  border-radius: 12px;
+  border: 1px solid @zient-border-strong;
+  box-shadow: 0 8px 24px rgba(0,0,0,0.16), 0 2px 6px rgba(0,0,0,0.08);
+}
+
+headerbar.zient-header {
+  background-image: none;
+  background-color: transparent;
+  border-bottom: 1px solid @zient-border;
+  box-shadow: none;
+  padding: 8px 16px;
+}
+
 .zient-card {
   padding: 16px;
-  background-color: @zient-surface-raised;
+  background-color: @zient-card-tint;
   border-radius: 10px;
   border: 1px solid @zient-border;
   box-shadow: inset 0 1px 0 @zient-inner-glow, 0 4px 12px rgba(0,0,0,0.12), 0 1px 3px rgba(0,0,0,0.08);
