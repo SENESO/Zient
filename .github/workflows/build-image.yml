@@ -192,10 +192,13 @@ jobs:
             TOOLS="qemu-system-x86 ovmf debian-archive-keyring ubuntu-keyring
               systemd-boot-tools systemd-ukify systemd-repart mtools dosfstools
               e2fsprogs erofs-utils squashfs-tools sbsigntool python3-virt-firmware
-              python3-pefile libvirtiofsd"
-            # shellcheck disable=SC2086
-            sudo apt-get install -y --fix-missing $TOOLS \
-              || sudo apt-get install -y $TOOLS
+              python3-pefile virtiofsd"
+            # One package missing from this development release must not fail the
+            # whole step, so each is installed on its own and named if it fails.
+            for p in $TOOLS; do
+              sudo apt-get install -y --fix-missing "$p" \
+                || printf '::warning::could not install %s\n' "$p"
+            done
             if [ -w /dev/kvm ]; then
               printf 'kvm_writable=yes\n' >> ci-facts/kvm.txt
             else
