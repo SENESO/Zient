@@ -34,6 +34,27 @@ def load(path=CATALOG):
         return json.load(handle)
 
 
+# Each route names its app differently; a route with no name cannot be installed.
+ROUTE_IDENTIFIER = {
+    "apt": lambda spec: bool(spec.get("packages")),
+    "flatpak": lambda spec: bool(spec.get("app_id")),
+    "appimage": lambda spec: bool(spec.get("url")),
+    "deb": lambda spec: bool(spec.get("url")),
+    "snap": lambda spec: bool(spec.get("name")),
+}
+
+
+def read_dates(app):
+    """The dates this entry was actually read, from the checks it records."""
+    dates = set()
+    for check in ((app.get("compat") or {}).get("verified") or []):
+        if check.get("checked"):
+            dates.add(check["checked"])
+    if (app.get("upstream") or {}).get("read"):
+        dates.add(app["upstream"]["read"])
+    return dates
+
+
 def audit(catalog, floor=SECTION_FLOOR, reason_floor=REASON_FLOOR):
     """Every finding, as dicts: rule, severity (fail or warn), subject, detail."""
     findings = []
@@ -63,6 +84,21 @@ def audit(catalog, floor=SECTION_FLOOR, reason_floor=REASON_FLOOR):
         if not app.get("size_bytes") and not (app.get("size_unknown_reason") or "").strip():
             findings.append({"rule": "size-or-reason", "severity": "warn", "subject": app_id,
                              "detail": "no size and no reason it is unknown"})
+        site = ((app.get("upstream") or {}).get("site") or "").strip()
+        if not site.startswith("http"):
+            findings.append({"rule": "has-a-source", "severity": "fail", "subject": app_id,
+                             "detail": "no upstream page recorded for this entry"})
+        for route, spec in sorted((app.get("install") or {}).items()):
+            names_it = ROUTE_IDENTIFIER.get(route)
+            if names_it is None:
+                findings.append({"rule": "known-route", "severity": "fail", "subject": app_id,
+                                 "detail": "route %r is not one the store can run" % route})
+            elif not names_it(spec):
+                findings.append({"rule": "route-names-the-app", "severity": "fail", "subject": app_id,
+                                 "detail": "the %s route has no package name or id" % route})
+        if not read_dates(app):
+            findings.append({"rule": "says-when-it-was-read", "severity": "fail", "subject": app_id,
+                             "detail": "no date recorded for when its facts were checked"})
         if app.get("rating") is not None and not app.get("rating_count"):
             findings.append({"rule": "no-invented-rating", "severity": "fail", "subject": app_id,
                              "detail": "a rating with nobody behind it"})
@@ -83,12 +119,26 @@ def counts(catalog):
     return tally
 
 
+def origins(catalog):
+    """section -> {origin: count}. Where the facts in a section came from."""
+    table = {}
+    for app in catalog.get("apps", []):
+        section = app.get("section")
+        origin = app.get("origin") or "unstated"
+        table.setdefault(section, {})
+        table[section][origin] = table[section].get(origin, 0) + 1
+    return table
+
+
 def render(findings, catalog):
     tally = counts(catalog)
+    origin_table = origins(catalog)
     lines = ["%d apps across %d sections" % (len(catalog.get("apps", [])),
                                              len(catalog.get("sections", [])))]
     for section in catalog.get("sections", []):
-        lines.append("  %-14s %2d" % (section["id"], tally.get(section["id"], 0)))
+        sources = origin_table.get(section["id"], {})
+        named = ", ".join("%s %d" % (name, count) for name, count in sorted(sources.items())) or "nothing"
+        lines.append("  %-14s %2d   (%s)" % (section["id"], tally.get(section["id"], 0), named))
     failures = [finding for finding in findings if finding["severity"] == "fail"]
     warnings = [finding for finding in findings if finding["severity"] == "warn"]
     lines.append("")

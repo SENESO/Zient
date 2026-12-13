@@ -30,7 +30,10 @@ SECTIONS = [{"id": name, "title": name.title(), "title_ar": name} for name in
 
 def app(app_id="app", section="graphics", **extra):
     entry = {"id": app_id, "name": app_id.title(), "section": section,
-             "summary": "a thing", "install": {"flatpak": "org.example.App"},
+             "summary": "a thing", "origin": "flathub",
+             "upstream": {"site": "https://example.org/app"},
+             "install": {"flatpak": {"app_id": "org.example.App"}},
+             "compat": {"verified": [{"what": "In Zient's archive", "checked": "2026-12-13"}]},
              "size_bytes": 1024}
     entry.update(extra)
     return entry
@@ -81,6 +84,36 @@ class Sections(Base):
         self.assertIn("known-section", self.rules([app(section="crypto")]))
 
 
+class Provenance(Base):
+    def test_an_entry_with_no_upstream_page_fails(self):
+        self.assertIn("has-a-source", self.rules([app(upstream={})]))
+        self.assertIn("has-a-source", self.rules([app(upstream={"site": "example.org"})]))
+
+    def test_a_route_that_cannot_name_the_app_fails(self):
+        self.assertIn("route-names-the-app", self.rules([app(install={"apt": {"packages": []}})]))
+        self.assertIn("route-names-the-app", self.rules([app(install={"flatpak": {}})]))
+        self.assertIn("route-names-the-app", self.rules([app(install={"appimage": {}})]))
+
+    def test_a_route_the_store_cannot_run_fails(self):
+        self.assertIn("known-route", self.rules([app(install={"curl": {"url": "https://x/y"}})]))
+
+    def test_an_entry_with_no_read_date_fails(self):
+        self.assertIn("says-when-it-was-read", self.rules([app(compat={})]))
+
+    def test_a_read_date_on_the_upstream_block_counts(self):
+        entry = app(compat={}, upstream={"site": "https://example.org/app", "read": "2026-12-12"})
+        self.assertEqual(self.rules([entry]), set())
+
+    def test_the_report_names_where_each_section_came_from(self):
+        catalog_ = catalog([app("a", origin="flathub"), app("b", origin="ubuntu"),
+                            app("c", origin=None)])
+        table = self.module.origins(catalog_)
+        self.assertEqual(table["graphics"], {"flathub": 1, "ubuntu": 1, "unstated": 1})
+        text = self.module.render(self.module.audit(catalog_, floor=0), catalog_)
+        self.assertIn("flathub 1", text)
+        self.assertIn("unstated 1", text)
+
+
 class Honesty(Base):
     def test_a_rating_with_nobody_behind_it_fails(self):
         self.assertIn("no-invented-rating", self.rules([app(rating=4.5)]))
@@ -119,6 +152,11 @@ class TheRealCatalogue(unittest.TestCase):
 
     def test_every_section_in_the_catalogue_is_one_of_the_eight(self):
         self.assertEqual(len(self.catalog["sections"]), 8)
+
+    def test_every_entry_says_where_its_facts_came_from(self):
+        for entry in self.catalog["apps"]:
+            self.assertTrue((entry.get("upstream") or {}).get("site"), entry["id"])
+            self.assertTrue(self.module.read_dates(entry), entry["id"])
 
     def test_no_app_carries_an_invented_rating(self):
         for entry in self.catalog["apps"]:
