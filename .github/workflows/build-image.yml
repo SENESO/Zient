@@ -186,6 +186,16 @@ jobs:
               sudo apt-get install -y --fix-missing "$p" \
                 || printf '::warning::could not install %s\n' "$p"
             done
+            # qemu is not optional: the whole point of this job is to boot the
+            # image. The amd64v3 mirror gap makes the plain install fail
+            # intermittently, so fall back to the explicit amd64 build and then
+            # fail loudly rather than reaching the boot step without a VM.
+            if ! command -v qemu-system-x86_64 >/dev/null 2>&1; then
+              sudo apt-get install -y qemu-system-x86:amd64 qemu-utils:amd64 \
+                || sudo apt-get install -y qemu-system-x86 qemu-utils || true
+            fi
+            command -v qemu-system-x86_64 >/dev/null 2>&1 \
+              || { printf '::error::qemu-system-x86_64 is still missing after two install attempts\n'; exit 1; }
             if [ -w /dev/kvm ]; then
               printf 'kvm_writable=yes\n' >> ci-facts/kvm.txt
             else
