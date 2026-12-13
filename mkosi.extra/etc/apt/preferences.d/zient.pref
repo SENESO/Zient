@@ -1,7 +1,14 @@
 # Which archive a package may come from.
 #
-# Rule 1: if Zient republishes a package, Zient's copy wins. Same version,
-# same bits as Canonical's, signed with Zient's key instead of Canonical's.
+# Rule 1: if Zient republishes a package, Zient's copy wins.
+#
+# A republished package carries a +zientN revision, so its version is never
+# byte-identical to Canonical's. It has to. apt takes the lowest pin among the
+# sources of one version, so a version present in both archives at once is
+# pinned -1 by rule 2 and ends up with no candidate at all: not installable
+# from either. tools/verify-repos.py builds that case and shows apt refusing
+# it, which is why the revision suffix is a release requirement, not a style
+# choice.
 Package: *
 Pin: origin "repo.zient.io"
 Pin-Priority: 1000

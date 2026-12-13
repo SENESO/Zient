@@ -21,7 +21,12 @@ echo "== unit tests"
 python3 -m unittest discover -s tests -p 'test_*.py'
 
 echo "== preflight (repository only)"
-./tools/preflight.py --offline >/dev/null && echo "   ok"
+./tools/preflight.py --repository-only >/dev/null
+echo "   ok"
+
+echo "== apt chains (local half: the key, the signature, the pinning)"
+./tools/verify-repos.py --offline >/dev/null
+echo "   ok"
 
 echo "== recipes"
 python3 mkosi.extra/usr/lib/zient/wine/zient-wine \

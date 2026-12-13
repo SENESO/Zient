@@ -364,6 +364,40 @@ ToolsTreePackages=debian-archive-keyring ubuntu-keyring
 
 **اللي لسه بيمنع البناء هنا:** مفيش mkosi، ومفيش keyring بتاع دبيان، ومفيش root. التلاتة بيتحلوا بأمرين على host أوبنتو، وهما مكتوبين في المخرجات نفسها.
 
+### ١٨. سلاسل التوقيع: Mozilla وZient، والـ pinning
+
+`tools/verify-repos.py` مش بيقرا الإعداد، بيبني الحالة ويجرّبها. النتيجة على الشبكة الحقيقية وفي أرشيفات محلية:
+
+| الفحص | النتيجة |
+|---|---|
+| مفتاح Mozilla: مفتاح واحد، وبصمته هي المكتوبة | ok، `35BAA0B33E9EB396F59CA838C0BA5CE6DC6315A3` |
+| المفتاح بيوقّع ومش منتهي | ok، capabilities `scSC` |
+| توقيع `InRelease` بـ `gpgv` على المفتاح بتاعنا | ok، Good signature |
+| اللي وقّع هو نفس المفتاح | ok |
+| هاش `main/binary-amd64/Packages` جوه الملف الموقّع | ok، `1011908b…` |
+| نسخة Firefox عند Mozilla | `160.0.1~build1` |
+| نسخة Firefox عند أوبنتو | `1:1snap1-0ubuntu8` (resolute)، `1:1snap1-0ubuntu9.1` (resolute-updates) |
+| المقارنة بـ `dpkg --compare-versions` | أوبنتو أكبر، فالـ pin هو اللي بيمنع السناب |
+| مفتاح Zient من السكريبت بتاعنا | ok، 4096-bit RSA، signing only |
+| سكريبت المفتاح بيرفض يعمل مفتاح تاني | ok |
+| `InRelease` بيتحقق بالمفتاح المصدَّر | ok |
+| توقيع من مفتاح تاني | مرفوض، gpgv exit 2 |
+| `apt update` على repo وقّعناه | ok، candidate `2.0+zient1` |
+| `Packages` معدّل بعد التوقيع | apt رفض، exit 100 |
+| `InRelease` موقّع بمفتاح تاني | apt رفض، `NO_PUBKEY` |
+| keyring بصيغة `.asc` في `signed-by` | apt قبله |
+| pinning: Firefox من Mozilla | `160.0.1~build1` |
+| pinning: باكدجات Zient من repo بتاعنا | `2.0+zient1`، `2.10+zient1` |
+| pinning: `wine` من أوبنتو | مرفوض، `-1` يعني أبدًا |
+| pinning: نفس النسخة في الأرشيفين | **مفيش candidate خالص** |
+| pinning: من غير ملفات الـ preferences | أوبنتو بتفوز، يعني الـ pins هي اللي شغالة |
+
+**الغلطة اللي الفحص طلّعها:** apt بياخد أقل pin بين كل مصادر النسخة الواحدة. فلو نفس النسخة موجودة عندنا وعند أوبنتو، `zient.pref` بتحط `-1` على نسخة أوبنتو، والنسخة كلها تبقى مش قابلة للتثبيت من أي حتة. القاعدة الأولى في الملف نفسه كانت بتقول "same version, same bits as Canonical's"، ودي بالظبط الحالة اللي بتكسر. الحل: أي باكدج بنعيد نشره بياخد `+zientN`، وده بقى مكتوب في `zient.pref` وفي القرار ٤ في `decisions.md`، والفحص بيمسك الحالة لو رجعت.
+
+**حاجة تانية اتصلحت هنا:** الـ CI كان بيشغّل الـ preflight الكامل قبل ما يثبّت mkosi، يعني كان هيفشل في كل مرة قبل ما يبني. بقى فيه `--repository-only` بيشتغل في أي مكان، والفحص الكامل بقى بعد تثبيت mkosi وقبل البناء.
+
+**اللي ما اتجربش:** `apt install` حقيقي (تنزيل وتفكيك باكدج في root). اللي اتجرب هو `apt update` والـ policy resolution، لأن dpkg محتاج root. الـ `dpkg-deb --build` اشتغل، فالباكدج نفسه سليم.
+
 ### حاجات تانية ما اتجربتش
 
 - plymouth: مفيش plymouth runtime في البيئة. الـ `.script` مكتوب بالـ spec بس مش متأكد ١٠٠٪ من الـ syntax.

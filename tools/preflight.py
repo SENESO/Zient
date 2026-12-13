@@ -12,9 +12,10 @@ Two kinds of check:
 Nothing here builds anything. It answers one question: if you ran the build
 now, what would fail, and why.
 
-    tools/preflight.py                everything, including the network checks
-    tools/preflight.py --offline      skip the network and the package index
-    tools/preflight.py --json         machine readable
+    tools/preflight.py                  everything, including the network checks
+    tools/preflight.py --offline        skip the network and the package index
+    tools/preflight.py --repository-only  this repository, and nothing about the machine
+    tools/preflight.py --json           machine readable
 """
 
 import argparse
@@ -279,6 +280,8 @@ def check_package_names(report):
 def main(argv=None):
     parser = argparse.ArgumentParser(prog="preflight", description=__doc__.splitlines()[0])
     parser.add_argument("--offline", action="store_true")
+    parser.add_argument("--repository-only", action="store_true",
+                        help="skip every check about the machine, so this can run anywhere")
     parser.add_argument("--json", action="store_true")
     args = parser.parse_args(argv)
 
@@ -286,9 +289,10 @@ def main(argv=None):
     for check in (check_files, check_desktop_files, check_units, check_schemas,
                   check_python, check_grub_config):
         check(report)
-    for check in (check_mkosi, check_root, check_space, check_keyrings):
-        check(report)
-    if not args.offline:
+    if not args.repository_only:
+        for check in (check_mkosi, check_root, check_space, check_keyrings):
+            check(report)
+    if not args.offline and not args.repository_only:
         check_network(report)
         check_package_names(report)
 

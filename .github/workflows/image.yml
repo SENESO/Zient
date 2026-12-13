@@ -57,8 +57,13 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Preflight, what would stop the build
-        run: ./tools/preflight.py
+      # The repository half first: it runs anywhere, and it is the part that
+      # can be wrong because of a commit rather than because of the runner.
+      - name: Preflight, what would stop the build in this repository
+        run: ./tools/preflight.py --repository-only
+
+      - name: Prove the apt chains before anything installs from them
+        run: ./tools/verify-repos.py
 
       - name: Report disk, then make room
         run: |
@@ -111,6 +116,11 @@ jobs:
           git clone --depth 1 --branch "$MKOSI_VERSION" https://github.com/systemd/mkosi /tmp/mkosi-src
           sudo ln -sf /tmp/mkosi-src/bin/mkosi /usr/local/bin/mkosi
           mkosi --version
+
+      # Now that mkosi and the keyrings exist, the machine half is a real gate
+      # rather than a guaranteed failure.
+      - name: Preflight, what would stop the build on this machine
+        run: ./tools/preflight.py --offline
 
       - name: Build
         run: |
