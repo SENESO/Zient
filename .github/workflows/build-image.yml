@@ -145,7 +145,7 @@ jobs:
             sudo ln -sf /opt/mkosi-venv/bin/mkosi /usr/local/bin/mkosi
             source="git tag v27.1"
           fi
-          installed=$(mkosi --version | awk '{print $2}')
+          installed=$(mkosi --version | awk '{print $2}' | cut -d. -f1)
           case "$installed" in
             ''|*[!0-9]*) printf '::error::cannot read a version from "mkosi --version": %s\n' "$(mkosi --version)"; exit 1 ;;
           esac
