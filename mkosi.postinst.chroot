@@ -89,6 +89,8 @@ fi
 $SYSTEMCTL enable zient-firstboot.service >/dev/null
 $SYSTEMCTL enable zient-firstboot-retry.timer >/dev/null
 $SYSTEMCTL set-default graphical.target >/dev/null
+$SYSTEMCTL enable zient-bootguard.service >/dev/null
+$SYSTEMCTL enable zient-bootguard-ok.service >/dev/null
 say "enabled first-boot setup, default target graphical"
 
 # --- commands on PATH ------------------------------------------------------
@@ -111,7 +113,8 @@ for pair in "zient-files:/usr/lib/zient/files/zient-files" \
             "zient-shot:/usr/lib/zient/shot/zient-shot" \
             "zient-phone:/usr/lib/zient/phone/zient-phone" \
             "zient-keys:/usr/lib/zient/keys/zient-keys" \
-            "zient-system-monitor:/usr/lib/zient/keys/zient-system-monitor"; do
+            "zient-system-monitor:/usr/lib/zient/keys/zient-system-monitor" \
+            "zient-bootguard:/usr/lib/zient/boot/zient-bootguard"; do
     name=${pair%%:*}
     target=${pair#*:}
     ln -sfn "$target" "$R/usr/bin/$name"
@@ -143,7 +146,8 @@ for f in /usr/lib/zient/hwd/zient-hwd \
          /usr/lib/zient/phone/zient-phone \
          /usr/share/applications/io.zient.Backup.desktop \
          /usr/share/applications/io.zient.Notes.desktop \
-         /usr/share/applications/io.zient.Preview.desktop; do
+         /usr/share/applications/io.zient.Preview.desktop \
+         /usr/lib/zient/boot/zient-bootguard; do
     [ -e "$R$f" ] || say "WARNING: missing $f"
 done
 

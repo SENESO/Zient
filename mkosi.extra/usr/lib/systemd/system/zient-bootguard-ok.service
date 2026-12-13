@@ -1,0 +1,11 @@
+[Unit]
+Description=Record that this boot reached the desktop
+After=graphical.target
+Wants=graphical.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/zient-bootguard ok
+
+[Install]
+WantedBy=graphical.target

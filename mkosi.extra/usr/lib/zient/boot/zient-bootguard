@@ -1,0 +1,120 @@
+#!/usr/bin/env python3
+"""Two failed boots and the machine puts itself back.
+
+    zient-bootguard start    called early in boot; counts the attempt
+    zient-bootguard ok       called once the desktop is up; clears the count
+    zient-bootguard status   what the counter says right now
+
+The counter lives in /var/lib/zient/bootguard. "Failed" means the machine got
+this far and never reached a desktop, so only the desktop arriving clears it.
+
+On the second failed attempt in a row it asks zient-rollback to boot the last
+snapshot, and writes a plain-language note the session shows once: what
+happened, what it went back to, and what work is not in that snapshot.
+
+Nothing here is proven on hardware. docs/crash-recovery.md says which parts
+were tested and which need a real install.
+"""
+
+import argparse
+import gettext
+import json
+import os
+import subprocess
+import sys
+from datetime import datetime, timezone
+from pathlib import Path
+
+DOMAIN = "zient-bootguard"
+LOCALEDIR = os.environ.get("ZIENT_LOCALEDIR", "/usr/share/locale")
+_ = gettext.translation(DOMAIN, localedir=LOCALEDIR, fallback=True).gettext
+
+R = Path(os.environ.get("ZIENT_ROOT", "/"))
+STATE = R / "var/lib/zient/bootguard/state.json"
+NOTE = R / "var/lib/zient/bootguard/rolled-back.json"
+ROLLBACK = R / "usr/lib/zient/update/zient-rollback"
+LIMIT = 2
+
+
+def read_state():
+    try:
+        return json.loads(STATE.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {"failed": 0, "last_rollback": None}
+
+
+def write_state(state):
+    STATE.parent.mkdir(parents=True, exist_ok=True)
+    STATE.write_text(json.dumps(state, indent=2) + "\n", encoding="utf-8")
+
+
+def now():
+    return datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def start(dry_run=False):
+    state = read_state()
+    state["failed"] = int(state.get("failed", 0)) + 1
+    if state["failed"] < LIMIT:
+        if not dry_run:
+            write_state(state)
+        print(_("boot attempt %(n)d of %(limit)d") % {"n": state["failed"], "limit": LIMIT})
+        return 0
+
+    command = [str(ROLLBACK), "use", "--latest"]
+    if dry_run:
+        print("would run: %s" % " ".join(command))
+        return 0
+    result = subprocess.run(command, capture_output=True, text=True)
+    if result.returncode != 0:
+        print(_("the rollback could not be started: %s") % result.stderr.strip(),
+              file=sys.stderr)
+        write_state(state)
+        return result.returncode
+    note = {
+        "at": now(),
+        "what": _("This computer did not finish starting twice, so it went back to the "
+                  "state it was in before the last change."),
+        "lost": _("Anything saved after that point is not here. The files are still on "
+                  "the disk and can be copied out."),
+        "code": "ZIENT-BOOT-2",
+    }
+    NOTE.parent.mkdir(parents=True, exist_ok=True)
+    NOTE.write_text(json.dumps(note, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    state["last_rollback"] = note["at"]
+    write_state(state)
+    print(_("rolled back to the last good snapshot"))
+    return 0
+
+
+def ok(dry_run=False):
+    state = read_state()
+    state["failed"] = 0
+    if not dry_run:
+        write_state(state)
+    return 0
+
+
+def status():
+    state = read_state()
+    state["note"] = json.loads(NOTE.read_text(encoding="utf-8")) if NOTE.exists() else None
+    print(json.dumps(state, ensure_ascii=False, indent=2))
+    return 0
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(prog="zient-bootguard", description=__doc__.splitlines()[0])
+    parser.add_argument("--dry-run", action="store_true")
+    sub = parser.add_subparsers(dest="command")
+    sub.add_parser("start").set_defaults(func=lambda a: start(a.dry_run))
+    sub.add_parser("ok").set_defaults(func=lambda a: ok(a.dry_run))
+    sub.add_parser("status").set_defaults(func=lambda a: status())
+    args = parser.parse_args(argv)
+    if not getattr(args, "func", None):
+        parser.print_help()
+        return 2
+    return args.func(args)
+
+
+if __name__ == "__main__":
+    sys.exit(main())

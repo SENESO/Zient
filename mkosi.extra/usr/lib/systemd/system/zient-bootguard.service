@@ -1,0 +1,15 @@
+[Unit]
+Description=Count this boot attempt, and go back if the last one never finished
+# Early enough to run before anything can hang, late enough that /var is there.
+DefaultDependencies=no
+After=local-fs.target
+Before=sysinit.target
+Conflicts=shutdown.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/zient-bootguard start
+RemainAfterExit=yes
+
+[Install]
+WantedBy=sysinit.target
