@@ -61,6 +61,7 @@ for pair in "zient-files:/usr/lib/zient/files/zient-files" \
             "zient-repo-enable:/usr/lib/zient/update/zient-repo-enable" \
             "zient-store:/usr/lib/zient/store/zient-store" \
             "zient-preview:/usr/lib/zient/preview/zient-preview" \
+            "zient-launcher:/usr/lib/zient/launcher/zient-launcher" \
             "zient-keys:/usr/lib/zient/keys/zient-keys" \
             "zient-system-monitor:/usr/lib/zient/keys/zient-system-monitor"; do
     name=${pair%%:*}
@@ -87,6 +88,7 @@ for f in /usr/lib/zient/hwd/zient-hwd \
          /usr/lib/zient/store/zient-store \
          /usr/share/zient/store/catalog.json \
          /usr/lib/zient/preview/zient-preview \
+         /usr/lib/zient/launcher/zient-launcher \
          /usr/share/applications/io.zient.Preview.desktop; do
     [ -e "$f" ] || say "WARNING: missing $f"
 done

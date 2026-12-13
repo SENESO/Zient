@@ -1,0 +1,56 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: zient 26.04\n"
+"Language: ar\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=6; plural=(n==0 ? 0 : n==1 ? 1 : n==2 ? 2 : n%100>=3 && n%100<=10 ? 3 : n%100>=11 ? 4 : 5);\n"
+
+msgid "Search"
+msgstr "بحث"
+
+msgid "Search apps and files, calculate, convert"
+msgstr "ابحث في التطبيقات والملفات، واحسب، وحوّل"
+
+msgid "no exchange rates yet: run zient-launcher rates update"
+msgstr "لا توجد أسعار صرف بعد: نفّذ zient-launcher rates update"
+
+msgid "no rates yet: run zient-launcher rates update"
+msgstr "لا توجد أسعار بعد: نفّذ zient-launcher rates update"
+
+msgid "nothing found for %s"
+msgstr "لا شيء يطابق %s"
+
+msgid "rates from"
+msgstr "الأسعار بتاريخ"
+
+msgid "rates from %s"
+msgstr "الأسعار بتاريخ %s"
+
+msgid "rates from %s saved"
+msgstr "تم حفظ الأسعار بتاريخ %s"
+
+msgid "search, calculate, convert"
+msgstr "ابحث، احسب، حوّل"
+
+msgid "the answer from the rates service was not usable"
+msgstr "الرد من خدمة الأسعار لم يكن صالحًا للاستخدام"
+
+msgid "the rates could not be fetched: %s"
+msgstr "تعذّر جلب الأسعار: %s"
+
+msgid "the same results without a display: zient-launcher query \"...\""
+msgstr "نفس النتائج بدون شاشة: zient-launcher query \"...\""
+
+msgid "the window needs GTK4 and libadwaita: %s"
+msgstr "النافذة تحتاج GTK4 وlibadwaita: %s"
+
+msgid "these are more than a week old"
+msgstr "هذه أقدم من أسبوع"
+
+msgid "these rates are old; run zient-launcher rates update"
+msgstr "هذه الأسعار قديمة؛ نفّذ zient-launcher rates update"
+
+msgid "would write %s"
+msgstr "سيكتب %s"

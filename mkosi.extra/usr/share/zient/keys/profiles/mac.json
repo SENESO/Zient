@@ -26,7 +26,8 @@
     "tools.sign": "Cmd+Shift+G",
     "tools.convert": "Cmd+Shift+E",
     "help.shortcuts": "Cmd+Question",
-    "help.about": "F1"
+    "help.about": "F1",
+    "launcher.open": "Super+Space"
   },
   "desktop": {
     "desktop.show-desktop": "Super+D",

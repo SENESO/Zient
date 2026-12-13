@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=Search
+Name[ar]=البحث
+Comment=Find apps and files, calculate, convert units and money
+Comment[ar]=ابحث في التطبيقات والملفات، واحسب، وحوّل الوحدات والعملات
+Exec=zient-launcher
+Icon=io.zient.Launcher
+Terminal=false
+Categories=Utility;FileTools;
+Keywords=search;launcher;run;بحث;تشغيل;
+StartupNotify=false

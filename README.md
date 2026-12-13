@@ -69,13 +69,14 @@ zient/
 ├── mkosi.extra/usr/lib/zient/store/   # متجر التطبيقات: catalog + CLI
 ├── mkosi.extra/usr/lib/zient/preview/ # المعاينة: المحرك + النافذة
 ├── mkosi.extra/usr/lib/zient/keys/    # بروفايلات الاختصارات + zient-keys
+├── mkosi.extra/usr/lib/zient/launcher/ # البحث: المحرك + النافذة
 ├── mkosi.extra/usr/share/zient/store/ # catalog.json + الـ schema
 ├── locale/ar/LC_MESSAGES/*.po     # الكاتالوج العربي (المصدر)
 ├── tools/po2mo.py                 # يترجم .po لـ .mo من غير gettext
 ├── .github/workflows/image.yml    # بناء + إقلاع على runner
 ├── branding/                      # مصادر التصميم + اللي لازم يتبدل
 ├── docs/{decisions,verification,roadmap}.md
-├── tests/                         # ٢٥٩ اختبار + fixtures
+├── tests/                         # ٢٩٥ اختبار + fixtures
 ├── Makefile
 └── README.md
 ```
@@ -315,7 +316,7 @@ UnifiedKernelImages=none
 | `zient-update` | `usr/lib/zient/update/zient*.py` + `zient-update*` | التحديث والـ snapshots والـ rollback |
 | `zient-store` | `usr/lib/zient/store/zientstore.py` + `zient-store` | المتجر: الحالة، الأسباب، الأخطاء |
 
-الكاتالوج العربي كامل: ٤١٠ رسائل في ٩ domains، والاختبارات بتفشل لو رسالة واحدة فاضية أو لو `%s` ضاعت في الترجمة.
+الكاتالوج العربي كامل: ٤٢٦ رسالة في ١٠ domains، والاختبارات بتفشل لو رسالة واحدة فاضية أو لو `%s` ضاعت في الترجمة.
 
 اللي **مش** مترجم عن قصد: أسماء الحزم، مسارات الملفات، أوامر الشل (`$ ...`)، وأسطر الـ log. رسالة خطأ مترجمة بمسار ملف متترجم هي رسالة مش قابلة للبحث.
 
@@ -559,7 +560,46 @@ zient-keys use mac --dry-run # شوف اللي هيتكتب قبل ما يتكت
 
 ---
 
-## 18. أول حاجة تتصلح
+## 18. البحث (Launcher)
+
+`zient-launcher`: خانة واحدة، ونتايج تحتها. بتدوّر على التطبيقات والملفات، وبتحسب، وبتحوّل وحدات وعملات، وكل ده في نفس الخانة.
+
+```sh
+zient-launcher                              # النافذة
+zient-launcher query "الالة الحاسبة"        # نفس النتايج في الطرفية
+zient-launcher query "12 km to miles"
+zient-launcher query "2+2*3"
+zient-launcher query "100 usd to egp"
+zient-launcher rates update                 # أسعار الصرف (محتاج إنترنت)
+```
+
+### البحث العربي
+
+ده السبب إننا بنينا لانشر بدل ما ناخد واحد جاهز. النص بيتفكك قبل المطابقة:
+
+| اللي بتكتبه | بيتطابق مع |
+|---|---|
+| `الالة الحاسبة` | `الآلة الحاسبة` (الهمزة بتتشال) |
+| `الآله الحاسبه` | نفسه (التاء المربوطة = هاء) |
+| `مصطفي` | `مصطفى` (الألف المقصورة = ياء) |
+| `كِتَاب` / `كــتاب` | `كتاب` (التشكيل والتطويل بيتشالوا) |
+| `١٢٣` | `123` (الأرقام العربية والفارسية) |
+
+والنتيجة بتتعرض من اليمين لليسار لو أول حرف قوي عربي، حتى لو النافذة نفسها إنجليزي.
+
+### الحساب والتحويل
+
+- **حساب:** `2+2*3`، `(3+4)/2`، `2^10`، `sqrt(16)`. المحرك بيقرا التعبير كشجرة أرقام وعمليات، مش `eval`، فمفيش أي حاجة تتنفذ من نص.
+- **وحدات:** طول، وزن، حجم، حرارة، بيانات، وقت، مساحة، سرعة. `12 km to miles`، `72 f to c`، `1.5 gb to mb`، و`إلى` شغالة زي `to`.
+- **عملات:** `100 usd to egp`. الأسعار بتتخزن في `/var/lib/zient/rates.json` بتاريخها، والنتيجة بتقول تاريخها. لو أقدم من أسبوع، بتقول كده.
+
+### الاختصارات
+
+`Super+Space` بيفتح اللانشر. `Super` لوحده بيسيب GNOME Overview زي ما هو.
+
+---
+
+## 19. أول حاجة تتصلح
 
 **بناء الصورة نفسها مرة واحدة، على جهاز حقيقي، والتأكد إنها بتقلع.**
 
@@ -574,7 +614,7 @@ zient-keys use mac --dry-run # شوف اللي هيتكتب قبل ما يتكت
 
 ---
 
-## 19. قرارات لسه مفتوحة
+## 20. قرارات لسه مفتوحة
 
 1. كودنيم Zient نفسه (`VERSION_CODENAME` بياخد `resolute` مؤقتًا).
 2. قايمة إزالة علامات Canonical: `ubuntu-pro-client`، `ubuntu-report`، plymouth theme بتاع أوبنتو، وأيقونات. Canonical IPRights Policy بتطلب الإزالة قبل أي redistribution، والقايمة دي محتاجة مراجعة بند بند.
