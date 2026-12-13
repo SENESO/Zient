@@ -160,6 +160,51 @@ def appimage_plan(app, directory):
     }
 
 
+def space_check(directory, need_bytes):
+    """Is there room for a download before it starts?
+
+    Checked against the nearest directory that exists, because the download
+    directory itself is created on the way in.
+    """
+    probe = Path(directory)
+    while not probe.exists() and probe != probe.parent:
+        probe = probe.parent
+    free = shutil.disk_usage(probe).free
+    return free >= need_bytes, free, _("not enough space: %s needed, %s free in %s") % (
+        _size(need_bytes), _size(free), probe)
+
+
+def _size(count):
+    for unit in ("B", "kB", "MB", "GB"):
+        if count < 1024 or unit == "GB":
+            return ("%d %s" % (count, unit)) if unit == "B" else ("%.1f %s" % (count, unit))
+        count /= 1024.0
+    return "%d B" % count
+
+
+FAILURE_HINTS = {
+    "apt": {
+        100: _("apt could not satisfy the dependencies, so nothing was installed"),
+        1: _("apt stopped before it changed anything"),
+    },
+    "flatpak": {
+        1: _("flatpak stopped; the message above says why"),
+    },
+    "appimage": {
+        6: _("the download could not reach the server; check the connection"),
+        22: _("the server refused the download; the file may have moved"),
+        23: _("the download could not be written; the disk may be full"),
+        28: _("the download timed out"),
+    },
+}
+
+
+def explain_failure(route, returncode):
+    """One line a person can act on, after a tool has already said its piece."""
+    hints = FAILURE_HINTS.get(route, {})
+    return hints.get(returncode) or _("the %s step stopped with code %d") % (route, returncode)
+
+
 def sha256_of(path):
     digest = hashlib.sha256()
     with open(path, "rb") as fh:

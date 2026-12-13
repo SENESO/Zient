@@ -216,6 +216,18 @@ ToolsTreePackages=debian-archive-keyring ubuntu-keyring
 - عدد الحزم المثبّتة بعد التقليم. اللي عندي هو ٦٧ اسم في القوايم (كان ٧٩)، والفرق الحقيقي في الحجم محتاج بناء.
 - إن المتجر بيركّب من Flathub أو من apt فعليًا. الاتنين محتاجين نظام شغال.
 
+### ١٠. مسار التركيب: apt حقيقي، flatpak بديل شكلي
+
+**اللي اشتغل فعلًا (apt):** بنيت ٣ باكيدجات حقيقية بـ `dpkg-deb` (`zient-test-lib`، `zient-test-app` بيعتمد عليها، و`zient-test-broken` بيعتمد على باكيدج مش موجود)، عملت منهم repo محلي بـ `dpkg-scanpackages`، و`apt-get update` قراه. بعدين `zient-store install zient-test-app` نفّذ `pkexec apt-get install --yes zient-test-app`، وapt حلّ الاعتمادية لوحده وثبّت الاتنين في root مؤقت. النتيجة: `/usr/share/zient-test-app/version` موجود، و`dpkg status` بيقول `Status: install ok installed` للاتنين. الـ pkexec اتستبدل بـ stub بيعمل `exec "$@"`، والباقي كله حقيقي: apt 2.4، dpkg 1.21، والمستودع.
+
+**فشل الاعتمادية:** `zient-store install zient-test-broken` رجع 100، وطبع رسالة apt نفسها (`Depends: does-not-exist-anywhere but it is not installable`) وبعدها سطر واحد بلغة واضحة: `apt-get returned 100` + `apt could not satisfy the dependencies, so nothing was installed`. مفيش ملف اتركب.
+
+**اللي اشتغل بـ stub (flatpak):** مفيش flatpak في البيئة دي ومينفعش يتركب من غير root، فكتبت بديل بيرد على نفس الـ argv (remote-add، install، list، remotes، uninstall) وبيطبع نفس شكل المخرجات. اللي اتأكد: الترتيب (`remote-add` للـ remote، بعدين `remote-add` للـ runtime، بعدين `install` بالـ app id)، إن المعالجات الافتراضية بتتظبط بعد نجاح التركيب بس، وإن فشل التركيب بيطبع رسالة flatpak نفسها + `flatpak stopped; the message above says why` وما بيلمسش أي handler. **ده مش دليل إن flatpak الحقيقي هيعمل كده.**
+
+**الـ AppImage:** نزّل بديل لـ curl بيغطي الحالات: تنزيل سليم (اتحفظ واتعمل executable)، sha256 مش مطابق (الملف بيتحذف، exit 3)، فشل شبكة (exit 6 + `the download could not reach the server`)، ومساحة مش كافية (فحص `shutil.disk_usage` قبل التنزيل، exit 4، ومفيش تنزيل أصلًا).
+
+ما اتجربش: flatpak حقيقي، وتركيب على نظام شغال، و`pkexec` الحقيقي (polkit).
+
 ### حاجات تانية ما اتجربتش
 
 - plymouth: مفيش plymouth runtime في البيئة. الـ `.script` مكتوب بالـ spec بس مش متأكد ١٠٠٪ من الـ syntax.

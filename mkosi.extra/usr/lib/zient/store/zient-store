@@ -28,7 +28,7 @@ _ = store._
 DOWNLOAD_DIR = Path(os.environ.get("ZIENT_STORE_DOWNLOAD_DIR", Path.home() / ".local/opt/zient-store"))
 
 
-def run(commands, dry_run):
+def run(commands, dry_run, route=None):
     for command in commands:
         printable = " ".join(str(part) for part in command)
         if dry_run:
@@ -37,7 +37,12 @@ def run(commands, dry_run):
         print("$ " + printable, flush=True)
         result = subprocess.run([str(part) for part in command])
         if result.returncode != 0:
-            print(_("stopped: %s returned %d") % (command[0], result.returncode), file=sys.stderr)
+            # Name the tool that actually failed, not the wrapper that asked
+            # for authorisation: "apt-get returned 100" is actionable.
+            failed = command[1] if command[0] == "pkexec" and len(command) > 1 else command[0]
+            print(_("stopped: %s returned %d") % (failed, result.returncode), file=sys.stderr)
+            if route:
+                print("  " + store.explain_failure(route, result.returncode), file=sys.stderr)
             return result.returncode
     return 0
 
@@ -110,18 +115,23 @@ def cmd_install(catalog, args):
     print("\n".join(store.describe(app)[:4]))
 
     if route == "flatpak":
-        status = run(store.flatpak_commands(catalog, app), args.dry_run)
+        status = run(store.flatpak_commands(catalog, app), args.dry_run, route)
         if status:
             return status
     elif route == "apt":
-        status = run(store.apt_commands(app), args.dry_run)
+        status = run(store.apt_commands(app), args.dry_run, route)
         if status:
             return status
     elif route == "appimage":
         plan = store.appimage_plan(app, DOWNLOAD_DIR)
         if not args.dry_run:
+            enough, free, message = store.space_check(DOWNLOAD_DIR, plan["size"])
+            if not enough:
+                print(message, file=sys.stderr)
+                print("  " + _("nothing was downloaded and nothing was changed"), file=sys.stderr)
+                return 4
             DOWNLOAD_DIR.mkdir(parents=True, exist_ok=True)
-        status = run(plan["commands"], args.dry_run)
+        status = run(plan["commands"], args.dry_run, route)
         if status:
             return status
         if args.dry_run:
@@ -223,11 +233,15 @@ def cmd_doctor(catalog, args):
 
 
 def main(argv=None):
+    # The subcommands repeat the global flags so that `install x --dry-run`
+    # works, but their defaults must not overwrite a flag given before the
+    # subcommand, so they default to SUPPRESS instead.
     common = argparse.ArgumentParser(add_help=False)
-    common.add_argument("--catalog", default=None)
-    common.add_argument("--dry-run", action="store_true")
-    parser = argparse.ArgumentParser(prog="zient-store", parents=[common],
-                                     description=_("install the apps Zient offers"))
+    common.add_argument("--catalog", default=argparse.SUPPRESS)
+    common.add_argument("--dry-run", action="store_true", default=argparse.SUPPRESS)
+    parser = argparse.ArgumentParser(prog="zient-store", description=_("install the apps Zient offers"))
+    parser.add_argument("--catalog", default=None)
+    parser.add_argument("--dry-run", action="store_true")
     sub = parser.add_subparsers(dest="command")
 
     p = sub.add_parser("list", parents=[common])

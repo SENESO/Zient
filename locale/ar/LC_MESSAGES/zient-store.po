@@ -19,8 +19,14 @@ msgstr "%s أصبح المعالج الافتراضي لـ %d نوع ملف"
 msgid "%s matches more than one app: %s"
 msgstr "%s يطابق أكثر من تطبيق: %s"
 
+msgid "apt could not satisfy the dependencies, so nothing was installed"
+msgstr "apt لم يستطع تلبية الاعتماديات، فلم يُثبّت شيء"
+
 msgid "apt installs it from the Ubuntu archive, so it updates with the system"
 msgstr "apt يركّبه من أرشيف أوبنتو، فيتحدث مع النظام"
+
+msgid "apt stopped before it changed anything"
+msgstr "apt توقف قبل أن يغيّر أي شيء"
 
 msgid "apt-get: found"
 msgstr "apt-get: موجود"
@@ -51,6 +57,9 @@ msgstr "flatpak مثبّت، فالـ remote الموقّع يبقيه محدّ�
 
 msgid "flatpak is not installed, so the AppImage is downloaded and checked instead"
 msgstr "flatpak غير مثبّت، فسيتم تنزيل الـ AppImage والتحقق منه بدلًا منه"
+
+msgid "flatpak stopped; the message above says why"
+msgstr "flatpak توقف؛ الرسالة أعلاه تقول السبب"
 
 msgid "flatpak: found"
 msgstr "flatpak: موجود"
@@ -88,8 +97,14 @@ msgstr "لا توجد طريقة تركيب: %s"
 msgid "no source is defined for the remote %s"
 msgstr "لا يوجد source معرّف للـ remote %s"
 
+msgid "not enough space: %s needed, %s free in %s"
+msgstr "لا توجد مساحة كافية: المطلوب %s والمتاح %s في %s"
+
 msgid "not ready: %s"
 msgstr "غير جاهز: %s"
+
+msgid "nothing was downloaded and nothing was changed"
+msgstr "لم يتم تنزيل شيء ولم يتغير شيء"
 
 msgid "only the package is available for this app"
 msgstr "الـ package فقط متاح لهذا التطبيق"
@@ -121,14 +136,29 @@ msgstr "الحالة: %s"
 msgid "stopped: %s returned %d"
 msgstr "توقف: %s رجع %d"
 
+msgid "the %s step stopped with code %d"
+msgstr "خطوة %s توقفت بالرمز %d"
+
 msgid "the catalog lists no apps"
 msgstr "الـ catalog لا يسرد أي تطبيق"
 
 msgid "the deb route is not implemented yet; use --route=appimage"
 msgstr "طريقة الـ deb غير منفّذة بعد؛ استخدم --route=appimage"
 
+msgid "the download could not be written; the disk may be full"
+msgstr "تعذّرت كتابة التنزيل؛ قد يكون القرص ممتلئًا"
+
+msgid "the download could not reach the server; check the connection"
+msgstr "التنزيل لم يصل للسيرفر؛ تحقق من الاتصال"
+
 msgid "the download does not match the published sha256; it was deleted"
 msgstr "التنزيل لا يطابق الـ sha256 المنشور؛ تم حذفه"
+
+msgid "the download timed out"
+msgstr "انتهت مهلة التنزيل"
+
+msgid "the server refused the download; the file may have moved"
+msgstr "السيرفر رفض التنزيل؛ قد يكون الملف انتقل"
 
 msgid "the stock handlers still open images, SVG and PDF"
 msgstr "المعالجات الأصلية ما زالت تفتح الصور وSVG وPDF"
