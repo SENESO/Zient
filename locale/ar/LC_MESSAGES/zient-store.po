@@ -201,3 +201,6 @@ msgstr "xdg-mime: موجود"
 
 msgid "xdg-mime: missing; default handlers cannot be set"
 msgstr "xdg-mime: غير موجود؛ لا يمكن ضبط المعالجات الافتراضية"
+
+msgid "unknown until installed"
+msgstr "غير معروف حتى التثبيت"

@@ -155,8 +155,7 @@
           "section",
           "status",
           "summary",
-          "upstream",
-          "version"
+          "upstream"
         ],
         "additionalProperties": false,
         "properties": {

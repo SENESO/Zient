@@ -310,7 +310,17 @@ def describe(app, locale=None):
     return lines
 
 
+def version_of(app):
+    """The version, or why there is not one.
+
+    A Flatpak's version lives in the remote, not in our catalog, so it is not
+    known until the remote has been added. Saying "unknown" is the truth; a
+    made-up number would be a lie in a column people compare.
+    """
+    return app.get("version") or _("unknown until installed")
+
+
 def summary_line(app):
     if app.get("blocked"):
         return "%-30s %-14s %-15s %s" % (app["id"], app["version"], _("blocked"), app["category"])
-    return "%-30s %-14s %-15s %s" % (app["id"], app["version"], app["status"], app["category"])
+    return "%-30s %-14s %-15s %s" % (app["id"], version_of(app), app["status"], app["category"])

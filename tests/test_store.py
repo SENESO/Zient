@@ -339,7 +339,7 @@ class CommandLine(unittest.TestCase):
     def test_list_shows_every_app_and_its_status(self):
         result = self.run_cli("list")
         self.assertEqual(result.returncode, 0, result.stderr)
-        self.assertIn("36 apps", result.stdout)
+        self.assertIn("%d apps" % len(json.loads(CATALOG.read_text())["apps"]), result.stdout)
         self.assertIn("early alpha", result.stdout)
 
     def test_show_explains_the_gaps(self):

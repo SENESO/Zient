@@ -66,6 +66,16 @@ class Screenshots(unittest.TestCase):
         self.assertGreaterEqual(len(with_shots), 5)
 
 
+class Versions(unittest.TestCase):
+    def test_an_app_without_a_version_is_a_flatpak(self):
+        apps = json.loads(CATALOG.read_text(encoding="utf-8"))["apps"]
+        for app in apps:
+            if "version" in app:
+                continue
+            self.assertIn("flatpak", app["install"], app["id"])
+            self.assertNotIn("apt", app["install"], app["id"])
+
+
 class Ratings(unittest.TestCase):
     def test_there_is_no_rating_without_a_source(self):
         apps = json.loads(CATALOG.read_text(encoding="utf-8"))["apps"]

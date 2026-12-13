@@ -2270,6 +2270,972 @@
         "برنامج"
       ],
       "size_unknown_reason": "there is no install route"
+    },
+    {
+      "id": "dotnet-sdk",
+      "name": "C# and .NET",
+      "category": "Development tools",
+      "summary": "The .NET SDK, with the C# compiler, the runtime and the project tools. dotnet build, dotnet run and dotnet test work out of the box.",
+      "version": "10.0",
+      "status": "stable",
+      "origin": "ubuntu",
+      "upstream": {
+        "site": "https://packages.ubuntu.com/resolute/dotnet-sdk-10.0"
+      },
+      "compat": {
+        "usable_for": "The .NET SDK, with the C# compiler, the runtime and the project tools. dotnet build, dotnet run and dotnet test work out of the box.",
+        "gaps": [],
+        "gaps_source": null,
+        "verified": [
+          {
+            "what": "In the 26.04 archive",
+            "detail": "dotnet-sdk-10.0 10.0",
+            "checked": "2026-12-13"
+          }
+        ],
+        "not_tested": [
+          "Not run on Zient yet.",
+          "Installed with apt, so it updates with the rest of the system."
+        ]
+      },
+      "install": {
+        "apt": {
+          "packages": [
+            "dotnet-sdk-10.0"
+          ]
+        }
+      },
+      "section": "development",
+      "keywords": [
+        "c#",
+        "dotnet",
+        ".net",
+        "cs",
+        "برمجة",
+        "كود"
+      ],
+      "size_bytes": 99978554
+    },
+    {
+      "id": "python-tools",
+      "name": "Python",
+      "category": "Development tools",
+      "summary": "Python 3 with pip and venv, so a project can be started, run and packaged.",
+      "version": "3.13",
+      "status": "stable",
+      "origin": "ubuntu",
+      "upstream": {
+        "site": "https://packages.ubuntu.com/resolute/python3"
+      },
+      "compat": {
+        "usable_for": "Python 3 with pip and venv, so a project can be started, run and packaged.",
+        "gaps": [],
+        "gaps_source": null,
+        "verified": [
+          {
+            "what": "In the 26.04 archive",
+            "detail": "python3 3.13",
+            "checked": "2026-12-13"
+          }
+        ],
+        "not_tested": [
+          "Not run on Zient yet.",
+          "Installed with apt, so it updates with the rest of the system."
+        ]
+      },
+      "install": {
+        "apt": {
+          "packages": [
+            "python3",
+            "python3-pip",
+            "python3-venv"
+          ]
+        }
+      },
+      "section": "development",
+      "keywords": [
+        "python",
+        "pip",
+        "بيثون"
+      ],
+      "size_is_lower_bound": true,
+      "size_bytes": 1440176
+    },
+    {
+      "id": "nodejs",
+      "name": "Node.js",
+      "category": "Development tools",
+      "summary": "Node.js and npm, for JavaScript and TypeScript projects and for the tools that need them.",
+      "version": "22",
+      "status": "stable",
+      "origin": "ubuntu",
+      "upstream": {
+        "site": "https://packages.ubuntu.com/resolute/nodejs"
+      },
+      "compat": {
+        "usable_for": "Node.js and npm, for JavaScript and TypeScript projects and for the tools that need them.",
+        "gaps": [],
+        "gaps_source": null,
+        "verified": [
+          {
+            "what": "In the 26.04 archive",
+            "detail": "nodejs 22",
+            "checked": "2026-12-13"
+          }
+        ],
+        "not_tested": [
+          "Not run on Zient yet.",
+          "Installed with apt, so it updates with the rest of the system."
+        ]
+      },
+      "install": {
+        "apt": {
+          "packages": [
+            "nodejs",
+            "npm"
+          ]
+        }
+      },
+      "section": "development",
+      "keywords": [
+        "javascript",
+        "typescript",
+        "node",
+        "npm",
+        "جافاسكريبت"
+      ],
+      "size_bytes": 989164
+    },
+    {
+      "id": "rust-toolchain",
+      "name": "Rust",
+      "category": "Development tools",
+      "summary": "rustc and cargo: the compiler and the build tool, enough for a new project and for building one from source.",
+      "version": "1.85",
+      "status": "stable",
+      "origin": "ubuntu",
+      "upstream": {
+        "site": "https://packages.ubuntu.com/resolute/rustc"
+      },
+      "compat": {
+        "usable_for": "rustc and cargo: the compiler and the build tool, enough for a new project and for building one from source.",
+        "gaps": [],
+        "gaps_source": null,
+        "verified": [
+          {
+            "what": "In the 26.04 archive",
+            "detail": "rustc 1.85",
+            "checked": "2026-12-13"
+          }
+        ],
+        "not_tested": [
+          "Not run on Zient yet.",
+          "Installed with apt, so it updates with the rest of the system."
+        ]
+      },
+      "install": {
+        "apt": {
+          "packages": [
+            "rustc",
+            "cargo"
+          ]
+        }
+      },
+      "section": "development",
+      "keywords": [
+        "rust",
+        "cargo",
+        "رست"
+      ],
+      "size_is_lower_bound": true,
+      "size_bytes": 6056
+    },
+    {
+      "id": "go-toolchain",
+      "name": "Go",
+      "category": "Development tools",
+      "summary": "The Go compiler and its tools, in the version the archive maintains.",
+      "version": "1.24",
+      "status": "stable",
+      "origin": "ubuntu",
+      "upstream": {
+        "site": "https://packages.ubuntu.com/resolute/golang-go"
+      },
+      "compat": {
+        "usable_for": "The Go compiler and its tools, in the version the archive maintains.",
+        "gaps": [],
+        "gaps_source": null,
+        "verified": [
+          {
+            "what": "In the 26.04 archive",
+            "detail": "golang-go 1.24",
+            "checked": "2026-12-13"
+          }
+        ],
+        "not_tested": [
+          "Not run on Zient yet.",
+          "Installed with apt, so it updates with the rest of the system."
+        ]
+      },
+      "install": {
+        "apt": {
+          "packages": [
+            "golang-go"
+          ]
+        }
+      },
+      "section": "development",
+      "keywords": [
+        "go",
+        "golang",
+        "جو"
+      ],
+      "size_is_lower_bound": true,
+      "size_bytes": 38814
+    },
+    {
+      "id": "openjdk",
+      "name": "Java",
+      "category": "Development tools",
+      "summary": "OpenJDK, the runtime and the compiler, for Java projects and for the many tools written in Java.",
+      "version": "21",
+      "status": "stable",
+      "origin": "ubuntu",
+      "upstream": {
+        "site": "https://packages.ubuntu.com/resolute/openjdk-21-jdk"
+      },
+      "compat": {
+        "usable_for": "OpenJDK, the runtime and the compiler, for Java projects and for the many tools written in Java.",
+        "gaps": [],
+        "gaps_source": null,
+        "verified": [
+          {
+            "what": "In the 26.04 archive",
+            "detail": "openjdk-21-jdk 21",
+            "checked": "2026-12-13"
+          }
+        ],
+        "not_tested": [
+          "Not run on Zient yet.",
+          "Installed with apt, so it updates with the rest of the system."
+        ]
+      },
+      "install": {
+        "apt": {
+          "packages": [
+            "openjdk-21-jdk"
+          ]
+        }
+      },
+      "section": "development",
+      "keywords": [
+        "java",
+        "jdk",
+        "jvm",
+        "جافا"
+      ],
+      "size_bytes": 1667660
+    },
+    {
+      "id": "vscode",
+      "name": "Visual Studio Code",
+      "category": "Code editor",
+      "summary": "The editor most people arrive with, with its extensions, its debugger and its terminal.",
+      "status": "stable",
+      "origin": "flathub",
+      "upstream": {
+        "site": "https://code.visualstudio.com/"
+      },
+      "compat": {
+        "usable_for": "The editor most people arrive with, with its extensions, its debugger and its terminal.",
+        "gaps": [],
+        "gaps_source": null,
+        "verified": [
+          {
+            "what": "On Flathub",
+            "detail": "com.visualstudio.code",
+            "checked": "2026-12-13"
+          }
+        ],
+        "not_tested": [
+          "Not run on Zient yet.",
+          "Installs from Flathub as a Flatpak, so it updates on its own."
+        ]
+      },
+      "install": {
+        "flatpak": {
+          "app_id": "com.visualstudio.code",
+          "remote": "flathub",
+          "branch": "stable"
+        }
+      },
+      "section": "development",
+      "keywords": [
+        "editor",
+        "code",
+        "vs code",
+        "محرر",
+        "كود"
+      ],
+      "size_unknown_reason": "a Flatpak's size is only known once the remote is added",
+      "screenshots": [
+        "https://dl.flathub.org/media/com/visualstudio/code/7ea32b6717c666e791c747955a40fcdf/screenshots/image-1_orig.png"
+      ]
+    },
+    {
+      "id": "zed",
+      "name": "Zed",
+      "category": "Code editor",
+      "summary": "A fast editor written in Rust, with collaboration built in and no configuration needed to start.",
+      "status": "stable",
+      "origin": "flathub",
+      "upstream": {
+        "site": "https://zed.dev/"
+      },
+      "compat": {
+        "usable_for": "A fast editor written in Rust, with collaboration built in and no configuration needed to start.",
+        "gaps": [],
+        "gaps_source": null,
+        "verified": [
+          {
+            "what": "On Flathub",
+            "detail": "dev.zed.Zed",
+            "checked": "2026-12-13"
+          }
+        ],
+        "not_tested": [
+          "Not run on Zient yet.",
+          "Installs from Flathub as a Flatpak, so it updates on its own."
+        ]
+      },
+      "install": {
+        "flatpak": {
+          "app_id": "dev.zed.Zed",
+          "remote": "flathub",
+          "branch": "stable"
+        }
+      },
+      "section": "development",
+      "keywords": [
+        "editor",
+        "code",
+        "محرر",
+        "كود"
+      ],
+      "size_unknown_reason": "a Flatpak's size is only known once the remote is added",
+      "screenshots": [
+        "https://dl.flathub.org/media/dev/zed/Zed/fb087a6cbab414d63e5602f6bffd3089/screenshots/image-1_orig.png",
+        "https://dl.flathub.org/media/dev/zed/Zed/fb087a6cbab414d63e5602f6bffd3089/screenshots/image-2_orig.png",
+        "https://dl.flathub.org/media/dev/zed/Zed/fb087a6cbab414d63e5602f6bffd3089/screenshots/image-3_orig.png",
+        "https://dl.flathub.org/media/dev/zed/Zed/fb087a6cbab414d63e5602f6bffd3089/screenshots/image-4_orig.png"
+      ]
+    },
+    {
+      "id": "gnome-builder",
+      "name": "GNOME Builder",
+      "category": "Code editor",
+      "summary": "GNOME's own editor, with a project picker, a terminal and a debugger in one window.",
+      "version": "50.0",
+      "status": "stable",
+      "origin": "ubuntu",
+      "upstream": {
+        "site": "https://packages.ubuntu.com/resolute/gnome-builder"
+      },
+      "compat": {
+        "usable_for": "GNOME's own editor, with a project picker, a terminal and a debugger in one window.",
+        "gaps": [],
+        "gaps_source": null,
+        "verified": [
+          {
+            "what": "In the 26.04 archive",
+            "detail": "gnome-builder 50.0",
+            "checked": "2026-12-13"
+          }
+        ],
+        "not_tested": [
+          "Not run on Zient yet.",
+          "Installed with apt, so it updates with the rest of the system."
+        ]
+      },
+      "install": {
+        "apt": {
+          "packages": [
+            "gnome-builder"
+          ]
+        }
+      },
+      "section": "development",
+      "keywords": [
+        "editor",
+        "ide",
+        "محرر",
+        "برمجة"
+      ],
+      "size_bytes": 2963630
+    },
+    {
+      "id": "neovim",
+      "name": "Neovim",
+      "category": "Code editor",
+      "summary": "The editor people who use it never leave, and the one they expect to find.",
+      "version": "0.11",
+      "status": "stable",
+      "origin": "ubuntu",
+      "upstream": {
+        "site": "https://packages.ubuntu.com/resolute/neovim"
+      },
+      "compat": {
+        "usable_for": "The editor people who use it never leave, and the one they expect to find.",
+        "gaps": [],
+        "gaps_source": null,
+        "verified": [
+          {
+            "what": "In the 26.04 archive",
+            "detail": "neovim 0.11",
+            "checked": "2026-12-13"
+          }
+        ],
+        "not_tested": [
+          "Not run on Zient yet.",
+          "Installed with apt, so it updates with the rest of the system."
+        ]
+      },
+      "install": {
+        "apt": {
+          "packages": [
+            "neovim"
+          ]
+        }
+      },
+      "section": "development",
+      "keywords": [
+        "editor",
+        "vim",
+        "محرر"
+      ],
+      "size_bytes": 2983368
+    },
+    {
+      "id": "tilix",
+      "name": "Terminal",
+      "category": "Development tools",
+      "summary": "A terminal that splits into panes and tabs, for when one window is not enough.",
+      "version": "1.9",
+      "status": "stable",
+      "origin": "ubuntu",
+      "upstream": {
+        "site": "https://packages.ubuntu.com/resolute/tilix"
+      },
+      "compat": {
+        "usable_for": "A terminal that splits into panes and tabs, for when one window is not enough.",
+        "gaps": [],
+        "gaps_source": null,
+        "verified": [
+          {
+            "what": "In the 26.04 archive",
+            "detail": "tilix 1.9",
+            "checked": "2026-12-13"
+          }
+        ],
+        "not_tested": [
+          "Not run on Zient yet.",
+          "Installed with apt, so it updates with the rest of the system."
+        ]
+      },
+      "install": {
+        "apt": {
+          "packages": [
+            "tilix"
+          ]
+        }
+      },
+      "section": "development",
+      "keywords": [
+        "terminal",
+        "shell",
+        "طرفية",
+        "تيرمينال"
+      ],
+      "size_bytes": 746444
+    },
+    {
+      "id": "git",
+      "name": "Git",
+      "category": "Development tools",
+      "summary": "Version control, with the command everyone types and the documentation that explains it.",
+      "version": "2.48",
+      "status": "stable",
+      "origin": "ubuntu",
+      "upstream": {
+        "site": "https://packages.ubuntu.com/resolute/git"
+      },
+      "compat": {
+        "usable_for": "Version control, with the command everyone types and the documentation that explains it.",
+        "gaps": [],
+        "gaps_source": null,
+        "verified": [
+          {
+            "what": "In the 26.04 archive",
+            "detail": "git 2.48",
+            "checked": "2026-12-13"
+          }
+        ],
+        "not_tested": [
+          "Not run on Zient yet.",
+          "Installed with apt, so it updates with the rest of the system."
+        ]
+      },
+      "install": {
+        "apt": {
+          "packages": [
+            "git"
+          ]
+        }
+      },
+      "section": "development",
+      "keywords": [
+        "git",
+        "version control",
+        "جيت"
+      ],
+      "size_bytes": 4227374
+    },
+    {
+      "id": "meld",
+      "name": "Meld",
+      "category": "Development tools",
+      "summary": "See what changed between two files or two folders, and merge it by clicking.",
+      "version": "3.22",
+      "status": "stable",
+      "origin": "ubuntu",
+      "upstream": {
+        "site": "https://packages.ubuntu.com/resolute/meld"
+      },
+      "compat": {
+        "usable_for": "See what changed between two files or two folders, and merge it by clicking.",
+        "gaps": [],
+        "gaps_source": null,
+        "verified": [
+          {
+            "what": "In the 26.04 archive",
+            "detail": "meld 3.22",
+            "checked": "2026-12-13"
+          }
+        ],
+        "not_tested": [
+          "Not run on Zient yet.",
+          "Installed with apt, so it updates with the rest of the system."
+        ]
+      },
+      "install": {
+        "apt": {
+          "packages": [
+            "meld"
+          ]
+        }
+      },
+      "section": "development",
+      "keywords": [
+        "diff",
+        "merge",
+        "مقارنة",
+        "دمج"
+      ],
+      "size_bytes": 591508
+    },
+    {
+      "id": "git-cola",
+      "name": "Git Cola",
+      "category": "Development tools",
+      "summary": "Git with a window: staging, committing, branching and history, without remembering the commands.",
+      "version": "4.9",
+      "status": "stable",
+      "origin": "ubuntu",
+      "upstream": {
+        "site": "https://packages.ubuntu.com/resolute/git-cola"
+      },
+      "compat": {
+        "usable_for": "Git with a window: staging, committing, branching and history, without remembering the commands.",
+        "gaps": [],
+        "gaps_source": null,
+        "verified": [
+          {
+            "what": "In the 26.04 archive",
+            "detail": "git-cola 4.9",
+            "checked": "2026-12-13"
+          }
+        ],
+        "not_tested": [
+          "Not run on Zient yet.",
+          "Installed with apt, so it updates with the rest of the system."
+        ]
+      },
+      "install": {
+        "apt": {
+          "packages": [
+            "git-cola"
+          ]
+        }
+      },
+      "section": "development",
+      "keywords": [
+        "git",
+        "gui",
+        "جيت"
+      ],
+      "size_bytes": 665306
+    },
+    {
+      "id": "podman",
+      "name": "Podman",
+      "category": "Development tools",
+      "summary": "Containers without a daemon and without root by default. The safer of the two container tools to hand someone.",
+      "version": "5.4",
+      "status": "stable",
+      "origin": "ubuntu",
+      "upstream": {
+        "site": "https://packages.ubuntu.com/resolute/podman"
+      },
+      "compat": {
+        "usable_for": "Containers without a daemon and without root by default. The safer of the two container tools to hand someone.",
+        "gaps": [],
+        "gaps_source": null,
+        "verified": [
+          {
+            "what": "In the 26.04 archive",
+            "detail": "podman 5.4",
+            "checked": "2026-12-13"
+          }
+        ],
+        "not_tested": [
+          "Not run on Zient yet.",
+          "Installed with apt, so it updates with the rest of the system."
+        ]
+      },
+      "install": {
+        "apt": {
+          "packages": [
+            "podman"
+          ]
+        }
+      },
+      "section": "development",
+      "keywords": [
+        "container",
+        "docker",
+        "حاويات"
+      ],
+      "size_bytes": 25818110
+    },
+    {
+      "id": "docker",
+      "name": "Docker",
+      "category": "Development tools",
+      "summary": "Docker Engine and its command line, for the projects and the tutorials that assume it.",
+      "version": "28.0",
+      "status": "stable",
+      "origin": "ubuntu",
+      "upstream": {
+        "site": "https://packages.ubuntu.com/resolute/docker.io"
+      },
+      "compat": {
+        "usable_for": "Docker Engine and its command line, for the projects and the tutorials that assume it.",
+        "gaps": [],
+        "gaps_source": null,
+        "verified": [
+          {
+            "what": "In the 26.04 archive",
+            "detail": "docker.io 28.0",
+            "checked": "2026-12-13"
+          }
+        ],
+        "not_tested": [
+          "Not run on Zient yet.",
+          "Installed with apt, so it updates with the rest of the system."
+        ]
+      },
+      "install": {
+        "apt": {
+          "packages": [
+            "docker.io"
+          ]
+        }
+      },
+      "section": "development",
+      "keywords": [
+        "container",
+        "docker",
+        "حاويات"
+      ],
+      "size_bytes": 35497526
+    },
+    {
+      "id": "postgresql",
+      "name": "PostgreSQL",
+      "category": "Development tools",
+      "summary": "The database most projects reach for first, installed and running on the local machine.",
+      "version": "17",
+      "status": "stable",
+      "origin": "ubuntu",
+      "upstream": {
+        "site": "https://packages.ubuntu.com/resolute/postgresql"
+      },
+      "compat": {
+        "usable_for": "The database most projects reach for first, installed and running on the local machine.",
+        "gaps": [],
+        "gaps_source": null,
+        "verified": [
+          {
+            "what": "In the 26.04 archive",
+            "detail": "postgresql 17",
+            "checked": "2026-12-13"
+          }
+        ],
+        "not_tested": [
+          "Not run on Zient yet.",
+          "Installed with apt, so it updates with the rest of the system."
+        ]
+      },
+      "install": {
+        "apt": {
+          "packages": [
+            "postgresql"
+          ]
+        }
+      },
+      "section": "development",
+      "keywords": [
+        "database",
+        "sql",
+        "postgres",
+        "قواعد بيانات"
+      ],
+      "size_is_lower_bound": true,
+      "size_bytes": 18610
+    },
+    {
+      "id": "sqlitebrowser",
+      "name": "DB Browser for SQLite",
+      "category": "Development tools",
+      "summary": "Open a SQLite file, look at the tables and run a query, without writing a line of code.",
+      "version": "3.13",
+      "status": "stable",
+      "origin": "ubuntu",
+      "upstream": {
+        "site": "https://packages.ubuntu.com/resolute/sqlitebrowser"
+      },
+      "compat": {
+        "usable_for": "Open a SQLite file, look at the tables and run a query, without writing a line of code.",
+        "gaps": [],
+        "gaps_source": null,
+        "verified": [
+          {
+            "what": "In the 26.04 archive",
+            "detail": "sqlitebrowser 3.13",
+            "checked": "2026-12-13"
+          }
+        ],
+        "not_tested": [
+          "Not run on Zient yet.",
+          "Installed with apt, so it updates with the rest of the system."
+        ]
+      },
+      "install": {
+        "apt": {
+          "packages": [
+            "sqlitebrowser"
+          ]
+        }
+      },
+      "section": "development",
+      "keywords": [
+        "sqlite",
+        "database",
+        "sql",
+        "قواعد بيانات"
+      ],
+      "size_bytes": 2328858
+    },
+    {
+      "id": "jupyter",
+      "name": "Jupyter",
+      "category": "Development tools",
+      "summary": "Notebooks, for Python work that is half code and half writing.",
+      "version": "7.3",
+      "status": "stable",
+      "origin": "ubuntu",
+      "upstream": {
+        "site": "https://packages.ubuntu.com/resolute/jupyter-notebook"
+      },
+      "compat": {
+        "usable_for": "Notebooks, for Python work that is half code and half writing.",
+        "gaps": [],
+        "gaps_source": null,
+        "verified": [
+          {
+            "what": "In the 26.04 archive",
+            "detail": "jupyter-notebook 7.3",
+            "checked": "2026-12-13"
+          }
+        ],
+        "not_tested": [
+          "Not run on Zient yet.",
+          "Installed with apt, so it updates with the rest of the system."
+        ]
+      },
+      "install": {
+        "apt": {
+          "packages": [
+            "jupyter-notebook"
+          ]
+        }
+      },
+      "section": "development",
+      "keywords": [
+        "notebook",
+        "python",
+        "data",
+        "دفاتر"
+      ],
+      "size_is_lower_bound": true,
+      "size_bytes": 10416
+    },
+    {
+      "id": "dbeaver",
+      "name": "DBeaver",
+      "category": "Development tools",
+      "summary": "One window for every database: PostgreSQL, MySQL, SQLite and the rest, with a query editor.",
+      "status": "stable",
+      "origin": "flathub",
+      "upstream": {
+        "site": "https://dbeaver.io/"
+      },
+      "compat": {
+        "usable_for": "One window for every database: PostgreSQL, MySQL, SQLite and the rest, with a query editor.",
+        "gaps": [],
+        "gaps_source": null,
+        "verified": [
+          {
+            "what": "On Flathub",
+            "detail": "io.dbeaver.DBeaverCommunity",
+            "checked": "2026-12-13"
+          }
+        ],
+        "not_tested": [
+          "Not run on Zient yet.",
+          "Installs from Flathub as a Flatpak, so it updates on its own."
+        ]
+      },
+      "install": {
+        "flatpak": {
+          "app_id": "io.dbeaver.DBeaverCommunity",
+          "remote": "flathub",
+          "branch": "stable"
+        }
+      },
+      "section": "development",
+      "keywords": [
+        "database",
+        "sql",
+        "قواعد بيانات"
+      ],
+      "size_unknown_reason": "a Flatpak's size is only known once the remote is added",
+      "screenshots": [
+        "https://dl.flathub.org/media/io/dbeaver/DBeaverCommunity/ce38e92152a7fe136a1649baf40d6675/screenshots/image-1_orig.png",
+        "https://dl.flathub.org/media/io/dbeaver/DBeaverCommunity/ce38e92152a7fe136a1649baf40d6675/screenshots/image-2_orig.png",
+        "https://dl.flathub.org/media/io/dbeaver/DBeaverCommunity/ce38e92152a7fe136a1649baf40d6675/screenshots/image-3_orig.png",
+        "https://dl.flathub.org/media/io/dbeaver/DBeaverCommunity/ce38e92152a7fe136a1649baf40d6675/screenshots/image-4_orig.png"
+      ]
+    },
+    {
+      "id": "bruno",
+      "name": "Bruno",
+      "category": "Development tools",
+      "summary": "An API client that keeps its collections in a folder you own, instead of in someone's cloud.",
+      "status": "stable",
+      "origin": "flathub",
+      "upstream": {
+        "site": "https://www.usebruno.com/"
+      },
+      "compat": {
+        "usable_for": "An API client that keeps its collections in a folder you own, instead of in someone's cloud.",
+        "gaps": [],
+        "gaps_source": null,
+        "verified": [
+          {
+            "what": "On Flathub",
+            "detail": "com.usebruno.Bruno",
+            "checked": "2026-12-13"
+          }
+        ],
+        "not_tested": [
+          "Not run on Zient yet.",
+          "Installs from Flathub as a Flatpak, so it updates on its own."
+        ]
+      },
+      "install": {
+        "flatpak": {
+          "app_id": "com.usebruno.Bruno",
+          "remote": "flathub",
+          "branch": "stable"
+        }
+      },
+      "section": "development",
+      "keywords": [
+        "api",
+        "rest",
+        "http",
+        "واجهات"
+      ],
+      "size_unknown_reason": "a Flatpak's size is only known once the remote is added",
+      "screenshots": [
+        "https://dl.flathub.org/media/com/usebruno/Bruno/44e5fedc1465875d8afb8eee8ea7fe1e/screenshots/image-1_orig.png"
+      ]
+    },
+    {
+      "id": "insomnia",
+      "name": "Insomnia",
+      "category": "Development tools",
+      "summary": "The other API client, for the people who already use it.",
+      "status": "stable",
+      "origin": "flathub",
+      "upstream": {
+        "site": "https://insomnia.rest/"
+      },
+      "compat": {
+        "usable_for": "The other API client, for the people who already use it.",
+        "gaps": [],
+        "gaps_source": null,
+        "verified": [
+          {
+            "what": "On Flathub",
+            "detail": "rest.insomnia.Insomnia",
+            "checked": "2026-12-13"
+          }
+        ],
+        "not_tested": [
+          "Not run on Zient yet.",
+          "Installs from Flathub as a Flatpak, so it updates on its own."
+        ]
+      },
+      "install": {
+        "flatpak": {
+          "app_id": "rest.insomnia.Insomnia",
+          "remote": "flathub",
+          "branch": "stable"
+        }
+      },
+      "section": "development",
+      "keywords": [
+        "api",
+        "rest",
+        "http",
+        "واجهات"
+      ],
+      "size_unknown_reason": "a Flatpak's size is only known once the remote is added",
+      "screenshots": [
+        "https://dl.flathub.org/media/rest/insomnia/Insomnia/022bfa713b450b74d4f42f9e453dc497/screenshots/image-1_orig.png"
+      ]
     }
   ],
   "sections": [
