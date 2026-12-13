@@ -1,0 +1,161 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: zient 26.04\n"
+"Language: ar\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=6; plural=(n==0 ? 0 : n==1 ? 1 : n==2 ? 2 : n%100>=3 && n%100<=10 ? 3 : n%100>=11 ? 4 : 5);\n"
+
+msgid "  ... and %d more"
+msgstr "  ... و%d أخرى"
+
+msgid "%d update(s) ready"
+msgstr "%d تحديث جاهز"
+
+msgid "A snapshot is taken first, so you can go back."
+msgstr "يتم أخذ snapshot أولًا، حتى تستطيع الرجوع."
+
+msgid "A snapshot is taken first."
+msgstr "يتم أخذ snapshot أولًا."
+
+msgid "Check the connection and try again. Nothing was changed."
+msgstr "تحقق من الاتصال وحاول مرة أخرى. لم يتغير شيء."
+
+msgid "Done"
+msgstr "تم"
+
+msgid "Download size: %s MB"
+msgstr "حجم التنزيل: %s ميجابايت"
+
+msgid "Everything is up to date"
+msgstr "كل شيء محدّث"
+
+msgid "Free some space and try again. Nothing was changed."
+msgstr "أفرغ بعض المساحة وحاول مرة أخرى. لم يتغير شيء."
+
+msgid "Go back to an earlier state (%s)"
+msgstr "الرجوع إلى حالة سابقة (%s)"
+
+msgid "Go back to before the update"
+msgstr "الرجوع إلى ما قبل التحديث"
+
+msgid "Install now"
+msgstr "تثبيت الآن"
+
+msgid "Installing"
+msgstr "جارٍ التثبيت"
+
+msgid "No updates are waiting."
+msgstr "لا توجد تحديثات منتظرة."
+
+msgid "One restart is needed when it finishes."
+msgstr "يلزم إعادة تشغيل واحدة بعد الانتهاء."
+
+msgid "Ready to go back"
+msgstr "جاهز للرجوع"
+
+msgid "Restart the machine and it will start from the previous state."
+msgstr "أعد تشغيل الجهاز وسيبدأ من الحالة السابقة."
+
+msgid "Restart to finish."
+msgstr "أعد التشغيل لإكمال التحديث."
+
+msgid "Return to an earlier state"
+msgstr "الرجوع إلى حالة سابقة"
+
+msgid "The previous state is saved. Use 'go back' to return to it."
+msgstr "الحالة السابقة محفوظة. استخدم «الرجوع» للعودة إليها."
+
+msgid "The update did not finish"
+msgstr "التحديث لم يكتمل"
+
+msgid "The update finished."
+msgstr "اكتمل التحديث."
+
+msgid "Time needed: about %d minute(s)"
+msgstr "الوقت المطلوب: حوالي %d دقيقة"
+
+msgid "Updates"
+msgstr "التحديثات"
+
+msgid "Wait for it to finish, then try again."
+msgstr "انتظر انتهاءه ثم حاول مرة أخرى."
+
+msgid "What is being installed"
+msgstr "ما سيتم تثبيته"
+
+msgid "a package failed to install"
+msgstr "فشل تثبيت إحدى الحزم"
+
+msgid "add --yes to install"
+msgstr "أضف --yes للتثبيت"
+
+msgid "another update is already running"
+msgstr "هناك تحديث آخر يعمل الآن"
+
+msgid "boot menu updated: %d snapshot(s)"
+msgstr "تم تحديث قائمة الإقلاع: %d snapshot"
+
+msgid "btrfs is not available; this system cannot snapshot"
+msgstr "btrfs غير متاح؛ هذا النظام لا يستطيع أخذ snapshots"
+
+msgid "could not delete %s"
+msgstr "تعذّر حذف %s"
+
+msgid "could not read the update list"
+msgstr "تعذّرت قراءة قائمة التحديثات"
+
+msgid "give a snapshot name or --latest"
+msgstr "أعطِ اسم snapshot أو --latest"
+
+msgid "no snapshot called %s"
+msgstr "لا يوجد snapshot بالاسم %s"
+
+msgid "no snapshots yet"
+msgstr "لا توجد snapshots بعد"
+
+msgid "nothing to prune"
+msgstr "لا شيء لحذفه"
+
+msgid "rollback is not installed"
+msgstr "أداة الرجوع غير مثبّتة"
+
+msgid "run: zient-update rollback"
+msgstr "نفّذ: zient-update rollback"
+
+msgid "snapshot taken: %s"
+msgstr "تم أخذ snapshot: %s"
+
+msgid "snapshots need root"
+msgstr "الـ snapshots تحتاج صلاحيات root"
+
+msgid "the boot menu is back to the normal entry"
+msgstr "قائمة الإقلاع رجعت للمدخل العادي"
+
+msgid "the network is not reachable"
+msgstr "الشبكة غير متاحة"
+
+msgid "the next boot will start from %s"
+msgstr "الإقلاع القادم سيبدأ من %s"
+
+msgid "the package manager stopped"
+msgstr "توقف مدير الحزم"
+
+msgid "the package manager stopped without a clear reason"
+msgstr "توقف مدير الحزم دون سبب واضح"
+
+msgid "the snapshot failed; the package transaction should not continue"
+msgstr "فشل أخذ الـ snapshot؛ ولا يجب أن تكمل عملية الحزم"
+
+msgid "the update window needs GTK4 and libadwaita: %s"
+msgstr "نافذة التحديث تحتاج GTK4 وlibadwaita: %s"
+
+msgid "there is no disk space left"
+msgstr "لا توجد مساحة على القرص"
+
+msgid "there is nothing to go back to yet"
+msgstr "لا يوجد شيء للرجوع إليه بعد"
+
+msgid "your current system stays on disk, unchanged"
+msgstr "نظامك الحالي يبقى على القرص دون تغيير"

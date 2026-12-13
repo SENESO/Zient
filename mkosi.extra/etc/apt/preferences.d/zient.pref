@@ -1,0 +1,18 @@
+# Which archive a package may come from.
+#
+# Rule 1: if Zient republishes a package, Zient's copy wins. Same version,
+# same bits as Canonical's, signed with Zient's key instead of Canonical's.
+Package: *
+Pin: origin "repo.zient.io"
+Pin-Priority: 1000
+
+# Rule 2: these packages may never come from Ubuntu's archive, even when
+# Zient's repository is unreachable. apt will keep the installed version and
+# report nothing to upgrade rather than quietly fall back.
+#
+# The cost is explicit: if repo.zient.io is down, these do not update at all.
+# That is the trade the product makes: the user's machine never installs a
+# package from an archive Zient did not sign and did not test.
+Package: zient-* wine* winetricks* firefox* linux-image-* linux-headers-* linux-modules-*
+Pin: release o=Ubuntu
+Pin-Priority: -1

@@ -1,0 +1,108 @@
+#!/usr/bin/env python3
+"""Go back to the state before an update, from a button or from a menu entry.
+
+zient-rollback list             what can be returned to
+zient-rollback use <snapshot>   boot into it from now on
+zient-rollback use --latest     the newest snapshot
+zient-rollback normal           stop booting the snapshot
+
+It works by writing zient_default into grub's environment block; the boot menu
+reads it and picks that entry. The snapshot is booted read-write, so the
+machine comes back exactly as it was and keeps working. Nothing is deleted:
+the state the user left is still on disk as another snapshot.
+"""
+
+import argparse
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import zientsnapshot as snap  # noqa: E402
+
+_ = snap._
+
+
+def read_env():
+    try:
+        return snap.parse_grubenv(snap.GRUBENV.read_text(encoding="utf-8", errors="replace"))
+    except OSError:
+        return {}
+
+
+def write_env(values, dry_run=False):
+    block = snap.write_grubenv(values)
+    if dry_run:
+        print(f"would write {snap.GRUBENV} with zient_default={values.get('zient_default', '')!r}")
+        return 0
+    snap.GRUBENV.parent.mkdir(parents=True, exist_ok=True)
+    snap.GRUBENV.write_text(block, encoding="utf-8")
+    return 0
+
+
+def cmd_list(args):
+    snapshots = snap.list_snapshots()
+    current = read_env().get("zient_default", "")
+    if not snapshots:
+        print(_("no snapshots yet"))
+        return 0
+    for name in snapshots:
+        marker = "*" if current == f"zient-snapshot-{name}" else " "
+        print(f"{marker} {name}")
+    return 0
+
+
+def cmd_use(args):
+    snapshots = snap.list_snapshots()
+    if not snapshots:
+        print(_("there is nothing to go back to yet"), file=sys.stderr)
+        return 2
+    if args.latest:
+        chosen = snapshots[0]
+    elif args.snapshot in snapshots:
+        chosen = args.snapshot
+    else:
+        print(_("no snapshot called %s") % args.snapshot, file=sys.stderr)
+        return 2
+
+    values = read_env()
+    values["zient_default"] = f"zient-snapshot-{chosen}"
+    write_env(values, dry_run=args.dry_run)
+    print(_("the next boot will start from %s") % chosen)
+    print(_("your current system stays on disk, unchanged"))
+    return 0
+
+
+def cmd_normal(args):
+    values = read_env()
+    values.pop("zient_default", None)
+    write_env(values, dry_run=args.dry_run)
+    print(_("the boot menu is back to the normal entry"))
+    return 0
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(prog="zient-rollback", description=__doc__.splitlines()[0])
+    sub = parser.add_subparsers(dest="command", required=True)
+    sub.add_parser("list", help="list snapshots")
+    p_use = sub.add_parser("use", help="boot into a snapshot")
+    p_use.add_argument("snapshot", nargs="?")
+    p_use.add_argument("--latest", action="store_true")
+    p_use.add_argument("--dry-run", action="store_true")
+    p_norm = sub.add_parser("normal", help="stop booting the snapshot")
+    p_norm.add_argument("--dry-run", action="store_true")
+
+    args = parser.parse_args(argv)
+    if args.command == "list":
+        return cmd_list(args)
+    if args.command == "use":
+        if not args.latest and not args.snapshot:
+            print(_("give a snapshot name or --latest"), file=sys.stderr)
+            return 2
+        return cmd_use(args)
+    if args.command == "normal":
+        return cmd_normal(args)
+    return 2
+
+
+if __name__ == "__main__":
+    sys.exit(main())

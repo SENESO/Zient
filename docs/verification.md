@@ -168,6 +168,23 @@ ToolsTreePackages=debian-archive-keyring ubuntu-keyring
 
 الـ Makefile كان بيكتب `mkosi -p live`، و`-p` في mkosi معناها `--package` مش `--profile`، فكانت بتضيف باكيدج اسمه `live` بدل ما تفعّل البروفايل. اتأكدت من ده بـ `mkosi summary` (البروفايل ماكانش بيتحمّل و`calamares` مش في القايمة)، واتصلحت لـ `--profile=live` واتأكدت إن `calamares` بقى موجود.
 
+### ٧. مسار التحديث
+
+اتجرب فعلًا:
+
+- `repo/scripts/zient-repo-key.sh` — اشتغل من الأول لآخر مرة بـ `gpg` حقيقي: طلع مفتاح ed25519، صدّر `zient-archive-keyring.gpg`، وطلع نفس الـ fingerprint في التاني. لما اتنفّذ تاني رفض يعمل مفتاح جديد وخرج بـ exit 1.
+- `repo/scripts/zient-repo-sync.sh --dry-run` — طلع نفس ترتيب aptly (mirror، snapshot، merge، publish) من غير ما يلمس حاجة، ورفض يـ publish من غير `-gpg-key`.
+- `zient-repo-enable` — على جهاز من غير keyring: خرج بـ exit 2 وقال `the Zient keyring is not installed yet` وما كتبش `/etc/apt/sources.list.d/zient.list`.
+- `zient-snapshot` / `zient-rollback` — على مجلد snapshots مزيّف: list فاضي، list بعد snapshotين، `use --latest`، `use <name>`، `normal`، واسم مش موجود → exit 2. الـ grubenv اتكتب ١٠٢٤ بايت بالظبط زي ما GRUB متوقع.
+- `zientupdate.py` — على fixture لـ `apt-get -s dist-upgrade` حقيقي: قرا الحزم، حسب حجم التنزيل، قدّر الوقت، وطلع رسالة الفشل الصح لكل نوع خطأ.
+
+ما اتجربش، ومحتاج تركيب حقيقي:
+
+- إن الـ `DPkg::Pre-Invoke` hook بيعمل btrfs subvolume فعلًا جوه الصورة. الـ hook اتأكد إنه في المكان الصح وفي الـ syntax الصح، بس مفيش btrfs هنا.
+- إن GRUB بيقلع من الـ snapshot. `snapshots.cfg` اتولد من سطور `grub.cfg` حقيقية من mkosi، بس مفيش إقلاع.
+- إن الـ aptly publish بيتقرا من جهاز فيه المفتاح (`repo.zient.io` مش موجود لسه).
+- إن التحديث بيكمل من الأول لآخر مرة على نظام شغال.
+
 ### حاجات تانية ما اتجربتش
 
 - plymouth: مفيش plymouth runtime في البيئة. الـ `.script` مكتوب بالـ spec بس مش متأكد ١٠٠٪ من الـ syntax.

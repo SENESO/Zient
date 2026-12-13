@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Updates
+Name[ar]=التحديثات
+Comment=See what is waiting, install it, or go back
+Comment[ar]=اعرف التحديثات المنتظرة، ثبّتها، أو ارجع للخلف
+Exec=/usr/lib/zient/update/zient-update-gui
+Icon=software-update-available
+Terminal=false
+Categories=System;

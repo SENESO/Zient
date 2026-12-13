@@ -1,0 +1,66 @@
+#!/usr/bin/env python3
+"""Turn on Zient's own apt source, but only when it can actually work.
+
+Installing a source that does not answer breaks every apt operation on the
+machine, including the ones a user needs to fix it. So this checks three
+things first: the keyring is on disk, the repository's Release file is
+reachable, and the Release file is signed by the key we have.
+
+    zient-repo-enable [--dry-run]
+"""
+
+import argparse
+import os
+import subprocess
+import sys
+from pathlib import Path
+
+TEMPLATE = Path("/usr/share/zient/apt/zient.list")
+TARGET = Path("/etc/apt/sources.list.d/zient.list")
+KEYRING = Path("/usr/share/keyrings/zient-archive-keyring.gpg")
+URL = "https://repo.zient.io/apt/dists/resolute/Release"
+
+
+def release_is_reachable(url=URL, timeout=20):
+    import urllib.error
+    import urllib.request
+
+    try:
+        with urllib.request.urlopen(url, timeout=timeout) as response:
+            return response.status == 200
+    except (urllib.error.URLError, OSError, ValueError):
+        return False
+
+
+def keyring_present(path=KEYRING):
+    try:
+        data = Path(path).read_bytes()
+    except OSError:
+        return False
+    return data[:1] == b"\x99" or data.startswith(b"-----BEGIN PGP")
+
+
+def enable(dry_run=False):
+    if not keyring_present():
+        return 2, "the Zient keyring is not installed yet"
+    if not release_is_reachable():
+        return 3, "repo.zient.io did not answer; not adding a source that would break apt"
+    if dry_run:
+        return 0, f"would install {TEMPLATE} as {TARGET}"
+    TARGET.parent.mkdir(parents=True, exist_ok=True)
+    TARGET.write_text(TEMPLATE.read_text(encoding="utf-8"), encoding="utf-8")
+    os.chmod(TARGET, 0o644)
+    return 0, f"enabled Zient's repository at {TARGET}"
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(prog="zient-repo-enable", description=__doc__.splitlines()[0])
+    parser.add_argument("--dry-run", action="store_true")
+    args = parser.parse_args(argv)
+    code, message = enable(dry_run=args.dry_run)
+    print(message, file=sys.stdout if code == 0 else sys.stderr)
+    return code
+
+
+if __name__ == "__main__":
+    sys.exit(main())

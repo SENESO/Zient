@@ -1,0 +1,123 @@
+#!/usr/bin/env python3
+"""Install the waiting updates, with a snapshot first and a way back after.
+
+    zient-update check [--json]     what is waiting, in words
+    zient-update apply [--yes]      do it
+    zient-update rollback           go back to before the last update
+
+The apt hook in /etc/apt/apt.conf.d/80-zient-snapshot takes the snapshot; this
+program only decides what to show and what to run.
+"""
+
+import argparse
+import json
+import subprocess
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import zientupdate as upd  # noqa: E402
+
+_ = upd._
+
+
+def simulate():
+    result = subprocess.run(
+        ["apt-get", "-s", "dist-upgrade"],
+        capture_output=True,
+        text=True,
+        env={"DEBIAN_FRONTEND": "noninteractive", "LC_ALL": "C", "PATH": "/usr/sbin:/usr/bin:/sbin:/bin"},
+    )
+    if result.returncode != 0:
+        return None, (result.stderr or result.stdout)
+    return upd.parse_simulate(result.stdout), ""
+
+
+def cmd_check(args):
+    plan, error = simulate()
+    if plan is None:
+        print(_("could not read the update list"), file=sys.stderr)
+        print(error.strip()[-500:], file=sys.stderr)
+        return 2
+    description = upd.describe(plan)
+    if args.json:
+        print(json.dumps({"plan": plan, "description": description}, ensure_ascii=False, indent=2))
+        return 0
+    print(description["headline"])
+    for line in description["lines"]:
+        print("  " + line)
+    if plan["count"]:
+        for package in plan["packages"][: args.limit]:
+            print(f"  - {package['name']} {package['from']} -> {package['to']}")
+        if plan["count"] > args.limit:
+            print(_("  ... and %d more") % (plan["count"] - args.limit))
+    return 0
+
+
+def cmd_apply(args):
+    plan, error = simulate()
+    if plan is None:
+        print(_("could not read the update list"), file=sys.stderr)
+        return 2
+    if plan["count"] == 0:
+        print(_("Everything is up to date"))
+        return 0
+
+    description = upd.describe(plan)
+    print(description["headline"])
+    for line in description["lines"]:
+        print("  " + line)
+
+    if not args.yes:
+        print(_("add --yes to install"))
+        return 0
+
+    result = subprocess.run(["apt-get", "-y", "dist-upgrade"], text=True)
+    advice = upd.failure_advice(result.returncode, "")
+    if advice:
+        print("")
+        print(advice["headline"])
+        print("  " + advice["cause"])
+        print("  " + advice["advice"])
+        print("  " + _("run: zient-update rollback"))
+        return result.returncode
+
+    print(_("The update finished."))
+    if plan["reboot"]:
+        print(_("Restart to finish."))
+    return 0
+
+
+def cmd_rollback(args):
+    target = Path("/usr/bin/zient-rollback")
+    if not target.exists():
+        print(_("rollback is not installed"), file=sys.stderr)
+        return 2
+    return subprocess.run([str(target), "use", "--latest"]).returncode
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(prog="zient-update", description=__doc__.splitlines()[0])
+    sub = parser.add_subparsers(dest="command", required=True)
+
+    p_check = sub.add_parser("check", help="what is waiting")
+    p_check.add_argument("--json", action="store_true")
+    p_check.add_argument("--limit", type=int, default=15)
+
+    p_apply = sub.add_parser("apply", help="install the updates")
+    p_apply.add_argument("--yes", action="store_true")
+
+    sub.add_parser("rollback", help="go back to before the last update")
+
+    args = parser.parse_args(argv)
+    if args.command == "check":
+        return cmd_check(args)
+    if args.command == "apply":
+        return cmd_apply(args)
+    if args.command == "rollback":
+        return cmd_rollback(args)
+    return 2
+
+
+if __name__ == "__main__":
+    sys.exit(main())

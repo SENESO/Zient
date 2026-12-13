@@ -1,0 +1,12 @@
+[Unit]
+Description=Daily Zient repository sync
+
+[Timer]
+# Canonical publishes security updates through the day; once a day is the
+# floor, not the ceiling. Run at 03:00 UTC and catch up after a reboot.
+OnCalendar=*-*-* 03:00:00 UTC
+Persistent=true
+RandomizedDelaySec=30m
+
+[Install]
+WantedBy=timers.target

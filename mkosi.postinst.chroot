@@ -54,7 +54,11 @@ say "enabled first-boot setup, default target graphical"
 for pair in "zient-files:/usr/lib/zient/files/zient-files" \
             "zient-wine:/usr/lib/zient/wine/zient-wine" \
             "zient-hwd:/usr/lib/zient/hwd/zient-hwd" \
-            "zient-firstrun:/usr/lib/zient/firstrun/zient-firstrun"; do
+            "zient-firstrun:/usr/lib/zient/firstrun/zient-firstrun" \
+            "zient-update:/usr/lib/zient/update/zient-update" \
+            "zient-snapshot:/usr/lib/zient/update/zient-snapshot" \
+            "zient-rollback:/usr/lib/zient/update/zient-rollback" \
+            "zient-repo-enable:/usr/lib/zient/update/zient-repo-enable"; do
     name=${pair%%:*}
     target=${pair#*:}
     ln -sf "$target" "/usr/bin/$name"

@@ -1,0 +1,151 @@
+#!/usr/bin/env python3
+"""The update window: what is being installed, how long, and what happens if it
+fails. Every sentence comes from zientupdate.py; this file only draws them.
+"""
+
+import subprocess
+import sys
+import threading
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import zientupdate as upd  # noqa: E402
+
+try:
+    import gi
+
+    gi.require_version("Gtk", "4.0")
+    gi.require_version("Adw", "1")
+    from gi.repository import Adw, GLib, Gtk
+except (ImportError, ValueError) as error:  # pragma: no cover - needs a desktop
+    print(upd._("the update window needs GTK4 and libadwaita: %s") % error, file=sys.stderr)
+    sys.exit(2)
+
+_ = upd._
+
+
+def simulate():
+    result = subprocess.run(
+        ["apt-get", "-s", "dist-upgrade"],
+        capture_output=True,
+        text=True,
+        env={"DEBIAN_FRONTEND": "noninteractive", "LC_ALL": "C", "PATH": "/usr/sbin:/usr/bin:/sbin:/bin"},
+    )
+    return upd.parse_simulate(result.stdout) if result.returncode == 0 else None
+
+
+class UpdateWindow(Adw.ApplicationWindow):
+    def __init__(self, application):
+        super().__init__(application=application, title=_("Updates"))
+        self.set_default_size(620, 560)
+        self.plan = simulate()
+
+        toolbar = Adw.ToolbarView()
+        toolbar.add_top_bar(Adw.HeaderBar())
+        self.stack = Gtk.Stack()
+        self.stack.add_named(self.build_summary(), "summary")
+        toolbar.set_content(self.stack)
+        self.set_content(toolbar)
+
+    def build_summary(self):
+        box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=16)
+        for margin in ("set_margin_top", "set_margin_bottom", "set_margin_start", "set_margin_end"):
+            getattr(box, margin)(24)
+
+        if self.plan is None:
+            box.append(Adw.StatusPage(
+                title=_("could not read the update list"),
+                icon_name="dialog-warning-symbolic",
+            ))
+            return box
+
+        description = upd.describe(self.plan)
+        heading = Gtk.Label(label=description["headline"])
+        heading.add_css_class("title-1")
+        heading.set_xalign(0)
+        heading.set_wrap(True)
+        box.append(heading)
+
+        for line in description["lines"]:
+            label = Gtk.Label(label=line)
+            label.set_xalign(0)
+            label.set_wrap(True)
+            box.append(label)
+
+        if self.plan["count"]:
+            group = Adw.PreferencesGroup(title=_("What is being installed"))
+            for package in self.plan["packages"][:25]:
+                group.add(Adw.ActionRow(
+                    title=package["name"],
+                    subtitle=f"{package['from']} -> {package['to']}",
+                ))
+            box.append(group)
+
+            install = Gtk.Button(label=_("Install now"))
+            install.add_css_class("suggested-action")
+            install.set_halign(Gtk.Align.END)
+            install.connect("clicked", self.on_install)
+            box.append(install)
+        return box
+
+    def on_install(self, _button):
+        page = Adw.StatusPage(title=_("Installing"), description=_("A snapshot is taken first."))
+        spinner = Gtk.Spinner()
+        spinner.set_size_request(48, 48)
+        spinner.start()
+        page.set_child(spinner)
+        self.stack.add_named(page, "progress")
+        self.stack.set_visible_child_name("progress")
+
+        def worker():
+            result = subprocess.run(["apt-get", "-y", "dist-upgrade"], capture_output=True, text=True)
+            GLib.idle_add(self.show_result, result)
+            return False
+
+        threading.Thread(target=worker, daemon=True).start()
+
+    def show_result(self, process):
+        if process.returncode == 0:
+            text = _("Restart to finish.") if self.plan["reboot"] else _("The update finished.")
+            page = Adw.StatusPage(title=_("Done"), description=text, icon_name="object-select-symbolic")
+        else:
+            advice = upd.failure_advice(process.returncode, (process.stderr or "") + (process.stdout or ""))
+            page = Adw.StatusPage(
+                title=advice["headline"],
+                description=f"{advice['cause']}\n{advice['advice']}",
+                icon_name="dialog-warning-symbolic",
+            )
+            if advice["can_roll_back"]:
+                button = Gtk.Button(label=_("Go back to before the update"))
+                button.add_css_class("destructive-action")
+                button.connect("clicked", self.on_rollback)
+                page.set_child(button)
+        self.stack.add_named(page, "result")
+        self.stack.set_visible_child_name("result")
+        return False
+
+    def on_rollback(self, _button):
+        subprocess.run(["/usr/bin/zient-rollback", "use", "--latest"])
+        page = Adw.StatusPage(
+            title=_("Ready to go back"),
+            description=_("Restart the machine and it will start from the previous state."),
+            icon_name="go-previous-symbolic",
+        )
+        self.stack.add_named(page, "rollback")
+        self.stack.set_visible_child_name("rollback")
+
+
+class UpdateApplication(Adw.Application):
+    def __init__(self):
+        super().__init__(application_id="io.zient.Update")
+
+    def do_activate(self):
+        UpdateWindow(self).present()
+
+
+def main():
+    return UpdateApplication().run([sys.argv[0]])
+
+
+if __name__ == "__main__":
+    sys.exit(main())

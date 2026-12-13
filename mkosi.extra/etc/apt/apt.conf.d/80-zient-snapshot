@@ -1,0 +1,7 @@
+// Take a snapshot before dpkg touches anything, and abort the transaction if
+// the snapshot fails. A half-upgraded machine with no way back is the one
+// failure mode this product cannot afford.
+//
+// The hook runs for every apt/dpkg invocation, including the ones a person
+// triggers by double-clicking a .deb.
+DPkg::Pre-Invoke { "/usr/bin/zient-snapshot create --reason before-upgrade || exit 1"; };

@@ -49,6 +49,9 @@ msgstr "لا يوجد recipe مجرّبة لهذا البرنامج في Zient �
 msgid "abis"
 msgstr "معماريات المعالج"
 
+msgid "add --yes to install"
+msgstr "أضف --yes للتثبيت"
+
 msgid "android package"
 msgstr "حزمة أندرويد"
 
@@ -130,6 +133,9 @@ msgstr "المصدر"
 msgid "status"
 msgstr "الحالة"
 
+msgid "the graphical front-end needs GTK4 and libadwaita: %s"
+msgstr "الواجهة الرسومية تحتاج GTK4 وlibadwaita: %s"
+
 msgid "the installer stopped without saying why"
 msgstr "توقف المثبّت دون توضيح السبب"
 
@@ -157,6 +163,9 @@ msgstr "هذا الملف غير موجود"
 msgid "this file has no AppImage marker; it may be a plain binary"
 msgstr "لا توجد علامة AppImage في هذا الملف؛ قد يكون برنامجًا عاديًا"
 
+msgid "this file has no install action"
+msgstr "هذا الملف ليس له إجراء تثبيت"
+
 msgid "this file looks like a deb but cannot be read: %s"
 msgstr "هذا الملف يبدو حزمة deb لكن تعذّرت قراءته: %s"
 
@@ -171,6 +180,9 @@ msgstr "هذا ليس AppImage، بل ملف ELF بدون علامة AppImage"
 
 msgid "this machine"
 msgstr "هذا الجهاز"
+
+msgid "this needs root and pkexec is not installed"
+msgstr "هذا يحتاج صلاحيات root وpkexec غير مثبّت"
 
 msgid "this package is built for %s and this machine is %s"
 msgstr "هذه الحزمة مبنية لـ %s وهذا الجهاز %s"

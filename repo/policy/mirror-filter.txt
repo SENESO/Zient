@@ -1,0 +1,9 @@
+# aptly package query used when mirroring Canonical's pockets.
+# Anything not matched here is never downloaded, never republished, and can
+# therefore never be installed from Zient's repository.
+#
+# The default is "everything except debug symbols". Widening or narrowing this
+# is a bandwidth and disk decision, not a correctness one: whatever is missing
+# here is still available from Ubuntu's archive for the packages Zient does not
+# pin to itself (see /etc/apt/preferences.d/zient.pref on the client).
+!Name (% *-dbgsym)

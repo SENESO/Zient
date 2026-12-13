@@ -1,0 +1,8 @@
+# Zient's own repository. This file is a template on purpose: it is NOT
+# installed in /etc/apt/sources.list.d until the keyring is present and the
+# repository answers, because an unreachable source makes every `apt update`
+# on the machine fail.
+#
+# zient-repo-enable installs it. The pinning that decides what may come from
+# where is already active, in /etc/apt/preferences.d/zient.pref.
+deb [signed-by=/usr/share/keyrings/zient-archive-keyring.gpg] https://repo.zient.io/apt resolute main

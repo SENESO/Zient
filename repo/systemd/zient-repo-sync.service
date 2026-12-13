@@ -1,0 +1,18 @@
+[Unit]
+Description=Zient repository sync: pull Canonical's updates and republish them
+Documentation=https://zient.io/docs/repository
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=zient-repo
+Group=zient-repo
+Environment=GNUPGHOME=/srv/zient-repo/gnupg
+Environment=SERIES=resolute
+ExecStart=/srv/zient-repo/bin/zient-repo-sync.sh
+TimeoutStartSec=6h
+# The signing key is on this host; nothing here needs the network inbound.
+PrivateTmp=yes
+ProtectSystem=strict
+ReadWritePaths=/srv/zient-repo

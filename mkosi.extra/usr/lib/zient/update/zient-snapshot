@@ -1,0 +1,129 @@
+#!/usr/bin/env python3
+"""Take, list and prune btrfs snapshots of the running system.
+
+zient-snapshot create            snapshot now, before a package transaction
+zient-snapshot list              what can be returned to
+zient-snapshot refresh           rewrite the boot menu from the snapshots
+zient-snapshot prune --keep 10   drop the oldest, never the newest
+
+Snapshots are read-only subvolumes under /.snapshots. They are taken before
+every apt transaction by the hook in /etc/apt/apt.conf.d/80-zient-snapshot.
+"""
+
+import argparse
+import os
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import zientsnapshot as snap  # noqa: E402
+
+_ = snap._
+
+
+def boot_entry():
+    """The linux and initrd lines of the machine's own working boot entry."""
+    for path in (snap.GRUB_SNAPSHOTS.parent / "grub.cfg", Path("/efi/grub/grub.cfg"), Path("/boot/grub/grub.cfg")):
+        try:
+            text = path.read_text(encoding="utf-8", errors="replace")
+        except OSError:
+            continue
+        linux, initrds = snap.parse_boot_lines(text)
+        if linux:
+            return linux, initrds
+    return [], []
+
+
+def refresh(dry_run=False):
+    linux, initrds = boot_entry()
+    config = snap.grub_config(snap.list_snapshots(), linux, initrds)
+    if dry_run:
+        print(f"would write {snap.GRUB_SNAPSHOTS} ({len(snap.list_snapshots())} snapshots)")
+        return 0
+    snap.GRUB_SNAPSHOTS.parent.mkdir(parents=True, exist_ok=True)
+    snap.GRUB_SNAPSHOTS.write_text(config, encoding="utf-8")
+    print(_("boot menu updated: %d snapshot(s)") % len(snap.list_snapshots()))
+    return 0
+
+
+def cmd_create(args):
+    if not snap.btrfs_available() and not args.dry_run:
+        print(_("btrfs is not available; this system cannot snapshot"), file=sys.stderr)
+        return 2
+    if not args.dry_run and os.geteuid() != 0:
+        print(_("snapshots need root"), file=sys.stderr)
+        return 2
+    snap.SNAPSHOT_DIR.mkdir(parents=True, exist_ok=True)
+    identifier = snap.snapshot_id(args.reason)
+    target = snap.SNAPSHOT_DIR / identifier
+    if args.dry_run:
+        print("would run: " + " ".join(snap.snapshot_command(identifier)))
+        return 0
+    result = subprocess.run(snap.snapshot_command(identifier))
+    if result.returncode != 0:
+        print(_("the snapshot failed; the package transaction should not continue"), file=sys.stderr)
+        return result.returncode
+    print(_("snapshot taken: %s") % identifier)
+    refresh()
+    return 0
+
+
+def cmd_list(args):
+    snapshots = snap.list_snapshots()
+    if not snapshots:
+        print(_("no snapshots yet"))
+        return 0
+    for name in snapshots:
+        print(name)
+    return 0
+
+
+def cmd_prune(args):
+    snapshots = snap.list_snapshots()
+    victims = snap.prune_plan(snapshots, keep=args.keep)
+    if not victims:
+        print(_("nothing to prune"))
+        return 0
+    for name in victims:
+        if args.dry_run:
+            print("would delete " + str(snap.SNAPSHOT_DIR / name))
+            continue
+        result = subprocess.run(["btrfs", "subvolume", "delete", str(snap.SNAPSHOT_DIR / name)])
+        if result.returncode != 0:
+            print(_("could not delete %s") % name, file=sys.stderr)
+    if not args.dry_run:
+        refresh()
+    return 0
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(prog="zient-snapshot", description=__doc__.splitlines()[0])
+    sub = parser.add_subparsers(dest="command", required=True)
+
+    p_create = sub.add_parser("create", help="take a snapshot now")
+    p_create.add_argument("--reason", default="manual")
+    p_create.add_argument("--dry-run", action="store_true")
+
+    sub.add_parser("list", help="list snapshots")
+    sub.add_parser("refresh", help="rewrite the boot menu")
+
+    p_prune = sub.add_parser("prune", help="delete old snapshots")
+    p_prune.add_argument("--keep", type=int, default=10)
+    p_prune.add_argument("--dry-run", action="store_true")
+
+    args = parser.parse_args(argv)
+    if args.command == "create":
+        return cmd_create(args)
+    if args.command == "list":
+        return cmd_list(args)
+    if args.command == "refresh":
+        return refresh()
+    if args.command == "prune":
+        return cmd_prune(args)
+    return 2
+
+
+if __name__ == "__main__":
+    sys.exit(main())

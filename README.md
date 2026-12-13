@@ -63,12 +63,15 @@ zient/
 ├── mkosi.extra/usr/lib/zient/firstrun/  # معالج أول تشغيل
 ├── mkosi.extra/usr/share/applications/  # .desktop + mimeapps.list
 ├── mkosi.sandbox/etc/apt/         # repo Mozilla وقت البناء (قبل تركيب الحزم)
+├── repo/                          # الريبو بتاعنا: aptly + مفتاح + sync + systemd
+├── mkosi.extra/etc/apt/           # pinning: zient.pref + 80-zient-snapshot
+├── mkosi.extra/usr/lib/zient/update/  # التحديث والـ snapshots والـ rollback
 ├── locale/ar/LC_MESSAGES/*.po     # الكاتالوج العربي (المصدر)
 ├── tools/po2mo.py                 # يترجم .po لـ .mo من غير gettext
 ├── .github/workflows/image.yml    # بناء + إقلاع على runner
 ├── branding/                      # مصادر التصميم + اللي لازم يتبدل
 ├── docs/{decisions,verification}.md
-├── tests/                         # ٤٨ اختبار + fixtures
+├── tests/                         # ١٤٢ اختبار + fixtures
 ├── Makefile
 └── README.md
 ```
@@ -247,6 +250,10 @@ UnifiedKernelImages=none
 - الـ runner بيثبّت recipe كاملة على wine وwinetricks مزيّفين: prefix، overrides، installer args، launcher `.desktop`.
 - `zient-hwd` اشتغل على جهاز حقيقي وطلع بصمة وخطة.
 - الـ branding: الصور rendered واتشافت، والـ YAML والـ INI والـ plymouth script اتفحصوا.
+- سكربت مفتاح الريبو اشتغل من الأول لآخر مرة بـ gpg حقيقي: طلع مفتاح، صدّر الـ keyring، ورفض يعمل مفتاح تاني.
+- `zient-repo-sync` بيطلع الـ mirror والـ snapshot والـ publish صح في dry-run.
+- `zient-rollback` و`zient-snapshot` اشتغلوا على مجلد snapshots مزيّف: list، use، normal، واسم مش موجود.
+- `zientupdate.py` بيقرا `apt-get -s dist-upgrade` الحقيقي (fixture) وبيطلع الحجم والوقت وقائمة اللي هيتثبت.
 
 ما اتأكدتش:
 
@@ -254,6 +261,8 @@ UnifiedKernelImages=none
 - إن الصورة بتقلع على جهاز حقيقي، أو إن Secure Boot بيقبلها.
 - إن شاشة plymouth أو قايمة GRUB بتظهر صح.
 - إن Calamares بيقرا الـ branding (محتاج installer كامل).
+- إن الـ snapshot بيتعمل فعلًا على btrfs، وإن GRUB بيقلع من snapshot. الاتنين محتاجين تركيب حقيقي.
+- إن الـ update بيخلص من أول لآخر مرة على نظام شغال.
 
 ---
 
@@ -290,6 +299,11 @@ UnifiedKernelImages=none
 | `zient-hwd` | `usr/lib/zient/hwd/zient-hwd` | مخرجات البصمة والخطة |
 | `zient-firstboot` | `usr/lib/zient/firstboot/zient-firstboot` | تقرير أول تشغيل |
 | `zient-wine` | `usr/lib/zient/wine/zient-wine` | الأخطاء والرسائل وخطوات الخطة |
+| `zient-files` | `usr/lib/zient/files/zientfiles.py` + `zient-files` | معالج الملفات: الأنواع، الخطوات، الأخطاء |
+| `zient-firstrun` | `usr/lib/zient/firstrun/zientfirstrun.py` + `zient-firstrun` | معالج أول تشغيل |
+| `zient-update` | `usr/lib/zient/update/zient*.py` + `zient-update*` | التحديث والـ snapshots والـ rollback |
+
+الكاتالوج العربي كامل: ٢٤٨ رسالة في ٦ domains، والاختبارات بتفشل لو رسالة واحدة فاضية أو لو `%s` ضاعت في الترجمة.
 
 اللي **مش** مترجم عن قصد: أسماء الحزم، مسارات الملفات، أوامر الشل (`$ ...`)، وأسطر الـ log. رسالة خطأ مترجمة بمسار ملف متترجم هي رسالة مش قابلة للبحث.
 
@@ -337,7 +351,64 @@ Calamares شغّال بـ Qt، فترجمته `.ts` مش `.po`: `usr/share/calam
 
 اللي الـ CI مش بيثبته: إن Secure Boot بيقبل الصورة على firmware حقيقي. الـ job بيقلع بـ OVMF بدون Secure Boot، والتحقق من التوقيعات بيتم ثابتًا بـ `sbverify`. الاثنين مع بعض دليل قوي، مش نفس الحاجة.
 
-## 15. أول حاجة تتصلح
+## 15. التحديثات: ريبو بتاعنا، snapshots، وشاشة تحديث
+
+التحديث في Zient مش `apt upgrade` وخلاص. فيه تلات حاجات متركبة على بعض.
+
+### الريبو
+
+`repo/` فيه كل حاجة الـ infra:
+
+- `repo/aptly/aptly.conf` — الإعداد. الـ pool على `/srv/zient-repo`، الـ publish على `repo.zient.io`.
+- `repo/policy/mirror-filter.txt` — أسماء الحزم اللي بتتنقل من أوبنتو للريبو بتاعنا (Wine 11، وأي حاجة أوبنتو مش هتوصّلها).
+- `repo/scripts/zient-repo-key.sh` — بيعمل مفتاح التوقيع. **المفتاح نفسه مش في الريبو ولا بيتعمله commit.** السكربت بيكتبه في `/srv/zient-repo/keys`، وبيصدّر `zient-archive-keyring.gpg`، ولو لقى مفتاح موجود بيرفض يعمل تاني (عشان مايتغيرش الـ fingerprint على الأجهزة اللي مركّبة).
+- `repo/scripts/zient-repo-sync.sh` — mirror ← snapshot ← merge ← publish. بيقبل `-gpg-key` و`--dry-run`. الـ publish بيوقّع بـ `Release.gpg`، ومفيش publish من غير توقيع.
+- `repo/systemd/zient-repo-sync.{service,timer}` — يوميًا.
+
+على الجهاز: `mkosi.extra/etc/apt/preferences.d/zient.pref` بيثبّت الأولويات.
+
+| المصدر | pin | يعني إيه |
+|---|---|---|
+| `repo.zient.io` | 1000 | لو الحزمة موجودة عندنا، هي اللي بتتركب |
+| أوبنتو | 500 | الافتراضي |
+| `firefox*`، `linux-image-*`، `linux-headers-*` من أوبنتو | -1 | apt مايجيبهمش من أوبنتو حتى لو نسخة أعلى |
+
+الـ `-1` على Firefox مش تفصيلة: أوبنتو بتحط `1:1snap1-0ubuntu8` (epoch ١) كـ transitional deb بيوديك للـ snap. من غير الـ pin ده apt هيفضّل الـ deb بتاع أوبنتو على نسخة Mozilla الحقيقية.
+
+الريبو مش متفعّل غير لما المفتاح يكون مركّب و`Release` بيترد عليه. `zient-repo-enable` بيفحص الاتنين وبيرفض يقفل بـ exit 2 ورسالة واضحة لو لسه مفيش مفتاح. القالب `usr/share/zient/apt/zient.list` مش بيتحط في `/etc/apt/sources.list.d` وقت البناء، عشان الصورة تشتغل من غير ريبو لحد ما يتفعّل.
+
+### الـ snapshots
+
+`mkosi.repart/10-root.conf` بقى `Format=btrfs`. و`etc/apt/apt.conf.d/80-zient-snapshot` بيعلّق snapshot على `DPkg::Pre-Invoke`:
+
+```
+DPkg::Pre-Invoke { "/usr/lib/zient/update/zient-snapshot --auto || exit 1"; };
+```
+
+`|| exit 1` مقصودة. لو الـ snapshot فشل، عملية الحزم كلها ما تكملش. تحديث من غير نقطة رجوع أسوأ من مفيش تحديث.
+
+- `zient-snapshot` بيعمل subvolume جديد باسم `zient-<timestamp>-<سبب>`، وبيحتفظ بآخر ٥، وبيحدّث `/grub/snapshots.cfg`.
+- `zient-rollback` بيعرض القايمة، وبـ `use <name>` أو `--latest` بيحدّث `/grub/grubenv` (`zient_default`) عشان الإقلاع الجاي يبدأ من الـ snapshot، و`normal` بيرجّع الافتراضي.
+- `mkosi.extra/usr/share/zient/boot/grub.cfg` بيقرا `/grub/grubenv`، وبيحترم `zient_default`، وبيضمّن `snapshots.cfg` كـ submenu.
+- **الرجوع مش بيمسح حاجة.** النظام الحالي بيفضل على القرص زي ما هو. لو الـ snapshot مش عاجبك، `zient-rollback normal` وبترجع.
+
+### شاشة التحديث
+
+`io.zient.Update.desktop` — نافذة GTK4/libadwaita (`zient-update-gui`)، و`zient-update` في الـ terminal لنفس الحاجة.
+
+1. بتقرا `apt-get -s dist-upgrade` (simulate، من غير ما تغيّر حاجة) وبتقول: كام تحديث، حجم التنزيل، الوقت المتوقع.
+2. بتعرض اللي هيتثبت بالاسم.
+3. زرار واحد: «تثبيت الآن». الـ snapshot بياخد قبلها لوحده من الـ apt hook.
+4. بعد الخلاص: «أعد التشغيل لإكمال التحديث» لو فيه حاجة محتاجة reboot.
+5. لو فشل: بتقول فشل إيه وبتعرض «الرجوع إلى ما قبل التحديث».
+
+الوقت المتوقع تقدير من الحجم وعدد الحزم، مش وعد. والنافذة بتشتغل من غير `sudo` في العرض، وبتطلب التصريح وقت التثبيت بس.
+
+اللي **مش** متأكد منه: إن الـ btrfs snapshot بيشتغل على الصورة النهائية، وإن GRUB بيقلع من subvolume تاني. الكود بيتبني والـ CLI بيشتغل، بس التنفيذ الحقيقي محتاج تركيب على جهاز أو VM.
+
+---
+
+## 16. أول حاجة تتصلح
 
 **بناء الصورة نفسها مرة واحدة، على جهاز حقيقي، والتأكد إنها بتقلع.**
 
@@ -352,7 +423,7 @@ Calamares شغّال بـ Qt، فترجمته `.ts` مش `.po`: `usr/share/calam
 
 ---
 
-## 16. قرارات لسه مفتوحة
+## 17. قرارات لسه مفتوحة
 
 1. كودنيم Zient نفسه (`VERSION_CODENAME` بياخد `resolute` مؤقتًا).
 2. قايمة إزالة علامات Canonical: `ubuntu-pro-client`، `ubuntu-report`، plymouth theme بتاع أوبنتو، وأيقونات. Canonical IPRights Policy بتطلب الإزالة قبل أي redistribution، والقايمة دي محتاجة مراجعة بند بند.

@@ -27,6 +27,15 @@ SOURCES = {
         ROOT / "mkosi.extra/usr/lib/zient/firstrun/zientfirstrun.py",
         ROOT / "mkosi.extra/usr/lib/zient/firstrun/zient-firstrun",
     ],
+    "zient-update": [
+        ROOT / "mkosi.extra/usr/lib/zient/update/zientsnapshot.py",
+        ROOT / "mkosi.extra/usr/lib/zient/update/zientupdate.py",
+        ROOT / "mkosi.extra/usr/lib/zient/update/zient-snapshot",
+        ROOT / "mkosi.extra/usr/lib/zient/update/zient-rollback",
+        ROOT / "mkosi.extra/usr/lib/zient/update/zient-update",
+        ROOT / "mkosi.extra/usr/lib/zient/update/zient-update-gui",
+        ROOT / "mkosi.extra/usr/lib/zient/update/zient-repo-enable",
+    ],
 }
 PLACEHOLDER = re.compile(r"%(?:\([a-z_]+\))?[sdr]")
 
@@ -53,8 +62,10 @@ def msgids(domain):
         for node in ast.walk(tree):
             if (
                 isinstance(node, ast.Call)
-                and isinstance(node.func, ast.Name)
-                and node.func.id == "_"
+                and (
+                    (isinstance(node.func, ast.Name) and node.func.id == "_")
+                    or (isinstance(node.func, ast.Attribute) and node.func.attr == "_")
+                )
                 and node.args
                 and isinstance(node.args[0], ast.Constant)
                 and isinstance(node.args[0].value, str)
@@ -105,17 +116,26 @@ class Catalogues(unittest.TestCase):
                     f"{domain}: placeholder mismatch in {msgid!r}",
                 )
 
+    def _sample_msgid(self, domain):
+        """A real msgid from this domain's own catalogue, so no domain needs a fixed sentinel."""
+        entries = po2mo.parse_po(
+            (ROOT / "locale/ar/LC_MESSAGES" / f"{domain}.po").read_text(encoding="utf-8")
+        )
+        return next(msgid for msgid in entries if msgid)
+
     def test_mo_files_exist_and_load(self):
         for domain in SOURCES:
             mo = LOCALE / "ar/LC_MESSAGES" / f"{domain}.mo"
             self.assertTrue(mo.exists(), f"missing {mo}; run `make messages`")
             translation = gettext.translation(domain, localedir=str(LOCALE), languages=["ar"])
-            self.assertNotEqual(translation.gettext("none"), "none")
+            sample = self._sample_msgid(domain)
+            self.assertNotEqual(translation.gettext(sample), sample)
 
     def test_unknown_language_falls_back_to_english(self):
         for domain in SOURCES:
             translation = gettext.translation(domain, localedir=str(LOCALE), languages=["xx"], fallback=True)
-            self.assertEqual(translation.gettext("none"), "none")
+            sample = self._sample_msgid(domain)
+            self.assertEqual(translation.gettext(sample), sample)
 
     def test_technical_strings_are_not_translated(self):
         """Commands and paths must survive translation untouched."""
