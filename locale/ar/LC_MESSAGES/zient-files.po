@@ -43,9 +43,6 @@ msgstr "Waydroid غير مثبّت، لذلك لا يمكن تشغيل هذا ا
 msgid "Zient does not know what this file is"
 msgstr "Zient لا يعرف نوع هذا الملف"
 
-msgid "Zient has no tested recipe for this program yet. Installing it anyway would put files in a Wine prefix nobody checked."
-msgstr "لا يوجد recipe مجرّبة لهذا البرنامج في Zient بعد. التثبيت بدونها سيضع ملفات في Wine prefix لم يفحصه أحد."
-
 msgid "abis"
 msgstr "معماريات المعالج"
 
@@ -195,3 +192,6 @@ msgstr "الإصدار"
 
 msgid "waydroid"
 msgstr "Waydroid"
+
+msgid "Zient has no tested recipe for this program. It will install into a Windows folder of its own and appear in the menu, marked as not tested."
+msgstr "Zient ليس لديه وصفة مجرّبة لهذا البرنامج. سيُثبَّت في مجلد ويندوز خاص به وسيظهر في القائمة، مكتوب عليه أنه غير مجرّب."

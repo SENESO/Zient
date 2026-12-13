@@ -342,14 +342,15 @@ def inspect_exe(path, recipe_dirs=RECIPE_DIRS):
                 (_("file"), Path(path).name),
                 (_("recipe"), _("none yet")),
             ],
-            "blocking": [
+            "blocking": [],
+            "warnings": [
                 _(
-                    "Zient has no tested recipe for this program yet. Installing it anyway would "
-                    "put files in a Wine prefix nobody checked."
+                    "Zient has no tested recipe for this program. It will install into a "
+                    "Windows folder of its own and appear in the menu, marked as not tested."
                 )
             ],
-            "warnings": [],
-            "action": {"kind": "report", "argv": []},
+            "action": {"kind": "wine-install",
+                       "argv": ["zient-wine", "install-file", str(path)]},
         }
     return {
         "kind": "exe",

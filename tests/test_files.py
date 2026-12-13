@@ -215,13 +215,18 @@ class Exe(unittest.TestCase):
     def tearDown(self):
         self.tmp.cleanup()
 
-    def test_exe_without_a_recipe_is_refused(self):
+    def test_exe_without_a_recipe_is_offered_through_the_windows_layer(self):
         path = self.dir / "mystery.exe"
         path.write_bytes(b"MZ" + b"\x00" * 64)
         result = zf.inspect(path, recipe_dirs=(RECIPES,))
         self.assertEqual(result["kind"], "exe")
-        self.assertTrue(result["blocking"])
-        self.assertEqual(result["action"]["kind"], "report")
+        # Refusing would be a dead end: the promise is that a double click
+        # works. So it installs into its own Windows folder, and says it is
+        # untested instead of pretending.
+        self.assertFalse(result["blocking"])
+        self.assertTrue(result["warnings"])
+        self.assertEqual(result["action"]["kind"], "wine-install")
+        self.assertEqual(result["action"]["argv"][:2], ["zient-wine", "install-file"])
 
     def test_exe_with_a_recipe_routes_to_the_recipe_engine(self):
         path = self.dir / "installer.exe"

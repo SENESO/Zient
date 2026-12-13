@@ -424,6 +424,60 @@ def execute(steps, dry_run=False, log=print):
             raise SystemExit(_("zient-wine: step failed with exit %d: %s") % (result.returncode, step["what"]))
 
 
+def slug_for(path):
+    """A stable folder name for an installer nobody wrote a recipe for."""
+    stem = Path(path).stem.lower()
+    keep = [c if (c.isalnum() or c in "-_") else "-" for c in stem]
+    slug = "".join(keep).strip("-")
+    while "--" in slug:
+        slug = slug.replace("--", "-")
+    return slug or "program"
+
+
+def prefix_for(path, prefix_root):
+    return Path(prefix_root).expanduser() / slug_for(path)
+
+
+def programs_in(prefix):
+    """The .exe files an installer left behind, as paths inside the prefix."""
+    drive = Path(prefix) / "drive_c"
+    found = []
+    for folder in ("Program Files", "Program Files (x86)"):
+        base = drive / folder
+        if not base.is_dir():
+            continue
+        for exe in base.rglob("*.exe"):
+            if exe.name.lower() in ("unins000.exe", "uninstall.exe", "setup.exe"):
+                continue
+            found.append(exe)
+    return sorted(found)[:12]
+
+
+def write_installer_launcher(path, prefix, exe):
+    """A menu entry for a program installed from a file, with no recipe.
+
+    Named after the program, launched through the same prefix it was installed
+    into, and marked as not tested: it is the honest label, and it is what
+    tells support what they are looking at.
+    """
+    data_home = Path(os.environ.get("XDG_DATA_HOME", "~/.local/share")).expanduser()
+    slug = slug_for(path)
+    name = exe.stem.replace("-", " ").replace("_", " ").strip() or slug
+    target = data_home / "applications" / ("zient-wine-%s-%s.desktop" % (slug, exe.stem.lower()))
+    target.parent.mkdir(parents=True, exist_ok=True)
+    target.write_text(
+        "[Desktop Entry]\n"
+        "Type=Application\n"
+        "Name=%s\n"
+        "Comment=Installed by Zient from %s. Not tested yet.\n"
+        "Exec=env WINEPREFIX=%s wine \"%s\"\n"
+        "Terminal=false\n"
+        "Categories=Zient;\n" % (name, Path(path).name, prefix, exe),
+        encoding="utf-8",
+    )
+    return target
+
+
 def write_launcher(recipe, args):
     """A desktop entry so the program shows up in GNOME, not only in a terminal."""
     data_home = Path(os.environ.get("XDG_DATA_HOME", "~/.local/share")).expanduser()
@@ -619,6 +673,62 @@ def cmd_run(recipes, runtimes, args):
     return subprocess.run(argv).returncode
 
 
+def cmd_install_file(args):
+    """Install a Windows program nobody wrote a recipe for.
+
+    Double-clicking an .exe has to work: refusing because we have not tested
+    this particular installer is a dead end, and the person does not care what
+    we tested. So it installs into a prefix of its own, records what it did,
+    and creates a menu entry for every program that appeared. The entry says
+    it is untested, which is true, and is better than a lie in either
+    direction.
+    """
+    source = Path(args.path).expanduser()
+    if not source.is_file():
+        print(_("there is no file at %s") % source, file=sys.stderr)
+        return 2
+    prefix = prefix_for(source, args.prefix_root)
+    wine = args.wine or "wine"
+    env = {"WINEPREFIX": str(prefix), "WINEARCH": "win64"}
+    is_msi = source.suffix.lower() == ".msi"
+
+    steps = [{"what": _("prepare the Windows folder"), "argv": [wine, "wineboot", "-u"], "env": env}]
+    if is_msi:
+        steps.append({"what": _("run the installer"), "env": env,
+                      "argv": ["wine", "msiexec", "/i", str(source), "/qb"]})
+    else:
+        steps.append({"what": _("run the installer"), "argv": [wine, str(source)], "env": env})
+
+    if getattr(args, "dry_run", False):
+        for step in steps:
+            print("WINEPREFIX=%s %s" % (prefix, " ".join(step["argv"])))
+        return 0
+
+    prefix.mkdir(parents=True, exist_ok=True)
+    try:
+        execute(steps)
+    except SystemExit as failure:
+        print(_("the installer did not finish: %s") % failure, file=sys.stderr)
+        return 1
+
+    programs = programs_in(prefix)
+    launchers = [write_installer_launcher(source, prefix, exe) for exe in programs]
+    record = {"installer": str(source), "prefix": str(prefix),
+              "installed_at": __import__("datetime").datetime.now(
+                  __import__("datetime").timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+              "tested": False, "programs": [str(p) for p in programs]}
+    (prefix / "zient-install.json").write_text(
+        json.dumps(record, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+
+    if not programs:
+        print(_("%s installed, but no program appeared in the menu. It may need "
+                "another program to run.") % source.name)
+        return 0
+    for launcher in launchers:
+        print(_("added %s to the menu") % launcher.stem)
+    return 0
+
+
 def cmd_doctor(recipes, runtimes, args):
     checks = []
     wine = args.wine
@@ -703,6 +813,11 @@ def main(argv=None):
     p_install.add_argument("--dry-run", action="store_true", help="print the steps and change nothing")
     p_install.add_argument("--allow-unverified", action="store_true", help="install a draft or checksum-less recipe")
 
+    p_file = sub.add_parser("install-file", parents=[common],
+                            help="install a Windows installer that has no recipe")
+    p_file.add_argument("path")
+    p_file.add_argument("--dry-run", action="store_true", help="print the steps and change nothing")
+
     p_run = sub.add_parser("run", parents=[common], help="launch an installed recipe")
     p_run.add_argument("id")
     p_run.add_argument("--dry-run", action="store_true")
@@ -733,6 +848,8 @@ def main(argv=None):
         return cmd_doctor(recipes, runtimes, args)
     if args.command == "validate":
         return cmd_validate(recipes, args)
+    if args.command == "install-file":
+        return cmd_install_file(args)
 
     if args.id not in recipes:
         print(_("zient-wine: no recipe called %s") % args.id, file=sys.stderr)
