@@ -30,10 +30,24 @@ class GdmSettings(unittest.TestCase):
 
     def test_the_file_parses_and_says_what_it_must(self):
         self.assertEqual(self.config["daemon"].get("waylandenable"), "true")
-        self.assertEqual(self.config["daemon"].get("automaticloginenable"), "false")
-        self.assertEqual(self.config["daemon"].get("timedloginenable"), "false")
         self.assertEqual(self.config["security"].get("disallowtcp"), "true")
         self.assertEqual(self.config["chooser"].get("allowroot"), "false")
+        # Timed login stays off: it would sign the first person in after a
+        # countdown without them asking, which is a different promise from the
+        # image signing its own shipped account in.
+        self.assertEqual(self.config["daemon"].get("timedloginenable"), "false")
+
+    def test_the_image_signs_in_the_account_it_ships(self):
+        # GDM cannot start a session without an account and the installer does
+        # not run on a booted image, so the image carries one and signs it in.
+        # Installing replaces it; see the note in the file itself.
+        self.assertEqual(self.config["daemon"].get("automaticloginenable"), "true")
+        self.assertEqual(self.config["daemon"].get("automaticlogin"), "zient")
+
+    def test_the_postinst_creates_the_account_it_signs_in(self):
+        body = (ROOT / "mkosi.postinst.chroot").read_text(encoding="utf-8")
+        self.assertIn("useradd", body)
+        self.assertIn("zient:zient", body)
 
     def test_wayland_is_stated_rather_than_inherited(self):
         # A default that changes upstream would reopen a session we never test.

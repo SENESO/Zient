@@ -1,9 +1,9 @@
 #!/bin/sh
 # Boot the built image in a VM, on a host that can run one.
 #
-# UNTESTED. It has never booted anything: the machine it was written on has no
-# /dev/kvm, no qemu and 2 GB of memory. Everything it needs, it checks before
-# starting, so a host that cannot run a guest says so in one line instead of
+# It boots a guest in CI on every push (see .github/workflows/build-image.yml),
+# and it has to work on a machine that cannot: everything it needs is checked
+# before starting, so a host without KVM says so in one line instead of
 # half-booting.
 #
 #   tools/run-vm.sh --image mkosi.output/zient_26.04.raw

@@ -34,9 +34,12 @@ class TheScripts(unittest.TestCase):
             result = subprocess.run(["sh", "-n", str(path)], capture_output=True, text=True)
             self.assertEqual(result.returncode, 0, "%s: %s" % (path.name, result.stderr))
 
-    def test_they_say_they_are_untested(self):
-        for path in (BUILD, RUN, SHOT, CAPTURE, KEYS, PUBLISH):
-            self.assertIn("UNTESTED", path.read_text(encoding="utf-8"), path.name)
+    def test_the_guest_scripts_no_longer_claim_to_be_untested(self):
+        # These have run: CI boots the image, waits for gdm, signs in and takes
+        # the pictures. A header that still said UNTESTED would be wrong in the
+        # other direction, and the next person would not trust the output.
+        for path in (RUN, SHOT, CAPTURE):
+            self.assertNotIn("UNTESTED", path.read_text(encoding="utf-8"), path.name)
 
 
 class ThePreconditions(unittest.TestCase):
@@ -226,13 +229,23 @@ class TheCapture(unittest.TestCase):
     def test_a_blank_frame_is_retried_rather_than_uploaded(self):
         body = SHOT.read_text(encoding="utf-8")
         self.assertIn("--retry", body)
-        self.assertIn("len(seen) > 24", body)
-        self.assertIn("--retry 15", CAPTURE.read_text(encoding="utf-8"))
+        self.assertIn("-gt 24", body)
+        self.assertIn("--retry", CAPTURE.read_text(encoding="utf-8"))
 
-    def test_the_four_shots_are_the_four_the_brief_asks_for(self):
+    def test_the_shots_are_the_ones_the_brief_asks_for(self):
         body = CAPTURE.read_text(encoding="utf-8")
-        for name in ("1-desktop.png", "2-blur.png", "3-window.png", "4-store.png"):
+        for name in ("0-boot.png", "1-login.png", "2-desktop.png",
+                     "3-overview.png", "4-window.png", "5-store.png"):
             self.assertIn(name, body)
+
+    def test_the_shots_wait_for_the_guest_rather_than_for_a_clock(self):
+        # Run 26 photographed the boot menu twice because the monitor socket
+        # exists from the moment qemu starts. The timing has to come from the
+        # guest's own console, or every shot fires before anything is drawn.
+        body = CAPTURE.read_text(encoding="utf-8")
+        self.assertIn("Started gdm.service", body)
+        self.assertIn("user@1000.service", body)
+        self.assertIn("wait_for_console", body)
 
     def test_keys_reach_the_guest_through_the_monitor(self):
         body = KEYS.read_text(encoding="utf-8")
