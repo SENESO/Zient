@@ -1,5 +1,27 @@
 # Written by zient-keys from /usr/share/zient/keys/profiles/windows.json
+
+[org/gnome/shell/keybindings]
+toggle-overview=['<Super>Tab']
+switch-to-application-1=['<Super>1']
+switch-to-application-2=['<Super>2']
+switch-to-application-3=['<Super>3']
+switch-to-application-4=['<Super>4']
+switch-to-application-5=['<Super>5']
+switch-to-application-6=['<Super>6']
+switch-to-application-7=['<Super>7']
+switch-to-application-8=['<Super>8']
+switch-to-application-9=['<Super>9']
+
+[org/gnome/mutter/keybindings]
+switch-monitor=['<Super>p']
+toggle-tiled-left=['<Super>Left']
+toggle-tiled-right=['<Super>Right']
+
 [org/gnome/desktop/wm/keybindings]
+switch-to-workspace-left=['<Super><Primary>Left']
+switch-to-workspace-right=['<Super><Primary>Right']
+minimize=['<Alt>F9']
+switch-group=['<Alt>grave']
 show-desktop=['<Super>d']
 panel-run-dialog=['<Super>r']
 maximize=['<Super>Up']
@@ -7,18 +29,21 @@ unmaximize=['<Super>Down']
 switch-applications=['<Alt>Tab']
 close=['<Alt>F4']
 
-[org.gnome.desktop.screensaver]
+[org/gnome/desktop/screensaver]
 lock=['<Super>l']
 
-[org.gnome.mutter/keybindings]
-toggle-tiled-left=['<Super>Left']
-toggle-tiled-right=['<Super>Right']
+[org/gnome/settings-daemon/plugins/media-keys]
+custom-keybindings=['/org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/zient-settings/', '/org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/zient-shot-region/', '/org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/zient-shot/', '/org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/zient-files-open/', '/org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/zient-system-monitor/']
 
-[org.gnome.shell/keybindings]
-show-screenshot-ui=['Print']
+[org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/zient-settings]
+name='zient-settings'
+command='gnome-control-center'
+binding='<Super>i'
 
-[org.gnome.settings-daemon.plugins.media-keys]
-custom-keybindings=['/org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/zient-shot/', '/org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/zient-files-open/', '/org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/zient-system-monitor/']
+[org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/zient-shot-region]
+name='zient-shot-region'
+command='zient-shot region'
+binding='<Super><Shift>s'
 
 [org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/zient-shot]
 name='zient-shot'

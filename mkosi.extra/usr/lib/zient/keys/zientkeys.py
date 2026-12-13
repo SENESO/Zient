@@ -40,7 +40,8 @@ GTK_MODIFIERS = {"Ctrl": "<Primary>", "Cmd": "<Primary>", "Super": "<Super>",
 GTK_KEYS = {"Comma": "comma", "Period": "period", "Plus": "plus", "Minus": "minus",
             "Question": "question", "Escape": "Escape", "Delete": "Delete",
             "BackSpace": "BackSpace", "Left": "Left", "Right": "Right",
-            "Up": "Up", "Down": "Down", "Print": "Print", "Tab": "Tab"}
+            "Up": "Up", "Down": "Down", "Print": "Print", "Tab": "Tab",
+            "Backtick": "grave", "Space": "space", "Return": "Return"}
 
 
 def profiles():
@@ -53,9 +54,53 @@ def load(name=None):
     if not path.exists():
         raise ValueError(_("there is no shortcut profile called %s") % name)
     profile = json.loads(path.read_text(encoding="utf-8"))
-    if profile.get("schema") != 1:
-        raise ValueError(_("the %s profile is not version 1") % name)
+    if profile.get("schema") not in (1, 2):
+        raise ValueError(_("the %s profile is not a version this build understands") % name)
     return profile
+
+
+def unavailable(profile=None):
+    """The actions this profile names but the desktop cannot deliver, and why.
+
+    Kept beside the bindings rather than left out, so the settings page can
+    show the key and say what is missing instead of silently omitting a
+    shortcut someone expects to find.
+    """
+    return dict(load(profile).get("unavailable", {}))
+
+
+def everything(profile=None):
+    """Every binding in a profile, in one list, for the settings page.
+
+    [{"action", "keys", "status", "reason", "scope"}] where status is
+    "implemented" or "unavailable". Nothing that a profile mentions is left
+    out: a key that does nothing has to be visible as such.
+    """
+    data = load(profile)
+    rows = []
+    for scope in ("app", "desktop"):
+        for action, keys in data.get(scope, {}).items():
+            rows.append({"action": action, "keys": keys, "status": "implemented",
+                         "reason": "", "scope": scope})
+    for action, reason in data.get("unavailable", {}).items():
+        rows.append({"action": action, "keys": "", "status": "unavailable",
+                     "reason": reason, "scope": "desktop"})
+    return rows
+
+
+def conflicts(profile=None):
+    """Keys bound to more than one action within the same scope.
+
+    App shortcuts and desktop shortcuts are separate worlds: Ctrl+Comma can
+    mean "preferences" inside our apps and something else on the desktop
+    without either being wrong.
+    """
+    data = load(profile)
+    seen = {}
+    for scope in ("app", "desktop"):
+        for action, keys in data.get(scope, {}).items():
+            seen.setdefault((scope, keys), []).append(action)
+    return {key: actions for key, actions in seen.items() if len(actions) > 1}
 
 
 def current():
@@ -114,9 +159,23 @@ def menu(model, profile=None):
     return filled
 
 
-# The desktop side: which GNOME keybinding each desktop action drives, and what
-# it runs when it needs a command.
+# Which GNOME keybinding each desktop action drives, or what it runs when it
+# needs a command. Every action in a profile's "desktop" section has to appear
+# here: an action with no entry would be a key the settings page offers and the
+# desktop ignores. "shell-default" means GNOME already does it and we only
+# record the key.
 DESKTOP_BINDINGS = {
+    "desktop.search": {"shell-default": True},
+    "desktop.task-view": {"schema": "org.gnome.shell.keybindings", "key": "toggle-overview"},
+    "desktop.displays": {"schema": "org.gnome.mutter.keybindings", "key": "switch-monitor"},
+    "desktop.workspace-left": {"schema": "org.gnome.desktop.wm.keybindings",
+                               "key": "switch-to-workspace-left"},
+    "desktop.workspace-right": {"schema": "org.gnome.desktop.wm.keybindings",
+                                "key": "switch-to-workspace-right"},
+    "desktop.minimize": {"schema": "org.gnome.desktop.wm.keybindings", "key": "minimize"},
+    "desktop.window-cycle": {"schema": "org.gnome.desktop.wm.keybindings", "key": "switch-group"},
+    "desktop.settings": {"custom": "zient-settings", "command": "gnome-control-center"},
+    "desktop.screenshot-region": {"custom": "zient-shot-region", "command": "zient-shot region"},
     "desktop.show-desktop": {"schema": "org.gnome.desktop.wm.keybindings", "key": "show-desktop"},
     "desktop.run": {"schema": "org.gnome.desktop.wm.keybindings", "key": "panel-run-dialog"},
     "desktop.lock": {"schema": "org.gnome.desktop.screensaver", "key": "lock"},
@@ -131,45 +190,62 @@ DESKTOP_BINDINGS = {
     # These two need a command, so they are custom keybindings in dconf.
     "desktop.files": {"custom": "zient-files-open", "command": "nautilus --new-window"},
     "desktop.system-monitor": {"custom": "zient-system-monitor", "command": "zient-system-monitor"},
+    "desktop.app-1": {"schema": "org.gnome.shell.keybindings", "key": "switch-to-application-1"},
+    "desktop.app-2": {"schema": "org.gnome.shell.keybindings", "key": "switch-to-application-2"},
+    "desktop.app-3": {"schema": "org.gnome.shell.keybindings", "key": "switch-to-application-3"},
+    "desktop.app-4": {"schema": "org.gnome.shell.keybindings", "key": "switch-to-application-4"},
+    "desktop.app-5": {"schema": "org.gnome.shell.keybindings", "key": "switch-to-application-5"},
+    "desktop.app-6": {"schema": "org.gnome.shell.keybindings", "key": "switch-to-application-6"},
+    "desktop.app-7": {"schema": "org.gnome.shell.keybindings", "key": "switch-to-application-7"},
+    "desktop.app-8": {"schema": "org.gnome.shell.keybindings", "key": "switch-to-application-8"},
+    "desktop.app-9": {"schema": "org.gnome.shell.keybindings", "key": "switch-to-application-9"},
 }
 
 CUSTOM_PREFIX = "/org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/"
 
 
 def dconf_text(profile=None):
-    """The dconf fragment that makes a profile real on the desktop."""
-    data = load(profile)
-    lines = ["# Written by zient-keys from /usr/share/zient/keys/profiles/%s.json" % data["profile"],
-             "[org/gnome/desktop/wm/keybindings]"]
-    for action, binding in DESKTOP_BINDINGS.items():
-        if "schema" not in binding:
-            continue
-        if binding["schema"] == "org.gnome.desktop.wm.keybindings":
-            lines.append("%s=['%s']" % (binding["key"], to_dconf(data["desktop"][action])))
-    lines += ["", "[org.gnome.desktop.screensaver]",
-              "lock=['%s']" % to_dconf(data["desktop"]["desktop.lock"]),
-              "", "[org.gnome.mutter/keybindings]",
-              "toggle-tiled-left=['%s']" % to_dconf(data["desktop"]["desktop.snap-left"]),
-              "toggle-tiled-right=['%s']" % to_dconf(data["desktop"]["desktop.snap-right"]),
-              "", "[org.gnome.shell/keybindings]",
-              "show-screenshot-ui=['%s']" % to_dconf(data["desktop"]["desktop.screenshot"]),
-              "", "[org.gnome.settings-daemon.plugins.media-keys]"]
+    """The dconf fragment that makes a profile real on the desktop.
 
-    custom = [action for action, binding in DESKTOP_BINDINGS.items() if "custom" in binding]
-    paths = "".join("'%s%s/', " % (CUSTOM_PREFIX, DESKTOP_BINDINGS[a]["custom"]) for a in custom)
-    lines.append("custom-keybindings=[%s]" % paths.rstrip(", "))
-    for action in custom:
-        binding = DESKTOP_BINDINGS[action]
-        lines += ["",
-                  "[org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/%s]" % binding["custom"],
-                  "name='%s'" % binding["custom"],
-                  "command='%s'" % binding["command"],
-                  "binding='%s'" % to_dconf(data["desktop"][action])]
+    Grouped by schema, in the order the bindings were declared, so the output
+    is stable and diffable. Actions with "shell-default" are left out: GNOME
+    already does them, and writing our own copy would be a second opinion.
+    """
+    data = load(profile)
+    desktop = data["desktop"]
+    groups = {}
+    custom = []
+    for action, binding in DESKTOP_BINDINGS.items():
+        if action not in desktop:
+            continue
+        if "schema" in binding:
+            groups.setdefault(binding["schema"], []).append(
+                "%s=['%s']" % (binding["key"], to_dconf(desktop[action])))
+        elif "custom" in binding:
+            custom.append((binding["custom"], binding["command"], desktop[action]))
+
+    lines = ["# Written by zient-keys from /usr/share/zient/keys/profiles/%s.json"
+             % data["profile"]]
+    for schema, entries in groups.items():
+        lines += ["", "[%s]" % schema.replace(".", "/")] + entries
+    if custom:
+        lines += ["", "[org/gnome/settings-daemon/plugins/media-keys]",
+                  "custom-keybindings=[%s]"
+                  % ", ".join("'%s%s/'" % (CUSTOM_PREFIX, name) for name, _c, _k in custom)]
+        for name, command, keys in custom:
+            lines += ["",
+                      "[org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/%s]" % name,
+                      "name='%s'" % name,
+                      "command='%s'" % command,
+                      "binding='%s'" % to_dconf(keys)]
     return "\n".join(lines) + "\n"
 
 
 DCONF_MODIFIERS = {"Ctrl": "Primary", "Cmd": "Primary", "Super": "Super",
                    "Alt": "Alt", "Shift": "Shift"}
+DCONF_KEYS = {"Comma": "comma", "Period": "period", "Plus": "plus", "Minus": "minus",
+              "Question": "question", "Backtick": "grave", "Space": "space",
+              "Return": "Return", "Delete": "Delete", "BackSpace": "BackSpace"}
 
 
 def to_dconf(combination):
@@ -177,4 +253,4 @@ def to_dconf(combination):
     parts = combination.split("+")
     mods = "".join("<%s>" % DCONF_MODIFIERS.get(part, part) for part in parts[:-1])
     last = parts[-1]
-    return mods + (last.lower() if len(last) == 1 else last)
+    return mods + DCONF_KEYS.get(last, last.lower() if len(last) == 1 else last)

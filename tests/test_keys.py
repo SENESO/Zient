@@ -107,10 +107,79 @@ class DesktopDefaults(unittest.TestCase):
         self.assertIn("binding='<Primary><Shift>Escape'", text)
         self.assertIn("command='zient-system-monitor'", text)
 
-    def test_the_mac_profile_moves_only_the_app_shortcuts(self):
+    def test_the_mac_profile_moves_the_desktop_keys_too(self):
         windows = keys.load("windows")["desktop"]
         mac = keys.load("mac")["desktop"]
-        self.assertEqual(windows, mac)
+        self.assertEqual(sorted(windows), sorted(mac),
+                         "both profiles have to bind the same desktop actions")
+        self.assertNotEqual(windows, mac)
+
+
+class Complete(unittest.TestCase):
+    """The rule: a profile never promises a key that does nothing."""
+
+    def test_both_profiles_name_the_same_actions(self):
+        def actions(name):
+            data = keys.load(name)
+            return set(data["app"]) | set(data["desktop"]) | set(data.get("unavailable", {}))
+        self.assertEqual(actions("windows"), actions("mac"))
+
+    def test_no_key_is_bound_twice_in_a_profile(self):
+        for name in keys.profiles():
+            self.assertEqual(keys.conflicts(name), {}, "%s has a conflict" % name)
+
+    def test_every_desktop_action_has_somewhere_to_go(self):
+        for name in keys.profiles():
+            for action in keys.load(name)["desktop"]:
+                self.assertIn(action, keys.DESKTOP_BINDINGS,
+                              "%s is offered but nothing implements it" % action)
+
+    def test_every_unavailable_action_says_why(self):
+        for name in keys.profiles():
+            missing = keys.unavailable(name)
+            self.assertTrue(missing, "a profile with nothing unavailable is suspicious")
+            for action, reason in missing.items():
+                self.assertGreater(len(reason.split()), 8,
+                                   "%s: the reason for %s is too thin" % (name, action))
+
+    def test_everything_lists_both_kinds(self):
+        rows = keys.everything("windows")
+        self.assertEqual({row["status"] for row in rows}, {"implemented", "unavailable"})
+        self.assertEqual(len(rows), len(keys.load("windows")["app"])
+                         + len(keys.load("windows")["desktop"])
+                         + len(keys.unavailable("windows")))
+
+    def test_the_windows_bindings_he_listed_are_all_there(self):
+        desktop = keys.load("windows")["desktop"]
+        expected = {
+            "desktop.search": "Super", "desktop.show-desktop": "Super+D",
+            "desktop.files": "Super+E", "desktop.settings": "Super+I",
+            "desktop.lock": "Super+L", "desktop.run": "Super+R",
+            "desktop.task-view": "Super+Tab", "desktop.snap-left": "Super+Left",
+            "desktop.snap-right": "Super+Right", "desktop.snap-up": "Super+Up",
+            "desktop.snap-down": "Super+Down", "desktop.workspace-left": "Super+Ctrl+Left",
+            "desktop.workspace-right": "Super+Ctrl+Right", "desktop.app-1": "Super+1",
+            "desktop.app-9": "Super+9", "desktop.displays": "Super+P",
+            "desktop.screenshot-region": "Super+Shift+S", "desktop.switch-apps": "Alt+Tab",
+            "desktop.close-window": "Alt+F4", "desktop.system-monitor": "Ctrl+Shift+Escape",
+        }
+        for action, combination in expected.items():
+            self.assertEqual(desktop.get(action), combination, action)
+        app = keys.load("windows")["app"]
+        self.assertEqual(app["file.rename"], "F2")
+        self.assertEqual(app["view.refresh"], "F5")
+
+    def test_the_mac_bindings_he_listed_are_all_there(self):
+        data = keys.load("mac")
+        expected = {"desktop.search": "Cmd+Space", "desktop.switch-apps": "Cmd+Tab",
+                    "desktop.task-view": "Ctrl+Up", "desktop.close-window": "Cmd+W",
+                    "desktop.minimize": "Cmd+M", "desktop.window-cycle": "Cmd+Backtick"}
+        for action, combination in expected.items():
+            self.assertEqual(data["desktop"].get(action), combination, action)
+        self.assertEqual(data["app"]["app.quit"], "Cmd+Q")
+        self.assertEqual(data["app"]["file.new"], "Cmd+N")
+        self.assertEqual(data["app"]["app.preferences"], "Cmd+Comma")
+        self.assertEqual(data["app"]["file.close"], "Cmd+W")
 
 
 class Menus(unittest.TestCase):

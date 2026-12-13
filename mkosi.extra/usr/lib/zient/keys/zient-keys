@@ -44,6 +44,13 @@ def cmd_show(args):
         print(_("%s shortcuts:") % section)
         for action, combination in sorted(profile[section].items()):
             print("  %-26s %s" % (action, combination))
+    missing = profile.get("unavailable", {})
+    if missing:
+        print()
+        print(_("named but not available on this desktop:"))
+        for action, reason in sorted(missing.items()):
+            print("  %-26s %s" % (action, _("not available")))
+            print("      " + reason)
     return 0
 
 
@@ -84,6 +91,27 @@ def cmd_use(args):
     return _apply(args.profile, args.dry_run)
 
 
+def cmd_check(args):
+    """Every binding either works or says why not, and no key is used twice."""
+    problems = 0
+    for name in keys.profiles():
+        found = keys.conflicts(name)
+        for (scope, combination), actions in sorted(found.items()):
+            print(_("%(profile)s: %(keys)s is bound to both %(first)s and %(second)s")
+                  % {"profile": name, "keys": combination, "first": actions[0],
+                     "second": actions[1]})
+            problems += 1
+        for action, reason in keys.unavailable(name).items():
+            if not reason.strip():
+                print(_("%(profile)s: %(action)s is marked unavailable with no reason")
+                      % {"profile": name, "action": action})
+                problems += 1
+    if problems:
+        return 1
+    print(_("no conflicts, and every unavailable shortcut says why"))
+    return 0
+
+
 def cmd_apply(args):
     return _apply(keys.current(), args.dry_run)
 
@@ -113,6 +141,9 @@ def main(argv=None):
 
     p = sub.add_parser("apply", parents=[common])
     p.set_defaults(func=cmd_apply)
+
+    p = sub.add_parser("check", parents=[common])
+    p.set_defaults(func=cmd_check)
 
     args = parser.parse_args(argv)
     if not getattr(args, "func", None):

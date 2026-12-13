@@ -25,8 +25,8 @@ msgstr "ملف الاختصارات: %s"
 msgid "switch with: zient-keys use mac"
 msgstr "للتبديل: zient-keys use mac"
 
-msgid "the %s profile is not version 1"
-msgstr "ملف %s ليس الإصدار 1"
+msgid "the %s profile is not a version this build understands"
+msgstr "ملف %s ليس إصدارًا يفهمه هذا البناء"
 
 msgid "the desktop settings could not be updated: %s"
 msgstr "تعذّر تحديث إعدادات سطح المكتب: %s"
@@ -36,3 +36,18 @@ msgstr "لا يوجد ملف اختصارات باسم %s"
 
 msgid "would write %s:"
 msgstr "سيكتب %s:"
+
+msgid "named but not available on this desktop:"
+msgstr "مذكورة لكنها غير متاحة على سطح المكتب:"
+
+msgid "not available"
+msgstr "غير متاح"
+
+msgid "no conflicts, and every unavailable shortcut says why"
+msgstr "لا يوجد تعارض، وكل اختصار غير متاح مذكور سببه"
+
+msgid "%(profile)s: %(keys)s is bound to both %(first)s and %(second)s"
+msgstr "%(profile)s: %(keys)s مرتبط بـ %(first)s و%(second)s"
+
+msgid "%(profile)s: %(action)s is marked unavailable with no reason"
+msgstr "%(profile)s: %(action)s مسجّل كغير متاح بلا سبب"
