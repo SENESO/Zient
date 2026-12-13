@@ -52,5 +52,9 @@ mkosi build $ARGS
 
 image=$(ls -1t mkosi.output/*.raw 2>/dev/null | head -1 || true)
 [ -n "$image" ] || die "mkosi finished but mkosi.output has no .raw image"
+# This script runs as root and qemu does not, so the image has to be readable by
+# the user who boots it.
+chmod 755 mkosi.output 2>/dev/null || true
+chmod 644 "$image" 2>/dev/null || true
 say "image: $(pwd)/$image"
 say "next: tools/run-vm.sh --image $image"
