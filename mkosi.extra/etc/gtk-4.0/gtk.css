@@ -48,6 +48,9 @@
 
 /* The material, applied to the surfaces we draw ourselves. */
 .zient-glass {
+  /* A surface with a fill and a border but no padding puts its own text
+     against the border. The space scale is a token like everything else. */
+  padding: 16px;
   background-color: @zient-material-tint;
   border-radius: 12px;
   border: 1px solid @zient-border;
@@ -55,6 +58,7 @@
 }
 
 .zient-card {
+  padding: 16px;
   background-color: @zient-surface-raised;
   border-radius: 10px;
   border: 1px solid @zient-border;
@@ -180,7 +184,7 @@ list.navigation-sidebar, list.sidebar {
 }
 list.navigation-sidebar > row, list.sidebar > row {
   border-radius: 6px;
-  margin: 2px 6px;
+  margin: 4px 8px;
 }
 list.navigation-sidebar > row:hover, list.sidebar > row:hover, list.boxed-list > row:hover {
   background-color: @zient-control-bg-hover;
@@ -262,7 +266,7 @@ scrollbar slider {
   border-radius: 999px;
   min-width: 6px;
   min-height: 6px;
-  margin: 3px;
+  margin: 4px;
   transition: background-color 167ms cubic-bezier(0,0,0,1), min-width 167ms cubic-bezier(0,0,0,1), min-height 167ms cubic-bezier(0,0,0,1);
 }
 scrollbar:hover slider {

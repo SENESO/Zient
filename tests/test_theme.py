@@ -178,6 +178,33 @@ class TheFontStack(unittest.TestCase):
         self.assertIn("fonts-noto-core", packages)
 
 
+class TheSpaceScale(unittest.TestCase):
+    def setUp(self):
+        self.document = json.loads(TOKENS.read_text(encoding="utf-8"))
+        self.css = (ROOT / "mkosi.extra/etc/gtk-4.0/gtk.css").read_text(encoding="utf-8")
+
+    def test_the_material_classes_carry_their_own_padding(self):
+        # A surface with a fill, a border and no padding puts its text on the border.
+        pad = self.document["space"]["surface-pad"]
+        for cls in (".zient-glass {", ".zient-card {"):
+            block = self.css[self.css.index(cls):]
+            block = block[:block.index("}")]
+            self.assertIn("padding: %s;" % pad, block, cls)
+
+    def test_every_padding_used_is_on_the_space_scale(self):
+        steps = set("%dpx" % value for value in self.document["space"]["steps"])
+        for path in (ROOT / "mkosi.extra/etc/gtk-4.0/gtk.css",
+                     ROOT / "mkosi.extra/etc/gtk-4.0/gtk-dark.css"):
+            css = path.read_text(encoding="utf-8")
+            for value in re.findall(r"(?m)^\s*(?:padding|padding-left|padding-right|"
+                                    r"padding-top|padding-bottom|margin|margin-left|"
+                                    r"margin-right|margin-top|margin-bottom):\s*([^;]+);", css):
+                for part in value.split():
+                    if part.endswith("px"):
+                        self.assertIn(part, steps, "%s uses %s, which is not on the space scale"
+                                      % (path.name, part))
+
+
 class TheStylesheet(unittest.TestCase):
     """The file the desktop actually loads, generated from the tokens."""
 

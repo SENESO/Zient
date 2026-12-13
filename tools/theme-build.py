@@ -65,9 +65,13 @@ def stylesheet(document, mode="light"):
     easing = motion["easing"]
     elevation = document["elevation"]
     focus = document["focus"]
+    space = document["space"]
     lines += [
         "/* The material, applied to the surfaces we draw ourselves. */",
         ".zient-glass {",
+        "  /* A surface with a fill and a border but no padding puts its own text",
+        "     against the border. The space scale is a token like everything else. */",
+        "  padding: %s;" % space["surface-pad"],
         "  background-color: @zient-material-tint;",
         "  border-radius: %s;" % radii["window"],
         "  border: 1px solid @zient-border;",
@@ -75,6 +79,7 @@ def stylesheet(document, mode="light"):
         "}",
         "",
         ".zient-card {",
+        "  padding: %s;" % space["surface-pad"],
         "  background-color: @zient-surface-raised;",
         "  border-radius: %s;" % radii["card"],
         "  border: 1px solid @zient-border;",
@@ -200,7 +205,7 @@ def stylesheet(document, mode="light"):
         "}",
         "list.navigation-sidebar > row, list.sidebar > row {",
         "  border-radius: %s;" % radii["small"],
-        "  margin: 2px 6px;",
+        "  margin: 4px 8px;",
         "}",
         "list.navigation-sidebar > row:hover, list.sidebar > row:hover, list.boxed-list > row:hover {",
         "  background-color: @zient-control-bg-hover;",
