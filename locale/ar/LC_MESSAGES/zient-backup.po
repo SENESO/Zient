@@ -180,3 +180,27 @@ msgstr "أمس الساعة %s"
 
 msgid "zient-backup save takes one now, and updates take one automatically"
 msgstr "zient-backup save يأخذ واحدة الآن، والتحديثات تأخذ واحدة تلقائيًا"
+
+msgid "nothing called %s is in the trash"
+msgstr "لا يوجد شيء في سلة المحذوفات اسمه %s"
+
+msgid "%s does not say where it came from"
+msgstr "%s لا يقول من أين جاء"
+
+msgid "%s is listed but its contents are gone"
+msgstr "%s مذكور لكن محتواه اختفى"
+
+msgid "something is already at %s; move it first"
+msgstr "يوجد شيء بالفعل في %s؛ انقله أولًا"
+
+msgid "the trash is empty"
+msgstr "سلة المحذوفات فارغة"
+
+msgid "from %s"
+msgstr "من %s"
+
+msgid "would put it back at %s"
+msgstr "سيُعاد إلى %s"
+
+msgid "put it back at %s"
+msgstr "أُعيد إلى %s"

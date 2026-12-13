@@ -6,7 +6,13 @@
     zient-backup save [--reason]      save a checkpoint now
     zient-backup restore ID [--yes]   go back to it (asks first)
     zient-backup undo [--yes]         go back to what you had before the last restore
+    zient-backup trash                what was deleted recently
+    zient-backup untrash NAME         put one of them back where it was
     zient-backup doctor               is anything here able to take a checkpoint?
+
+A file deleted a moment ago belongs in the trash, not in a snapshot: that is
+three steps, the same as everywhere else. The checkpoints are for everything
+older than the trash.
 
 Nothing changes until --yes. Without it, the question and the consequences are
 printed and the command exits.
@@ -134,6 +140,40 @@ def cmd_undo(args):
     return _restore(last["safety"], args, plan)
 
 
+def cmd_trash(args):
+    """What was deleted recently, and how to get one of them back."""
+    entries = backup.trash_entries()
+    if not entries:
+        print(_("the trash is empty"))
+        return 0
+    for entry in entries:
+        when = entry["deleted"].replace("T", " ")
+        print("%-40s %-19s %s" % (entry["name"], when,
+                                  backup.clock_words(_parse_when(entry["deleted"]))))
+        print("    " + _("from %s") % entry["original"])
+    return 0
+
+
+def _parse_when(text):
+    try:
+        return datetime.strptime(text, "%Y-%m-%dT%H:%M:%S").replace(tzinfo=timezone.utc)
+    except ValueError:
+        return datetime.now(timezone.utc)
+
+
+def cmd_untrash(args):
+    try:
+        target = backup.restore_from_trash(args.name, dry_run=args.dry_run)
+    except (FileNotFoundError, FileExistsError, ValueError) as error:
+        print(str(error), file=sys.stderr)
+        return 1
+    if args.dry_run:
+        print(_("would put it back at %s") % target)
+    else:
+        print(_("put it back at %s") % target)
+    return 0
+
+
 def cmd_doctor(args):
     problems = 0
     if snapshot.btrfs_available():
@@ -183,6 +223,8 @@ def main(argv=None):
     p = sub.add_parser("save", parents=[common]); p.add_argument("--reason", default=None); p.set_defaults(func=cmd_save)
     p = sub.add_parser("restore", parents=[common]); p.add_argument("id"); p.add_argument("--yes", action="store_true"); p.add_argument("--reboot", action="store_true"); p.set_defaults(func=cmd_restore)
     p = sub.add_parser("undo", parents=[common]); p.add_argument("--yes", action="store_true"); p.add_argument("--reboot", action="store_true"); p.set_defaults(func=cmd_undo)
+    p = sub.add_parser("trash", parents=[common]); p.set_defaults(func=cmd_trash)
+    p = sub.add_parser("untrash", parents=[common]); p.add_argument("name"); p.set_defaults(func=cmd_untrash)
     p = sub.add_parser("doctor", parents=[common]); p.set_defaults(func=cmd_doctor)
     p = sub.add_parser("view", parents=[common]); p.set_defaults(func=cmd_view)
 

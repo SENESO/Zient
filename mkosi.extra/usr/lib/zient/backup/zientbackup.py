@@ -26,6 +26,93 @@ STATE_FILE = Path(os.environ.get("ZIENT_BACKUP_STATE", "/var/lib/zient/last-rest
 USER_ROOTS = ["~/Documents", "~/Desktop", "~/Downloads", "~/Pictures", "~/Videos", "~/Music"]
 SKIP_NAMES = {".cache", "node_modules", "__pycache__", ".git", "Trash"}
 
+# The trash, read directly rather than through gio: the freedesktop spec is
+# three files and a directory, and a person who deleted something an hour ago
+# wants it back in the same number of steps as on Windows. The snapshots are
+# for everything older than the trash.
+TRASH_INFO = "[Trash Info]"
+
+
+def trash_directory(directory=None):
+    if directory:
+        return Path(directory)
+    override = os.environ.get("ZIENT_TRASH")
+    if override:
+        return Path(override)
+    data_home = os.environ.get("XDG_DATA_HOME")
+    base = Path(data_home) if data_home else Path.home() / ".local" / "share"
+    return base / "Trash"
+
+
+def parse_trashinfo(text):
+    """Path= and DeletionDate= out of a .trashinfo file."""
+    fields = {}
+    if TRASH_INFO not in text:
+        return fields
+    for line in text.splitlines():
+        if "=" in line and not line.startswith("["):
+            key, _, value = line.partition("=")
+            fields[key.strip()] = value.strip()
+    return fields
+
+
+def trash_entries(directory=None, now=None):
+    """What is in the trash, newest first, with the name it used to have."""
+    trash = trash_directory(directory)
+    info_dir = trash / "info"
+    files_dir = trash / "files"
+    entries = []
+    if not info_dir.is_dir():
+        return entries
+    for info in sorted(info_dir.glob("*.trashinfo")):
+        fields = parse_trashinfo(info.read_text(encoding="utf-8", errors="replace"))
+        original = fields.get("Path", "")
+        name = info.name[: -len(".trashinfo")]
+        stored = files_dir / name
+        entries.append({
+            "name": name,
+            "original": original,
+            "deleted": fields.get("DeletionDate", ""),
+            "present": stored.exists(),
+            "size": _tree_size(stored) if stored.exists() else 0,
+        })
+    entries.sort(key=lambda entry: entry["deleted"], reverse=True)
+    return entries
+
+
+def _tree_size(path):
+    if path.is_file():
+        return path.stat().st_size
+    total = 0
+    for child in path.rglob("*"):
+        if child.is_file():
+            total += child.stat().st_size
+    return total
+
+
+def restore_from_trash(name, directory=None, dry_run=False):
+    """Put one entry back where it came from. Returns where it went."""
+    trash = trash_directory(directory)
+    info = trash / "info" / ("%s.trashinfo" % name)
+    stored = trash / "files" / name
+    if not info.is_file():
+        raise FileNotFoundError(_("nothing called %s is in the trash") % name)
+    original = parse_trashinfo(info.read_text(encoding="utf-8", errors="replace")).get("Path", "")
+    if not original or not original.startswith("/"):
+        raise ValueError(_("%s does not say where it came from") % name)
+    if not stored.exists():
+        raise FileNotFoundError(_("%s is listed but its contents are gone") % name)
+    target = Path(original)
+    if target.exists():
+        raise FileExistsError(_("something is already at %s; move it first") % original)
+    if dry_run:
+        return target
+    target.parent.mkdir(parents=True, exist_ok=True)
+    stored.rename(target)
+    info.unlink()
+    return target
+
+
 ID_STAMP = re.compile(r"^(?P<stamp>\d{8}T\d{6}Z)-(?P<reason>.*)$")
 
 
