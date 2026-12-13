@@ -27,6 +27,10 @@ SOURCES = {
         ROOT / "mkosi.extra/usr/lib/zient/firstrun/zientfirstrun.py",
         ROOT / "mkosi.extra/usr/lib/zient/firstrun/zient-firstrun",
     ],
+    "zient-phone": [
+        ROOT / "mkosi.extra/usr/lib/zient/phone/zientphone.py",
+        ROOT / "mkosi.extra/usr/lib/zient/phone/zient-phone",
+    ],
     "zient-shot": [
         ROOT / "mkosi.extra/usr/lib/zient/shot/zientshot.py",
         ROOT / "mkosi.extra/usr/lib/zient/shot/zient-shot",

@@ -73,6 +73,7 @@ zient/
 ├── mkosi.extra/usr/lib/zient/notes/   # الملاحظات والتذكيرات + المزامنة
 ├── mkosi.extra/usr/lib/zient/backup/  # واجهة النسخ الاحتياطي بكلام مفهوم
 ├── mkosi.extra/usr/lib/zient/shot/    # تصوير الشاشة + OCR عربي
+├── mkosi.extra/usr/lib/zient/phone/   # ربط الهاتف فوق KDE Connect
 ├── mkosi.extra/usr/lib/zient/text/    # تفكيك العربي والاتجاه، مشترك
 ├── mkosi.extra/usr/share/zient/store/ # catalog.json + الـ schema
 ├── locale/ar/LC_MESSAGES/*.po     # الكاتالوج العربي (المصدر)
@@ -80,7 +81,7 @@ zient/
 ├── .github/workflows/image.yml    # بناء + إقلاع على runner
 ├── branding/                      # مصادر التصميم + اللي لازم يتبدل
 ├── docs/{decisions,verification,roadmap}.md
-├── tests/                         # ٣٧٦ اختبار + fixtures
+├── tests/                         # ٤٠١ اختبار + fixtures
 ├── Makefile
 └── README.md
 ```
@@ -320,7 +321,7 @@ UnifiedKernelImages=none
 | `zient-update` | `usr/lib/zient/update/zient*.py` + `zient-update*` | التحديث والـ snapshots والـ rollback |
 | `zient-store` | `usr/lib/zient/store/zientstore.py` + `zient-store` | المتجر: الحالة، الأسباب، الأخطاء |
 
-الكاتالوج العربي كامل: ٥٤٢ رسالة في ١٣ domains، والاختبارات بتفشل لو رسالة واحدة فاضية أو لو `%s` ضاعت في الترجمة.
+الكاتالوج العربي كامل: ٥٧٥ رسالة في ١٤ domains، والاختبارات بتفشل لو رسالة واحدة فاضية أو لو `%s` ضاعت في الترجمة.
 
 اللي **مش** مترجم عن قصد: أسماء الحزم، مسارات الملفات، أوامر الشل (`$ ...`)، وأسطر الـ log. رسالة خطأ مترجمة بمسار ملف متترجم هي رسالة مش قابلة للبحث.
 
@@ -706,7 +707,31 @@ Tesseract 4.1 مع نموذج العربي (tessdata_fast)، على نص مرس�
 
 ---
 
-## 22. أول حاجة تتصلح
+## 22. ربط الهاتف
+
+النقل هو KDE Connect، لأنه موجود وبيشتغل. مفيش تطبيق Zient للهاتف ومش بنقول إن فيه. اللي بنضيفه واجهة نظيفة فوقه.
+
+```sh
+zient-phone status                 # مين متصل، والخدمة شغالة ولا لأ
+zient-phone devices                # المقترن، واللي في المدى
+zient-phone pair "Pixel 7"
+zient-phone send report.pdf        # بيختار الهاتف المتصل لوحده
+zient-phone ring "Pixel 7"         # لما تضيع منك
+zient-phone remote "Pixel 7"       # يوضّح البلاجنز اللي تخلي الهاتف ريموت
+zient-phone notifications          # إشعارات الهاتف على الشاشة
+```
+
+اللي الهاتف محتاجه: تطبيق KDE Connect من F-Droid أو Play، ونفس الشبكة، والاقتران مرة واحدة.
+
+### العربي في الإشعارات
+
+ده الجزء اللي بيبوظ عادةً: إشعار عربي في نافذة إنجليزي بيطلع وعلامات الترقيم في النهاية الغلط. كل إشعار بياخد اتجاهه من أول حرف قوي، والسطور بتاخد علامة اتجاه (U+200F) عشان الترتيب يفضل صح. الاختبارات بتغطي: إشعار عربي (rtl)، إنجليزي (ltr)، وجود العلامة في العربي وغيابها في الإنجليزي، والتقسيم على أسطر لعرض طويل.
+
+**اللي مش موجود:** مزامنة تلقائية للصور، وإرسال SMS من الجهاز، وأي حاجة محتاجة تطبيق على الهاتف غير KDE Connect.
+
+---
+
+## 23. أول حاجة تتصلح
 
 **بناء الصورة نفسها مرة واحدة، على جهاز حقيقي، والتأكد إنها بتقلع.**
 
@@ -721,7 +746,7 @@ Tesseract 4.1 مع نموذج العربي (tessdata_fast)، على نص مرس�
 
 ---
 
-## 23. قرارات لسه مفتوحة
+## 24. قرارات لسه مفتوحة
 
 1. كودنيم Zient نفسه (`VERSION_CODENAME` بياخد `resolute` مؤقتًا).
 2. قايمة إزالة علامات Canonical: `ubuntu-pro-client`، `ubuntu-report`، plymouth theme بتاع أوبنتو، وأيقونات. Canonical IPRights Policy بتطلب الإزالة قبل أي redistribution، والقايمة دي محتاجة مراجعة بند بند.

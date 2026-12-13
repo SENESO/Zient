@@ -1,0 +1,177 @@
+#!/usr/bin/env python3
+"""Your phone, from this machine, over KDE Connect.
+
+    zient-phone status                  is anything connected, and is it ready
+    zient-phone devices                 what is paired, what is in reach
+    zient-phone pair NAME               pair with a phone that is in reach
+    zient-phone unpair NAME
+    zient-phone send FILE [--to NAME]   send a file to the phone
+    zient-phone ping NAME               check it is alive
+    zient-phone ring NAME               make it ring, for when it is lost
+    zient-phone remote NAME             turn on the plugins that make it a remote
+    zient-phone notifications           watch phone notifications here (needs the daemon)
+
+There is no Zient phone app: the phone side is KDE Connect from the Play Store
+or F-Droid, and this is the front end on the machine.
+"""
+
+import argparse
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import zientphone as phone  # noqa: E402
+
+_ = phone._
+
+
+def devices_or_fail():
+    if not phone.cli_available():
+        raise RuntimeError(_("KDE Connect is not installed; install the kdeconnect package"))
+    result = phone.run(phone.devices_command())
+    return phone.parse_devices(result.stdout)
+
+
+def cmd_status(args):
+    ready = phone.cli_available()
+    print(_("KDE Connect: %s") % (_("installed") if ready else _("not installed")))
+    print(_("daemon: %s") % (_("running") if phone.daemon_running() else _("not running")))
+    devices = devices_or_fail() if ready else []
+    connected = [d for d in devices if d["paired"] and d["reachable"]]
+    print(_("phones connected now: %d") % len(connected))
+    for device in devices:
+        print("  %s  %s" % (device["name"], phone.state_words(device)))
+    if not devices:
+        print(_("pair a phone: zient-phone pair <name>"))
+    return 0 if ready else 1
+
+
+def cmd_devices(args):
+    devices = devices_or_fail()
+    if not devices:
+        print(_("no phones yet. Open KDE Connect on the phone, keep both on the same network, then zient-phone devices again"))
+        return 0
+    for device in devices:
+        print("%s  %s%s" % (device["name"], phone.state_words(device),
+                            (" (%s)" % device["via"]) if device["via"] else ""))
+    return 0
+
+
+def _device(name):
+    return phone.choose_device(devices_or_fail(), name)
+
+
+def cmd_pair(args):
+    device = _device(args.name)
+    result = phone.run(phone.pair_command(device))
+    print(result.stdout.strip() or result.stderr.strip())
+    print(_("accept the request on the phone"))
+    return 0 if result.returncode == 0 else result.returncode
+
+
+def cmd_unpair(args):
+    device = _device(args.name)
+    result = phone.run(phone.unpair_command(device))
+    print(result.stdout.strip() or result.stderr.strip())
+    return 0 if result.returncode == 0 else result.returncode
+
+
+def cmd_send(args):
+    path = Path(args.file).expanduser()
+    if not path.exists():
+        print(_("there is no file at %s") % path, file=sys.stderr)
+        return 1
+    device = _device(args.to)
+    if args.dry_run:
+        print("$ " + " ".join(phone.share_command(device, path)))
+        return 0
+    result = phone.run(phone.share_command(device, path))
+    if result.returncode != 0:
+        print(result.stderr.strip() or _("the file was not sent"), file=sys.stderr)
+        return result.returncode
+    print(_("sent %s to %s") % (path.name, device["name"]))
+    return 0
+
+
+def cmd_ping(args):
+    device = _device(args.name)
+    result = phone.run(phone.ping_command(device))
+    print(_("%s answered") % device["name"] if result.returncode == 0 else _("%s did not answer") % device["name"])
+    return 0 if result.returncode == 0 else result.returncode
+
+
+def cmd_ring(args):
+    device = _device(args.name)
+    result = phone.run(phone.ring_command(device))
+    print(_("asked %s to ring") % device["name"] if result.returncode == 0 else result.stderr.strip())
+    return 0 if result.returncode == 0 else result.returncode
+
+
+def cmd_remote(args):
+    device = _device(args.name)
+    print(_("turn these on for %s in KDE Connect on the phone:") % device["name"])
+    for line in phone.plugin_lines(["remote", "remote-keyboard"]):
+        print("  " + line)
+    print()
+    print(_("then the phone's touchpad and keyboard drive this machine"))
+    return 0
+
+
+def cmd_notifications(args):
+    if not phone.daemon_running():
+        print(_("the KDE Connect daemon is not running, so there is nothing to listen to"),
+              file=sys.stderr)
+        return 1
+    try:
+        import gi
+        gi.require_version("Gio", "2.0")
+        from gi.repository import Gio, GLib
+    except (ImportError, ValueError) as error:
+        print(_("the notification view needs Gio: %s") % error, file=sys.stderr)
+        return 2
+
+    connection = Gio.bus_get_sync(Gio.BusType.SESSION, None)
+
+    def on_signal(_conn, _sender, _path, _iface, _signal, params):
+        app_name, title, body = params.unpack()[:3]
+        notification = phone.format_notification(app_name, title, body)
+        print("\n".join(phone.notification_lines(notification)), flush=True)
+
+    connection.signal_subscribe(None, "org.kde.kdeconnect.device", "notificationPosted",
+                                None, None, Gio.DBusSignalFlags.NONE, on_signal)
+    print(_("watching for phone notifications. Press Ctrl+C to stop."), flush=True)
+    GLib.MainLoop().run()
+    return 0
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(prog="zient-phone",
+                                     description=_("your phone, over KDE Connect"))
+    parser.add_argument("--dry-run", action="store_true")
+    sub = parser.add_subparsers(dest="command")
+    common = argparse.ArgumentParser(add_help=False)
+    common.add_argument("--dry-run", action="store_true", default=argparse.SUPPRESS)
+
+    p = sub.add_parser("status", parents=[common]); p.set_defaults(func=cmd_status)
+    p = sub.add_parser("devices", parents=[common]); p.set_defaults(func=cmd_devices)
+    p = sub.add_parser("pair", parents=[common]); p.add_argument("name"); p.set_defaults(func=cmd_pair)
+    p = sub.add_parser("unpair", parents=[common]); p.add_argument("name"); p.set_defaults(func=cmd_unpair)
+    p = sub.add_parser("send", parents=[common]); p.add_argument("file"); p.add_argument("--to", default=None); p.set_defaults(func=cmd_send)
+    p = sub.add_parser("ping", parents=[common]); p.add_argument("name"); p.set_defaults(func=cmd_ping)
+    p = sub.add_parser("ring", parents=[common]); p.add_argument("name"); p.set_defaults(func=cmd_ring)
+    p = sub.add_parser("remote", parents=[common]); p.add_argument("name"); p.set_defaults(func=cmd_remote)
+    p = sub.add_parser("notifications", parents=[common]); p.set_defaults(func=cmd_notifications)
+
+    args = parser.parse_args(argv)
+    if not getattr(args, "func", None):
+        parser.print_help()
+        return 2
+    try:
+        return args.func(args)
+    except (ValueError, KeyError, LookupError, RuntimeError, OSError) as error:
+        print(str(error), file=sys.stderr)
+        return 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())

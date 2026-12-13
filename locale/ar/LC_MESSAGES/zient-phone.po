@@ -1,0 +1,116 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: zient 26.04\n"
+"Language: ar\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=6; plural=(n==0 ? 0 : n==1 ? 1 : n==2 ? 2 : n%100>=3 && n%100<=10 ? 3 : n%100>=11 ? 4 : 5);\n"
+
+msgid "%s answered"
+msgstr "%s رد"
+
+msgid "%s did not answer"
+msgstr "%s لم يرد"
+
+msgid "KDE Connect is not installed; install the kdeconnect package"
+msgstr "KDE Connect غير مثبّت؛ ثبّت حزمة kdeconnect"
+
+msgid "KDE Connect: %s"
+msgstr "KDE Connect: %s"
+
+msgid "accept the request on the phone"
+msgstr "اقبل الطلب على الهاتف"
+
+msgid "asked %s to ring"
+msgstr "طُلب من %s أن يرن"
+
+msgid "connected now"
+msgstr "متصل الآن"
+
+msgid "daemon: %s"
+msgstr "الخدمة: %s"
+
+msgid "from %s"
+msgstr "من %s"
+
+msgid "in reach, not paired yet"
+msgstr "في المدى، وغير مقترن بعد"
+
+msgid "installed"
+msgstr "مثبّت"
+
+msgid "more than one phone is connected: %s"
+msgstr "أكثر من هاتف متصل: %s"
+
+msgid "no device called %s"
+msgstr "لا يوجد جهاز باسم %s"
+
+msgid "no phone is connected right now; open KDE Connect on the phone and try again"
+msgstr "لا يوجد هاتف متصل الآن؛ افتح KDE Connect على الهاتف وحاول مرة أخرى"
+
+msgid "no phones yet. Open KDE Connect on the phone, keep both on the same network, then zient-phone devices again"
+msgstr "لا توجد هواتف بعد. افتح KDE Connect على الهاتف، وأبقِ الاثنين على نفس الشبكة، ثم نفّذ zient-phone devices مرة أخرى"
+
+msgid "not installed"
+msgstr "غير مثبّت"
+
+msgid "not paired"
+msgstr "غير مقترن"
+
+msgid "not running"
+msgstr "غير عاملة"
+
+msgid "notification"
+msgstr "إشعار"
+
+msgid "pair a phone: zient-phone pair <name>"
+msgstr "لاقتران هاتف: zient-phone pair <name>"
+
+msgid "paired, not in reach"
+msgstr "مقترن، وخارج المدى"
+
+msgid "phones connected now: %d"
+msgstr "الهواتف المتصلة الآن: %d"
+
+msgid "running"
+msgstr "عاملة"
+
+msgid "see the phone's notifications on the screen"
+msgstr "شاهد إشعارات الهاتف على الشاشة"
+
+msgid "send a file to the phone and back"
+msgstr "أرسل ملفًا إلى الهاتف والعكس"
+
+msgid "sent %s to %s"
+msgstr "أُرسل %s إلى %s"
+
+msgid "the KDE Connect daemon is not running, so there is nothing to listen to"
+msgstr "خدمة KDE Connect غير عاملة، فلا شيء للاستماع إليه"
+
+msgid "the file was not sent"
+msgstr "لم يُرسل الملف"
+
+msgid "the notification view needs Gio: %s"
+msgstr "عارض الإشعارات يحتاج Gio: %s"
+
+msgid "then the phone's touchpad and keyboard drive this machine"
+msgstr "بعدها لوحة لمس الهاتف ولوحة مفاتيحه ستتحكم في هذا الجهاز"
+
+msgid "there is no file at %s"
+msgstr "لا يوجد ملف في %s"
+
+msgid "turn these on for %s in KDE Connect on the phone:"
+msgstr "شغّل هذه الخيارات لـ %s في KDE Connect على الهاتف:"
+
+msgid "type on the machine from the phone"
+msgstr "اكتب على الجهاز من الهاتف"
+
+msgid "use the phone as a touchpad"
+msgstr "استخدم الهاتف كلوحة لمس"
+
+msgid "watching for phone notifications. Press Ctrl+C to stop."
+msgstr "أراقب إشعارات الهاتف. اضغط Ctrl+C للتوقف."
+
+msgid "your phone, over KDE Connect"
+msgstr "هاتفك، عبر KDE Connect"
