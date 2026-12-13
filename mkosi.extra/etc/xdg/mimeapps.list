@@ -10,3 +10,16 @@ application/vnd.android.package-archive=io.zient.Files.desktop
 application/vnd.flatpak.ref=io.zient.Files.desktop
 application/x-appimage=io.zient.Files.desktop
 application/x-iso9660-appimage=io.zient.Files.desktop
+# Preview opens images and PDFs out of the box. When the store installs
+# PhotoCraft, VectorCraft or PdfCraft, zient-store defaults hands those types to
+# the app the person chose; until then these open in Preview.
+image/png=io.zient.Preview.desktop
+image/jpeg=io.zient.Preview.desktop
+image/tiff=io.zient.Preview.desktop
+image/webp=io.zient.Preview.desktop
+image/gif=io.zient.Preview.desktop
+image/bmp=io.zient.Preview.desktop
+image/svg+xml=io.zient.Preview.desktop
+image/heic=io.zient.Preview.desktop
+image/avif=io.zient.Preview.desktop
+application/pdf=io.zient.Preview.desktop

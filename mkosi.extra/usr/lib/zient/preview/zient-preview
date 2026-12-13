@@ -1,0 +1,279 @@
+#!/usr/bin/env python3
+"""Open a file and change it, without a manual.
+
+    zient-preview FILE                       open the window
+    zient-preview info FILE                  what it is, in one screenful
+    zient-preview convert IN OUT [--width]   change the format or the size
+    zient-preview rotate IN OUT --degrees 90
+    zient-preview flip IN OUT --axis horizontal
+    zient-preview crop IN OUT --box 10,10,400,300
+    zient-preview annotate IN OUT --highlight 10,10,400,60 --text "look here"
+    zient-preview sign IN OUT --signature me.png --position bottom-right
+    zient-preview pdf-rotate IN OUT --pages 1-3 --degrees 90
+    zient-preview pdf-extract IN OUT --pages 2
+    zient-preview pdf-merge OUT IN1 IN2
+    zient-preview pdf-page IN --page 1 --out page.png
+
+Every command writes a new file and leaves the original alone. The window is
+the same operations with buttons.
+"""
+
+import argparse
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import zientpreview as preview  # noqa: E402
+
+_ = preview._
+
+
+def _box(text):
+    try:
+        parts = [int(round(float(part))) for part in text.split(",")]
+    except ValueError:
+        raise SystemExit(_("a box is four numbers: left,top,right,bottom"))
+    if len(parts) != 4:
+        raise SystemExit(_("a box is four numbers: left,top,right,bottom"))
+    return tuple(parts)
+
+
+def _load(path):
+    kind = preview.kind_for(path)
+    if kind != "image":
+        raise SystemExit(_("%s is not an image; Preview opens images and PDFs") % path)
+    return preview.open_image(path)
+
+
+def cmd_info(args):
+    path = Path(args.file)
+    if not path.exists():
+        raise SystemExit(_("there is no file at %s") % path)
+    kind = preview.kind_for(path)
+    print("%s: %s" % (path.name, kind))
+    print("  " + _("size: %s") % _human(path.stat().st_size))
+    if kind == "image":
+        image = preview.open_image(path)
+        print("  " + _("pixels: %d x %d") % image.size)
+        print("  " + _("colour: %s") % image.mode)
+        if not preview.can_write(path.suffix):
+            print("  " + _("read only here: saving needs PNG or JPEG"))
+    elif kind == "pdf":
+        print("  " + _("pages: %d") % preview.pdf_page_count(path))
+    elif kind == "text":
+        lines = path.read_text(errors="replace").splitlines()
+        print("  " + _("lines: %d") % len(lines))
+    else:
+        print("  " + _("Preview has no viewer for this kind of file"))
+        return 1
+    return 0
+
+
+def _human(count):
+    for unit in ("B", "kB", "MB", "GB"):
+        if count < 1024 or unit == "GB":
+            return "%d %s" % (count, unit) if unit == "B" else "%.1f %s" % (count, unit)
+        count /= 1024.0
+    return "%d B" % count
+
+
+def cmd_convert(args):
+    image = _load(args.source)
+    if args.width or args.height:
+        image = preview.resize(image, args.width, args.height)
+    preview.export(image, args.target, quality=args.quality)
+    print(_("saved %s") % args.target)
+    return 0
+
+
+def cmd_rotate(args):
+    preview.export(preview.rotate(_load(args.source), args.degrees), args.target)
+    print(_("saved %s") % args.target)
+    return 0
+
+
+def cmd_flip(args):
+    preview.export(preview.flip(_load(args.source), args.axis), args.target)
+    print(_("saved %s") % args.target)
+    return 0
+
+
+def cmd_crop(args):
+    preview.export(preview.crop(_load(args.source), _box(args.box)), args.target)
+    print(_("saved %s") % args.target)
+    return 0
+
+
+def cmd_annotate(args):
+    image = _load(args.source)
+    notes = []
+    for box in args.highlight:
+        notes.append(preview.Annotation("highlight", box=_box(box), color=args.colour))
+    for box in args.box:
+        notes.append(preview.Annotation("box", box=_box(box), color=args.colour, width=args.width))
+    for box in args.arrow:
+        notes.append(preview.Annotation("arrow", box=_box(box), color=args.colour, width=args.width))
+    for item in args.text:
+        box, _, text = item.partition(":")
+        if not text:
+            raise SystemExit(_("a text note looks like left,top:the words"))
+        notes.append(preview.Annotation("text", box=_box(box), text=text, color=args.colour))
+    if not notes:
+        raise SystemExit(_("nothing to draw: add --highlight, --box, --arrow or --text"))
+    preview.export(preview.draw_annotations(image, notes), args.target)
+    for note in notes:
+        print("  " + note.describe())
+    print(_("saved %s") % args.target)
+    return 0
+
+
+def cmd_sign(args):
+    note = preview.Annotation("signature", signature=args.signature,
+                              position=args.position, scale=args.scale)
+    preview.export(preview.draw_annotations(_load(args.source), [note]), args.target)
+    print(_("saved %s") % args.target)
+    return 0
+
+
+def cmd_pdf_rotate(args):
+    preview.pdf_rotate(args.source, args.target, args.pages, args.degrees)
+    print(_("saved %s") % args.target)
+    return 0
+
+
+def cmd_pdf_extract(args):
+    preview.pdf_extract(args.source, args.target, args.pages)
+    print(_("saved %s") % args.target)
+    return 0
+
+
+def cmd_pdf_merge(args):
+    preview.pdf_merge(args.sources, args.target)
+    print(_("saved %s") % args.target)
+    return 0
+
+
+def cmd_pdf_page(args):
+    image = preview.pdf_page_image(args.source, args.page)
+    preview.export(image, args.out)
+    print(_("saved %s") % args.out)
+    return 0
+
+
+def cmd_view(args):
+    try:
+        import gi
+        gi.require_version("Gtk", "4.0")
+        gi.require_version("Adw", "1")
+    except (ImportError, ValueError) as error:
+        print(_("the window needs GTK4 and libadwaita: %s") % error, file=sys.stderr)
+        print(_("the same work is available without a display: zient-preview info %s") % args.file,
+              file=sys.stderr)
+        return 2
+    import window  # noqa: E402  (kept separate so the CLI never needs GTK)
+
+    return window.run(args.file)
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(prog="zient-preview",
+                                     description=_("open a file and change it"))
+    sub = parser.add_subparsers(dest="command")
+
+    p = sub.add_parser("view")
+    p.add_argument("file")
+    p.set_defaults(func=cmd_view)
+
+    p = sub.add_parser("info")
+    p.add_argument("file")
+    p.set_defaults(func=cmd_info)
+
+    p = sub.add_parser("convert")
+    p.add_argument("source")
+    p.add_argument("target")
+    p.add_argument("--width", type=int, default=None)
+    p.add_argument("--height", type=int, default=None)
+    p.add_argument("--quality", type=int, default=preview.DEFAULT_QUALITY)
+    p.set_defaults(func=cmd_convert)
+
+    p = sub.add_parser("rotate")
+    p.add_argument("source")
+    p.add_argument("target")
+    p.add_argument("--degrees", type=float, required=True)
+    p.set_defaults(func=cmd_rotate)
+
+    p = sub.add_parser("flip")
+    p.add_argument("source")
+    p.add_argument("target")
+    p.add_argument("--axis", default="horizontal", choices=["horizontal", "vertical"])
+    p.set_defaults(func=cmd_flip)
+
+    p = sub.add_parser("crop")
+    p.add_argument("source")
+    p.add_argument("target")
+    p.add_argument("--box", required=True)
+    p.set_defaults(func=cmd_crop)
+
+    p = sub.add_parser("annotate")
+    p.add_argument("source")
+    p.add_argument("target")
+    p.add_argument("--highlight", action="append", default=[])
+    p.add_argument("--box", action="append", default=[])
+    p.add_argument("--arrow", action="append", default=[])
+    p.add_argument("--text", action="append", default=[])
+    p.add_argument("--colour", default="#ffd54f")
+    p.add_argument("--width", type=int, default=4)
+    p.set_defaults(func=cmd_annotate)
+
+    p = sub.add_parser("sign")
+    p.add_argument("source")
+    p.add_argument("target")
+    p.add_argument("--signature", required=True)
+    p.add_argument("--position", default="bottom-right", choices=list(preview.POSITIONS))
+    p.add_argument("--scale", type=float, default=0.2)
+    p.set_defaults(func=cmd_sign)
+
+    p = sub.add_parser("pdf-rotate")
+    p.add_argument("source")
+    p.add_argument("target")
+    p.add_argument("--pages", default=None)
+    p.add_argument("--degrees", type=int, required=True)
+    p.set_defaults(func=cmd_pdf_rotate)
+
+    p = sub.add_parser("pdf-extract")
+    p.add_argument("source")
+    p.add_argument("target")
+    p.add_argument("--pages", required=True)
+    p.set_defaults(func=cmd_pdf_extract)
+
+    p = sub.add_parser("pdf-merge")
+    p.add_argument("target")
+    p.add_argument("sources", nargs="+")
+    p.set_defaults(func=cmd_pdf_merge)
+
+    p = sub.add_parser("pdf-page")
+    p.add_argument("source")
+    p.add_argument("--page", type=int, default=1)
+    p.add_argument("--out", required=True)
+    p.set_defaults(func=cmd_pdf_page)
+
+    argv = list(sys.argv[1:] if argv is None else argv)
+    commands = {"view", "info", "convert", "rotate", "flip", "crop", "annotate", "sign",
+                "pdf-rotate", "pdf-extract", "pdf-merge", "pdf-page"}
+    # A bare path is how a file manager calls us: open the window on it.
+    if argv and argv[0] not in commands and not argv[0].startswith("-"):
+        return cmd_view(argparse.Namespace(file=argv[0]))
+
+    args = parser.parse_args(argv)
+    if not getattr(args, "func", None):
+        parser.print_help()
+        return 2
+    try:
+        return args.func(args)
+    except (ValueError, OSError, RuntimeError) as error:
+        print(str(error), file=sys.stderr)
+        return 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -1,0 +1,13 @@
+#!/bin/sh
+# Ctrl+Shift+Esc has to open the system monitor. The monitor is not in the
+# image any more, so this opens it if it is there and offers it from the store
+# if it is not: a shortcut that does nothing is worse than a shortcut that asks.
+set -eu
+if command -v gnome-system-monitor >/dev/null 2>&1; then
+    exec gnome-system-monitor "$@"
+fi
+if command -v zient-store >/dev/null 2>&1; then
+    exec zient-store install gnome-system-monitor
+fi
+echo "gnome-system-monitor is not installed and the store is missing" >&2
+exit 1

@@ -1,0 +1,269 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: zient 26.04\n"
+"Language: ar\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=6; plural=(n==0 ? 0 : n==1 ? 1 : n==2 ? 2 : n%100>=3 && n%100<=10 ? 3 : n%100>=11 ? 4 : 5);\n"
+
+msgid "%d degrees"
+msgstr "%d درجة"
+
+msgid "%s at %d,%d"
+msgstr "%s عند %d,%d"
+
+msgid "%s is not an image; Preview opens images and PDFs"
+msgstr "%s ليس صورة؛ الـ Preview يفتح الصور وPDF"
+
+msgid "%s: %d x %d"
+msgstr "%s: %d × %d"
+
+msgid "-edited"
+msgstr "-معدل"
+
+msgid "About Preview"
+msgstr "عن المعاينة"
+
+msgid "Actual size"
+msgstr "الحجم الأصلي"
+
+msgid "Annotate"
+msgstr "تعليق"
+
+msgid "Box the middle"
+msgstr "إطار حول المنتصف"
+
+msgid "Choose your signature image"
+msgstr "اختر صورة التوقيع"
+
+msgid "Close"
+msgstr "إغلاق"
+
+msgid "Convert"
+msgstr "تحويل"
+
+msgid "Convert to..."
+msgstr "تحويل إلى..."
+
+msgid "Copy"
+msgstr "نسخ"
+
+msgid "Copy takes the whole image"
+msgstr "النسخ يأخذ الصورة كلها"
+
+msgid "Crop"
+msgstr "قص"
+
+msgid "Crop to the middle"
+msgstr "قص المنتصف"
+
+msgid "Delete the page"
+msgstr "احذف الصفحة"
+
+msgid "Deleting a page is not here yet"
+msgstr "حذف الصفحة غير موجود بعد"
+
+msgid "Edit"
+msgstr "تحرير"
+
+msgid "File"
+msgstr "ملف"
+
+msgid "Flip"
+msgstr "قلب"
+
+msgid "Full screen"
+msgstr "ملء الشاشة"
+
+msgid "Help"
+msgstr "مساعدة"
+
+msgid "Highlight the middle"
+msgstr "تظليل المنتصف"
+
+msgid "Keyboard shortcuts"
+msgstr "اختصارات لوحة المفاتيح"
+
+msgid "Keyboard shortcuts (%s)"
+msgstr "اختصارات لوحة المفاتيح (%s)"
+
+msgid "Nothing to undo"
+msgstr "لا شيء للتراجع عنه"
+
+msgid "Open a file"
+msgstr "افتح ملفًا"
+
+msgid "Open a file, then annotate, sign, crop, rotate or convert it."
+msgstr "افتح ملفًا، ثم علّق عليه أو وقّعه أو اقصّه أو دوّره أو حوّله."
+
+msgid "Open another file"
+msgstr "افتح ملفًا آخر"
+
+msgid "Open..."
+msgstr "فتح..."
+
+msgid "Paste"
+msgstr "لصق"
+
+msgid "Paste needs a clipboard image"
+msgstr "اللصق يحتاج صورة في الحافظة"
+
+msgid "Preview"
+msgstr "المعاينة"
+
+msgid "Preview cannot show this file. It opens images and PDFs."
+msgstr "الـ Preview لا يعرض هذا الملف. هو يفتح الصور وPDF."
+
+msgid "Preview does not write %s files"
+msgstr "الـ Preview لا يكتب ملفات %s"
+
+msgid "Preview has no viewer for this kind of file"
+msgstr "لا يوجد في الـ Preview عارض لهذا النوع من الملفات"
+
+msgid "Put a signature"
+msgstr "ضع توقيعًا"
+
+msgid "Quit"
+msgstr "خروج"
+
+msgid "Redo"
+msgstr "إعادة"
+
+msgid "Redo is not here yet"
+msgstr "الإعادة غير موجودة بعد"
+
+msgid "Resize"
+msgstr "تغيير الحجم"
+
+msgid "Rotate"
+msgstr "تدوير"
+
+msgid "Rotate left"
+msgstr "تدوير لليسار"
+
+msgid "Rotate right"
+msgstr "تدوير لليمين"
+
+msgid "Save a copy"
+msgstr "احفظ نسخة"
+
+msgid "Save a copy..."
+msgstr "احفظ نسخة..."
+
+msgid "Saved %s"
+msgstr "تم حفظ %s"
+
+msgid "Sign"
+msgstr "توقيع"
+
+msgid "Tools"
+msgstr "أدوات"
+
+msgid "Undo"
+msgstr "تراجع"
+
+msgid "View"
+msgstr "عرض"
+
+msgid "Zoom in"
+msgstr "تكبير"
+
+msgid "Zoom out"
+msgstr "تصغير"
+
+msgid "a %s needs a box"
+msgstr "%s يحتاج إطارًا"
+
+msgid "a box is four numbers: left,top,right,bottom"
+msgstr "الإطار أربعة أرقام: يسار، أعلى، يمين، أسفل"
+
+msgid "a signature needs the image to place"
+msgstr "التوقيع يحتاج صورة توضع"
+
+msgid "a text note looks like left,top:the words"
+msgstr "الملاحظة النصية بالشكل يسار،أعلى:الكلام"
+
+msgid "a text note needs its text"
+msgstr "الملاحظة النصية تحتاج نصها"
+
+msgid "colour: %s"
+msgstr "الألوان: %s"
+
+msgid "flip is either horizontal or vertical, not %s"
+msgstr "القلب إما أفقي أو رأسي، وليس %s"
+
+msgid "give a width or a height"
+msgstr "أعطِ عرضًا أو ارتفاعًا"
+
+msgid "lines: %d"
+msgstr "الأسطر: %d"
+
+msgid "no pages were named"
+msgstr "لم تُذكر أي صفحات"
+
+msgid "nothing to draw: add --highlight, --box, --arrow or --text"
+msgstr "لا شيء للرسم: أضف --highlight أو --box أو --arrow أو --text"
+
+msgid "open a file and change it"
+msgstr "افتح ملفًا وعدّله"
+
+msgid "page %d of %d"
+msgstr "صفحة %d من %d"
+
+msgid "pages: %d"
+msgstr "الصفحات: %d"
+
+msgid "pixels: %d x %d"
+msgstr "البكسل: %d × %d"
+
+msgid "read only here: saving needs PNG or JPEG"
+msgstr "للقراءة فقط هنا: الحفظ يحتاج PNG أو JPEG"
+
+msgid "saved %s"
+msgstr "تم حفظ %s"
+
+msgid "signature at %s"
+msgstr "توقيع عند %s"
+
+msgid "size: %s"
+msgstr "الحجم: %s"
+
+msgid "text note: %s"
+msgstr "ملاحظة نصية: %s"
+
+msgid "that crop is outside the image: %dx%d, you asked for %d,%d to %d,%d"
+msgstr "هذا القص خارج الصورة: %dx%d، وأنت طلبت من %d,%d إلى %d,%d"
+
+msgid "the page range %s runs backwards"
+msgstr "نطاق الصفحات %s مقلوب"
+
+msgid "the same work is available without a display: zient-preview info %s"
+msgstr "نفس العمل متاح بدون شاشة: zient-preview info %s"
+
+msgid "the window needs GTK4 and libadwaita: %s"
+msgstr "النافذة تحتاج GTK4 وlibadwaita: %s"
+
+msgid "there is no file at %s"
+msgstr "لا يوجد ملف في %s"
+
+msgid "this PDF page could not be drawn"
+msgstr "تعذّر رسم صفحة الـ PDF هذه"
+
+msgid "this PDF page could not be drawn: %s"
+msgstr "تعذّر رسم صفحة الـ PDF هذه: %s"
+
+msgid "this build can read %s but not write it; save as PNG or JPEG instead"
+msgstr "هذه النسخة تقرأ %s لكن لا تكتبه؛ احفظ كـ PNG أو JPEG بدلًا منه"
+
+msgid "this document has %d pages, and page %d was asked for"
+msgstr "هذا المستند %d صفحات، وطُلبَت الصفحة %d"
+
+msgid "unknown annotation: %s"
+msgstr "تعليق غير معروف: %s"
+
+msgid "unknown signature position: %s"
+msgstr "موضع توقيع غير معروف: %s"
+
+msgid "zoom: %d%%"
+msgstr "التكبير: %d%%"

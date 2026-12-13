@@ -67,13 +67,15 @@ zient/
 ├── mkosi.extra/etc/apt/           # pinning: zient.pref + 80-zient-snapshot
 ├── mkosi.extra/usr/lib/zient/update/  # التحديث والـ snapshots والـ rollback
 ├── mkosi.extra/usr/lib/zient/store/   # متجر التطبيقات: catalog + CLI
+├── mkosi.extra/usr/lib/zient/preview/ # المعاينة: المحرك + النافذة
+├── mkosi.extra/usr/lib/zient/keys/    # بروفايلات الاختصارات + zient-keys
 ├── mkosi.extra/usr/share/zient/store/ # catalog.json + الـ schema
 ├── locale/ar/LC_MESSAGES/*.po     # الكاتالوج العربي (المصدر)
 ├── tools/po2mo.py                 # يترجم .po لـ .mo من غير gettext
 ├── .github/workflows/image.yml    # بناء + إقلاع على runner
 ├── branding/                      # مصادر التصميم + اللي لازم يتبدل
-├── docs/{decisions,verification}.md
-├── tests/                         # ٢٠٤ اختبار + fixtures
+├── docs/{decisions,verification,roadmap}.md
+├── tests/                         # ٢٥٩ اختبار + fixtures
 ├── Makefile
 └── README.md
 ```
@@ -313,7 +315,7 @@ UnifiedKernelImages=none
 | `zient-update` | `usr/lib/zient/update/zient*.py` + `zient-update*` | التحديث والـ snapshots والـ rollback |
 | `zient-store` | `usr/lib/zient/store/zientstore.py` + `zient-store` | المتجر: الحالة، الأسباب، الأخطاء |
 
-الكاتالوج العربي كامل: ٣١٣ رسالة في ٧ domains، والاختبارات بتفشل لو رسالة واحدة فاضية أو لو `%s` ضاعت في الترجمة.
+الكاتالوج العربي كامل: ٤١٠ رسائل في ٩ domains، والاختبارات بتفشل لو رسالة واحدة فاضية أو لو `%s` ضاعت في الترجمة.
 
 اللي **مش** مترجم عن قصد: أسماء الحزم، مسارات الملفات، أوامر الشل (`$ ...`)، وأسطر الـ log. رسالة خطأ مترجمة بمسار ملف متترجم هي رسالة مش قابلة للبحث.
 
@@ -507,7 +509,57 @@ Waydroid مش في أرشيف أوبنتو 26.04 خالص (اتفحص الفهر
 
 ---
 
-## 17. أول حاجة تتصلح
+## 17. المعاينة (Preview) والاختصارات
+
+### Preview
+
+`zient-preview` بيفتح الصور وPDF، وبيعدّل الصور فعليًا. هو الـ handler الافتراضي للصور وSVG وPDF في الصورة، ولما المتجر يركّب PhotoCraft أو VectorCraft أو PdfCraft بياخدوا المكان.
+
+اللي بيعمله على الصور: قص، تدوير بأي زاوية، قلب، تغيير حجم، تعليق (تظليل، إطار، سهم، ملاحظة نصية، توقيع من صورة)، تحويل بين PNG/JPEG/WEBP/TIFF/BMP، وحفظ نسخة. التعديلات كلها على نسخة: الملف الأصلي ما بيتلمسش، وفيه Undo.
+
+اللي بيعمله على PDF: عرض الصفحات، تدوير صفحات، استخراج صفحات، دمج ملفين، وتحويل صفحة لصورة. **اللي مش بيعمله:** التعليق على PDF نفسه. التعليق بيفلطح الصورة، ونص الـ PDF مش هيفضل قابل للبحث، فمش بنعمله ونقول إنه شغال.
+
+```sh
+zient-preview photo.jpg                    # النافذة
+zient-preview info photo.jpg               # إيه ده بالظبط
+zient-preview crop photo.jpg out.png --box 10,10,400,300
+zient-preview annotate photo.jpg out.png --highlight 10,10,400,60 --text "بص هنا"
+zient-preview sign photo.jpg out.png --signature sig.png --position bottom-right
+zient-preview pdf-extract doc.pdf two.pdf --pages 2
+```
+
+**القوائم:** File، Edit، View، Tools، Help، بالترتيب الويندوزي، والاختصارات جنب كل بند بتتغير مع بروفايل الاختصارات.
+
+### الاختصارات
+
+بروفايلين في `/usr/share/zient/keys/profiles`، والويندوز هو الافتراضي:
+
+| الفعل | ويندوز (افتراضي) | ماك |
+|---|---|---|
+| سطح المكتب | `Super+D` | `Super+D` |
+| الملفات | `Super+E` | `Super+E` |
+| القفل | `Super+L` | `Super+L` |
+| مراقب النظام | `Ctrl+Shift+Esc` | `Ctrl+Shift+Esc` |
+| نافذة التشغيل | `Super+R` | `Super+R` |
+| ترتيب الشبابيك | `Super+Left/Right/Up/Down` | نفسه |
+| نسخ/لصق/قص/تراجع | `Ctrl+C/V/X/Z` | `Cmd+C/V/X/Z` |
+| تبديل التطبيقات، إغلاق | `Alt+Tab`, `Alt+F4` | `Alt+Tab`, `Alt+F4` |
+| تصوير الشاشة | `Print` | `Print` |
+
+```sh
+zient-keys list              # البروفايل الشغال
+zient-keys show              # كل الاختصارات
+zient-keys use mac           # بدّل، وطبّق على dconf
+zient-keys use mac --dry-run # شوف اللي هيتكتب قبل ما يتكتب
+```
+
+سطح المكتب بياخد اختصاراته من `/etc/dconf/db/local.d/00-zient-keys`، والملف ده بيتولّد من بروفايل ويندوز، وفيه اختبار بيتأكد إن الملف والبروفايل متطابقين. `Ctrl+Shift+Esc` بينادي `zient-system-monitor`، اللي بيفتح المراقب لو موجود أو بيعرضه من المتجر لو مش موجود.
+
+تطبيقاتنا بتقرا اختصاراتها من نفس المكان، فتبديل البروفايل بيغيّرها كلها مرة واحدة. التطبيقات اللي مش بتاعتنا مش بنحاول نركّب عليها شريط قوائم: ليها اختصار، والاختصار مكتوب في مكان واحد.
+
+---
+
+## 18. أول حاجة تتصلح
 
 **بناء الصورة نفسها مرة واحدة، على جهاز حقيقي، والتأكد إنها بتقلع.**
 
@@ -522,7 +574,7 @@ Waydroid مش في أرشيف أوبنتو 26.04 خالص (اتفحص الفهر
 
 ---
 
-## 18. قرارات لسه مفتوحة
+## 19. قرارات لسه مفتوحة
 
 1. كودنيم Zient نفسه (`VERSION_CODENAME` بياخد `resolute` مؤقتًا).
 2. قايمة إزالة علامات Canonical: `ubuntu-pro-client`، `ubuntu-report`، plymouth theme بتاع أوبنتو، وأيقونات. Canonical IPRights Policy بتطلب الإزالة قبل أي redistribution، والقايمة دي محتاجة مراجعة بند بند.

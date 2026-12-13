@@ -27,6 +27,15 @@ SOURCES = {
         ROOT / "mkosi.extra/usr/lib/zient/firstrun/zientfirstrun.py",
         ROOT / "mkosi.extra/usr/lib/zient/firstrun/zient-firstrun",
     ],
+    "zient-keys": [
+        ROOT / "mkosi.extra/usr/lib/zient/keys/zientkeys.py",
+        ROOT / "mkosi.extra/usr/lib/zient/keys/zient-keys",
+    ],
+    "zient-preview": [
+        ROOT / "mkosi.extra/usr/lib/zient/preview/zientpreview.py",
+        ROOT / "mkosi.extra/usr/lib/zient/preview/zient-preview",
+        ROOT / "mkosi.extra/usr/lib/zient/preview/window.py",
+    ],
     "zient-store": [
         ROOT / "mkosi.extra/usr/lib/zient/store/zientstore.py",
         ROOT / "mkosi.extra/usr/lib/zient/store/zient-store",
@@ -120,26 +129,35 @@ class Catalogues(unittest.TestCase):
                     f"{domain}: placeholder mismatch in {msgid!r}",
                 )
 
-    def _sample_msgid(self, domain):
-        """A real msgid from this domain's own catalogue, so no domain needs a fixed sentinel."""
+    def _sample(self, domain):
+        """A msgid and its translation, from this domain's own catalogue.
+
+        Picked as the first entry whose translation actually differs, because
+        some msgids are legitimately identical in both languages (a bare
+        placeholder, a technical term kept as it is).
+        """
         entries = po2mo.parse_po(
             (ROOT / "locale/ar/LC_MESSAGES" / f"{domain}.po").read_text(encoding="utf-8")
         )
-        return next(msgid for msgid in entries if msgid)
+        for msgid, msgstr in entries.items():
+            if msgid and msgstr != msgid:
+                return msgid, msgstr
+        return None, None
 
     def test_mo_files_exist_and_load(self):
         for domain in SOURCES:
             mo = LOCALE / "ar/LC_MESSAGES" / f"{domain}.mo"
             self.assertTrue(mo.exists(), f"missing {mo}; run `make messages`")
             translation = gettext.translation(domain, localedir=str(LOCALE), languages=["ar"])
-            sample = self._sample_msgid(domain)
-            self.assertNotEqual(translation.gettext(sample), sample)
+            msgid, msgstr = self._sample(domain)
+            self.assertIsNotNone(msgid, f"{domain}: every translation is identical to its source")
+            self.assertEqual(translation.gettext(msgid), msgstr)
 
     def test_unknown_language_falls_back_to_english(self):
         for domain in SOURCES:
             translation = gettext.translation(domain, localedir=str(LOCALE), languages=["xx"], fallback=True)
-            sample = self._sample_msgid(domain)
-            self.assertEqual(translation.gettext(sample), sample)
+            msgid, _msgstr = self._sample(domain)
+            self.assertEqual(translation.gettext(msgid), msgid)
 
     def test_technical_strings_are_not_translated(self):
         """Commands and paths must survive translation untouched."""

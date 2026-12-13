@@ -1,0 +1,38 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: zient 26.04\n"
+"Language: ar\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=6; plural=(n==0 ? 0 : n==1 ? 1 : n==2 ? 2 : n%100>=3 && n%100<=10 ? 3 : n%100>=11 ? 4 : 5);\n"
+
+msgid "%s shortcuts:"
+msgstr "اختصارات %s:"
+
+msgid "keyboard shortcuts"
+msgstr "اختصارات لوحة المفاتيح"
+
+msgid "no shortcut is defined for %s"
+msgstr "لا يوجد اختصار معرّف لـ %s"
+
+msgid "profile: %s"
+msgstr "الملف: %s"
+
+msgid "shortcut profile: %s"
+msgstr "ملف الاختصارات: %s"
+
+msgid "switch with: zient-keys use mac"
+msgstr "للتبديل: zient-keys use mac"
+
+msgid "the %s profile is not version 1"
+msgstr "ملف %s ليس الإصدار 1"
+
+msgid "the desktop settings could not be updated: %s"
+msgstr "تعذّر تحديث إعدادات سطح المكتب: %s"
+
+msgid "there is no shortcut profile called %s"
+msgstr "لا يوجد ملف اختصارات باسم %s"
+
+msgid "would write %s:"
+msgstr "سيكتب %s:"

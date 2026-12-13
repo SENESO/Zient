@@ -59,11 +59,24 @@ for pair in "zient-files:/usr/lib/zient/files/zient-files" \
             "zient-snapshot:/usr/lib/zient/update/zient-snapshot" \
             "zient-rollback:/usr/lib/zient/update/zient-rollback" \
             "zient-repo-enable:/usr/lib/zient/update/zient-repo-enable" \
-            "zient-store:/usr/lib/zient/store/zient-store"; do
+            "zient-store:/usr/lib/zient/store/zient-store" \
+            "zient-preview:/usr/lib/zient/preview/zient-preview" \
+            "zient-keys:/usr/lib/zient/keys/zient-keys" \
+            "zient-system-monitor:/usr/lib/zient/keys/zient-system-monitor"; do
     name=${pair%%:*}
     target=${pair#*:}
     ln -sf "$target" "/usr/bin/$name"
 done
+
+# --- keyboard shortcuts ----------------------------------------------------
+# The Windows profile is the default: /etc/dconf/db/local.d/00-zient-keys is
+# generated from it, and dconf has to compile the database for it to take.
+if command -v dconf >/dev/null 2>&1; then
+    dconf update || say "WARNING: dconf update failed; shortcuts stay at GNOME defaults"
+    say "applied the default keyboard shortcut profile"
+else
+    say "WARNING: dconf is missing; shortcuts stay at GNOME defaults"
+fi
 
 # --- sanity ----------------------------------------------------------------
 # A quick, non-fatal check that the things Zient promises are actually present.
@@ -72,7 +85,9 @@ for f in /usr/lib/zient/hwd/zient-hwd \
          /usr/lib/zient/wine/zient-wine \
          /usr/share/zient/hardware/devices.json \
          /usr/lib/zient/store/zient-store \
-         /usr/share/zient/store/catalog.json; do
+         /usr/share/zient/store/catalog.json \
+         /usr/lib/zient/preview/zient-preview \
+         /usr/share/applications/io.zient.Preview.desktop; do
     [ -e "$f" ] || say "WARNING: missing $f"
 done
 
