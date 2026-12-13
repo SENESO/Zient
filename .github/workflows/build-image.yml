@@ -236,7 +236,11 @@ jobs:
           mark() { printf '%s %s\n' "$*" "$(date -u +%H:%M:%S)" >> ci-status.txt; }
           mark "start: build"
           set -o pipefail
-          sudo tools/build-image.sh --min-free-gb "$FREE_GB" 2>&1 | tee mkosi-build.log
+          # Not --min-free-gb "$FREE_GB": that asks for exactly the space that
+          # was measured a minute earlier, so a build fails when a single
+          # gigabyte goes somewhere in between. The documented floor is the
+          # script's own default; the measurement above is published as a fact.
+          sudo tools/build-image.sh 2>&1 | tee mkosi-build.log
           mark "done: build"
           ls -l mkosi.output/ > ci-facts/image.txt 2>&1 || printf 'mkosi.output is empty\n' > ci-facts/image.txt
 
