@@ -1569,9 +1569,9 @@
     },
     {
       "id": "gnome-shell-extension-manager",
-      "name": "Extension Manager",
+      "name": "Desktop Extras",
       "category": "Utility",
-      "summary": "Installing, updating and removing GNOME Shell extensions.",
+      "summary": "Lets you add, update and remove the extras that change how the desktop looks and behaves, from one window.",
       "version": "0.6.5-1",
       "status": "stable",
       "origin": "ubuntu",
@@ -1607,7 +1607,9 @@
         "utility",
         "أدوات",
         "أداة",
-        "برنامج"
+        "برنامج",
+        "extension manager",
+        "extras"
       ],
       "size_bytes": 203358
     },
@@ -2889,7 +2891,7 @@
       "id": "podman",
       "name": "Podman",
       "category": "Development tools",
-      "summary": "Containers without a daemon and without root by default. The safer of the two container tools to hand someone.",
+      "summary": "Containers without a background service, and without administrator rights by default.",
       "version": "5.4",
       "status": "stable",
       "origin": "ubuntu",
@@ -2897,7 +2899,7 @@
         "site": "https://packages.ubuntu.com/resolute/podman"
       },
       "compat": {
-        "usable_for": "Containers without a daemon and without root by default. The safer of the two container tools to hand someone.",
+        "usable_for": "Containers without a background service, and without administrator rights by default.",
         "gaps": [],
         "gaps_source": null,
         "verified": [

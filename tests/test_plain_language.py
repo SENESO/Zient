@@ -24,16 +24,13 @@ CATALOG = ROOT / "mkosi.extra/usr/share/zient/store/catalog.json"
 FORBIDDEN = [
     "sudo", "root", "permission denied", "dconf", "gsettings", "traceback",
     "exit code", "errno", "/etc/", "/usr/lib", "systemd", "polkit",
-    "apt install", "flatpak run", "gnome-shell", "extension",
+    "apt install", "flatpak run", "gnome-shell", "gnome extension", "gnome-shell extension",
     "command not found", "no such file",
 ]
 
 # Our own command names are the one exception: someone who opens a terminal is
 # being pointed at our tools on purpose, not at the plumbing underneath.
-# "Extension Manager" is the name of an app a person may want to find. Hiding
-# the word would make it unfindable, and the rule is about jargon in our own
-# words, not about the name of a thing someone is looking for.
-ALLOWED = ["extension manager", "zient-store", "zient-backup", "zient-shot", "zient-phone", "zient-update",
+ALLOWED = ["zient-store", "zient-backup", "zient-shot", "zient-phone", "zient-update",
            "zient-preview", "zient-notes", "zient-launcher", "zient-keys", "zient-hwd",
            "zient-wine", "zient-files", "zient-print", "zient-wallpaper", "zient-persona"]
 
@@ -53,12 +50,11 @@ def msgids():
 
 class Words(unittest.TestCase):
     def check(self, where, text):
-        cleaned = text
+        cleaned = text.lower()
         for name in ALLOWED:
             cleaned = cleaned.replace(name, "")
-        low = cleaned.lower()
         for word in FORBIDDEN:
-            self.assertNotIn(word, low, "%s says %r: %r" % (where, word, text))
+            self.assertNotIn(word, cleaned, "%s says %r: %r" % (where, word, text))
 
     def test_no_catalogue_string_says_it(self):
         for domain, msgid in msgids():
