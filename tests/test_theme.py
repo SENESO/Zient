@@ -247,6 +247,17 @@ class TheStylesheet(unittest.TestCase):
             self.assertTrue(dock.getboolean("icon-size-fixed"))
             self.assertEqual(dock.getint("dash-max-icon-size"), document["dock"]["base-icon-size"])
 
+    def test_store_traffic_lights_are_scoped_and_generated(self):
+        document = json.loads(TOKENS.read_text(encoding="utf-8"))
+        controls = document["window-controls"]
+        for css in (self.CSS, self.CSS_DARK):
+            text = css.read_text(encoding="utf-8")
+            for action in ("close", "minimize", "maximize"):
+                self.assertIn(f"@define-color zient-window-control-{action} {controls[action]};", text)
+                self.assertIn(f"headerbar.zient-header windowcontrols button.{action}:not(:disabled)", text)
+        window = ROOT / "mkosi.extra/usr/lib/zient/store/storewindow.py"
+        self.assertIn('header.set_decoration_layout("close,minimize,maximize:")', window.read_text())
+
     def test_each_file_defines_every_token_of_its_own_mode(self):
         document = json.loads(TOKENS.read_text(encoding="utf-8"))
         for mode, path in (("light", self.CSS), ("dark", self.CSS_DARK)):

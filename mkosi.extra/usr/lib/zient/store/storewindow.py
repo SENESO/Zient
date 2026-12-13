@@ -90,6 +90,7 @@ def run(argv=None, catalog_path=None, page=None):
 
         header = Gtk.HeaderBar()
         header.add_css_class("zient-header")
+        header.set_decoration_layout("close,minimize,maximize:")
         # Gtk.Entry rather than Gtk.SearchEntry: the placeholder setter on
         # SearchEntry only exists from GTK 4.8, and 4.6 is what the rig and
         # Ubuntu's own apps may be built against.

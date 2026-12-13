@@ -347,6 +347,31 @@ def stylesheet(document, mode="light"):
         ".zient-rung-4 .zient-glass { background-color: @zient-surface; }",
         "",
     ]
+    controls = document["window-controls"]
+    selector = "headerbar.zient-header windowcontrols button"
+    for token in ("glyph", "close", "minimize", "maximize"):
+        lines.append(f"@define-color zient-window-control-{token} {controls[token]};")
+    lines += [
+        f"{selector}:not(:disabled) {{",
+        "  min-width: %s; min-height: %s;" % (controls["diameter"], controls["diameter"]),
+        "  padding: 0;",
+        "  border-radius: %s;" % controls["radius"],
+        "  color: @zient-window-control-glyph;",
+        "  background-image: none;",
+        "  border: 1px solid @zient-border-strong;",
+        "  box-shadow: inset 0 1px 0 @zient-inner-glow, %s;" % elevation[controls["shadow-rung"]],
+        "}",
+        f"{selector}:not(:disabled) image {{ -gtk-icon-size: {controls['diameter']}; }}",
+    ]
+    for action in ("close", "minimize", "maximize"):
+        lines += [
+            f"{selector}.{action}:not(:disabled),",
+            f"{selector}.{action}:not(:disabled):hover,",
+            f"{selector}.{action}:not(:disabled):active {{",
+            f"  background-color: @zient-window-control-{action};",
+            "}",
+        ]
+    lines.append("")
     return "\n".join(lines)
 
 
