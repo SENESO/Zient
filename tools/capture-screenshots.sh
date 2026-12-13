@@ -10,8 +10,8 @@
 #   1-firstrun.png  the session as it first appears, with the first-run window
 #   2-desktop.png   the same desktop with the first-run window closed
 #   3-overview.png  Super, for the overview and the blur behind it
-#   4-window.png    Files, opened with Alt-F2
-#   5-store.png     the store, opened the same way
+#   4-window.png    Files, started inside the session over the serial console
+#   5-store.png     the store, started the same way
 #
 # There is no login screen to photograph: the image signs its own account in.
 # The first-run window has to be closed before the app shots, because while it
@@ -37,10 +37,12 @@ image=$(ls -1t "$ROOT"/mkosi.output/*.raw 2>/dev/null | head -1 || true)
 mkdir -p "$OUT_DIR"
 MON="$OUT_DIR/monitor.sock"
 CONSOLE="$OUT_DIR/console.log"
+CONSOLE_SOCK="$OUT_DIR/console.sock"
 rm -f "$MON" "$CONSOLE"
 
 say "booting $image"
 "$HERE/run-vm.sh" --image "$image" --headless --monitor "$MON" --console "$CONSOLE" \
+    --console-socket "$CONSOLE_SOCK" \
     --memory "$MEMORY" --cpus "$CPUS" --allow-tcg >"$OUT_DIR/vm.log" 2>&1 &
 VM_PID=$!
 
@@ -139,31 +141,36 @@ say "opening the overview for the blur"
 sleep 3
 shot 3-overview.png 5 8 || true
 
-# Applications are opened with Alt-F2, the shell's own command prompt, rather
-# than by typing into the overview's search: run 30 showed that the typing
-# never reaches that search (the entry keeps its placeholder and nothing
-# launches), and a command prompt is one field that always has the keyboard.
+# Applications are started over the guest's serial console, not by pressing
+# keys at whatever happens to have the keyboard. Run 30's Alt-F2 and the
+# overview's search both left the desktop untouched, and a keystroke cannot say
+# why; a console can, because the application's own output comes back.
 say "leaving the overview"
 "$HERE/vm-keys.sh" "$MON" key esc || true
 sleep 2
 
-say "opening Files with Alt-F2"
-"$HERE/vm-keys.sh" "$MON" key alt-f2 || true
-sleep 2
-"$HERE/vm-keys.sh" "$MON" type zient-files || true
-"$HERE/vm-keys.sh" "$MON" key ret || true
-sleep 8
-shot 4-window.png 5 8 || true
+SESSION="export XDG_RUNTIME_DIR=/run/user/1000 WAYLAND_DISPLAY=wayland-0 DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/1000/bus"
 
-say "closing it and opening the store with Alt-F2"
-"$HERE/vm-keys.sh" "$MON" key alt-f4 || true
-sleep 3
-"$HERE/vm-keys.sh" "$MON" key alt-f2 || true
-sleep 2
-"$HERE/vm-keys.sh" "$MON" type zient-store || true
-"$HERE/vm-keys.sh" "$MON" key ret || true
-sleep 10
+# One connection to the console, in the background, on a schedule: the socket
+# chardev serves one client at a time, so the login and both launches have to
+# share it. The shell takes the pictures on the same clock, with generous
+# margins, and the applications' own output is printed at the end.
+say "logging in on the serial console and starting Files, then the store"
+python3 "$HERE/vm-console.py" "$CONSOLE_SOCK" --login zient:zient \
+    --run "systemctl is-system-running" --settle 1 \
+    --run "loginctl list-sessions" --settle 1 \
+    --run "$SESSION; setsid zient-files >/tmp/zient-files.log 2>&1 </dev/null &" --settle 26 \
+    --run "pkill -f zient-files; $SESSION; setsid zient-store >/tmp/zient-store.log 2>&1 </dev/null &" --settle 40 \
+    --run "echo '--- zient-store.log'; tail -20 /tmp/zient-store.log 2>/dev/null" --settle 1 \
+    > "$OUT_DIR/console-session.log" 2>&1 &
+CONSOLE_PID=$!
+
+sleep 14
+shot 4-window.png 5 8 || true
+sleep 30
 shot 5-store.png 5 8 || true
+wait "$CONSOLE_PID" 2>/dev/null || say "WARNING: the console session ended with an error; see console-session.log"
+[ -f "$OUT_DIR/console-session.log" ] && tail -30 "$OUT_DIR/console-session.log" | sed 's/^/    /'
 
 say "guest run state at the end: $(monitor_cmd 'info status' | tr '\n' ' ')"
 say "screenshots in $OUT_DIR"

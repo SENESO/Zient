@@ -25,6 +25,7 @@ ALLOW_TCG=0
 SCREENSHOT=""
 MONITOR=""
 CONSOLE=""
+CONSOLE_SOCKET=""
 
 say() { printf 'zient: %s\n' "$*"; }
 die() { printf 'zient: %s\n' "$*" >&2; exit 1; }
@@ -40,6 +41,7 @@ while [ $# -gt 0 ]; do
         --screenshot) SCREENSHOT=$2; shift 2 ;;
         --monitor) MONITOR=$2; shift 2 ;;
         --console) CONSOLE=$2; shift 2 ;;
+        --console-socket) CONSOLE_SOCKET=$2; shift 2 ;;
         -h|--help) sed -n '2,16p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
         *) die "unknown option $1" ;;
     esac
@@ -106,14 +108,25 @@ else
     CPU_MODEL=host
 fi
 
+# The guest's ttyS0. A plain file is write-only, which is enough to read a
+# boot log and useless for running anything; a socket is both, because a
+# chardev can log to a file and be connected to at the same time. That is what
+# tools/vm-console.py talks to.
 SERIAL=""
-if [ -n "$CONSOLE" ]; then
+if [ -n "$CONSOLE_SOCKET" ] && [ -n "$CONSOLE" ]; then
+    SERIAL="-chardev socket,id=console0,path=$CONSOLE_SOCKET,server=on,wait=off,logfile=$CONSOLE -serial chardev:console0"
+elif [ -n "$CONSOLE_SOCKET" ]; then
+    SERIAL="-chardev socket,id=console0,path=$CONSOLE_SOCKET,server=on,wait=off -serial chardev:console0"
+elif [ -n "$CONSOLE" ]; then
     SERIAL="-serial file:$CONSOLE"
 fi
 
 say "graphics: $GRAPHICS"
 if [ -n "$CONSOLE" ]; then
     say "guest console log: $CONSOLE"
+fi
+if [ -n "$CONSOLE_SOCKET" ]; then
+    say "guest console socket: $CONSOLE_SOCKET"
 fi
 
 # shellcheck disable=SC2086

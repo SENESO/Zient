@@ -56,6 +56,7 @@ if [ "$FINAL" -eq 1 ]; then
     [ -f mkosi-build.log ] && tail -200 mkosi-build.log > "$repo/build-tail.txt"
     [ -f screenshots/vm.log ] && tail -200 screenshots/vm.log > "$repo/vm-tail.txt"
     [ -f screenshots/console.log ] && tail -200 screenshots/console.log > "$repo/console-tail.txt"
+    [ -f screenshots/console-session.log ] && tail -100 screenshots/console-session.log > "$repo/console-session.txt"
     line="final: $(ls -1 screenshots/*.png 2>/dev/null | wc -l) screenshots, build log tail $( [ -f mkosi-build.log ] && wc -l < mkosi-build.log || echo 0) lines"
 else
     # The measured numbers, whatever exists by now.
