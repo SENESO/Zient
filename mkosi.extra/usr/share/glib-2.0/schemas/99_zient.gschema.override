@@ -5,8 +5,8 @@
 # (docs/decisions.md, decision 2).
 
 [org.gnome.desktop.background]
-picture-uri='file:///usr/share/backgrounds/zient/default.png'
-picture-uri-dark='file:///usr/share/backgrounds/zient/default.png'
+picture-uri='file:///usr/share/backgrounds/zient/dawn.jpg'
+picture-uri-dark='file:///usr/share/backgrounds/zient/midnight.jpg'
 primary-color='#0B0E17'
 
 [org.gnome.desktop.interface]

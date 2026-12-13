@@ -124,6 +124,22 @@ class DesktopDefaults(unittest.TestCase):
     def test_wallpaper_exists(self):
         self.assertTrue((EXTRA / "usr/share/backgrounds/zient/default.png").exists())
 
+    def test_desktop_default_is_a_wallpaper_the_picker_shows(self):
+        # default.png is the boot background (composed by tools/icons-build.py), and
+        # zientwallpaper.py hides it from the picker along with the -1440p downscales.
+        # Pointing the desktop at a file the picker hides left users unable to get back
+        # to the shipped default after picking anything else.
+        parser = configparser.ConfigParser()
+        parser.read_string(read("usr/share/glib-2.0/schemas/99_zient.gschema.override"))
+        backgrounds = EXTRA / "usr/share/backgrounds/zient"
+        hidden = {"default.png"}
+        for key in ("picture-uri", "picture-uri-dark"):
+            raw = parser["org.gnome.desktop.background"][key].strip("'")
+            name = raw.rsplit("/", 1)[-1]
+            self.assertNotIn(name, hidden, f"{key} points at the boot background")
+            self.assertFalse(name.endswith("-1440p.jpg"), f"{key} points at a downscale")
+            self.assertTrue((backgrounds / name).exists(), f"{key}: {name} missing")
+
     def test_firstboot_units(self):
         parser = configparser.ConfigParser()
         parser.read_string(read("usr/lib/systemd/system/zient-firstboot.service"))
