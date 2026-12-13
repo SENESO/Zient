@@ -11,6 +11,8 @@ primary-color='#0B0E17'
 
 [org.gnome.desktop.interface]
 icon-theme='Zient'
+cursor-theme='Zient'
+cursor-size=24
 color-scheme='prefer-dark'
 accent-color='blue'
 font-name='Inter 11'
@@ -19,7 +21,7 @@ document-font-name='Inter 11'
 # The login screen is the first thing anyone sees. Its logo is set here rather
 # than left to gdm's default, which is Ubuntu's.
 [org.gnome.login-screen]
-logo='/usr/share/icons/hicolor/scalable/apps/zient-logo.svg'
+logo='/usr/share/pixmaps/zient-mark.svg'
 
 [org.gnome.desktop.wm.preferences]
 button-layout='close,minimize,maximize:'

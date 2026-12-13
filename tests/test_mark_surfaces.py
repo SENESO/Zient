@@ -126,6 +126,11 @@ class TheMasters(unittest.TestCase):
         self.assertEqual(bare, icons_build.MARK)
         self.assertIn(icons_build.LOGO, bare)
 
+    def test_the_login_screen_points_at_the_bare_mark(self):
+        override = (EXTRA / "usr/share/glib-2.0/schemas/99_zient.gschema.override").read_text(encoding="utf-8")
+        self.assertIn("logo='/usr/share/pixmaps/zient-mark.svg'", override)
+        self.assertTrue((EXTRA / "usr/share/pixmaps/zient-mark.svg").is_file())
+
     def test_the_bare_mark_has_no_tile(self):
         bare = (ROOT / "branding/logo/zient-mark.svg").read_text(encoding="utf-8")
         self.assertNotIn(icons_build.squircle(icons_build.APP_MARK), bare)

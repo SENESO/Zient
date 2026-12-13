@@ -14,4 +14,4 @@ picture-uri-dark='file:///usr/share/backgrounds/zient/default.png'
 primary-color='#0B0E17'
 
 [org/gnome/login-screen]
-logo='/usr/share/icons/hicolor/scalable/apps/zient-logo.svg'
+logo='/usr/share/pixmaps/zient-mark.svg'

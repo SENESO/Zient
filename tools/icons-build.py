@@ -199,6 +199,7 @@ def build_branding():
         ("branding/logo/zient-logo.svg", tiled_mark()),
         ("branding/logo/zient-mark.svg", MARK),
         ("mkosi.extra/usr/share/pixmaps/zient-logo.svg", tiled_mark()),
+        ("mkosi.extra/usr/share/pixmaps/zient-mark.svg", MARK),
     ):
         target = ROOT / path
         if not target.exists() or target.read_text(encoding="utf-8") != text:
