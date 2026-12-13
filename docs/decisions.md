@@ -116,3 +116,29 @@
 **اللغة:** عربي فصحى مبسّطة، جمل قصيرة، ومن غير روابط أدبية. المصطلح التقني اللي ليه مقابل عربي واضح بيتترجم (kernel → النواة، gpu → بطاقة الرسوميات)، واللي مفيش له مقابل مستقر بيفضل إنجليزي (checksum، prefix، runtime، recipe). السبب: البيع في مصر والخليج، والعامية المصرية بتقرا غلط عند مستخدم خليجي، والفصحى بتتقرا عند الاتنين.
 
 **Calamares:** Qt، فترجمته `.ts` مش `.po`.
+
+---
+
+## ١١. برامج الإبداع: ArtCraft، من OCI remote موقّع مش من Flathub
+
+**القرار:** المتجر بياخد تطبيقات ArtCraft من OCI Flatpak remote بتاعهم (`oci+https://getartcraft.com`)، والـ AppImage هو البديل لما flatpak مش موجود، والـ deb آخر اختيار.
+
+**ليه:** ده أكتر مسار متحقق منه عندهم: الـ descriptor بيقول `Title=ArtCraft OCI`، وفيه مفتاح GPG (`ArtCraft Linux Release Signing Key`، fingerprint `2B76 741B 414A AD6C D33E 6312 13A0 05C0 B9D7 C3ED`)، و`SignatureLookaside` للتحقق. كل الـ 17 تطبيق لها `flatpakref` شغال على `ai.storyteller.<name>`، branch `stable`. الـ Flatpak كمان بيتحدّث مع `flatpak update`، فمش محتاجين نعيد بناء صورة عشان نسخة جديدة. الـ AppImage كبديل لأن flatpak مش موجود في كل تركيب، والـ deb آخر اختيار لأنه بيحط ملفات مش متدارة في `/usr`.
+
+**التمن:** التطبيقات دي كلها early alpha أو in development. مفيش واحد منها stable، فمش بنحطها افتراضي في الصورة: المستخدم بيركّبها من المتجر، والمعالجات الافتراضية للصور وSVG وPDF بتتحول لها وقت التركيب بس. الـ AppImage بياخد 1.86 جيجا لو ركّبت الـ 17 كلهم.
+
+**اللي مش بنعمله:** مش بناخد من مواقع تانية بتعمل "how to install ArtCraft": في نتايج بحث كتير على domains مش بتاعتهم (craftsuite.net، flatpark.org، craftingapps.org، artcraftwiki.com، إلخ). المصدر الوحيد اللي بنثق فيه هو getartcraft.com وgithub.com/storytold.
+
+---
+
+## ١٢. الصورة صغيرة، وكل حاجة تانية في المتجر
+
+**القرار:** اللي بيتشحن في الصورة: GNOME، Firefox، Wine ومحرك الـ recipes، معالج الملفات، المتجر، ومسار التحديث. مفيش غير كده. الآلة الحاسبة، مدير الأرشيف، Tweaks، مدير الإضافات، محرر النصوص، Disks، System Monitor، Sushi، Passwords and Keys، Steam/Proton، Waydroid، LibreOffice، GIMP، Inkscape، Krita، Blender، OBS، VLC، Thunderbird، وتطبيقات ArtCraft: كلهم في `catalog.json` ومش في الصورة.
+
+**ليه:** تلات أسباب، بالترتيب اللي قالهم Eslam: صورة أصغر، تحديثات أخف، وتنزيل أسرع على الاتصال البطيء. الصورة الصغيرة كمان معناها إن تحديث نظام مش بيلمس تطبيقات المستخدم: تطبيق من Flathub بيتحدث لوحده، والتطبيقات من apt بتدخل في نفس snapshot/rollback اللي بنبنيه.
+
+**التمن:** أول تشغيل مش فيه آلة حاسبة ولا مدير أرشيف. المستخدم لازم المتجر، والمتجر محتاج إنترنت. عشان كده سايبين في الصورة: الطرفية (المتجر والـ updater بيعيشوا فيها)، وLoupe كمعالج افتراضي للصور لحد ما المتجر يركّب PhotoCraft، و`flatpak` نفسه، وMesa/Vulkan لأن الشل محتاجهم.
+
+**الأرقام:** ٦٧ اسم باكيدج في القوايم التلاتة بعد التقليم، كان ٧٩. ١٢ باكيدج طلعوا (file-roller، gamemode، gnome-calculator، gnome-disk-utility، gnome-shell-extension-manager، gnome-sushi، gnome-system-monitor، gnome-text-editor، gnome-tweaks، mangohud، seahorse، steam-installer) وواحد دخل (flatpak). ده عدد أسماء في القوايم، مش عدد حزم مثبّتة: عدد الحزم المثبّتة بيطلع من `dpkg-query` بعد بناء حقيقي، والبناء لسه ما اتعملش هنا.
+
+**Waydroid:** محجوب بصراحة، مش موعود. مش في أرشيف 26.04، وتعليمات Waydroid نفسها بتحيل على المستودعات الرسمية من Debian 14 وUbuntu 26.10.

@@ -185,6 +185,37 @@ ToolsTreePackages=debian-archive-keyring ubuntu-keyring
 - إن الـ aptly publish بيتقرا من جهاز فيه المفتاح (`repo.zient.io` مش موجود لسه).
 - إن التحديث بيكمل من الأول لآخر مرة على نظام شغال.
 
+### ٨. المتجر (ArtCraft)
+
+اتجرب فعلًا، من getartcraft.com وGitHub بس:
+
+- `https://getartcraft.com/artcraft-oci.flatpakrepo` — رجع `application/x-flatpak-repo`، فيه `Url=oci+https://getartcraft.com`، و`GPGKey` لمفتاح `ArtCraft Linux Release Signing Key` (fingerprint `2B76741B414AAD6CD33E631213A005C0B9D7C3ED`)، و`SignatureLookaside`.
+- الـ ١٧ `flatpakref` (`/apps/<name>/<name>-oci.flatpakref`) كلهم رجعوا 200 وكلهم `Name=ai.storyteller.<name>`، `Branch=stable`.
+- GitHub API: الـ ١٧ repo موجودين تحت `storytold`، رخصة Apache-2.0 (والـ READMEs بتقول MIT OR Apache-2.0)، وآخر release لكل واحد فيه `linux-x86_64` assets. الـ digests اللي في الـ catalog هي الـ digests المنشورة نفسها.
+- نزّلت `anicraft-0.3.0-linux-x86_64.AppImage` (٣٢.٤ ميجا): الـ sha256 المحلي = `2f6ed01e0e4ffa17c5d771227836113e0323a806ee0a7d8be3530a000322c911` = الـ digest المنشور. و`zientfiles.inspect_appimage` عليه رجع `kind=appimage`, `architecture=amd64`, `blocking=[]`.
+- ١٨١ اختبار بيمشوا، منهم ٣٩ للمتجر: الـ catalog بيطابق الـ schema، الأسماء والأرقام والإصدارات متسقة، والـ route بيتغير حسب وجود flatpak، والـ handler plan بيدي الـ mime الصح للتطبيق المثبّت بس.
+
+ما اتجربش:
+
+- `flatpak remote-add` و`flatpak install` من الـ OCI remote. مفيش flatpak في بيئة البناء، والـ catalog بيبني الأوامر بس.
+- إن أي تطبيق بيفتح. مفيش واحد منهم اتشغّل.
+- إن الـ OCI remote بيقبل التثبيت من غير Flathub runtime repo (الـ flatpakref نفسه بيقول `RuntimeRepo=https://dl.flathub.org/repo/flathub.flatpakrepo`).
+
+### ٩. الصورة الصغيرة
+
+اتجرب فعلًا:
+
+- كل اسم باكيدج في القوايم التلاتة اتفحص ضد فهرس أوبنتو 26.04 الكامل (٧٥٣١٧ اسم من main وrestricted وuniverse وmultiverse، بتاريخ ١٣ ديسمبر ٢٠٢٦).
+- الإصدارات اللي في الـ catalog للتطبيقات اللي بتيجي من أوبنتو مأخوذة من نفس الفهرس، مش من الذاكرة: `gnome-calculator 1:50.0-1ubuntu1`، `file-roller 44.6-3`، `steam-installer 1:1.0.0.85~ds-2build1`، وهكذا.
+- `waydroid` مش موجود في الفهرس خالص، وده أساس قرار الحجب.
+- `thunderbird` في أوبنتو هو `2:1snap1-0ubuntu5`، يعني deb انتقالي للـ snap زي Firefox، فالمتجر بيعرضه من Flathub بس.
+- ١٩٣ اختبار بيمشوا، منهم ٥١ للمتجر.
+
+ما اتجربش:
+
+- عدد الحزم المثبّتة بعد التقليم. اللي عندي هو ٦٧ اسم في القوايم (كان ٧٩)، والفرق الحقيقي في الحجم محتاج بناء.
+- إن المتجر بيركّب من Flathub أو من apt فعليًا. الاتنين محتاجين نظام شغال.
+
 ### حاجات تانية ما اتجربتش
 
 - plymouth: مفيش plymouth runtime في البيئة. الـ `.script` مكتوب بالـ spec بس مش متأكد ١٠٠٪ من الـ syntax.

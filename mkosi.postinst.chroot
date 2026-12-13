@@ -58,7 +58,8 @@ for pair in "zient-files:/usr/lib/zient/files/zient-files" \
             "zient-update:/usr/lib/zient/update/zient-update" \
             "zient-snapshot:/usr/lib/zient/update/zient-snapshot" \
             "zient-rollback:/usr/lib/zient/update/zient-rollback" \
-            "zient-repo-enable:/usr/lib/zient/update/zient-repo-enable"; do
+            "zient-repo-enable:/usr/lib/zient/update/zient-repo-enable" \
+            "zient-store:/usr/lib/zient/store/zient-store"; do
     name=${pair%%:*}
     target=${pair#*:}
     ln -sf "$target" "/usr/bin/$name"
@@ -69,7 +70,9 @@ done
 for f in /usr/lib/zient/hwd/zient-hwd \
          /usr/lib/zient/firstboot/zient-firstboot \
          /usr/lib/zient/wine/zient-wine \
-         /usr/share/zient/hardware/devices.json; do
+         /usr/share/zient/hardware/devices.json \
+         /usr/lib/zient/store/zient-store \
+         /usr/share/zient/store/catalog.json; do
     [ -e "$f" ] || say "WARNING: missing $f"
 done
 

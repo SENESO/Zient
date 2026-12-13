@@ -1,0 +1,1806 @@
+{
+  "schema": 1,
+  "generated": "2026-12-13",
+  "about": "What Zient offers beyond the image, which route installs it, and what is honestly not ready.",
+  "sources": {
+    "artcraft-oci": {
+      "kind": "flatpak-oci",
+      "title": "ArtCraft OCI",
+      "remote": "artcraft-oci",
+      "url": "oci+https://getartcraft.com",
+      "descriptor": "https://getartcraft.com/artcraft-oci.flatpakrepo",
+      "signing_key_fingerprint": "2B76741B414AAD6CD33E631213A005C0B9D7C3ED",
+      "signing_key_uid": "ArtCraft Linux Release Signing Key",
+      "signature_lookaside": "https://getartcraft.com/oci-signatures",
+      "runtime_repo": {
+        "name": "flathub",
+        "url": "https://dl.flathub.org/repo/flathub.flatpakrepo"
+      },
+      "docs": "https://getartcraft.com/linux",
+      "checked": "2026-12-13"
+    },
+    "flathub": {
+      "kind": "flatpak",
+      "title": "Flathub",
+      "remote": "flathub",
+      "url": "https://dl.flathub.org/repo/",
+      "descriptor": "https://dl.flathub.org/repo/flathub.flatpakrepo",
+      "signing_key_fingerprint": "6E5C05D979C76DAF93C081354184DD4D907A7CAE",
+      "signing_key_uid": "Flathub Repo Signing Key <flathub@flathub.org>",
+      "docs": "https://flathub.org/setup/Ubuntu",
+      "checked": "2026-12-13"
+    },
+    "ubuntu": {
+      "kind": "apt",
+      "title": "Ubuntu 26.04 archive",
+      "remote": "ubuntu",
+      "url": "http://archive.ubuntu.com/ubuntu",
+      "checked": "2026-12-13"
+    }
+  },
+  "routes": {
+    "preferred": "flatpak",
+    "order": [
+      "flatpak",
+      "apt",
+      "appimage",
+      "deb"
+    ],
+    "why": "Flatpak first: sandboxed, signed, and the app updates without touching the system. apt for the small GNOME utilities, because those want to be part of the system. AppImage and deb after that, where nothing else exists."
+  },
+  "handlers": [
+    {
+      "app": "photocraft",
+      "mime": [
+        "image/png",
+        "image/jpeg",
+        "image/tiff",
+        "image/webp",
+        "image/gif",
+        "image/bmp",
+        "image/x-xcf",
+        "image/x-krita",
+        "image/vnd.adobe.photoshop",
+        "image/x-exr",
+        "image/heic",
+        "image/avif",
+        "image/x-portable-pixmap",
+        "image/x-tga"
+      ]
+    },
+    {
+      "app": "vectorcraft",
+      "mime": [
+        "image/svg+xml"
+      ]
+    },
+    {
+      "app": "pdfcraft",
+      "mime": [
+        "application/pdf"
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "id": "photocraft",
+      "name": "PhotoCraft",
+      "category": "Image editor",
+      "summary": "Layers, masks, adjustment layers, layer styles, type, vectors and brushes; opens and saves layered PSD and PSB.",
+      "version": "0.24.6",
+      "released": "2026-12-10",
+      "status": "early alpha",
+      "upstream_badge": "early alpha",
+      "upstream": {
+        "site": "https://getartcraft.com/apps/photocraft",
+        "repo": "https://github.com/storytold/photocraft",
+        "license": "MIT OR Apache-2.0"
+      },
+      "compat": {
+        "usable_for": "Retouching and composing images, including layered PSD files, if alpha quality is acceptable.",
+        "gaps": [
+          "Upstream's own list: no AI or generative features, 15 tools missing, typography and professional workflows are shallow, no Photoshop plug-in support.",
+          "Upstream states it is not yet a Photoshop replacement for daily professional work."
+        ],
+        "gaps_source": "https://github.com/storytold/photocraft#status",
+        "verified": [
+          {
+            "what": "Linux x86_64 release asset published and hashed",
+            "detail": "photocraft-0.24.6-linux-x86_64.AppImage",
+            "checked": "2026-12-13"
+          },
+          {
+            "what": "Flatpak ref resolves to a stable branch",
+            "detail": "https://getartcraft.com/apps/photocraft/photocraft-oci.flatpakref",
+            "checked": "2026-12-13"
+          }
+        ],
+        "not_tested": [
+          "The app has not been launched on Zient.",
+          "Sandbox behaviour under Flatpak is untested here."
+        ]
+      },
+      "install": {
+        "flatpak": {
+          "app_id": "ai.storyteller.photocraft",
+          "remote": "artcraft-oci",
+          "branch": "stable"
+        },
+        "appimage": {
+          "url": "https://github.com/storytold/photocraft/releases/download/v0.24.6/photocraft-0.24.6-linux-x86_64.AppImage",
+          "filename": "photocraft-0.24.6-linux-x86_64.AppImage",
+          "size": 194345464,
+          "sha256": "997155e6c0eeec84b90011f5d2e409414d730b9e62dc17b203ffb18edcb899fa"
+        },
+        "deb": {
+          "url": "https://github.com/storytold/photocraft/releases/download/v0.24.6/photocraft-0.24.6-linux-x86_64.deb",
+          "filename": "photocraft-0.24.6-linux-x86_64.deb",
+          "size": 211910114,
+          "sha256": "56588294050866c4918ef84c8b50f19002ee9f34f5e8e85d787da04f6b72e1c2"
+        }
+      },
+      "origin": "artcraft"
+    },
+    {
+      "id": "vectorcraft",
+      "name": "VectorCraft",
+      "category": "Vector illustration",
+      "summary": "Vector illustration with SVG, EPS, PDF and Illustrator import.",
+      "version": "0.25.3",
+      "released": "2026-12-07",
+      "status": "in development",
+      "upstream_badge": "in active development",
+      "upstream": {
+        "site": "https://getartcraft.com/apps/vectorcraft",
+        "repo": "https://github.com/storytold/vectorcraft",
+        "license": "MIT OR Apache-2.0"
+      },
+      "compat": {
+        "usable_for": "Drawing and editing vector art and opening SVG files.",
+        "gaps": [],
+        "gaps_source": null,
+        "verified": [
+          {
+            "what": "Linux x86_64 release asset published and hashed",
+            "detail": "vectorcraft-0.25.3-linux-x86_64.AppImage",
+            "checked": "2026-12-13"
+          },
+          {
+            "what": "Flatpak ref resolves to a stable branch",
+            "detail": "https://getartcraft.com/apps/vectorcraft/vectorcraft-oci.flatpakref",
+            "checked": "2026-12-13"
+          }
+        ],
+        "not_tested": [
+          "The app has not been launched on Zient.",
+          "Sandbox behaviour under Flatpak is untested here."
+        ]
+      },
+      "install": {
+        "flatpak": {
+          "app_id": "ai.storyteller.vectorcraft",
+          "remote": "artcraft-oci",
+          "branch": "stable"
+        },
+        "appimage": {
+          "url": "https://github.com/storytold/vectorcraft/releases/download/v0.25.3/vectorcraft-0.25.3-linux-x86_64.AppImage",
+          "filename": "vectorcraft-0.25.3-linux-x86_64.AppImage",
+          "size": 231315960,
+          "sha256": "de07b088d5645b5c79b7473f15841377c81ade4ae0186dc6c364a47cd9271744"
+        },
+        "deb": {
+          "url": "https://github.com/storytold/vectorcraft/releases/download/v0.25.3/vectorcraft-0.25.3-linux-x86_64.deb",
+          "filename": "vectorcraft-0.25.3-linux-x86_64.deb",
+          "size": 253279860,
+          "sha256": "5f6833ad9c996fb77666905ea4dc7ac757a5915ad7a0992646601720d63e4ec4"
+        }
+      },
+      "origin": "artcraft"
+    },
+    {
+      "id": "filmcraft",
+      "name": "FilmCraft",
+      "category": "Video editor",
+      "summary": "Nonlinear video editing with scopes and a multi-track timeline.",
+      "version": "0.21.1",
+      "released": "2026-12-07",
+      "status": "in development",
+      "upstream_badge": "young and moving fast",
+      "upstream": {
+        "site": "https://getartcraft.com/apps/filmcraft",
+        "repo": "https://github.com/storytold/filmcraft",
+        "license": "MIT OR Apache-2.0"
+      },
+      "compat": {
+        "usable_for": "Cutting and grading ordinary H.264/HEVC footage.",
+        "gaps": [
+          "Camera RAW and E-AC-3 audio are not supported yet.",
+          "DivX, Xvid and DV are not supported yet."
+        ],
+        "gaps_source": "https://github.com/storytold/filmcraft#readme",
+        "verified": [
+          {
+            "what": "Linux x86_64 release asset published and hashed",
+            "detail": "filmcraft-0.21.1-linux-x86_64.AppImage",
+            "checked": "2026-12-13"
+          },
+          {
+            "what": "Flatpak ref resolves to a stable branch",
+            "detail": "https://getartcraft.com/apps/filmcraft/filmcraft-oci.flatpakref",
+            "checked": "2026-12-13"
+          }
+        ],
+        "not_tested": [
+          "The app has not been launched on Zient.",
+          "Sandbox behaviour under Flatpak is untested here."
+        ]
+      },
+      "install": {
+        "flatpak": {
+          "app_id": "ai.storyteller.filmcraft",
+          "remote": "artcraft-oci",
+          "branch": "stable"
+        },
+        "appimage": {
+          "url": "https://github.com/storytold/filmcraft/releases/download/v0.21.1/filmcraft-0.21.1-linux-x86_64.AppImage",
+          "filename": "filmcraft-0.21.1-linux-x86_64.AppImage",
+          "size": 114760184,
+          "sha256": "02e4ac0b63d67caaa941bdebac69408639dcd248995f1a19d525b6bbc90c91c8"
+        },
+        "deb": {
+          "url": "https://github.com/storytold/filmcraft/releases/download/v0.21.1/filmcraft-0.21.1-linux-x86_64.deb",
+          "filename": "filmcraft-0.21.1-linux-x86_64.deb",
+          "size": 123171272,
+          "sha256": "3644393db48d52ce300378ccbae477dd05d0c939b7503cd63b2c588aba8cba81"
+        }
+      },
+      "origin": "artcraft"
+    },
+    {
+      "id": "lightcraft",
+      "name": "LightCraft",
+      "category": "Photo library and raw developer",
+      "summary": "Photo library and raw developer that runs on the machine.",
+      "version": "0.22.0",
+      "released": "2026-11-28",
+      "status": "in development",
+      "upstream_badge": "young and moving fast",
+      "upstream": {
+        "site": "https://getartcraft.com/apps/lightcraft",
+        "repo": "https://github.com/storytold/lightcraft",
+        "license": "MIT OR Apache-2.0"
+      },
+      "compat": {
+        "usable_for": "Developing raw files and managing a local photo library.",
+        "gaps": [
+          "Some CR3 variants and Nikon High Efficiency NEFs fall back to the embedded JPEG preview.",
+          "Olympus compressed ORF is not supported for sensor decoding.",
+          "Measured colour calibration covers one camera model so far."
+        ],
+        "gaps_source": "https://github.com/storytold/lightcraft#readme",
+        "verified": [
+          {
+            "what": "Linux x86_64 release asset published and hashed",
+            "detail": "lightcraft-0.22.0-linux-x86_64.AppImage",
+            "checked": "2026-12-13"
+          },
+          {
+            "what": "Flatpak ref resolves to a stable branch",
+            "detail": "https://getartcraft.com/apps/lightcraft/lightcraft-oci.flatpakref",
+            "checked": "2026-12-13"
+          }
+        ],
+        "not_tested": [
+          "The app has not been launched on Zient.",
+          "Sandbox behaviour under Flatpak is untested here."
+        ]
+      },
+      "install": {
+        "flatpak": {
+          "app_id": "ai.storyteller.lightcraft",
+          "remote": "artcraft-oci",
+          "branch": "stable"
+        },
+        "appimage": {
+          "url": "https://github.com/storytold/lightcraft/releases/download/v0.22.0/lightcraft-0.22.0-linux-x86_64.AppImage",
+          "filename": "lightcraft-0.22.0-linux-x86_64.AppImage",
+          "size": 125008376,
+          "sha256": "ffcc2c93c821a49aea5daf3fe16e4925055d051889822e58ab115aee1aa381d3"
+        },
+        "deb": {
+          "url": "https://github.com/storytold/lightcraft/releases/download/v0.22.0/lightcraft-0.22.0-linux-x86_64.deb",
+          "filename": "lightcraft-0.22.0-linux-x86_64.deb",
+          "size": 134735976,
+          "sha256": "e386b65f7a064eee76441aa1894fe41e5f840e783d3a0c7ed6b5c9638bbb7b85"
+        }
+      },
+      "origin": "artcraft"
+    },
+    {
+      "id": "pdfcraft",
+      "name": "PdfCraft",
+      "category": "PDF workbench",
+      "summary": "Read, organize, combine, split and secure PDF files, with OCR.",
+      "version": "0.23.2",
+      "released": "2026-12-02",
+      "status": "early alpha",
+      "upstream_badge": "early alpha",
+      "upstream": {
+        "site": "https://getartcraft.com/apps/pdfcraft",
+        "repo": "https://github.com/storytold/pdfcraft",
+        "license": "MIT OR Apache-2.0"
+      },
+      "compat": {
+        "usable_for": "Reading, merging, splitting and annotating ordinary PDFs.",
+        "gaps": [
+          "Full XFA forms are not supported.",
+          "Fuzzing still finds crashes and hangs on hostile files.",
+          "Quality has not been benchmarked against other PDF tools."
+        ],
+        "gaps_source": "https://github.com/storytold/pdfcraft#readme",
+        "verified": [
+          {
+            "what": "Linux x86_64 release asset published and hashed",
+            "detail": "pdfcraft-0.23.2-linux-x86_64.AppImage",
+            "checked": "2026-12-13"
+          },
+          {
+            "what": "Flatpak ref resolves to a stable branch",
+            "detail": "https://getartcraft.com/apps/pdfcraft/pdfcraft-oci.flatpakref",
+            "checked": "2026-12-13"
+          }
+        ],
+        "not_tested": [
+          "The app has not been launched on Zient.",
+          "Sandbox behaviour under Flatpak is untested here."
+        ]
+      },
+      "install": {
+        "flatpak": {
+          "app_id": "ai.storyteller.pdfcraft",
+          "remote": "artcraft-oci",
+          "branch": "stable"
+        },
+        "appimage": {
+          "url": "https://github.com/storytold/pdfcraft/releases/download/v0.23.2/pdfcraft-0.23.2-linux-x86_64.AppImage",
+          "filename": "pdfcraft-0.23.2-linux-x86_64.AppImage",
+          "size": 151304696,
+          "sha256": "8d92fda7d2f6d0c61cb753f025454197a5f4b6d0fe90fa6ce887fd2a0a7a5459"
+        },
+        "deb": {
+          "url": "https://github.com/storytold/pdfcraft/releases/download/v0.23.2/pdfcraft-0.23.2-linux-x86_64.deb",
+          "filename": "pdfcraft-0.23.2-linux-x86_64.deb",
+          "size": 164427498,
+          "sha256": "a3bb94c645d0fa77fc948dacf21199bdd3fd9812f0d506268a97507635e344f8"
+        }
+      },
+      "origin": "artcraft"
+    },
+    {
+      "id": "effectcraft",
+      "name": "EffectCraft",
+      "category": "Motion graphics and VFX",
+      "summary": "Motion graphics and visual effects with a composition timeline.",
+      "version": "0.26.0",
+      "released": "2026-11-29",
+      "status": "in development",
+      "upstream_badge": "young and moving fast",
+      "upstream": {
+        "site": "https://getartcraft.com/apps/effectcraft",
+        "repo": "https://github.com/storytold/effectcraft",
+        "license": "MIT OR Apache-2.0"
+      },
+      "compat": {
+        "usable_for": "Animating titles and simple composites.",
+        "gaps": [],
+        "gaps_source": null,
+        "verified": [
+          {
+            "what": "Linux x86_64 release asset published and hashed",
+            "detail": "effectcraft-0.26.0-linux-x86_64.AppImage",
+            "checked": "2026-12-13"
+          },
+          {
+            "what": "Flatpak ref resolves to a stable branch",
+            "detail": "https://getartcraft.com/apps/effectcraft/effectcraft-oci.flatpakref",
+            "checked": "2026-12-13"
+          }
+        ],
+        "not_tested": [
+          "The app has not been launched on Zient.",
+          "Sandbox behaviour under Flatpak is untested here."
+        ]
+      },
+      "install": {
+        "flatpak": {
+          "app_id": "ai.storyteller.effectcraft",
+          "remote": "artcraft-oci",
+          "branch": "stable"
+        },
+        "appimage": {
+          "url": "https://github.com/storytold/effectcraft/releases/download/v0.26.0/effectcraft-0.26.0-linux-x86_64.AppImage",
+          "filename": "effectcraft-0.26.0-linux-x86_64.AppImage",
+          "size": 93252088,
+          "sha256": "34bb3aa28e07ad910651337b56488d8f231e5e8fc643da6678279e6607b25e8b"
+        },
+        "deb": {
+          "url": "https://github.com/storytold/effectcraft/releases/download/v0.26.0/effectcraft-0.26.0-linux-x86_64.deb",
+          "filename": "effectcraft-0.26.0-linux-x86_64.deb",
+          "size": 103839392,
+          "sha256": "b14ea7e47d32d7445e0d107373528b619c49bccf3a9715e400b6f5632b5ee0d5"
+        }
+      },
+      "origin": "artcraft"
+    },
+    {
+      "id": "anicraft",
+      "name": "AniCraft",
+      "category": "2D vector animation",
+      "summary": "2D vector animation on a timeline, with classic and shape tweens.",
+      "version": "0.3.0",
+      "released": "2026-11-28",
+      "status": "early alpha",
+      "upstream_badge": "early alpha",
+      "upstream": {
+        "site": "https://getartcraft.com/apps/anicraft",
+        "repo": "https://github.com/storytold/anicraft",
+        "license": "MIT OR Apache-2.0"
+      },
+      "compat": {
+        "usable_for": "Trying vector animation; not for work you have to deliver.",
+        "gaps": [
+          "Upstream: early alpha, not yet for production animation work."
+        ],
+        "gaps_source": "https://github.com/storytold/anicraft#status",
+        "verified": [
+          {
+            "what": "Linux x86_64 release asset published and hashed",
+            "detail": "anicraft-0.3.0-linux-x86_64.AppImage",
+            "checked": "2026-12-13"
+          },
+          {
+            "what": "Flatpak ref resolves to a stable branch",
+            "detail": "https://getartcraft.com/apps/anicraft/anicraft-oci.flatpakref",
+            "checked": "2026-12-13"
+          }
+        ],
+        "not_tested": [
+          "The app has not been launched on Zient.",
+          "Sandbox behaviour under Flatpak is untested here."
+        ]
+      },
+      "install": {
+        "flatpak": {
+          "app_id": "ai.storyteller.anicraft",
+          "remote": "artcraft-oci",
+          "branch": "stable"
+        },
+        "appimage": {
+          "url": "https://github.com/storytold/anicraft/releases/download/v0.3.0/anicraft-0.3.0-linux-x86_64.AppImage",
+          "filename": "anicraft-0.3.0-linux-x86_64.AppImage",
+          "size": 33978872,
+          "sha256": "2f6ed01e0e4ffa17c5d771227836113e0323a806ee0a7d8be3530a000322c911"
+        },
+        "deb": {
+          "url": "https://github.com/storytold/anicraft/releases/download/v0.3.0/anicraft-0.3.0-linux-x86_64.deb",
+          "filename": "anicraft-0.3.0-linux-x86_64.deb",
+          "size": 36592790,
+          "sha256": "764c5950435a77f84322456edebbba76dd93e274bfce1e05e90a9ce247a28d08"
+        }
+      },
+      "origin": "artcraft"
+    },
+    {
+      "id": "designcraft",
+      "name": "DesignCraft",
+      "category": "Page layout and publishing",
+      "summary": "Page layout and publishing with threaded text and master pages.",
+      "version": "0.22.0",
+      "released": "2026-11-28",
+      "status": "in development",
+      "upstream_badge": "pre-alpha (roadmap stage)",
+      "upstream": {
+        "site": "https://getartcraft.com/apps/designcraft",
+        "repo": "https://github.com/storytold/designcraft",
+        "license": "MIT OR Apache-2.0"
+      },
+      "compat": {
+        "usable_for": "Simple multi-page layouts.",
+        "gaps": [
+          "Upstream's roadmap puts it at pre-alpha; its gap list lives in the repository."
+        ],
+        "gaps_source": "https://github.com/storytold/designcraft#readme",
+        "verified": [
+          {
+            "what": "Linux x86_64 release asset published and hashed",
+            "detail": "designcraft-0.22.0-linux-x86_64.AppImage",
+            "checked": "2026-12-13"
+          },
+          {
+            "what": "Flatpak ref resolves to a stable branch",
+            "detail": "https://getartcraft.com/apps/designcraft/designcraft-oci.flatpakref",
+            "checked": "2026-12-13"
+          }
+        ],
+        "not_tested": [
+          "The app has not been launched on Zient.",
+          "Sandbox behaviour under Flatpak is untested here."
+        ]
+      },
+      "install": {
+        "flatpak": {
+          "app_id": "ai.storyteller.designcraft",
+          "remote": "artcraft-oci",
+          "branch": "stable"
+        },
+        "appimage": {
+          "url": "https://github.com/storytold/designcraft/releases/download/v0.22.0/designcraft-0.22.0-linux-x86_64.AppImage",
+          "filename": "designcraft-0.22.0-linux-x86_64.AppImage",
+          "size": 130800120,
+          "sha256": "f848d467e462c408dcab166d70f4c1b4a847cc0d2975e593441f03d752a7efa4"
+        },
+        "deb": {
+          "url": "https://github.com/storytold/designcraft/releases/download/v0.22.0/designcraft-0.22.0-linux-x86_64.deb",
+          "filename": "designcraft-0.22.0-linux-x86_64.deb",
+          "size": 140833028,
+          "sha256": "f8f15868641670ca866fa065e2d414d50b9d9c452ddea4ac2a892043c242d4c7"
+        }
+      },
+      "origin": "artcraft"
+    },
+    {
+      "id": "figcraft",
+      "name": "FigCraft",
+      "category": "Interface design",
+      "summary": "Interface design and prototyping with auto layout and components.",
+      "version": "0.20.0",
+      "released": "2026-12-06",
+      "status": "early alpha",
+      "upstream_badge": "early alpha",
+      "upstream": {
+        "site": "https://getartcraft.com/apps/figcraft",
+        "repo": "https://github.com/storytold/figcraft",
+        "license": "MIT OR Apache-2.0"
+      },
+      "compat": {
+        "usable_for": "Sketching interfaces and simple prototypes.",
+        "gaps": [
+          "Upstream says to expect rough edges; the area-by-area picture is in its roadmap."
+        ],
+        "gaps_source": "https://github.com/storytold/figcraft#readme",
+        "verified": [
+          {
+            "what": "Linux x86_64 release asset published and hashed",
+            "detail": "figcraft-0.20.0-linux-x86_64.AppImage",
+            "checked": "2026-12-13"
+          },
+          {
+            "what": "Flatpak ref resolves to a stable branch",
+            "detail": "https://getartcraft.com/apps/figcraft/figcraft-oci.flatpakref",
+            "checked": "2026-12-13"
+          }
+        ],
+        "not_tested": [
+          "The app has not been launched on Zient.",
+          "Sandbox behaviour under Flatpak is untested here."
+        ]
+      },
+      "install": {
+        "flatpak": {
+          "app_id": "ai.storyteller.figcraft",
+          "remote": "artcraft-oci",
+          "branch": "stable"
+        },
+        "appimage": {
+          "url": "https://github.com/storytold/figcraft/releases/download/v0.20.0/figcraft-0.20.0-linux-x86_64.AppImage",
+          "filename": "figcraft-0.20.0-linux-x86_64.AppImage",
+          "size": 118143480,
+          "sha256": "eea8dcd11f767ec2ac9a302721cb88228fd3341d855c978e2b88ff197d444c08"
+        },
+        "deb": {
+          "url": "https://github.com/storytold/figcraft/releases/download/v0.20.0/figcraft-0.20.0-linux-x86_64.deb",
+          "filename": "figcraft-0.20.0-linux-x86_64.deb",
+          "size": 128617270,
+          "sha256": "f828022e813801f990fc06b57f1392bb4cb12b0aeb11ba9a009c2be885701a98"
+        }
+      },
+      "origin": "artcraft"
+    },
+    {
+      "id": "texturecraft",
+      "name": "TextureCraft",
+      "category": "3D texture painting",
+      "summary": "3D texture painting with layers and a UV view.",
+      "version": "0.7.3",
+      "released": "2026-12-10",
+      "status": "in development",
+      "upstream_badge": "in active development",
+      "upstream": {
+        "site": "https://getartcraft.com/apps/texturecraft",
+        "repo": "https://github.com/storytold/texturecraft",
+        "license": "MIT OR Apache-2.0"
+      },
+      "compat": {
+        "usable_for": "Painting textures on 3D models.",
+        "gaps": [],
+        "gaps_source": null,
+        "verified": [
+          {
+            "what": "Linux x86_64 release asset published and hashed",
+            "detail": "texturecraft-0.7.3-linux-x86_64.AppImage",
+            "checked": "2026-12-13"
+          },
+          {
+            "what": "Flatpak ref resolves to a stable branch",
+            "detail": "https://getartcraft.com/apps/texturecraft/texturecraft-oci.flatpakref",
+            "checked": "2026-12-13"
+          }
+        ],
+        "not_tested": [
+          "The app has not been launched on Zient.",
+          "Sandbox behaviour under Flatpak is untested here."
+        ]
+      },
+      "install": {
+        "flatpak": {
+          "app_id": "ai.storyteller.texturecraft",
+          "remote": "artcraft-oci",
+          "branch": "stable"
+        },
+        "appimage": {
+          "url": "https://github.com/storytold/texturecraft/releases/download/v0.7.3/texturecraft-0.7.3-linux-x86_64.AppImage",
+          "filename": "texturecraft-0.7.3-linux-x86_64.AppImage",
+          "size": 67111416,
+          "sha256": "c1fad7bc18d0af603abc44b1b932d47bd59fbf97ed04ae0b9c311f8b62e34a0c"
+        },
+        "deb": {
+          "url": "https://github.com/storytold/texturecraft/releases/download/v0.7.3/texturecraft-0.7.3-linux-x86_64.deb",
+          "filename": "texturecraft-0.7.3-linux-x86_64.deb",
+          "size": 72634560,
+          "sha256": "560987de47b5e85fd78ca92b6b46ba2fad8259458bf505f809b029ee5044a9b3"
+        }
+      },
+      "origin": "artcraft"
+    },
+    {
+      "id": "materialcraft",
+      "name": "MaterialCraft",
+      "category": "Procedural materials",
+      "summary": "Node-based procedural materials with a live 3D preview.",
+      "version": "0.5.0",
+      "released": "2026-12-07",
+      "status": "in development",
+      "upstream_badge": "in active development",
+      "upstream": {
+        "site": "https://getartcraft.com/apps/materialcraft",
+        "repo": "https://github.com/storytold/materialcraft",
+        "license": "MIT OR Apache-2.0"
+      },
+      "compat": {
+        "usable_for": "Building procedural materials from nodes.",
+        "gaps": [
+          "Only part of the planned node catalog is implemented; the repository tracks parity."
+        ],
+        "gaps_source": "https://github.com/storytold/materialcraft#readme",
+        "verified": [
+          {
+            "what": "Linux x86_64 release asset published and hashed",
+            "detail": "materialcraft-0.5.0-linux-x86_64.AppImage",
+            "checked": "2026-12-13"
+          },
+          {
+            "what": "Flatpak ref resolves to a stable branch",
+            "detail": "https://getartcraft.com/apps/materialcraft/materialcraft-oci.flatpakref",
+            "checked": "2026-12-13"
+          }
+        ],
+        "not_tested": [
+          "The app has not been launched on Zient.",
+          "Sandbox behaviour under Flatpak is untested here."
+        ]
+      },
+      "install": {
+        "flatpak": {
+          "app_id": "ai.storyteller.materialcraft",
+          "remote": "artcraft-oci",
+          "branch": "stable"
+        },
+        "appimage": {
+          "url": "https://github.com/storytold/materialcraft/releases/download/v0.5.0/materialcraft-0.5.0-linux-x86_64.AppImage",
+          "filename": "materialcraft-0.5.0-linux-x86_64.AppImage",
+          "size": 85092856,
+          "sha256": "1cc3939966d9bcbd780838d539ceaca740cc74a67fa2b465869cb50f89a4d1c0"
+        },
+        "deb": {
+          "url": "https://github.com/storytold/materialcraft/releases/download/v0.5.0/materialcraft-0.5.0-linux-x86_64.deb",
+          "filename": "materialcraft-0.5.0-linux-x86_64.deb",
+          "size": 89919198,
+          "sha256": "86ca2e9a3d1e040ed791ee696b4a3a332cb8c5592ad7310156691941a4e53d22"
+        }
+      },
+      "origin": "artcraft"
+    },
+    {
+      "id": "soundcraft",
+      "name": "SoundCraft",
+      "category": "Digital audio workstation",
+      "summary": "Audio recording, editing and mixing with MIDI tracks.",
+      "version": "0.21.0",
+      "released": "2026-11-29",
+      "status": "in development",
+      "upstream_badge": "pre-alpha",
+      "upstream": {
+        "site": "https://getartcraft.com/apps/soundcraft",
+        "repo": "https://github.com/storytold/soundcraft",
+        "license": "MIT OR Apache-2.0"
+      },
+      "compat": {
+        "usable_for": "Simple recording and editing; not for finishing a mix.",
+        "gaps": [
+          "Upstream: pre-alpha, roughly 40% of the way to feature parity by its own measure."
+        ],
+        "gaps_source": "https://github.com/storytold/soundcraft#readme",
+        "verified": [
+          {
+            "what": "Linux x86_64 release asset published and hashed",
+            "detail": "soundcraft-0.21.0-linux-x86_64.AppImage",
+            "checked": "2026-12-13"
+          },
+          {
+            "what": "Flatpak ref resolves to a stable branch",
+            "detail": "https://getartcraft.com/apps/soundcraft/soundcraft-oci.flatpakref",
+            "checked": "2026-12-13"
+          }
+        ],
+        "not_tested": [
+          "The app has not been launched on Zient.",
+          "Sandbox behaviour under Flatpak is untested here."
+        ]
+      },
+      "install": {
+        "flatpak": {
+          "app_id": "ai.storyteller.soundcraft",
+          "remote": "artcraft-oci",
+          "branch": "stable"
+        },
+        "appimage": {
+          "url": "https://github.com/storytold/soundcraft/releases/download/v0.21.0/soundcraft-0.21.0-linux-x86_64.AppImage",
+          "filename": "soundcraft-0.21.0-linux-x86_64.AppImage",
+          "size": 27711992,
+          "sha256": "26844a28fb90a0491b9d170a9d42c102f75be2d23341309b667a1fd45cef6210"
+        },
+        "deb": {
+          "url": "https://github.com/storytold/soundcraft/releases/download/v0.21.0/soundcraft-0.21.0-linux-x86_64.deb",
+          "filename": "soundcraft-0.21.0-linux-x86_64.deb",
+          "size": 30326376,
+          "sha256": "8e568993a46d357abe7f943f8584d239484828f070eb2dbc6ebc2f1d9f6c750e"
+        }
+      },
+      "origin": "artcraft"
+    },
+    {
+      "id": "wordcraft",
+      "name": "WordCraft",
+      "category": "Word processing",
+      "summary": "Word processing with a ribbon, styles and a navigation pane.",
+      "version": "0.21.0",
+      "released": "2026-12-09",
+      "status": "in development",
+      "upstream_badge": "in development",
+      "upstream": {
+        "site": "https://getartcraft.com/apps/wordcraft",
+        "repo": "https://github.com/storytold/wordcraft",
+        "license": "MIT OR Apache-2.0"
+      },
+      "compat": {
+        "usable_for": "Writing and editing documents, including .docx round-trips.",
+        "gaps": [
+          "Strict export mode reports characters it cannot draw and pictures it cannot decode rather than dropping them silently."
+        ],
+        "gaps_source": "https://github.com/storytold/wordcraft#readme",
+        "verified": [
+          {
+            "what": "Linux x86_64 release asset published and hashed",
+            "detail": "wordcraft-0.21.0-linux-x86_64.AppImage",
+            "checked": "2026-12-13"
+          },
+          {
+            "what": "Flatpak ref resolves to a stable branch",
+            "detail": "https://getartcraft.com/apps/wordcraft/wordcraft-oci.flatpakref",
+            "checked": "2026-12-13"
+          }
+        ],
+        "not_tested": [
+          "The app has not been launched on Zient.",
+          "Sandbox behaviour under Flatpak is untested here."
+        ]
+      },
+      "install": {
+        "flatpak": {
+          "app_id": "ai.storyteller.wordcraft",
+          "remote": "artcraft-oci",
+          "branch": "stable"
+        },
+        "appimage": {
+          "url": "https://github.com/storytold/wordcraft/releases/download/v0.21.0/wordcraft-0.21.0-linux-x86_64.AppImage",
+          "filename": "wordcraft-0.21.0-linux-x86_64.AppImage",
+          "size": 161446392,
+          "sha256": "caeeab2eb38eb289b556670c565f792bad98ffe587dba045f7a7c281e107f863"
+        },
+        "deb": {
+          "url": "https://github.com/storytold/wordcraft/releases/download/v0.21.0/wordcraft-0.21.0-linux-x86_64.deb",
+          "filename": "wordcraft-0.21.0-linux-x86_64.deb",
+          "size": 176692880,
+          "sha256": "139cc656e75fb1a4c945dece297877d0c24c09138f58e58a0431965ff4b7b356"
+        }
+      },
+      "origin": "artcraft"
+    },
+    {
+      "id": "deckcraft",
+      "name": "DeckCraft",
+      "category": "Presentations",
+      "summary": "Building and presenting slide shows.",
+      "version": "0.20.0",
+      "released": "2026-11-28",
+      "status": "in development",
+      "upstream_badge": "early development",
+      "upstream": {
+        "site": "https://getartcraft.com/apps/deckcraft",
+        "repo": "https://github.com/storytold/deckcraft",
+        "license": "MIT OR Apache-2.0"
+      },
+      "compat": {
+        "usable_for": "Building simple decks and presenting them.",
+        "gaps": [],
+        "gaps_source": null,
+        "verified": [
+          {
+            "what": "Linux x86_64 release asset published and hashed",
+            "detail": "deckcraft-0.20.0-linux-x86_64.AppImage",
+            "checked": "2026-12-13"
+          },
+          {
+            "what": "Flatpak ref resolves to a stable branch",
+            "detail": "https://getartcraft.com/apps/deckcraft/deckcraft-oci.flatpakref",
+            "checked": "2026-12-13"
+          }
+        ],
+        "not_tested": [
+          "The app has not been launched on Zient.",
+          "Sandbox behaviour under Flatpak is untested here."
+        ]
+      },
+      "install": {
+        "flatpak": {
+          "app_id": "ai.storyteller.deckcraft",
+          "remote": "artcraft-oci",
+          "branch": "stable"
+        },
+        "appimage": {
+          "url": "https://github.com/storytold/deckcraft/releases/download/v0.20.0/deckcraft-0.20.0-linux-x86_64.AppImage",
+          "filename": "deckcraft-0.20.0-linux-x86_64.AppImage",
+          "size": 104925688,
+          "sha256": "55343fb3b2dcb1ffca35623b0f8321cdee59639edfad2c66a30bfba960058ed0"
+        },
+        "deb": {
+          "url": "https://github.com/storytold/deckcraft/releases/download/v0.20.0/deckcraft-0.20.0-linux-x86_64.deb",
+          "filename": "deckcraft-0.20.0-linux-x86_64.deb",
+          "size": 112844680,
+          "sha256": "523211d540a89bf9e9750ed08dfe5b00a35a7c33e8b0fba3175d542601be58b7"
+        }
+      },
+      "origin": "artcraft"
+    },
+    {
+      "id": "cadcraft",
+      "name": "CADCraft",
+      "category": "CAD and drafting",
+      "summary": "Computer-aided design and drafting with a command line.",
+      "version": "0.21.0",
+      "released": "2026-11-28",
+      "status": "in development",
+      "upstream_badge": "early development",
+      "upstream": {
+        "site": "https://getartcraft.com/apps/cadcraft",
+        "repo": "https://github.com/storytold/cadcraft",
+        "license": "MIT OR Apache-2.0"
+      },
+      "compat": {
+        "usable_for": "2D drafting and floor plans.",
+        "gaps": [],
+        "gaps_source": null,
+        "verified": [
+          {
+            "what": "Linux x86_64 release asset published and hashed",
+            "detail": "cadcraft-0.21.0-linux-x86_64.AppImage",
+            "checked": "2026-12-13"
+          },
+          {
+            "what": "Flatpak ref resolves to a stable branch",
+            "detail": "https://getartcraft.com/apps/cadcraft/cadcraft-oci.flatpakref",
+            "checked": "2026-12-13"
+          }
+        ],
+        "not_tested": [
+          "The app has not been launched on Zient.",
+          "Sandbox behaviour under Flatpak is untested here."
+        ]
+      },
+      "install": {
+        "flatpak": {
+          "app_id": "ai.storyteller.cadcraft",
+          "remote": "artcraft-oci",
+          "branch": "stable"
+        },
+        "appimage": {
+          "url": "https://github.com/storytold/cadcraft/releases/download/v0.21.0/cadcraft-0.21.0-linux-x86_64.AppImage",
+          "filename": "cadcraft-0.21.0-linux-x86_64.AppImage",
+          "size": 85723640,
+          "sha256": "ff4123478f18e5a7e9d0678c1dd9131ede72868f2bfd4201e09b89be9c5c75ee"
+        },
+        "deb": {
+          "url": "https://github.com/storytold/cadcraft/releases/download/v0.21.0/cadcraft-0.21.0-linux-x86_64.deb",
+          "filename": "cadcraft-0.21.0-linux-x86_64.deb",
+          "size": 92923668,
+          "sha256": "642805540e9ba9bc92aea901e7020c0f30e0843752327f41af160c5dc79b1eba"
+        }
+      },
+      "origin": "artcraft"
+    },
+    {
+      "id": "gridcraft",
+      "name": "GridCraft",
+      "category": "Spreadsheets",
+      "summary": "Spreadsheets and data analysis with charts and conditional formatting.",
+      "version": "0.20.0",
+      "released": "2026-11-29",
+      "status": "in development",
+      "upstream_badge": "in development",
+      "upstream": {
+        "site": "https://getartcraft.com/apps/gridcraft",
+        "repo": "https://github.com/storytold/gridcraft",
+        "license": "MIT OR Apache-2.0"
+      },
+      "compat": {
+        "usable_for": "Ordinary spreadsheet work and CSV import.",
+        "gaps": [
+          "Legacy .xls files open with values, formulas and number formats; formatting and objects are not yet supported."
+        ],
+        "gaps_source": "https://github.com/storytold/gridcraft#readme",
+        "verified": [
+          {
+            "what": "Linux x86_64 release asset published and hashed",
+            "detail": "gridcraft-0.20.0-linux-x86_64.AppImage",
+            "checked": "2026-12-13"
+          },
+          {
+            "what": "Flatpak ref resolves to a stable branch",
+            "detail": "https://getartcraft.com/apps/gridcraft/gridcraft-oci.flatpakref",
+            "checked": "2026-12-13"
+          }
+        ],
+        "not_tested": [
+          "The app has not been launched on Zient.",
+          "Sandbox behaviour under Flatpak is untested here."
+        ]
+      },
+      "install": {
+        "flatpak": {
+          "app_id": "ai.storyteller.gridcraft",
+          "remote": "artcraft-oci",
+          "branch": "stable"
+        },
+        "appimage": {
+          "url": "https://github.com/storytold/gridcraft/releases/download/v0.20.0/gridcraft-0.20.0-linux-x86_64.AppImage",
+          "filename": "gridcraft-0.20.0-linux-x86_64.AppImage",
+          "size": 60115448,
+          "sha256": "1dbbf8f11a7a3af6dff2b7d094107a26e2ff2a5014d5fb9a9553707c0f1d2235"
+        },
+        "deb": {
+          "url": "https://github.com/storytold/gridcraft/releases/download/v0.20.0/gridcraft-0.20.0-linux-x86_64.deb",
+          "filename": "gridcraft-0.20.0-linux-x86_64.deb",
+          "size": 64781604,
+          "sha256": "d1ef4643993a770c53bb9b884550dd991c79ba7e8f41174750b8769c6c062958"
+        }
+      },
+      "origin": "artcraft"
+    },
+    {
+      "id": "craft-anything",
+      "name": "Craft Anything",
+      "category": "Software exploration",
+      "summary": "Exploring how existing software works and building your own version.",
+      "version": "0.7.0",
+      "released": "2026-12-08",
+      "status": "early alpha",
+      "upstream_badge": "early alpha",
+      "upstream": {
+        "site": "https://getartcraft.com/apps/craft-anything",
+        "repo": "https://github.com/storytold/craft-anything",
+        "license": "MIT OR Apache-2.0"
+      },
+      "compat": {
+        "usable_for": "Exploring a codebase or a website with evidence records.",
+        "gaps": [
+          "Upstream: parts are built but not yet run live, and some engine tools were only tested against stand-ins."
+        ],
+        "gaps_source": "https://github.com/storytold/craft-anything#readme",
+        "verified": [
+          {
+            "what": "Linux x86_64 release asset published and hashed",
+            "detail": "craft-anything-0.7.0-linux-x86_64.AppImage",
+            "checked": "2026-12-13"
+          },
+          {
+            "what": "Flatpak ref resolves to a stable branch",
+            "detail": "https://getartcraft.com/apps/craft-anything/craft-anything-oci.flatpakref",
+            "checked": "2026-12-13"
+          }
+        ],
+        "not_tested": [
+          "The app has not been launched on Zient.",
+          "Sandbox behaviour under Flatpak is untested here."
+        ]
+      },
+      "install": {
+        "flatpak": {
+          "app_id": "ai.storyteller.craft-anything",
+          "remote": "artcraft-oci",
+          "branch": "stable"
+        },
+        "appimage": {
+          "url": "https://github.com/storytold/craft-anything/releases/download/v0.7.0/craft-anything-0.7.0-linux-x86_64.AppImage",
+          "filename": "craft-anything-0.7.0-linux-x86_64.AppImage",
+          "size": 70179320,
+          "sha256": "6271cb5260f93c0d1c8e8a78bbf6252347cf73f59e22734c8e1905e482655864"
+        },
+        "deb": {
+          "url": "https://github.com/storytold/craft-anything/releases/download/v0.7.0/craft-anything-0.7.0-linux-x86_64.deb",
+          "filename": "craft-anything-0.7.0-linux-x86_64.deb",
+          "size": 75222834,
+          "sha256": "565658dd814e51b342c93af69190a303e72fe0941de11125b4614a39edeab4a6"
+        }
+      },
+      "origin": "artcraft"
+    },
+    {
+      "id": "gnome-calculator",
+      "name": "Calculator",
+      "category": "Utility",
+      "summary": "GNOME's calculator, with basic, advanced and financial modes plus unit and currency conversion.",
+      "version": "1:50.0-1ubuntu1",
+      "status": "stable",
+      "origin": "ubuntu",
+      "upstream": {
+        "site": "https://packages.ubuntu.com/resolute/gnome-calculator"
+      },
+      "compat": {
+        "usable_for": "Arithmetic, conversions and quick sums.",
+        "gaps": [],
+        "gaps_source": null,
+        "verified": [
+          {
+            "what": "In the Ubuntu 26.04 archive",
+            "detail": "gnome-calculator 1:50.0-1ubuntu1",
+            "checked": "2026-12-13"
+          }
+        ],
+        "not_tested": [
+          "Not run on Zient yet.",
+          "Installed with apt, so it updates with the rest of the system."
+        ]
+      },
+      "install": {
+        "apt": {
+          "packages": [
+            "gnome-calculator"
+          ]
+        }
+      }
+    },
+    {
+      "id": "gnome-disk-utility",
+      "name": "Disks",
+      "category": "Utility",
+      "summary": "Formatting, partitioning, mounting and SMART health for drives.",
+      "version": "46.1-2ubuntu2",
+      "status": "stable",
+      "origin": "ubuntu",
+      "upstream": {
+        "site": "https://packages.ubuntu.com/resolute/gnome-disk-utility"
+      },
+      "compat": {
+        "usable_for": "Formatting a drive, checking its health, setting mount options.",
+        "gaps": [],
+        "gaps_source": null,
+        "verified": [
+          {
+            "what": "In the Ubuntu 26.04 archive",
+            "detail": "gnome-disk-utility 46.1-2ubuntu2",
+            "checked": "2026-12-13"
+          }
+        ],
+        "not_tested": [
+          "Not run on Zient yet.",
+          "Installed with apt, so it updates with the rest of the system."
+        ]
+      },
+      "install": {
+        "apt": {
+          "packages": [
+            "gnome-disk-utility"
+          ]
+        }
+      }
+    },
+    {
+      "id": "gnome-system-monitor",
+      "name": "System Monitor",
+      "category": "Utility",
+      "summary": "Running processes, CPU, memory, disk and network use, and file systems.",
+      "version": "49.1-2",
+      "status": "stable",
+      "origin": "ubuntu",
+      "upstream": {
+        "site": "https://packages.ubuntu.com/resolute/gnome-system-monitor"
+      },
+      "compat": {
+        "usable_for": "Seeing what is using the machine and ending a stuck process.",
+        "gaps": [],
+        "gaps_source": null,
+        "verified": [
+          {
+            "what": "In the Ubuntu 26.04 archive",
+            "detail": "gnome-system-monitor 49.1-2",
+            "checked": "2026-12-13"
+          }
+        ],
+        "not_tested": [
+          "Not run on Zient yet.",
+          "Installed with apt, so it updates with the rest of the system."
+        ]
+      },
+      "install": {
+        "apt": {
+          "packages": [
+            "gnome-system-monitor"
+          ]
+        }
+      }
+    },
+    {
+      "id": "gnome-sushi",
+      "name": "Sushi",
+      "category": "Utility",
+      "summary": "The quick preview Nautilus opens with the space bar.",
+      "version": "46.0-3",
+      "status": "stable",
+      "origin": "ubuntu",
+      "upstream": {
+        "site": "https://packages.ubuntu.com/resolute/gnome-sushi"
+      },
+      "compat": {
+        "usable_for": "Previewing a file without opening an app.",
+        "gaps": [],
+        "gaps_source": null,
+        "verified": [
+          {
+            "what": "In the Ubuntu 26.04 archive",
+            "detail": "gnome-sushi 46.0-3",
+            "checked": "2026-12-13"
+          }
+        ],
+        "not_tested": [
+          "Not run on Zient yet.",
+          "Installed with apt, so it updates with the rest of the system."
+        ]
+      },
+      "install": {
+        "apt": {
+          "packages": [
+            "gnome-sushi"
+          ]
+        }
+      }
+    },
+    {
+      "id": "file-roller",
+      "name": "Archive Manager",
+      "category": "Utility",
+      "summary": "Opening and creating zip, tar, 7z and other archives, from Nautilus or on its own.",
+      "version": "44.6-3",
+      "status": "stable",
+      "origin": "ubuntu",
+      "upstream": {
+        "site": "https://packages.ubuntu.com/resolute/file-roller"
+      },
+      "compat": {
+        "usable_for": "Unpacking a download.",
+        "gaps": [],
+        "gaps_source": null,
+        "verified": [
+          {
+            "what": "In the Ubuntu 26.04 archive",
+            "detail": "file-roller 44.6-3",
+            "checked": "2026-12-13"
+          }
+        ],
+        "not_tested": [
+          "Not run on Zient yet.",
+          "Installed with apt, so it updates with the rest of the system."
+        ]
+      },
+      "install": {
+        "apt": {
+          "packages": [
+            "file-roller"
+          ]
+        }
+      }
+    },
+    {
+      "id": "gnome-tweaks",
+      "name": "Tweaks",
+      "category": "Utility",
+      "summary": "The desktop settings GNOME does not put in Settings: fonts, titlebar buttons, startup apps.",
+      "version": "49.0-1",
+      "status": "stable",
+      "origin": "ubuntu",
+      "upstream": {
+        "site": "https://packages.ubuntu.com/resolute/gnome-tweaks"
+      },
+      "compat": {
+        "usable_for": "Changing the things Settings hides.",
+        "gaps": [],
+        "gaps_source": null,
+        "verified": [
+          {
+            "what": "In the Ubuntu 26.04 archive",
+            "detail": "gnome-tweaks 49.0-1",
+            "checked": "2026-12-13"
+          }
+        ],
+        "not_tested": [
+          "Not run on Zient yet.",
+          "Installed with apt, so it updates with the rest of the system."
+        ]
+      },
+      "install": {
+        "apt": {
+          "packages": [
+            "gnome-tweaks"
+          ]
+        }
+      }
+    },
+    {
+      "id": "gnome-shell-extension-manager",
+      "name": "Extension Manager",
+      "category": "Utility",
+      "summary": "Installing, updating and removing GNOME Shell extensions.",
+      "version": "0.6.5-1",
+      "status": "stable",
+      "origin": "ubuntu",
+      "upstream": {
+        "site": "https://packages.ubuntu.com/resolute/gnome-shell-extension-manager"
+      },
+      "compat": {
+        "usable_for": "Adding a shell extension.",
+        "gaps": [],
+        "gaps_source": null,
+        "verified": [
+          {
+            "what": "In the Ubuntu 26.04 archive",
+            "detail": "gnome-shell-extension-manager 0.6.5-1",
+            "checked": "2026-12-13"
+          }
+        ],
+        "not_tested": [
+          "Not run on Zient yet.",
+          "Installed with apt, so it updates with the rest of the system."
+        ]
+      },
+      "install": {
+        "apt": {
+          "packages": [
+            "gnome-shell-extension-manager"
+          ]
+        }
+      }
+    },
+    {
+      "id": "seahorse",
+      "name": "Passwords and Keys",
+      "category": "Utility",
+      "summary": "Managing keyrings, GPG keys and SSH keys.",
+      "version": "47.0.1-3build1",
+      "status": "stable",
+      "origin": "ubuntu",
+      "upstream": {
+        "site": "https://packages.ubuntu.com/resolute/seahorse"
+      },
+      "compat": {
+        "usable_for": "Looking at the keys and passwords the keyring holds.",
+        "gaps": [],
+        "gaps_source": null,
+        "verified": [
+          {
+            "what": "In the Ubuntu 26.04 archive",
+            "detail": "seahorse 47.0.1-3build1",
+            "checked": "2026-12-13"
+          }
+        ],
+        "not_tested": [
+          "Not run on Zient yet.",
+          "Installed with apt, so it updates with the rest of the system."
+        ]
+      },
+      "install": {
+        "apt": {
+          "packages": [
+            "seahorse"
+          ]
+        }
+      }
+    },
+    {
+      "id": "gnome-text-editor",
+      "name": "Text Editor",
+      "category": "Utility",
+      "summary": "Editing plain text files with GNOME's editor.",
+      "version": "50.0-1",
+      "status": "stable",
+      "origin": "ubuntu",
+      "upstream": {
+        "site": "https://packages.ubuntu.com/resolute/gnome-text-editor"
+      },
+      "compat": {
+        "usable_for": "Opening a config file or a note.",
+        "gaps": [],
+        "gaps_source": null,
+        "verified": [
+          {
+            "what": "In the Ubuntu 26.04 archive",
+            "detail": "gnome-text-editor 50.0-1",
+            "checked": "2026-12-13"
+          }
+        ],
+        "not_tested": [
+          "Not run on Zient yet.",
+          "Installed with apt, so it updates with the rest of the system."
+        ]
+      },
+      "install": {
+        "apt": {
+          "packages": [
+            "gnome-text-editor"
+          ]
+        }
+      }
+    },
+    {
+      "id": "steam",
+      "name": "Steam",
+      "category": "Gaming",
+      "summary": "The Steam client, with Proton for Windows games.",
+      "version": "1.0.0.87",
+      "status": "stable",
+      "origin": "flathub",
+      "upstream": {
+        "site": "https://flathub.org/apps/com.valvesoftware.Steam"
+      },
+      "compat": {
+        "usable_for": "Playing Windows games that work under Proton.",
+        "gaps": [
+          "Proton support depends on the game; the Flatpak brings its own runtime and drivers."
+        ],
+        "gaps_source": "https://packages.ubuntu.com/resolute/thunderbird",
+        "verified": [
+          {
+            "what": "Listed on Flathub",
+            "detail": "https://flathub.org/apps/com.valvesoftware.Steam",
+            "checked": "2026-12-13"
+          },
+          {
+            "what": "Fallback package in the Ubuntu 26.04 archive",
+            "detail": "steam-installer 1:1.0.0.85~ds-2build1, gamemode 1.8.2-2build1, mangohud 0.8.2~rc2-1",
+            "checked": "2026-12-13"
+          }
+        ],
+        "not_tested": [
+          "Not run on Zient yet."
+        ]
+      },
+      "install": {
+        "flatpak": {
+          "app_id": "com.valvesoftware.Steam",
+          "remote": "flathub",
+          "branch": "stable"
+        },
+        "apt": {
+          "packages": [
+            "steam-installer",
+            "gamemode",
+            "mangohud"
+          ]
+        }
+      }
+    },
+    {
+      "id": "libreoffice",
+      "name": "LibreOffice",
+      "category": "Office",
+      "summary": "Writer, Calc, Impress and the rest of the suite.",
+      "version": "26.8.3.1",
+      "status": "stable",
+      "origin": "flathub",
+      "upstream": {
+        "site": "https://flathub.org/apps/org.libreoffice.LibreOffice"
+      },
+      "compat": {
+        "usable_for": "Documents, spreadsheets and presentations.",
+        "gaps": [],
+        "gaps_source": null,
+        "verified": [
+          {
+            "what": "Listed on Flathub",
+            "detail": "https://flathub.org/apps/org.libreoffice.LibreOffice",
+            "checked": "2026-12-13"
+          },
+          {
+            "what": "Fallback package in the Ubuntu 26.04 archive",
+            "detail": "libreoffice 4:26.2.2.2-0ubuntu1",
+            "checked": "2026-12-13"
+          }
+        ],
+        "not_tested": [
+          "Not run on Zient yet."
+        ]
+      },
+      "install": {
+        "flatpak": {
+          "app_id": "org.libreoffice.LibreOffice",
+          "remote": "flathub",
+          "branch": "stable"
+        },
+        "apt": {
+          "packages": [
+            "libreoffice"
+          ]
+        }
+      }
+    },
+    {
+      "id": "gimp",
+      "name": "GIMP",
+      "category": "Graphics",
+      "summary": "Raster image editing and retouching.",
+      "version": "3.2.8",
+      "status": "stable",
+      "origin": "flathub",
+      "upstream": {
+        "site": "https://flathub.org/apps/org.gimp.GIMP"
+      },
+      "compat": {
+        "usable_for": "Photo editing with a long-established tool set.",
+        "gaps": [],
+        "gaps_source": null,
+        "verified": [
+          {
+            "what": "Listed on Flathub",
+            "detail": "https://flathub.org/apps/org.gimp.GIMP",
+            "checked": "2026-12-13"
+          },
+          {
+            "what": "Fallback package in the Ubuntu 26.04 archive",
+            "detail": "gimp 3.2.2-1",
+            "checked": "2026-12-13"
+          }
+        ],
+        "not_tested": [
+          "Not run on Zient yet."
+        ]
+      },
+      "install": {
+        "flatpak": {
+          "app_id": "org.gimp.GIMP",
+          "remote": "flathub",
+          "branch": "stable"
+        },
+        "apt": {
+          "packages": [
+            "gimp"
+          ]
+        }
+      }
+    },
+    {
+      "id": "inkscape",
+      "name": "Inkscape",
+      "category": "Graphics",
+      "summary": "Vector drawing with SVG as its native format.",
+      "version": "1.4.4",
+      "status": "stable",
+      "origin": "flathub",
+      "upstream": {
+        "site": "https://flathub.org/apps/org.inkscape.Inkscape"
+      },
+      "compat": {
+        "usable_for": "Drawing and editing SVG.",
+        "gaps": [],
+        "gaps_source": null,
+        "verified": [
+          {
+            "what": "Listed on Flathub",
+            "detail": "https://flathub.org/apps/org.inkscape.Inkscape",
+            "checked": "2026-12-13"
+          },
+          {
+            "what": "Fallback package in the Ubuntu 26.04 archive",
+            "detail": "inkscape 1.4.3-0ubuntu2",
+            "checked": "2026-12-13"
+          }
+        ],
+        "not_tested": [
+          "Not run on Zient yet."
+        ]
+      },
+      "install": {
+        "flatpak": {
+          "app_id": "org.inkscape.Inkscape",
+          "remote": "flathub",
+          "branch": "stable"
+        },
+        "apt": {
+          "packages": [
+            "inkscape"
+          ]
+        }
+      }
+    },
+    {
+      "id": "krita",
+      "name": "Krita",
+      "category": "Graphics",
+      "summary": "Digital painting and illustration.",
+      "version": "5.3.5",
+      "status": "stable",
+      "origin": "flathub",
+      "upstream": {
+        "site": "https://flathub.org/apps/org.kde.krita"
+      },
+      "compat": {
+        "usable_for": "Painting and sketching with a tablet.",
+        "gaps": [],
+        "gaps_source": null,
+        "verified": [
+          {
+            "what": "Listed on Flathub",
+            "detail": "https://flathub.org/apps/org.kde.krita",
+            "checked": "2026-12-13"
+          },
+          {
+            "what": "Fallback package in the Ubuntu 26.04 archive",
+            "detail": "krita 1:6.0.1~ufsg-0ubuntu2",
+            "checked": "2026-12-13"
+          }
+        ],
+        "not_tested": [
+          "Not run on Zient yet."
+        ]
+      },
+      "install": {
+        "flatpak": {
+          "app_id": "org.kde.krita",
+          "remote": "flathub",
+          "branch": "stable"
+        },
+        "apt": {
+          "packages": [
+            "krita"
+          ]
+        }
+      }
+    },
+    {
+      "id": "blender",
+      "name": "Blender",
+      "category": "3D",
+      "summary": "3D modelling, animation, simulation and rendering.",
+      "version": "5.3",
+      "status": "stable",
+      "origin": "flathub",
+      "upstream": {
+        "site": "https://flathub.org/apps/org.blender.Blender"
+      },
+      "compat": {
+        "usable_for": "Anything 3D, and video editing in a pinch.",
+        "gaps": [],
+        "gaps_source": null,
+        "verified": [
+          {
+            "what": "Listed on Flathub",
+            "detail": "https://flathub.org/apps/org.blender.Blender",
+            "checked": "2026-12-13"
+          },
+          {
+            "what": "Fallback package in the Ubuntu 26.04 archive",
+            "detail": "blender 5.0.1+dfsg-1ubuntu1",
+            "checked": "2026-12-13"
+          }
+        ],
+        "not_tested": [
+          "Not run on Zient yet."
+        ]
+      },
+      "install": {
+        "flatpak": {
+          "app_id": "org.blender.Blender",
+          "remote": "flathub",
+          "branch": "stable"
+        },
+        "apt": {
+          "packages": [
+            "blender"
+          ]
+        }
+      }
+    },
+    {
+      "id": "obs-studio",
+      "name": "OBS Studio",
+      "category": "Video",
+      "summary": "Screen recording and live streaming.",
+      "version": "33.0.3",
+      "status": "stable",
+      "origin": "flathub",
+      "upstream": {
+        "site": "https://flathub.org/apps/com.obsproject.Studio"
+      },
+      "compat": {
+        "usable_for": "Recording the screen or streaming.",
+        "gaps": [],
+        "gaps_source": null,
+        "verified": [
+          {
+            "what": "Listed on Flathub",
+            "detail": "https://flathub.org/apps/com.obsproject.Studio",
+            "checked": "2026-12-13"
+          },
+          {
+            "what": "Fallback package in the Ubuntu 26.04 archive",
+            "detail": "obs-studio 32.1.0-0ubuntu3",
+            "checked": "2026-12-13"
+          }
+        ],
+        "not_tested": [
+          "Not run on Zient yet."
+        ]
+      },
+      "install": {
+        "flatpak": {
+          "app_id": "com.obsproject.Studio",
+          "remote": "flathub",
+          "branch": "stable"
+        },
+        "apt": {
+          "packages": [
+            "obs-studio"
+          ]
+        }
+      }
+    },
+    {
+      "id": "vlc",
+      "name": "VLC",
+      "category": "Media",
+      "summary": "Playing almost any audio or video file, without extra codecs.",
+      "version": "3.0.24",
+      "status": "stable",
+      "origin": "flathub",
+      "upstream": {
+        "site": "https://flathub.org/apps/org.videolan.VLC"
+      },
+      "compat": {
+        "usable_for": "Watching a video the stock player refuses.",
+        "gaps": [],
+        "gaps_source": null,
+        "verified": [
+          {
+            "what": "Listed on Flathub",
+            "detail": "https://flathub.org/apps/org.videolan.VLC",
+            "checked": "2026-12-13"
+          },
+          {
+            "what": "Fallback package in the Ubuntu 26.04 archive",
+            "detail": "vlc 3.0.23-1",
+            "checked": "2026-12-13"
+          }
+        ],
+        "not_tested": [
+          "Not run on Zient yet."
+        ]
+      },
+      "install": {
+        "flatpak": {
+          "app_id": "org.videolan.VLC",
+          "remote": "flathub",
+          "branch": "stable"
+        },
+        "apt": {
+          "packages": [
+            "vlc"
+          ]
+        }
+      }
+    },
+    {
+      "id": "thunderbird",
+      "name": "Thunderbird",
+      "category": "Mail",
+      "summary": "Mail, calendar and news, from Mozilla.",
+      "version": "140.10.2esr",
+      "status": "stable",
+      "origin": "flathub",
+      "upstream": {
+        "site": "https://flathub.org/apps/org.mozilla.Thunderbird"
+      },
+      "compat": {
+        "usable_for": "Email and calendar in one app.",
+        "gaps": [
+          "Ubuntu's own thunderbird package is a transitional snap stub, so this entry offers the Flatpak only."
+        ],
+        "gaps_source": "https://packages.ubuntu.com/resolute/thunderbird",
+        "verified": [
+          {
+            "what": "Listed on Flathub",
+            "detail": "https://flathub.org/apps/org.mozilla.Thunderbird",
+            "checked": "2026-12-13"
+          }
+        ],
+        "not_tested": [
+          "Not run on Zient yet."
+        ]
+      },
+      "install": {
+        "flatpak": {
+          "app_id": "org.mozilla.Thunderbird",
+          "remote": "flathub",
+          "branch": "stable"
+        }
+      }
+    },
+    {
+      "id": "waydroid",
+      "name": "Waydroid",
+      "category": "Android apps",
+      "summary": "Running Android apps in a container on a Wayland session.",
+      "version": "none",
+      "status": "stable",
+      "origin": "flathub",
+      "blocked": "Not in the Ubuntu 26.04 archive, and Waydroid's own instructions only cover Debian 14+/Ubuntu 26.10+ from official repositories or a third-party repository that does not list resolute. Nothing to install from here yet.",
+      "upstream": {
+        "site": "https://docs.waydro.id/usage/install-on-desktops"
+      },
+      "compat": {
+        "usable_for": "Android apps on a Linux desktop, once there is a supported route.",
+        "gaps": [
+          "No supported install route on Ubuntu 26.04 today (checked 2026-12-13)."
+        ],
+        "gaps_source": "https://docs.waydro.id/usage/install-on-desktops",
+        "verified": [
+          {
+            "what": "Absent from the Ubuntu 26.04 archive",
+            "detail": "no package named waydroid in main, restricted, universe or multiverse",
+            "checked": "2026-12-13"
+          }
+        ],
+        "not_tested": [
+          "Nothing to test until there is a route."
+        ]
+      },
+      "install": {}
+    }
+  ]
+}

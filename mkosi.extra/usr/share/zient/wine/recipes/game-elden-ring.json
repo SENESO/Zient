@@ -11,16 +11,23 @@
     "type": "steam",
     "appid": 1245620,
     "requires_user_file": false,
-    "notes": "Steam appid 1245620, checked against the Steam store API on 2026-12-13: name 'ELDEN RING', Windows only (no Linux build), minimum 12 GB RAM, 60 GB disk. Steam installs the game; Proton runs it."
+    "notes": "Steam appid 1245620, checked against the Steam store API on 2026-12-13: name 'ELDEN RING', Windows only (no Linux build), minimum 12 GB RAM, 60 GB disk. Steam installs the game; Proton runs it. Steam itself is not in the image; zient-store install steam puts it there first."
   },
   "launch": {
     "exe": "steam",
-    "args": ["-applaunch", "1245620"]
+    "args": [
+      "-applaunch",
+      "1245620"
+    ]
   },
   "requirements": {
     "min_ram_gb": 12,
     "disk_gb": 60,
-    "gpu_vendor": ["nvidia", "amd", "intel"]
+    "gpu_vendor": [
+      "nvidia",
+      "amd",
+      "intel"
+    ]
   },
   "tested": {
     "zient": null,

@@ -5,9 +5,16 @@
     "proton": {
       "kind": "steam",
       "description": "Valve Proton, through the Steam client.",
-      "command": ["steam", "-applaunch", "{appid}"],
-      "requires": ["steam-installer"],
+      "command": [
+        "steam",
+        "-applaunch",
+        "{appid}"
+      ],
+      "requires": [
+        "steam-installer"
+      ],
       "notes": [
+        "Steam is no longer in the image: install it from zient-store (zient-store install steam) before this runtime can run.",
         "Proton's version is chosen per title in Steam's compatibility settings. Zient cannot pin it from outside Steam without replacing the client.",
         "Proton outside Steam needs umu-launcher. Ubuntu 26.04 does not package it (checked 13 December 2026), so it has to come from Zient's own repository."
       ]
@@ -15,9 +22,16 @@
     "wine-staging": {
       "kind": "wine",
       "description": "Wine 11 with the staging patchset, from Zient's repository.",
-      "command": ["{wine}", "{exe}"],
-      "env": {"WINEDEBUG": "-all"},
-      "requires": ["wine64"],
+      "command": [
+        "{wine}",
+        "{exe}"
+      ],
+      "env": {
+        "WINEDEBUG": "-all"
+      },
+      "requires": [
+        "wine64"
+      ],
       "minimum_version": "11.0",
       "notes": [
         "Ubuntu 26.04 ships Wine 10.0 (10.0~repack-12ubuntu1). Zient's repo is where 11 comes from; until it exists, `zient-wine check` reports the version mismatch and install refuses."

@@ -1,0 +1,173 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: zient 26.04\n"
+"Language: ar\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=6; plural=(n==0 ? 0 : n==1 ? 1 : n==2 ? 2 : n%100>=3 && n%100<=10 ? 3 : n%100>=11 ? 4 : 5);\n"
+
+msgid "%d apps, %d of them early alpha, %d blocked"
+msgstr "%d تطبيق، منها %d في early alpha و%d محجوب"
+
+msgid "%d of %d apps installed"
+msgstr "%d من %d تطبيق مثبّت"
+
+msgid "%s is now the default handler for %d file types"
+msgstr "%s أصبح المعالج الافتراضي لـ %d نوع ملف"
+
+msgid "%s matches more than one app: %s"
+msgstr "%s يطابق أكثر من تطبيق: %s"
+
+msgid "apt installs it from the Ubuntu archive, so it updates with the system"
+msgstr "apt يركّبه من أرشيف أوبنتو، فيتحدث مع النظام"
+
+msgid "apt-get: found"
+msgstr "apt-get: موجود"
+
+msgid "apt-get: missing; the utilities have no route"
+msgstr "apt-get: غير موجود؛ الأدوات ليس لها طريقة تركيب"
+
+msgid "blocked"
+msgstr "محجوب"
+
+msgid "blocked: %s"
+msgstr "محجوب: %s"
+
+msgid "cannot install %s yet: %s"
+msgstr "لا يمكن تركيب %s الآن: %s"
+
+msgid "cannot read the catalog: %s"
+msgstr "تعذّرت قراءة الـ catalog: %s"
+
+msgid "checked and installed: %s"
+msgstr "تم التحقق والتركيب: %s"
+
+msgid "descriptor: %s"
+msgstr "الـ descriptor: %s"
+
+msgid "flatpak is installed, so a signed remote keeps it updated"
+msgstr "flatpak مثبّت، فالـ remote الموقّع يبقيه محدّثًا"
+
+msgid "flatpak is not installed, so the AppImage is downloaded and checked instead"
+msgstr "flatpak غير مثبّت، فسيتم تنزيل الـ AppImage والتحقق منه بدلًا منه"
+
+msgid "flatpak: found"
+msgstr "flatpak: موجود"
+
+msgid "flatpak: missing; apps come from apt or the AppImage route"
+msgstr "flatpak: غير موجود؛ التطبيقات تأتي من apt أو من الـ AppImage"
+
+msgid "good for: %s"
+msgstr "يصلح لـ: %s"
+
+msgid "hide the early alpha apps"
+msgstr "أخفِ تطبيقات early alpha"
+
+msgid "install route: %s (%s)"
+msgstr "طريقة التركيب: %s (%s)"
+
+msgid "install the apps Zient offers"
+msgstr "ركّب التطبيقات التي يقدمها Zient"
+
+msgid "install with: zient-store install %s"
+msgstr "التركيب بـ: zient-store install %s"
+
+msgid "last checked: %s"
+msgstr "آخر تحقق: %s"
+
+msgid "no app from this store is installed, so nothing was changed"
+msgstr "لا يوجد تطبيق من هذا المتجر مثبّت، فلم يتغير شيء"
+
+msgid "no app matches %s"
+msgstr "لا يوجد تطبيق يطابق %s"
+
+msgid "no install route: %s"
+msgstr "لا توجد طريقة تركيب: %s"
+
+msgid "no source is defined for the remote %s"
+msgstr "لا يوجد source معرّف للـ remote %s"
+
+msgid "not ready: %s"
+msgstr "غير جاهز: %s"
+
+msgid "only the package is available for this app"
+msgstr "الـ package فقط متاح لهذا التطبيق"
+
+msgid "pretend these app ids are installed (for --dry-run)"
+msgstr "اعتبرها مثبّتة (مع --dry-run)"
+
+msgid "remote %s: added"
+msgstr "الـ remote %s: مضاف"
+
+msgid "remote %s: not added yet (the first install adds it)"
+msgstr "الـ remote %s: غير مضاف بعد (أول تركيب يضيفه)"
+
+msgid "remote: %s"
+msgstr "الـ remote: %s"
+
+msgid "route: %s (%s)"
+msgstr "الطريقة: %s (%s)"
+
+msgid "signing key: %s"
+msgstr "مفتاح التوقيع: %s"
+
+msgid "source: %s"
+msgstr "المصدر: %s"
+
+msgid "status: %s"
+msgstr "الحالة: %s"
+
+msgid "stopped: %s returned %d"
+msgstr "توقف: %s رجع %d"
+
+msgid "the catalog lists no apps"
+msgstr "الـ catalog لا يسرد أي تطبيق"
+
+msgid "the deb route is not implemented yet; use --route=appimage"
+msgstr "طريقة الـ deb غير منفّذة بعد؛ استخدم --route=appimage"
+
+msgid "the download does not match the published sha256; it was deleted"
+msgstr "التنزيل لا يطابق الـ sha256 المنشور؛ تم حذفه"
+
+msgid "the stock handlers still open images, SVG and PDF"
+msgstr "المعالجات الأصلية ما زالت تفتح الصور وSVG وPDF"
+
+msgid "then check sha256 %s and mark it executable"
+msgstr "ثم تحقق من sha256 ‏%s واجعله قابلًا للتنفيذ"
+
+msgid "there is no route this machine can use for %s"
+msgstr "لا توجد طريقة تركيب متاحة لهذا الجهاز لـ %s"
+
+msgid "this app has no %s build"
+msgstr "هذا التطبيق ليس له build بصيغة %s"
+
+msgid "this app is not installed with flatpak; remove it the way it came in"
+msgstr "هذا التطبيق لم يُثبّت بـ flatpak؛ أزله بالطريقة التي جاء بها"
+
+msgid "this catalog is not version 1"
+msgstr "هذا الـ catalog ليس الإصدار 1"
+
+msgid "unknown app: %s"
+msgstr "تطبيق غير معروف: %s"
+
+msgid "unknown install route: %s"
+msgstr "طريقة تركيب غير معروفة: %s"
+
+msgid "untested: %s"
+msgstr "لم يُختبر: %s"
+
+msgid "upstream says: %s"
+msgstr "الـ upstream يقول: %s"
+
+msgid "url: %s"
+msgstr "الـ url: %s"
+
+msgid "why this route: %s"
+msgstr "سبب هذه الطريقة: %s"
+
+msgid "xdg-mime: found"
+msgstr "xdg-mime: موجود"
+
+msgid "xdg-mime: missing; default handlers cannot be set"
+msgstr "xdg-mime: غير موجود؛ لا يمكن ضبط المعالجات الافتراضية"

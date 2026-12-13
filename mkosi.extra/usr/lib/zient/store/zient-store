@@ -1,0 +1,279 @@
+#!/usr/bin/env python3
+"""Install the apps Zient offers, from one signed source.
+
+    zient-store list                 what is on offer, and how ready it is
+    zient-store search TERM          find an app
+    zient-store show ID              what it does, and what it does not do yet
+    zient-store install ID           install it (--route=flatpak|appimage|deb)
+    zient-store remove ID            take it off
+    zient-store defaults             make the installed apps the default handlers
+    zient-store sources              which repositories this store trusts
+    zient-store doctor               what is missing on this machine
+
+--dry-run prints the commands instead of running them, everywhere.
+"""
+
+import argparse
+import os
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import zientstore as store  # noqa: E402
+
+_ = store._
+
+DOWNLOAD_DIR = Path(os.environ.get("ZIENT_STORE_DOWNLOAD_DIR", Path.home() / ".local/opt/zient-store"))
+
+
+def run(commands, dry_run):
+    for command in commands:
+        printable = " ".join(str(part) for part in command)
+        if dry_run:
+            print("$ " + printable)
+            continue
+        print("$ " + printable, flush=True)
+        result = subprocess.run([str(part) for part in command])
+        if result.returncode != 0:
+            print(_("stopped: %s returned %d") % (command[0], result.returncode), file=sys.stderr)
+            return result.returncode
+    return 0
+
+
+def installed_ids(catalog):
+    """Which catalog apps this machine already has, by flatpak app id."""
+    if not shutil.which("flatpak"):
+        return set()
+    result = subprocess.run(["flatpak", "list", "--user", "--app", "--columns=application"],
+                            capture_output=True, text=True)
+    present = set(result.stdout.split())
+    return {app["id"] for app in catalog["apps"]
+            if "flatpak" in app["install"] and app["install"]["flatpak"]["app_id"] in present}
+
+
+def cmd_list(catalog, args):
+    apps = catalog["apps"]
+    if args.ready:
+        apps = [a for a in apps if a["status"] != "early alpha"]
+    print(_("%d apps, %d of them early alpha, %d blocked") % (
+        len(catalog["apps"]),
+        sum(1 for a in catalog["apps"] if a["status"] == "early alpha"),
+        sum(1 for a in catalog["apps"] if a.get("blocked"))))
+    print()
+    for app in apps:
+        print(store.summary_line(app))
+    return 0
+
+
+def cmd_search(catalog, args):
+    hits = store.search(catalog, args.term)
+    if not hits:
+        print(_("no app matches %s") % args.term)
+        return 1
+    for app in hits:
+        print(store.summary_line(app))
+    return 0
+
+
+def cmd_show(catalog, args):
+    app = store.find(catalog, args.app)
+    if app is None:
+        print(_("unknown app: %s") % args.app, file=sys.stderr)
+        return 1
+    print("\n".join(store.describe(app)))
+    try:
+        route, reason = store.route(catalog, app)
+    except store.Blocked as reason:
+        print("  " + _("no install route: %s") % reason)
+        return 0
+    print("  " + _("install route: %s (%s)") % (route, reason))
+    print("  " + _("install with: zient-store install %s") % app["id"])
+    return 0
+
+
+def cmd_install(catalog, args):
+    app = store.find(catalog, args.app)
+    if app is None:
+        print(_("unknown app: %s") % args.app, file=sys.stderr)
+        return 1
+    try:
+        route, reason = store.route(catalog, app, prefer=args.route)
+    except store.Blocked as reason:
+        print(_("cannot install %s yet: %s") % (app["name"], reason), file=sys.stderr)
+        return 3
+    except (LookupError, ValueError) as error:
+        print(str(error), file=sys.stderr)
+        return 2
+    print(_("route: %s (%s)") % (route, reason))
+    print("\n".join(store.describe(app)[:4]))
+
+    if route == "flatpak":
+        status = run(store.flatpak_commands(catalog, app), args.dry_run)
+        if status:
+            return status
+    elif route == "apt":
+        status = run(store.apt_commands(app), args.dry_run)
+        if status:
+            return status
+    elif route == "appimage":
+        plan = store.appimage_plan(app, DOWNLOAD_DIR)
+        if not args.dry_run:
+            DOWNLOAD_DIR.mkdir(parents=True, exist_ok=True)
+        status = run(plan["commands"], args.dry_run)
+        if status:
+            return status
+        if args.dry_run:
+            print(_("then check sha256 %s and mark it executable") % plan["sha256"])
+        else:
+            if not store.verify(plan["path"], plan["sha256"]):
+                Path(plan["path"]).unlink(missing_ok=True)
+                print(_("the download does not match the published sha256; it was deleted"),
+                      file=sys.stderr)
+                return 3
+            os.chmod(plan["path"], 0o755)
+            print(_("checked and installed: %s") % plan["path"])
+    else:
+        print(_("the deb route is not implemented yet; use --route=appimage"), file=sys.stderr)
+        return 2
+
+    if args.dry_run:
+        return 0
+    plan = store.handler_plan(catalog, installed_ids(catalog))
+    if plan:
+        run(store.handler_commands([p for p in plan if p[2] == app["id"]]), False)
+        print(_("%s is now the default handler for %d file types") % (app["name"], len([p for p in plan if p[2] == app["id"]])))
+    return 0
+
+
+def cmd_remove(catalog, args):
+    app = store.find(catalog, args.app)
+    if app is None:
+        print(_("unknown app: %s") % args.app, file=sys.stderr)
+        return 1
+    if "flatpak" not in app["install"]:
+        print(_("this app is not installed with flatpak; remove it the way it came in"), file=sys.stderr)
+        return 2
+    source = store.source_for(catalog, app)
+    command = ["flatpak", "uninstall", "--user", "--noninteractive", "--assumeyes",
+               source["remote"], app["install"]["flatpak"]["app_id"]]
+    return run([command], args.dry_run)
+
+
+def cmd_defaults(catalog, args):
+    have = installed_ids(catalog) if not args.dry_run else set(args.assume or [])
+    if args.dry_run and args.assume:
+        have = set(args.assume)
+    plan = store.handler_plan(catalog, have)
+    if not plan:
+        print(_("no app from this store is installed, so nothing was changed"))
+        print(_("the stock handlers still open images, SVG and PDF"))
+        return 0
+    for mime, desktop, app_id in plan:
+        print("%-24s -> %s" % (mime, desktop))
+    return run(store.handler_commands(plan), args.dry_run)
+
+
+def cmd_sources(catalog, args):
+    for name, source in catalog.get("sources", {}).items():
+        print("%s (%s)" % (name, source.get("kind", "")))
+        print("  " + _("remote: %s") % source.get("remote", ""))
+        print("  " + _("url: %s") % source.get("url", ""))
+        if source.get("descriptor"):
+            print("  " + _("descriptor: %s") % source["descriptor"])
+        if source.get("signing_key_fingerprint"):
+            print("  " + _("signing key: %s") % source["signing_key_fingerprint"])
+        if source.get("checked"):
+            print("  " + _("last checked: %s") % source["checked"])
+    print()
+    print(_("why this route: %s") % catalog["routes"]["why"])
+    return 0
+
+
+def cmd_doctor(catalog, args):
+    problems = 0
+    if shutil.which("flatpak"):
+        print(_("flatpak: found"))
+    else:
+        print(_("flatpak: missing; apps come from apt or the AppImage route"))
+        problems += 1
+    if shutil.which("apt-get"):
+        print(_("apt-get: found"))
+    else:
+        print(_("apt-get: missing; the utilities have no route"))
+        problems += 1
+    if shutil.which("xdg-mime"):
+        print(_("xdg-mime: found"))
+    else:
+        print(_("xdg-mime: missing; default handlers cannot be set"))
+        problems += 1
+    for name, source in catalog.get("sources", {}).items():
+        if not shutil.which("flatpak"):
+            break
+        result = subprocess.run(["flatpak", "remotes", "--user", "--columns=name"],
+                                capture_output=True, text=True)
+        if source.get("remote") in result.stdout.split():
+            print(_("remote %s: added") % source["remote"])
+        else:
+            print(_("remote %s: not added yet (the first install adds it)") % source["remote"])
+    installed = installed_ids(catalog)
+    print(_("%d of %d apps installed") % (len(installed), len(catalog["apps"])))
+    return 1 if problems else 0
+
+
+def main(argv=None):
+    common = argparse.ArgumentParser(add_help=False)
+    common.add_argument("--catalog", default=None)
+    common.add_argument("--dry-run", action="store_true")
+    parser = argparse.ArgumentParser(prog="zient-store", parents=[common],
+                                     description=_("install the apps Zient offers"))
+    sub = parser.add_subparsers(dest="command")
+
+    p = sub.add_parser("list", parents=[common])
+    p.add_argument("--ready", action="store_true", help=_("hide the early alpha apps"))
+    p.set_defaults(func=cmd_list)
+
+    p = sub.add_parser("search", parents=[common])
+    p.add_argument("term")
+    p.set_defaults(func=cmd_search)
+
+    p = sub.add_parser("show", parents=[common])
+    p.add_argument("app")
+    p.set_defaults(func=cmd_show)
+
+    p = sub.add_parser("install", parents=[common])
+    p.add_argument("app")
+    p.add_argument("--route", default=None)
+    p.add_argument("--yes", action="store_true")
+    p.set_defaults(func=cmd_install)
+
+    p = sub.add_parser("remove", parents=[common])
+    p.add_argument("app")
+    p.set_defaults(func=cmd_remove)
+
+    p = sub.add_parser("defaults", parents=[common])
+    p.add_argument("--assume", nargs="*", default=None,
+                   help=_("pretend these app ids are installed (for --dry-run)"))
+    p.set_defaults(func=cmd_defaults)
+
+    p = sub.add_parser("sources", parents=[common])
+    p.set_defaults(func=cmd_sources)
+
+    p = sub.add_parser("doctor", parents=[common])
+    p.set_defaults(func=cmd_doctor)
+
+    args = parser.parse_args(argv)
+    if not getattr(args, "func", None):
+        parser.print_help()
+        return 2
+    try:
+        catalog = store.load(args.catalog)
+    except (OSError, ValueError) as error:
+        print(_("cannot read the catalog: %s") % error, file=sys.stderr)
+        return 2
+    return args.func(catalog, args)
+
+
+if __name__ == "__main__":
+    sys.exit(main())

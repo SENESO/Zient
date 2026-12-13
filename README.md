@@ -66,12 +66,14 @@ zient/
 ├── repo/                          # الريبو بتاعنا: aptly + مفتاح + sync + systemd
 ├── mkosi.extra/etc/apt/           # pinning: zient.pref + 80-zient-snapshot
 ├── mkosi.extra/usr/lib/zient/update/  # التحديث والـ snapshots والـ rollback
+├── mkosi.extra/usr/lib/zient/store/   # متجر التطبيقات: catalog + CLI
+├── mkosi.extra/usr/share/zient/store/ # catalog.json + الـ schema
 ├── locale/ar/LC_MESSAGES/*.po     # الكاتالوج العربي (المصدر)
 ├── tools/po2mo.py                 # يترجم .po لـ .mo من غير gettext
 ├── .github/workflows/image.yml    # بناء + إقلاع على runner
 ├── branding/                      # مصادر التصميم + اللي لازم يتبدل
 ├── docs/{decisions,verification}.md
-├── tests/                         # ١٤٢ اختبار + fixtures
+├── tests/                         # ١٩٣ اختبار + fixtures
 ├── Makefile
 └── README.md
 ```
@@ -109,10 +111,13 @@ make check       # الاختبارات كلها
 |---|---|---|
 | ١ | `10-packages-base.conf` | الكيرنل، الـ shim والـ grub، plymouth، الشبكة، أدوات النظام. مفيش أي حاجة المستخدم بيشوفها. |
 | ٢ | `20-packages-desktop.conf` | `ubuntu-desktop-minimal` (GNOME 50 كامل) + الخطوط + اللغة العربية + الأدوات اللي Zient بيضيفها. |
-| ٣ | `30-packages-zero-config.conf` | Wine، winetricks، Steam، Mesa/Vulkan، وأدوات الـ runner. |
+| ٣ | `30-packages-zero-config.conf` | Wine، winetricks، Mesa/Vulkan، وأدوات الـ runner. |
+
+**الصورة صغيرة عن قصد.** اللي بيتشحن فيها: GNOME، Firefox، Wine ومحرك الـ recipes، معالج الملفات، المتجر، ومسار التحديث. أي حاجة تانية بتتفتح بقصد، يعني المتجر: الآلة الحاسبة، مدير الأرشيف، Tweaks، مدير الإضافات، محرر النصوص، Steam، Waydroid، LibreOffice، GIMP، وكل تطبيقات ArtCraft. الحساب: ٦٧ اسم باكيدج في القوايم التلاتة (كان ٧٩ قبل التقليم)، وده بيقصّر التنزيل وبيقلل عدد الحزم اللي بتتحدث كل مرة.
 
 حاجتين لازم تعرفهم عن الطبقة التالتة:
 
+- **Steam مش في الصورة.** كان فيها، وطلع منها مع قرار الصورة الصغيرة. الـ Proton runtime في `runtimes.json` بيقول للمستخدم يركّب Steam من المتجر الأول، والـ runner بيرفض يشغّل لعبة قبل كده بدل ما يفشل بغموض.
 - **Wine في أوبنتو 10.0، إحنا عايزين 11.** السطر موجود، بس الـ recipes بتاعتنا بتقول `minimum_version: 11.0`، فالـ runner بيرفض يثبّت لحد ما Wine 11 يبقى في repo بتاعنا. ده مقصود: الفشل الواضح أرحم من prefix بيتبني على نسخة غلط.
 - **Firefox من repo Mozilla، وsnapd مش موجود خالص.** الحزمة `firefox` في أوبنتو 26.04 هي `1:1snap1-0ubuntu8`، يعني deb انتقالي بيقوم بتركيب الـ snap. ونسخة Mozilla هي `160.0.1~build1`، والـ epoch بتاع أوبنتو بيغلبها في المقارنة. عشان كده فيه pin في `/etc/apt/preferences.d/mozilla.pref`: repo Mozilla بأولوية ١٠٠٠، وfirefox من أوبنتو بـ ‎-1 (يعني مستحيل، مش "أولوية قليلة"). لو repo Mozilla وقع، apt بيفشل بدل ما يركّب الـ snap من ورا المستخدم.
 
@@ -254,6 +259,8 @@ UnifiedKernelImages=none
 - `zient-repo-sync` بيطلع الـ mirror والـ snapshot والـ publish صح في dry-run.
 - `zient-rollback` و`zient-snapshot` اشتغلوا على مجلد snapshots مزيّف: list، use، normal، واسم مش موجود.
 - `zientupdate.py` بيقرا `apt-get -s dist-upgrade` الحقيقي (fixture) وبيطلع الحجم والوقت وقائمة اللي هيتثبت.
+- كل الـ ١٧ تطبيق بتاعة ArtCraft: الـ release asset موجود على GitHub، والـ sha256 اللي في الـ catalog مطابق للـ digest المنشور، والـ flatpakref بيرجع `ai.storyteller.<name>` على branch `stable`.
+- نزّلت AppImage حقيقي (AniCraft، ٣٢ ميجا) وsha256 طابق، و`zientfiles.inspect_appimage` قال `appimage` و`amd64` من غير أي blocking.
 
 ما اتأكدتش:
 
@@ -263,6 +270,8 @@ UnifiedKernelImages=none
 - إن Calamares بيقرا الـ branding (محتاج installer كامل).
 - إن الـ snapshot بيتعمل فعلًا على btrfs، وإن GRUB بيقلع من snapshot. الاتنين محتاجين تركيب حقيقي.
 - إن الـ update بيخلص من أول لآخر مرة على نظام شغال.
+- إن أي تطبيق من ArtCraft بيفتح على Zient. مفيش واحد منهم اتشغّل هنا.
+- إن `flatpak install` من الـ OCI remote بينجح من جوّه الصورة.
 
 ---
 
@@ -302,8 +311,9 @@ UnifiedKernelImages=none
 | `zient-files` | `usr/lib/zient/files/zientfiles.py` + `zient-files` | معالج الملفات: الأنواع، الخطوات، الأخطاء |
 | `zient-firstrun` | `usr/lib/zient/firstrun/zientfirstrun.py` + `zient-firstrun` | معالج أول تشغيل |
 | `zient-update` | `usr/lib/zient/update/zient*.py` + `zient-update*` | التحديث والـ snapshots والـ rollback |
+| `zient-store` | `usr/lib/zient/store/zientstore.py` + `zient-store` | المتجر: الحالة، الأسباب، الأخطاء |
 
-الكاتالوج العربي كامل: ٢٤٨ رسالة في ٦ domains، والاختبارات بتفشل لو رسالة واحدة فاضية أو لو `%s` ضاعت في الترجمة.
+الكاتالوج العربي كامل: ٣٠٣ رسائل في ٧ domains، والاختبارات بتفشل لو رسالة واحدة فاضية أو لو `%s` ضاعت في الترجمة.
 
 اللي **مش** مترجم عن قصد: أسماء الحزم، مسارات الملفات، أوامر الشل (`$ ...`)، وأسطر الـ log. رسالة خطأ مترجمة بمسار ملف متترجم هي رسالة مش قابلة للبحث.
 
@@ -408,7 +418,94 @@ DPkg::Pre-Invoke { "/usr/lib/zient/update/zient-snapshot --auto || exit 1"; };
 
 ---
 
-## 16. أول حاجة تتصلح
+## 16. المتجر: كل حاجة مش في الصورة
+
+الصورة فيها GNOME وFirefox وWine والمتجر. المتجر فيه ٣٦ تطبيق، وكل واحد له `catalog.json` بيقول راكّب إزاي وحالته إيه.
+
+### المسارات، وليه كل واحد في مكانه
+
+| المسار | امتى | ليه |
+|---|---|---|
+| Flatpak | الأول دايمًا لو التطبيق عنده Flatpak | sandboxed، موقّع، وبيتحدث لوحده من غير ما يلمس النظام |
+| apt | أدوات GNOME الصغيرة، وبديل لما flatpak مش موجود | أدوات سطح المكتب عايزة تبقى جزء من النظام، وحجمها صغير |
+| AppImage | لما flatpak مش موجود والتطبيق عنده AppImage | بيتحقق من الـ sha256 قبل التشغيل |
+| deb | آخر اختيار | بيحط ملفات مش متدارة في `/usr` |
+
+```sh
+zient-store list                 # ٣٦ تطبيق، حالتهم، والمحجوب
+zient-store show steam           # بيعمل إيه، وبيتحتاج إيه، ورايح فين
+zient-store install steam        # Flatpak من Flathub
+zient-store install gnome-calculator   # apt، مع pkexec
+zient-store defaults             # يخلي المثبّت هو الافتراضي للصور وSVG وPDF
+zient-store sources              # مين المصادر وإمضاناتها
+zient-store doctor               # flatpak وapt وxdg-mime موجودين؟
+```
+
+`--dry-run` في كل حاجة بيطبع الأوامر بدل ما ينفّذها.
+
+### المصادر التلاتة
+
+| المصدر | النوع | الإمضاء |
+|---|---|---|
+| `artcraft-oci` | Flatpak OCI (`oci+https://getartcraft.com`) | `ArtCraft Linux Release Signing Key`، `2B76 741B 414A AD6C D33E 6312 13A0 05C0 B9D7 C3ED` |
+| `flathub` | Flatpak | `Flathub Repo Signing Key`، `6E5C 05D9 79C6 DAF9 3C08 1354 184D D4D9 07A7 CAE` (كامل في الـ catalog) |
+| `ubuntu` | apt | أرشيف أوبنتو 26.04، موقّع بمفاتيح أوبنتو اللي في الصورة |
+
+الـ ArtCraft apps بتحتاج Flathub كمان كـ runtime repo، لأن الـ OCI remote فيه التطبيقات بس مش الـ freedesktop runtime. الـ catalog بيعمل ده تلقائيًا.
+
+### ArtCraft: ١٧ تطبيق، مفيش واحد stable
+
+| التطبيق | الإصدار | الحالة (كلامهم) | الاستخدام |
+|---|---|---|---|
+| PhotoCraft | 0.24.6 | early alpha | تحرير صور وملفات PSD بطبقات |
+| PdfCraft | 0.23.2 | early alpha | قراءة ودمج وتقسيم وOCR للـ PDF |
+| AniCraft | 0.3.0 | early alpha | أنيميشن 2D |
+| FigCraft | 0.20.0 | early alpha | تصميم واجهات وprototype |
+| Craft Anything | 0.7.0 | early alpha | استكشاف كود وبناء نسخة منه |
+| VectorCraft | 0.25.3 | in development | رسم vector وفتح SVG |
+| FilmCraft | 0.21.1 | in development | مونتاج فيديو |
+| LightCraft | 0.22.0 | in development | مكتبة صور وraw developer |
+| EffectCraft | 0.26.0 | in development | موشن جرافيك وVFX |
+| DesignCraft | 0.22.0 | in development | تصميم صفحات ونشر |
+| TextureCraft | 0.7.3 | in development | رسم textures على 3D |
+| MaterialCraft | 0.5.0 | in development | مواد إجرائية بالـ nodes |
+| SoundCraft | 0.21.0 | in development | تسجيل ومكساج صوت |
+| WordCraft | 0.21.0 | in development | معالجة نصوص |
+| DeckCraft | 0.20.0 | in development | عروض تقديمية |
+| CADCraft | 0.21.0 | in development | رسم هندسي 2D |
+| GridCraft | 0.20.0 | in development | جداول بيانات |
+
+### اللي كان في الصورة وبقى في المتجر
+
+الآلة الحاسبة، Disks، System Monitor، Sushi، مدير الأرشيف، Tweaks، مدير الإضافات، Passwords and Keys، محرر النصوص: كلهم من أرشيف أوبنتو بـ apt.
+
+وفيه كمان: Steam (Flatpak من Flathub، و`steam-installer` + `gamemode` + `mangohud` كبديل apt)، LibreOffice، GIMP، Inkscape، Krita، Blender، OBS Studio، VLC، Thunderbird.
+
+### Waydroid: محجوب، وده مكتوب
+
+Waydroid مش في أرشيف أوبنتو 26.04 خالص (اتفحص الفهرس كله، ٧٥٣١٧ باكيدج). وتعليمات Waydroid نفسها بتقول إنه في المستودعات الرسمية من Debian 14 وUbuntu 26.10، وأي إصدار أقدم محتاج المستودع بتاعهم اللي مش فيه `resolute`. فالمتجر بيعرضه، بيقول السبب، وبيرفض يركّب (`exit 3`) بدل ما يودّي المستخدم في طريق مسدود.
+
+### المعالجات الافتراضية
+
+| النوع | التطبيق |
+|---|---|
+| `image/png`, `image/jpeg`, `image/tiff`, `image/webp`, `image/gif`, `image/bmp`, PSD, XCF, KRA, EXR, HEIC | PhotoCraft |
+| `image/svg+xml` | VectorCraft |
+| `application/pdf` | PdfCraft |
+
+المعالجات بتتحول وقت التركيب، ومش قبل كده. default handler لتطبيق مش مثبّت معناه إن الصورة مش بتفتح خالص، وده أسوأ من إنها تفتح في Loupe.
+
+### حالة التوافق لكل تطبيق
+
+`catalog.json` فيه لكل تطبيق `compat`: `usable_for` (يصلح لإيه)، `gaps` (اللي مش جاهز بكلامهم هم)، `verified` (اللي اتأكدت منه أنا وبتاريخه)، `not_tested` (اللي متأكدش). مثلًا PhotoCraft: مفيش AI، ١٥ أداة ناقصة، مفيش plug-ins. FilmCraft: مفيش camera RAW ولا E-AC-3. LightCraft: بعض ملفات CR3 وNEF بترجع لصورة JPEG المدمجة. SoundCraft: pre-alpha وحوالي ٤٠٪ من المسافة.
+
+اللي مش بنعمله: مش بناخد من مواقع بتعمل "طريقة تركيب ArtCraft" لأن في domains كتير مش بتاعتهم (craftsuite.net، flatpark.org، craftingapps.org، artcraftwiki.com). المصدر هو getartcraft.com وgithub.com/storytold وflathub.org بس.
+
+**التمن:** لو ركّبت الـ ١٧ بالـ AppImage، ده ١.٨٦ جيجا. الـ Flatpak أقل لأن الـ runtime مشترك.
+
+---
+
+## 17. أول حاجة تتصلح
 
 **بناء الصورة نفسها مرة واحدة، على جهاز حقيقي، والتأكد إنها بتقلع.**
 
@@ -423,7 +520,7 @@ DPkg::Pre-Invoke { "/usr/lib/zient/update/zient-snapshot --auto || exit 1"; };
 
 ---
 
-## 17. قرارات لسه مفتوحة
+## 18. قرارات لسه مفتوحة
 
 1. كودنيم Zient نفسه (`VERSION_CODENAME` بياخد `resolute` مؤقتًا).
 2. قايمة إزالة علامات Canonical: `ubuntu-pro-client`، `ubuntu-report`، plymouth theme بتاع أوبنتو، وأيقونات. Canonical IPRights Policy بتطلب الإزالة قبل أي redistribution، والقايمة دي محتاجة مراجعة بند بند.
