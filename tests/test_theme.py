@@ -77,6 +77,31 @@ class Tokens(unittest.TestCase):
                 self.assertIn(value, rungs,
                               "%s uses a shadow that is not on the ladder: %s" % (path.name, value))
 
+    def test_the_focus_ring_is_measured_against_both_neighbours(self):
+        # WCAG 1.4.11: a focus indicator needs 3:1 against the colours it sits
+        # between, which for us are the surface behind it and the control's fill.
+        focus = self.document["focus"]
+        self.assertIn("ring", focus)
+        self.assertIn("gap", focus)
+        for mode in ("light", "dark"):
+            values = self.document["modes"][mode]
+            accent = parse_colour(values["accent"])
+            for neighbour in ("surface", "control-bg", "surface-raised"):
+                ratio = contrast(accent, parse_colour(values[neighbour]))
+                self.assertGreaterEqual(ratio, 3.0, "%s accent against %s is %.2f:1"
+                                        % (mode, neighbour, ratio))
+
+    def test_every_focus_rule_uses_the_token_ring(self):
+        focus = self.document["focus"]
+        for path in (ROOT / "mkosi.extra/etc/gtk-4.0/gtk.css",
+                     ROOT / "mkosi.extra/etc/gtk-4.0/gtk-dark.css"):
+            css = path.read_text(encoding="utf-8")
+            for value in re.findall(r"outline:\s*([^;]+);", css):
+                self.assertIn(focus["ring"], value, path.name)
+                self.assertIn("@zient-accent", value, path.name)
+            for value in re.findall(r"outline-offset:\s*([^;]+);", css):
+                self.assertEqual(value.strip(), focus["gap"], path.name)
+
     def test_the_radii_and_motion_are_defined_once(self):
         for group in ("radii", "motion", "ladder", "elevation", "material"):
             self.assertIn(group, self.document)
