@@ -1,0 +1,7 @@
+libgtk-4-1	libgtk-4-1_4.6.9+ds-0ubuntu0.22.04.2_amd64.deb	http://security.ubuntu.com/ubuntu/pool/main/g/gtk4/libgtk-4-1_4.6.9+ds-0ubuntu0.22.04.2_amd64.deb	69bbd3dbb1c437563d625ab15b43d0dd969f151fd66c772e845a8103bbe68640
+gir1.2-gtk-4.0	gir1.2-gtk-4.0_4.6.9+ds-0ubuntu0.22.04.2_amd64.deb	http://security.ubuntu.com/ubuntu/pool/main/g/gtk4/gir1.2-gtk-4.0_4.6.9+ds-0ubuntu0.22.04.2_amd64.deb	f59af9b19460095e3a1b466ce6592bee7841cb87967e1604bde04f248550cb7a
+libgtk-4-common	libgtk-4-common_4.6.9+ds-0ubuntu0.22.04.2_all.deb	http://security.ubuntu.com/ubuntu/pool/main/g/gtk4/libgtk-4-common_4.6.9+ds-0ubuntu0.22.04.2_all.deb	572d2534074328f08b68ab94e5299eb247192552fd5b5f5a13a3d9334dd72da8
+gir1.2-graphene-1.0	gir1.2-graphene-1.0_1.10.8-1_amd64.deb	http://archive.ubuntu.com/ubuntu/pool/main/g/graphene/gir1.2-graphene-1.0_1.10.8-1_amd64.deb	51fc06aeb22d1de5faa3ead7665fde191d790acf2bb0aedfd0eb10347b303f93
+libcairo-script-interpreter2	libcairo-script-interpreter2_1.16.0-5ubuntu2.1_amd64.deb	http://security.ubuntu.com/ubuntu/pool/main/c/cairo/libcairo-script-interpreter2_1.16.0-5ubuntu2.1_amd64.deb	e22ba365ac25e4d43628fee83e269c10ec9ed0ee9181a53ee3acd40f909772f2
+fonts-inter	fonts-inter_3.19+ds-2_all.deb	http://archive.ubuntu.com/ubuntu/pool/universe/f/fonts-inter/fonts-inter_3.19+ds-2_all.deb	efbb64dd453380b1a5bbb7074a6eaa3cae280492869ca0bfb5b91a0dba94194d
+xcompmgr	xcompmgr_1.1.8-1_amd64.deb	http://archive.ubuntu.com/ubuntu/pool/universe/x/xcompmgr/xcompmgr_1.1.8-1_amd64.deb	f5fb62fa71692259f4f294c340c42720041d91bde4ea9cd524ec71c539c22d2f

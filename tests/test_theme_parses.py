@@ -19,7 +19,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 CSS = ROOT / "mkosi.extra/etc/gtk-4.0/gtk.css"
 PARSE = ROOT / "tools/gtk-rig/parse.py"
-PREFIX = Path(os.environ.get("ZIENT_GTK4_PREFIX", str(ROOT / "build/gtk4-prefix")))
+PREFIX = Path(os.environ.get("RIG_PREFIX", os.environ.get("ZIENT_GTK4_PREFIX",
+                                    str(ROOT / "tools/gtk-rig/prefix"))))
 
 
 def environment(prefix):
@@ -43,9 +44,9 @@ class TheStylesheetParses(unittest.TestCase):
         # someone deliberately says this machine cannot have it.
         if os.environ.get("ZIENT_ALLOW_NO_GTK4") == "1":
             self.skipTest("ZIENT_ALLOW_NO_GTK4=1: this machine has no GTK4 prefix")
-        self.fail("no GTK4 prefix at %s. Build one with sh tools/gtk-rig/gtk-rig.sh "
-                  "and set ZIENT_GTK4_PREFIX, or set ZIENT_ALLOW_NO_GTK4=1 to say "
-                  "this machine cannot run GTK4." % PREFIX)
+        self.fail("no GTK4 prefix at %s. Build one with ./tools/gtk-rig/rig.sh "
+                  "--css mkosi.extra/etc/gtk-4.0/gtk.css --out /tmp/shots, or set "
+                  "ZIENT_ALLOW_NO_GTK4=1 to say this machine cannot run GTK4." % PREFIX)
 
     def test_gtk_accepts_every_declaration(self):
         result = subprocess.run(["python3", str(PARSE), str(CSS)],
