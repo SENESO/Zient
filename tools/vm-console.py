@@ -17,9 +17,12 @@ Exits 0 when every command ran, 1 when the login or a command timed out.
 
 import argparse
 import os
+import re
 import socket
 import sys
 import time
+
+ANSI = re.compile(r"\x1b\[[0-9;?]*[a-zA-Z]|\x1b\][^\x07]*\x07")
 
 PROMPTS = ("$ ", "# ")
 
@@ -86,7 +89,7 @@ class Console:
             return None
         output = self.buffer.split(command)[-1]
         output = output.replace("echo %s" % marker, "").replace(marker, "")
-        print(output.strip())
+        print(ANSI.sub("", output).strip())
         time.sleep(settle)
         return output
 
