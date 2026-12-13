@@ -241,6 +241,23 @@ class TheCapture(unittest.TestCase):
         self.assertIn("ret", body)
 
 
+class TheReferenceVersion(unittest.TestCase):
+    """The design reference has a version and a date, so it cannot drift into
+    "macOS" in the abstract and quietly mean whatever was current in 2025."""
+
+    def test_the_language_doc_names_the_macos_version_and_its_sources(self):
+        body = (ROOT / "docs/design-language.md").read_text(encoding="utf-8")
+        self.assertIn("Golden Gate", body)
+        self.assertIn("27.2.1", body)
+        self.assertIn("support.apple.com/en-us/109033", body)
+        self.assertIn("macrumors.com/2026/12/07", body)
+
+    def test_the_brief_is_in_the_repo_and_titled_for_the_current_version(self):
+        body = (ROOT / "docs/macos-design-brief.md").read_text(encoding="utf-8")
+        self.assertTrue(body.splitlines()[0].endswith("macOS 27 Golden Gate and Windows 11"))
+        self.assertIn("Tahoe", body)
+
+
 class TheRecord(unittest.TestCase):
     def test_the_verification_doc_points_at_the_only_real_evidence(self):
         # Nothing has booted. The doc has to say where the evidence will appear,

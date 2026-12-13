@@ -145,7 +145,7 @@ jobs:
             sudo ln -sf /opt/mkosi-venv/bin/mkosi /usr/local/bin/mkosi
             source="git tag v27.1"
           fi
-          installed=$(mkosi --version | awk '{print $2}' | cut -d. -f1)
+          installed=$(mkosi --version | awk '{print $2}')
           case "$installed" in
             ''|*[!0-9]*) printf '::error::cannot read a version from "mkosi --version": %s\n' "$(mkosi --version)"; exit 1 ;;
           esac
@@ -177,28 +177,7 @@ jobs:
               | sudo tee /etc/udev/rules.d/99-kvm4all.rules
             sudo udevadm control --reload-rules
             sudo udevadm trigger --name-match=kvm
-            # The udev rule does not always win before this line runs; chmod is the
-            # belt-and-braces fix and costs nothing.
-            sudo chmod 666 /dev/kvm 2>/dev/null || true
-            # The runner image is Ubuntu resolute with amd64v3 package indexes, and
-            # the mirror advertises amd64v3 files it does not serve (404 on all nine
-            # qemu packages). Refresh the indexes, then let apt fall back to the
-            # plain amd64 build where the v3 file is missing.
-            sudo apt-get update -qq || true
-            # mkosi refuses to build a Debian/Ubuntu image without the archive
-            # keyring on the host, so it is a build dependency, not a nicety.
-            # The tools tree is off in mkosi.conf, so the host must carry the
-            # build tools itself: partition, filesystem, boot loader and UKI.
-            TOOLS="qemu-system-x86 ovmf debian-archive-keyring ubuntu-keyring
-              systemd-boot-tools systemd-ukify systemd-repart mtools dosfstools
-              e2fsprogs erofs-utils squashfs-tools sbsigntool python3-virt-firmware
-              python3-pefile virtiofsd"
-            # One package missing from this development release must not fail the
-            # whole step, so each is installed on its own and named if it fails.
-            for p in $TOOLS; do
-              sudo apt-get install -y --fix-missing "$p" \
-                || printf '::warning::could not install %s\n' "$p"
-            done
+            sudo apt-get install -y qemu-system-x86 ovmf
             if [ -w /dev/kvm ]; then
               printf 'kvm_writable=yes\n' >> ci-facts/kvm.txt
             else
