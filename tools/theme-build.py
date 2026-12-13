@@ -51,6 +51,16 @@ def stylesheet(document):
         lines.append("  --zient-%s: @zient-dark-%s;" % (name, name))
     lines += ["}", ""]
 
+    type_tokens = document.get("type", {})
+    if type_tokens:
+        lines.append("/* One family, one scale. Nothing else is a text style. */")
+        lines.append("* { font-family: \"%s\"; }" % type_tokens["family"])
+        lines.append(".zient-mono { font-family: \"%s\"; }" % type_tokens["mono-family"])
+        for name, spec in type_tokens["scale"].items():
+            lines.append(".zient-%s { font-size: %s; font-weight: %s; line-height: %s; }"
+                         % (name, spec["size"], spec["weight"], spec["line"]))
+        lines.append("")
+
     light = document["modes"]["light"]
     radii = document["radii"]
     motion = document["motion"]

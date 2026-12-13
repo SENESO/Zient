@@ -66,6 +66,35 @@ class NoHardCodedColours(unittest.TestCase):
         self.assertEqual(offenders, [])
 
 
+class TypeScale(unittest.TestCase):
+    """One family, one scale, in the same unit as the desktop's own setting."""
+
+    def setUp(self):
+        self.document = json.loads(TOKENS.read_text(encoding="utf-8"))
+        self.scale = self.document["type"]["scale"]
+
+    def test_the_scale_is_in_points_like_the_gnome_setting(self):
+        for name, spec in self.scale.items():
+            self.assertTrue(spec["size"].endswith("pt"), name)
+
+    def test_the_desktop_font_setting_matches_the_body_style(self):
+        override = (ROOT / "mkosi.extra/usr/share/glib-2.0/schemas/99_zient.gschema.override").read_text()
+        expected = "%s %s" % (self.document["type"]["family"],
+                              self.scale["body"]["size"].replace("pt", ""))
+        self.assertIn("font-name='%s'" % expected, override)
+
+    def test_every_style_is_emitted_in_the_stylesheet(self):
+        css = (ROOT / "mkosi.extra/etc/gtk-4.0/gtk.css").read_text(encoding="utf-8")
+        for name in self.scale:
+            self.assertIn(".zient-%s {" % name, css, name)
+
+    def test_no_size_outside_the_scale_is_used_for_text(self):
+        css = (ROOT / "mkosi.extra/etc/gtk-4.0/gtk.css").read_text(encoding="utf-8")
+        sizes = set(re.findall(r"font-size: ([0-9.]+)pt", css))
+        allowed = {spec["size"].replace("pt", "") for spec in self.scale.values()}
+        self.assertTrue(sizes <= allowed, "text sizes not in the scale: %s" % (sizes - allowed))
+
+
 class TheStylesheet(unittest.TestCase):
     """The file the desktop actually loads, generated from the tokens."""
 

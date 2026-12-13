@@ -1,0 +1,101 @@
+#!/usr/bin/env python3
+"""Draw Zient's own icon set from one table of paths.
+
+Every icon is on the same 16-unit grid, with the same 1.5-unit stroke, round
+caps and round joins, drawn in black so GTK can recolour it as a symbolic
+icon. A shape that does not fit those rules is a bug, and tests/test_icons.py
+says so.
+
+Usage: tools/icons-build.py [--check]
+"""
+import pathlib
+import sys
+
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+OUT = ROOT / "mkosi.extra/usr/share/icons/Zient"
+GRID = 16
+STROKE = 1.5
+
+# name -> (category, body). Coordinates are on a 16x16 grid with 0.5 offsets so
+# a 1.5-wide stroke lands on whole pixels.
+ICONS = {
+    "edit-find-symbolic": ("actions", '<circle cx="6.8" cy="6.8" r="4.3"/><path d="M10.9 10.9 L14 14"/>'),
+    "system-search-symbolic": ("actions", '<circle cx="6.8" cy="6.8" r="4.3"/><path d="M10.9 10.9 L14 14"/>'),
+    "list-add-symbolic": ("actions", '<path d="M8 3 V13"/><path d="M3 8 H13"/>'),
+    "list-remove-symbolic": ("actions", '<path d="M3 8 H13"/>'),
+    "view-refresh-symbolic": ("actions", '<path d="M13 8 A5 5 0 1 1 11 3.6"/><path d="M13 1.5 V4.5 H10"/>'),
+    "edit-delete-symbolic": ("actions", '<path d="M3 4.5 H13"/><path d="M6 4.5 V2.5 H10 V4.5"/><path d="M4.5 4.5 L5.2 13.5 H10.8 L11.5 4.5"/>'),
+    "user-trash-symbolic": ("actions", '<path d="M3 4.5 H13"/><path d="M6 4.5 V2.5 H10 V4.5"/><path d="M4.5 4.5 L5.2 13.5 H10.8 L11.5 4.5"/>'),
+    "edit-copy-symbolic": ("actions", '<rect x="5.5" y="5.5" width="8" height="8" rx="1.5"/><path d="M10.5 5.5 V3.5 A1.5 1.5 0 0 0 9 2 H4 A1.5 1.5 0 0 0 2.5 3.5 V9 A1.5 1.5 0 0 0 4 10.5 H5.5"/>'),
+    "document-save-symbolic": ("actions", '<path d="M3 3.5 A1 1 0 0 1 4 2.5 H10.5 L13.5 5.5 V12.5 A1 1 0 0 1 12.5 13.5 H4 A1 1 0 0 1 3 12.5 Z"/><path d="M5.5 2.5 V6 H10 V2.5"/><path d="M5.5 9 H10.5"/>'),
+    "go-next-symbolic": ("actions", '<path d="M6 3.5 L10.5 8 L6 12.5"/>'),
+    "go-previous-symbolic": ("actions", '<path d="M10 3.5 L5.5 8 L10 12.5"/>'),
+    "pan-down-symbolic": ("actions", '<path d="M3.5 6 L8 10.5 L12.5 6"/>'),
+    "pan-up-symbolic": ("actions", '<path d="M3.5 10 L8 5.5 L12.5 10"/>'),
+    "go-up-symbolic": ("actions", '<path d="M8 13 V3.5"/><path d="M3.5 8 L8 3.5 L12.5 8"/>'),
+    "go-down-symbolic": ("actions", '<path d="M8 3 V12.5"/><path d="M3.5 8 L8 12.5 L12.5 8"/>'),
+    "emblem-ok-symbolic": ("actions", '<path d="M3 8.5 L6.5 12 L13 4.5"/>'),
+    "window-close-symbolic": ("actions", '<path d="M4 4 L12 12"/><path d="M12 4 L4 12"/>'),
+    "window-minimize-symbolic": ("actions", '<path d="M4 8 H12"/>'),
+    "window-maximize-symbolic": ("actions", '<rect x="3.5" y="3.5" width="9" height="9" rx="1"/>'),
+    "preferences-system-symbolic": ("categories", '<path d="M2.5 4.5 H13.5"/><path d="M2.5 8 H13.5"/><path d="M2.5 11.5 H13.5"/><circle cx="5.5" cy="4.5" r="1.15"/><circle cx="10.5" cy="8" r="1.15"/><circle cx="6.5" cy="11.5" r="1.15"/>'),
+    "view-grid-symbolic": ("actions", '<rect x="2.5" y="2.5" width="4.5" height="4.5" rx="1"/><rect x="9" y="2.5" width="4.5" height="4.5" rx="1"/><rect x="2.5" y="9" width="4.5" height="4.5" rx="1"/><rect x="9" y="9" width="4.5" height="4.5" rx="1"/>'),
+    "view-list-symbolic": ("actions", '<path d="M5.5 4 H13.5"/><path d="M5.5 8 H13.5"/><path d="M5.5 12 H13.5"/><path d="M2.5 4 H3.5"/><path d="M2.5 8 H3.5"/><path d="M2.5 12 H3.5"/>'),
+    "folder-symbolic": ("places", '<path d="M2 4.5 A1 1 0 0 1 3 3.5 H6.5 L8 5.5 H13 A1 1 0 0 1 14 6.5 V11.5 A1 1 0 0 1 13 12.5 H3 A1 1 0 0 1 2 11.5 Z"/>'),
+    "folder-download-symbolic": ("places", '<path d="M2 4.5 A1 1 0 0 1 3 3.5 H6.5 L8 5.5 H13 A1 1 0 0 1 14 6.5 V11.5 A1 1 0 0 1 13 12.5 H3 A1 1 0 0 1 2 11.5 Z"/><path d="M8 7.5 V11"/><path d="M6.2 9.3 L8 11.1 L9.8 9.3"/>'),
+    "user-home-symbolic": ("places", '<path d="M2.5 8 L8 3 L13.5 8"/><path d="M4 7.2 V13 H12 V7.2"/><path d="M6.5 13 V9.5 H9.5 V13"/>'),
+    "emblem-system-symbolic": ("categories", '<rect x="2.5" y="3.5" width="11" height="9" rx="1.5"/><path d="M5 6.5 H8"/><path d="M5 9.5 H11"/>'),
+    "dialog-warning-symbolic": ("status", '<path d="M8 2.5 L14.5 13.5 H1.5 Z"/><path d="M8 6.5 V9.5"/><path d="M8 11.5 H8.01"/>'),
+    "dialog-information-symbolic": ("status", '<circle cx="8" cy="8" r="6"/><path d="M8 7 V11.5"/><path d="M8 4.8 H8.01"/>'),
+    "network-wireless-symbolic": ("status", '<path d="M2 6 A9 9 0 0 1 14 6"/><path d="M4.5 8.6 A5.5 5.5 0 0 1 11.5 8.6"/><path d="M8 12.5 H8.01"/>'),
+    "audio-volume-high-symbolic": ("status", '<path d="M3 6 H5.5 L9 3 V13 L5.5 10 H3 Z"/><path d="M11 6 A3 3 0 0 1 11 10"/>'),
+    "battery-symbolic": ("status", '<rect x="1.5" y="5.5" width="11" height="5" rx="1.5"/><path d="M14 7 V9"/><path d="M3.5 7 V9 H8 V7 Z"/>'),
+    "application-x-executable-symbolic": ("mimetypes", '<rect x="2.5" y="2.5" width="11" height="11" rx="2"/><path d="M5.5 6 L8 8 L5.5 10"/><path d="M9 10.5 H11"/>'),
+    "media-playback-start-symbolic": ("actions", '<path d="M5 3 L12.5 8 L5 13 Z"/>'),
+    "media-playback-pause-symbolic": ("actions", '<path d="M5.5 3.5 V12.5"/><path d="M10.5 3.5 V12.5"/>'),
+}
+
+HEADER = ('<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" '
+          'fill="none" stroke="#000000" stroke-width="1.5" stroke-linecap="round" '
+          'stroke-linejoin="round">')
+
+
+def render(body):
+    return HEADER + body + "</svg>\n"
+
+
+def build():
+    written = []
+    for name, (category, body) in sorted(ICONS.items()):
+        target = OUT / "scalable" / category / (name + ".svg")
+        target.parent.mkdir(parents=True, exist_ok=True)
+        text = render(body)
+        if not target.exists() or target.read_text(encoding="utf-8") != text:
+            target.write_text(text, encoding="utf-8")
+            written.append(str(target.relative_to(ROOT)))
+    index = OUT / "index.theme"
+    index.parent.mkdir(parents=True, exist_ok=True)
+    categories = sorted({category for category, _ in ICONS.values()})
+    index_text = (
+        "[Icon Theme]\n"
+        "Name=Zient\n"
+        "Comment=Zient's own icons\n"
+        "Inherits=Adwaita,hicolor\n"
+        "Directories=%s\n\n" % ",".join("scalable/" + c for c in categories)
+    ) + "".join(
+        "[scalable/%s]\nSize=16\nMinSize=16\nMaxSize=512\nType=Scalable\nContext=%s\n\n"
+        % (c, c.capitalize()) for c in categories
+    )
+    if not index.exists() or index.read_text(encoding="utf-8") != index_text:
+        index.write_text(index_text, encoding="utf-8")
+        written.append(str(index.relative_to(ROOT)))
+    return written
+
+
+if __name__ == "__main__":
+    changed = build()
+    for path in changed:
+        print("wrote", path)
+    if not changed:
+        print("already current")
+    sys.exit(0)

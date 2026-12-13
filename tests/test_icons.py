@@ -1,0 +1,91 @@
+"""The icon set: one grid, one stroke, one theme that wins over Adwaita."""
+import pathlib
+import re
+import subprocess
+import sys
+import unittest
+
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "tools"))
+import importlib.util
+
+spec = importlib.util.spec_from_file_location("icons_build", ROOT / "tools/icons-build.py")
+icons_build = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(icons_build)
+
+THEME = ROOT / "mkosi.extra/usr/share/icons/Zient"
+OVERRIDE = ROOT / "mkosi.extra/usr/share/glib-2.0/schemas/99_zient.gschema.override"
+
+
+class TheSet(unittest.TestCase):
+    def test_every_icon_is_installed_where_the_table_says(self):
+        for name, (category, _) in icons_build.ICONS.items():
+            path = THEME / "scalable" / category / (name + ".svg")
+            self.assertTrue(path.is_file(), path)
+
+    def test_the_files_match_the_table(self):
+        """Editing an SVG by hand would break the shared grid silently."""
+        for name, (category, body) in icons_build.ICONS.items():
+            path = THEME / "scalable" / category / (name + ".svg")
+            self.assertEqual(path.read_text(encoding="utf-8"), icons_build.render(body), name)
+
+    def test_one_grid_one_stroke(self):
+        for name, (category, _) in icons_build.ICONS.items():
+            text = (THEME / "scalable" / category / (name + ".svg")).read_text(encoding="utf-8")
+            self.assertIn('width="16" height="16" viewBox="0 0 16 16"', text, name)
+            self.assertIn('stroke-width="1.5"', text, name)
+            self.assertIn('stroke-linecap="round"', text, name)
+
+    def test_symbolic_icons_are_drawn_in_black_so_gtk_can_recolour_them(self):
+        for name, (category, _) in icons_build.ICONS.items():
+            text = (THEME / "scalable" / category / (name + ".svg")).read_text(encoding="utf-8")
+            self.assertIn('stroke="#000000"', text, name)
+            colours = set(re.findall(r"#[0-9a-fA-F]{3,6}", text))
+            self.assertEqual(colours, {"#000000"}, "%s uses %s" % (name, colours))
+
+    def test_names_end_in_symbolic(self):
+        for name in icons_build.ICONS:
+            self.assertTrue(name.endswith("-symbolic"), name)
+
+    def test_shapes_stay_inside_the_grid(self):
+        for name, (category, body) in icons_build.ICONS.items():
+            for number in re.findall(r"-?[0-9]+(?:\.[0-9]+)?", body):
+                value = float(number)
+                self.assertTrue(-0.01 <= value <= 16.01, "%s: %s is off the grid" % (name, number))
+
+
+class TheTheme(unittest.TestCase):
+    def test_the_theme_inherits_adwaita_for_everything_it_does_not_draw(self):
+        index = (THEME / "index.theme").read_text(encoding="utf-8")
+        self.assertIn("Inherits=Adwaita,hicolor", index)
+
+    def test_every_category_directory_is_declared(self):
+        index = (THEME / "index.theme").read_text(encoding="utf-8")
+        for category in {c for c, _ in icons_build.ICONS.values()}:
+            self.assertIn("[scalable/%s]" % category, index)
+
+    def test_the_desktop_actually_uses_our_theme(self):
+        self.assertIn("icon-theme='Zient'", OVERRIDE.read_text(encoding="utf-8"))
+
+    def test_the_generator_is_idempotent(self):
+        """Running it twice must not rewrite files; drift means someone edited output."""
+        first = subprocess.run([sys.executable, str(ROOT / "tools/icons-build.py")],
+                               capture_output=True, text=True, check=True)
+        self.assertEqual(first.stdout.strip(), "already current")
+
+
+class NoStraySizes(unittest.TestCase):
+    def test_no_code_hardcodes_a_text_size(self):
+        """Sizes come from the scale; anything else is a bug the theme cannot fix."""
+        offenders = []
+        for path in list(ROOT.glob("tools/*.py")) + list(ROOT.glob("tests/*.py")):
+            if path.name in {"theme-build.py", "test_theme.py", "test_icons.py"}:
+                continue
+            for number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
+                if "font-size" in line and "zient-" not in line:
+                    offenders.append("%s:%d" % (path.name, number))
+        self.assertEqual(offenders, [])
+
+
+if __name__ == "__main__":
+    unittest.main()

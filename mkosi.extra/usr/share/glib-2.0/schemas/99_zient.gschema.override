@@ -10,6 +10,7 @@ picture-uri-dark='file:///usr/share/backgrounds/zient/default.png'
 primary-color='#0B0E17'
 
 [org.gnome.desktop.interface]
+icon-theme='Zient'
 color-scheme='prefer-dark'
 accent-color='blue'
 font-name='Inter 11'
