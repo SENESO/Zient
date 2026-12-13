@@ -155,6 +155,29 @@ class TypeScale(unittest.TestCase):
         self.assertTrue(sizes <= allowed, "text sizes not in the scale: %s" % (sizes - allowed))
 
 
+class TheFontStack(unittest.TestCase):
+    """Inter has no Arabic, so the stack has to name an Arabic family itself."""
+
+    def setUp(self):
+        self.document = json.loads(TOKENS.read_text(encoding="utf-8"))
+
+    def test_the_stack_names_an_arabic_family_before_the_generic_one(self):
+        stack = self.document["type"]["stack"]
+        self.assertIn("IBM Plex Sans Arabic", stack)
+        self.assertLess(stack.index("IBM Plex Sans Arabic"), stack.index("sans-serif"))
+        self.assertLess(stack.index("Inter"), stack.index("IBM Plex Sans Arabic"))
+
+    def test_the_stylesheet_uses_the_stack_not_one_family(self):
+        css = (ROOT / "mkosi.extra/etc/gtk-4.0/gtk.css").read_text(encoding="utf-8")
+        self.assertIn("* { font-family: %s; }" % self.document["type"]["stack"], css)
+        self.assertNotIn('* { font-family: "Inter"; }', css)
+
+    def test_the_image_installs_the_arabic_family(self):
+        packages = (ROOT / "mkosi.conf.d/20-packages-desktop.conf").read_text(encoding="utf-8")
+        self.assertIn("fonts-ibm-plex", packages, "the stack names a font the image must ship")
+        self.assertIn("fonts-noto-core", packages)
+
+
 class TheStylesheet(unittest.TestCase):
     """The file the desktop actually loads, generated from the tokens."""
 

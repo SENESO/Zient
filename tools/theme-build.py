@@ -50,7 +50,7 @@ def stylesheet(document, mode="light"):
     type_tokens = document.get("type", {})
     if type_tokens:
         lines.append("/* One family, one scale. Nothing else is a text style. */")
-        lines.append("* { font-family: \"%s\"; }" % type_tokens["family"])
+        lines.append("* { font-family: %s; }" % type_tokens["stack"])
         lines.append(".zient-mono { font-family: \"%s\"; }" % type_tokens["mono-family"])
         for name, spec in type_tokens["scale"].items():
             lines.append(".zient-%s { font-size: %s; font-weight: %s; line-height: %s; }"
