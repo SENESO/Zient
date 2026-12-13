@@ -1,0 +1,182 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: zient 26.04\n"
+"Language: ar\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=6; plural=(n==0 ? 0 : n==1 ? 1 : n==2 ? 2 : n%100>=3 && n%100<=10 ? 3 : n%100>=11 ? 4 : 5);\n"
+
+msgid "%(days)d days ago, %(date)s at %(clock)s"
+msgstr "من %(days)d أيام، %(date)s الساعة %(clock)s"
+
+msgid "%(when)s, %(reason)s"
+msgstr "%(when)s، %(reason)s"
+
+msgid "%d checkpoints"
+msgstr "%d نقطة حفظ"
+
+msgid "%d files in your folders changed after that point, so they will look the way they did then."
+msgstr "%d ملف في مجلداتك تغيّر بعد هذه اللحظة، فسيرجع كما كان وقتها."
+
+msgid "Backups"
+msgstr "النسخ الاحتياطية"
+
+msgid "Close"
+msgstr "إغلاق"
+
+msgid "Go back and restart"
+msgstr "ارجع وأعد التشغيل"
+
+msgid "Go back to this?"
+msgstr "ترجع إلى هذه اللحظة؟"
+
+msgid "Keep things as they are"
+msgstr "اترك كل شيء كما هو"
+
+msgid "Nothing in your folders changed after that point."
+msgstr "لم يتغير شيء في مجلداتك بعد هذه اللحظة."
+
+msgid "Nothing to undo"
+msgstr "لا شيء للتراجع عنه"
+
+msgid "Programs you installed after that point will not be there until you install them again."
+msgstr "البرامج التي ثبّتها بعد هذه اللحظة لن تكون موجودة حتى تثبّتها مرة أخرى."
+
+msgid "Save a checkpoint now"
+msgstr "احفظ نقطة الآن"
+
+msgid "Step %d: %s"
+msgstr "الخطوة %d: %s"
+
+msgid "That count comes from file times, not from a full comparison, so it is close rather than exact."
+msgstr "هذا العدد مبني على أوقات تعديل الملفات، وليس على مقارنة كاملة، فهو قريب وليس دقيقًا."
+
+msgid "The machine restarts to finish. Nothing is changed until you confirm."
+msgstr "الجهاز سيعيد التشغيل لإنهاء العملية. لا شيء يتغير حتى تؤكد."
+
+msgid "There are no checkpoints yet. Save one now, and updates make one on their own."
+msgstr "لا توجد نقاط حفظ بعد. احفظ واحدة الآن، والتحديثات تحفظ واحدة تلقائيًا."
+
+msgid "This restarts and starts the state you had before you went back: %s"
+msgstr "سيعيد التشغيل ويبدأ بالحالة التي كانت قبل رجوعك: %s"
+
+msgid "Undo and restart"
+msgstr "تراجع وأعد التشغيل"
+
+msgid "Undo the last restore"
+msgstr "تراجع عن آخر رجوع"
+
+msgid "Undo the last restore?"
+msgstr "تتراجع عن آخر رجوع؟"
+
+msgid "You are going back to %(when)s, %(reason)s."
+msgstr "أنت راجع إلى %(when)s، %(reason)s."
+
+msgid "You have not gone back to a checkpoint on this machine."
+msgstr "لم ترجع إلى نقطة حفظ على هذا الجهاز."
+
+msgid "Your files are not deleted. Everything you have now is kept as a separate copy you can start instead: %s."
+msgstr "ملفاتك لا تُحذف. كل ما لديك الآن محفوظ كنسخة منفصلة يمكنك الإقلاع منها بدلًا من ذلك: %s."
+
+msgid "at night"
+msgstr "ليلاً"
+
+msgid "before an update"
+msgstr "قبل تحديث"
+
+msgid "boot settings not reachable: %s"
+msgstr "إعدادات الإقلاع غير متاحة: %s"
+
+msgid "boot settings: %s"
+msgstr "إعدادات الإقلاع: %s"
+
+msgid "btrfs: found"
+msgstr "btrfs: موجود"
+
+msgid "btrfs: missing; this system cannot take checkpoints"
+msgstr "btrfs: غير موجود؛ هذا النظام لا يستطيع أخذ نقاط حفظ"
+
+msgid "checkpoint folder missing: %s"
+msgstr "مجلد نقاط الحفظ غير موجود: %s"
+
+msgid "checkpoint folder: %s"
+msgstr "مجلد نقاط الحفظ: %s"
+
+msgid "go back to how the machine was"
+msgstr "ارجع إلى ما كان عليه الجهاز"
+
+msgid "going back to %s"
+msgstr "الرجوع إلى %s"
+
+msgid "in the afternoon"
+msgstr "بعد الظهر"
+
+msgid "in the evening"
+msgstr "مساءً"
+
+msgid "in the morning"
+msgstr "صباحًا"
+
+msgid "nothing has changed. Run the same command with --yes to do it."
+msgstr "لم يتغير شيء. نفّذ نفس الأمر مع --yes للتنفيذ."
+
+msgid "point the next start at the checkpoint"
+msgstr "اجعل الإقلاع القادم يبدأ من نقطة الحفظ"
+
+msgid "point the next start back at the state you left"
+msgstr "اجعل الإقلاع القادم يرجع للحالة التي تركتها"
+
+msgid "restart the machine"
+msgstr "أعد تشغيل الجهاز"
+
+msgid "restart the machine and it will start from there."
+msgstr "أعد تشغيل الجهاز وسيبدأ من هناك."
+
+msgid "save your current state as a safety copy"
+msgstr "احفظ حالتك الحالية كنسخة أمان"
+
+msgid "saved automatically"
+msgstr "محفوظة تلقائيًا"
+
+msgid "saved automatically before going back"
+msgstr "محفوظة تلقائيًا قبل الرجوع"
+
+msgid "saved by you"
+msgstr "حفظتها أنت"
+
+msgid "that step did not work: %s returned %d"
+msgstr "هذه الخطوة لم تنجح: %s رجع %d"
+
+msgid "the same work without a display: zient-backup list"
+msgstr "نفس العمل بدون شاشة: zient-backup list"
+
+msgid "the state you are in now"
+msgstr "الحالة التي أنت فيها الآن"
+
+msgid "the state you left when you went back"
+msgstr "الحالة التي تركتها عند الرجوع"
+
+msgid "the window needs GTK4 and libadwaita: %s"
+msgstr "النافذة تحتاج GTK4 وlibadwaita: %s"
+
+msgid "there are no checkpoints yet"
+msgstr "لا توجد نقاط حفظ بعد"
+
+msgid "there is no restore to undo"
+msgstr "لا يوجد رجوع للتراجع عنه"
+
+msgid "this does not look like a checkpoint name: %s"
+msgstr "هذا لا يبدو اسم نقطة حفظ: %s"
+
+msgid "to go back: zient-backup restore %s"
+msgstr "للرجوع: zient-backup restore %s"
+
+msgid "today at %s"
+msgstr "اليوم الساعة %s"
+
+msgid "yesterday at %s"
+msgstr "أمس الساعة %s"
+
+msgid "zient-backup save takes one now, and updates take one automatically"
+msgstr "zient-backup save يأخذ واحدة الآن، والتحديثات تأخذ واحدة تلقائيًا"

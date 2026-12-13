@@ -1,0 +1,200 @@
+#!/usr/bin/env python3
+"""Go back to how the machine was, in plain words.
+
+    zient-backup list                 the checkpoints, newest first
+    zient-backup show ID              what it is, when, and what you lose
+    zient-backup save [--reason]      save a checkpoint now
+    zient-backup restore ID [--yes]   go back to it (asks first)
+    zient-backup undo [--yes]         go back to what you had before the last restore
+    zient-backup doctor               is anything here able to take a checkpoint?
+
+Nothing changes until --yes. Without it, the question and the consequences are
+printed and the command exits.
+"""
+
+import argparse
+import subprocess
+import sys
+import tempfile
+from datetime import datetime, timezone
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import zientbackup as backup  # noqa: E402
+import zientsnapshot as snapshot  # noqa: E402
+
+_ = backup._
+
+
+def run(commands, dry_run=False):
+    for command in commands:
+        printable = " ".join(str(part) for part in command)
+        if dry_run:
+            print("$ " + printable)
+            continue
+        print("$ " + printable, flush=True)
+        result = subprocess.run([str(part) for part in command])
+        if result.returncode != 0:
+            print(_("that step did not work: %s returned %d") % (command[0], result.returncode),
+                  file=sys.stderr)
+            return result.returncode
+    return 0
+
+
+def write_grubenv(values, dry_run=False):
+    body = snapshot.write_grubenv(values)
+    target = snapshot.GRUBENV
+    if dry_run:
+        print("$ write %s" % target)
+        return 0
+    with tempfile.NamedTemporaryFile("w", delete=False, suffix=".grubenv") as handle:
+        handle.write(body)
+        temp = handle.name
+    return run([["pkexec", "install", "-m", "644", temp, str(target)]])
+
+
+def cmd_list(args):
+    checkpoints = backup.list_checkpoints()
+    if not checkpoints:
+        print(_("there are no checkpoints yet"))
+        print(_("zient-backup save takes one now, and updates take one automatically"))
+        return 0
+    for checkpoint in checkpoints:
+        print("%s  %s" % (checkpoint["id"][:15], checkpoint["line"]))
+    print()
+    print(_("to go back: zient-backup restore %s") % checkpoints[0]["id"])
+    return 0
+
+
+def cmd_show(args):
+    checkpoint = backup.describe(args.id)
+    print(checkpoint["line"])
+    print()
+    for line in backup.what_you_lose(args.id, safety_name=backup.safety_name()):
+        print(line)
+    return 0
+
+
+def cmd_save(args):
+    reason = args.reason or "manual"
+    command = ["zient-snapshot", "--auto", "--reason", reason]
+    if args.dry_run:
+        print("$ pkexec " + " ".join(command))
+        return 0
+    return run([["pkexec"] + command])
+
+
+def _restore(snapshot_id, args, plan):
+    print(_("going back to %s") % backup.describe(snapshot_id)["line"])
+    print()
+    for line in backup.plan_lines(plan):
+        print("  " + line)
+    print()
+    if not args.yes:
+        print(_("nothing has changed. Run the same command with --yes to do it."))
+        return 3
+    if not args.dry_run:
+        backup.remember_restore(snapshot_id, plan["safety"])
+    for step in plan["steps"]:
+        if "argv" in step and step["argv"][0] == "systemctl":
+            # Never restart on our own: the person presses that button, or asks
+            # for it with --reboot.
+            if getattr(args, "reboot", False):
+                status = run([step["argv"]], args.dry_run)
+                if status:
+                    return status
+            else:
+                print("$ " + " ".join(step["argv"]))
+            continue
+        if "argv" in step:
+            status = run([["pkexec"] + step["argv"]], args.dry_run)
+            if status:
+                return status
+        elif "grubenv" in step:
+            status = write_grubenv(step["grubenv"], args.dry_run)
+            if status:
+                return status
+    print()
+    print(_("restart the machine and it will start from there."))
+    return 0
+
+
+def cmd_restore(args):
+    backup.parse_id(args.id)
+    return _restore(args.id, args, backup.restore_plan(args.id))
+
+
+def cmd_undo(args):
+    last = backup.last_restore()
+    if not last:
+        print(_("there is no restore to undo"))
+        return 1
+    plan = backup.undo_plan()
+    plan["steps"][0]["grubenv"] = {"zient_default": last["safety"]}
+    return _restore(last["safety"], args, plan)
+
+
+def cmd_doctor(args):
+    problems = 0
+    if snapshot.btrfs_available():
+        print(_("btrfs: found"))
+    else:
+        print(_("btrfs: missing; this system cannot take checkpoints"))
+        problems += 1
+    if snapshot.SNAPSHOT_DIR.is_dir():
+        print(_("checkpoint folder: %s") % snapshot.SNAPSHOT_DIR)
+    else:
+        print(_("checkpoint folder missing: %s") % snapshot.SNAPSHOT_DIR)
+        problems += 1
+    if snapshot.GRUBENV.parent.is_dir():
+        print(_("boot settings: %s") % snapshot.GRUBENV)
+    else:
+        print(_("boot settings not reachable: %s") % snapshot.GRUBENV)
+        problems += 1
+    count = len(snapshot.list_snapshots())
+    print(_("%d checkpoints") % count)
+    return 1 if problems else 0
+
+
+def cmd_view(args):
+    try:
+        import gi
+        gi.require_version("Gtk", "4.0")
+        gi.require_version("Adw", "1")
+    except (ImportError, ValueError) as error:
+        print(_("the window needs GTK4 and libadwaita: %s") % error, file=sys.stderr)
+        print(_("the same work without a display: zient-backup list"), file=sys.stderr)
+        return 2
+    import window  # noqa: E402
+
+    return window.run()
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(prog="zient-backup",
+                                     description=_("go back to how the machine was"))
+    parser.add_argument("--dry-run", action="store_true")
+    sub = parser.add_subparsers(dest="command")
+    common = argparse.ArgumentParser(add_help=False)
+    common.add_argument("--dry-run", action="store_true", default=argparse.SUPPRESS)
+
+    p = sub.add_parser("list", parents=[common]); p.set_defaults(func=cmd_list)
+    p = sub.add_parser("show", parents=[common]); p.add_argument("id"); p.set_defaults(func=cmd_show)
+    p = sub.add_parser("save", parents=[common]); p.add_argument("--reason", default=None); p.set_defaults(func=cmd_save)
+    p = sub.add_parser("restore", parents=[common]); p.add_argument("id"); p.add_argument("--yes", action="store_true"); p.add_argument("--reboot", action="store_true"); p.set_defaults(func=cmd_restore)
+    p = sub.add_parser("undo", parents=[common]); p.add_argument("--yes", action="store_true"); p.add_argument("--reboot", action="store_true"); p.set_defaults(func=cmd_undo)
+    p = sub.add_parser("doctor", parents=[common]); p.set_defaults(func=cmd_doctor)
+    p = sub.add_parser("view", parents=[common]); p.set_defaults(func=cmd_view)
+
+    args = parser.parse_args(argv)
+    if not getattr(args, "func", None):
+        return cmd_view(args)
+    try:
+        return args.func(args)
+    except (ValueError, OSError, KeyError) as error:
+        print(str(error), file=sys.stderr)
+        return 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())

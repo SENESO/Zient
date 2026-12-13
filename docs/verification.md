@@ -279,6 +279,25 @@ ToolsTreePackages=debian-archive-keyring ubuntu-keyring
 - النافذة (GTK4). مفيش شاشة؛ اللي اتأكد إن `zient-notes view` بيقول للمستخدم يستخدم `list` بدل ما يقع (exit 2).
 - مزامنة بين جهازين حقيقيين على الشبكة. اللي اتجرب نسختين على نفس الجهاز بيتبادلوا ملفات، وده نفس الكود.
 
+### ١٤. واجهة النسخ الاحتياطي
+
+اتجرب فعلًا، بمجلد snapshots حقيقي وgrubenv حقيقي:
+
+- الكلام: `today at 9:15 in the morning`، `yesterday at 21:00 in the evening`، وتاريخ كامل للأقدم من أسبوع. السبب بيتترجم (`before-upgrade` → before an update).
+- الحالة المطلوبة: snapshot الساعة 9:15 وملف اتعدّل 10:30 → `1 files in your folders changed`، والملف بالاسم، وجملة إن الحالة الحالية محفوظة كنسخة أمان.
+- الصدق: الجملة اللي بتقول إن العدّ من أوقات الملفات مش مقارنة كاملة موجودة في المخرجات.
+- الرجوع من غير `--yes`: خرج بـ exit 3، طبع الخطوات، وما كتبش grubenv وما سجّلش حالة.
+- الرجوع بـ `--yes`: نادى `zient-snapshot --auto --reason before-restore`، كتب grubenv بـ ١٠٢٤ بايت فيها `zient_default=<snapshot>`، سجّل آخر رجوع، وطبع `systemctl reboot` بدون ما ينفذه.
+- `undo --yes` كتب اسم نسخة الأمان في grubenv. و`undo` من غير رجوع سابق قال `no restore to undo`.
+- اسم مش checkpoint اترفض، و`doctor` بيقول btrfs مش موجود هنا.
+- ٣٥٢ اختبار بيمشوا.
+
+ما اتجربش:
+
+- الرجوع على btrfs حقيقي، والإقلاع من snapshot. الاتنين محتاجين تركيب حقيقي.
+- النافذة (GTK4). مفيش شاشة؛ اللي اتأكد إن `zient-backup view` بيقول للمستخدم يستخدم `list` (exit 2).
+- عدّ الملفات مش دقيق بطبيعته: بيستخدم أوقات التعديل، ومكتوب في الواجهة نفسها.
+
 ### حاجات تانية ما اتجربتش
 
 - plymouth: مفيش plymouth runtime في البيئة. الـ `.script` مكتوب بالـ spec بس مش متأكد ١٠٠٪ من الـ syntax.

@@ -71,6 +71,7 @@ zient/
 ├── mkosi.extra/usr/lib/zient/keys/    # بروفايلات الاختصارات + zient-keys
 ├── mkosi.extra/usr/lib/zient/launcher/ # البحث: المحرك + النافذة
 ├── mkosi.extra/usr/lib/zient/notes/   # الملاحظات والتذكيرات + المزامنة
+├── mkosi.extra/usr/lib/zient/backup/  # واجهة النسخ الاحتياطي بكلام مفهوم
 ├── mkosi.extra/usr/lib/zient/text/    # تفكيك العربي والاتجاه، مشترك
 ├── mkosi.extra/usr/share/zient/store/ # catalog.json + الـ schema
 ├── locale/ar/LC_MESSAGES/*.po     # الكاتالوج العربي (المصدر)
@@ -78,7 +79,7 @@ zient/
 ├── .github/workflows/image.yml    # بناء + إقلاع على runner
 ├── branding/                      # مصادر التصميم + اللي لازم يتبدل
 ├── docs/{decisions,verification,roadmap}.md
-├── tests/                         # ٣٢٧ اختبار + fixtures
+├── tests/                         # ٣٥٢ اختبار + fixtures
 ├── Makefile
 └── README.md
 ```
@@ -318,7 +319,7 @@ UnifiedKernelImages=none
 | `zient-update` | `usr/lib/zient/update/zient*.py` + `zient-update*` | التحديث والـ snapshots والـ rollback |
 | `zient-store` | `usr/lib/zient/store/zientstore.py` + `zient-store` | المتجر: الحالة، الأسباب، الأخطاء |
 
-الكاتالوج العربي كامل: ٤٧١ رسالة في ١١ domains، والاختبارات بتفشل لو رسالة واحدة فاضية أو لو `%s` ضاعت في الترجمة.
+الكاتالوج العربي كامل: ٥٢٩ رسالة في ١٢ domains، والاختبارات بتفشل لو رسالة واحدة فاضية أو لو `%s` ضاعت في الترجمة.
 
 اللي **مش** مترجم عن قصد: أسماء الحزم، مسارات الملفات، أوامر الشل (`$ ...`)، وأسطر الـ log. رسالة خطأ مترجمة بمسار ملف متترجم هي رسالة مش قابلة للبحث.
 
@@ -634,7 +635,46 @@ zient-notes sync ~/Nextcloud/zient-notes   # أو تبادلوا bundles في ف
 
 ---
 
-## 20. أول حاجة تتصلح
+## 20. النسخ الاحتياطية: الرجوع بكلام مفهوم
+
+`zient-backup` واجهة على نفس الـ snapshots اللي مسار التحديث بيستخدمها. الهدف إن حد ما يعرفش يعني إيه snapshot يقدر يرجّع جهازه.
+
+```sh
+zient-backup list                          # اللحظات المحفوظة، بكلام عادي
+zient-backup show 20261213T091500Z-before-upgrade
+zient-backup restore 20261213T091500Z-before-upgrade          # بيسأل، مش بيعمل
+zient-backup restore 20261213T091500Z-before-upgrade --yes    # بيعمل
+zient-backup save --reason "قبل ما أجرّب حاجة"
+zient-backup undo --yes                    # رجع في كلامك
+```
+
+اللي المستخدم بيقراه قبل أي حاجة:
+
+```
+today at 9:15 in the morning, before an update
+
+You are going back to today at 9:15 in the morning, before an update.
+Your files are not deleted. Everything you have now is kept as a separate copy
+you can start instead: 20261213T094654Z-before-restore-safety.
+1 files in your folders changed after that point, so they will look the way
+they did then.
+  /home/eslam/Desktop/settings.conf
+That count comes from file times, not from a full comparison, so it is close
+rather than exact.
+Programs you installed after that point will not be there until you install
+them again.
+The machine restarts to finish. Nothing is changed until you confirm.
+```
+
+الحالة اللي المطلوبة: بوّظت حاجة من ساعة وراجع لصبح النهاردة. `list` بيقول `today at 9:15 in the morning`، و`show` بيقول الملفات اللي اتغيرت من ساعتها، وإن الحالة الحالية محفوظة كنسخة أمان، وإن البرامج اللي اتثبتت بعدها هتختفي.
+
+**الرجوع فعل واحد مؤكد:** نسخة أمان للحالة الحالية، بعدين grubenv بيتوجّه للـ snapshot، بعدين إعادة تشغيل. مفيش حذف ومفيش كتابة فوق حاجة، ومفيش إعادة تشغيل من غير `--reboot` أو من غير ما المستخدم يضغط الزرار.
+
+**اللي مش متأكد منه:** عدّ الملفات اللي اتغيرت مبني على أوقات التعديل، مش على `btrfs subvolume find-new`، والكلام بيقول كده. والرجوع نفسه ما اتجربش على btrfs حقيقي.
+
+---
+
+## 21. أول حاجة تتصلح
 
 **بناء الصورة نفسها مرة واحدة، على جهاز حقيقي، والتأكد إنها بتقلع.**
 
@@ -649,7 +689,7 @@ zient-notes sync ~/Nextcloud/zient-notes   # أو تبادلوا bundles في ف
 
 ---
 
-## 21. قرارات لسه مفتوحة
+## 22. قرارات لسه مفتوحة
 
 1. كودنيم Zient نفسه (`VERSION_CODENAME` بياخد `resolute` مؤقتًا).
 2. قايمة إزالة علامات Canonical: `ubuntu-pro-client`، `ubuntu-report`، plymouth theme بتاع أوبنتو، وأيقونات. Canonical IPRights Policy بتطلب الإزالة قبل أي redistribution، والقايمة دي محتاجة مراجعة بند بند.

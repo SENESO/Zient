@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Backups
+Name[ar]=النسخ الاحتياطية
+Comment=Go back to how the machine was
+Comment[ar]=ارجع إلى ما كان عليه الجهاز
+Exec=zient-backup view
+Icon=io.zient.Backup
+Terminal=false
+Categories=System;Utility;
+Keywords=backup;restore;snapshot;undo;نسخ;استرجاع;

@@ -27,6 +27,11 @@ SOURCES = {
         ROOT / "mkosi.extra/usr/lib/zient/firstrun/zientfirstrun.py",
         ROOT / "mkosi.extra/usr/lib/zient/firstrun/zient-firstrun",
     ],
+    "zient-backup": [
+        ROOT / "mkosi.extra/usr/lib/zient/backup/zientbackup.py",
+        ROOT / "mkosi.extra/usr/lib/zient/backup/zient-backup",
+        ROOT / "mkosi.extra/usr/lib/zient/backup/window.py",
+    ],
     "zient-notes": [
         ROOT / "mkosi.extra/usr/lib/zient/notes/zientnotes.py",
         ROOT / "mkosi.extra/usr/lib/zient/notes/zient-notes",
