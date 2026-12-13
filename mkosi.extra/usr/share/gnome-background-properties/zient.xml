@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE wallpapers SYSTEM "gnome-wp-list.dtd">
+<!--
+  What makes the Zient wallpapers appear in Settings under Appearance.
+  Without this file they exist on disk and nothing offers them, which is how a
+  wallpaper ends up needing an app to set it.
+-->
+<wallpapers>
+  <wallpaper deleted="false">
+    <name>Zient Midnight</name>
+    <filename>/usr/share/backgrounds/zient/midnight.png</filename>
+    <options>zoom</options>
+    <shade_type>solid</shade_type>
+    <pcolor>#0B0E17</pcolor>
+    <scolor>#16223A</scolor>
+  </wallpaper>
+  <wallpaper deleted="false">
+    <name>Zient Dawn</name>
+    <filename>/usr/share/backgrounds/zient/dawn.png</filename>
+    <options>zoom</options>
+    <shade_type>solid</shade_type>
+    <pcolor>#FAF6EE</pcolor>
+    <scolor>#DEE7F1</scolor>
+  </wallpaper>
+  <wallpaper deleted="false">
+    <name>Zient Dune</name>
+    <filename>/usr/share/backgrounds/zient/dune.png</filename>
+    <options>zoom</options>
+    <shade_type>solid</shade_type>
+    <pcolor>#181410</pcolor>
+    <scolor>#3E2E20</scolor>
+  </wallpaper>
+</wallpapers>

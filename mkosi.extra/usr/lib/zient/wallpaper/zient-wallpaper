@@ -1,0 +1,77 @@
+#!/usr/bin/env python3
+"""Change the wallpaper without opening anything.
+
+    zient-wallpaper list          the wallpapers this machine has
+    zient-wallpaper set NAME      make one of them the wallpaper
+    zient-wallpaper next          the next one in the list
+    zient-wallpaper show          which file is the wallpaper now
+
+The same wallpapers appear in Settings under Appearance, because they are also
+listed in /usr/share/gnome-background-properties/zient.xml. This command exists
+so there is a one-step route as well as the four-step one.
+"""
+
+import argparse
+import subprocess
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import zientwallpaper as wallpaper  # noqa: E402
+
+_ = wallpaper._
+
+
+def apply(entry, dry_run=False):
+    for command in wallpaper.set_commands(entry["path"]):
+        if dry_run:
+            print("$ " + " ".join(command))
+            continue
+        result = subprocess.run(command, capture_output=True, text=True)
+        if result.returncode != 0:
+            print(_("the wallpaper could not be changed: %s") % result.stderr.strip(),
+                  file=sys.stderr)
+            return result.returncode
+    if not dry_run:
+        print(_("the wallpaper is now %s") % entry["title"])
+    return 0
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(prog="zient-wallpaper", description=__doc__.splitlines()[0])
+    parser.add_argument("--dry-run", action="store_true")
+    sub = parser.add_subparsers(dest="command")
+    sub.add_parser("list")
+    sub.add_parser("show")
+    sub.add_parser("next")
+    setter = sub.add_parser("set")
+    setter.add_argument("name")
+    args = parser.parse_args(argv)
+
+    if args.command == "list":
+        for entry in wallpaper.catalogue():
+            print("%-12s %s" % (entry["name"], entry["title"]))
+        return 0
+    if args.command == "show":
+        print(wallpaper.current())
+        return 0
+    if args.command == "set":
+        try:
+            return apply(wallpaper.find(args.name), args.dry_run)
+        except KeyError as error:
+            print(str(error).strip("'\""), file=sys.stderr)
+            return 1
+    if args.command == "next":
+        here = wallpaper.current().replace("file://", "")
+        name = Path(here).stem or None
+        try:
+            return apply(wallpaper.find(wallpaper.next_name(name)), args.dry_run)
+        except KeyError as error:
+            print(str(error).strip("'\""), file=sys.stderr)
+            return 1
+    parser.print_help()
+    return 2
+
+
+if __name__ == "__main__":
+    sys.exit(main())

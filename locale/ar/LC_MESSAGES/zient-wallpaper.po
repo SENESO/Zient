@@ -1,0 +1,28 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: zient 26.04\n"
+"Language: ar\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "Midnight"
+msgstr "منتصف الليل"
+
+msgid "Dawn"
+msgstr "الفجر"
+
+msgid "Dune"
+msgstr "الكثبان"
+
+msgid "there is no wallpaper called %s"
+msgstr "لا توجد خلفية اسمها %s"
+
+msgid "no wallpapers are installed"
+msgstr "لا توجد خلفيات مثبتة"
+
+msgid "the wallpaper could not be changed: %s"
+msgstr "تعذّر تغيير الخلفية: %s"
+
+msgid "the wallpaper is now %s"
+msgstr "الخلفية الآن %s"
