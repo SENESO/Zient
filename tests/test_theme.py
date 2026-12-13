@@ -66,6 +66,39 @@ class NoHardCodedColours(unittest.TestCase):
         self.assertEqual(offenders, [])
 
 
+class TheStylesheet(unittest.TestCase):
+    """The file the desktop actually loads, generated from the tokens."""
+
+    CSS = ROOT / "mkosi.extra/etc/gtk-4.0/gtk.css"
+
+    def setUp(self):
+        import importlib.machinery, importlib.util
+        loader = importlib.machinery.SourceFileLoader("theme_build", str(ROOT / "tools/theme-build.py"))
+        spec = importlib.util.spec_from_loader("theme_build", loader)
+        self.module = importlib.util.module_from_spec(spec)
+        loader.exec_module(self.module)
+
+    def test_the_file_on_disk_matches_the_tokens(self):
+        document = json.loads(TOKENS.read_text(encoding="utf-8"))
+        self.assertEqual(self.CSS.read_text(encoding="utf-8"), self.module.stylesheet(document),
+                         "run tools/theme-build.py")
+
+    def test_every_token_is_defined_for_both_modes(self):
+        css = self.CSS.read_text(encoding="utf-8")
+        document = json.loads(TOKENS.read_text(encoding="utf-8"))
+        for mode in ("light", "dark"):
+            for name in document["modes"][mode]:
+                self.assertIn("@define-color zient-%s-%s" % (mode, name), css, name)
+
+    def test_it_does_not_pretend_gtk_supports_media_queries(self):
+        self.assertNotIn("@media", self.CSS.read_text(encoding="utf-8"))
+
+    def test_the_dark_switch_exists(self):
+        css = self.CSS.read_text(encoding="utf-8")
+        self.assertIn(".zient-dark", css)
+        self.assertIn("zient-dark-surface-raised", css)
+
+
 class TheDocument(unittest.TestCase):
     def test_the_document_covers_what_it_must(self):
         doc = DOC.read_text(encoding="utf-8")
