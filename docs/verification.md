@@ -99,6 +99,23 @@ $ ./tests/run.sh
 
 يعني: **الصورة ما اتولدتش**. الافتراض الأساسي (إن mkosi بيطلّع صورة bootable بالسلسلة الموقّعة) لسه افتراض.
 
+### بناء جزئي نجح (بعد ما التقرير الأول اتكتب)
+
+بعد ما التقرير ده اتكتب، اتعمل بناء مصغّر: `Format=directory`، حزم `ubuntu-minimal` + `linux-generic` + `shim-signed` + `grub-efi-amd64-signed` + `plymouth`، مع `ToolsTreeDistribution=ubuntu`. البناء وصل لآخره وطلع شجرة ٣.١ جيجا، والجلسة قتلته في خطوة الـ normalize الأخيرة، فمفيش `.raw` اتعمل.
+
+المهم إن ده اتأكد فعلًا:
+
+```
+efi/EFI/BOOT/BOOTX64.EFI     <- shim
+efi/EFI/BOOT/grubx64.EFI     <- grub الموقّع
+efi/EFI/BOOT/mmx64.efi       <- MokManager
+efi/EFI/ubuntu/grub.cfg      <- redirect
+efi/grub/grub.cfg            <- Type 1: linux /ubuntu/<kver>/vmlinuz + initrd
+efi/grub/fonts/unicode.pf2
+```
+
+يعني سلسلة Secure Boot بتترتب زي ما هي مكتوبة في `mkosi.conf`، والـ Type 1 entries بتتولد بالكيرنل الموقّع. اللي لسه مش متأكد منه: إن الصورة بتقلع، وإن الـ GNOME desktop كامل بيتبني.
+
 ### إعداد مقترح لأول بناء حقيقي
 
 على أوبنتو 26.04 بـ root:
