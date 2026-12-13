@@ -1,12 +1,21 @@
 #!/bin/sh
-# Boot the built image headless and take the four screenshots.
+# Boot the built image headless and take the screenshots.
 #
-# The guest is driven through the monitor socket only: Super for the overview,
-# then Super and a typed app name for a window and the store. Every shot is
-# retried until it is not a blank frame, and a shot that never draws does not
-# stop the ones after it: the point of the run is to learn what the guest is
-# doing, and a picture of a blank frame with the console log beside it says
-# more than a job that exits on the first miss.
+# The guest is driven through the monitor socket, but the timing comes from the
+# guest's own console: a picture is only worth taking once the thing that draws
+# it has started. Waiting a fixed number of seconds instead is what produced a
+# run whose only screenshots were the boot menu, twice.
+#
+#   0-boot.png      the boot menu, as the guest shows it
+#   1-login.png     the login screen, once gdm.service has started
+#   2-desktop.png   the session, once the user session exists
+#   3-overview.png  Super, for the overview and the blur behind it
+#   4-window.png    Files, opened from the shell
+#   5-store.png     the store, opened from the shell
+#
+# A shot that never draws does not stop the ones after it: the point of the run
+# is to learn what the guest is doing, and a blank frame next to the console log
+# says more than a job that exits on the first miss.
 set -eu
 
 OUT_DIR=${1:-screenshots}
@@ -23,7 +32,7 @@ image=$(ls -1t "$ROOT"/mkosi.output/*.raw 2>/dev/null | head -1 || true)
 mkdir -p "$OUT_DIR"
 MON="$OUT_DIR/monitor.sock"
 CONSOLE="$OUT_DIR/console.log"
-rm -f "$MON"
+rm -f "$MON" "$CONSOLE"
 
 say "booting $image"
 "$HERE/run-vm.sh" --image "$image" --headless --monitor "$MON" --console "$CONSOLE" \
@@ -36,9 +45,31 @@ cleanup() {
 }
 trap cleanup EXIT INT TERM
 
-# Ask the monitor something and print what it says. Used for the guest's run
-# state, which tells a guest that is not booting apart from one that is booting
-# and simply has not drawn yet.
+# The console is coloured, and the escape codes sit inside the strings that
+# matter ("Started <esc>gdm.service"), so it is read with them stripped.
+ESC=$(printf '\033')
+plain_console() {
+    [ -f "$CONSOLE" ] || return 1
+    sed "s/${ESC}\[[0-9;]*[a-zA-Z]//g; s/${ESC}\][^$(printf '\007')]*$(printf '\007')//g" "$CONSOLE"
+}
+
+wait_for_console() {
+    pattern=$1
+    limit=$2
+    waited=0
+    while [ "$waited" -lt "$limit" ]; do
+        if plain_console 2>/dev/null | grep -q -- "$pattern"; then
+            say "console reached '$pattern' after ${waited}s"
+            return 0
+        fi
+        sleep 5
+        waited=$((waited + 5))
+    done
+    say "WARNING: the console never showed '$pattern' within ${limit}s"
+    plain_console 2>/dev/null | tail -30 | sed 's/^/    /' || true
+    return 1
+}
+
 monitor_cmd() {
     python3 - "$MON" "$1" <<'PY' || true
 import socket, sys, time
@@ -60,6 +91,16 @@ client.close()
 PY
 }
 
+shot() {
+    name=$1
+    retry=${2:-6}
+    wait=${3:-10}
+    "$HERE/vm-screenshot.sh" --wait "$wait" --retry "$retry" "$MON" "$OUT_DIR/$name" || {
+        say "WARNING: $name never drew; keeping the last frame and moving on"
+        return 1
+    }
+}
+
 tries=0
 while [ ! -S "$MON" ]; do
     tries=$((tries + 1))
@@ -67,47 +108,40 @@ while [ ! -S "$MON" ]; do
     sleep 2
 done
 
-say "monitor socket is up after ${tries} waits"
-say "guest run state: $(monitor_cmd 'info status' | tr '\n' ' ')"
-if [ -f "$CONSOLE" ]; then
-    say "console log so far, last 20 lines:"
-    tail -20 "$CONSOLE" | sed 's/^/    /'
-fi
+say "monitor socket is up; guest run state: $(monitor_cmd 'info status' | tr '\n' ' ')"
+shot 0-boot.png 1 0 || true
 
-# The first boot runs setup and then the desktop, so it gets the longest leash.
-shot() {
-    name=$1
-    retry=${2:-15}
-    wait=${3:-20}
-    "$HERE/vm-screenshot.sh" --wait "$wait" --retry "$retry" "$MON" "$OUT_DIR/$name" || {
-        say "WARNING: $name never drew; keeping the last frame and moving on"
-        return 1
-    }
-}
+# The login screen is drawn by gdm, so that is what has to have started before
+# the picture is worth taking.
+wait_for_console 'Started gdm.service' 420 || true
+sleep 20
+shot 1-login.png 8 10 || true
 
-say "waiting for the desktop"
-shot 1-desktop.png 40 15 || true
-say "guest run state: $(monitor_cmd 'info status' | tr '\n' ' ')"
-if [ -f "$CONSOLE" ]; then
-    say "console log, last 30 lines:"
-    tail -30 "$CONSOLE" | sed 's/^/    /'
-fi
+# The session is a user@1000.service; automatic login starts it a moment after
+# gdm is up. Give the shell its own time to draw the desktop and the dock.
+wait_for_console 'user@1000.service' 180 || true
+sleep 30
+shot 2-desktop.png 10 10 || true
 
 say "opening the overview for the blur"
 "$HERE/vm-keys.sh" "$MON" super || true
-shot 2-blur.png 6 10 || true
+sleep 3
+shot 3-overview.png 5 8 || true
 
 say "opening Files"
 "$HERE/vm-keys.sh" "$MON" super || true
 "$HERE/vm-keys.sh" "$MON" type files || true
 "$HERE/vm-keys.sh" "$MON" key ret || true
-shot 3-window.png 6 10 || true
+sleep 5
+shot 4-window.png 5 8 || true
 
 say "opening the store"
 "$HERE/vm-keys.sh" "$MON" super || true
 "$HERE/vm-keys.sh" "$MON" type store || true
 "$HERE/vm-keys.sh" "$MON" key ret || true
-shot 4-store.png 6 10 || true
+sleep 5
+shot 5-store.png 5 8 || true
 
+say "guest run state at the end: $(monitor_cmd 'info status' | tr '\n' ' ')"
 say "screenshots in $OUT_DIR"
 ls -1 "$OUT_DIR"/*.png 2>/dev/null || say "WARNING: no screenshots were produced"

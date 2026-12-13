@@ -112,6 +112,19 @@ $SYSTEMCTL enable zient-bootguard.service >/dev/null
 $SYSTEMCTL enable zient-bootguard-ok.service >/dev/null
 say "enabled first-boot setup, default target graphical"
 
+# --- the out-of-the-box session -------------------------------------------
+# GDM cannot start a session without an account, and on an installed system the
+# installer is what creates one. Until that exists, the image carries one
+# account so the system boots to something usable instead of a login prompt
+# nobody can get past, which is also what lets CI photograph the desktop.
+# Installing Zient replaces it; see the note in /etc/gdm3/custom.conf.
+if [ -z "$R" ] && command -v useradd >/dev/null 2>&1 && ! id zient >/dev/null 2>&1; then
+    useradd --create-home --shell /bin/bash --comment "Zient" \
+        --groups sudo,audio,video,render,input,plugdev zient
+    printf 'zient:zient\n' | chpasswd
+    say "created the out-of-the-box account zient"
+fi
+
 # --- commands on PATH ------------------------------------------------------
 # The real programs live in /usr/lib/zient so they can import their modules
 # from the same directory; these links are what a person types.
