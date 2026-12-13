@@ -190,9 +190,20 @@ jobs:
             # image. The amd64v3 mirror gap makes the plain install fail
             # intermittently, so fall back to the explicit amd64 build and then
             # fail loudly rather than reaching the boot step without a VM.
+            install_qemu() {
+              sudo apt-get install -y --fix-missing -o Acquire::Retries=5 \
+                qemu-system-x86 qemu-utils && return 0
+              sudo apt-get install -y --fix-missing -o Acquire::Retries=5 \
+                qemu-system-x86:amd64 qemu-utils:amd64 && return 0
+              return 1
+            }
             if ! command -v qemu-system-x86_64 >/dev/null 2>&1; then
-              sudo apt-get install -y qemu-system-x86:amd64 qemu-utils:amd64 \
-                || sudo apt-get install -y qemu-system-x86 qemu-utils || true
+              for attempt in 1 2 3; do
+                install_qemu && break
+                printf '::warning::qemu install attempt %s failed, retrying\n' "$attempt"
+                sudo apt-get update -qq || true
+                sleep 5
+              done
             fi
             command -v qemu-system-x86_64 >/dev/null 2>&1 \
               || { printf '::error::qemu-system-x86_64 is still missing after two install attempts\n'; exit 1; }
