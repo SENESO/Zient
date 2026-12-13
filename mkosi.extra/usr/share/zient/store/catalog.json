@@ -139,7 +139,20 @@
           "sha256": "56588294050866c4918ef84c8b50f19002ee9f34f5e8e85d787da04f6b72e1c2"
         }
       },
-      "origin": "artcraft"
+      "origin": "artcraft",
+      "section": "graphics",
+      "keywords": [
+        "photo",
+        "image",
+        "editor",
+        "layers",
+        "psd",
+        "صور",
+        "تحرير",
+        "برنامج",
+        "تصميم",
+        "محرر"
+      ]
     },
     {
       "id": "vectorcraft",
@@ -195,7 +208,20 @@
           "sha256": "5f6833ad9c996fb77666905ea4dc7ac757a5915ad7a0992646601720d63e4ec4"
         }
       },
-      "origin": "artcraft"
+      "origin": "artcraft",
+      "section": "graphics",
+      "keywords": [
+        "vector",
+        "illustration",
+        "svg",
+        "رسم",
+        "فيكتور",
+        "برنامج",
+        "تصميم",
+        "صور",
+        "محرر",
+        "تحرير"
+      ]
     },
     {
       "id": "filmcraft",
@@ -254,7 +280,20 @@
           "sha256": "3644393db48d52ce300378ccbae477dd05d0c939b7503cd63b2c588aba8cba81"
         }
       },
-      "origin": "artcraft"
+      "origin": "artcraft",
+      "section": "media",
+      "keywords": [
+        "video",
+        "edit",
+        "timeline",
+        "فيديو",
+        "مونتاج",
+        "editor",
+        "برنامج",
+        "صوت",
+        "محرر",
+        "تحرير"
+      ]
     },
     {
       "id": "lightcraft",
@@ -314,7 +353,22 @@
           "sha256": "e386b65f7a064eee76441aa1894fe41e5f840e783d3a0c7ed6b5c9638bbb7b85"
         }
       },
-      "origin": "artcraft"
+      "origin": "artcraft",
+      "section": "graphics",
+      "keywords": [
+        "photos",
+        "raw",
+        "catalog",
+        "صور",
+        "photo",
+        "library",
+        "and",
+        "developer",
+        "برنامج",
+        "تصميم",
+        "محرر",
+        "تحرير"
+      ]
     },
     {
       "id": "pdfcraft",
@@ -374,7 +428,20 @@
           "sha256": "a3bb94c645d0fa77fc948dacf21199bdd3fd9812f0d506268a97507635e344f8"
         }
       },
-      "origin": "artcraft"
+      "origin": "artcraft",
+      "section": "office",
+      "keywords": [
+        "pdf",
+        "annotate",
+        "forms",
+        "بي دي اف",
+        "workbench",
+        "برنامج",
+        "مكتب",
+        "مستند",
+        "محرر",
+        "تحرير"
+      ]
     },
     {
       "id": "effectcraft",
@@ -430,7 +497,21 @@
           "sha256": "b14ea7e47d32d7445e0d107373528b619c49bccf3a9715e400b6f5632b5ee0d5"
         }
       },
-      "origin": "artcraft"
+      "origin": "artcraft",
+      "section": "media",
+      "keywords": [
+        "motion",
+        "vfx",
+        "animation",
+        "موشن",
+        "graphics",
+        "and",
+        "برنامج",
+        "صوت",
+        "فيديو",
+        "محرر",
+        "تحرير"
+      ]
     },
     {
       "id": "anicraft",
@@ -488,7 +569,19 @@
           "sha256": "764c5950435a77f84322456edebbba76dd93e274bfce1e05e90a9ce247a28d08"
         }
       },
-      "origin": "artcraft"
+      "origin": "artcraft",
+      "section": "media",
+      "keywords": [
+        "animation",
+        "vector",
+        "cartoon",
+        "أنيميشن",
+        "برنامج",
+        "صوت",
+        "فيديو",
+        "محرر",
+        "تحرير"
+      ]
     },
     {
       "id": "designcraft",
@@ -546,7 +639,21 @@
           "sha256": "f8f15868641670ca866fa065e2d414d50b9d9c452ddea4ac2a892043c242d4c7"
         }
       },
-      "origin": "artcraft"
+      "origin": "artcraft",
+      "section": "office",
+      "keywords": [
+        "layout",
+        "publishing",
+        "magazine",
+        "نشر",
+        "page",
+        "and",
+        "برنامج",
+        "مكتب",
+        "مستند",
+        "محرر",
+        "تحرير"
+      ]
     },
     {
       "id": "figcraft",
@@ -604,7 +711,20 @@
           "sha256": "f828022e813801f990fc06b57f1392bb4cb12b0aeb11ba9a009c2be885701a98"
         }
       },
-      "origin": "artcraft"
+      "origin": "artcraft",
+      "section": "graphics",
+      "keywords": [
+        "ui",
+        "design",
+        "prototype",
+        "واجهات",
+        "interface",
+        "برنامج",
+        "تصميم",
+        "صور",
+        "محرر",
+        "تحرير"
+      ]
     },
     {
       "id": "texturecraft",
@@ -660,7 +780,19 @@
           "sha256": "560987de47b5e85fd78ca92b6b46ba2fad8259458bf505f809b029ee5044a9b3"
         }
       },
-      "origin": "artcraft"
+      "origin": "artcraft",
+      "section": "graphics",
+      "keywords": [
+        "3d",
+        "texture",
+        "painting",
+        "ثلاثي الأبعاد",
+        "برنامج",
+        "تصميم",
+        "صور",
+        "محرر",
+        "تحرير"
+      ]
     },
     {
       "id": "materialcraft",
@@ -718,7 +850,20 @@
           "sha256": "86ca2e9a3d1e040ed791ee696b4a3a332cb8c5592ad7310156691941a4e53d22"
         }
       },
-      "origin": "artcraft"
+      "origin": "artcraft",
+      "section": "graphics",
+      "keywords": [
+        "3d",
+        "materials",
+        "shader",
+        "مواد",
+        "procedural",
+        "برنامج",
+        "تصميم",
+        "صور",
+        "محرر",
+        "تحرير"
+      ]
     },
     {
       "id": "soundcraft",
@@ -776,7 +921,21 @@
           "sha256": "8e568993a46d357abe7f943f8584d239484828f070eb2dbc6ebc2f1d9f6c750e"
         }
       },
-      "origin": "artcraft"
+      "origin": "artcraft",
+      "section": "media",
+      "keywords": [
+        "audio",
+        "music",
+        "daw",
+        "صوت",
+        "موسيقى",
+        "digital",
+        "workstation",
+        "برنامج",
+        "فيديو",
+        "محرر",
+        "تحرير"
+      ]
     },
     {
       "id": "wordcraft",
@@ -834,7 +993,20 @@
           "sha256": "139cc656e75fb1a4c945dece297877d0c24c09138f58e58a0431965ff4b7b356"
         }
       },
-      "origin": "artcraft"
+      "origin": "artcraft",
+      "section": "office",
+      "keywords": [
+        "word",
+        "document",
+        "text",
+        "مستند",
+        "كتابة",
+        "processing",
+        "برنامج",
+        "مكتب",
+        "محرر",
+        "تحرير"
+      ]
     },
     {
       "id": "deckcraft",
@@ -890,7 +1062,19 @@
           "sha256": "523211d540a89bf9e9750ed08dfe5b00a35a7c33e8b0fba3175d542601be58b7"
         }
       },
-      "origin": "artcraft"
+      "origin": "artcraft",
+      "section": "office",
+      "keywords": [
+        "slides",
+        "presentation",
+        "عروض",
+        "presentations",
+        "برنامج",
+        "مكتب",
+        "مستند",
+        "محرر",
+        "تحرير"
+      ]
     },
     {
       "id": "cadcraft",
@@ -946,7 +1130,20 @@
           "sha256": "642805540e9ba9bc92aea901e7020c0f30e0843752327f41af160c5dc79b1eba"
         }
       },
-      "origin": "artcraft"
+      "origin": "artcraft",
+      "section": "graphics",
+      "keywords": [
+        "cad",
+        "drafting",
+        "engineering",
+        "هندسة",
+        "and",
+        "برنامج",
+        "تصميم",
+        "صور",
+        "محرر",
+        "تحرير"
+      ]
     },
     {
       "id": "gridcraft",
@@ -1004,7 +1201,20 @@
           "sha256": "d1ef4643993a770c53bb9b884550dd991c79ba7e8f41174750b8769c6c062958"
         }
       },
-      "origin": "artcraft"
+      "origin": "artcraft",
+      "section": "office",
+      "keywords": [
+        "spreadsheet",
+        "excel",
+        "tables",
+        "جداول",
+        "spreadsheets",
+        "برنامج",
+        "مكتب",
+        "مستند",
+        "محرر",
+        "تحرير"
+      ]
     },
     {
       "id": "craft-anything",
@@ -1062,7 +1272,18 @@
           "sha256": "565658dd814e51b342c93af69190a303e72fe0941de11125b4614a39edeab4a6"
         }
       },
-      "origin": "artcraft"
+      "origin": "artcraft",
+      "section": "utilities",
+      "keywords": [
+        "software",
+        "explore",
+        "browse",
+        "برامج",
+        "exploration",
+        "أداة",
+        "أدوات",
+        "برنامج"
+      ]
     },
     {
       "id": "gnome-calculator",
@@ -1097,7 +1318,15 @@
             "gnome-calculator"
           ]
         }
-      }
+      },
+      "section": "utilities",
+      "keywords": [
+        "tool",
+        "utility",
+        "أدوات",
+        "أداة",
+        "برنامج"
+      ]
     },
     {
       "id": "gnome-disk-utility",
@@ -1132,7 +1361,15 @@
             "gnome-disk-utility"
           ]
         }
-      }
+      },
+      "section": "utilities",
+      "keywords": [
+        "tool",
+        "utility",
+        "أدوات",
+        "أداة",
+        "برنامج"
+      ]
     },
     {
       "id": "gnome-system-monitor",
@@ -1167,7 +1404,15 @@
             "gnome-system-monitor"
           ]
         }
-      }
+      },
+      "section": "utilities",
+      "keywords": [
+        "tool",
+        "utility",
+        "أدوات",
+        "أداة",
+        "برنامج"
+      ]
     },
     {
       "id": "gnome-sushi",
@@ -1202,7 +1447,15 @@
             "gnome-sushi"
           ]
         }
-      }
+      },
+      "section": "utilities",
+      "keywords": [
+        "tool",
+        "utility",
+        "أدوات",
+        "أداة",
+        "برنامج"
+      ]
     },
     {
       "id": "file-roller",
@@ -1237,7 +1490,15 @@
             "file-roller"
           ]
         }
-      }
+      },
+      "section": "utilities",
+      "keywords": [
+        "tool",
+        "utility",
+        "أدوات",
+        "أداة",
+        "برنامج"
+      ]
     },
     {
       "id": "gnome-tweaks",
@@ -1272,7 +1533,15 @@
             "gnome-tweaks"
           ]
         }
-      }
+      },
+      "section": "utilities",
+      "keywords": [
+        "tool",
+        "utility",
+        "أدوات",
+        "أداة",
+        "برنامج"
+      ]
     },
     {
       "id": "gnome-shell-extension-manager",
@@ -1307,7 +1576,15 @@
             "gnome-shell-extension-manager"
           ]
         }
-      }
+      },
+      "section": "utilities",
+      "keywords": [
+        "tool",
+        "utility",
+        "أدوات",
+        "أداة",
+        "برنامج"
+      ]
     },
     {
       "id": "seahorse",
@@ -1342,7 +1619,15 @@
             "seahorse"
           ]
         }
-      }
+      },
+      "section": "utilities",
+      "keywords": [
+        "tool",
+        "utility",
+        "أدوات",
+        "أداة",
+        "برنامج"
+      ]
     },
     {
       "id": "gnome-text-editor",
@@ -1377,7 +1662,15 @@
             "gnome-text-editor"
           ]
         }
-      }
+      },
+      "section": "utilities",
+      "keywords": [
+        "tool",
+        "utility",
+        "أدوات",
+        "أداة",
+        "برنامج"
+      ]
     },
     {
       "id": "steam",
@@ -1425,7 +1718,15 @@
             "mangohud"
           ]
         }
-      }
+      },
+      "section": "games",
+      "keywords": [
+        "game",
+        "play",
+        "ألعاب",
+        "gaming",
+        "لعبة"
+      ]
     },
     {
       "id": "libreoffice",
@@ -1469,7 +1770,15 @@
             "libreoffice"
           ]
         }
-      }
+      },
+      "section": "office",
+      "keywords": [
+        "office",
+        "document",
+        "مكتب",
+        "برنامج",
+        "مستند"
+      ]
     },
     {
       "id": "gimp",
@@ -1513,7 +1822,15 @@
             "gimp"
           ]
         }
-      }
+      },
+      "section": "graphics",
+      "keywords": [
+        "graphics",
+        "design",
+        "تصميم",
+        "برنامج",
+        "صور"
+      ]
     },
     {
       "id": "inkscape",
@@ -1557,7 +1874,15 @@
             "inkscape"
           ]
         }
-      }
+      },
+      "section": "graphics",
+      "keywords": [
+        "graphics",
+        "design",
+        "تصميم",
+        "برنامج",
+        "صور"
+      ]
     },
     {
       "id": "krita",
@@ -1601,7 +1926,15 @@
             "krita"
           ]
         }
-      }
+      },
+      "section": "graphics",
+      "keywords": [
+        "graphics",
+        "design",
+        "تصميم",
+        "برنامج",
+        "صور"
+      ]
     },
     {
       "id": "blender",
@@ -1645,7 +1978,16 @@
             "blender"
           ]
         }
-      }
+      },
+      "section": "graphics",
+      "keywords": [
+        "3d",
+        "model",
+        "ثلاثي الأبعاد",
+        "برنامج",
+        "تصميم",
+        "صور"
+      ]
     },
     {
       "id": "obs-studio",
@@ -1689,7 +2031,17 @@
             "obs-studio"
           ]
         }
-      }
+      },
+      "section": "media",
+      "keywords": [
+        "video",
+        "player",
+        "فيديو",
+        "برنامج",
+        "صوت",
+        "مشغل",
+        "تشغيل"
+      ]
     },
     {
       "id": "vlc",
@@ -1733,7 +2085,18 @@
             "vlc"
           ]
         }
-      }
+      },
+      "section": "media",
+      "keywords": [
+        "media",
+        "player",
+        "وسائط",
+        "برنامج",
+        "صوت",
+        "فيديو",
+        "مشغل",
+        "تشغيل"
+      ]
     },
     {
       "id": "thunderbird",
@@ -1769,7 +2132,16 @@
           "remote": "flathub",
           "branch": "stable"
         }
-      }
+      },
+      "section": "internet",
+      "keywords": [
+        "mail",
+        "email",
+        "بريد",
+        "برنامج",
+        "إنترنت",
+        "شبكة"
+      ]
     },
     {
       "id": "waydroid",
@@ -1800,7 +2172,58 @@
           "Nothing to test until there is a route."
         ]
       },
-      "install": {}
+      "install": {},
+      "section": "utilities",
+      "keywords": [
+        "android",
+        "apps",
+        "أندرويد",
+        "أداة",
+        "أدوات",
+        "برنامج"
+      ]
+    }
+  ],
+  "sections": [
+    {
+      "id": "graphics",
+      "title": "Graphics",
+      "title_ar": "الصور والتصميم"
+    },
+    {
+      "id": "media",
+      "title": "Sound and video",
+      "title_ar": "الصوت والفيديو"
+    },
+    {
+      "id": "office",
+      "title": "Office",
+      "title_ar": "المكتب"
+    },
+    {
+      "id": "internet",
+      "title": "Internet",
+      "title_ar": "الإنترنت"
+    },
+    {
+      "id": "development",
+      "title": "Development",
+      "title_ar": "البرمجة"
+    },
+    {
+      "id": "games",
+      "title": "Games",
+      "title_ar": "الألعاب"
+    },
+    {
+      "id": "utilities",
+      "title": "Utilities",
+      "title_ar": "الأدوات"
+    },
+    {
+      "id": "education",
+      "title": "Education",
+      "title_ar": "التعليم"
     }
   ]
 }

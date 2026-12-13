@@ -10,6 +10,7 @@ import hashlib
 import json
 import os
 import shutil
+import sys
 from pathlib import Path
 
 DOMAIN = "zient-store"
@@ -71,12 +72,55 @@ def find(catalog, term):
     return None
 
 
+def _text_module():
+    """zienttext folds Arabic so a search matches with or without diacritics."""
+    here = Path(__file__).resolve().parent.parent / "text"
+    if str(here) not in sys.path:
+        sys.path.insert(0, str(here))
+    import zienttext
+    return zienttext
+
+
+def sections(catalog):
+    """The fixed sections, with how many apps each one has.
+
+    Empty sections are returned with a count of zero rather than hidden here:
+    the completeness check needs to see them, and the screen decides whether to
+    draw them.
+    """
+    counts = {}
+    for app in catalog["apps"]:
+        counts[app.get("section", "utilities")] = counts.get(app.get("section", "utilities"), 0) + 1
+    out = []
+    for section in catalog.get("sections", []):
+        entry = dict(section)
+        entry["count"] = counts.get(section["id"], 0)
+        out.append(entry)
+    return out
+
+
+def in_section(catalog, section):
+    return [app for app in catalog["apps"] if app.get("section") == section]
+
+
 def search(catalog, term):
-    term = (term or "").strip().lower()
+    """Every word in the query has to appear somewhere in the app.
+
+    The words searched are the name, the id, the old category, the summary and
+    the keywords someone might type, in English or Arabic, folded so that
+    "محرر" and "محرّر" are the same word.
+    """
+    text = _text_module()
+    words = [word for word in text.fold(term or "").split() if word]
+    if not words:
+        return []
     out = []
     for app in catalog["apps"]:
-        haystack = " ".join([app["id"], app["name"], app["category"], app["summary"]]).lower()
-        if term in haystack:
+        haystack = text.fold(" ".join([
+            app["id"], app["name"], app.get("category", ""), app.get("summary", ""),
+            " ".join(app.get("keywords", [])), app.get("section", ""),
+        ]))
+        if all(word in haystack for word in words):
             out.append(app)
     return out
 

@@ -72,6 +72,15 @@ def cmd_list(catalog, args):
     return 0
 
 
+def cmd_sections(catalog, args):
+    for section in store.sections(catalog):
+        title = section["title"]
+        if args.language == "ar":
+            title = section.get("title_ar", title)
+        print("%-14s %-24s %d" % (section["id"], title, section["count"]))
+    return 0
+
+
 def cmd_search(catalog, args):
     hits = store.search(catalog, args.term)
     if not hits:
@@ -239,15 +248,18 @@ def main(argv=None):
     common = argparse.ArgumentParser(add_help=False)
     common.add_argument("--catalog", default=argparse.SUPPRESS)
     common.add_argument("--dry-run", action="store_true", default=argparse.SUPPRESS)
+    common.add_argument("--language", default=argparse.SUPPRESS)
     parser = argparse.ArgumentParser(prog="zient-store", description=_("install the apps Zient offers"))
     parser.add_argument("--catalog", default=None)
     parser.add_argument("--dry-run", action="store_true")
+    parser.add_argument("--language", default="en")
     sub = parser.add_subparsers(dest="command")
 
     p = sub.add_parser("list", parents=[common])
     p.add_argument("--ready", action="store_true", help=_("hide the early alpha apps"))
     p.set_defaults(func=cmd_list)
 
+    p = sub.add_parser("sections", parents=[common]); p.set_defaults(func=cmd_sections)
     p = sub.add_parser("search", parents=[common])
     p.add_argument("term")
     p.set_defaults(func=cmd_search)

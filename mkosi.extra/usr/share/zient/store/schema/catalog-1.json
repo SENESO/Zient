@@ -145,16 +145,18 @@
       "items": {
         "type": "object",
         "required": [
-          "id",
-          "name",
           "category",
-          "summary",
-          "version",
-          "status",
-          "origin",
-          "upstream",
           "compat",
-          "install"
+          "id",
+          "install",
+          "keywords",
+          "name",
+          "origin",
+          "section",
+          "status",
+          "summary",
+          "upstream",
+          "version"
         ],
         "additionalProperties": false,
         "properties": {
@@ -355,6 +357,18 @@
           },
           "blocked": {
             "type": "string"
+          },
+          "section": {
+            "type": "string",
+            "pattern": "^[a-z]+$"
+          },
+          "keywords": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "description": "What a person might type, in either language."
           }
         },
         "if": {
@@ -395,6 +409,33 @@
                 }
               ]
             }
+          }
+        }
+      }
+    },
+    "sections": {
+      "type": "array",
+      "description": "The fixed sections a person browses. Empty sections stay listed so the completeness check can see them.",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "title",
+          "title_ar"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z]+$"
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1
+          },
+          "title_ar": {
+            "type": "string",
+            "minLength": 1
           }
         }
       }
