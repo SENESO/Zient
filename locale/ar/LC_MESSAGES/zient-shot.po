@@ -1,0 +1,53 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: zient 26.04\n"
+"Language: ar\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=6; plural=(n==0 ? 0 : n==1 ? 1 : n==2 ? 2 : n%100>=3 && n%100<=10 ? 3 : n%100>=11 ? 4 : 5);\n"
+
+msgid "gnome-screenshot picks the region itself; do not give one"
+msgstr "gnome-screenshot يختار المنطقة بنفسه؛ لا تعطِ منطقة"
+
+msgid "no clipboard tool found: install wl-clipboard"
+msgstr "لا توجد أداة حافظة: ثبّت wl-clipboard"
+
+msgid "no screenshot tool found: install gnome-screenshot or grim"
+msgstr "لا توجد أداة تصوير: ثبّت gnome-screenshot أو grim"
+
+msgid "note: %s"
+msgstr "ملاحظة: %s"
+
+msgid "nothing to draw: add --box or --highlight"
+msgstr "لا شيء للرسم: أضف --box أو --highlight"
+
+msgid "saved %s"
+msgstr "تم حفظ %s"
+
+msgid "screenshot, annotate, read the text"
+msgstr "صوّر الشاشة، علّق، واقرأ النص"
+
+msgid "the OCR language data for %s is not installed; install tesseract-ocr-%s"
+msgstr "بيانات لغة الـ OCR لـ %s غير مثبّتة؛ ثبّت tesseract-ocr-%s"
+
+msgid "the clipboard refused the text"
+msgstr "الحافظة رفضت النص"
+
+msgid "the screenshot was not taken"
+msgstr "لم يتم تصوير الشاشة"
+
+msgid "the text could not be read: %s"
+msgstr "تعذّرت قراءة النص: %s"
+
+msgid "the text is on the clipboard"
+msgstr "النص في الحافظة الآن"
+
+msgid "there is no image at %s"
+msgstr "لا توجد صورة في %s"
+
+msgid "there is no text to copy"
+msgstr "لا يوجد نص لنسخه"
+
+msgid "this text mixes Arabic and Latin on the same line, which is the weak case: read it before you paste it"
+msgstr "هذا النص يخلط العربي واللاتيني في نفس السطر، وهي الحالة الضعيفة: اقرأه قبل أن تلصقه"

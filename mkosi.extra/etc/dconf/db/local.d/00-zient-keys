@@ -18,7 +18,12 @@ toggle-tiled-right=['<Super>Right']
 show-screenshot-ui=['Print']
 
 [org.gnome.settings-daemon.plugins.media-keys]
-custom-keybindings=['/org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/zient-files-open/', '/org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/zient-system-monitor/']
+custom-keybindings=['/org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/zient-shot/', '/org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/zient-files-open/', '/org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/zient-system-monitor/']
+
+[org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/zient-shot]
+name='zient-shot'
+command='zient-shot region'
+binding='Print'
 
 [org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/zient-files-open]
 name='zient-files-open'

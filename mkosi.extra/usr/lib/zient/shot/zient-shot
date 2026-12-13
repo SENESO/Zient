@@ -1,0 +1,135 @@
+#!/usr/bin/env python3
+"""Take a screenshot, mark it up, and read the text in it.
+
+    zient-shot region                 pick a region and save it
+    zient-shot screen                 the whole screen
+    zient-shot window                 the window under the pointer
+    zient-shot grab --ocr --copy      take it, read the text, put it on the clipboard
+    zient-shot ocr FILE [--copy]      read the text in a file you already have
+    zient-shot annotate IN OUT --box 10,10,200,80
+
+The text that comes back says so when it mixes Arabic and Latin on one line.
+"""
+
+import argparse
+import subprocess
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import zientshot as shot  # noqa: E402
+
+_ = shot._
+
+DEFAULT_DIR = Path.home() / "Pictures/Screenshots"
+
+
+def take(args):
+    target = Path(args.save) if args.save else DEFAULT_DIR / "zient-shot.png"
+    target.parent.mkdir(parents=True, exist_ok=True)
+    try:
+        argv = shot.capture_command(region=args.region, full=args.mode == "screen",
+                                    window=args.mode == "window", target=target)
+    except RuntimeError:
+        if not args.dry_run:
+            raise
+        # Nothing is installed here, but a dry run still has to say what would run.
+        argv = shot.capture_command(region=args.region, full=args.mode == "screen",
+                                    window=args.mode == "window", target=target,
+                                    tool="gnome-screenshot")
+    if args.dry_run:
+        print("$ " + " ".join(argv))
+        return 0
+    result = subprocess.run(argv)
+    if result.returncode != 0:
+        print(_("the screenshot was not taken"), file=sys.stderr)
+        return result.returncode
+    print(_("saved %s") % target)
+    if args.ocr:
+        return read(target, args)
+    return 0
+
+
+def read(image, args):
+    info = shot.ocr(image, langs=args.langs, psm=args.psm)
+    print(info["text"])
+    if info["warning"]:
+        print()
+        print(_("note: %s") % info["warning"], file=sys.stderr)
+    if args.copy:
+        shot.copy(info["text"])
+        print(_("the text is on the clipboard"), file=sys.stderr)
+    return 0
+
+
+def cmd_region(args):
+    return take(args)
+
+
+def cmd_screen(args):
+    args.mode = "screen"
+    return take(args)
+
+
+def cmd_window(args):
+    args.mode = "window"
+    return take(args)
+
+
+def cmd_ocr(args):
+    return read(args.file, args)
+
+
+def cmd_annotate(args):
+    boxes = [tuple(int(part) for part in box.split(",")) for box in args.box]
+    highlights = [tuple(int(part) for part in box.split(",")) for box in args.highlight]
+    notes = shot.notes_from(boxes, highlights, colour=args.colour)
+    if not notes:
+        print(_("nothing to draw: add --box or --highlight"), file=sys.stderr)
+        return 1
+    shot.annotate(args.source, args.target, notes)
+    print(_("saved %s") % args.target)
+    return 0
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(prog="zient-shot",
+                                     description=_("screenshot, annotate, read the text"))
+    parser.add_argument("--dry-run", action="store_true")
+    common = argparse.ArgumentParser(add_help=False)
+    common.add_argument("--dry-run", action="store_true", default=argparse.SUPPRESS)
+    common.add_argument("--ocr", action="store_true", default=argparse.SUPPRESS)
+    common.add_argument("--copy", action="store_true", default=argparse.SUPPRESS)
+    common.add_argument("--save", default=argparse.SUPPRESS)
+    common.add_argument("--langs", default=argparse.SUPPRESS)
+    common.add_argument("--psm", type=int, default=argparse.SUPPRESS)
+    sub = parser.add_subparsers(dest="command")
+    for name in ("region", "screen", "window"):
+        p = sub.add_parser(name, parents=[common])
+        p.set_defaults(func={"region": cmd_region, "screen": cmd_screen, "window": cmd_window}[name],
+                       mode=name, region=None, ocr=False, copy=False, save=None,
+                       langs=None, psm=6)
+    p = sub.add_parser("ocr", parents=[common])
+    p.add_argument("file")
+    p.set_defaults(func=cmd_ocr, ocr=False, copy=False, langs=None, psm=6)
+    p = sub.add_parser("annotate", parents=[common])
+    p.add_argument("source")
+    p.add_argument("target")
+    p.add_argument("--box", action="append", default=[])
+    p.add_argument("--highlight", action="append", default=[])
+    p.add_argument("--colour", default="#ff3b30")
+    p.set_defaults(func=cmd_annotate)
+
+    args = parser.parse_args(argv)
+    if not getattr(args, "func", None):
+        parser.print_help()
+        return 2
+    try:
+        return args.func(args)
+    except (ValueError, RuntimeError, OSError) as error:
+        print(str(error), file=sys.stderr)
+        return 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())

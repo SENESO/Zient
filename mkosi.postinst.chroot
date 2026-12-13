@@ -64,6 +64,7 @@ for pair in "zient-files:/usr/lib/zient/files/zient-files" \
             "zient-launcher:/usr/lib/zient/launcher/zient-launcher" \
             "zient-notes:/usr/lib/zient/notes/zient-notes" \
             "zient-backup:/usr/lib/zient/backup/zient-backup" \
+            "zient-shot:/usr/lib/zient/shot/zient-shot" \
             "zient-keys:/usr/lib/zient/keys/zient-keys" \
             "zient-system-monitor:/usr/lib/zient/keys/zient-system-monitor"; do
     name=${pair%%:*}
@@ -93,6 +94,7 @@ for f in /usr/lib/zient/hwd/zient-hwd \
          /usr/lib/zient/launcher/zient-launcher \
          /usr/lib/zient/notes/zient-notes \
          /usr/lib/zient/backup/zient-backup \
+         /usr/lib/zient/shot/zient-shot \
          /usr/share/applications/io.zient.Backup.desktop \
          /usr/share/applications/io.zient.Notes.desktop \
          /usr/share/applications/io.zient.Preview.desktop; do

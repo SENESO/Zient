@@ -72,6 +72,7 @@ zient/
 ├── mkosi.extra/usr/lib/zient/launcher/ # البحث: المحرك + النافذة
 ├── mkosi.extra/usr/lib/zient/notes/   # الملاحظات والتذكيرات + المزامنة
 ├── mkosi.extra/usr/lib/zient/backup/  # واجهة النسخ الاحتياطي بكلام مفهوم
+├── mkosi.extra/usr/lib/zient/shot/    # تصوير الشاشة + OCR عربي
 ├── mkosi.extra/usr/lib/zient/text/    # تفكيك العربي والاتجاه، مشترك
 ├── mkosi.extra/usr/share/zient/store/ # catalog.json + الـ schema
 ├── locale/ar/LC_MESSAGES/*.po     # الكاتالوج العربي (المصدر)
@@ -79,7 +80,7 @@ zient/
 ├── .github/workflows/image.yml    # بناء + إقلاع على runner
 ├── branding/                      # مصادر التصميم + اللي لازم يتبدل
 ├── docs/{decisions,verification,roadmap}.md
-├── tests/                         # ٣٥٢ اختبار + fixtures
+├── tests/                         # ٣٧٦ اختبار + fixtures
 ├── Makefile
 └── README.md
 ```
@@ -319,7 +320,7 @@ UnifiedKernelImages=none
 | `zient-update` | `usr/lib/zient/update/zient*.py` + `zient-update*` | التحديث والـ snapshots والـ rollback |
 | `zient-store` | `usr/lib/zient/store/zientstore.py` + `zient-store` | المتجر: الحالة، الأسباب، الأخطاء |
 
-الكاتالوج العربي كامل: ٥٢٩ رسالة في ١٢ domains، والاختبارات بتفشل لو رسالة واحدة فاضية أو لو `%s` ضاعت في الترجمة.
+الكاتالوج العربي كامل: ٥٤٢ رسالة في ١٣ domains، والاختبارات بتفشل لو رسالة واحدة فاضية أو لو `%s` ضاعت في الترجمة.
 
 اللي **مش** مترجم عن قصد: أسماء الحزم، مسارات الملفات، أوامر الشل (`$ ...`)، وأسطر الـ log. رسالة خطأ مترجمة بمسار ملف متترجم هي رسالة مش قابلة للبحث.
 
@@ -674,7 +675,38 @@ The machine restarts to finish. Nothing is changed until you confirm.
 
 ---
 
-## 21. أول حاجة تتصلح
+## 21. تصوير الشاشة وOCR
+
+`zient-shot`: صوّر، علّق، واقرأ النص. `Print` بيفتح اختيار منطقة، والنص المستخرج بيتنسخ على الحافظة.
+
+```sh
+zient-shot region                  # اختيار منطقة وحفظها
+zient-shot grab --ocr --copy       # صوّر، اقرا النص، وضعه في الحافظة
+zient-shot ocr shot.png --copy     # نص من صورة عندك
+zient-shot annotate in.png out.png --box 10,10,200,80
+```
+
+### العربي: الأرقام الحقيقية، مقاسة هنا
+
+Tesseract 4.1 مع نموذج العربي (tessdata_fast)، على نص مرسوم بـ Pango/Noto Sans Arabic (يعني حروف متصلة زي الشاشة):
+
+| الحالة | CER | الحكم |
+|---|---|---|
+| سطر واجهة قصير، ١٢–٢٤ بكسل | 0.00 | يشتغل |
+| جملة كاملة (٦٥ حرف) | 0.00 | يشتغل |
+| خلفية رمادية ونص رمادي (شكل شاشة) | 0.00 | يشتغل |
+| أربعة أسطر متتالية | 0.00 | **الترتيب صح**، سطر بسطر |
+| أرقام عربية في سياق | 0.25 | `80%` رجعت `9680` |
+| علامات ترقيم | 0.07 | الفاصلة العربية `،` بترجع `,` |
+| **عربي ولاتيني في نفس السطر** | **0.35–1.10** | **مش موثوق** |
+
+الخلاصة: العربي الخالص على شاشة نظيفة بيتقرا صح، وترتيب القراءة سليم. الحالة اللي بتفشل هي السطر المخلوط (`Wi-Fi متصل` رجعت `Wi-Fi Juco`)، والأرقام الملزوقة بعربي. عشان كده الأداة بتحذّر لما النص الناتج فيه عربي ولاتيني في نفس السطر: «read it before you paste it». مفيش تحذير لما العربي يضيع بالكامل، لأن ساعتها مفيش حاجة نتحقق منها.
+
+النموذج الأكبر (`tessdata_best`) اتقاس كمان: 0.159 مقابل 0.212 في المتوسط على ٨ حالات، يعني أحسن شوية ومش بيحل الحالة المخلوطة. فالصورة بتشحن `tesseract-ocr-ara` العادي.
+
+---
+
+## 22. أول حاجة تتصلح
 
 **بناء الصورة نفسها مرة واحدة، على جهاز حقيقي، والتأكد إنها بتقلع.**
 
@@ -689,7 +721,7 @@ The machine restarts to finish. Nothing is changed until you confirm.
 
 ---
 
-## 22. قرارات لسه مفتوحة
+## 23. قرارات لسه مفتوحة
 
 1. كودنيم Zient نفسه (`VERSION_CODENAME` بياخد `resolute` مؤقتًا).
 2. قايمة إزالة علامات Canonical: `ubuntu-pro-client`، `ubuntu-report`، plymouth theme بتاع أوبنتو، وأيقونات. Canonical IPRights Policy بتطلب الإزالة قبل أي redistribution، والقايمة دي محتاجة مراجعة بند بند.

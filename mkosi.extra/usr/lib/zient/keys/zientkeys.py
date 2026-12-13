@@ -126,7 +126,8 @@ DESKTOP_BINDINGS = {
     "desktop.snap-down": {"schema": "org.gnome.desktop.wm.keybindings", "key": "unmaximize"},
     "desktop.switch-apps": {"schema": "org.gnome.desktop.wm.keybindings", "key": "switch-applications"},
     "desktop.close-window": {"schema": "org.gnome.desktop.wm.keybindings", "key": "close"},
-    "desktop.screenshot": {"schema": "org.gnome.shell.keybindings", "key": "show-screenshot-ui"},
+    # Our own tool, so Print gives a region, an annotation bar and OCR.
+    "desktop.screenshot": {"custom": "zient-shot", "command": "zient-shot region"},
     # These two need a command, so they are custom keybindings in dconf.
     "desktop.files": {"custom": "zient-files-open", "command": "nautilus --new-window"},
     "desktop.system-monitor": {"custom": "zient-system-monitor", "command": "zient-system-monitor"},
