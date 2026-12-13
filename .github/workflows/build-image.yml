@@ -177,6 +177,9 @@ jobs:
               | sudo tee /etc/udev/rules.d/99-kvm4all.rules
             sudo udevadm control --reload-rules
             sudo udevadm trigger --name-match=kvm
+            # The udev rule does not always win before this line runs; chmod is the
+            # belt-and-braces fix and costs nothing.
+            sudo chmod 666 /dev/kvm 2>/dev/null || true
             sudo apt-get install -y qemu-system-x86 ovmf
             if [ -w /dev/kvm ]; then
               printf 'kvm_writable=yes\n' >> ci-facts/kvm.txt
