@@ -128,18 +128,22 @@ say "opening the overview for the blur"
 sleep 3
 shot 3-overview.png 5 8 || true
 
-say "opening Files"
-"$HERE/vm-keys.sh" "$MON" super || true
+# The overview is already open from the shot above and its search field has
+# focus, so the typing goes there. Pressing Super again first closes the
+# overview and the keystrokes land in whatever window had focus: that is how
+# run 27 ended up photographing a language dropdown and a second overview.
+say "opening Files from the overview search"
 "$HERE/vm-keys.sh" "$MON" type files || true
 "$HERE/vm-keys.sh" "$MON" key ret || true
-sleep 5
+sleep 6
 shot 4-window.png 5 8 || true
 
-say "opening the store"
+say "opening the store from the overview search"
 "$HERE/vm-keys.sh" "$MON" super || true
+sleep 2
 "$HERE/vm-keys.sh" "$MON" type store || true
 "$HERE/vm-keys.sh" "$MON" key ret || true
-sleep 5
+sleep 6
 shot 5-store.png 5 8 || true
 
 say "guest run state at the end: $(monitor_cmd 'info status' | tr '\n' ' ')"
