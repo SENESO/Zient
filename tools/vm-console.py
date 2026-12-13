@@ -55,7 +55,16 @@ class Console:
         time.sleep(0.4)
 
     def login(self, user, password):
-        if self.read_until(("login: ", "Password: "), 90) is None:
+        # The prompt was printed at boot, before anything was connected to this
+        # socket, and a serial chardev only forwards what happens while a client
+        # is attached. An Enter makes getty print it again.
+        for _ in range(6):
+            self.send("\n")
+            if self.read_until(("login: ", "Password: "), 8) is not None:
+                break
+        else:
+            print("zient: console said, last 500 characters:", file=sys.stderr)
+            print(self.buffer[-500:], file=sys.stderr)
             raise SystemExit("the console never offered a login prompt")
         if "login: " in self.buffer and "Password: " not in self.buffer.split("login: ")[-1]:
             self.line(user)
