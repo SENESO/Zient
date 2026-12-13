@@ -78,11 +78,19 @@ dry run: no marker written
 
 `tests/test_branding.py` بيتأكد إن كل صورة مذكورة في `theme.txt` أو `zient.script` أو `branding.desc` موجودة فعلًا، وإن `os-release` متسق مع `lsb-release`، وإن الـ gschema override بيتقرا.
 
-### ٨. الاختبارات كلها
+### ٨. الترجمة وFirefox
+
+- الكاتالوج العربي اتجرب فعلًا: `LANGUAGE=ar` طلّع مخرجات عربية من `zient-hwd` و`zient-firstboot` و`zient-wine`، و`LANGUAGE=en` رجّع الإنجليزي. الأعمدة في التقارير بتتحسب من طول الكلمة المترجمة، فمش بتتكسر.
+- `.mo` بتتبني بـ `tools/po2mo.py` (مكتبة قياسية بس) وبتتحمّل بـ `gettext.translation` في الاختبارات.
+- اختبار بيمنع ترجمة بتفقد `%s` أو بتغيّر `--installer`.
+- Firefox: المستودع والمفتاح والـ pin موجودين في `mkosi.sandbox/` و`mkosi.extra/`، و`mkosi summary` لسه نضيف بعد الإضافة.
+- `firefox` في أوبنتو هو `1:1snap1-0ubuntu8` (انتقالي للـ snap)، وMozilla عندها `160.0.1~build1`. من غير الـ pin، apt بيختار الـ snap.
+
+### ٩. الاختبارات كلها
 
 ```
 $ ./tests/run.sh
-48 tests, OK
+59 tests, OK
 ```
 
 ---
