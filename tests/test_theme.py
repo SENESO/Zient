@@ -39,7 +39,7 @@ class Tokens(unittest.TestCase):
     def test_the_material_differs_between_the_modes(self):
         # Light is not dark with the numbers flipped: the tint, the rim and the
         # shadow all have to differ, or one of them is wrong.
-        for token in ("material-tint", "rim", "shadow-color", "accent"):
+        for token in ("material-tint", "rim", "text", "accent"):
             self.assertNotEqual(self.light[token], self.dark[token], token)
 
     def test_the_motion_vocabulary_is_closed(self):
@@ -59,8 +59,26 @@ class Tokens(unittest.TestCase):
             for keyword in ("ease-in", "ease-out", "ease-in-out"):
                 self.assertNotIn(keyword, css, path.name)
 
+    def test_the_elevation_ladder_is_six_rungs_and_is_what_the_css_uses(self):
+        ladder = self.document["elevation"]
+        self.assertEqual(sorted(ladder), ["e1", "e128", "e16", "e2", "e32", "e8"])
+        for name, value in ladder.items():
+            self.assertRegex(value, r"^-?\d+(px)? \d+px \d+px", "%s is not a shadow value" % name)
+        rungs = set(ladder.values())
+        for path in (ROOT / "mkosi.extra/etc/gtk-4.0/gtk.css",
+                     ROOT / "mkosi.extra/etc/gtk-4.0/gtk-dark.css"):
+            css = path.read_text(encoding="utf-8")
+            for value in re.findall(r"box-shadow:\s*([^;]+);", css):
+                value = value.strip()
+                if value == "none":
+                    continue
+                # A glass surface may carry its inner bead before the drop shadow.
+                value = re.sub(r"^inset [^,]+, ", "", value)
+                self.assertIn(value, rungs,
+                              "%s uses a shadow that is not on the ladder: %s" % (path.name, value))
+
     def test_the_radii_and_motion_are_defined_once(self):
-        for group in ("radii", "motion", "ladder", "shadows", "material"):
+        for group in ("radii", "motion", "ladder", "elevation", "material"):
             self.assertIn(group, self.document)
 
     def test_the_ladder_goes_from_glass_to_opaque(self):
