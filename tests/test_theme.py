@@ -232,6 +232,21 @@ class TheStylesheet(unittest.TestCase):
                              self.module.stylesheet(document, mode),
                              "%s is out of date; run tools/theme-build.py" % path.name)
 
+    def test_dock_defaults_are_generated_for_both_sessions(self):
+        from configparser import ConfigParser
+        document = json.loads(TOKENS.read_text(encoding="utf-8"))
+        override = self.module.OUTPUT_DOCK.read_text(encoding="utf-8")
+        self.assertEqual(override, self.module.dock_override(document))
+        settings = ConfigParser()
+        settings.read_string(override)
+        for suffix in ("", ":ubuntu"):
+            dock = settings["org.gnome.shell.extensions.dash-to-dock" + suffix]
+            self.assertEqual(dock["dock-position"], "'BOTTOM'")
+            self.assertFalse(dock.getboolean("extend-height"))
+            self.assertTrue(dock.getboolean("dock-fixed"))
+            self.assertTrue(dock.getboolean("icon-size-fixed"))
+            self.assertEqual(dock.getint("dash-max-icon-size"), document["dock"]["base-icon-size"])
+
     def test_each_file_defines_every_token_of_its_own_mode(self):
         document = json.loads(TOKENS.read_text(encoding="utf-8"))
         for mode, path in (("light", self.CSS), ("dark", self.CSS_DARK)):
