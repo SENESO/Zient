@@ -171,6 +171,100 @@ def build_logo():
     return written
 
 
+# The bare mark: the same letter with no tile, for surfaces that are already
+# dark (boot splash, installer header, login screen). One letter, one source.
+MARK = ('<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 16 16">'
+        + LOGO + "</svg>\n")
+
+# Where the mark appears at small size, and which form that surface needs: a
+# light surface gets the tile, a dark one gets the bare letter. A surface that
+# needs a new size is a row here, not a new file drawn by hand.
+SURFACES = {
+    "mkosi.extra/usr/share/plymouth/themes/zient/logo.png": ("mark", 256),
+    "mkosi.extra/usr/share/calamares/branding/zient/productLogo.png": ("mark", 256),
+    "mkosi.extra/usr/share/calamares/branding/zient/productIcon.png": ("tile", 128),
+    "mkosi.extra/usr/share/pixmaps/distributor-logo.png": ("tile", 128),
+    "mkosi.extra/usr/share/pixmaps/zient-logo.png": ("mark", 128),
+}
+
+
+def tiled_mark():
+    return render_app("zient", "logo", "#2B3A67", "#141C33")
+
+
+def build_branding():
+    """The mark's masters. Both are generated; neither is drawn by hand."""
+    written = []
+    for path, text in (
+        ("branding/logo/zient-logo.svg", tiled_mark()),
+        ("branding/logo/zient-mark.svg", MARK),
+        ("mkosi.extra/usr/share/pixmaps/zient-logo.svg", tiled_mark()),
+    ):
+        target = ROOT / path
+        if not target.exists() or target.read_text(encoding="utf-8") != text:
+            target.write_text(text, encoding="utf-8")
+            written.append(path)
+    return written
+
+
+def build_pngs():
+    """Render the raster surfaces. Needs cairosvg; the PNGs are committed."""
+    import cairosvg
+    written = []
+    for path, (form, size) in sorted(SURFACES.items()):
+        target = ROOT / path
+        svg = (tiled_mark() if form == "tile" else MARK).encode("utf-8")
+        png = cairosvg.svg2png(bytestring=svg, output_width=size, output_height=size)
+        if not target.exists() or target.read_bytes() != png:
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_bytes(png)
+            written.append(path)
+    return written
+
+
+# The dark surfaces that carry the bare mark as a watermark: the GRUB menu, the
+# installer's wallpaper and the desktop's. One composite, three files.
+BACKGROUNDS = (
+    "mkosi.extra/usr/share/grub/themes/zient/background.png",
+    "mkosi.extra/usr/share/calamares/branding/zient/wallpaper.png",
+    "mkosi.extra/usr/share/backgrounds/zient/default.png",
+)
+BACKGROUND_SIZE = (1920, 1080)
+BACKGROUND_INK = ((0x0B, 0x0E, 0x17), (0x16, 0x1C, 0x2B))  # top, bottom
+BACKGROUND_MARK = 520
+BACKGROUND_ALPHA = 0.10
+
+
+def build_backgrounds():
+    """The watermark background. Needs PIL and cairosvg; the PNGs are committed."""
+    import io
+    import cairosvg
+    from PIL import Image, ImageDraw
+    width, height = BACKGROUND_SIZE
+    top, bottom = BACKGROUND_INK
+    image = Image.new("RGB", (width, height))
+    draw = ImageDraw.Draw(image)
+    for y in range(height):
+        t = y / (height - 1)
+        draw.line([(0, y), (width, y)],
+                  fill=tuple(int(top[i] + (bottom[i] - top[i]) * t) for i in range(3)))
+    png = cairosvg.svg2png(bytestring=MARK.encode("utf-8"),
+                           output_width=BACKGROUND_MARK, output_height=BACKGROUND_MARK)
+    mark = Image.open(io.BytesIO(png)).convert("RGBA")
+    mark.putalpha(mark.split()[3].point(lambda value: int(value * BACKGROUND_ALPHA)))
+    image.paste(mark, ((width - BACKGROUND_MARK) // 2, (height - BACKGROUND_MARK) // 2), mark)
+    buffer = io.BytesIO()
+    image.save(buffer, format="PNG", optimize=True)
+    data = buffer.getvalue()
+    written = []
+    for path in BACKGROUNDS:
+        target = ROOT / path
+        if not target.exists() or target.read_bytes() != data:
+            target.write_bytes(data)
+            written.append(path)
+    return written
+
+
 HEADER = ('<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" '
           'fill="none" stroke="#000000" stroke-width="1.5" stroke-linecap="round" '
           'stroke-linejoin="round">')
@@ -209,7 +303,9 @@ def build():
 
 
 if __name__ == "__main__":
-    changed = build() + build_apps() + build_logo()
+    changed = build() + build_apps() + build_logo() + build_branding()
+    if "--png" in sys.argv[1:]:
+        changed += build_pngs() + build_backgrounds()
     for path in changed:
         print("wrote", path)
     if not changed:

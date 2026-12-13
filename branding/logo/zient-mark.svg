@@ -1,6 +1,1 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<!-- The Z on its own, transparent background: watermark and small-size use. -->
-<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" role="img" aria-label="Zient">
-  <polygon fill="#4C8DFF"
-           points="128,144 384,144 384,192 232,320 384,320 384,368 128,368 128,320 280,192 128,192"/>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 16 16"><path d="M3 3 H13 V6 H3 Z" fill="#FFFFFF" stroke="none"/><path d="M13 6 L9.5 6 L3 10 L6.5 10 Z" fill="#FFFFFF" fill-opacity="0.5" stroke="none"/><path d="M3 10 H13 V13 H3 Z" fill="#FFFFFF" stroke="none"/></svg>

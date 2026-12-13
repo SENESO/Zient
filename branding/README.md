@@ -2,15 +2,38 @@
 
 ## The mark
 
-`logo/zient-logo.svg` is the master: a dark rounded square with a blue Z. `logo/zient-mark.svg` is the same Z on a transparent background, for watermarks and small sizes.
+The mark is **generated**. `tools/icons-build.py` draws it, and both files in
+`logo/` are its output: `zient-logo.svg` is the letter on the app icons' own
+tile, `zient-mark.svg` is the bare letter on transparent for surfaces that are
+already dark. Nothing here is drawn by hand, and nothing is rendered with a list
+of commands a person runs.
 
-**This is placeholder artwork, made to get every branding surface wired to a real file.** It is not a designed identity. It exists so the build has something to install and so the next person has a shape to replace rather than a blank.
+The letter is a filled Z on the same 512 tile and the same light direction as
+every app icon. The top and bottom bars are the front plane in white, the
+letter's own diagonal is the back plane at 50%, so the fold is the letter's
+geometry rather than an effect laid on top. At 32 pixels the two values still
+read; the earlier stroke drawing did not.
 
-To replace it:
+## Where it appears, and at what size
 
-1. Put the new mark in `logo/zient-logo.svg` (512x512, square, works at 32px).
-2. Re-render the PNGs (see below).
-3. Nothing else changes: no config file names the artwork, only paths.
+A light surface gets the tile, a dark one gets the bare letter. The table lives
+in `SURFACES` in `tools/icons-build.py`; a new surface is a row there, never a
+new file.
+
+| Surface | File | Form | Size |
+| --- | --- | --- | --- |
+| Boot splash | `usr/share/plymouth/themes/zient/logo.png` | bare | 256 |
+| Installer header | `usr/share/calamares/branding/zient/productLogo.png` | bare | 256 |
+| Installer window icon | `usr/share/calamares/branding/zient/productIcon.png` | tile | 128 |
+| About pane | `usr/share/pixmaps/distributor-logo.png` | tile | 128 |
+| Login screen | `usr/share/pixmaps/zient-logo.png` | bare | 128 |
+| Dock, launcher, store | `usr/share/icons/hicolor/scalable/apps/zient-logo.svg` | tile | scalable |
+
+`tests/test_mark_surfaces.py` holds this: the masters are the generator's
+output, every committed PNG is the size its surface declares, and no PNG still
+carries a colour from the artwork this replaced.
+
+## Palette
 
 ## Palette
 
@@ -18,30 +41,30 @@ To replace it:
 |---|---|---|
 | ink | `#0B0E17` | backgrounds: GRUB, plymouth, Calamares, wallpaper |
 | surface | `#151A26` | panels, input fields |
-| accent | `#4C8DFF` | the Z, default buttons, progress bars |
+| mark tile | `#2B3A67` to `#141C33` | the mark's tile, top to bottom, the same as every app icon |
+| accent | `#4C8DFF` | default buttons, progress bars |
 | text | `#E6EAF2` | body text on dark |
 | muted | `#8A93A6` | secondary labels, the GRUB timeout line |
 
 ## Re-rendering the PNGs
 
-Every PNG in `mkosi.extra` is generated from the SVG with ImageMagick. From the repo root:
+Every PNG in `mkosi.extra` is generated from the same source:
 
 ```sh
-magick -background none branding/logo/zient-logo.svg -resize 256x256 mkosi.extra/usr/share/plymouth/themes/zient/logo.png
-magick -background none branding/logo/zient-logo.svg -resize 256x256 mkosi.extra/usr/share/calamares/branding/zient/productLogo.png
-magick -background none branding/logo/zient-logo.svg -resize 128x128 mkosi.extra/usr/share/calamares/branding/zient/productIcon.png
-magick -size 64x64 xc:none -fill '#4C8DFF' -draw 'circle 32,32 32,10' mkosi.extra/usr/share/plymouth/themes/zient/pulse.png
-magick -background none branding/logo/zient-mark.svg -resize 520x520 -alpha set -channel A -evaluate multiply 0.10 +channel /tmp/mark.png
-magick -size 1920x1080 gradient:'#0B0E17-#161C2B' /tmp/mark.png -gravity center -composite -depth 8 -define png:color-type=2 mkosi.extra/usr/share/grub/themes/zient/background.png
-cp mkosi.extra/usr/share/grub/themes/zient/background.png mkosi.extra/usr/share/calamares/branding/zient/wallpaper.png
-cp mkosi.extra/usr/share/grub/themes/zient/background.png mkosi.extra/usr/share/backgrounds/zient/default.png
+python3 tools/icons-build.py --png
 ```
+
+That needs `cairosvg` and `Pillow`, which the build host does not need: the PNGs
+are committed, so an ordinary build uses the files as they are. Run the command
+when the mark changes, and commit the result. Without `--png` the generator
+writes only the SVGs and needs nothing but the standard library.
 
 The GRUB background must stay 24-bit PNG without alpha: grub's `png` module reads it, and transparency is where it usually breaks.
 
 ## What still needs real design work
 
-- **The mark.** A geometric Z is a placeholder, not an identity. It says nothing about the product.
+- **The mark at 16 pixels.** The letter is checked at 32, not at 16, where a
+  launcher's smallest entry draws it. That check has not been done.
 - **A wordmark.** There is none. `os-release` and Calamares only use `Zient` as text.
 - **The GRUB theme font.** It uses Unifont because converting Inter to a `.pf2` needs `grub-mkfont` at build time. Adding Inter means generating the font in `mkosi.postinst.chroot`.
 - **The plymouth animation.** The current one is a slow fade on a dot. It is deliberately minimal because it cannot be tested without a real plymouth.
