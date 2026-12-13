@@ -1,0 +1,92 @@
+#!/bin/sh
+# Boot the built image in a VM, on a host that can run one.
+#
+# UNTESTED. It has never booted anything: the machine it was written on has no
+# /dev/kvm, no qemu and 2 GB of memory. Everything it needs, it checks before
+# starting, so a host that cannot run a guest says so in one line instead of
+# half-booting.
+#
+#   tools/run-vm.sh --image mkosi.output/zient_26.04.raw
+#   tools/run-vm.sh --image ... --screenshot 1-desktop.png
+#
+# A guest wants 4 GB: GNOME Shell with the overview open is not happy below it.
+# The disk needs 60 GB free on the host, half of it for the image and half for
+# the guest's own writes.
+set -eu
+
+IMAGE=""
+MEMORY=4096
+CPUS=2
+DISPLAY_BACKEND=gtk
+SCREENSHOT=""
+MONITOR=""
+
+say() { printf 'zient: %s\n' "$*"; }
+die() { printf 'zient: %s\n' "$*" >&2; exit 1; }
+
+while [ $# -gt 0 ]; do
+    case $1 in
+        --image) IMAGE=$2; shift 2 ;;
+        --memory) MEMORY=$2; shift 2 ;;
+        --cpus) CPUS=$2; shift 2 ;;
+        --display) DISPLAY_BACKEND=$2; shift 2 ;;
+        --screenshot) SCREENSHOT=$2; shift 2 ;;
+        --monitor) MONITOR=$2; shift 2 ;;
+        -h|--help) sed -n '2,16p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
+        *) die "unknown option $1" ;;
+    esac
+done
+
+[ -n "$IMAGE" ] || die "pass --image mkosi.output/<name>.raw"
+[ -f "$IMAGE" ] || die "no such image: $IMAGE (run tools/build-image.sh first)"
+
+command -v qemu-system-x86_64 >/dev/null 2>&1 \
+    || die "qemu is not installed: apt install qemu-system-x86 qemu-utils"
+
+[ -e /dev/kvm ] || die "no /dev/kvm: this host cannot run a guest with KVM. On Windows, WSL2 needs nested virtualisation on (wslconfig: [wsl2] nestedVirtualization=true) and Windows 11."
+[ -r /dev/kvm ] && [ -w /dev/kvm ] || die "/dev/kvm is not readable and writable by $(id -un): add yourself to the kvm group"
+
+available_mb=$(awk '/^MemAvailable:/ {printf "%d", $2/1024}' /proc/meminfo)
+need_mb=$((MEMORY + 1024))
+[ "$available_mb" -ge "$need_mb" ] \
+    || die "need ${need_mb} MB available (${MEMORY} for the guest plus 1 GB for the host), this has ${available_mb} MB"
+
+free_gb=$(df -Pk "$(dirname "$IMAGE")" | awk 'NR==2 {printf "%d", $4/1024/1024}')
+[ "$free_gb" -ge 20 ] || die "need 20 GB free next to the image for the guest's writes, this has ${free_gb} GB"
+
+# The image boots through shim and grub, so it is UEFI and it is Secure Boot
+# capable. Without OVMF there is no firmware to boot it with.
+OVMF_CODE=""
+for candidate in /usr/share/OVMF/OVMF_CODE_4M.secboot.fd \
+                 /usr/share/OVMF/OVMF_CODE.secboot.fd \
+                 /usr/share/edk2/ovmf/OVMF_CODE.fd \
+                 /usr/share/qemu/OVMF.fd; do
+    [ -f "$candidate" ] && { OVMF_CODE=$candidate; break; }
+done
+[ -n "$OVMF_CODE" ] || die "no OVMF firmware found: apt install ovmf"
+
+VARS=$(mktemp /tmp/zient-vars.XXXXXX.fd)
+cp "$(dirname "$OVMF_CODE")/OVMF_VARS_4M.fd" "$VARS" 2>/dev/null \
+    || cp "$(dirname "$OVMF_CODE")/OVMF_VARS.fd" "$VARS" 2>/dev/null \
+    || die "no OVMF vars template next to $OVMF_CODE"
+
+[ -n "$MONITOR" ] || MONITOR=$(mktemp -u /tmp/zient-monitor.XXXXXX.sock)
+
+say "booting $IMAGE with ${MEMORY} MB, ${CPUS} cpus, $OVMF_CODE"
+say "monitor socket: $MONITOR"
+say "screenshot of the running guest: tools/vm-screenshot.sh $MONITOR out.png"
+
+set -- -enable-kvm -machine q35 -cpu host -smp "$CPUS" -m "$MEMORY" \
+       -drive "if=pflash,format=raw,readonly=on,file=$OVMF_CODE" \
+       -drive "if=pflash,format=raw,file=$VARS" \
+       -drive "file=$IMAGE,format=raw,if=virtio,cache=writeback" \
+       -netdev user,id=net0 -device virtio-net-pci,netdev=net0 \
+       -device virtio-vga-gl -display "$DISPLAY_BACKEND" \
+       -monitor "unix:$MONITOR,server,nowait"
+
+if [ -n "$SCREENSHOT" ]; then
+    # Boot, give the desktop time to come up, take one picture, stay running.
+    ( sleep 90; "$(dirname "$0")/vm-screenshot.sh" "$MONITOR" "$SCREENSHOT" ) &
+fi
+
+exec qemu-system-x86_64 "$@"

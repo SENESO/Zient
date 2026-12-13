@@ -43,6 +43,8 @@ RECIPE_DIRS = [
 RUNTIMES = "/usr/share/zient/wine/runtimes.json"
 SCHEMA = "/usr/share/zient/wine/schema/recipe-1.json"
 DEFAULT_PREFIX_ROOT = "~/.local/share/zient/prefixes"
+DEFAULT_THEME_MODE = "light"
+THEME_FILE = os.environ.get("ZIENT_WINE_THEME_FILE", "/usr/share/zient/wine/theme.json")
 DEFAULT_SOURCE_DIR = "~/Downloads"
 
 
@@ -53,6 +55,48 @@ DEFAULT_SOURCE_DIR = "~/Downloads"
 def load_json(path):
     with open(path, encoding="utf-8") as handle:
         return json.load(handle)
+
+
+def load_theme(mode=DEFAULT_THEME_MODE):
+    """The colours a prefix should be given, or None if we cannot read them.
+
+    Written by tools/wine-theme-build.py from the same tokens the stylesheet
+    comes from. A missing file is not an error: the prefix still works, it just
+    keeps Wine's own colours, and install says so instead of failing.
+    """
+    try:
+        document = load_json(THEME_FILE)
+    except (OSError, json.JSONDecodeError):
+        return None
+    modes = document.get("modes") or {}
+    chosen = modes.get(mode) or modes.get("light")
+    if not chosen:
+        return None
+    return {
+        "mode": mode if mode in modes else "light",
+        "colors": chosen["colors"],
+        "apps_use_light": chosen["apps_use_light"],
+    }
+
+
+def registry_text(theme):
+    """A .reg file Wine can import.
+
+    HKCU\Control Panel\Colors is the whole supported surface: thirty-odd
+    values, three decimal numbers each. Anything an application paints itself
+    stays as that application painted it.
+    """
+    lines = ["REGEDIT4", "", "[HKEY_CURRENT_USER\\Control Panel\\Colors]"]
+    for name, value in sorted(theme["colors"].items()):
+        lines.append('"%s"="%s"' % (name, value))
+    lines += [
+        "",
+        "[HKEY_CURRENT_USER\\Software\\Microsoft\\Windows\\CurrentVersion\\Themes\\Personalize]",
+        '"AppsUseLightTheme"=dword:%08x' % theme["apps_use_light"],
+        '"SystemUsesLightTheme"=dword:%08x' % theme["apps_use_light"],
+        "",
+    ]
+    return "\n".join(lines)
 
 
 def load_runtimes(path=RUNTIMES):
@@ -212,6 +256,17 @@ def build_plan(recipe, runtime, args, installer_path=None):
 
     if kind == "wine":
         steps.append({"what": _("initialise the prefix"), "argv": [wine, "wineboot", "-u"], "env": env, "optional": False})
+        theme = load_theme(getattr(args, "mode", None) or DEFAULT_THEME_MODE)
+        if theme:
+            steps.append(
+                {
+                    "what": _("write the Zient colours into the prefix"),
+                    "registry": theme,
+                    "wine": wine,
+                    "env": env,
+                    "optional": False,
+                }
+            )
         winver = recipe.get("winver")
         if winver:
             steps.append(
@@ -405,6 +460,18 @@ def execute(steps, dry_run=False, log=print):
 
             time.sleep(step["wait"])
             log(f"{label}: " + _("ok"))
+            continue
+
+        if step.get("registry"):
+            prefix = Path(step["env"]["WINEPREFIX"])
+            reg = prefix / "zient-theme.reg"
+            reg.write_text(registry_text(step["registry"]), encoding="utf-8")
+            env = {**os.environ, **step.get("env", {})}
+            log(f"{label}")
+            log(f"         $ {step['wine']} reg import {reg}")
+            result = subprocess.run([step["wine"], "reg", "import", str(reg)], env=env)
+            if result.returncode != 0 and not step.get("optional"):
+                raise SystemExit(_("zient-wine: step failed with exit %d: %s") % (result.returncode, step["what"]))
             continue
 
         if step.get("argv") is None:
@@ -770,6 +837,38 @@ def cmd_validate(recipes, args):
     return 0 if not failed else 1
 
 
+def cmd_retheme(args):
+    """Rewrite the colours of every prefix that already exists.
+
+    A prefix keeps the colours it was created with, so switching the desktop
+    from light to dark has to reach the prefixes too. This is that reach.
+    """
+    theme = load_theme(args.mode)
+    if not theme:
+        print(_("zient-wine: no theme file at %s") % THEME_FILE, file=sys.stderr)
+        return 2
+    root = Path(args.prefix_root).expanduser()
+    prefixes = sorted(p for p in root.iterdir() if p.is_dir()) if root.is_dir() else []
+    if not prefixes:
+        print(_("zient-wine: no prefixes in %s") % root)
+        return 0
+    if not args.dry_run and not args.wine:
+        print(_("zient-wine: no wine binary found; pass --wine"), file=sys.stderr)
+        return 2
+    for prefix in prefixes:
+        if args.dry_run:
+            print(f"{prefix}: " + _("would write the %s colours") % theme["mode"])
+            continue
+        reg = prefix / "zient-theme.reg"
+        reg.write_text(registry_text(theme), encoding="utf-8")
+        env = {**os.environ, "WINEPREFIX": str(prefix)}
+        result = subprocess.run([args.wine, "reg", "import", str(reg)], env=env)
+        print(f"{prefix}: " + (_("ok") if result.returncode == 0 else _("failed")))
+        if result.returncode != 0:
+            return 1
+    return 0
+
+
 def common_options():
     """Options that belong to the whole tool.
 
@@ -786,6 +885,8 @@ def common_options():
     parser.add_argument("--installer", default=argparse.SUPPRESS, help="explicit path to the installer")
     parser.add_argument("--wine", default=argparse.SUPPRESS, help="wine binary to use")
     parser.add_argument("--json", action="store_true", default=argparse.SUPPRESS)
+    parser.add_argument("--mode", choices=["light", "dark"], default=argparse.SUPPRESS,
+                        help="which colour scheme to write into a Windows prefix")
     return parser
 
 
@@ -822,6 +923,9 @@ def main(argv=None):
     p_run.add_argument("id")
     p_run.add_argument("--dry-run", action="store_true")
 
+    p_retheme = sub.add_parser("retheme", parents=[common], help="rewrite the colours of every prefix")
+    p_retheme.add_argument("--dry-run", action="store_true")
+
     sub.add_parser("doctor", parents=[common], help="check this machine's Wine stack")
     sub.add_parser("validate", parents=[common], help="validate every recipe against the schema")
 
@@ -834,6 +938,10 @@ def main(argv=None):
     args.installer = getattr(args, "installer", None)
     args.wine = getattr(args, "wine", None) or shutil.which("wine")
     args.json = getattr(args, "json", False)
+    args.mode = getattr(args, "mode", None) or DEFAULT_THEME_MODE
+
+    if args.command == "retheme":
+        return cmd_retheme(args)
 
     try:
         runtimes = load_runtimes(args.runtimes)

@@ -1,0 +1,43 @@
+#!/bin/sh
+# Build the Zient image on a host that can.
+#
+# UNTESTED. This script has never built the image, because the machine it was
+# written on has no root (sudo refuses with the no_new_privs flag) and no mkosi.
+# It is here so the host that does have root runs one command instead of
+# reading a checklist. The first run either produces mkosi.output/*.raw or tells
+# you which precondition failed.
+#
+#   tools/build-image.sh              build with the repo's mkosi.conf
+#   tools/build-image.sh --force      rebuild from scratch
+set -eu
+
+say() { printf 'zient: %s\n' "$*"; }
+die() { printf 'zient: %s\n' "$*" >&2; exit 1; }
+
+[ "$(id -u)" -eq 0 ] || die "mkosi builds as root: run this with sudo, or as root"
+
+command -v mkosi >/dev/null 2>&1 || die "mkosi is not installed: apt install mkosi (version 26 or newer)"
+
+version=$(mkosi --version 2>/dev/null | awk '{print $2}')
+case "$version" in
+    ''|*[!0-9]*) die "cannot read the mkosi version from 'mkosi --version'" ;;
+esac
+[ "$version" -ge 26 ] || die "mkosi $version is too old: mkosi.conf needs MinimumVersion=26"
+
+free_gb=$(df -Pk "$(dirname "$0")/.." | awk 'NR==2 {printf "%d", $4/1024/1024}')
+[ "$free_gb" -ge 60 ] || die "need 60 GB free for the output and the package cache, this has ${free_gb} GB"
+
+mem_mb=$(awk '/^MemTotal:/ {printf "%d", $2/1024}' /proc/meminfo)
+[ "$mem_mb" -ge 2000 ] || die "need 2 GB of memory for the build, this has ${mem_mb} MB"
+
+getent hosts archive.ubuntu.com >/dev/null 2>&1 \
+    || die "no DNS for archive.ubuntu.com: the build downloads every package"
+
+cd "$(dirname "$0")/.."
+say "building in $(pwd) with mkosi $version, ${free_gb} GB free, ${mem_mb} MB memory"
+mkosi build "$@"
+
+image=$(ls -1t mkosi.output/*.raw 2>/dev/null | head -1 || true)
+[ -n "$image" ] || die "mkosi finished but mkosi.output has no .raw image"
+say "image: $(pwd)/$image"
+say "next: tools/run-vm.sh --image $image"
