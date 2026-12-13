@@ -70,6 +70,25 @@ if command -v fc-cache >/dev/null 2>&1; then
     fc-cache -f >/dev/null 2>&1 || true
 fi
 
+# --- shell extensions ------------------------------------------------------
+# Vendored extensions ship their gschema as source, the way
+# extensions.gnome.org packages do, and dpkg never sees it because mkosi.extra
+# is copied in, not installed. Without a compiled copy in the extension's own
+# schemas directory the shell reads every default and the dconf values in
+# /etc/dconf/db/local.d/10-zient-blur are ignored, so blur would be enabled and
+# configured to do nothing.
+if command -v glib-compile-schemas >/dev/null 2>&1; then
+    for ext in "$R"/usr/share/gnome-shell/extensions/*/schemas; do
+        [ -d "$ext" ] || continue
+        set -- "$ext"/*.gschema.xml
+        [ -f "$1" ] || continue
+        glib-compile-schemas "$ext"
+        say "compiled the extension schemas in ${ext#$R}"
+    done
+else
+    say "WARNING: glib-compile-schemas is missing; extension settings fall back to defaults"
+fi
+
 # --- file handlers ---------------------------------------------------------
 # /usr/share/applications/mimeapps.list is the system-wide default; some
 # desktops only read /etc/xdg/mimeapps.list, so both are shipped. The database
@@ -98,6 +117,7 @@ say "enabled first-boot setup, default target graphical"
 # from the same directory; these links are what a person types.
 install -d -m 0755 "$R/usr/bin"
 for pair in "zient-files:/usr/lib/zient/files/zient-files" \
+            "zient-blur:/usr/lib/zient/blur-toggle" \
             "zient-wine:/usr/lib/zient/wine/zient-wine" \
             "zient-hwd:/usr/lib/zient/hwd/zient-hwd" \
             "zient-firstrun:/usr/lib/zient/firstrun/zient-firstrun" \
@@ -135,7 +155,8 @@ fi
 
 # --- sanity ----------------------------------------------------------------
 # A quick, non-fatal check that the things Zient promises are actually present.
-for f in /usr/lib/zient/hwd/zient-hwd \
+for f in /usr/lib/zient/blur-toggle \
+         /usr/lib/zient/hwd/zient-hwd \
          /usr/lib/zient/firstboot/zient-firstboot \
          /usr/lib/zient/wine/zient-wine \
          /usr/share/zient/hardware/devices.json \

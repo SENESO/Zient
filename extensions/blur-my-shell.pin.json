@@ -1,0 +1,24 @@
+{
+  "uuid": "blur-my-shell@aunetx",
+  "name": "Blur my Shell",
+  "version": "v78",
+  "upstream": "https://github.com/aunetx/blur-my-shell",
+  "released": "2026-11-11T12:03:01Z",
+  "asset": "blur-my-shell@aunetx.shell-extension.zip",
+  "url": "https://github.com/aunetx/blur-my-shell/releases/download/v78/blur-my-shell%40aunetx.shell-extension.zip",
+  "sha256": "b8d48cafae520c13ccb5a1648024db1b539aa35573f22074b682676375b050fa",
+  "bytes": 456343,
+  "retrieved": "2026-12-13",
+  "license": "GPL-3.0-or-later",
+  "install_path": "/usr/share/gnome-shell/extensions/blur-my-shell@aunetx",
+  "shell_versions": [
+    "46",
+    "47",
+    "48",
+    "49",
+    "50",
+    "51"
+  ],
+  "local_patches": [],
+  "manifest": "extensions/blur-my-shell.manifest"
+}

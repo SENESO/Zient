@@ -1,0 +1,43 @@
+# Shell extensions, and the defaults for the one we vendor.
+#
+# enabled-extensions is one list, not an append: whatever writes it last wins.
+# Ubuntu enables its own bundle from 10_ubuntu-dock.gschema.override inside
+# gnome-shell-ubuntu-extensions, so this list repeats every extension that
+# package ships (resolute file list, 13 Dec 2026) and adds ours. If Ubuntu
+# changes its bundle, this list has to change with it or the missing entries
+# silently stop being enabled. tests/test_extensions.py checks ours is in here;
+# tools/preflight.py cannot see the package, so the check is on the list itself.
+#
+# A user who turns blur off in Tweaks writes their own dconf value, which beats
+# this default. Nothing here is locked.
+
+[org/gnome/shell]
+enabled-extensions=['ubuntu-dock@ubuntu.com', 'ding@rastersoft.com', 'ubuntu-appindicators@ubuntu.com', 'tiling-assistant@ubuntu.com', 'snapd-prompting@canonical.com', 'snapd-search-provider@canonical.com', 'blur-my-shell@aunetx']
+
+# Upstream defaults that we keep, stated here so they are visible rather than
+# inherited: blur switches itself off on battery saver (v77 added the switch
+# because the cost is real), and the panel and popup blurs are on upstream too.
+[org/gnome/shell/extensions/blur-my-shell]
+power-saver=true
+
+[org/gnome/shell/extensions/blur-my-shell/panel]
+blur=true
+
+[org/gnome/shell/extensions/blur-my-shell/popup]
+blur=true
+static-blur=false
+
+# Behind windows is the part upstream leaves off: applications.blur and
+# enable-all are both false by default, so a fresh install blurs the shell but
+# not a single window.
+#
+# unblur-when-fullscreen is the exclusion the brief asks for: a fullscreen video
+# gets no blur, because blurring it would lower the window's own opacity over
+# the video. Opaque windows cannot be detected, so the known ones are named:
+# upstream's Plank and Conky, plus the video players in our own package set.
+[org/gnome/shell/extensions/blur-my-shell/applications]
+blur=true
+enable-all=true
+unblur-when-fullscreen=true
+dynamic-opacity=true
+blacklist=['Plank', 'Conky', 'mpv', 'vlc', 'Totem', 'Celluloid', 'Haruna', 'Showtime', 'org.gnome.Showtime']

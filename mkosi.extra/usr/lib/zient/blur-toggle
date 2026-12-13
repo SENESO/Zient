@@ -1,0 +1,53 @@
+#!/bin/sh
+# Turn backdrop blur off, or back on, for every user on this machine.
+#
+# This is the kill switch from docs/blur.md. It is a dconf default rather than a
+# lock, so a user can still turn blur on or off for themselves afterwards; the
+# point is that support can make a broken shell stop loading the extension
+# without touching a single home directory.
+set -eu
+
+# ZIENT_ETC exists so tests/test_extensions.py can run this for real against a
+# temporary directory instead of asserting on the script's text.
+ETC=${ZIENT_ETC:-/etc}
+DROPIN=$ETC/dconf/db/local.d/99-zient-blur-off
+
+refresh() {
+    if command -v dconf >/dev/null 2>&1; then
+        dconf update
+    else
+        printf 'warning: dconf is missing, run dconf update by hand\n' >&2
+    fi
+}
+
+usage() {
+    printf 'usage: zient-blur on|off|status\n' >&2
+    exit 2
+}
+
+[ $# -eq 1 ] || usage
+
+case $1 in
+off)
+    mkdir -p "${DROPIN%/*}"
+    printf '# Written by zient-blur off. Delete this file and run dconf update.\n[org/gnome/shell]\ndisabled-extensions=%s\n' \
+        "['blur-my-shell@aunetx']" > "$DROPIN"
+    refresh
+    printf 'blur is off for every user; log out and back in\n'
+    ;;
+on)
+    rm -f "$DROPIN"
+    refresh
+    printf 'blur is on again; log out and back in\n'
+    ;;
+status)
+    if [ -e "$DROPIN" ]; then
+        printf 'blur is off (%s exists)\n' "$DROPIN"
+    else
+        printf 'blur is on (no %s)\n' "$DROPIN"
+    fi
+    ;;
+*)
+    usage
+    ;;
+esac

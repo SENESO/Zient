@@ -156,7 +156,13 @@ class FakeRoot(unittest.TestCase):
 
     def test_the_override_is_compiled_into_the_tree(self):
         calls = self.called("glib-compile-schemas")
-        self.assertEqual(calls, [str(self.root / "usr/share/glib-2.0/schemas")])
+        # The system schemas, and the schema of every extension the image ships:
+        # an extension's schema is copied in by mkosi.extra, so dpkg never
+        # compiles it and the shell would read defaults only.
+        self.assertIn(str(self.root / "usr/share/glib-2.0/schemas"), calls)
+        for ext in sorted((self.root / "usr/share/gnome-shell/extensions").glob("*/schemas")):
+            if list(ext.glob("*.gschema.xml")):
+                self.assertIn(str(ext), calls, "%s was not compiled" % ext)
         self.assertTrue((self.root / "usr/share/glib-2.0/schemas/99_zient.gschema.override")
                         .is_file())
 
