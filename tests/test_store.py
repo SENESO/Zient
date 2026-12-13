@@ -83,7 +83,7 @@ class Catalog(unittest.TestCase):
     def test_a_blocked_app_says_why_and_offers_nothing(self):
         waydroid = store.find(self.catalog, "waydroid")
         self.assertEqual(waydroid["install"], {})
-        self.assertIn("Ubuntu 26.04", waydroid["blocked"])
+        self.assertIn("releases newer than this one", waydroid["blocked"])
 
     def test_every_app_is_installable_or_blocked_with_a_reason(self):
         for app in self.apps:
@@ -173,7 +173,7 @@ class Routes(unittest.TestCase):
         waydroid = store.find(self.catalog, "waydroid")
         with self.assertRaises(store.Blocked) as caught:
             store.route(self.catalog, waydroid, have={"flatpak": True, "apt": True})
-        self.assertIn("Ubuntu 26.04", str(caught.exception))
+        self.assertIn("releases newer than this one", str(caught.exception))
 
     def test_an_asked_for_route_is_used(self):
         route, _ = store.route(self.catalog, self.app, prefer="deb", have={"flatpak": True})
@@ -356,7 +356,7 @@ class CommandLine(unittest.TestCase):
     def test_installing_a_blocked_app_exits_three_with_the_reason(self):
         result = self.run_cli("install", "waydroid")
         self.assertEqual(result.returncode, 3)
-        self.assertIn("Ubuntu 26.04", result.stderr)
+        self.assertIn("releases newer than this one", result.stderr)
 
     def test_install_dry_run_for_a_utility_prints_apt(self):
         result = self.run_cli("install", "gnome-calculator", "--dry-run")

@@ -59,6 +59,18 @@ def load(name=None):
     return profile
 
 
+def combinations(value):
+    """A binding is one combo, or a list of them.
+
+    The input-source switch is a list on purpose: Windows switches language
+    with Alt+Shift and layout with Super+Space, and GNOME has one action for
+    both, so the action carries every combo the person expects to work.
+    """
+    if isinstance(value, list):
+        return list(value)
+    return [value]
+
+
 def unavailable(profile=None):
     """The actions this profile names but the desktop cannot deliver, and why.
 
@@ -80,12 +92,44 @@ def everything(profile=None):
     rows = []
     for scope in ("app", "desktop"):
         for action, keys in data.get(scope, {}).items():
-            rows.append({"action": action, "keys": keys, "status": "implemented",
-                         "reason": "", "scope": scope})
+            rows.append({"action": action, "keys": " or ".join(combinations(keys)),
+                         "status": "implemented", "reason": "", "scope": scope})
     for action, reason in data.get("unavailable", {}).items():
         rows.append({"action": action, "keys": "", "status": "unavailable",
                      "reason": reason, "scope": "desktop"})
     return rows
+
+
+# Combos GNOME already owns, and what owns them. A profile may bind one of
+# these on purpose (Super+L is lock, and that is the point), but it may not
+# hand one to an unrelated action: Super+Space is how people switch between
+# Arabic and English, and losing that breaks the product for its own users.
+SHELL_RESERVED = {
+    "Alt+Shift": "desktop.input-source",
+    "Shift+Alt": "desktop.input-source-backward",
+    "Super+Space": "desktop.input-source",
+    "Shift+Super+Space": "desktop.input-source-backward",
+    "Ctrl+Space": "desktop.input-source",
+    "Ctrl+Shift+Space": "desktop.input-source-backward",
+    "Super+Tab": "desktop.task-view",
+    "Alt+Tab": "desktop.switch-apps",
+    "Super+L": "desktop.lock",
+    "Super+P": "desktop.displays",
+    "Print": "desktop.screenshot",
+}
+
+
+def collisions(profile=None):
+    """Bindings that take a combo GNOME already uses for something else."""
+    data = load(profile)
+    found = {}
+    for scope in ("app", "desktop"):
+        for action, keys in data.get(scope, {}).items():
+            for combination in combinations(keys):
+                owner = SHELL_RESERVED.get(combination)
+                if owner and owner != action:
+                    found[combination] = (action, owner)
+    return found
 
 
 def conflicts(profile=None):
@@ -99,7 +143,8 @@ def conflicts(profile=None):
     seen = {}
     for scope in ("app", "desktop"):
         for action, keys in data.get(scope, {}).items():
-            seen.setdefault((scope, keys), []).append(action)
+            for combination in combinations(keys):
+                seen.setdefault((scope, combination), []).append(action)
     return {key: actions for key, actions in seen.items() if len(actions) > 1}
 
 
@@ -127,12 +172,18 @@ def gtk_accel(action, profile=None):
 
 
 def to_gtk(combination):
+    if combination in GTK_MODIFIERS:
+        # A bare modifier is still an accelerator: Super means <Super>.
+        return GTK_MODIFIERS[combination]
     parts = combination.split("+")
     out = []
     for part in parts[:-1]:
         out.append(GTK_MODIFIERS.get(part, "<%s>" % part))
     last = parts[-1]
-    out.append(GTK_KEYS.get(last, last.lower() if len(last) == 1 else last))
+    if last in GTK_MODIFIERS:
+        out.append(GTK_MODIFIERS[last])
+    else:
+        out.append(GTK_KEYS.get(last, last.lower() if len(last) == 1 else last))
     return "".join(out)
 
 
@@ -165,7 +216,10 @@ def menu(model, profile=None):
 # desktop ignores. "shell-default" means GNOME already does it and we only
 # record the key.
 DESKTOP_BINDINGS = {
-    "desktop.search": {"shell-default": True},
+    "desktop.input-source": {"schema": "org.gnome.desktop.wm.keybindings",
+                             "key": "switch-input-source"},
+    "desktop.input-source-backward": {"schema": "org.gnome.desktop.wm.keybindings",
+                                      "key": "switch-input-source-backward"},
     "desktop.task-view": {"schema": "org.gnome.shell.keybindings", "key": "toggle-overview"},
     "desktop.displays": {"schema": "org.gnome.mutter.keybindings", "key": "switch-monitor"},
     "desktop.workspace-left": {"schema": "org.gnome.desktop.wm.keybindings",
@@ -220,7 +274,8 @@ def dconf_text(profile=None):
             continue
         if "schema" in binding:
             groups.setdefault(binding["schema"], []).append(
-                "%s=['%s']" % (binding["key"], to_dconf(desktop[action])))
+                "%s=[%s]" % (binding["key"],
+                             ", ".join("'%s'" % to_dconf(c) for c in combinations(desktop[action]))))
         elif "custom" in binding:
             custom.append((binding["custom"], binding["command"], desktop[action]))
 
@@ -237,7 +292,7 @@ def dconf_text(profile=None):
                       "[org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/%s]" % name,
                       "name='%s'" % name,
                       "command='%s'" % command,
-                      "binding='%s'" % to_dconf(keys)]
+                      "binding='%s'" % to_dconf(combinations(keys)[0])]
     return "\n".join(lines) + "\n"
 
 
@@ -253,4 +308,7 @@ def to_dconf(combination):
     parts = combination.split("+")
     mods = "".join("<%s>" % DCONF_MODIFIERS.get(part, part) for part in parts[:-1])
     last = parts[-1]
+    if last in DCONF_MODIFIERS:
+        # Alt+Shift has no plain key: the last part is a modifier too.
+        return mods + "<%s>" % DCONF_MODIFIERS[last]
     return mods + DCONF_KEYS.get(last, last.lower() if len(last) == 1 else last)

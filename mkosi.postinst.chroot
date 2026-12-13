@@ -42,6 +42,24 @@ if command -v locale-gen >/dev/null 2>&1; then
     say "generated the locales in /etc/locale.gen"
 fi
 
+# --- debranding ------------------------------------------------------------
+# Ubuntu's base-files and update-notifier install scripts that print Ubuntu's
+# name at every login and a news feed that downloads from Canonical. The
+# package is still installed; its scripts are not.
+if [ -d "$R/etc/update-motd.d" ]; then
+    rm -f "$R"/etc/update-motd.d/*
+    say "removed Ubuntu's login-message scripts"
+fi
+if [ -d "$R/etc/apt/apt.conf.d" ]; then
+    for f in "$R"/etc/apt/apt.conf.d/*motd* "$R"/etc/apt/apt.conf.d/*news*; do
+        [ -e "$f" ] && rm -f "$f"
+    done
+fi
+# ubuntu-pro-client and ubuntu-report are removed by mkosi (RemovePackages in
+# mkosi.conf). This catches a leftover configuration directory from an image
+# built before that line existed.
+rm -rf "$R/etc/ubuntu-advantage" "$R/var/lib/ubuntu-advantage" 2>/dev/null || true
+
 # --- desktop defaults ------------------------------------------------------
 # The gschema override lands after dpkg's trigger has run, so compile again.
 if command -v glib-compile-schemas >/dev/null 2>&1; then

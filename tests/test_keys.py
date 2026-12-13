@@ -50,9 +50,12 @@ class Profiles(unittest.TestCase):
         for name in keys.profiles():
             profile = json.loads((PROFILE_DIR / f"{name}.json").read_text())
             for section in ("app", "desktop"):
-                combinations = list(profile[section].values())
-                self.assertEqual(len(combinations), len(set(combinations)),
-                                 f"{name}: {section} repeats a shortcut: {combinations}")
+                # A binding may be a list (the input-source switch carries
+                # every combo Windows uses), so flatten before comparing.
+                found = [combo for value in profile[section].values()
+                         for combo in (value if isinstance(value, list) else [value])]
+                self.assertEqual(len(found), len(set(found)),
+                                 f"{name}: {section} repeats a shortcut: {found}")
 
     def test_the_windows_profile_has_the_shortcuts_he_asked_for(self):
         wanted = {
@@ -124,6 +127,30 @@ class Complete(unittest.TestCase):
             return set(data["app"]) | set(data["desktop"]) | set(data.get("unavailable", {}))
         self.assertEqual(actions("windows"), actions("mac"))
 
+    def test_the_input_source_combos_are_reserved(self):
+        """Windows switches language with Alt+Shift and layout with Super+Space.
+        Both are in the profile, and both are reserved so no later change can
+        quietly take either one for something else."""
+        for combination in ("Alt+Shift", "Super+Space", "Shift+Alt", "Shift+Super+Space"):
+            self.assertIn(combination, keys.SHELL_RESERVED, combination)
+        self.assertEqual(keys.collisions("windows"), {})
+
+    def test_nothing_takes_a_key_gnome_already_uses(self):
+        """The launcher was bound to Super+Space, which is how people switch
+        between Arabic and English. That is a worse bug than a missing
+        shortcut, so it fails here rather than in someone's session."""
+        for name in keys.profiles():
+            self.assertEqual(keys.collisions(name), {}, "%s steals a GNOME key" % name)
+
+    def test_the_input_source_switch_survives_both_profiles(self):
+        windows = keys.load("windows")["desktop"]
+        self.assertEqual(windows["desktop.input-source"], ["Alt+Shift", "Super+Space"])
+        self.assertEqual(windows["desktop.input-source-backward"],
+                         ["Shift+Alt", "Shift+Super+Space"])
+        self.assertEqual(keys.load("mac")["desktop"]["desktop.input-source"], ["Ctrl+Space"])
+        self.assertEqual(keys.load("windows")["app"]["launcher.open"], "Super")
+        self.assertEqual(keys.load("mac")["app"]["launcher.open"], "Cmd+Space")
+
     def test_no_key_is_bound_twice_in_a_profile(self):
         for name in keys.profiles():
             self.assertEqual(keys.conflicts(name), {}, "%s has a conflict" % name)
@@ -152,7 +179,7 @@ class Complete(unittest.TestCase):
     def test_the_windows_bindings_he_listed_are_all_there(self):
         desktop = keys.load("windows")["desktop"]
         expected = {
-            "desktop.search": "Super", "desktop.show-desktop": "Super+D",
+            "desktop.show-desktop": "Super+D",
             "desktop.files": "Super+E", "desktop.settings": "Super+I",
             "desktop.lock": "Super+L", "desktop.run": "Super+R",
             "desktop.task-view": "Super+Tab", "desktop.snap-left": "Super+Left",
@@ -171,7 +198,8 @@ class Complete(unittest.TestCase):
 
     def test_the_mac_bindings_he_listed_are_all_there(self):
         data = keys.load("mac")
-        expected = {"desktop.search": "Cmd+Space", "desktop.switch-apps": "Cmd+Tab",
+        self.assertEqual(data["app"]["launcher.open"], "Cmd+Space")
+        expected = {"desktop.switch-apps": "Cmd+Tab",
                     "desktop.task-view": "Ctrl+Up", "desktop.close-window": "Cmd+W",
                     "desktop.minimize": "Cmd+M", "desktop.window-cycle": "Cmd+Backtick"}
         for action, combination in expected.items():

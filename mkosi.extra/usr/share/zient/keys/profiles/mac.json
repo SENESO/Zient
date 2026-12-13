@@ -35,7 +35,6 @@
     "launcher.open": "Cmd+Space"
   },
   "desktop": {
-    "desktop.search": "Cmd+Space",
     "desktop.show-desktop": "F11",
     "desktop.files": "Cmd+Shift+F",
     "desktop.settings": "Cmd+Comma",
@@ -64,7 +63,13 @@
     "desktop.app-6": "Cmd+6",
     "desktop.app-7": "Cmd+7",
     "desktop.app-8": "Cmd+8",
-    "desktop.app-9": "Cmd+9"
+    "desktop.app-9": "Cmd+9",
+    "desktop.input-source": [
+      "Ctrl+Space"
+    ],
+    "desktop.input-source-backward": [
+      "Ctrl+Shift+Space"
+    ]
   },
   "unavailable": {
     "desktop.clipboard-history": "GNOME has no clipboard history, so Super+V would do nothing. It needs the shell extension in level 2 (decision 21); until that ships the key is not offered.",

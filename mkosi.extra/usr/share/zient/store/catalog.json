@@ -32,7 +32,7 @@
     },
     "ubuntu": {
       "kind": "apt",
-      "title": "Ubuntu 26.04 archive",
+      "title": "Zient's archive",
       "remote": "ubuntu",
       "url": "http://archive.ubuntu.com/ubuntu",
       "checked": "2026-12-13"
@@ -1081,7 +1081,7 @@
         "gaps_source": null,
         "verified": [
           {
-            "what": "In the Ubuntu 26.04 archive",
+            "what": "In Zient's archive",
             "detail": "gnome-calculator 1:50.0-1ubuntu1",
             "checked": "2026-12-13"
           }
@@ -1116,7 +1116,7 @@
         "gaps_source": null,
         "verified": [
           {
-            "what": "In the Ubuntu 26.04 archive",
+            "what": "In Zient's archive",
             "detail": "gnome-disk-utility 46.1-2ubuntu2",
             "checked": "2026-12-13"
           }
@@ -1151,7 +1151,7 @@
         "gaps_source": null,
         "verified": [
           {
-            "what": "In the Ubuntu 26.04 archive",
+            "what": "In Zient's archive",
             "detail": "gnome-system-monitor 49.1-2",
             "checked": "2026-12-13"
           }
@@ -1186,7 +1186,7 @@
         "gaps_source": null,
         "verified": [
           {
-            "what": "In the Ubuntu 26.04 archive",
+            "what": "In Zient's archive",
             "detail": "gnome-sushi 46.0-3",
             "checked": "2026-12-13"
           }
@@ -1221,7 +1221,7 @@
         "gaps_source": null,
         "verified": [
           {
-            "what": "In the Ubuntu 26.04 archive",
+            "what": "In Zient's archive",
             "detail": "file-roller 44.6-3",
             "checked": "2026-12-13"
           }
@@ -1256,7 +1256,7 @@
         "gaps_source": null,
         "verified": [
           {
-            "what": "In the Ubuntu 26.04 archive",
+            "what": "In Zient's archive",
             "detail": "gnome-tweaks 49.0-1",
             "checked": "2026-12-13"
           }
@@ -1291,7 +1291,7 @@
         "gaps_source": null,
         "verified": [
           {
-            "what": "In the Ubuntu 26.04 archive",
+            "what": "In Zient's archive",
             "detail": "gnome-shell-extension-manager 0.6.5-1",
             "checked": "2026-12-13"
           }
@@ -1326,7 +1326,7 @@
         "gaps_source": null,
         "verified": [
           {
-            "what": "In the Ubuntu 26.04 archive",
+            "what": "In Zient's archive",
             "detail": "seahorse 47.0.1-3build1",
             "checked": "2026-12-13"
           }
@@ -1361,7 +1361,7 @@
         "gaps_source": null,
         "verified": [
           {
-            "what": "In the Ubuntu 26.04 archive",
+            "what": "In Zient's archive",
             "detail": "gnome-text-editor 50.0-1",
             "checked": "2026-12-13"
           }
@@ -1403,7 +1403,7 @@
             "checked": "2026-12-13"
           },
           {
-            "what": "Fallback package in the Ubuntu 26.04 archive",
+            "what": "Fallback package in Zient's archive",
             "detail": "steam-installer 1:1.0.0.85~ds-2build1, gamemode 1.8.2-2build1, mangohud 0.8.2~rc2-1",
             "checked": "2026-12-13"
           }
@@ -1449,7 +1449,7 @@
             "checked": "2026-12-13"
           },
           {
-            "what": "Fallback package in the Ubuntu 26.04 archive",
+            "what": "Fallback package in Zient's archive",
             "detail": "libreoffice 4:26.2.2.2-0ubuntu1",
             "checked": "2026-12-13"
           }
@@ -1493,7 +1493,7 @@
             "checked": "2026-12-13"
           },
           {
-            "what": "Fallback package in the Ubuntu 26.04 archive",
+            "what": "Fallback package in Zient's archive",
             "detail": "gimp 3.2.2-1",
             "checked": "2026-12-13"
           }
@@ -1537,7 +1537,7 @@
             "checked": "2026-12-13"
           },
           {
-            "what": "Fallback package in the Ubuntu 26.04 archive",
+            "what": "Fallback package in Zient's archive",
             "detail": "inkscape 1.4.3-0ubuntu2",
             "checked": "2026-12-13"
           }
@@ -1581,7 +1581,7 @@
             "checked": "2026-12-13"
           },
           {
-            "what": "Fallback package in the Ubuntu 26.04 archive",
+            "what": "Fallback package in Zient's archive",
             "detail": "krita 1:6.0.1~ufsg-0ubuntu2",
             "checked": "2026-12-13"
           }
@@ -1625,7 +1625,7 @@
             "checked": "2026-12-13"
           },
           {
-            "what": "Fallback package in the Ubuntu 26.04 archive",
+            "what": "Fallback package in Zient's archive",
             "detail": "blender 5.0.1+dfsg-1ubuntu1",
             "checked": "2026-12-13"
           }
@@ -1669,7 +1669,7 @@
             "checked": "2026-12-13"
           },
           {
-            "what": "Fallback package in the Ubuntu 26.04 archive",
+            "what": "Fallback package in Zient's archive",
             "detail": "obs-studio 32.1.0-0ubuntu3",
             "checked": "2026-12-13"
           }
@@ -1713,7 +1713,7 @@
             "checked": "2026-12-13"
           },
           {
-            "what": "Fallback package in the Ubuntu 26.04 archive",
+            "what": "Fallback package in Zient's archive",
             "detail": "vlc 3.0.23-1",
             "checked": "2026-12-13"
           }
@@ -1749,7 +1749,7 @@
       "compat": {
         "usable_for": "Email and calendar in one app.",
         "gaps": [
-          "Ubuntu's own thunderbird package is a transitional snap stub, so this entry offers the Flatpak only."
+          "The thunderbird package in the archive is a transitional snap stub, so this entry offers the Flatpak only."
         ],
         "gaps_source": "https://packages.ubuntu.com/resolute/thunderbird",
         "verified": [
@@ -1779,19 +1779,19 @@
       "version": "none",
       "status": "stable",
       "origin": "flathub",
-      "blocked": "Not in the Ubuntu 26.04 archive, and Waydroid's own instructions only cover Debian 14+/Ubuntu 26.10+ from official repositories or a third-party repository that does not list resolute. Nothing to install from here yet.",
+      "blocked": "Not in Zient's archive, and Waydroid's own instructions cover only Debian 14 or newer and releases newer than this one, from official repositories or a third-party repository that does not list resolute. Nothing to install from here yet.",
       "upstream": {
         "site": "https://docs.waydro.id/usage/install-on-desktops"
       },
       "compat": {
         "usable_for": "Android apps on a Linux desktop, once there is a supported route.",
         "gaps": [
-          "No supported install route on Ubuntu 26.04 today (checked 2026-12-13)."
+          "No supported install route on this release today (checked 2026-12-13)."
         ],
         "gaps_source": "https://docs.waydro.id/usage/install-on-desktops",
         "verified": [
           {
-            "what": "Absent from the Ubuntu 26.04 archive",
+            "what": "Absent from Zient's archive",
             "detail": "no package named waydroid in main, restricted, universe or multiverse",
             "checked": "2026-12-13"
           }
