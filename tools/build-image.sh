@@ -29,7 +29,7 @@ done
 
 command -v mkosi >/dev/null 2>&1 || die "mkosi is not installed: apt install mkosi (version 26 or newer)"
 
-version=$(mkosi --version 2>/dev/null | awk '{print $2}')
+version=$(mkosi --version 2>/dev/null | awk '{print $2}' | cut -d. -f1)
 case "$version" in
     ''|*[!0-9]*) die "cannot read the mkosi version from 'mkosi --version'" ;;
 esac
