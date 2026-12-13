@@ -100,7 +100,10 @@ def run(argv=None, catalog_path=None, page=None):
         # --- sections ---------------------------------------------------
         sidebar = Gtk.ListBox()
         sidebar.set_selection_mode(Gtk.SelectionMode.SINGLE)
+        # Our own class as well as Adwaita's: the theme styles zient-sidebar, so
+        # the window does not depend on an Adwaita class name staying put.
         sidebar.add_css_class("navigation-sidebar")
+        sidebar.add_css_class("zient-sidebar")
         scroller = Gtk.ScrolledWindow()
         scroller.set_child(sidebar)
         split.set_start_child(scroller)

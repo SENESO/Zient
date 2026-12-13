@@ -102,7 +102,11 @@ class TheWorkflow(unittest.TestCase):
         body = self.step("Install mkosi")
         self.assertIn("MinimumVersion=26", (ROOT / "mkosi.conf").read_text(encoding="utf-8"))
         self.assertIn("-ge 26", body)
-        self.assertIn("mkosi>=26", body)
+        # mkosi is not on PyPI; it is installed from a git tag into a venv.
+        self.assertIn("git+https://github.com/systemd/mkosi@v", body)
+        self.assertIn("git ls-remote --tags", body)
+        self.assertIn('installed=$(mkosi --version', body)
+        self.assertNotIn("--quiet", body)
         self.assertIn("mkosi --version", body)
         # 24.04's python is externally managed: pip there refuses a system-wide
         # install, so mkosi goes into a venv and one symlink makes it work under

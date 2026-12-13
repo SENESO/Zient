@@ -77,8 +77,9 @@ tools/vm-screenshot.sh /tmp/zient-monitor.XXXX.sock 1-desktop.png
 2. يمسح الـ toolchains المتثبتة في صورة الـ runner (`/usr/share/dotnet`،
    `/opt/hostedtoolcache`، `/usr/local/lib/android`، `/opt/ghc`، `/usr/lib/jvm`،
    وغيرها)، ويطبع الرقم الحقيقي قبل وبعد في ملخص التشغيل.
-3. يثبّت mkosi: لو أرشيف أوبنتو فيه ٢٦ أو أحدث بياخده بـ apt، وإلا بـ pip،
-   وبيطبع النسخة اللي اشتغل بيها.
+3. يثبّت mkosi: لو أرشيف أوبنتو فيه ٢٦ أو أحدث بياخده بـ apt، وإلا بياخده من
+   git tag في venv (`pip install "git+https://github.com/systemd/mkosi@v27.1"`)،
+   لأن mkosi مش على PyPI خالص. بيطبع النسخة، وبيوقف لو أقل من ٢٦.
 4. يظبّط KVM: الـ runner بيوفّر `/dev/kvm` على amd64، لكن المستخدم مش في مجموعة
    `kvm`، فالسكربت بيكتب قاعدة udev فيها `static_node=kvm` ويشغّل
    `udevadm trigger`. لو `/dev/kvm` مش موجود، الخطوة بتفشل بصوت عالي بدل ما تنزل

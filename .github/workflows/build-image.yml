@@ -132,16 +132,26 @@ jobs:
             sudo apt-get install -y mkosi
             source="apt $candidate"
           else
-            # 24.04 ships mkosi 20.2 and its Python is externally managed, so
-            # pip refuses a system-wide install. A venv under /opt with one
-            # symlink is the shortest path that keeps sudo working, because
-            # sudo resets PATH and would not see a venv in the home directory.
-            sudo apt-get install -y python3-venv
+            # mkosi is not on PyPI at all: pip is right to fail. It ships as
+            # distro packages and as a git repo, and upstream documents
+            # installing it from a tag into a venv. The tags on 13 Dec 2026 are
+            # v25, v25.1, v25.2, v25.3, v26, v27, v27.1 (git ls-remote --tags
+            # https://github.com/systemd/mkosi); v27.1 is pinned because that is
+            # the version mkosi.conf was last checked against.
+            sudo apt-get install -y python3-venv git
             sudo python3 -m venv /opt/mkosi-venv
-            sudo /opt/mkosi-venv/bin/pip install --quiet --upgrade pip
-            sudo /opt/mkosi-venv/bin/pip install --quiet "mkosi>=26"
+            sudo /opt/mkosi-venv/bin/pip install --upgrade pip
+            sudo /opt/mkosi-venv/bin/pip install "git+https://github.com/systemd/mkosi@v27.1"
             sudo ln -sf /opt/mkosi-venv/bin/mkosi /usr/local/bin/mkosi
-            source="venv /opt/mkosi-venv"
+            source="git tag v27.1"
+          fi
+          installed=$(mkosi --version | awk '{print $2}')
+          case "$installed" in
+            ''|*[!0-9]*) printf '::error::cannot read a version from "mkosi --version": %s\n' "$(mkosi --version)"; exit 1 ;;
+          esac
+          if [ "$installed" -lt 26 ]; then
+            printf '::error::mkosi %s is older than the 26 mkosi.conf requires (MinimumVersion=26)\n' "$installed"
+            exit 1
           fi
           {
             printf 'mkosi_source=%s\n' "$source"
