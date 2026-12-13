@@ -1,0 +1,32 @@
+# Calamares branding for Zient. Read by Calamares 3.3 (Ubuntu 26.04 ships
+# 3.3.14). Image paths are relative to this directory.
+#
+# Not wired to an installer yet: settings.conf and the module list live in the
+# live-image work, not in this repo's first pass.
+---
+componentName: zient
+
+productName: Zient
+shortProductName: Zient
+version: 26.04
+shortVersion: "26.04"
+versionedName: Zient 26.04 LTS
+bootLoaderEntryName: Zient
+
+productUrl: https://zient.io/
+supportUrl: https://zient.io/support
+releaseNotesUrl: https://zient.io/releases/26.04
+
+images:
+    productLogo: productLogo.png
+    productIcon: productIcon.png
+    productWelcome: wallpaper.png
+
+style:
+    sidebarBackground: "#0B0E17"
+    sidebarText: "#E6EAF2"
+    sidebarTextSelect: "#4C8DFF"
+
+strings:
+    bootLoaderEntryName: Zient
+    welcome: "Welcome to Zient"

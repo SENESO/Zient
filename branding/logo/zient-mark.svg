@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- The Z on its own, transparent background: watermark and small-size use. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" role="img" aria-label="Zient">
+  <polygon fill="#4C8DFF"
+           points="128,144 384,144 384,192 232,320 384,320 384,368 128,368 128,320 280,192 128,192"/>
+</svg>

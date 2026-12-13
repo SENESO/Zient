@@ -1,0 +1,43 @@
+{
+  "schema": 1,
+  "id": "adobe-photoshop-2021",
+  "name": "Adobe Photoshop 2021",
+  "vendor": "Adobe",
+  "kind": "creative",
+  "runtime": "neutron",
+  "arch": "win64",
+  "prefix": "adobe-photoshop-2021",
+  "status": "draft",
+  "install": {
+    "type": "exe",
+    "filename": "Photoshop_22.11.1_Install.exe",
+    "url": null,
+    "sha256": null,
+    "requires_user_file": true,
+    "notes": "Adobe ships the installer through Creative Cloud and the user's own Adobe account. Zient does not redistribute it and does not log in for the user."
+  },
+  "dll_overrides": {},
+  "steps": [
+    {
+      "action": "run",
+      "argv": ["{installer}"],
+      "note": "Hand the installer to Neutron's launcher. The prefix Neutron builds carries its own patch set and the tablet/pen support; Zient does not add winetricks verbs on top of it, because that is exactly how an Adobe prefix stops working."
+    }
+  ],
+  "launch": {
+    "exe": "C:\\Program Files\\Adobe\\Adobe Photoshop 2021\\Photoshop.exe"
+  },
+  "requirements": {
+    "min_ram_gb": 8,
+    "disk_gb": 10,
+    "gpu_vendor": ["nvidia", "amd", "intel"]
+  },
+  "tested": {
+    "zient": null,
+    "runtime_version": null,
+    "date": null,
+    "result": "not run yet",
+    "notes": "Neutron is at beta 2. Nothing here has been run against it."
+  },
+  "notes": "This recipe exists to show the shape of the third runtime, not to claim Photoshop works today. Neutron owns the prefix, the patches and the pen support; Zient owns the download, the progress bar and the launcher entry. Until runtimes.json has a command for Neutron, this recipe can be planned but not installed."
+}

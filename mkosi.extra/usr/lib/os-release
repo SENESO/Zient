@@ -1,0 +1,18 @@
+# Zient OS release information.
+# /etc/os-release is a symlink to this file (created in mkosi.postinst.chroot),
+# which is what systemd, GNOME and third-party installers read.
+# ID_LIKE keeps "ubuntu debian" so that .debs and installers that key off
+# Ubuntu keep working on Zient.
+PRETTY_NAME="Zient 26.04 LTS"
+NAME="Zient"
+VERSION_ID="26.04"
+VERSION="26.04 LTS"
+VERSION_CODENAME=resolute
+ID=zient
+ID_LIKE="ubuntu debian"
+HOME_URL="https://zient.io/"
+SUPPORT_URL="https://zient.io/support"
+BUG_REPORT_URL="https://zient.io/bugs"
+PRIVACY_POLICY_URL="https://zient.io/privacy"
+UBUNTU_CODENAME=resolute
+LOGO=zient-logo

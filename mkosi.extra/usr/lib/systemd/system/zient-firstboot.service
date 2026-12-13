@@ -1,0 +1,19 @@
+[Unit]
+Description=Zient first-boot hardware setup
+Documentation=https://zient.io/docs/firstboot
+# Runs once, on the first boot after installation, before anyone logs in.
+ConditionPathExists=!/var/lib/zient/firstboot.done
+After=local-fs.target network.target
+Wants=network.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/lib/zient/firstboot/zient-firstboot
+RemainAfterExit=yes
+StandardOutput=journal
+StandardError=journal
+# It installs packages and writes kernel command line fragments.
+TimeoutStartSec=15min
+
+[Install]
+WantedBy=multi-user.target

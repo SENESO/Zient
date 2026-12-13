@@ -1,0 +1,270 @@
+# Zient OS
+
+توزيعة لينكس مبنية على Ubuntu 26.04 LTS (Resolute Raccoon)، بواجهة GNOME 50، والوعد بتاعها إن المستخدم ميعملش حاجة: مفيش terminal، مفيش تركيب درايفر، ومفيش إعداد Wine. برامج ويندوز بتتثبت بزرار واحد.
+
+الريبو ده هو الطبقة اللي فوق أوبنتو: إعداد الصورة، البراندنج، اكتشاف الهاردوير، ومحرك الـ Wine recipes. الكيرنل والـ shim والتحديثات الأمنية بتاعة Canonical زي ما اتقرر.
+
+---
+
+## 1. حالة الريبو
+
+اللي شغال النهاردة:
+
+- `mkosi.conf` وطبقات الحزم والـ repart: mkosi 27.1 بيقراها كلها من غير أي warning، و`mkosi summary` بيطلع الإعدادات الصح.
+- كل أسماء الحزم في الطبقات التلاتة اتفحصت على فهرس أوبنتو 26.04 الحقيقي (main/restricted/universe/multiverse) النهاردة ١٣ ديسمبر ٢٠٢٦. مفيش اسم مخترع.
+- البراندنج: خمس واجهات، كل واحدة مربوطة بملف حقيقي على الديسك، والصورة اللي بتترسم اتشافت بعيني.
+- `zient-hwd`: بيقرا DMI وPCI وUSB والـ CPU، بيطلع device fingerprint ثابت، وبيحوّله لخطة من `devices.json`. اتشغّل على الجهاز اللي كتبت عليه الكود وطلع نتيجة صح.
+- `zient-firstboot`: بيوصل الاكتشاف بالفعل (modules، kernel cmdline، باكيدجات الدرايفر) وبيعمل report. اتشغّل `--dry-run` كامل.
+- `zient-wine`: schema + runner + تلات recipes. الـ install اتجرب end-to-end على wine مزيّف وwinetricks مزيّف، فالتوصيلات كلها متأكدة.
+- ٤٨ اختبار في `tests/` كلهم بيعدّوا.
+
+اللي لسه مش شغال، ومش هقول عليه شغال:
+
+- **مفيش build كامل اتعمل.** تفاصيل ليه في `docs/verification.md`. يعني الصورة نفسها ما اتولدتش ولا اتقلعت (booted).
+- **مفيش live ISO ومفيش installer.** ملفات Calamares branding موجودة، لكن `settings.conf` وقايمة الـ modules لسه. `mkosi --profile=live` بيبني filesystem بيقلع، بس مش بيفتح المثبّت لوحده.
+- **الـ plymouth theme وGRUB theme ما اتجربوش على شاشة حقيقية.** الملفات مكتوبة صح بالـ spec، بس من غير runtime حقيقي مش أقدر أقول إنهم بيظهروا صح.
+- **Wine 11 مش موجود في أوبنتو.** أوبنتو 26.04 فيها Wine 10.0. الـ recipes اللي محتاجة 11 هتفشل في الـ version check بدل ما تركّب حاجة مش هتشتغل. لازم يبقى عندنا repo.
+- **Neutron مش موصّل.** مفيش command ليه في `runtimes.json`، والـ runner بيرفض يثبّت recipe على runtime من غير command.
+- **مفيش browser افتراضي.** ده قرار مفتوح، مش سهو. التفاصيل تحت.
+
+---
+
+## 2. الشجرة
+
+```
+zient/
+├── mkosi.conf                     # إعداد الصورة الرئيسي
+├── mkosi.version                  # ImageVersion من التاريخ
+├── mkosi.conf.d/
+│   ├── 10-packages-base.conf      # الطبقة ١: النظام الأساسي
+│   ├── 20-packages-desktop.conf   # الطبقة ٢: GNOME
+│   └── 30-packages-zero-config.conf  # الطبقة ٣: طبقة الـ zero-config
+├── mkosi.repart/                  # ESP + BIOS boot + root
+├── mkosi.profiles/live/           # mkosi --profile=live: casper + calamares
+├── mkosi.postinst.chroot          # جوّه الصورة وقت البناء
+├── mkosi.extra/                   # كل اللي بيتحط فوق الحزم
+│   ├── usr/lib/os-release
+│   ├── etc/{lsb-release,zient/release,plymouth,default/grub.d}
+│   ├── usr/share/plymouth/themes/zient/
+│   ├── usr/share/grub/themes/zient/
+│   ├── usr/share/calamares/branding/zient/
+│   ├── usr/share/{pixmaps,backgrounds,icons,glib-2.0}
+│   ├── usr/lib/zient/hwd/zient-hwd          # اكتشاف الهاردوير
+│   ├── usr/lib/zient/firstboot/zient-firstboot
+│   ├── usr/lib/zient/wine/zient-wine        # محرك الـ recipes
+│   ├── usr/share/zient/hardware/devices.json
+│   ├── usr/share/zient/wine/{schema,recipes,runtimes.json}
+│   └── usr/lib/systemd/system/zient-firstboot*.{service,timer}
+├── branding/                      # مصادر التصميم + اللي لازم يتبدل
+├── docs/{decisions,verification}.md
+├── tests/                         # ٤٨ اختبار + fixtures
+├── Makefile
+└── README.md
+```
+
+---
+
+## 3. إزاي تبني
+
+محتاج mkosi 27 على الأقل (اتأكدت على 27.1). على أوبنتو 26.04 نفسه:
+
+```sh
+sudo apt install mkosi
+make summary     # يعرض الإعدادات اللي mkosi فهمها، من غير بناء
+make image       # يبني mkosi.output/zient.raw.zst
+make live        # يبني الـ live filesystem بدل الصورة
+make check       # الاختبارات كلها
+```
+
+البناء محتاج root أو unprivileged user namespaces. الحجم المتوقع للصورة النهائية: ٤ لـ ٦ جيجا مضغوطة، والـ root partition ١٥ جيجا minimum.
+
+حاجتين بيوقفوا البناء على host مش أوبنتو، أو على أوبنتو من غير باكيدجات معينة:
+
+- الـ tools tree الافتراضي بتاع mkosi هو Debian، وبيحتاج `debian-archive-keyring` على الـ host. لو مش موجود: `sudo apt install debian-archive-keyring ubuntu-keyring`.
+- `-p` في mkosi معناها `--package` مش `--profile`. البروفايل بيتفعّل بـ `--profile=live` (الـ Makefile بيعمل كده).
+
+`mkosi.conf` فيه `MinimumVersion=26` عشان أي حد على mkosi أقدم يفشل برسالة واضحة بدل ما يبني حاجة ناقصة.
+
+---
+
+## 4. طبقات الحزم
+
+التقسيم مش شكلي، كل طبقة ليها سبب:
+
+| الطبقة | الملف | فيها إيه |
+|---|---|---|
+| ١ | `10-packages-base.conf` | الكيرنل، الـ shim والـ grub، plymouth، الشبكة، أدوات النظام. مفيش أي حاجة المستخدم بيشوفها. |
+| ٢ | `20-packages-desktop.conf` | `ubuntu-desktop-minimal` (GNOME 50 كامل) + الخطوط + اللغة العربية + الأدوات اللي Zient بيضيفها. |
+| ٣ | `30-packages-zero-config.conf` | Wine، winetricks، Steam، Mesa/Vulkan، وأدوات الـ runner. |
+
+حاجتين لازم تعرفهم عن الطبقة التالتة:
+
+- **Wine في أوبنتو 10.0، إحنا عايزين 11.** السطر موجود، بس الـ recipes بتاعتنا بتقول `minimum_version: 11.0`، فالـ runner بيرفض يثبّت لحد ما Wine 11 يبقى في repo بتاعنا. ده مقصود: الفشل الواضح أرحم من prefix بيتبني على نسخة غلط.
+- **مفيش browser.** Firefox في أوبنتو 26.04 بقى snap، وسحب snapd جوّه الصورة بيجرّ معاه Snap Store branding. القرار لسه مفتوح: snapd + Firefox، ولا Firefox deb من Mozilla في repo بتاعنا، ولا Epiphany كافتراضي مؤقت. مسجّل في `docs/decisions.md` كقرار رقم ٤.
+
+---
+
+## 5. البراندنج: خمس واجهات، كل واحدة بملف
+
+| الواجهة | الملف | اللي لازم يتبدل |
+|---|---|---|
+| هوية النظام | `usr/lib/os-release` + `etc/lsb-release` + `etc/zient/release` | مفيش. القيم نهائية، بس `VERSION_CODENAME` بياخد كودنيم أوبنتو لحد ما Zient يبقى ليه كودنيم. |
+| شاشة الإقلاع | `usr/share/plymouth/themes/zient/` | `logo.png` و`pulse.png` رسومات مؤقتة. الـ `.script` نفسه هو اللي بيتحكم في الحركة. |
+| قايمة GRUB | `usr/share/grub/themes/zient/` + `usr/share/zient/boot/grub.cfg` | `background.png` (١٩٢٠×١٠٨٠) واللوجو المائي. الخط لسه Unifont؛ Inter محتاج `grub-mkfont`. |
+| المثبّت | `usr/share/calamares/branding/zient/` | `productLogo.png` و`productIcon.png` و`wallpaper.png` + الـ strings في `branding.desc`. |
+| About واللوجو | `usr/share/pixmaps/zient-logo.svg` + `icons/hicolor/scalable/apps/` | اللوجو ده placeholder هندسي (مربع بحرف Z). لازم يتصمم mark حقيقي. |
+
+اللوجو الحالي مقصود إنه بسيط: `branding/logo/zient-logo.svg` هو المصدر، وكل الـ PNGs بتتولد منه. لما اللوجو الحقيقي ييجي، تتبدل الـ SVG وتتعاد الـ renders. تفاصيل أكتر في `branding/README.md`.
+
+`mkosi.postinst.chroot` هو اللي بينسخ الـ GRUB theme والـ menu جوّه الـ ESP، لأن الـ grub الموقّع مش بيقرا من الـ root filesystem.
+
+---
+
+## 6. اكتشاف الهاردوير
+
+`zient-hwd` بيقرا:
+
+- **DMI**: الموديل نفسه (`product_name`, `board_name`, `sys_vendor`, `chassis_type`)، مش الشيبسيت.
+- **PCI**: كل جهاز بـ vendor:device + الـ class. الـ class هو الفرق بين "فيه شريحة Intel" و"فيه كارت شاشة Intel".
+- **USB** و**CPU flags** و**kernel** و**Secure Boot state**.
+
+بيطلع `device_id` ثابت (١٦ حرف hex) من الموديل + IDs الأجهزة، مش من الـ driver ولا من الـ kernel. يعني نفس اللابتوب بيفضل نفس الـ id بعد تحديث الكيرنل.
+
+بعد كده بيطابق `devices.json`:
+
+```json
+{"id": "nvidia", "priority": 80, "profile": "nvidia",
+ "match": {"pci": [{"vendor": "10de", "class": "03"}]}}
+```
+
+القاعدة بتشتغل لما كل مفتاح في `match` يتحقق. جوّه المفتاح الواحد القايمة OR، وبين المفاتيح AND. ده اللي بيخلي "لابتوب فيه NVIDIA" قاعدتين بيتجمعوا، مش قاعدة واحدة بشرط مركّب.
+
+الخطة الناتجة بتفصل بين حاجتين:
+
+- `kernel_cmdline`: بيتطبق فعلًا.
+- `suggested_cmdline`: بيتقال بس. مثال: `mem_sleep_default=deep` مقترح مش مطبق، لأن على أجهزة ٢٠٢٤+ ممكن s2idle هو الصح وdeep بيكسر الـ resume.
+
+إضافة جهاز جديد: سطر في `devices.json` واختبار في `tests/test_hwd.py`. مفيش كود بيتغير.
+
+---
+
+## 7. محرك الـ Wine
+
+فكرة الـ recipe مش إنها "إعدادات Wine"، إنها وصف كامل لبرنامج واحد:
+
+```
+schema (JSON Schema 2020-12) → recipes/*.json → zient-wine
+```
+
+الأوامر:
+
+```sh
+zient-wine list
+zient-wine show office-2016
+zient-wine check office-2016     # إيه اللي هيمنعه يشتغل هنا
+zient-wine plan office-2016      # الأوامر بالحرف، من غير تنفيذ
+zient-wine install office-2016 --yes
+zient-wine run office-2016
+zient-wine doctor
+```
+
+الـ runner بيرفض يثبّت لو:
+
+- الـ recipe `draft` أو `broken`،
+- مفيش `sha256` للمثبّت،
+- المثبّت licensed ومش موجود في `--source-dir`،
+- الـ runtime ليه `command: null`،
+- نسخة Wine أقل من المطلوب،
+- الـ checksum مش مطابق (ده مش بيتخطى بـ `--allow-unverified`، لأن معناه الملف مش اللي الـ recipe بتتكلم عنه).
+
+التلات recipes الموجودة:
+
+| الـ recipe | Runtime | الحالة | ملاحظة |
+|---|---|---|---|
+| `game-elden-ring` | Proton (Steam) | testing | appid 1245620 متأكد من Steam API. الـ anti-cheat بيشتغل عبر Steam runtime. |
+| `office-2016` | Wine 11 | draft | Office 2016 هو آخر Office بيركب على Wine. 2019 و2021 Click-to-Run ومش بيركبوا. |
+| `adobe-photoshop-2021` | Neutron | draft | Neutron هو اللي بيملك الـ prefix والـ patches. إحنا بنملك التحميل والزرار. |
+
+`runtimes.json` هو المكان اللي بيتغير فيه الـ runtime من غير ما تلمس ١٠٠ recipe. `neutron` فيه `command: null` عن قصد: مش عارف الـ CLI بتاعه، ومش هخمّنه.
+
+---
+
+## 8. أول boot
+
+`zient-firstboot.service` بيشتغل مرة واحدة، قبل أي login:
+
+1. بيشغّل `zient-hwd` ويحفظ البصمة في `/var/lib/zient/hardware.json`.
+2. بيحوّل البروفايلات لخطوات.
+3. بينفّذ: modules، kernel cmdline quirks، وباكيدجات الدرايفر.
+4. بيكتب `/var/lib/zient/report.txt` اللي بيتقرا بالعين.
+5. لو الباكيدجات مش راضية تتركب (شبكة مقطوعة مثلًا)، بيسيب marker ويفعّل `zient-firstboot-retry.timer` كل ٣٠ دقيقة. ما بيسيبش لابتوب من غير Wi-Fi وهو ساكت.
+
+`--dry-run` بيطبع كل خطوة من غير ما يلمس حاجة، وده اللي بيتجرب في الـ CI.
+
+---
+
+## 9. Secure Boot
+
+السلسلة كلها من Canonical، زي ما اتقرر:
+
+```
+shim (Microsoft-signed) → grub (Canonical-signed) → kernel (Canonical-signed)
+```
+
+في mkosi ده معناه:
+
+```ini
+Bootloader=grub-signed
+ShimBootloader=signed
+UnifiedKernelImages=none
+```
+
+`UnifiedKernelImages=none` مش تفصيلة صغيرة: لو خليتها `auto`، mkosi هيبني UKI بنفسه، والـ UKI دي مش موقّعة، والـ shim الموقّع هيرفضها. فبنستخدم Type 1 entries: الـ vmlinuz الموقّع من Canonical + initrd، والـ grub بيعملهم تحميل.
+
+اللي بيكسر السلسلة دي: أي موديول out-of-tree (NVIDIA، Broadcom). ده محتاج MOK enrollment، يعني شاشة زرقاء مرة واحدة وباسورد. `devices.json` بيقول ده صريح في ملاحظات البروفايلات دي، و`zient-firstboot` بيسجّل فشل تحميل الموديول بدل ما يسيبه صامت.
+
+---
+
+## 10. اللي اتأكدت منه واللي لأ
+
+اتأكدت:
+
+- mkosi 27.1 بيقرا الإعدادات كلها، `mkosi summary` نضيف من غير warnings.
+- كل أسماء الحزم موجودة فعلًا في أوبنتو 26.04 amd64 (٧٥٣١٧ باكيدج اتقرا الفهرس بتاعهم).
+- إصدارات: `gnome-shell` 50.1، `linux-generic` 7.0.0-14.14، `calamares` 3.3.14، `wine64` 10.0، `steam-installer` 1.0.0.85.
+- الـ recipes التلاتة بيعدّوا على الـ JSON Schema (draft 2020-12).
+- الـ runner بيثبّت recipe كاملة على wine وwinetricks مزيّفين: prefix، overrides، installer args، launcher `.desktop`.
+- `zient-hwd` اشتغل على جهاز حقيقي وطلع بصمة وخطة.
+- الـ branding: الصور rendered واتشافت، والـ YAML والـ INI والـ plymouth script اتفحصوا.
+
+ما اتأكدتش:
+
+- **البناء الكامل.** السبب والتفاصيل في `docs/verification.md`.
+- إن الصورة بتقلع على جهاز حقيقي، أو إن Secure Boot بيقبلها.
+- إن شاشة plymouth أو قايمة GRUB بتظهر صح.
+- إن Calamares بيقرا الـ branding (محتاج installer كامل).
+
+---
+
+## 11. أول حاجة تتصلح
+
+**بناء الصورة نفسها مرة واحدة، على جهاز حقيقي، والتأكد إنها بتقلع.**
+
+كل حاجة تانية في الريبو ده مبنية على افتراضات mkosi، والافتراض الوحيد اللي بيوقف كل حاجة تانية هو إن الصورة بتطلع bootable. الخطوات:
+
+1. على جهاز فيه أوبنتو 26.04 وroot: `sudo apt install mkosi && make image`.
+2. `qemu-system-x86_64` بالصورة، مع OVMF عشان Secure Boot يبقى مضبوط فعلًا.
+3. لو قلعت: بص على `/efi` جوّه الصورة، لازم تلاقي `EFI/BOOT/BOOTX64.EFI` (shim)، `EFI/BOOT/grubx64.EFI` (grub موقّع)، `EFI/ubuntu/grub.cfg`، `grub/grub.cfg`، `grub/themes/zient/`.
+4. لو ما قلعتش: أول log هو `mkosi.output/`، وأغلب الاحتمال إن mkosi مش لاقي الـ signed grub أو الـ kernel مش موقّع بالطريقة اللي بيفهمها.
+
+بعد كده، بالترتيب: installer (Calamares settings + modules)، بعدها repo الحزم ومفتاحه، بعدها Wine 11، بعدها لوحة اكتشاف الهاردوير الحقيقية.
+
+---
+
+## 12. قرارات لسه مفتوحة
+
+1. الـ browser الافتراضي (snap ولا deb من Mozilla ولا Epiphany).
+2. كودنيم Zient نفسه (`VERSION_CODENAME` بياخد `resolute` مؤقتًا).
+3. قايمة إزالة علامات Canonical: `ubuntu-pro-client`، `ubuntu-report`، plymouth theme بتاع أوبنتو، وأيقونات. Canonical IPRights Policy بتطلب الإزالة قبل أي redistribution، والقايمة دي محتاجة مراجعة بند بند.
+4. `InitrdProfiles=plymouth` بيحط plymouth في الـ initrd، بس الثيم جوّه الـ initrd لسه stock. الحل: `zient-plymouth-theme` كـ .deb في `InitrdPackages`.
+5. `update-grub` مش بيحدّث قايمة الـ ESP. تغيير الـ kernel cmdline بعد التثبيت محتاج أداة `zient-boot sync` لسه مش موجودة.

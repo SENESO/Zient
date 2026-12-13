@@ -1,0 +1,41 @@
+{
+  "schema": 1,
+  "id": "test-app",
+  "name": "Test App",
+  "vendor": "Zient",
+  "kind": "utility",
+  "runtime": "wine-staging",
+  "arch": "win64",
+  "winver": "win10",
+  "status": "testing",
+  "install": {
+    "type": "exe",
+    "filename": "installer.exe",
+    "url": null,
+    "sha256": "57ff9da9b90ff017e8ac539c1521f8ba82a28404de9310e7cb09e08eadc9477d",
+    "requires_user_file": true,
+    "silent_args": [
+      "/S"
+    ]
+  },
+  "dll_overrides": {
+    "testdll": "native,builtin"
+  },
+  "winetricks": [
+    "corefonts"
+  ],
+  "steps": [
+    {
+      "action": "registry",
+      "key": "HKCU\\Software\\Test",
+      "name": "Installed",
+      "value": "1"
+    }
+  ],
+  "launch": {
+    "exe": "C:\\Test\\test.exe"
+  },
+  "tested": {
+    "result": "not run yet"
+  }
+}

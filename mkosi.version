@@ -1,0 +1,4 @@
+#!/bin/sh
+# Feeds ImageVersion= during configuration parsing. Date-based so two builds
+# from different days never collide in the output directory.
+echo "26.04.$(date -u +%Y%m%d)"

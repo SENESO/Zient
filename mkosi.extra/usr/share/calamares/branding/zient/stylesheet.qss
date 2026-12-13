@@ -1,0 +1,36 @@
+/* Calamares styling for Zient. Keep it small: Calamares' own layout does the
+   work, this only sets the colours and the button shape. */
+
+QWidget {
+    color: #E6EAF2;
+    background-color: #0B0E17;
+}
+
+QPushButton {
+    background-color: #1B2334;
+    border: 1px solid #2B3550;
+    border-radius: 6px;
+    padding: 8px 18px;
+    color: #E6EAF2;
+}
+
+QPushButton:hover {
+    background-color: #232D45;
+}
+
+QPushButton:default {
+    background-color: #4C8DFF;
+    border-color: #4C8DFF;
+    color: #FFFFFF;
+}
+
+QProgressBar {
+    border: 1px solid #2B3550;
+    border-radius: 4px;
+    background: #151A26;
+    text-align: center;
+}
+
+QProgressBar::chunk {
+    background-color: #4C8DFF;
+}

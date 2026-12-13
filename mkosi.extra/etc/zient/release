@@ -1,0 +1,8 @@
+# Machine-readable Zient release facts. Anything that needs to know "which
+# Zient is this" reads this file, not os-release.
+ZIENT_VERSION=26.04
+ZIENT_SERIES=resolute
+ZIENT_CHANNEL=stable
+ZIENT_REPO_APT=https://repo.zient.io/apt
+ZIENT_REPO_KEYRING=/usr/share/keyrings/zient-archive-keyring.gpg
+ZIENT_HWDATA=/usr/share/zient/hardware/devices.json

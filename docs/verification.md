@@ -1,0 +1,148 @@
+# إيه اللي اتأكدت منه، وإزاي، وإيه اللي لأ
+
+التاريخ: ١٣ ديسمبر ٢٠٢٦. البيئة: Ubuntu 22.04 container، من غير root، Python 3.10.
+
+---
+
+## اللي اتعمل فعلًا
+
+### ١. إعداد mkosi
+
+```
+$ PYTHONPATH=<mkosi v27.1 source> python3 -m mkosi summary
+exit=0, no output on stderr
+```
+
+النتيجة: `Release: resolute`، `Repositories: restricted universe multiverse`، `Bootloader: grub-signed`، `ShimBootloader: signed`، `UnifiedKernelImages: none`، `Initrd Profiles: plymouth`، `Image Version: 26.04.20261213` (من `mkosi.version`)، `Repart Directories: mkosi.repart`، `Checksum: yes`. مفيش أي warning عن setting مش معروف.
+
+ده معناه إن الـ syntax صح بالنسبة لـ 27.1، ومش معناه إن البناء هينجح.
+
+### ٢. أسماء الحزم
+
+نزّلت فهارس أوبنتو 26.04 الحقيقية (main 1.8MB، restricted 188KB، universe 20MB، multiverse 352KB) وقرأت ٧٥٣١٧ اسم باكيدج. كل اسم في الطبقات التلاتة اتفحص واحد واحد. اللي طلع مش موجود واتشال:
+
+| الاسم القديم | البديل |
+|---|---|
+| `p7zip-full` | `7zip` |
+| `policykit-1` | `pkexec` + `polkitd` |
+| `steam` | `steam-installer` |
+| `bcmwl-kernel-source` | `broadcom-sta-dkms` |
+| `umu-launcher` | مش موجود في أوبنتو خالص |
+| `bottles` | مش موجود (Flatpak بس) |
+| `fonts-noto-arabic` | العربي في `fonts-noto-core` |
+
+### ٣. الـ recipes
+
+```
+$ python3 -c "jsonschema.Draft202012Validator.check_schema(schema)"
+schema is valid draft 2020-12
+
+$ zient-wine validate
+adobe-photoshop-2021: ok
+game-elden-ring: ok
+office-2016: ok
+```
+
+`game-elden-ring` اتأكد من Steam store API: appid 1245620، الاسم `ELDEN RING`، Windows بس (مفيش Linux build)، ١٢ جيجا RAM، ٦٠ جيجا مساحة.
+
+### ٤. الـ runner
+
+`tests/test_wine.py` بيثبّت recipe كاملة على `wine` و`winetricks` مزيّفين (shell scripts بتسجّل الأوامر). اللي اتأكد:
+
+- prefix بيتعمل تحت `--prefix-root`.
+- `wineboot -u`، `reg add ... Version`، `DllOverrides`، `winetricks -q corefonts`، installer بالـ silent args، والـ registry step، كلهم بيتنفذوا بالترتيب.
+- launcher `.desktop` بيتكتب بـ `Exec=zient-wine run test-app`.
+- checksum mismatch بيرفض حتى مع `--allow-unverified`.
+- recipe `draft` بيترفض.
+- runtime بـ `command: null` بيترفض في `plan` وفي `install`.
+- `plan` مش بيعمل أي حاجة على الديسك.
+
+### ٥. اكتشاف الهاردوير
+
+اتشغّل على الجهاز اللي اتكتب عليه الكود (VM): طلع `device id 58bf55c8d374a4fd`، `Cloud Hypervisor cloud-hypervisor`، مفيش GPU، والخطة `vm` بباكيدج `spice-vdagent`. اتأكدت إن جهاز إيثرنت Intel مش بيتحسب GPU (الـ class هو الفرق).
+
+`tests/test_hwd.py` بيغطي: NVIDIA GPU، Intel GPU، Intel ethernet، Broadcom Wi-Fi مقابل تخزين Broadcom، chassis لابتوب، كشف VM، الـ fallback، ودمج بروفايلين للابتوب بـ NVIDIA.
+
+### ٦. أول boot
+
+```
+$ zient-firstboot --dry-run --root /tmp/fbtest/root --state-dir /tmp/fbtest/state
+planned 1 actions: package:spice-vdagent
+report written to /tmp/fbtest/state/report.txt
+dry run: no marker written
+```
+
+### ٧. البراندنج
+
+الصور اترندرت بـ ImageMagick من الـ SVG واتشافت بعيني: اللوجو (مربع داكن بـ Z أزرق) والـ wallpaper (تدرّج داكن + اللوجو المائي بشفافية ١٠٪). أول render كان فيه مربع غامق باين حوالين اللوجو المائي، واتصلح بعمل نسخة من الـ mark من غير خلفية.
+
+`tests/test_branding.py` بيتأكد إن كل صورة مذكورة في `theme.txt` أو `zient.script` أو `branding.desc` موجودة فعلًا، وإن `os-release` متسق مع `lsb-release`، وإن الـ gschema override بيتقرا.
+
+### ٨. الاختبارات كلها
+
+```
+$ ./tests/run.sh
+48 tests, OK
+```
+
+---
+
+## اللي ما اتعملش، وليه
+
+### البناء الكامل
+
+اتجرب فعلًا، واتوقف لأسباب في البيئة مش في الريبو:
+
+1. `mkosi build` الأول فشل بـ `ToolsTree=none` (قيمة مش موجودة؛ mkosi بيقرا الـ ToolsTree كمسار).
+2. مع `ToolsTree=default` فشل لأن الـ tools tree بتاع Debian محتاج `debian-archive-keyring` على الـ host، والملف مش موجود (`/usr/share/keyrings/debian-archive-keyring.gpg` غايب)، ومفيش root لتركيبه.
+3. مع `ToolsTreeDistribution=ubuntu` + `ToolsTreeRelease=resolute` البناء بدأ فعلًا ونزّل حزم الـ tools tree من أرشيف أوبنتو، بس الجلسة قُتلت لأن الـ container بيقتل العمليات المنفصلة بعد كل أمر، ومفيش وقت كفاية لبناء كامل جوّه الجلسة.
+
+يعني: **الصورة ما اتولدتش**. الافتراض الأساسي (إن mkosi بيطلّع صورة bootable بالسلسلة الموقّعة) لسه افتراض.
+
+### إعداد مقترح لأول بناء حقيقي
+
+على أوبنتو 26.04 بـ root:
+
+```sh
+sudo apt install mkosi
+make image
+```
+
+ولو الـ host مش أوبنتو، أو الـ tools tree فشل في الـ keyring، ضيف لـ `mkosi.conf`:
+
+```ini
+[Build]
+ToolsTreePackages=debian-archive-keyring ubuntu-keyring
+```
+
+### حاجة اتصلحت أثناء التحقق
+
+الـ Makefile كان بيكتب `mkosi -p live`، و`-p` في mkosi معناها `--package` مش `--profile`، فكانت بتضيف باكيدج اسمه `live` بدل ما تفعّل البروفايل. اتأكدت من ده بـ `mkosi summary` (البروفايل ماكانش بيتحمّل و`calamares` مش في القايمة)، واتصلحت لـ `--profile=live` واتأكدت إن `calamares` بقى موجود.
+
+### حاجات تانية ما اتجربتش
+
+- plymouth: مفيش plymouth runtime في البيئة. الـ `.script` مكتوب بالـ spec بس مش متأكد ١٠٠٪ من الـ syntax.
+- GRUB theme: مفيش grub. الـ `theme.txt` متأكد من شكله بس مش من إنه بيترندر.
+- Calamares: الـ `branding.desc` اتقرا بـ PyYAML، بس Calamares نفسه مش موجود.
+- boot على جهاز حقيقي: مفيش.
+
+---
+
+## إزاي تعيد اللي اتعمل
+
+```sh
+./tests/run.sh                 # الاختبارات + validate + shell syntax
+mkosi summary                  # إعداد mkosi
+zient-hwd --explain            # البصمة والخطة على جهازك
+zient-wine doctor              # حالة الـ Wine stack
+```
+
+لفحص أسماء الحزم تاني بعد أي تعديل:
+
+```sh
+for c in main restricted universe multiverse; do
+  curl -sO "http://archive.ubuntu.com/ubuntu/dists/resolute/$c/binary-amd64/Packages.gz"
+  zcat "Packages.gz" | grep '^Package: ' | sed 's/^Package: //'
+done | sort -u > /tmp/allpkgs.txt
+grep -vxFf /tmp/allpkgs.txt <(grep -rh '^    ' mkosi.conf.d/*.conf | tr -d ' ')
+```

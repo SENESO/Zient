@@ -1,0 +1,37 @@
+{
+  "schema": 1,
+  "note": "The runtimes a recipe can name. A runtime is a kind plus a command template; the runner fills the placeholders. Recipes never call Wine directly, so replacing the Wine underneath is one edit here, not a hundred recipe edits.",
+  "runtimes": {
+    "proton": {
+      "kind": "steam",
+      "description": "Valve Proton, through the Steam client.",
+      "command": ["steam", "-applaunch", "{appid}"],
+      "requires": ["steam-installer"],
+      "notes": [
+        "Proton's version is chosen per title in Steam's compatibility settings. Zient cannot pin it from outside Steam without replacing the client.",
+        "Proton outside Steam needs umu-launcher. Ubuntu 26.04 does not package it (checked 13 December 2026), so it has to come from Zient's own repository."
+      ]
+    },
+    "wine-staging": {
+      "kind": "wine",
+      "description": "Wine 11 with the staging patchset, from Zient's repository.",
+      "command": ["{wine}", "{exe}"],
+      "env": {"WINEDEBUG": "-all"},
+      "requires": ["wine64"],
+      "minimum_version": "11.0",
+      "notes": [
+        "Ubuntu 26.04 ships Wine 10.0 (10.0~repack-12ubuntu1). Zient's repo is where 11 comes from; until it exists, `zient-wine check` reports the version mismatch and install refuses."
+      ]
+    },
+    "neutron": {
+      "kind": "external",
+      "description": "Neutron, the Wine distribution built for the Adobe suite (LGPL, beta 2, December 2026).",
+      "command": null,
+      "requires": [],
+      "notes": [
+        "Neutron ships its own launcher and its own Wine build (11.10 plus roughly 260 patches). Its command line is not documented in this repo yet, so `command` is null on purpose.",
+        "Recipes on this runtime can be listed, shown, checked and planned. Install refuses until `command` is filled in, because guessing a launcher's arguments is how a recipe silently installs the wrong thing."
+      ]
+    }
+  }
+}

@@ -1,0 +1,10 @@
+[Unit]
+Description=Retry Zient first-boot package installs until they succeed
+
+[Timer]
+OnBootSec=3min
+OnUnitActiveSec=30min
+Unit=zient-firstboot-retry.service
+
+[Install]
+WantedBy=timers.target

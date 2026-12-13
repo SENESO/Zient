@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Zient placeholder mark. Not final artwork: see branding/README.md.
+     512x512 master. The Z is drawn as a polygon, not text, so it renders
+     identically everywhere and does not depend on a font being installed. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" role="img" aria-label="Zient">
+  <rect x="0" y="0" width="512" height="512" rx="112" ry="112" fill="#0B0E17"/>
+  <rect x="1" y="1" width="510" height="510" rx="111" ry="111" fill="none" stroke="#232B3D" stroke-width="2"/>
+  <polygon fill="#4C8DFF"
+           points="128,144 384,144 384,192 232,320 384,320 384,368 128,368 128,320 280,192 128,192"/>
+</svg>

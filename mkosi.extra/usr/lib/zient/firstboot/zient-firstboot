@@ -1,0 +1,277 @@
+#!/usr/bin/env python3
+"""zient-firstboot - the part of Zient that makes the promise "the user does nothing".
+
+It runs once, on the first boot after installation, as root:
+
+  1. reads the machine with zient-hwd and stores the fingerprint
+  2. turns the matched profiles into a list of actions
+  3. applies them: loads modules, writes kernel command line quirks, installs the
+     driver packages the machine needs
+  4. writes a report a human can read, and only then marks itself done
+
+If step 3 cannot finish (no network, repo down), it leaves a marker and enables
+zient-firstboot-retry.timer instead of failing silently and leaving a laptop
+without Wi-Fi.
+
+Options:
+    --dry-run        print the actions and change nothing
+    --retry          only retry the package installs that are still pending
+    --root DIR       apply file writes under DIR (tests, rescue)
+    --state-dir DIR  where the fingerprint, report and markers live
+"""
+
+import argparse
+import json
+import os
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+
+HWD = os.environ.get("ZIENT_HWD", "/usr/lib/zient/hwd/zient-hwd")
+DEFAULT_STATE = "/var/lib/zient"
+LOG_NAME = "firstboot.log"
+
+
+class Log:
+    def __init__(self, path=None):
+        self.path = path
+        self.lines = []
+
+    def __call__(self, message):
+        self.lines.append(message)
+        print(message)
+        if self.path:
+            try:
+                self.path.parent.mkdir(parents=True, exist_ok=True)
+                with self.path.open("a", encoding="utf-8") as handle:
+                    handle.write(message + "\n")
+            except OSError:
+                pass
+
+
+def load_facts(state_dir, log):
+    """Run zient-hwd and return its JSON. Raises RuntimeError on failure."""
+    try:
+        result = subprocess.run([HWD, "--json"], capture_output=True, text=True, timeout=120)
+    except (OSError, subprocess.TimeoutExpired) as error:
+        raise RuntimeError(f"could not run {HWD}: {error}") from error
+    if result.returncode != 0:
+        raise RuntimeError(f"{HWD} exited {result.returncode}: {result.stderr.strip()}")
+    facts = json.loads(result.stdout)
+    (state_dir / "hardware.json").write_text(json.dumps(facts, indent=2, sort_keys=True) + "\n")
+    log(f"fingerprint {facts['device_id']} from {HWD}")
+    return facts
+
+
+def plan_actions(facts):
+    """Turn the merged plan into a flat, ordered list of actions.
+
+    Pure function: no I/O, no side effects, so it can be tested on its own.
+    """
+    plan = facts["plan"]
+    actions = []
+
+    for module in plan.get("modules", []):
+        actions.append({"kind": "module", "name": module})
+
+    for arg in plan.get("kernel_cmdline", []):
+        actions.append({"kind": "cmdline", "arg": arg})
+
+    for package in plan.get("packages", []):
+        actions.append({"kind": "package", "name": package})
+
+    return actions
+
+
+def package_installed(name, root="/"):
+    """Is this package already installed? dpkg-query is the source of truth."""
+    dpkg = shutil.which("dpkg-query")
+    if not dpkg:
+        return False
+    result = subprocess.run(
+        [dpkg, "-W", "-f=${Status}", name],
+        capture_output=True,
+        text=True,
+        env={**os.environ, "DPKG_ADMINDIR": str(Path(root) / "var/lib/dpkg")},
+    )
+    return result.returncode == 0 and "install ok installed" in result.stdout
+
+
+def write_file(path, content, root="/", mode=0o644):
+    target = Path(root) / path.lstrip("/")
+    target.parent.mkdir(parents=True, exist_ok=True)
+    target.write_text(content, encoding="utf-8")
+    os.chmod(target, mode)
+    return target
+
+
+def apply(actions, root, state_dir, dry_run, log):
+    """Execute the actions. Returns the list of packages that still need installing."""
+    pending = []
+
+    modules = [a["name"] for a in actions if a["kind"] == "module"]
+    if modules:
+        body = "# Written by zient-firstboot from the Zient hardware database.\n"
+        body += "".join(f"{name}\n" for name in modules)
+        if dry_run:
+            log(f"[dry-run] would write /etc/modules-load.d/zient.conf with {len(modules)} modules")
+        else:
+            write_file("/etc/modules-load.d/zient.conf", body, root=root)
+            log(f"wrote /etc/modules-load.d/zient.conf: {' '.join(modules)}")
+            for name in modules:
+                modprobe = shutil.which("modprobe")
+                if not modprobe:
+                    log(f"  modprobe not found, skipping load of {name}")
+                    continue
+                result = subprocess.run([modprobe, name], capture_output=True, text=True)
+                if result.returncode == 0:
+                    log(f"  loaded module {name}")
+                else:
+                    # A module that will not load is the Secure Boot / MOK case.
+                    log(f"  FAILED to load {name}: {result.stderr.strip()}")
+
+    cmdline = [a["arg"] for a in actions if a["kind"] == "cmdline"]
+    if cmdline:
+        body = (
+            "# Written by zient-firstboot from the Zient hardware database.\n"
+            "# These take effect the next time the boot menu is regenerated.\n"
+            'GRUB_CMDLINE_LINUX_DEFAULT="$GRUB_CMDLINE_LINUX_DEFAULT ' + " ".join(cmdline) + '"\n'
+        )
+        if dry_run:
+            log(f"[dry-run] would add to the kernel command line: {' '.join(cmdline)}")
+        else:
+            write_file("/etc/default/grub.d/90-zient-quirks.cfg", body, root=root)
+            write_file("/etc/kernel/cmdline", " ".join(cmdline) + "\n", root=root)
+            log(f"wrote kernel command line quirks: {' '.join(cmdline)}")
+            log(
+                "  note: the boot menu on the ESP is not regenerated by update-grub. "
+                "Rebuild it with the installer or by reinstalling; this is a known gap."
+            )
+
+    packages = [a["name"] for a in actions if a["kind"] == "package"]
+    missing = [name for name in packages if not package_installed(name, root=root)]
+    if missing:
+        if dry_run:
+            log(f"[dry-run] would install: {' '.join(missing)}")
+            pending.extend(missing)
+        else:
+            apt = shutil.which("apt-get")
+            if not apt:
+                log("apt-get not found, cannot install packages")
+                pending.extend(missing)
+            else:
+                log(f"installing: {' '.join(missing)}")
+                result = subprocess.run(
+                    [
+                        apt,
+                        "-y",
+                        "-o", "Dpkg::Options::=--force-confdef",
+                        "-o", "Dpkg::Options::=--force-confold",
+                        "install",
+                        *missing,
+                    ],
+                    capture_output=True,
+                    text=True,
+                )
+                if result.returncode == 0:
+                    log(f"installed: {' '.join(missing)}")
+                else:
+                    tail = (result.stderr or result.stdout).strip().splitlines()[-5:]
+                    log("install failed, will retry on the timer: " + " | ".join(tail))
+                    pending.extend(missing)
+    else:
+        log("all driver packages already present")
+
+    return pending
+
+
+def write_report(facts, pending, state_dir, log, dry_run=False):
+    plan = facts["plan"]
+    lines = [
+        "Zient first boot report",
+        "=======================",
+        "",
+        f"device id     {facts['device_id']}",
+        f"machine       {(facts.get('dmi') or {}).get('vendor', '')} {(facts.get('dmi') or {}).get('product', '')}".strip(),
+        f"kernel        {facts['host']['kernel']}",
+        f"secure boot   {'on' if facts['host']['secure_boot'] else 'off' if facts['host']['secure_boot'] is False else 'unknown'}",
+        "",
+        f"profiles      {', '.join(plan['profiles']) or 'none'}",
+        f"support       {plan['support']}",
+        f"packages      {', '.join(plan['packages']) or 'none'}",
+        f"modules       {', '.join(plan['modules']) or 'none'}",
+        f"cmdline       {', '.join(plan['kernel_cmdline']) or 'none'}",
+    ]
+    if plan.get("suggested_cmdline"):
+        lines.append(f"suggested     {', '.join(plan['suggested_cmdline'])} (not applied)")
+    lines.append("")
+    for note in plan.get("notes", []):
+        lines.append(f"note: {note}")
+    if pending:
+        lines.append("")
+        if dry_run:
+            lines.append(f"would install {' '.join(pending)} (dry run, nothing changed)")
+        else:
+            lines.append(f"pending       {' '.join(pending)}")
+            lines.append("              the retry timer will keep trying every 30 minutes")
+    text = "\n".join(lines) + "\n"
+    (state_dir / "report.txt").write_text(text)
+    log(f"report written to {state_dir / 'report.txt'}")
+    return text
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(prog="zient-firstboot", description=__doc__.splitlines()[0])
+    parser.add_argument("--dry-run", action="store_true", help="print the actions, change nothing")
+    parser.add_argument("--retry", action="store_true", help="only retry pending package installs")
+    parser.add_argument("--root", default="/", help="apply file writes under this directory")
+    parser.add_argument("--state-dir", default=DEFAULT_STATE, help="state directory")
+    parser.add_argument("--hwd", default=None, help="path to zient-hwd (tests)")
+    args = parser.parse_args(argv)
+
+    if args.hwd:
+        global HWD
+        HWD = args.hwd
+
+    state_dir = Path(args.state_dir)
+    state_dir.mkdir(parents=True, exist_ok=True)
+    log = Log(state_dir / LOG_NAME)
+    done = state_dir / "firstboot.done"
+    pending_file = state_dir / "firstboot.pending"
+
+    log(f"zient-firstboot start (root={args.root}, dry_run={args.dry_run}, retry={args.retry})")
+
+    if done.exists() and not args.retry:
+        log("already done, nothing to do")
+        return 0
+
+    try:
+        facts = load_facts(state_dir, log)
+    except (RuntimeError, json.JSONDecodeError) as error:
+        log(f"hardware detection failed: {error}")
+        return 1
+
+    actions = plan_actions(facts)
+    log(f"planned {len(actions)} actions: " + ", ".join(f"{a['kind']}:{a.get('name') or a.get('arg')}" for a in actions))
+
+    pending = apply(actions, args.root, state_dir, args.dry_run, log)
+    write_report(facts, pending, state_dir, log, dry_run=args.dry_run)
+
+    if args.dry_run:
+        log("dry run: no marker written")
+        return 0
+
+    if pending:
+        pending_file.write_text(" ".join(pending) + "\n")
+        log("finished with pending packages; retry timer will run")
+        return 3
+
+    pending_file.unlink(missing_ok=True)
+    done.write_text("ok\n")
+    log("first boot finished")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

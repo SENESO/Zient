@@ -1,0 +1,33 @@
+{
+  "schema": 1,
+  "id": "game-elden-ring",
+  "name": "ELDEN RING",
+  "vendor": "FromSoftware",
+  "kind": "game",
+  "runtime": "proton",
+  "arch": "win64",
+  "status": "testing",
+  "install": {
+    "type": "steam",
+    "appid": 1245620,
+    "requires_user_file": false,
+    "notes": "Steam appid 1245620, checked against the Steam store API on 2026-12-13: name 'ELDEN RING', Windows only (no Linux build), minimum 12 GB RAM, 60 GB disk. Steam installs the game; Proton runs it."
+  },
+  "launch": {
+    "exe": "steam",
+    "args": ["-applaunch", "1245620"]
+  },
+  "requirements": {
+    "min_ram_gb": 12,
+    "disk_gb": 60,
+    "gpu_vendor": ["nvidia", "amd", "intel"]
+  },
+  "tested": {
+    "zient": null,
+    "runtime_version": "Proton 11",
+    "date": null,
+    "result": "not run yet",
+    "notes": "Nothing in this repo has been run on real hardware yet. The appid and the requirements are verified; the Proton behaviour is not."
+  },
+  "notes": "The game's anti-cheat is Easy Anti-Cheat in its Proton-supported mode. That works through Steam's runtime, and it is also why this recipe must not be reimplemented on plain Wine: EAC needs the Steam runtime around it."
+}

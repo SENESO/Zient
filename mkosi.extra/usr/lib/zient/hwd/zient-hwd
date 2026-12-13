@@ -1,0 +1,408 @@
+#!/usr/bin/env python3
+"""zient-hwd - read this machine's hardware and turn it into a device fingerprint.
+
+What it reads: DMI (the machine model, not the chipset), PCI ids, USB ids, the
+CPU and its flags, the kernel, the firmware mode and Secure Boot state.
+
+What it does with that: maps the fingerprint to profiles in the Zient hardware
+database (which kernel, which driver packages, which modules, which kernel
+command line quirks) and prints a plan.
+
+What it does NOT do: change anything. It needs no root and writes no files.
+zient-firstboot is the thing that acts on the plan.
+
+Usage:
+    zient-hwd                 human-readable summary
+    zient-hwd --json          fingerprint, matches and merged plan as JSON
+    zient-hwd --id            just the device id
+    zient-hwd --explain       say why each rule matched
+    zient-hwd --data PATH     use another devices.json
+
+Environment (for tests): ZIENT_SYSFS, ZIENT_PROCFS.
+"""
+
+import argparse
+import fnmatch
+import hashlib
+import json
+import os
+import sys
+from pathlib import Path
+
+SYSFS = Path(os.environ.get("ZIENT_SYSFS", "/sys"))
+PROCFS = Path(os.environ.get("ZIENT_PROCFS", "/proc"))
+DEFAULT_DATA = os.environ.get("ZIENT_HWD_DATA", "/usr/share/zient/hardware/devices.json")
+
+PCI_CLASSES = {
+    "0300": "VGA compatible controller",
+    "0301": "XGA compatible controller",
+    "0302": "3D controller",
+    "0380": "Display controller",
+    "0200": "Ethernet controller",
+    "0280": "Network controller",
+    "0403": "Audio device",
+    "0c03": "USB controller",
+    "0108": "Non-Volatile memory controller",
+}
+
+
+def _read(path):
+    try:
+        return Path(path).read_text(encoding="utf-8", errors="replace").strip()
+    except OSError:
+        return None
+
+
+def read_dmi():
+    """DMI/SMBIOS strings. The machine model lives here, not in PCI ids."""
+    fields = {
+        "sys_vendor": "vendor",
+        "product_name": "product",
+        "product_version": "version",
+        "product_sku": "sku",
+        "board_vendor": "board_vendor",
+        "board_name": "board_name",
+        "bios_vendor": "bios_vendor",
+        "bios_version": "bios_version",
+        "chassis_type": "chassis_type",
+    }
+    dmi = {}
+    for filename, key in fields.items():
+        value = _read(SYSFS / "class" / "dmi" / "id" / filename)
+        if value:
+            dmi[key] = value
+    if isinstance(dmi.get("chassis_type"), str) and dmi["chassis_type"].isdigit():
+        dmi["chassis_type"] = int(dmi["chassis_type"])
+    return dmi or None
+
+
+def read_pci():
+    devices = []
+    base = SYSFS / "bus" / "pci" / "devices"
+    if not base.is_dir():
+        return devices
+    for dev in sorted(base.iterdir()):
+        vendor = _read(dev / "vendor")
+        device = _read(dev / "device")
+        if not vendor or not device:
+            continue
+        vendor = vendor.lower().removeprefix("0x")
+        device = device.lower().removeprefix("0x")
+        pci_class = (_read(dev / "class") or "").lower().removeprefix("0x")
+        driver = None
+        try:
+            driver = os.path.basename(os.readlink(dev / "driver"))
+        except OSError:
+            pass
+        devices.append(
+            {
+                "slot": dev.name,
+                "id": f"{vendor}:{device}",
+                "class": pci_class,
+                "class_name": PCI_CLASSES.get(pci_class[:4], "unknown"),
+                "driver": driver,
+            }
+        )
+    return devices
+
+
+def read_usb():
+    devices = []
+    base = SYSFS / "bus" / "usb" / "devices"
+    if not base.is_dir():
+        return devices
+    for dev in sorted(base.iterdir()):
+        vendor = _read(dev / "idVendor")
+        product = _read(dev / "idProduct")
+        if not vendor or not product:
+            continue
+        devices.append(
+            {
+                "id": f"{vendor.lower()}:{product.lower()}",
+                "manufacturer": _read(dev / "manufacturer"),
+                "product": _read(dev / "product"),
+            }
+        )
+    return devices
+
+
+def read_cpu():
+    info = _read(PROCFS / "cpuinfo") or ""
+    cpu = {"vendor": None, "model": None, "cores": 0, "flags": []}
+    for line in info.splitlines():
+        key, _, value = line.partition(":")
+        key = key.strip()
+        value = value.strip()
+        if key == "processor":
+            cpu["cores"] += 1
+        elif key in ("vendor_id", "CPU implementer") and not cpu["vendor"]:
+            cpu["vendor"] = value
+        elif key in ("model name", "Model", "cpu model") and not cpu["model"]:
+            cpu["model"] = value
+        elif key == "flags" and not cpu["flags"]:
+            cpu["flags"] = value.split()
+    return cpu
+
+
+def read_memory_gb():
+    total = _read(PROCFS / "meminfo")
+    if not total:
+        return None
+    for line in total.splitlines():
+        if line.startswith("MemTotal:"):
+            kb = int(line.split()[1])
+            return round(kb / 1024 / 1024)
+    return None
+
+
+def read_firmware():
+    efi = (SYSFS / "firmware" / "efi").is_dir()
+    secure_boot = None
+    if efi:
+        efivars = SYSFS / "firmware" / "efi" / "efivars"
+        if efivars.is_dir():
+            for entry in efivars.iterdir():
+                if entry.name.startswith("SecureBoot-"):
+                    try:
+                        secure_boot = entry.read_bytes()[4] == 1
+                    except (OSError, IndexError):
+                        secure_boot = None
+                    break
+    return {
+        "mode": "efi" if efi else "bios",
+        "secure_boot": secure_boot,
+        "kernel": os.uname().release,
+        "arch": os.uname().machine,
+    }
+
+
+def device_id(dmi, pci, usb):
+    """Stable id for 'this model of machine with this hardware'.
+
+    Deliberately built from the model and the device ids only: a driver
+    binding, a kernel version or a USB stick plugged in today must not change
+    the identity of the machine.
+    """
+    material = {
+        "dmi": None if not dmi else [dmi.get("vendor"), dmi.get("product"), dmi.get("board_name")],
+        "pci": sorted({d["id"] for d in pci}),
+        "usb": sorted({d["id"] for d in usb}),
+    }
+    blob = json.dumps(material, sort_keys=True, separators=(",", ":"))
+    return hashlib.sha256(blob.encode()).hexdigest()[:16]
+
+
+def _glob_any(patterns, value):
+    if not value:
+        return False
+    return any(fnmatch.fnmatchcase(value.lower(), p.lower()) for p in patterns)
+
+
+def _id_any(patterns, ids):
+    return any(fnmatch.fnmatchcase(i, p) for p in patterns for i in ids)
+
+
+def _pci_any(conditions, devices):
+    """True when one single PCI device satisfies one condition.
+
+    A condition is {"vendor": "10de", "class": "03"}: vendor and class are
+    globs, both optional, and they must match the same device. That is the
+    difference between "this machine has an NVIDIA GPU" and "this machine has
+    an Intel chip somewhere".
+    """
+    for condition in conditions:
+        vendor = condition.get("vendor", "*")
+        pci_class = condition.get("class", "*")
+        for device in devices:
+            if fnmatch.fnmatchcase(device["id"].split(":", 1)[0], vendor) and device["class"].startswith(
+                pci_class
+            ):
+                return True
+    return False
+
+
+def rule_matches(rule, facts):
+    """A rule matches when every key in its match block holds.
+
+    Inside one key, a list of patterns is an OR; across keys it is an AND. That
+    is what lets "NVIDIA card on a laptop" be two rules that both fire and merge
+    instead of one rule with a compound condition.
+    """
+    match = rule.get("match") or {}
+    if not match:
+        return True
+
+    dmi = facts.get("dmi") or {}
+    checks = []
+
+    if "dmi_vendor" in match:
+        checks.append(_glob_any(match["dmi_vendor"], dmi.get("vendor")))
+    if "dmi_product" in match:
+        checks.append(_glob_any(match["dmi_product"], dmi.get("product")))
+    if "dmi_board" in match:
+        checks.append(_glob_any(match["dmi_board"], dmi.get("board_name")))
+    if "chassis_types" in match:
+        checks.append(dmi.get("chassis_type") in match["chassis_types"])
+    if "pci_ids" in match:
+        checks.append(_id_any(match["pci_ids"], [d["id"] for d in facts["pci"]]))
+    if "pci" in match:
+        checks.append(_pci_any(match["pci"], facts["pci"]))
+    if "usb_ids" in match:
+        checks.append(_id_any(match["usb_ids"], [d["id"] for d in facts["usb"]]))
+    if "firmware" in match:
+        checks.append(facts["host"]["mode"] == match["firmware"])
+    if "cpu_flags" in match:
+        have = set(facts["cpu"]["flags"])
+        checks.append(all(flag in have for flag in match["cpu_flags"]))
+    if "arch" in match:
+        checks.append(facts["host"]["arch"] in match["arch"])
+
+    return all(checks)
+
+
+SUPPORT_RANK = {"unsupported": 0, "partial": 1, "supported": 2}
+
+
+def build_plan(matches, profiles):
+    """Merge every matched profile into one plan, highest priority first."""
+    plan = {
+        "profiles": [],
+        "packages": [],
+        "modules": [],
+        "kernel_cmdline": [],
+        "suggested_cmdline": [],
+        "support": "supported",
+        "notes": [],
+    }
+    for match in matches:
+        name = match["profile"]
+        profile = profiles.get(name)
+        if profile is None:
+            plan["notes"].append(f"database references unknown profile {name!r}")
+            continue
+        if name not in plan["profiles"]:
+            plan["profiles"].append(name)
+        for key in ("packages", "modules", "kernel_cmdline", "suggested_cmdline"):
+            for item in profile.get(key, []):
+                if item not in plan[key]:
+                    plan[key].append(item)
+        if SUPPORT_RANK.get(profile.get("support", "partial"), 1) < SUPPORT_RANK.get(plan["support"], 2):
+            plan["support"] = profile.get("support", "partial")
+        for note in profile.get("notes", []):
+            if note not in plan["notes"]:
+                plan["notes"].append(note)
+    return plan
+
+
+def collect(data_path=DEFAULT_DATA):
+    dmi = read_dmi()
+    pci = read_pci()
+    usb = read_usb()
+    cpu = read_cpu()
+    host = read_firmware()
+    facts = {
+        "dmi": dmi,
+        "pci": pci,
+        "usb": usb,
+        "cpu": cpu,
+        "host": host,
+    }
+    facts["device_id"] = device_id(dmi, pci, usb)
+    facts["memory_gb"] = read_memory_gb()
+
+    with open(data_path, encoding="utf-8") as handle:
+        database = json.load(handle)
+
+    matches = []
+    for rule in sorted(database.get("rules", []), key=lambda r: r.get("priority", 0), reverse=True):
+        if rule_matches(rule, facts):
+            matches.append(
+                {
+                    "rule": rule.get("id"),
+                    "priority": rule.get("priority", 0),
+                    "profile": rule.get("profile"),
+                    "why": rule.get("why", ""),
+                }
+            )
+
+    # The fallback rule exists so that a machine nobody has described still gets
+    # a plan. It must not fire next to a real match, or every plan would carry
+    # "nothing matched" notes.
+    if len(matches) > 1:
+        matches = [m for m in matches if m["priority"] > 0]
+
+    facts["matches"] = matches
+    facts["plan"] = build_plan(matches, database.get("profiles", {}))
+    facts["schema"] = 1
+    return facts
+
+
+def describe(facts):
+    dmi = facts.get("dmi") or {}
+    model = " ".join(part for part in (dmi.get("vendor"), dmi.get("product")) if part) or "unknown machine"
+    gpus = [d for d in facts["pci"] if d["class"].startswith("03")]
+    lines = [
+        f"device id     {facts['device_id']}",
+        f"machine       {model}",
+        f"board         {dmi.get('board_name', 'unknown')}",
+        f"firmware      {facts['host']['mode']}, secure boot "
+        + ("on" if facts["host"]["secure_boot"] else "off" if facts["host"]["secure_boot"] is False else "unknown"),
+        f"kernel        {facts['host']['kernel']} ({facts['host']['arch']})",
+        f"cpu           {facts['cpu'].get('model') or 'unknown'} x{facts['cpu']['cores']}",
+        f"memory        {facts['memory_gb']} GB" if facts.get("memory_gb") else "memory        unknown",
+    ]
+    for gpu in gpus:
+        lines.append(f"gpu           {gpu['id']} ({gpu['class_name']}, driver: {gpu['driver'] or 'none'})")
+    if not gpus:
+        lines.append("gpu           none found")
+    lines.append("")
+    lines.append("plan")
+    plan = facts["plan"]
+    lines.append(f"  profiles    {', '.join(plan['profiles']) or 'none'}")
+    lines.append(f"  support     {plan['support']}")
+    lines.append(f"  packages    {', '.join(plan['packages']) or 'none'}")
+    lines.append(f"  modules     {', '.join(plan['modules']) or 'none'}")
+    lines.append(f"  cmdline     {', '.join(plan['kernel_cmdline']) or 'none'}")
+    if plan["suggested_cmdline"]:
+        lines.append(f"  suggested   {', '.join(plan['suggested_cmdline'])} (not applied)")
+    for note in plan["notes"]:
+        lines.append(f"  note        {note}")
+    return "\n".join(lines)
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(prog="zient-hwd", description="Zient hardware detection")
+    parser.add_argument("--json", action="store_true", help="print the full fingerprint and plan as JSON")
+    parser.add_argument("--id", action="store_true", help="print only the device id")
+    parser.add_argument("--explain", action="store_true", help="include why each rule matched")
+    parser.add_argument("--data", default=DEFAULT_DATA, help="path to devices.json")
+    args = parser.parse_args(argv)
+
+    try:
+        facts = collect(args.data)
+    except FileNotFoundError:
+        print(f"zient-hwd: hardware database not found at {args.data}", file=sys.stderr)
+        return 2
+    except json.JSONDecodeError as error:
+        print(f"zient-hwd: {args.data} is not valid JSON: {error}", file=sys.stderr)
+        return 2
+
+    if args.id:
+        print(facts["device_id"])
+        return 0
+
+    if args.json:
+        print(json.dumps(facts, indent=2, sort_keys=True))
+        return 0
+
+    print(describe(facts))
+    if args.explain:
+        print("")
+        print("rules")
+        for match in facts["matches"]:
+            print(f"  {match['priority']:>3}  {match['rule']:<14} -> {match['profile']}: {match['why']}")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -1,0 +1,154 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://zient.io/schemas/recipe-1.json",
+  "title": "Zient Windows application recipe",
+  "description": "One JSON file per Windows program: which runtime runs it, which prefix, which winetricks verbs, which DLL overrides, where the installer comes from, and how to tell it worked. The runner (zient-wine) refuses to install a recipe that is a draft or that has no checksum, so an unfinished recipe fails loudly instead of installing something untested.",
+  "type": "object",
+  "required": ["schema", "id", "name", "kind", "runtime", "status", "install"],
+  "additionalProperties": false,
+  "properties": {
+    "schema": {"const": 1},
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+      "minLength": 3,
+      "maxLength": 64,
+      "description": "Stable identifier, also the file name. Never reused for a different program."
+    },
+    "name": {"type": "string", "minLength": 1},
+    "vendor": {"type": "string"},
+    "kind": {"enum": ["game", "office", "creative", "utility"]},
+    "runtime": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+      "description": "Key in runtimes.json."
+    },
+    "arch": {"enum": ["win64", "win32"]},
+    "winver": {"enum": ["win7", "win8", "win10", "win11"]},
+    "prefix": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9-]*$",
+      "description": "Prefix directory name under the prefix root. Defaults to the recipe id."
+    },
+    "status": {
+      "enum": ["verified", "testing", "broken", "draft"],
+      "description": "Only verified and testing recipes are installable. draft is for recipes whose installer, checksum or runtime command is still unknown."
+    },
+    "install": {
+      "type": "object",
+      "required": ["type"],
+      "additionalProperties": false,
+      "properties": {
+        "type": {"enum": ["steam", "exe", "msi", "iso", "zip"]},
+        "appid": {"type": "integer", "minimum": 1},
+        "url": {"type": ["string", "null"], "format": "uri"},
+        "filename": {"type": "string"},
+        "sha256": {"type": ["string", "null"], "pattern": "^[0-9a-f]{64}$"},
+        "size_mb": {"type": "number", "minimum": 0},
+        "requires_user_file": {
+          "type": "boolean",
+          "description": "True when Zient may not redistribute the installer (licensed media, vendor login). The user supplies the file; the runner looks for it in the source directory."
+        },
+        "silent_args": {"type": "array", "items": {"type": "string"}},
+        "notes": {"type": "string"}
+      },
+      "allOf": [
+        {
+          "if": {"properties": {"type": {"const": "steam"}}, "required": ["type"]},
+          "then": {"required": ["appid"]}
+        },
+        {
+          "if": {"properties": {"type": {"enum": ["exe", "msi", "iso", "zip"]}}, "required": ["type"]},
+          "then": {"required": ["filename"]}
+        }
+      ]
+    },
+    "winetricks": {
+      "type": "array",
+      "items": {"type": "string", "pattern": "^[a-z0-9][a-z0-9_+-]*$"},
+      "description": "winetricks verbs, run with -q in the recipe's prefix."
+    },
+    "dll_overrides": {
+      "type": "object",
+      "additionalProperties": {"type": "string"},
+      "description": "Written to HKCU\\Software\\Wine\\DllOverrides."
+    },
+    "env": {
+      "type": "object",
+      "additionalProperties": {"type": "string"},
+      "description": "Extra environment variables for every command in this recipe."
+    },
+    "registry": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["key", "name", "value"],
+        "additionalProperties": false,
+        "properties": {
+          "key": {"type": "string"},
+          "name": {"type": "string"},
+          "value": {"type": "string"},
+          "type": {"enum": ["REG_SZ", "REG_DWORD", "REG_BINARY"]}
+        }
+      }
+    },
+    "steps": {
+      "type": "array",
+      "items": {"$ref": "#/$defs/step"},
+      "description": "Extra steps, run in order after the install."
+    },
+    "launch": {
+      "type": "object",
+      "required": ["exe"],
+      "additionalProperties": false,
+      "properties": {
+        "exe": {"type": "string"},
+        "args": {"type": "array", "items": {"type": "string"}}
+      }
+    },
+    "requirements": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "min_ram_gb": {"type": "number", "minimum": 0},
+        "disk_gb": {"type": "number", "minimum": 0},
+        "gpu_vendor": {
+          "type": "array",
+          "items": {"enum": ["nvidia", "amd", "intel"]}
+        }
+      }
+    },
+    "tested": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "zient": {"type": ["string", "null"]},
+        "runtime_version": {"type": ["string", "null"]},
+        "date": {"type": ["string", "null"], "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"},
+        "result": {"enum": ["pass", "partial", "fail", "not run yet"]},
+        "notes": {"type": "string"}
+      }
+    },
+    "notes": {"type": "string"}
+  },
+  "$defs": {
+    "step": {
+      "type": "object",
+      "required": ["action"],
+      "additionalProperties": false,
+      "properties": {
+        "action": {"enum": ["run", "winetricks", "copy", "registry", "wait"]},
+        "argv": {"type": "array", "items": {"type": "string"}},
+        "verb": {"type": "string"},
+        "source": {"type": "string"},
+        "dest": {"type": "string"},
+        "key": {"type": "string"},
+        "name": {"type": "string"},
+        "value": {"type": "string"},
+        "seconds": {"type": "integer", "minimum": 1},
+        "optional": {"type": "boolean"},
+        "note": {"type": "string"}
+      }
+    }
+  }
+}

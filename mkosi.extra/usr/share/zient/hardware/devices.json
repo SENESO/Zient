@@ -1,0 +1,235 @@
+{
+  "schema": 1,
+  "updated": "2026-12-13",
+  "note": "Zient hardware database. Keyed on the machine first (DMI vendor/product, chassis type) and on the device class second: a PCI device only counts as a GPU when its class is 03xx, so an Intel ethernet chip does not make a machine 'Intel GPU'. Rules are evaluated by descending priority and every rule that matches contributes to the merged plan, so a laptop with an NVIDIA card gets both profiles. This file is meant to be replaced by a signed, versioned database pulled from repo.zient.io; today it ships inside the image.",
+  "profiles": {
+    "default": {
+      "description": "No special hardware handling needed.",
+      "support": "supported",
+      "packages": [],
+      "modules": [],
+      "kernel_cmdline": [],
+      "suggested_cmdline": [],
+      "notes": [
+        "Nothing in the database matched beyond the fallback. In-tree drivers only."
+      ]
+    },
+    "vm": {
+      "description": "Running inside a virtual machine.",
+      "support": "supported",
+      "packages": [
+        "spice-vdagent"
+      ],
+      "modules": [],
+      "kernel_cmdline": [],
+      "suggested_cmdline": [],
+      "notes": [
+        "spice-vdagent gives clipboard sharing and automatic resolution under QEMU/SPICE.",
+        "Nothing else is installed: a VM does not need firmware or driver work."
+      ]
+    },
+    "laptop": {
+      "description": "Laptop or notebook chassis.",
+      "support": "partial",
+      "packages": [
+        "power-profiles-daemon",
+        "thermald"
+      ],
+      "modules": [],
+      "kernel_cmdline": [],
+      "suggested_cmdline": [
+        "mem_sleep_default=deep"
+      ],
+      "notes": [
+        "mem_sleep_default=deep is only suggested, not applied: on some 2024+ machines s2idle is the correct choice and deep suspend breaks resume.",
+        "Suspend, backlight and fan behaviour have to be checked per model before Zient claims them."
+      ]
+    },
+    "nvidia": {
+      "description": "NVIDIA GPU present. Proprietary driver from the Ubuntu archive.",
+      "support": "partial",
+      "packages": [
+        "nvidia-driver-590",
+        "nvidia-settings"
+      ],
+      "modules": [
+        "nvidia",
+        "nvidia_modeset",
+        "nvidia_drm"
+      ],
+      "kernel_cmdline": [
+        "nvidia-drm.modeset=1"
+      ],
+      "suggested_cmdline": [],
+      "notes": [
+        "The version is pinned here on purpose. ubuntu-drivers can pick a different one for a specific card; check with `ubuntu-drivers devices` before overriding.",
+        "This is a DKMS driver. With Secure Boot on, the module only loads after the Zient MOK key is enrolled: one reboot, one password, once.",
+        "If MOK enrollment was skipped, the driver silently does not load and the machine falls back to nouveau. zient-firstboot reports that case instead of leaving it silent."
+      ]
+    },
+    "amd": {
+      "description": "AMD GPU. Everything needed is in-tree.",
+      "support": "supported",
+      "packages": [
+        "mesa-vulkan-drivers",
+        "libva2"
+      ],
+      "modules": [
+        "amdgpu"
+      ],
+      "kernel_cmdline": [],
+      "suggested_cmdline": [],
+      "notes": [
+        "amdgpu is in the Ubuntu kernel; firmware comes from linux-firmware. No proprietary driver."
+      ]
+    },
+    "intel": {
+      "description": "Intel GPU. Everything needed is in-tree.",
+      "support": "supported",
+      "packages": [
+        "mesa-vulkan-drivers",
+        "intel-media-va-driver"
+      ],
+      "modules": [
+        "i915",
+        "xe"
+      ],
+      "kernel_cmdline": [],
+      "suggested_cmdline": [],
+      "notes": [
+        "Kernel 7.0 carries both i915 and the newer xe driver; which one binds depends on the GPU generation.",
+        "Intel IPU6 laptop cameras (many ThinkPads, XPS and Surface models) are NOT covered: they need four Intel repositories, closed firmware and DKMS. Documented gap."
+      ]
+    },
+    "broadcom-wifi": {
+      "description": "Broadcom Wi-Fi. The one Wi-Fi chip family that still needs an out-of-tree driver.",
+      "support": "partial",
+      "packages": [
+        "broadcom-sta-dkms"
+      ],
+      "modules": [
+        "wl"
+      ],
+      "kernel_cmdline": [],
+      "suggested_cmdline": [],
+      "notes": [
+        "broadcom-sta-dkms builds against every new kernel; it is the most likely driver in the image to break after a kernel update.",
+        "Needs the same one-time MOK enrollment as the NVIDIA driver when Secure Boot is on.",
+        "If the module is not loaded, Wi-Fi is simply absent. zient-firstboot treats that as a failure and reports it."
+      ]
+    }
+  },
+  "rules": [
+    {
+      "id": "vm-vendor",
+      "priority": 90,
+      "profile": "vm",
+      "match": {
+        "dmi_vendor": [
+          "QEMU",
+          "*innotek*",
+          "Xen",
+          "Cloud Hypervisor",
+          "*oVirt*",
+          "*OpenStack*",
+          "BHYVE*"
+        ]
+      },
+      "why": "DMI system vendor is a hypervisor."
+    },
+    {
+      "id": "vm-product",
+      "priority": 89,
+      "profile": "vm",
+      "match": {
+        "dmi_product": [
+          "*Virtual Machine*",
+          "*VirtualBox*",
+          "VMware Virtual Platform",
+          "Standard PC*",
+          "*KVM*",
+          "cloud-hypervisor",
+          "*OpenStack*"
+        ]
+      },
+      "why": "DMI product name is a known virtual machine model."
+    },
+    {
+      "id": "nvidia",
+      "priority": 80,
+      "profile": "nvidia",
+      "match": {
+        "pci": [
+          {
+            "vendor": "10de",
+            "class": "03"
+          }
+        ]
+      },
+      "why": "A display-class PCI device with NVIDIA's vendor id is present."
+    },
+    {
+      "id": "broadcom-wifi",
+      "priority": 75,
+      "profile": "broadcom-wifi",
+      "match": {
+        "pci": [
+          {
+            "vendor": "14e4",
+            "class": "0280"
+          }
+        ]
+      },
+      "why": "A network-class PCI device with Broadcom's vendor id is present."
+    },
+    {
+      "id": "amd-gpu",
+      "priority": 60,
+      "profile": "amd",
+      "match": {
+        "pci": [
+          {
+            "vendor": "1002",
+            "class": "03"
+          }
+        ]
+      },
+      "why": "A display-class PCI device with AMD's vendor id is present."
+    },
+    {
+      "id": "intel-gpu",
+      "priority": 50,
+      "profile": "intel",
+      "match": {
+        "pci": [
+          {
+            "vendor": "8086",
+            "class": "03"
+          }
+        ]
+      },
+      "why": "A display-class PCI device with Intel's vendor id is present."
+    },
+    {
+      "id": "laptop",
+      "priority": 40,
+      "profile": "laptop",
+      "match": {
+        "chassis_types": [
+          8,
+          9,
+          10,
+          14
+        ]
+      },
+      "why": "DMI chassis type is a portable/laptop/notebook chassis."
+    },
+    {
+      "id": "fallback",
+      "priority": 0,
+      "profile": "default",
+      "match": {},
+      "why": "Fallback: no other rule matched."
+    }
+  ]
+}

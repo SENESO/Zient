@@ -1,0 +1,51 @@
+#!/bin/sh
+# Runs inside the image during `mkosi build`, after packages and after
+# mkosi.extra has been copied in. The .chroot suffix is what tells mkosi to run
+# it in the image instead of on the host.
+set -eu
+
+say() { printf 'zient: %s\n' "$*"; }
+
+# --- os-release ------------------------------------------------------------
+# /etc/os-release is a symlink to /usr/lib/os-release on every systemd distro.
+ln -sfn ../usr/lib/os-release /etc/os-release
+
+# --- boot menu -------------------------------------------------------------
+# The ESP is assembled from /efi after this script runs, so the theme and the
+# menu config are staged there now. mkosi appends its kernel entries to
+# /efi/grub/grub.cfg because it already exists.
+if [ -d /usr/share/grub/themes/zient ]; then
+    install -d -m 0755 /efi/grub/themes/zient
+    cp -a /usr/share/grub/themes/zient/. /efi/grub/themes/zient/
+    say "staged GRUB theme into /efi/grub/themes/zient"
+fi
+if [ -f /usr/share/zient/boot/grub.cfg ]; then
+    install -m 0644 /usr/share/zient/boot/grub.cfg /efi/grub/grub.cfg
+fi
+
+# --- desktop defaults ------------------------------------------------------
+# The gschema override lands after dpkg's trigger has run, so compile again.
+if command -v glib-compile-schemas >/dev/null 2>&1; then
+    glib-compile-schemas /usr/share/glib-2.0/schemas
+    say "compiled GSettings schemas"
+fi
+if command -v fc-cache >/dev/null 2>&1; then
+    fc-cache -f >/dev/null 2>&1 || true
+fi
+
+# --- services --------------------------------------------------------------
+systemctl enable zient-firstboot.service >/dev/null
+systemctl enable zient-firstboot-retry.timer >/dev/null
+systemctl set-default graphical.target >/dev/null
+say "enabled first-boot setup, default target graphical"
+
+# --- sanity ----------------------------------------------------------------
+# A quick, non-fatal check that the things Zient promises are actually present.
+for f in /usr/lib/zient/hwd/zient-hwd \
+         /usr/lib/zient/firstboot/zient-firstboot \
+         /usr/lib/zient/wine/zient-wine \
+         /usr/share/zient/hardware/devices.json; do
+    [ -e "$f" ] || say "WARNING: missing $f"
+done
+
+say "post-install finished"

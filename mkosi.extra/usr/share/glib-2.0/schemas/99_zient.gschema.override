@@ -1,0 +1,22 @@
+# Zient desktop defaults. Vendor overrides: they set the default for every
+# user, and a user changing the setting in Settings still wins.
+#
+# Button layout is close/minimize/maximize on the left, per the product brief
+# (docs/decisions.md, decision 2).
+
+[org.gnome.desktop.background]
+picture-uri='file:///usr/share/backgrounds/zient/default.png'
+picture-uri-dark='file:///usr/share/backgrounds/zient/default.png'
+primary-color='#0B0E17'
+
+[org.gnome.desktop.interface]
+color-scheme='prefer-dark'
+accent-color='blue'
+font-name='Inter 11'
+document-font-name='Inter 11'
+
+[org.gnome.desktop.wm.preferences]
+button-layout='close,minimize,maximize:'
+
+[org.gnome.desktop.sound]
+theme-name='freedesktop'

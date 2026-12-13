@@ -1,0 +1,9 @@
+[Unit]
+Description=Zient first-boot setup: retry pending package installs
+ConditionPathExists=/var/lib/zient/firstboot.pending
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/lib/zient/firstboot/zient-firstboot --retry

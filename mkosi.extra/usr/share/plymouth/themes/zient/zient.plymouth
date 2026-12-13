@@ -1,0 +1,8 @@
+[Plymouth Theme]
+Name=Zient
+Description=Zient boot splash
+ModuleName=script
+
+[script]
+ImageDir=/usr/share/plymouth/themes/zient
+ScriptFile=/usr/share/plymouth/themes/zient/zient.script

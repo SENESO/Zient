@@ -1,0 +1,58 @@
+{
+  "schema": 1,
+  "id": "office-2016",
+  "name": "Microsoft Office Professional Plus 2016",
+  "vendor": "Microsoft",
+  "kind": "office",
+  "runtime": "wine-staging",
+  "arch": "win32",
+  "winver": "win7",
+  "prefix": "office-2016",
+  "status": "draft",
+  "install": {
+    "type": "iso",
+    "filename": "SW_DVD5_Office_Professional_Plus_2016_W32_English_MLF_X20-41353.ISO",
+    "url": null,
+    "sha256": null,
+    "requires_user_file": true,
+    "notes": "Microsoft only distributes this through volume licensing. Zient cannot host the ISO and will not: the user mounts their own licensed media, or points the runner at the extracted folder. That is why url and sha256 are null, and why this recipe stays a draft until a real image has been tested."
+  },
+  "winetricks": ["msxml6", "riched20", "corefonts", "gdiplus"],
+  "dll_overrides": {
+    "msxml6": "native,builtin",
+    "riched20": "native,builtin"
+  },
+  "env": {
+    "WINEDLLOVERRIDES": "mscoree,mshtml="
+  },
+  "steps": [
+    {
+      "action": "run",
+      "argv": ["{installer}"],
+      "note": "Office's own setup runs once. It is the single place in Zient's Windows story where a person has to click: the Office installer does not accept a silent install without a custom MSP, and that MSP is per-licence.",
+      "optional": false
+    },
+    {
+      "action": "registry",
+      "key": "HKCU\\Software\\Wine",
+      "name": "Version",
+      "value": "win7"
+    }
+  ],
+  "launch": {
+    "exe": "C:\\Program Files (x86)\\Microsoft Office\\root\\Office16\\WINWORD.EXE"
+  },
+  "requirements": {
+    "min_ram_gb": 4,
+    "disk_gb": 6,
+    "gpu_vendor": ["nvidia", "amd", "intel"]
+  },
+  "tested": {
+    "zient": null,
+    "runtime_version": null,
+    "date": null,
+    "result": "not run yet",
+    "notes": "No installer available to test with. The winetricks set and the win7 version are the known-good combination from Wine's AppDB for Office 2016; they are a starting point, not a verified result."
+  },
+  "notes": "Office 2016 is the newest Office that installs and runs under Wine at all. Office 2019 and 2021 are Click-to-Run only and do not. Saying 'Zient runs Office' without that sentence would be a lie, so it is in the recipe."
+}
