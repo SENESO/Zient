@@ -282,6 +282,7 @@ jobs:
           path: |
             screenshots/*.png
             screenshots/vm.log
+            screenshots/console.log
             mkosi-build.log
             ci-facts/*.txt
             ci-status.txt

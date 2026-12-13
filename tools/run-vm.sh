@@ -24,6 +24,7 @@ HEADLESS=0
 ALLOW_TCG=0
 SCREENSHOT=""
 MONITOR=""
+CONSOLE=""
 
 say() { printf 'zient: %s\n' "$*"; }
 die() { printf 'zient: %s\n' "$*" >&2; exit 1; }
@@ -38,6 +39,7 @@ while [ $# -gt 0 ]; do
         --allow-tcg) ALLOW_TCG=1; shift ;;
         --screenshot) SCREENSHOT=$2; shift 2 ;;
         --monitor) MONITOR=$2; shift 2 ;;
+        --console) CONSOLE=$2; shift 2 ;;
         -h|--help) sed -n '2,16p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
         *) die "unknown option $1" ;;
     esac
@@ -92,12 +94,26 @@ say "monitor socket: $MONITOR"
 say "screenshot of the running guest: tools/vm-screenshot.sh $MONITOR out.png"
 
 if [ "$HEADLESS" -eq 1 ]; then
-    # No GL, no window: a plain framebuffer the monitor can screendump.
-    GRAPHICS="-device virtio-vga -display none -vnc none"
+    # No GL, no window. The picture has to come out of the monitor's screendump,
+    # and a virtio-gpu scanout comes back blank through it, which looks exactly
+    # like a guest that never booted. Standard VGA (bochs) is the device
+    # screendump is written against, so headless uses that and keeps the
+    # resolution up with vgamem.
+    GRAPHICS="-vga std -display none -vnc none"
     CPU_MODEL=max
 else
-    GRAPHICS="-device virtio-vga-gl -display $DISPLAY_BACKEND"
+    GRAPHICS="-vga none -device virtio-vga-gl -display $DISPLAY_BACKEND"
     CPU_MODEL=host
+fi
+
+SERIAL=""
+if [ -n "$CONSOLE" ]; then
+    SERIAL="-serial file:$CONSOLE"
+fi
+
+say "graphics: $GRAPHICS"
+if [ -n "$CONSOLE" ]; then
+    say "guest console log: $CONSOLE"
 fi
 
 # shellcheck disable=SC2086
@@ -107,6 +123,7 @@ set -- $ACCEL -machine q35 -cpu "$CPU_MODEL" -smp "$CPUS" -m "$MEMORY" \
        -drive "file=$IMAGE,format=raw,if=virtio,cache=writeback" \
        -netdev user,id=net0 -device virtio-net-pci,netdev=net0 \
        $GRAPHICS \
+       $SERIAL \
        -monitor "unix:$MONITOR,server,nowait"
 
 if [ -n "$SCREENSHOT" ]; then
