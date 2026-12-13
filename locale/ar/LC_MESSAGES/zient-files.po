@@ -43,6 +43,9 @@ msgstr "Waydroid غير مثبّت، لذلك لا يمكن تشغيل هذا ا
 msgid "Zient does not know what this file is"
 msgstr "Zient لا يعرف نوع هذا الملف"
 
+msgid "Zient has no tested recipe for this program. It will install into a Windows folder of its own and appear in the menu, marked as not tested."
+msgstr "Zient ليس لديه وصفة مجرّبة لهذا البرنامج. سيُثبَّت في مجلد ويندوز خاص به وسيظهر في القائمة، مكتوب عليه أنه غير مجرّب."
+
 msgid "abis"
 msgstr "معماريات المعالج"
 
@@ -148,6 +151,9 @@ msgstr "هذا التطبيق لا يحتوي مكتبات أصلية، لذلك
 msgid "this app ships only %(abis)s libraries and this machine is %(host)s. Android apps can only run here through Waydroid, which Zient does not install yet."
 msgstr "هذا التطبيق يحتوي على مكتبات %(abis)s فقط، وهذا الجهاز %(host)s. تطبيقات أندرويد تعمل هنا عبر Waydroid فقط، وZient لا يثبّته بعد."
 
+msgid "this change needs an administrator's approval, and the prompt that asks for it is not on this machine"
+msgstr "هذا التغيير يحتاج موافقة مدير النظام، وطلب الموافقة غير موجود على هذا الجهاز"
+
 msgid "this deb has no readable control file"
 msgstr "هذه الحزمة لا تحتوي ملف control قابلًا للقراءة"
 
@@ -178,9 +184,6 @@ msgstr "هذا ليس AppImage، بل ملف ELF بدون علامة AppImage"
 msgid "this machine"
 msgstr "هذا الجهاز"
 
-msgid "this change needs an administrator's approval, and the prompt that asks for it is not on this machine"
-msgstr "هذا التغيير يحتاج موافقة مدير النظام، وطلب الموافقة غير موجود على هذا الجهاز"
-
 msgid "this package is built for %s and this machine is %s"
 msgstr "هذه الحزمة مبنية لـ %s وهذا الجهاز %s"
 
@@ -192,6 +195,3 @@ msgstr "الإصدار"
 
 msgid "waydroid"
 msgstr "Waydroid"
-
-msgid "Zient has no tested recipe for this program. It will install into a Windows folder of its own and appear in the menu, marked as not tested."
-msgstr "Zient ليس لديه وصفة مجرّبة لهذا البرنامج. سيُثبَّت في مجلد ويندوز خاص به وسيظهر في القائمة، مكتوب عليه أنه غير مجرّب."

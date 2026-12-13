@@ -22,9 +22,6 @@ msgstr "%s يطابق أكثر من تطبيق: %s"
 msgid "apt could not satisfy the dependencies, so nothing was installed"
 msgstr "apt لم يستطع تلبية الاعتماديات، فلم يُثبّت شيء"
 
-msgid "it installs with the system, so it updates with it"
-msgstr "بيتثبت مع النظام، فبيتحدّث معاه"
-
 msgid "apt stopped before it changed anything"
 msgstr "apt توقف قبل أن يغيّر أي شيء"
 
@@ -40,6 +37,9 @@ msgstr "محجوب"
 msgid "blocked: %s"
 msgstr "محجوب: %s"
 
+msgid "cancelled"
+msgstr "أُلغي"
+
 msgid "cannot install %s yet: %s"
 msgstr "لا يمكن تركيب %s الآن: %s"
 
@@ -51,6 +51,9 @@ msgstr "تم التحقق والتركيب: %s"
 
 msgid "descriptor: %s"
 msgstr "الـ descriptor: %s"
+
+msgid "failed"
+msgstr "فشل"
 
 msgid "flatpak is installed, so a signed remote keeps it updated"
 msgstr "flatpak مثبّت، فالـ remote الموقّع يبقيه محدّثًا"
@@ -81,6 +84,12 @@ msgstr "ركّب التطبيقات التي يقدمها Zient"
 
 msgid "install with: zient-store install %s"
 msgstr "التركيب بـ: zient-store install %s"
+
+msgid "installed"
+msgstr "مثبّت"
+
+msgid "it installs with the system, so it updates with it"
+msgstr "بيتثبت مع النظام، فبيتحدّث معاه"
 
 msgid "last checked: %s"
 msgstr "آخر تحقق: %s"
@@ -130,11 +139,17 @@ msgstr "مفتاح التوقيع: %s"
 msgid "source: %s"
 msgstr "المصدر: %s"
 
+msgid "starting"
+msgstr "جارٍ البدء"
+
 msgid "status: %s"
 msgstr "الحالة: %s"
 
 msgid "stopped: %s returned %d"
 msgstr "توقف: %s رجع %d"
+
+msgid "stopping after this step"
+msgstr "سيتوقف بعد هذه الخطوة"
 
 msgid "the %s step stopped with code %d"
 msgstr "خطوة %s توقفت بالرمز %d"
@@ -184,6 +199,9 @@ msgstr "تطبيق غير معروف: %s"
 msgid "unknown install route: %s"
 msgstr "طريقة تركيب غير معروفة: %s"
 
+msgid "unknown until installed"
+msgstr "غير معروف حتى التثبيت"
+
 msgid "untested: %s"
 msgstr "لم يُختبر: %s"
 
@@ -201,6 +219,3 @@ msgstr "xdg-mime: موجود"
 
 msgid "xdg-mime: missing; default handlers cannot be set"
 msgstr "xdg-mime: غير موجود؛ لا يمكن ضبط المعالجات الافتراضية"
-
-msgid "unknown until installed"
-msgstr "غير معروف حتى التثبيت"

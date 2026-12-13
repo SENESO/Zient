@@ -19,6 +19,12 @@ msgstr "%d نقطة حفظ"
 msgid "%d files in your folders changed after that point, so they will look the way they did then."
 msgstr "%d ملف في مجلداتك تغيّر بعد هذه اللحظة، فسيرجع كما كان وقتها."
 
+msgid "%s does not say where it came from"
+msgstr "%s لا يقول من أين جاء"
+
+msgid "%s is listed but its contents are gone"
+msgstr "%s مذكور لكن محتواه اختفى"
+
 msgid "Backups"
 msgstr "النسخ الاحتياطية"
 
@@ -103,6 +109,9 @@ msgstr "مجلد نقاط الحفظ غير موجود: %s"
 msgid "checkpoint folder: %s"
 msgstr "مجلد نقاط الحفظ: %s"
 
+msgid "from %s"
+msgstr "من %s"
+
 msgid "go back to how the machine was"
 msgstr "ارجع إلى ما كان عليه الجهاز"
 
@@ -118,6 +127,9 @@ msgstr "مساءً"
 msgid "in the morning"
 msgstr "صباحًا"
 
+msgid "nothing called %s is in the trash"
+msgstr "لا يوجد شيء في سلة المحذوفات اسمه %s"
+
 msgid "nothing has changed. Run the same command with --yes to do it."
 msgstr "لم يتغير شيء. نفّذ نفس الأمر مع --yes للتنفيذ."
 
@@ -126,6 +138,9 @@ msgstr "اجعل الإقلاع القادم يبدأ من نقطة الحفظ"
 
 msgid "point the next start back at the state you left"
 msgstr "اجعل الإقلاع القادم يرجع للحالة التي تركتها"
+
+msgid "put it back at %s"
+msgstr "أُعيد إلى %s"
 
 msgid "restart the machine"
 msgstr "أعد تشغيل الجهاز"
@@ -145,6 +160,9 @@ msgstr "محفوظة تلقائيًا قبل الرجوع"
 msgid "saved by you"
 msgstr "حفظتها أنت"
 
+msgid "something is already at %s; move it first"
+msgstr "يوجد شيء بالفعل في %s؛ انقله أولًا"
+
 msgid "that step did not work: %s returned %d"
 msgstr "هذه الخطوة لم تنجح: %s رجع %d"
 
@@ -156,6 +174,9 @@ msgstr "الحالة التي أنت فيها الآن"
 
 msgid "the state you left when you went back"
 msgstr "الحالة التي تركتها عند الرجوع"
+
+msgid "the trash is empty"
+msgstr "سلة المحذوفات فارغة"
 
 msgid "the window needs GTK4 and libadwaita: %s"
 msgstr "النافذة تحتاج GTK4 وlibadwaita: %s"
@@ -175,32 +196,11 @@ msgstr "للرجوع: zient-backup restore %s"
 msgid "today at %s"
 msgstr "اليوم الساعة %s"
 
+msgid "would put it back at %s"
+msgstr "سيُعاد إلى %s"
+
 msgid "yesterday at %s"
 msgstr "أمس الساعة %s"
 
 msgid "zient-backup save takes one now, and updates take one automatically"
 msgstr "zient-backup save يأخذ واحدة الآن، والتحديثات تأخذ واحدة تلقائيًا"
-
-msgid "nothing called %s is in the trash"
-msgstr "لا يوجد شيء في سلة المحذوفات اسمه %s"
-
-msgid "%s does not say where it came from"
-msgstr "%s لا يقول من أين جاء"
-
-msgid "%s is listed but its contents are gone"
-msgstr "%s مذكور لكن محتواه اختفى"
-
-msgid "something is already at %s; move it first"
-msgstr "يوجد شيء بالفعل في %s؛ انقله أولًا"
-
-msgid "the trash is empty"
-msgstr "سلة المحذوفات فارغة"
-
-msgid "from %s"
-msgstr "من %s"
-
-msgid "would put it back at %s"
-msgstr "سيُعاد إلى %s"
-
-msgid "put it back at %s"
-msgstr "أُعيد إلى %s"

@@ -7,6 +7,9 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=6; plural=(n==0 ? 0 : n==1 ? 1 : n==2 ? 2 : n%100>=3 && n%100<=10 ? 3 : n%100>=11 ? 4 : 5);\n"
 
+msgid "%s installed, but no program appeared in the menu. It may need another program to run."
+msgstr "%s اتثبت، لكن مفيش برنامج ظهر في القائمة. ممكن يكون محتاج برنامج تاني عشان يشتغل."
+
 msgid "%s: ready to install"
 msgstr "%s: جاهز للتثبيت"
 
@@ -15,6 +18,9 @@ msgstr "(--allow-unverified يتجاوز الفحوصات، وليس حكمك)"
 
 msgid "actual   %s"
 msgstr "الموجود  %s"
+
+msgid "added %s to the menu"
+msgstr "أُضيف %s إلى القائمة"
 
 msgid "cannot plan %s: %s"
 msgstr "تعذّر إعداد خطة لـ %s: %s"
@@ -76,8 +82,8 @@ msgstr "تجاوز %s = %s"
 msgid "plan for %s (%s)"
 msgstr "خطة %s (%s)"
 
-msgid "where the Windows files live"
-msgstr "مكان ملفات ويندوز"
+msgid "prepare the Windows folder"
+msgstr "تجهيز مجلد ويندوز"
 
 msgid "recipe status is broken"
 msgstr "حالة الـ recipe: broken"
@@ -96,6 +102,9 @@ msgstr "تشغيل %s"
 
 msgid "run it with: zient-wine run %s"
 msgstr "شغّله بالأمر: zient-wine run %s"
+
+msgid "run the installer"
+msgstr "تشغيل المثبّت"
 
 msgid "run the installer %s"
 msgstr "تشغيل المثبّت %s"
@@ -124,11 +133,17 @@ msgstr "تشغيل Steam وتثبيت اللعبة"
 msgid "steam"
 msgstr "Steam"
 
+msgid "the installer did not finish: %s"
+msgstr "المثبّت لم يكمل: %s"
+
 msgid "the installer file was not found"
 msgstr "ملف المثبّت غير موجود"
 
 msgid "the installer is licensed media; put %s in %s or pass --installer"
 msgstr "المثبّت وسائط مرخّصة؛ ضع %s في %s أو مرّر --installer"
+
+msgid "there is no file at %s"
+msgstr "لا يوجد ملف في %s"
 
 msgid "this recipe needs winetricks and it is not installed"
 msgstr "هذه الـ recipe تحتاج winetricks وهو غير مثبّت"
@@ -147,6 +162,9 @@ msgstr "runtime غير معروف: %s"
 
 msgid "wait %ss"
 msgstr "انتظار %s ثانية"
+
+msgid "where the Windows files live"
+msgstr "مكان ملفات ويندوز"
 
 msgid "wine"
 msgstr "Wine"
@@ -183,21 +201,3 @@ msgstr "zient-wine: الـ runtime ‏%s ليس له command"
 
 msgid "zient-wine: step failed with exit %d: %s"
 msgstr "zient-wine: فشلت خطوة برمز الخروج %d: %s"
-
-msgid "there is no file at %s"
-msgstr "لا يوجد ملف في %s"
-
-msgid "prepare the Windows folder"
-msgstr "تجهيز مجلد ويندوز"
-
-msgid "run the installer"
-msgstr "تشغيل المثبّت"
-
-msgid "the installer did not finish: %s"
-msgstr "المثبّت لم يكمل: %s"
-
-msgid "%s installed, but no program appeared in the menu. It may need another program to run."
-msgstr "%s اتثبت، لكن مفيش برنامج ظهر في القائمة. ممكن يكون محتاج برنامج تاني عشان يشتغل."
-
-msgid "added %s to the menu"
-msgstr "أُضيف %s إلى القائمة"

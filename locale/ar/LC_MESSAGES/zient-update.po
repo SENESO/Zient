@@ -127,9 +127,6 @@ msgstr "نفّذ: zient-update rollback"
 msgid "snapshot taken: %s"
 msgstr "تم أخذ snapshot: %s"
 
-msgid "this needs an administrator's approval, and it was not given"
-msgstr "هذا يحتاج موافقة مدير النظام، ولم تُعطَ"
-
 msgid "the boot menu is back to the normal entry"
 msgstr "قائمة الإقلاع رجعت للمدخل العادي"
 
@@ -156,6 +153,9 @@ msgstr "لا توجد مساحة على القرص"
 
 msgid "there is nothing to go back to yet"
 msgstr "لا يوجد شيء للرجوع إليه بعد"
+
+msgid "this needs an administrator's approval, and it was not given"
+msgstr "هذا يحتاج موافقة مدير النظام، ولم تُعطَ"
 
 msgid "your current system stays on disk, unchanged"
 msgstr "نظامك الحالي يبقى على القرص دون تغيير"

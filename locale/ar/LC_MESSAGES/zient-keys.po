@@ -7,14 +7,29 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=6; plural=(n==0 ? 0 : n==1 ? 1 : n==2 ? 2 : n%100>=3 && n%100<=10 ? 3 : n%100>=11 ? 4 : 5);\n"
 
+msgid "%(profile)s: %(action)s is marked unavailable with no reason"
+msgstr "%(profile)s: %(action)s مسجّل كغير متاح بلا سبب"
+
+msgid "%(profile)s: %(keys)s is bound to both %(first)s and %(second)s"
+msgstr "%(profile)s: %(keys)s مرتبط بـ %(first)s و%(second)s"
+
 msgid "%s shortcuts:"
 msgstr "اختصارات %s:"
 
 msgid "keyboard shortcuts"
 msgstr "اختصارات لوحة المفاتيح"
 
+msgid "named but not available on this desktop:"
+msgstr "مذكورة لكنها غير متاحة على سطح المكتب:"
+
+msgid "no conflicts, and every unavailable shortcut says why"
+msgstr "لا يوجد تعارض، وكل اختصار غير متاح مذكور سببه"
+
 msgid "no shortcut is defined for %s"
 msgstr "لا يوجد اختصار معرّف لـ %s"
+
+msgid "not available"
+msgstr "غير متاح"
 
 msgid "profile: %s"
 msgstr "الملف: %s"
@@ -36,18 +51,3 @@ msgstr "لا يوجد ملف اختصارات باسم %s"
 
 msgid "would write %s:"
 msgstr "سيكتب %s:"
-
-msgid "named but not available on this desktop:"
-msgstr "مذكورة لكنها غير متاحة على سطح المكتب:"
-
-msgid "not available"
-msgstr "غير متاح"
-
-msgid "no conflicts, and every unavailable shortcut says why"
-msgstr "لا يوجد تعارض، وكل اختصار غير متاح مذكور سببه"
-
-msgid "%(profile)s: %(keys)s is bound to both %(first)s and %(second)s"
-msgstr "%(profile)s: %(keys)s مرتبط بـ %(first)s و%(second)s"
-
-msgid "%(profile)s: %(action)s is marked unavailable with no reason"
-msgstr "%(profile)s: %(action)s مسجّل كغير متاح بلا سبب"
