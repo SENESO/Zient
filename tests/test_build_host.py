@@ -241,6 +241,40 @@ class TheCapture(unittest.TestCase):
         self.assertIn("ret", body)
 
 
+class TheBuildFixes(unittest.TestCase):
+    """Fixes that were made on the repository and then lost to a snapshot, so
+    each one gets a test here: a tarball that drops them now fails loudly."""
+
+    def test_the_mkosi_version_is_parsed_as_a_major(self):
+        # "mkosi 27.1" has to become 27, or the numeric comparison fails.
+        for path in (ROOT / "tools/build-image.sh", WORKFLOW):
+            body = path.read_text(encoding="utf-8")
+            self.assertIn("cut -d. -f1", body, path.name)
+
+    def test_the_runner_installs_the_tools_mkosi_needs_one_by_one(self):
+        text = WORKFLOW.read_text(encoding="utf-8")
+        start = text.index("Enable KVM and install qemu")
+        body = text[start:text.index("Publish status (kvm)", start)]
+        self.assertIn("debian-archive-keyring", body)
+        self.assertIn("ubuntu-keyring", body)
+        self.assertIn("systemd-repart", body)
+        # A single apt call fails the whole step if one package is unavailable.
+        self.assertIn("for p in $TOOLS", body)
+        self.assertIn("sudo chmod 666 /dev/kvm", body)
+
+    def test_the_build_decompresses_the_image_and_makes_it_readable(self):
+        body = BUILD.read_text(encoding="utf-8")
+        self.assertIn("zstd -d --rm", body)
+        self.assertIn('chmod 644 "$image"', body)
+
+    def test_the_build_does_not_use_a_tools_tree_or_cap_the_root(self):
+        conf = (ROOT / "mkosi.conf").read_text(encoding="utf-8")
+        self.assertIn("ToolsTree=", conf)
+        self.assertNotIn("ToolsTree=default", conf)
+        repart = (ROOT / "mkosi.repart/10-root.conf").read_text(encoding="utf-8")
+        self.assertNotIn("SizeMaxBytes", repart)
+
+
 class TheReferenceVersion(unittest.TestCase):
     """The design reference has a version and a date, so it cannot drift into
     "macOS" in the abstract and quietly mean whatever was current in 2025."""

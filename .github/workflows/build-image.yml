@@ -186,6 +186,21 @@ jobs:
               sudo apt-get install -y --fix-missing "$p" \
                 || printf '::warning::could not install %s\n' "$p"
             done
+            if [ -w /dev/kvm ]; then
+              printf 'kvm_writable=yes\n' >> ci-facts/kvm.txt
+            else
+              printf 'kvm_writable=no\n' >> ci-facts/kvm.txt
+              printf '::error::/dev/kvm exists but is not writable after the udev rule and the chmod\n'
+              exit 1
+            fi
+          else
+            printf 'kvm_present=no\nkvm_writable=no\n' > ci-facts/kvm.txt
+            printf '::error::/dev/kvm is absent on this runner, so the guest could only run emulated.\n'
+            exit 1
+          fi
+          printf 'qemu=%s\n' "$(qemu-system-x86_64 --version | head -1)" >> ci-facts/kvm.txt
+          cat ci-facts/kvm.txt | tee -a "$GITHUB_STEP_SUMMARY"
+          mark "done: enable kvm"
 
       - name: Publish status (kvm)
         if: always()
