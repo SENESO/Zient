@@ -148,3 +148,67 @@ class TheDocument(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+def parse_colour(value):
+    """A token value to (r, g, b, a)."""
+    value = value.strip()
+    if value.startswith("#"):
+        return tuple(int(value[i:i + 2], 16) for i in (1, 3, 5)) + (1.0,)
+    numbers = [float(n) for n in re.findall(r"[0-9.]+", value)]
+    return tuple(numbers[:3]) + (numbers[3] if len(numbers) > 3 else 1.0,)
+
+
+def luminance(colour):
+    parts = [c / 255 for c in colour[:3]]
+    linear = [c / 12.92 if c <= 0.03928 else ((c + 0.055) / 1.055) ** 2.4 for c in parts]
+    return 0.2126 * linear[0] + 0.7152 * linear[1] + 0.0722 * linear[2]
+
+
+def contrast(one, other):
+    first, second = luminance(one), luminance(other)
+    high, low = max(first, second), min(first, second)
+    return (high + 0.05) / (low + 0.05)
+
+
+class Scrollbars(unittest.TestCase):
+    """A scrollbar is a control, so it is measured like one, not eyeballed."""
+
+    CSS = ROOT / "mkosi.extra/etc/gtk-4.0/gtk.css"
+
+    def setUp(self):
+        self.document = json.loads(TOKENS.read_text(encoding="utf-8"))
+        self.css = self.CSS.read_text(encoding="utf-8")
+
+    def test_the_slider_is_visible_against_the_surface_in_both_modes(self):
+        for mode in ("light", "dark"):
+            surface = parse_colour(self.document["modes"][mode]["surface"])
+            for name in ("scrollbar-slider", "scrollbar-slider-hover", "scrollbar-slider-active"):
+                red, green, blue, alpha = parse_colour(self.document["modes"][mode][name])
+                blended = tuple(round(surface[i] * (1 - alpha) + (red, green, blue)[i] * alpha)
+                                for i in range(3))
+                ratio = contrast(blended, surface)
+                self.assertGreaterEqual(ratio, 3.0, "%s %s is %.2f:1 against the surface"
+                                        % (mode, name, ratio))
+
+    def test_the_slider_thickens_when_the_pointer_arrives(self):
+        scrollbar = self.document["scrollbar"]
+        self.assertIn("min-width: %s;" % scrollbar["rest"], self.css)
+        self.assertIn("min-width: %s;" % scrollbar["hover"], self.css)
+        self.assertNotEqual(scrollbar["rest"], scrollbar["hover"])
+
+    def test_there_are_no_stepper_arrows_to_aim_at(self):
+        self.assertIn("scrollbar button {", self.css)
+        for line in self.css.splitlines():
+            if "scrollbar button" in line or line.strip().startswith("padding: 0"):
+                continue
+            self.assertNotIn("scrollbar button:", line)
+
+    def test_both_modes_style_the_scrollbar(self):
+        for mode in ("light", "dark"):
+            self.assertIn("@define-color zient-%s-scrollbar-slider " % mode, self.css)
+        self.assertIn(".zient-dark scrollbar slider {", self.css)
+
+    def test_the_motion_comes_from_the_tokens(self):
+        motion = self.document["motion"]
+        self.assertIn("transition: background-color %s %s" % (motion["hover"], motion["spring"]),
+                      self.css)

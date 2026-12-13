@@ -26,6 +26,9 @@
 @define-color zient-light-success #1F7A45;
 @define-color zient-light-shadow 0 8px 24px rgba(40,60,110,0.14);
 @define-color zient-light-shadow-raised 0 14px 36px rgba(40,60,110,0.18);
+@define-color zient-light-scrollbar-slider rgba(0,0,0,0.45);
+@define-color zient-light-scrollbar-slider-hover rgba(0,0,0,0.60);
+@define-color zient-light-scrollbar-slider-active rgba(0,0,0,0.75);
 
 /* dark */
 @define-color zient-dark-surface #0B0E17;
@@ -49,6 +52,9 @@
 @define-color zient-dark-success #4CC38A;
 @define-color zient-dark-shadow 0 8px 24px rgba(0,0,0,0.55);
 @define-color zient-dark-shadow-raised 0 14px 36px rgba(0,0,0,0.62);
+@define-color zient-dark-scrollbar-slider rgba(255,255,255,0.45);
+@define-color zient-dark-scrollbar-slider-hover rgba(255,255,255,0.60);
+@define-color zient-dark-scrollbar-slider-active rgba(255,255,255,0.75);
 
 @define-color zient-surface @zient-light-surface;
 @define-color zient-surface-raised @zient-light-surface-raised;
@@ -71,6 +77,9 @@
 @define-color zient-success @zient-light-success;
 @define-color zient-shadow @zient-light-shadow;
 @define-color zient-shadow-raised @zient-light-shadow-raised;
+@define-color zient-scrollbar-slider @zient-light-scrollbar-slider;
+@define-color zient-scrollbar-slider-hover @zient-light-scrollbar-slider-hover;
+@define-color zient-scrollbar-slider-active @zient-light-scrollbar-slider-active;
 
 .zient-dark {
   --zient-surface: @zient-dark-surface;
@@ -94,6 +103,9 @@
   --zient-success: @zient-dark-success;
   --zient-shadow: @zient-dark-shadow;
   --zient-shadow-raised: @zient-dark-shadow-raised;
+  --zient-scrollbar-slider: @zient-dark-scrollbar-slider;
+  --zient-scrollbar-slider-hover: @zient-dark-scrollbar-slider-hover;
+  --zient-scrollbar-slider-active: @zient-dark-scrollbar-slider-active;
 }
 
 /* One family, one scale. Nothing else is a text style. */
@@ -154,6 +166,50 @@ button.zient:active {
   box-shadow: @zient-dark-shadow; }
 .zient-dark .zient-dim { color: @zient-dark-text-dim; }
 .zient-dark .zient-faint { color: @zient-dark-text-faint; }
+
+/* Scrollbars: a thin rail that is always there, a slider that thickens
+   when the pointer comes near it. No steppers, no arrows, no trough
+   border: every one of those is a thing a person has to aim at. */
+scrollbar {
+  background-color: transparent;
+  border: none;
+}
+scrollbar.vertical { min-width: 6px; }
+scrollbar.horizontal { min-height: 6px; }
+scrollbar slider {
+  background-color: @zient-scrollbar-slider;
+  border: none;
+  border-radius: 999px;
+  min-width: 6px;
+  min-height: 6px;
+  margin: 3px;
+  transition: background-color 120ms cubic-bezier(0.2, 0.9, 0.2, 1), min-width 120ms cubic-bezier(0.2, 0.9, 0.2, 1), min-height 120ms cubic-bezier(0.2, 0.9, 0.2, 1);
+}
+scrollbar:hover slider {
+  background-color: @zient-scrollbar-slider-hover;
+  min-width: 10px;
+  min-height: 10px;
+}
+scrollbar slider:hover, scrollbar slider:active {
+  background-color: @zient-scrollbar-slider-active;
+}
+scrollbar button {
+  min-width: 0;
+  min-height: 0;
+  padding: 0;
+  margin: 0;
+  background: none;
+  border: none;
+}
+scrollbar.overlay-indicator:not(.hovering):not(.dragging) slider {
+  min-width: 6px;
+  min-height: 6px;
+}
+.zient-dark scrollbar slider { background-color: @zient-dark-scrollbar-slider; }
+.zient-dark scrollbar:hover slider { background-color: @zient-dark-scrollbar-slider-hover; }
+.zient-dark scrollbar slider:hover, .zient-dark scrollbar slider:active {
+  background-color: @zient-dark-scrollbar-slider-active;
+}
 
 .zient-rung-2 .zient-glass { backdrop-filter: blur(12px); }
 .zient-rung-3 .zient-glass { background-color: @zient-surface-raised; }
