@@ -162,9 +162,10 @@ SESSION="export XDG_RUNTIME_DIR=/run/user/1000 WAYLAND_DISPLAY=wayland-0 DBUS_SE
 say "logging in on the serial console and starting Files, then the store"
 python3 "$HERE/vm-console.py" "$CONSOLE_SOCK" --login zient:zient \
     --run "systemctl is-system-running; systemctl --failed --no-pager | head -20" --settle 1 \
+    --run "journalctl -u zient-firstboot --no-pager -n 30 2>&1 | tail -30" --settle 1 \
     --run "loginctl list-sessions; echo '--- session env'; systemctl show-environment --user 2>/dev/null | head -20" --settle 1 \
-    --run "$SESSION; export XDG_CURRENT_DESKTOP=GNOME XDG_SESSION_TYPE=wayland; setsid zient-files >/tmp/zient-files.log 2>&1 </dev/null & sleep 8; echo '--- files log'; cat /tmp/zient-files.log 2>/dev/null; echo '--- running?'; pgrep -af zient-files || echo none" --settle 12 \
-    --run "pkill -f zient-files; $SESSION; export XDG_CURRENT_DESKTOP=GNOME XDG_SESSION_TYPE=wayland; setsid zient-store >/tmp/zient-store.log 2>&1 </dev/null & sleep 10; echo '--- store log'; cat /tmp/zient-store.log 2>/dev/null; echo '--- running?'; pgrep -af zient-store || echo none" --settle 22 \
+    --run "$SESSION; export XDG_CURRENT_DESKTOP=GNOME XDG_SESSION_TYPE=wayland; setsid zient-files-gui >/tmp/zient-files.log 2>&1 </dev/null & sleep 8; echo '--- files log'; cat /tmp/zient-files.log 2>/dev/null; echo '--- running?'; pgrep -af zient-files-gui || echo none" --settle 12 \
+    --run "pkill -f zient-files-gui; $SESSION; export XDG_CURRENT_DESKTOP=GNOME XDG_SESSION_TYPE=wayland; setsid zient-store gui >/tmp/zient-store.log 2>&1 </dev/null & sleep 10; echo '--- store log'; cat /tmp/zient-store.log 2>/dev/null; echo '--- running?'; pgrep -af "zient-store" || echo none" --settle 22 \
     > "$OUT_DIR/console-session.log" 2>&1 &
 CONSOLE_PID=$!
 
