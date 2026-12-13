@@ -1,0 +1,12 @@
+# Double-click defaults for the file types Zient handles itself.
+# zient.postinst also runs `xdg-mime default` for the same associations, because
+# some desktops only read the user's copy of this file.
+[Default Applications]
+application/vnd.debian.binary-package=io.zient.Files.desktop
+application/x-deb=io.zient.Files.desktop
+application/x-ms-dos-executable=io.zient.Files.desktop
+application/x-msdownload=io.zient.Files.desktop
+application/vnd.android.package-archive=io.zient.Files.desktop
+application/vnd.flatpak.ref=io.zient.Files.desktop
+application/x-appimage=io.zient.Files.desktop
+application/x-iso9660-appimage=io.zient.Files.desktop

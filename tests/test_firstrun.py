@@ -1,0 +1,145 @@
+"""Tests for the first-run wizard's logic.
+
+The window needs a desktop; these functions do not, and they are where the
+decisions live: which languages to offer, whether there is a network, and how
+the hardware result is put into words.
+"""
+
+import importlib.machinery
+import importlib.util
+import subprocess
+import tempfile
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+MODULE = ROOT / "mkosi.extra/usr/lib/zient/firstrun/zientfirstrun.py"
+
+
+def load_module(name, path):
+    loader = importlib.machinery.SourceFileLoader(name, str(path))
+    spec = importlib.util.spec_from_loader(name, loader)
+    module = importlib.util.module_from_spec(spec)
+    loader.exec_module(module)
+    return module
+
+
+fr = load_module("zientfirstrun", MODULE)
+
+
+class FakeRun:
+    def __init__(self, stdout="", returncode=0):
+        self.stdout = stdout
+        self.returncode = returncode
+
+    def __call__(self, argv, **kwargs):
+        return subprocess.CompletedProcess(argv, self.returncode, self.stdout, "")
+
+
+def facts(profiles, support="partial", notes=None, dmi=None, kernel="7.0.0-14-generic"):
+    return {
+        "dmi": dmi or {"vendor": "LENOVO", "product": "ThinkPad X1 Carbon"},
+        "host": {"kernel": kernel, "arch": "x86_64", "mode": "efi", "secure_boot": True},
+        "plan": {"profiles": profiles, "support": support, "notes": notes or []},
+    }
+
+
+class Languages(unittest.TestCase):
+    def test_english_is_always_first(self):
+        languages = fr.languages()
+        self.assertTrue(languages)
+        self.assertEqual(languages[0][0], "en")
+
+    def test_arabic_is_named_in_arabic(self):
+        names = dict(fr.languages())
+        if "ar" in names:
+            self.assertEqual(names["ar"], "العربية")
+
+
+class Network(unittest.TestCase):
+    """nmcli and the sysfs fallback are both injected, so these tests do not
+    depend on what the machine running them happens to have."""
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.netdir = Path(self.tmp.name)
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def test_connected_through_nmcli(self):
+        connected, description = fr.network_state(
+            run=FakeRun("connected\n"), which=lambda name: "/usr/bin/nmcli", netdir=self.netdir
+        )
+        self.assertTrue(connected)
+        self.assertTrue(description)
+
+    def test_disconnected_through_nmcli(self):
+        connected, _description = fr.network_state(
+            run=FakeRun("disconnected\n"), which=lambda name: "/usr/bin/nmcli", netdir=self.netdir
+        )
+        self.assertFalse(connected)
+
+    def test_a_broken_nmcli_does_not_crash_the_wizard(self):
+        def boom(argv, **kwargs):
+            raise OSError("no nmcli here")
+
+        connected, description = fr.network_state(
+            run=boom, which=lambda name: "/usr/bin/nmcli", netdir=self.netdir
+        )
+        self.assertFalse(connected)
+        self.assertTrue(description)
+
+    def test_sysfs_fallback_sees_an_interface_that_is_up(self):
+        (self.netdir / "wlan0").mkdir()
+        (self.netdir / "wlan0" / "operstate").write_text("up\n")
+        connected, description = fr.network_state(which=lambda name: None, netdir=self.netdir)
+        self.assertTrue(connected)
+        self.assertTrue(description)
+
+    def test_no_network_at_all(self):
+        connected, description = fr.network_state(which=lambda name: None, netdir=self.netdir)
+        self.assertFalse(connected)
+        self.assertEqual(description, fr._("unknown"))
+
+
+class HardwareReport(unittest.TestCase):
+    def test_supported_machine(self):
+        report = fr.hardware_report(facts(["default"], support="supported"))
+        self.assertEqual(report["support"], "supported")
+        self.assertIn("included", report["verdict"])
+
+    def test_nvidia_laptop_says_what_it_costs(self):
+        report = fr.hardware_report(facts(["nvidia", "laptop"]))
+        text = " ".join(report["sentences"])
+        self.assertIn("NVIDIA", text)
+        self.assertIn("reboot", text)
+        self.assertIn("laptop", text.lower())
+
+    def test_virtual_machine(self):
+        report = fr.hardware_report(facts(["vm"], support="supported"))
+        self.assertIn("virtual machine", " ".join(report["sentences"]))
+
+    def test_details_carry_the_machine(self):
+        details = dict(fr.hardware_report(facts(["default"]))["details"])
+        self.assertIn("LENOVO", details[fr._("machine")])
+        self.assertEqual(details[fr._("kernel")], "7.0.0-14-generic")
+
+    def test_notes_are_used_when_no_profile_sentence_fits(self):
+        report = fr.hardware_report(facts(["default"], notes=["Nothing special here."]))
+        self.assertEqual(report["sentences"], ["Nothing special here."])
+
+
+class LanguageFile(unittest.TestCase):
+    def test_arabic_locale_line(self):
+        self.assertEqual(fr.apply_language("ar"), "LANG=ar_EG.UTF-8\n")
+
+    def test_english_locale_line(self):
+        self.assertEqual(fr.apply_language("en"), "LANG=en_US.UTF-8\n")
+
+    def test_other_locale_line(self):
+        self.assertEqual(fr.apply_language("de"), "LANG=de.UTF-8\n")
+
+
+if __name__ == "__main__":
+    unittest.main()

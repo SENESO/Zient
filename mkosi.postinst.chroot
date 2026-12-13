@@ -33,11 +33,32 @@ if command -v fc-cache >/dev/null 2>&1; then
     fc-cache -f >/dev/null 2>&1 || true
 fi
 
+# --- file handlers ---
+# /usr/share/applications/mimeapps.list is the system-wide default; some
+# desktops only read /etc/xdg/mimeapps.list, so both are shipped. The database
+# has to be rebuilt here because the .desktop file arrived after dpkg ran.
+if command -v update-desktop-database >/dev/null 2>&1; then
+    update-desktop-database -q /usr/share/applications || true
+    say "registered the Zient file handlers"
+fi
+
 # --- services --------------------------------------------------------------
 systemctl enable zient-firstboot.service >/dev/null
 systemctl enable zient-firstboot-retry.timer >/dev/null
 systemctl set-default graphical.target >/dev/null
 say "enabled first-boot setup, default target graphical"
+
+# --- commands on PATH ---
+# The real programs live in /usr/lib/zient so they can import their modules
+# from the same directory; these links are what a person types.
+for pair in "zient-files:/usr/lib/zient/files/zient-files" \
+            "zient-wine:/usr/lib/zient/wine/zient-wine" \
+            "zient-hwd:/usr/lib/zient/hwd/zient-hwd" \
+            "zient-firstrun:/usr/lib/zient/firstrun/zient-firstrun"; do
+    name=${pair%%:*}
+    target=${pair#*:}
+    ln -sf "$target" "/usr/bin/$name"
+done
 
 # --- sanity ----------------------------------------------------------------
 # A quick, non-fatal check that the things Zient promises are actually present.

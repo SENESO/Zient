@@ -17,7 +17,9 @@
 - `zient-firstboot`: بيوصل الاكتشاف بالفعل (modules، kernel cmdline، باكيدجات الدرايفر) وبيعمل report. اتشغّل `--dry-run` كامل.
 - `zient-wine`: schema + runner + تلات recipes. الـ install اتجرب end-to-end على wine مزيّف وwinetricks مزيّف، فالتوصيلات كلها متأكدة.
 - **الترجمة**: كل نص المستخدم بيشوفه بيعدّي على gettext، والكاتالوج العربي كامل (١٠٥ رسالة في تلات domains). جرّبته بـ `LANGUAGE=ar` وطلع عربي، وبـ `LANGUAGE=en` ورجع إنجليزي.
-- ٤٨ اختبار في `tests/` كلهم بيعدّوا.
+- **معالج الملفات**: ضغطة مزدوجة على `.deb` أو `.exe` أو `.AppImage` أو `.flatpakref` أو `.apk` بتفتح نافذة، مش terminal. الـ APK بيتفحص بالـ ABI قبل أي حاجة، والـ .exe بيروح لمحرك الـ recipes.
+- **معالج أول تشغيل**: اللغة، الشبكة، وشاشة بتقول نتيجة فحص الهاردوير بكلام عادي.
+- ٩٢ اختبار في `tests/` كلهم بيعدّوا.
 
 اللي لسه مش شغال، ومش هقول عليه شغال:
 
@@ -56,6 +58,9 @@ zient/
 │   ├── usr/share/zient/hardware/devices.json
 │   ├── usr/share/zient/wine/{schema,recipes,runtimes.json}
 │   └── usr/lib/systemd/system/zient-firstboot*.{service,timer}
+├── mkosi.extra/usr/lib/zient/files/     # معالج الملفات (core + CLI + GUI)
+├── mkosi.extra/usr/lib/zient/firstrun/  # معالج أول تشغيل
+├── mkosi.extra/usr/share/applications/  # .desktop + mimeapps.list
 ├── mkosi.sandbox/etc/apt/         # repo Mozilla وقت البناء (قبل تركيب الحزم)
 ├── locale/ar/LC_MESSAGES/*.po     # الكاتالوج العربي (المصدر)
 ├── tools/po2mo.py                 # يترجم .po لـ .mo من غير gettext
@@ -250,7 +255,31 @@ UnifiedKernelImages=none
 
 ---
 
-## 11. اللغة والترجمة
+## 11. معالج الملفات
+
+ضغطة مزدوجة على ملف، ومفيش terminal في أي خطوة. الـ MIME types مربوطة في `io.zient.Files.desktop` و`mimeapps.list`، والنافذة (`zient-files-gui`) بتستدعي `zientfiles.py` اللي فيه كل القرارات.
+
+| النوع | اللي بيحصل |
+|---|---|
+| `.deb` | بيقرا `control` من الأرشيف، وبيعرض الاسم والإصدار والمعمارية والمشرف والحجم والاعتماديات، وبيقول إيه الناقص على الجهاز. المعمارية الغلط = رفض. |
+| `.exe` | بيدوّر على recipe بالمطابقة على اسم ملف المثبّت. مفيش recipe = رفض، لأن التثبيت العشوائي بيحط ملفات في prefix محدش فحصه. |
+| `.AppImage` | بيتأكد إن العلامة `AI\x01/\x02` موجودة وإن المعمارية مناسبة، وبعدين بيشغّله. |
+| `.flatpakref` | بيقرا الـ ref ويوريك اسم التطبيق ومصدره، ويثبّته بـ flatpak. |
+| `.apk` | بيقرا مجلدات `lib/<abi>/` من الـ zip. لو مفيش ABI تشتغل على الجهاز ده، بيرفض ويقول السبب في جملة واحدة. |
+
+الـ APK فيه نقطة مهمة: تطبيقات أندرويد مش بتشتغل على لينكس لوحدها، محتاجة Waydroid. فالرفض مش بسبب المعمارية بس، كمان لأن Waydroid مش في الصورة. الرسالة بتقول الاتنين.
+
+الأوامر موجودة كمان من غير واجهة: `zient-files inspect FILE` و`zient-files install FILE --yes`.
+
+## 12. معالج أول تشغيل
+
+بيشتغل مرة واحدة لكل مستخدم (بعلامة في `~/.config/zient/firstrun.done`)، وتلات شاشات:
+
+1. **اللغة**: اللغات اللي الصورة فيها كاتالوج فعلًا، إنجليزي الأول.
+2. **الشبكة**: حالة الاتصال، وزرار "تحقق مرة أخرى"، ولو مفيش شبكة بيقول إن التحديثات هتنتظر بدل ما يمنعك.
+3. **الهاردوير**: نتيجة `zient-hwd` بكلام عادي. "بطاقة NVIDIA تحتاج التعريف الخاص، وهذا يتطلب إعادة تشغيل واحدة مع كلمة مرور" بدل "support: partial".
+
+## 13. اللغة والترجمة
 
 كل نص المستخدم بيشوفه بيعدّي على gettext، والإنجليزي هو لغة المصدر:
 
@@ -275,7 +304,7 @@ make messages        # يبني .mo من غير ما يكون gettext متثبت
 
 Calamares شغّال بـ Qt، فترجمته `.ts` مش `.po`: `usr/share/calamares/branding/zient/lang/ar.ts`.
 
-## 12. أول حاجة تتصلح
+## 14. أول حاجة تتصلح
 
 **بناء الصورة نفسها مرة واحدة، على جهاز حقيقي، والتأكد إنها بتقلع.**
 
@@ -290,9 +319,10 @@ Calamares شغّال بـ Qt، فترجمته `.ts` مش `.po`: `usr/share/calam
 
 ---
 
-## 13. قرارات لسه مفتوحة
+## 15. قرارات لسه مفتوحة
 
 1. كودنيم Zient نفسه (`VERSION_CODENAME` بياخد `resolute` مؤقتًا).
 2. قايمة إزالة علامات Canonical: `ubuntu-pro-client`، `ubuntu-report`، plymouth theme بتاع أوبنتو، وأيقونات. Canonical IPRights Policy بتطلب الإزالة قبل أي redistribution، والقايمة دي محتاجة مراجعة بند بند.
 3. `InitrdProfiles=plymouth` بيحط plymouth في الـ initrd، بس الثيم جوّه الـ initrd لسه stock. الحل: `zient-plymouth-theme` كـ .deb في `InitrdPackages`.
-4. `update-grub` مش بيحدّث قايمة الـ ESP. تغيير الـ kernel cmdline بعد التثبيت محتاج أداة `zient-boot sync` لسه مش موجودة.
+4. `update-grub` مش بيحدّث قايمة الـ ESP.
+5. Waydroid مش في الصورة، فتطبيقات أندرويد بتترفض برسالة واضحة. لو دخل، لازم يبقى في قرار عن حجم الصورة وأداء البطارية. تغيير الـ kernel cmdline بعد التثبيت محتاج أداة `zient-boot sync` لسه مش موجودة.

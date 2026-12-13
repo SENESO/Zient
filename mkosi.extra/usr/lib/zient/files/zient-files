@@ -1,0 +1,80 @@
+#!/usr/bin/env python3
+"""zient-files - inspect and install a downloaded file from the command line.
+
+The graphical front-end is zient-files-gui; both use zientfiles.py, so what the
+command line decides and what the window decides are the same code.
+
+    zient-files inspect FILE [--json]
+    zient-files install FILE [--yes]
+"""
+
+import argparse
+import json
+import os
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import zientfiles  # noqa: E402
+
+
+def needs_root(argv):
+    return argv and argv[0] in ("apt-get", "apt", "dpkg")
+
+
+def run_action(action, dry_run=False):
+    argv = list(action.get("argv") or [])
+    if not argv:
+        print(zientfiles._("this file has no install action"), file=sys.stderr)
+        return 2
+    if needs_root(argv) and os.geteuid() != 0:
+        pkexec = shutil.which("pkexec")
+        if not pkexec:
+            print(zientfiles._("this needs root and pkexec is not installed"), file=sys.stderr)
+            return 2
+        argv = [pkexec, *argv]
+    print("$ " + " ".join(argv))
+    if dry_run:
+        return 0
+    return subprocess.run(argv).returncode
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(prog="zient-files", description=__doc__.splitlines()[0])
+    parser.add_argument("--json", action="store_true")
+    sub = parser.add_subparsers(dest="command", required=True)
+
+    p_inspect = sub.add_parser("inspect", help="say what the file is and what it needs")
+    p_inspect.add_argument("file")
+
+    p_install = sub.add_parser("install", help="install it, if it is safe to")
+    p_install.add_argument("file")
+    p_install.add_argument("--yes", action="store_true")
+    p_install.add_argument("--dry-run", action="store_true")
+
+    args = parser.parse_args(argv)
+    result = zientfiles.inspect(args.file)
+
+    if args.command == "inspect":
+        if args.json:
+            print(json.dumps(result, indent=2, ensure_ascii=False, default=str))
+        else:
+            print(zientfiles.summary_lines(result))
+        return 0 if not result.get("blocking") else 1
+
+    if result.get("blocking"):
+        print(zientfiles.summary_lines(result), file=sys.stderr)
+        return 2
+
+    if not args.yes:
+        print(zientfiles.summary_lines(result))
+        print(zientfiles._("add --yes to install"))
+        return 0
+
+    return run_action(result["action"], dry_run=args.dry_run)
+
+
+if __name__ == "__main__":
+    sys.exit(main())

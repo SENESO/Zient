@@ -1,0 +1,83 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: zient 26.04\n"
+"Language: ar\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=6; plural=(n==0 ? 0 : n==1 ? 1 : n==2 ? 2 : n%100>=3 && n%100<=10 ? 3 : n%100>=11 ? 4 : 5);\n"
+
+msgid "Check again"
+msgstr "تحقق مرة أخرى"
+
+msgid "Choose your language"
+msgstr "اختر لغتك"
+
+msgid "Continue"
+msgstr "متابعة"
+
+msgid "Everything Zient needs to drive this machine is included."
+msgstr "كل ما يحتاجه Zient لتشغيل هذا الجهاز موجود."
+
+msgid "It is a laptop; suspend and brightness still need checking on this model."
+msgstr "الجهاز محمول؛ الإسبند والإضاءة يحتاجان فحصًا على هذا الموديل."
+
+msgid "It is a virtual machine, so no driver work is needed."
+msgstr "الجهاز افتراضي، فلا حاجة للعمل على التعريفات."
+
+msgid "Its NVIDIA card needs the proprietary driver, and that asks for one reboot with a password."
+msgstr "بطاقة NVIDIA تحتاج التعريف الخاص، وهذا يتطلب إعادة تشغيل واحدة مع كلمة مرور."
+
+msgid "Its Wi-Fi card needs a driver that is installed but must be approved once after a reboot."
+msgstr "بطاقة الواي فاي تحتاج تعريفًا مثبّتًا، ويجب اعتماده مرة واحدة بعد إعادة التشغيل."
+
+msgid "Network"
+msgstr "الشبكة"
+
+msgid "Part of this machine is not supported yet."
+msgstr "جزء من هذا الجهاز غير مدعوم بعد."
+
+msgid "Start using Zient"
+msgstr "ابدأ استخدام Zient"
+
+msgid "The hardware check did not finish: %s"
+msgstr "لم يكتمل فحص الهاردوير: %s"
+
+msgid "This machine"
+msgstr "هذا الجهاز"
+
+msgid "This machine works, but one part of it needs an extra step."
+msgstr "هذا الجهاز يعمل، لكن جزءًا منه يحتاج خطوة إضافية."
+
+msgid "Welcome to Zient"
+msgstr "مرحبًا بك في Zient"
+
+msgid "You can change this later in Settings."
+msgstr "يمكنك تغيير هذا لاحقًا من الإعدادات."
+
+msgid "You can continue without a network; updates will wait."
+msgstr "يمكنك المتابعة بدون شبكة؛ التحديثات ستنتظر."
+
+msgid "a network interface is up"
+msgstr "واجهة شبكة متصلة"
+
+msgid "connected"
+msgstr "متصل"
+
+msgid "kernel"
+msgstr "النواة"
+
+msgid "machine"
+msgstr "الجهاز"
+
+msgid "none"
+msgstr "لا يوجد"
+
+msgid "not connected"
+msgstr "غير متصل"
+
+msgid "profiles"
+msgstr "البروفايلات"
+
+msgid "unknown"
+msgstr "غير معروف"

@@ -25,6 +25,9 @@ msgstr "المعالج"
 msgid "device id"
 msgstr "معرّف الجهاز"
 
+msgid "driver"
+msgstr "التعريف"
+
 msgid "firmware"
 msgstr "الفرموير"
 
@@ -52,6 +55,9 @@ msgstr "لا يوجد"
 msgid "none found"
 msgstr "لا يوجد"
 
+msgid "note"
+msgstr "ملاحظة"
+
 msgid "off"
 msgstr "متوقف"
 
@@ -69,6 +75,9 @@ msgstr "البروفايلات"
 
 msgid "rules"
 msgstr "القواعد"
+
+msgid "secure boot"
+msgstr "Secure Boot"
 
 msgid "suggested"
 msgstr "مقترح"

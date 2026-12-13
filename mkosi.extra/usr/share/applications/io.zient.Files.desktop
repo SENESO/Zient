@@ -1,0 +1,13 @@
+[Desktop Entry]
+Type=Application
+Name=Install a file
+Name[ar]=تثبيت ملف
+Comment=Install a downloaded .deb, .exe, .AppImage, .flatpakref or .apk
+Comment[ar]=تثبيت ملف .deb أو .exe أو .AppImage أو .flatpakref أو .apk
+Exec=/usr/lib/zient/files/zient-files-gui %f
+Icon=system-software-install
+Terminal=false
+NoDisplay=false
+StartupNotify=true
+MimeType=application/vnd.debian.binary-package;application/x-deb;application/x-ms-dos-executable;application/x-msdownload;application/vnd.android.package-archive;application/vnd.flatpak.ref;application/x-appimage;application/x-iso9660-appimage;
+Categories=System;PackageManager;

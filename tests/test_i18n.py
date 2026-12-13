@@ -15,11 +15,20 @@ import unittest
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 LOCALE = ROOT / "mkosi.extra/usr/share/locale"
 SOURCES = {
-    "zient-hwd": ROOT / "mkosi.extra/usr/lib/zient/hwd/zient-hwd",
-    "zient-firstboot": ROOT / "mkosi.extra/usr/lib/zient/firstboot/zient-firstboot",
-    "zient-wine": ROOT / "mkosi.extra/usr/lib/zient/wine/zient-wine",
+    "zient-hwd": [ROOT / "mkosi.extra/usr/lib/zient/hwd/zient-hwd"],
+    "zient-firstboot": [ROOT / "mkosi.extra/usr/lib/zient/firstboot/zient-firstboot"],
+    "zient-wine": [ROOT / "mkosi.extra/usr/lib/zient/wine/zient-wine"],
+    "zient-files": [
+        ROOT / "mkosi.extra/usr/lib/zient/files/zientfiles.py",
+        ROOT / "mkosi.extra/usr/lib/zient/files/zient-files",
+        ROOT / "mkosi.extra/usr/lib/zient/files/zient-files-gui",
+    ],
+    "zient-firstrun": [
+        ROOT / "mkosi.extra/usr/lib/zient/firstrun/zientfirstrun.py",
+        ROOT / "mkosi.extra/usr/lib/zient/firstrun/zient-firstrun",
+    ],
 }
-PATTERN = re.compile(r'_\(\s*"((?:[^"\\]|\\.)*)"\s*\)')
+PLACEHOLDER = re.compile(r"%(?:\([a-z_]+\))?[sdr]")
 
 
 def load_module(name, path):
@@ -34,11 +43,24 @@ po2mo = load_module("po2mo", ROOT / "tools/po2mo.py")
 
 
 def msgids(domain):
-    text = SOURCES[domain].read_text(encoding="utf-8")
-    return {
-        m.replace('\\"', '"').replace("\\\\", "\\").replace("\\n", "\n")
-        for m in PATTERN.findall(text)
-    }
+    """Extracted with ast, not a regex: a msgid split over two string literals
+    is one string at runtime, and a regex misses exactly those."""
+    import ast
+
+    found = set()
+    for path in SOURCES[domain]:
+        tree = ast.parse(path.read_text(encoding="utf-8"))
+        for node in ast.walk(tree):
+            if (
+                isinstance(node, ast.Call)
+                and isinstance(node.func, ast.Name)
+                and node.func.id == "_"
+                and node.args
+                and isinstance(node.args[0], ast.Constant)
+                and isinstance(node.args[0].value, str)
+            ):
+                found.add(node.args[0].value)
+    return found
 
 
 class Catalogues(unittest.TestCase):
@@ -78,8 +100,8 @@ class Catalogues(unittest.TestCase):
                 if msgid == "":
                     continue
                 self.assertEqual(
-                    sorted(re.findall(r"%[sdr]", msgid)),
-                    sorted(re.findall(r"%[sdr]", msgstr)),
+                    sorted(PLACEHOLDER.findall(msgid)),
+                    sorted(PLACEHOLDER.findall(msgstr)),
                     f"{domain}: placeholder mismatch in {msgid!r}",
                 )
 

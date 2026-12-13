@@ -1,0 +1,185 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: zient 26.04\n"
+"Language: ar\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=6; plural=(n==0 ? 0 : n==1 ? 1 : n==2 ? 2 : n%100>=3 && n%100<=10 ? 3 : n%100>=11 ? 4 : 5);\n"
+
+msgid "%s KB"
+msgstr "%s كيلوبايت"
+
+msgid "%s MB"
+msgstr "%s ميجابايت"
+
+msgid "%s file"
+msgstr "ملف %s"
+
+msgid "%s: %s"
+msgstr "%s: %s"
+
+msgid "Close"
+msgstr "إغلاق"
+
+msgid "Install"
+msgstr "تثبيت"
+
+msgid "Installed"
+msgstr "تم التثبيت"
+
+msgid "Installing"
+msgstr "جارٍ التثبيت"
+
+msgid "It did not install"
+msgstr "لم يتم التثبيت"
+
+msgid "The program is now in your applications."
+msgstr "البرنامج الآن في تطبيقاتك."
+
+msgid "Waydroid is not installed, so this Android app cannot run on Zient yet"
+msgstr "Waydroid غير مثبّت، لذلك لا يمكن تشغيل هذا التطبيق على Zient الآن"
+
+msgid "Zient does not know what this file is"
+msgstr "Zient لا يعرف نوع هذا الملف"
+
+msgid "Zient has no tested recipe for this program yet. Installing it anyway would put files in a Wine prefix nobody checked."
+msgstr "لا يوجد recipe مجرّبة لهذا البرنامج في Zient بعد. التثبيت بدونها سيضع ملفات في Wine prefix لم يفحصه أحد."
+
+msgid "abis"
+msgstr "معماريات المعالج"
+
+msgid "android package"
+msgstr "حزمة أندرويد"
+
+msgid "app id"
+msgstr "معرّف التطبيق"
+
+msgid "architecture"
+msgstr "المعمارية"
+
+msgid "branch"
+msgstr "الفرع"
+
+msgid "cannot install: %s"
+msgstr "لا يمكن التثبيت: %s"
+
+msgid "default"
+msgstr "الافتراضي"
+
+msgid "depends"
+msgstr "الاعتماديات"
+
+msgid "file"
+msgstr "الملف"
+
+msgid "flatpak is not installed on this machine"
+msgstr "flatpak غير مثبّت على هذا الجهاز"
+
+msgid "give me a file to look at"
+msgstr "أعطني ملفًا لأفحصه"
+
+msgid "installed"
+msgstr "مثبّت"
+
+msgid "installed size"
+msgstr "الحجم بعد التثبيت"
+
+msgid "it needs %d package(s) that are not installed; apt will fetch them"
+msgstr "يحتاج %d حزمة غير مثبّتة؛ سيحمّلها apt"
+
+msgid "maintainer"
+msgstr "المشرف"
+
+msgid "no AndroidManifest.xml: this may not be an installable app"
+msgstr "لا يوجد AndroidManifest.xml: قد لا يكون هذا تطبيقًا قابلًا للتثبيت"
+
+msgid "none"
+msgstr "لا يوجد"
+
+msgid "none yet"
+msgstr "لا يوجد بعد"
+
+msgid "not installed"
+msgstr "غير مثبّت"
+
+msgid "note: %s"
+msgstr "ملاحظة: %s"
+
+msgid "nothing"
+msgstr "لا شيء"
+
+msgid "package"
+msgstr "الحزمة"
+
+msgid "ready to install"
+msgstr "جاهز للتثبيت"
+
+msgid "recipe"
+msgstr "الـ recipe"
+
+msgid "runtime"
+msgstr "الـ runtime"
+
+msgid "size"
+msgstr "الحجم"
+
+msgid "source"
+msgstr "المصدر"
+
+msgid "status"
+msgstr "الحالة"
+
+msgid "the installer stopped without saying why"
+msgstr "توقف المثبّت دون توضيح السبب"
+
+msgid "this .flatpakref cannot be read: %s"
+msgstr "تعذّرت قراءة ملف .flatpakref: %s"
+
+msgid "this AppImage is built for %s and this machine is %s"
+msgstr "هذا الـ AppImage مبني لـ %s وهذا الجهاز %s"
+
+msgid "this app carries no native libraries, so its CPU support cannot be checked here. Android apps need Waydroid on Zient, and Waydroid is not installed yet."
+msgstr "هذا التطبيق لا يحتوي مكتبات أصلية، لذلك لا يمكن فحص دعم المعالج هنا. تطبيقات أندرويد تحتاج Waydroid على Zient، وهو غير مثبّت بعد."
+
+msgid "this app ships only %(abis)s libraries and this machine is %(host)s. Android apps can only run here through Waydroid, which Zient does not install yet."
+msgstr "هذا التطبيق يحتوي على مكتبات %(abis)s فقط، وهذا الجهاز %(host)s. تطبيقات أندرويد تعمل هنا عبر Waydroid فقط، وZient لا يثبّته بعد."
+
+msgid "this deb has no readable control file"
+msgstr "هذه الحزمة لا تحتوي ملف control قابلًا للقراءة"
+
+msgid "this file cannot be read: %s"
+msgstr "تعذّرت قراءة هذا الملف: %s"
+
+msgid "this file does not exist"
+msgstr "هذا الملف غير موجود"
+
+msgid "this file has no AppImage marker; it may be a plain binary"
+msgstr "لا توجد علامة AppImage في هذا الملف؛ قد يكون برنامجًا عاديًا"
+
+msgid "this file looks like a deb but cannot be read: %s"
+msgstr "هذا الملف يبدو حزمة deb لكن تعذّرت قراءته: %s"
+
+msgid "this file looks like an APK but cannot be read: %s"
+msgstr "هذا الملف يبدو APK لكن تعذّرت قراءته: %s"
+
+msgid "this is a zip archive, not something Zient can install"
+msgstr "هذا أرشيف zip، وليس شيئًا يستطيع Zient تثبيته"
+
+msgid "this is not an AppImage, it is an ELF file without the AppImage marker"
+msgstr "هذا ليس AppImage، بل ملف ELF بدون علامة AppImage"
+
+msgid "this machine"
+msgstr "هذا الجهاز"
+
+msgid "this package is built for %s and this machine is %s"
+msgstr "هذه الحزمة مبنية لـ %s وهذا الجهاز %s"
+
+msgid "unknown"
+msgstr "غير معروف"
+
+msgid "version"
+msgstr "الإصدار"
+
+msgid "waydroid"
+msgstr "Waydroid"
