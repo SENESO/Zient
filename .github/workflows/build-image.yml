@@ -185,8 +185,12 @@ jobs:
             # qemu packages). Refresh the indexes, then let apt fall back to the
             # plain amd64 build where the v3 file is missing.
             sudo apt-get update -qq || true
+            # mkosi refuses to build a Debian/Ubuntu image without the archive
+            # keyring on the host, so it is a build dependency, not a nicety.
             sudo apt-get install -y --fix-missing qemu-system-x86 ovmf \
-              || sudo apt-get install -y qemu-system-x86:amd64 ovmf:amd64
+              debian-archive-keyring ubuntu-keyring \
+              || sudo apt-get install -y qemu-system-x86:amd64 ovmf:amd64 \
+              debian-archive-keyring ubuntu-keyring
             if [ -w /dev/kvm ]; then
               printf 'kvm_writable=yes\n' >> ci-facts/kvm.txt
             else
