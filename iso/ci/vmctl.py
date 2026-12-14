@@ -271,8 +271,12 @@ def start(args):
                "-device", "VGA",
                "-display", "none",
                # Absolute pointer: without it every click is relative and lands
-               # wherever the last one left the cursor.
-               "-device", "usb-tablet",
+               # wherever the last one left the cursor. A q35 machine has no USB
+               # bus of its own, so the controller is asked for by name - a
+               # usb-tablet with nowhere to plug in is a qemu that exits before
+               # it ever opens its control socket.
+               "-device", "qemu-xhci,id=xhci",
+               "-device", "usb-tablet,bus=xhci.0",
                "-netdev", "user,id=net0",
                "-device", "virtio-net-pci,netdev=net0",
                "-qmp", "unix:%s,server=on,wait=off" % args.qmp,
@@ -298,16 +302,28 @@ def start(args):
     process = subprocess.Popen(command, stdout=log, stderr=subprocess.STDOUT,
                                start_new_session=True)
     Path(args.pidfile).write_text(str(process.pid))
+
+    # The socket file appearing is not the guest being up: qemu creates it and
+    # can still exit on the next argument. What says the guest is up is a QMP
+    # handshake that answers.
     deadline = time.time() + 60
+    last = ""
     while time.time() < deadline:
-        if Path(args.qmp).exists():
-            print("guest started, pid %d, qmp %s" % (process.pid, args.qmp))
-            return 0
         if process.poll() is not None:
             log.close()
             raise SystemExit("qemu exited: %s" % Path(args.log).read_text(errors="replace")[-2000:])
+        if Path(args.qmp).exists():
+            try:
+                probe = QMP(args.qmp, timeout=10)
+                probe.command("query-status")
+                probe.close()
+                print("guest started, pid %d, qmp %s" % (process.pid, args.qmp))
+                return 0
+            except (OSError, SystemExit) as error:
+                last = str(error)
         time.sleep(0.5)
-    raise SystemExit("qemu started but never opened %s" % args.qmp)
+    log.close()
+    raise SystemExit("qemu started but never answered on %s: %s" % (args.qmp, last))
 
 
 # --- the commands ---------------------------------------------------------
