@@ -164,16 +164,22 @@ SESSION="export XDG_RUNTIME_DIR=/run/user/1000 WAYLAND_DISPLAY=wayland-0 DBUS_SE
 # that one line, starting with the thing that matters most. The store is
 # started with 'gui', which is the subcommand that opens a window; 'zient-store'
 # on its own prints its usage and exits.
-say "logging in on the serial console and starting the store"
+# The store is started by the session itself (the shipped account has it in
+# ~/.config/autostart), so it inherits the session bus, dconf and the theme.
+# Starting it from the console instead gave a window with no theme at all,
+# because a program launched from a root shell has no session settings.
+say "logging in on the serial console for the firstboot log"
 python3 -u "$HERE/vm-console.py" "$CONSOLE_SOCK" --login zient:zient \
-    --run "echo '--- firstboot log'; cat /var/lib/zient/firstboot.log 2>/dev/null | tail -25; echo '--- store'; $SESSION; export XDG_CURRENT_DESKTOP=GNOME XDG_SESSION_TYPE=wayland GSK_RENDERER=cairo LIBGL_ALWAYS_SOFTWARE=1; setsid zient-store gui >/tmp/zient-store.log 2>&1 </dev/null & sleep 12; echo '--- store log'; cat /tmp/zient-store.log 2>/dev/null | tail -25; echo '--- running?'; pgrep -af 'zient-store' || echo none" --settle 12 \
+    --run "echo '--- firstboot log'; cat /var/lib/zient/firstboot.log 2>/dev/null | tail -25; echo '--- store running?'; pgrep -af 'zient-store' || echo none" --settle 1 \
     2>&1 | sed "s/${ESC}\[[0-9;?]*[a-zA-Z]//g" > "$OUT_DIR/console-session.log" &
 CONSOLE_PID=$!
 
-sleep 16
-shot 4-window.png 5 8 || true
-sleep 12
-shot 5-store.png 5 8 || true
+# The session has been up for a while now; give the store time to draw, then
+# take the two pictures that are about it.
+sleep 25
+shot 4-window.png 6 8 || true
+sleep 10
+shot 5-store.png 6 8 || true
 wait "$CONSOLE_PID" 2>/dev/null || say "WARNING: the console session ended with an error; see console-session.log"
 [ -f "$OUT_DIR/console-session.log" ] && tail -50 "$OUT_DIR/console-session.log" | sed 's/^/    /'
 

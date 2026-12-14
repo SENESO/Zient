@@ -138,6 +138,25 @@ if [ -z "$R" ] && command -v useradd >/dev/null 2>&1 && ! id zient >/dev/null 2>
         --groups sudo,audio,video,render,input,plugdev zient
     printf 'zient:zient\n' | chpasswd
     say "created the out-of-the-box account zient"
+
+    # The store opens once in that account's first session, so a person who
+    # boots the image sees what Zient offers without being told to look for it.
+    # It is started by the session, not by anything outside it: a program
+    # launched from a root shell has no session bus and no dconf, which is how
+    # the store drew in plain Adwaita with no theme at all in the VM.
+    install -d -m 0755 /home/zient/.config/autostart
+    cat > /home/zient/.config/autostart/zient-store.desktop <<'DESKTOP'
+[Desktop Entry]
+Type=Application
+Name=Zient Store
+Comment=The apps Zient offers, ready to install
+Exec=zient-store gui
+Icon=io.zient.Store
+Terminal=false
+X-GNOME-Autostart-enabled=true
+DESKTOP
+    chown -R zient:zient /home/zient/.config
+    say "the store opens in the first session of the shipped account"
 fi
 
 # --- commands on PATH ------------------------------------------------------
