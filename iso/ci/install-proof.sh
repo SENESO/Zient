@@ -82,7 +82,12 @@ advance() {
         # "ert" once the button is enabled (run 52). Enter activates the default
         # button on every page of this installer, so it is the way forward that
         # does not depend on reading anything.
-        say "'$wanted' is not readable on screen; pressing Enter for $name"
+        # Escape first: on the location page the region list can hold the
+        # focus, and Enter there opens the list instead of turning the page.
+        # Run 55's 4-disk.png is a photograph of exactly that mistake.
+        say "'$wanted' is not readable on screen; pressing Escape and Enter for $name"
+        $VMCTL key --qmp "$QMP" --keys esc >/dev/null 2>&1 || true
+        sleep 1
         $VMCTL key --qmp "$QMP" --keys ret || {
             $VMCTL ocr --qmp "$QMP" > "$OUT/failed-$name.txt" 2>&1 || true
             die "could not reach $name; see $OUT/failed-$name.txt"
