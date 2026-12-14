@@ -22,6 +22,16 @@ QPushButton:hover {
     background-color: #232D45;
 }
 
+/* The hovered default button needs its own rule. Without it, :hover repaints
+ * the background dark while :default keeps the dark text, and the label
+ * disappears under the pointer - which is exactly where the proof driver
+ * leaves the pointer after every click. Run 57 published a photograph of a
+ * Next button with no visible word on it. */
+QPushButton:default:hover {
+    background-color: #8FAEFF;
+    color: #0B0E17;
+}
+
 /* The default button: the accent, with dark text on it.
  *
  * Not white on the accent. White on #6E9BFF is about 2.4:1, and it is also the
