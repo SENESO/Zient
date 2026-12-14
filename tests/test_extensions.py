@@ -256,21 +256,27 @@ class TheBlurProof(unittest.TestCase):
     def setUp(self):
         self.capture = self.CAPTURE.read_text(encoding="utf-8")
 
+    PROBE = ROOT / "mkosi.extra/usr/lib/zient/capture/zient-capture-probe"
+
+    def setUp(self):
+        self.capture = self.CAPTURE.read_text(encoding="utf-8")
+        self.probe = self.PROBE.read_text(encoding="utf-8")
+
     def test_the_extension_is_asked_whether_it_is_on(self):
-        self.assertIn("gnome-extensions info blur-my-shell@aunetx", self.capture)
+        self.assertIn("gnome-extensions info blur-my-shell@aunetx", self.probe)
 
     def test_the_session_is_locked_and_unlocked(self):
-        self.assertIn("loginctl lock-session", self.capture)
-        self.assertIn("LockedHint", self.capture)
-        self.assertIn("org.gnome.ScreenSaver.SetActive false", self.capture)
+        self.assertIn("loginctl lock-session", self.probe)
+        self.assertIn("LockedHint", self.probe)
+        self.assertIn("org.gnome.ScreenSaver.SetActive false", self.probe)
 
     def test_a_window_goes_fullscreen_and_the_picture_is_taken_there(self):
-        self.assertIn("'fullscreen' '[]' '{}'", self.capture)
+        self.assertIn("activate io.zient.Store /io/zient/Store/window/1 fullscreen", self.probe)
         self.assertIn("ZIENT-FULLSCREEN", self.capture)
         self.assertIn("8-fullscreen.png", self.capture)
 
     def test_the_machine_suspends_and_the_host_wakes_it(self):
-        self.assertIn("systemctl suspend", self.capture)
+        self.assertIn("systemctl suspend", self.probe)
         self.assertIn("ZIENT-SUSPENDED", self.capture)
         self.assertIn("system_wakeup", self.capture)
 
@@ -279,3 +285,9 @@ class TheBlurProof(unittest.TestCase):
 
     def test_the_store_publishes_the_fullscreen_action_the_test_drives(self):
         self.assertIn('Gio.SimpleAction.new("fullscreen"', self.STORE.read_text(encoding="utf-8"))
+
+    def test_the_console_runs_one_short_path(self):
+        # A command of several kilobytes never came back: runs 77 and 79
+        # published an empty console. The work lives in the image.
+        self.assertIn('--run "/usr/lib/zient/capture/zient-capture-probe"', self.capture)
+        self.assertLess(len(self.capture.split('--run "')[1].split('"')[0]), 80)

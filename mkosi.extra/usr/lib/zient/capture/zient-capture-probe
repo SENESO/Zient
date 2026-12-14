@@ -1,0 +1,115 @@
+#!/bin/sh
+# Everything the capture needs the guest to say, in one short command.
+#
+# The console is the only channel out of the guest, and the command that opens
+# it is typed into a serial login. A command of several kilobytes never came
+# back at all - runs 77 and 79 published an empty console - so the work lives
+# here, in the image, and the console runs one path.
+set -u
+
+SESSION="XDG_RUNTIME_DIR=/run/user/1000"
+export XDG_RUNTIME_DIR=/run/user/1000
+export WAYLAND_DISPLAY=wayland-0
+export DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/1000/bus
+
+say() { echo "--- $*"; }
+
+windows() {
+    # The only window list a Wayland session offers. Where it is refused, the
+    # line says so rather than going quiet.
+    gdbus call --session --dest org.gnome.Shell.Introspect \
+        --object-path /org/gnome/Shell/Introspect \
+        --method org.gnome.Shell.Introspect.GetWindows 2>&1 \
+        | tr ',' '\n' | grep -E 'app-id|title|focus' | head -20 \
+        || echo "window list unavailable"
+}
+
+activate() {
+    gdbus call --session --dest "$1" --object-path "$2" \
+        --method org.gtk.Actions.Activate "$3" '[]' '{}' 2>&1 | head -2
+}
+
+say windows
+windows
+
+say firstboot log
+tail -25 /var/lib/zient/firstboot.log 2>/dev/null
+
+say theme settings
+gsettings get org.gnome.desktop.interface gtk-theme
+gsettings get org.gnome.desktop.interface icon-theme
+gsettings get org.gnome.desktop.interface cursor-theme
+gsettings get org.gnome.desktop.interface color-scheme
+ls /usr/share/themes/
+ls /usr/share/icons/ | head -10
+
+say store
+systemd-run --user --collect --unit=zient-capture-store zient-store gui 2>&1
+sleep 12
+say running?
+pgrep -af zient-store || echo none
+say windows
+windows
+
+say fonts
+fc-match Inter
+fc-match sans-serif
+fc-list 2>/dev/null | grep -ci inter
+
+say shell journal
+journalctl --user -b --no-pager 2>/dev/null \
+    | grep -iE 'zient-dock|zient-menubar|JS ERROR|Extension .*zient|ZIENT-HEADER|ZIENT-CSS|ZIENT-ICONS|ZIENT-THEME' \
+    | head -40
+
+say motion
+( systemd-run --user --wait --collect --unit=zient-capture-motion \
+    --property=StandardOutput=file:/tmp/motion.b64 \
+    --property=StandardError=file:/tmp/motion.err \
+    zient-motion-record 10 /home/zient/motion.webm ) &
+MOTION=$!
+sleep 2
+zient-notes view >/dev/null 2>&1 &
+sleep 4
+/usr/lib/zient/files/zient-files-gui >/dev/null 2>&1 &
+sleep 3
+wait $MOTION
+echo "motion exit: $?"
+for _ in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20; do
+    [ -s /tmp/motion.b64 ] && break
+    sleep 0.25
+done
+echo "motion bytes: $(wc -c < /tmp/motion.b64 2>/dev/null || echo 0)"
+echo "motion clip bytes: $(wc -c < /home/zient/motion.webm 2>/dev/null || echo 0)"
+echo 'ZIENT-MOTION-BEGIN'
+cat /tmp/motion.b64 2>/dev/null
+echo
+echo 'ZIENT-MOTION-END'
+tail -3 /tmp/motion.err 2>/dev/null
+
+say blur smoke
+echo -n 'extension: '
+gnome-extensions info blur-my-shell@aunetx 2>&1 | head -2
+echo 'lock:'
+loginctl lock-session 2>&1
+sleep 4
+loginctl show-session "$XDG_SESSION_ID" -p LockedHint 2>&1
+echo 'unlock:'
+gdbus call --session --dest org.gnome.ScreenSaver \
+    --object-path /org/gnome/ScreenSaver \
+    --method org.gnome.ScreenSaver.SetActive false 2>&1 | head -2
+sleep 4
+loginctl show-session "$XDG_SESSION_ID" -p LockedHint 2>&1
+echo 'fullscreen:'
+activate io.zient.Store /io/zient/Store/window/1 fullscreen
+echo ZIENT-FULLSCREEN
+sleep 25
+activate io.zient.Store /io/zient/Store/window/1 fullscreen
+sleep 3
+echo 'journal:'
+journalctl --user -b --no-pager 2>/dev/null | grep -iE 'blur|JS ERROR' | tail -6
+echo 'suspend:'
+systemctl suspend 2>&1
+echo ZIENT-SUSPENDED
+sleep 20
+echo 'resumed:'
+uptime
