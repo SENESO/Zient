@@ -33,7 +33,8 @@ def _report_control(action, state):
     """One line per window control into the capture share, if there is one."""
     share = os.environ.get("ZIENT_SHARE", "/run/zient-share")
     try:
-        with open(os.path.join(share, "header-tree.txt"), "a", encoding="utf-8") as fh:
+        with open(os.path.join(share, "header-tree-%d.txt" % os.getpid()),
+                  "a", encoding="utf-8") as fh:
             fh.write("control %s %s\n" % (action, state))
     except OSError:
         pass
@@ -94,7 +95,8 @@ class Wizard(Gtk.ApplicationWindow):
         # reads it, which is how two runs were spent guessing at a glyph.
         share = os.environ.get("ZIENT_SHARE", "/run/zient-share")
         try:
-            with open(os.path.join(share, "header-tree.txt"), "a", encoding="utf-8") as fh:
+            with open(os.path.join(share, "header-tree-%d.txt" % os.getpid()),
+                      "a", encoding="utf-8") as fh:
                 fh.write("tokens=%s exists=%s\n" % (
                     zientfirstrun.TOKENS_PATH, os.path.exists(zientfirstrun.TOKENS_PATH)))
                 fh.write("\n".join(tree) + "\n")
@@ -281,12 +283,24 @@ class WizardApplication(Gtk.Application):
         Gtk.Application.do_startup(self)
         # The hardware page is a libadwaita list; the window around it is not.
         Adw.init()
-        # Everything this launch reports goes into one file, so it is cleared
-        # once here and appended to after that.
+        # One file per process. Run 90 published an empty header-tree.txt even
+        # though the window was on screen, which is what two instances sharing
+        # one file looks like; a pid in the name makes that impossible and says
+        # how many instances there were.
         try:
             with open(os.path.join(os.environ.get("ZIENT_SHARE", "/run/zient-share"),
-                                   "header-tree.txt"), "w", encoding="utf-8") as fh:
-                fh.write("")
+                                   "header-tree-%d.txt" % os.getpid()),
+                      "w", encoding="utf-8") as fh:
+                fh.write("pid=%d argv=%s\n" % (os.getpid(), " ".join(sys.argv)))
+                # The session's own answer about the extensions, taken from the
+                # session bus this process is on and the sequence is not.
+                for command in (["gnome-extensions", "list", "--enabled"],
+                                ["gnome-extensions", "info", "blur-my-shell@aunetx"]):
+                    try:
+                        fh.write("$ %s\n%s\n" % (" ".join(command), subprocess.run(
+                            command, capture_output=True, text=True, timeout=10).stdout))
+                    except (OSError, subprocess.SubprocessError) as error:
+                        fh.write("$ %s failed: %s\n" % (" ".join(command), error))
         except OSError:
             pass
 
