@@ -122,10 +122,10 @@ if command -v update-initramfs >/dev/null 2>&1; then
     # would boot to a kernel panic about a missing root, so it is checked here
     # rather than discovered by a person.
     if command -v lsinitramfs >/dev/null 2>&1; then
-        if lsinitramfs /boot/initrd.img-live 2>/dev/null | grep -q 'scripts/zient-live'; then
-            say "the live boot script is in initrd.img-live"
+        if lsinitramfs /boot/initrd.img-live 2>/dev/null | grep -Eq 'scripts/(casper|zient-live)'; then
+            say "the initrd carries a live boot script"
         else
-            say "ERROR: initrd.img-live has no zient-live script; the medium would not boot"
+            say "ERROR: initrd.img-live has neither casper nor the live boot script; the medium would not boot"
             exit 1
         fi
     fi

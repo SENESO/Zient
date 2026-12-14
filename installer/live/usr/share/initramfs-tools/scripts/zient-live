@@ -19,7 +19,19 @@
 # boot explains itself instead of showing a black screen.
 
 mountroot() {
-	echo "zient-live: looking for the medium"
+	# initramfs-tools runs mountroot with its output redirected, so a message
+	# written with echo is a message nobody sees: a medium that fails to boot
+	# then looks like a black screen. /dev/kmsg goes to the kernel log, which
+	# is the console and the serial port both.
+	say() {
+		if [ -w /dev/kmsg ]; then
+			printf '%s\n' "$*" > /dev/kmsg 2>/dev/null || echo "$*"
+		else
+			echo "$*"
+		fi
+	}
+
+	say "zient-live: looking for the medium"
 	mkdir -p /cdrom /lower /cow /root
 
 	media=""
@@ -38,7 +50,7 @@ mountroot() {
 	if [ -z "$media" ]; then
 		panic "zient-live: no device carries /casper/filesystem.squashfs"
 	fi
-	echo "zient-live: the medium is $media"
+	say "zient-live: the medium is $media"
 
 	# Built in or a module, either way the filesystem has to be there; the
 	# mount below is what decides that, not a modprobe exit code.
@@ -47,22 +59,22 @@ mountroot() {
 
 	loop=$(losetup -f --show /cdrom/casper/filesystem.squashfs) || \
 		panic "zient-live: cannot attach the squashfs to a loop device"
-	echo "zient-live: squashfs on $loop"
+	say "zient-live: squashfs on $loop"
 	mount -t squashfs -o ro,noatime "$loop" /lower || \
 		panic "zient-live: cannot mount the squashfs"
-	echo "zient-live: the image is mounted read-only at /lower"
+	say "zient-live: the image is mounted read-only at /lower"
 
 	mount -t tmpfs -o rw,nosuid,nodev,size=75%,mode=0755 tmpfs /cow || \
 		panic "zient-live: cannot create the writable layer"
 	mkdir -p /cow/upper /cow/work
 	mount -t overlay -o lowerdir=/lower,upperdir=/cow/upper,workdir=/cow/work \
 		overlay /root || panic "zient-live: cannot layer the writable filesystem over the image"
-	echo "zient-live: the session's root is ready"
+	say "zient-live: the session's root is ready"
 
 	# The installer reads the squashfs off the medium it is installing from, so
 	# the medium has to still be there inside the session, at the path
 	# installer/calamares/etc/calamares/modules/unpackfs.conf names.
 	mkdir -p /root/cdrom
 	mount --move /cdrom /root/cdrom || panic "zient-live: cannot move the medium into the session"
-	echo "zient-live: the medium is at /cdrom inside the session"
+	say "zient-live: the medium is at /cdrom inside the session"
 }

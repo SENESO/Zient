@@ -1,0 +1,16 @@
+# Modules the live medium needs before it has a root filesystem.
+#
+# casper - Ubuntu's live-boot script, which Zient uses rather than its own -
+# layers an overlayfs over the squashfs, and before it does that it runs
+# `modprobe -b overlay || panic "/cow format specified as 'overlay' and no
+# support found"`. When overlayfs is a module that is not already in the initrd,
+# that modprobe has nothing to load, returns non-zero, and the medium panics at
+# three seconds with "Attempted to kill init! exitcode=0x00000100". That is
+# launchpad bug 2055021, and the bug records it against 26.04.
+#
+# Listing the three here puts them in the initrd and loads them at boot, which
+# is the whole fix: casper's modprobe then finds what it is looking for and its
+# own script does the rest.
+overlay
+squashfs
+loop

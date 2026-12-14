@@ -75,9 +75,9 @@ initrd="$ROOTFS/boot/initrd.img-live"
 [ -f "$initrd" ] || initrd="$ROOTFS/boot/initrd.img-$kver"
 [ -f "$initrd" ] || die "no initrd for $kver: the live postinst did not build one"
 if command -v lsinitramfs >/dev/null 2>&1; then
-    lsinitramfs "$initrd" 2>/dev/null | grep -q 'scripts/zient-live' \
-        || die "$initrd has no zient-live script; the ISO would boot to a kernel panic"
-    say "$(basename "$initrd") has the live boot script"
+    lsinitramfs "$initrd" 2>/dev/null | grep -Eq 'scripts/(casper|zient-live)' \
+        || die "$initrd has neither casper nor the live boot script; the ISO would boot to a kernel panic"
+    say "$(basename "$initrd") carries a live boot script"
 fi
 say "kernel $kver, initrd $(basename "$initrd")"
 
