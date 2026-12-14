@@ -18,6 +18,36 @@ _ = gettext.translation(DOMAIN, localedir=LOCALEDIR, fallback=True).gettext
 
 HWD = os.environ.get("ZIENT_HWD", "/usr/lib/zient/hwd/zient-hwd")
 
+TOKENS_PATH = os.environ.get("ZIENT_TOKENS", "/usr/share/zient/theme/tokens.json")
+
+
+def window_control_css(path=TOKENS_PATH):
+    """The three circles' rules, built from the tokens the theme is built from.
+
+    The window installs these itself, at user priority, because libadwaita adds
+    its own stylesheet above the theme's: in run 73 the buttons came out
+    Adwaita grey and the maximise glyph drew as a white square, whatever the
+    theme said about them. A provider the window owns sits above both.
+    """
+    try:
+        with open(path, encoding="utf-8") as fh:
+            controls = json.load(fh)["window-controls"]
+    except (OSError, ValueError, KeyError, TypeError):
+        return None
+    return "\n".join([
+        ".zient-light { min-width: %(d)s; min-height: %(d)s; padding: 0; margin: 0;"
+        " border: none; border-radius: %(r)s; background-image: none;"
+        " box-shadow: none; }" % {"d": controls["diameter"], "r": controls["radius"]},
+        ".zient-light.zient-light-close { background-color: %s; }" % controls["close"],
+        ".zient-light.zient-light-minimize { background-color: %s; }" % controls["minimize"],
+        ".zient-light.zient-light-maximize { background-color: %s; }" % controls["maximize"],
+        ".zient-light image { -gtk-icon-size: 0; opacity: 0; color: %s; }" % controls["glyph"],
+        ".zient-light:hover image { -gtk-icon-size: %s; opacity: 1; }" % controls["glyph-size"],
+        ".zient-light:active { background-image: none; }",
+    ])
+
+
+
 
 def languages():
     """The languages the image actually carries, English always first."""

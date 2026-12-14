@@ -6,6 +6,7 @@ the hardware result is put into words.
 """
 
 import importlib.machinery
+import json
 import importlib.util
 import subprocess
 import tempfile
@@ -208,3 +209,38 @@ class TheWindowControls(unittest.TestCase):
         for action in ("close", "minimize", "maximize"):
             self.assertIn('("%s"' % action, self.source)
         self.assertIn("toggle_maximized", self.source)
+
+
+class TheWindowControlColours(unittest.TestCase):
+    """The three circles are coloured by a provider the window owns.
+
+    libadwaita loads its stylesheet above the theme's, so the theme's own
+    .zient-light rules never reached these buttons: run 73 drew three grey
+    circles with the maximise glyph as a white square.
+    """
+
+    TOKENS = ROOT / "mkosi.extra/usr/share/zient/theme/tokens.json"
+
+    def setUp(self):
+        self.controls = json.loads(self.TOKENS.read_text(encoding="utf-8"))["window-controls"]
+        self.css = fr.window_control_css(self.TOKENS)
+
+    def test_each_button_gets_its_own_colour(self):
+        for action in ("close", "minimize", "maximize"):
+            self.assertIn(
+                ".zient-light.zient-light-%s { background-color: %s; }" % (action, self.controls[action]),
+                self.css)
+
+    def test_the_circle_is_round_and_the_glyph_waits_for_the_pointer(self):
+        self.assertIn("border-radius: %s" % self.controls["radius"], self.css)
+        self.assertIn("-gtk-icon-size: 0", self.css)
+        self.assertIn(".zient-light:hover image { -gtk-icon-size: %s" % self.controls["glyph-size"], self.css)
+
+    def test_missing_tokens_are_not_a_crash(self):
+        self.assertIsNone(fr.window_control_css(ROOT / "no-such-tokens.json"))
+
+    def test_the_window_installs_it_above_libadwaita(self):
+        source = (ROOT / "mkosi.extra/usr/lib/zient/firstrun/zient-firstrun").read_text(encoding="utf-8")
+        self.assertIn("Gtk.STYLE_PROVIDER_PRIORITY_USER", source)
+        self.assertIn("install_window_control_css()", source)
+        self.assertIn("zientfirstrun.window_control_css()", source)
