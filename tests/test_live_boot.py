@@ -76,6 +76,31 @@ class TheLiveBoot(unittest.TestCase):
             self.assertIn(name, modules.split("\n"), "%s is not in the initrd" % name)
 
 
+class TheInstallerAutostart(unittest.TestCase):
+    """What opens the installer on the medium, and what must not open instead."""
+
+    def setUp(self):
+        self.script = INSTALLER_LIVE / "usr/lib/zient/installer/zient-installer-autostart"
+        self.text = read(self.script)
+
+    def test_it_only_opens_on_the_live_medium(self):
+        self.assertIn("/cdrom/casper/filesystem.squashfs", self.text)
+
+    def test_it_says_what_it_decided(self):
+        # A silent script that does not start the installer looks exactly like a
+        # session that never ran it.
+        self.assertIn("logger -t zient-installer", self.text)
+
+    def test_it_closes_the_first_run_wizard(self):
+        # Both are autostart entries and the wizard has no delay, so it opens
+        # first and the installer never appears behind it.
+        self.assertIn("zient-firstrun", self.text)
+        self.assertIn("pkill", self.text)
+
+    def test_it_is_executable(self):
+        self.assertTrue(self.script.stat().st_mode & 0o111)
+
+
 class TheDoctor(unittest.TestCase):
     """The medium has to be able to say why its installer did not open."""
 
