@@ -25,50 +25,34 @@ except (ImportError, ValueError) as error:  # pragma: no cover - needs a desktop
 _ = zientfirstrun._
 
 
-THEME = Path("/usr/share/themes/Zient/gtk-4.0/gtk.css")
-THEME_DARK = Path("/usr/share/themes/Zient/gtk-4.0/gtk-dark.css")
+class Wizard(Gtk.ApplicationWindow):
+    """A plain GTK4 window, not an Adw one.
 
-
-def load_theme():
-    """Put our stylesheet above libadwaita's.
-
-    libadwaita loads its own stylesheet for its widgets - its header bar, its
-    window controls - at the user priority, which is above the theme's. The
-    result on run 60 was a first-run window with Adwaita's grey traffic lights
-    and a white square in the third while the store, which is plain GTK4, had
-    ours. Loading the theme at the same priority from here, after libadwaita has
-    initialised, puts ours last, and the window controls follow the theme.
+    The store is a Gtk.ApplicationWindow with a Gtk.HeaderBar and it wears the
+    theme's window controls, its colours and its shapes without any help.
+    libadwaita loads its own stylesheet above the theme for its header bar, so an
+    Adw.ApplicationWindow draws Adwaita's traffic lights whatever the theme says
+    - which is what run 60 and run 65 show. The wizard therefore takes the same
+    path the store takes. Adw widgets still appear inside it (the hardware
+    table), and Adw.init() is called for them.
     """
-    # The light file, in a dark session, is how run 65 got a white wizard: the
-    # stylesheet that gets loaded has to be the one for the mode the session is
-    # in, not the first one on disk.
-    dark = Adw.StyleManager.get_default().get_dark()
-    path = THEME_DARK if dark and THEME_DARK.is_file() else THEME
-    if not path.is_file():
-        return
-    provider = Gtk.CssProvider()
-    provider.load_from_path(str(path))
-    display = Gdk.Display.get_default()
-    if display is not None:
-        Gtk.StyleContext.add_provider_for_display(
-            display, provider, Gtk.STYLE_PROVIDER_PRIORITY_USER)
 
-
-class Wizard(Adw.ApplicationWindow):
     def __init__(self, application):
         super().__init__(application=application, title=_("Welcome to Zient"))
         self.set_default_size(640, 560)
+        self.add_css_class("zient-window")
 
-        toolbar = Adw.ToolbarView()
-        toolbar.add_top_bar(Adw.HeaderBar())
+        header = Gtk.HeaderBar()
+        header.add_css_class("zient-header")
+        header.set_decoration_layout("close,minimize,maximize:")
+        self.set_titlebar(header)
 
         self.stack = Gtk.Stack()
         self.stack.set_transition_type(Gtk.StackTransitionType.SLIDE_LEFT)
         self.stack.add_named(self.page_language(), "language")
         self.stack.add_named(self.page_network(), "network")
         self.stack.add_named(self.page_hardware(), "hardware")
-        toolbar.set_content(self.stack)
-        self.set_content(toolbar)
+        self.set_child(self.stack)
 
     def _page(self, title, body):
         box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=18)
@@ -172,12 +156,16 @@ class Wizard(Adw.ApplicationWindow):
         self.close()
 
 
-class WizardApplication(Adw.Application):
+class WizardApplication(Gtk.Application):
     def __init__(self):
         super().__init__(application_id="io.zient.FirstRun")
 
+    def do_startup(self):
+        Gtk.Application.do_startup(self)
+        # The hardware page is a libadwaita list; the window around it is not.
+        Adw.init()
+
     def do_activate(self):
-        load_theme()
         Wizard(self).present()
 
 
