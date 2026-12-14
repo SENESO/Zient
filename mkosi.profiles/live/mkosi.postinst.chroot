@@ -108,15 +108,22 @@ if command -v update-initramfs >/dev/null 2>&1; then
         tail -20 /tmp/zient-initramfs.log || true
         exit 1
     fi
+    # A copy under a name nothing else writes. mkosi's own initrd, the kernel
+    # package's postinst and update-initramfs all write initrd.img-<version>,
+    # and mkosi builds its own after this script has run. The ISO builder takes
+    # this copy, so what it boots is what was checked here.
+    initrd=$(ls -1t /boot/initrd.img-[0-9]* 2>/dev/null | head -1)
+    [ -n "$initrd" ] || { say "ERROR: update-initramfs wrote no initrd"; exit 1; }
+    cp "$initrd" /boot/initrd.img-live
+    say "the medium's initrd is /boot/initrd.img-live ($(du -h /boot/initrd.img-live | cut -f1))"
     # The hook is what makes it a live initrd; if it did not land, the ISO
     # would boot to a kernel panic about a missing root, so it is checked here
     # rather than discovered by a person.
     if command -v lsinitramfs >/dev/null 2>&1; then
-        initrd=$(ls -1t /boot/initrd.img-* | head -1)
-        if lsinitramfs "$initrd" 2>/dev/null | grep -q 'scripts/casper'; then
-            say "casper's boot scripts are in $(basename "$initrd")"
+        if lsinitramfs /boot/initrd.img-live 2>/dev/null | grep -q 'scripts/casper'; then
+            say "casper's boot scripts are in initrd.img-live"
         else
-            say "ERROR: $initrd has no casper scripts; the medium would not boot"
+            say "ERROR: initrd.img-live has no casper scripts; the medium would not boot"
             exit 1
         fi
     fi
