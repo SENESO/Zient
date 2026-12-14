@@ -170,7 +170,7 @@ SESSION="export XDG_RUNTIME_DIR=/run/user/1000 WAYLAND_DISPLAY=wayland-0 DBUS_SE
 # because a program launched from a root shell has no session settings.
 say "logging in on the serial console for the firstboot log"
 python3 -u "$HERE/vm-console.py" "$CONSOLE_SOCK" --login zient:zient \
-    --run "echo '--- firstboot log'; cat /var/lib/zient/firstboot.log 2>/dev/null | tail -25; echo '--- store running?'; pgrep -af 'zient-store' || echo none" --settle 1 \
+    --run "echo '--- firstboot log'; cat /var/lib/zient/firstboot.log 2>/dev/null | tail -25; echo '--- store'; XDG_RUNTIME_DIR=/run/user/1000 systemd-run --user --collect --unit=zient-capture-store zient-store gui 2>&1; sleep 12; echo '--- running?'; pgrep -af zient-store || echo none" --settle 10 \
     2>&1 | sed "s/${ESC}\[[0-9;?]*[a-zA-Z]//g" > "$OUT_DIR/console-session.log" &
 CONSOLE_PID=$!
 
