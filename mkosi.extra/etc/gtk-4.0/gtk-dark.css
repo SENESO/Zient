@@ -440,6 +440,15 @@ windowcontrols button.titlebutton image,
 windowcontrols button.titlebutton:disabled image,
 windowcontrols button.titlebutton:backdrop image { -gtk-icon-size: 0; }
 windowcontrols button.titlebutton:hover image { -gtk-icon-size: 8px; }
+windowcontrols button.titlebutton:first-child {
+  background-color: @zient-window-control-close;
+}
+windowcontrols button.titlebutton:nth-child(2) {
+  background-color: @zient-window-control-minimize;
+}
+windowcontrols button.titlebutton:last-child {
+  background-color: @zient-window-control-maximize;
+}
 windowcontrols button.titlebutton.close,
 windowcontrols button.titlebutton.close:hover,
 windowcontrols button.titlebutton.close:active,

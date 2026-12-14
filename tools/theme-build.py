@@ -507,6 +507,17 @@ def stylesheet(document, mode="light"):
         "windowcontrols button.titlebutton:backdrop image { -gtk-icon-size: 0; }",
         f"{selector}:hover image {{ -gtk-icon-size: {controls['glyph-size']}; }}",
     ]
+    # libadwaita's own window controls carry the action class, but not every
+    # version and not every toolkit does; the three are always in this order, so
+    # position is the rule that cannot miss.
+    for position, action in ((":first-child", "close"),
+                             (":nth-child(2)", "minimize"),
+                             (":last-child", "maximize")):
+        lines += [
+            f"{selector}{position} {{",
+            f"  background-color: @zient-window-control-{action};",
+            "}",
+        ]
     for action in ("close", "minimize", "maximize"):
         lines += [
             f"{selector}.{action},",
