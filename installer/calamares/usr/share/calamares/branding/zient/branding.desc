@@ -22,10 +22,19 @@ images:
     productIcon: productIcon.png
     productWelcome: wallpaper.png
 
+# These four names are case-sensitive and they are the only style entries
+# Calamares reads: Branding::styleString looks each one up by its exact C++
+# enum name in a map, so a lowercase key is a miss that returns an empty colour
+# and no warning anyone sees. With the colours empty, the sidebar painted its
+# list of steps black on black - run 40's frame shows one clipped Welcome and a
+# solid block where Location, Keyboard, Partition and the rest belong.
+# sidebarTextSelect was never a key at all; the current item's colours are
+# SidebarBackgroundCurrent and SidebarTextCurrent.
 style:
-    sidebarBackground: "#0B0E17"
-    sidebarText: "#F2F4F8"
-    sidebarTextSelect: "#6E9BFF"
+    SidebarBackground: "#0B0E17"
+    SidebarBackgroundCurrent: "#151A26"
+    SidebarText: "#8A93A8"
+    SidebarTextCurrent: "#FFFFFF"
 
 # Calamares 3.3 requires this key and says so the hard way: with it missing,
 # 3.3.14 writes "ERROR: FATAL in branding.desc: key not found: slideshow" and
