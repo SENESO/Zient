@@ -58,6 +58,22 @@ fi
 
 stage "start"
 
+# What the session actually has, written next to the pictures. A frame shows a
+# window; it cannot show which theme the toolkit resolved or whether an
+# extension loaded, and those are the questions the frames keep raising.
+{
+    printf 'shell=%s\n' "$(gnome-shell --version 2>&1)"
+    printf 'session=%s\n' "${XDG_SESSION_TYPE:-unknown}"
+    printf 'gtk-theme=%s\n' "$(gsettings get org.gnome.desktop.interface gtk-theme 2>&1)"
+    printf 'icon-theme=%s\n' "$(gsettings get org.gnome.desktop.interface icon-theme 2>&1)"
+    printf 'color-scheme=%s\n' "$(gsettings get org.gnome.desktop.interface color-scheme 2>&1)"
+    printf 'button-layout=%s\n' "$(gsettings get org.gnome.desktop.wm.preferences button-layout 2>&1)"
+    printf 'extensions-enabled=%s\n' "$(gnome-extensions list --enabled 2>&1 | tr '\n' ' ')"
+    printf 'blur-info=%s\n' "$(gnome-extensions info blur-my-shell@aunetx 2>&1 | tr '\n' ' ')"
+    printf 'blur-apps=%s\n' "$(gsettings get org.gnome.shell.extensions.blur-my-shell.applications enable-all 2>&1)"
+} > "$SHARE/session.txt" 2>&1
+stage "session facts"
+
 # What the session is, in one place: the autologin setting that decides whether
 # there is a desktop at all, the session the sequence is running inside, and the
 # themes it should be drawing with. A picture of an empty desktop is a question
