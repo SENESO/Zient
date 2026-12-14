@@ -217,6 +217,8 @@ class TheWindowControlColours(unittest.TestCase):
     libadwaita loads its stylesheet above the theme's, and an application-level
     provider lost to it twice (runs 75 and 77). A widget-level provider beats
     every application-level one, so the colour cannot be lost to load order.
+    Run 86 came back grey anyway, so a display-level provider at user priority
+    is now installed as well; both paths are checked here.
     """
 
     TOKENS = ROOT / "mkosi.extra/usr/share/zient/theme/tokens.json"
@@ -236,8 +238,10 @@ class TheWindowControlColours(unittest.TestCase):
     def test_the_provider_is_attached_to_the_button(self):
         self.assertIn("button.get_style_context().add_provider(", self.source)
         self.assertIn("Gtk.STYLE_PROVIDER_PRIORITY_USER", self.source)
-        # No application-level provider: that is the thing that kept losing.
-        self.assertNotIn("add_provider_for_display", self.source)
+        # A display-level provider is allowed as a second path, and it has to be
+        # at user priority. What must not come back is an application-priority
+        # provider: that is the one that lost to libadwaita in runs 75 and 77.
+        self.assertNotIn("STYLE_PROVIDER_PRIORITY_APPLICATION", self.source)
 
     def test_the_buttons_have_no_child_at_all(self):
         # The white square was a glyph drawn at full size; a button with no

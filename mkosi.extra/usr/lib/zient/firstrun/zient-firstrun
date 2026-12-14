@@ -86,7 +86,7 @@ class Wizard(Gtk.ApplicationWindow):
         # reads it, which is how two runs were spent guessing at a glyph.
         share = os.environ.get("ZIENT_SHARE", "/run/zient-share")
         try:
-            with open(os.path.join(share, "header-tree.txt"), "w", encoding="utf-8") as fh:
+            with open(os.path.join(share, "header-tree.txt"), "a", encoding="utf-8") as fh:
                 fh.write("tokens=%s exists=%s\n" % (
                     zientfirstrun.TOKENS_PATH, os.path.exists(zientfirstrun.TOKENS_PATH)))
                 fh.write("\n".join(tree) + "\n")
@@ -110,6 +110,25 @@ class Wizard(Gtk.ApplicationWindow):
         buttons have no child at all: the white square was a glyph drawn at
         full size, and a button with nothing inside it has nothing to draw.
         """
+        # A display-level provider at user priority, above libadwaita's
+        # application stylesheet. A plain Gtk.Button takes its background from
+        # libadwaita at application priority (600), so a rule in the theme (200)
+        # loses no matter how specific it is - which is why the controls were
+        # grey in run 86 while the colours sat in the theme. The per-button
+        # provider below stays as the second path.
+        rules = "".join(
+            zientfirstrun.window_control_css(action) or ""
+            for action in ("close", "minimize", "maximize"))
+        display = Gdk.Display.get_default()
+        if rules and display is not None:
+            provider = Gtk.CssProvider()
+            provider.load_from_data(rules.encode("utf-8"))
+            Gtk.StyleContext.add_provider_for_display(
+                display, provider, Gtk.STYLE_PROVIDER_PRIORITY_USER)
+            _report_control("display", "css-ok")
+        else:
+            _report_control("display", "css-missing")
+
         box = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=8)
         box.add_css_class("zient-window-controls")
         box.set_valign(Gtk.Align.CENTER)
@@ -254,6 +273,14 @@ class WizardApplication(Gtk.Application):
         Gtk.Application.do_startup(self)
         # The hardware page is a libadwaita list; the window around it is not.
         Adw.init()
+        # Everything this launch reports goes into one file, so it is cleared
+        # once here and appended to after that.
+        try:
+            with open(os.path.join(os.environ.get("ZIENT_SHARE", "/run/zient-share"),
+                                   "header-tree.txt"), "w", encoding="utf-8") as fh:
+                fh.write("")
+        except OSError:
+            pass
 
     def do_activate(self):
         # One window, always. A Gtk.Application is single instance per id, so a
