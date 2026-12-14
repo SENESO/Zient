@@ -29,3 +29,6 @@ clock-format='24h'
 # color-scheme: that one is libadwaita's. Run 49 photographed the store in the
 # light theme inside a dark session for exactly this reason.
 gtk-application-prefer-dark-theme=true
+# The theme the session selects. The gschema override carries the same value as
+# the vendor default; this is what a running session reads.
+gtk-theme='WhiteSur-Dark'

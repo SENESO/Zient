@@ -99,18 +99,30 @@ if command -v update-desktop-database >/dev/null 2>&1; then
 fi
 
 # --- the GTK theme, where GTK4 actually looks ------------------------------
-# /etc/gtk-4.0/gtk.css is a GTK3 convention. GTK4 ignores it and loads the theme
-# named by gtk-theme-name from $XDG_DATA_DIRS/themes/<name>/gtk-4.0/gtk.css, so
-# the same stylesheet is installed as a theme too. Without this every Zient
-# window draws in plain Adwaita: that is exactly how the store looked in the VM
-# on 14 December, light and with none of our chrome.
-if [ -f "$R/etc/gtk-4.0/gtk.css" ]; then
-    install -d -m 0755 "$R/usr/share/themes/Zient/gtk-4.0"
-    install -m 0644 "$R/etc/gtk-4.0/gtk.css" "$R/usr/share/themes/Zient/gtk-4.0/gtk.css"
-    if [ -f "$R/etc/gtk-4.0/gtk-dark.css" ]; then
-        install -m 0644 "$R/etc/gtk-4.0/gtk-dark.css" "$R/usr/share/themes/Zient/gtk-4.0/gtk-dark.css"
-    fi
-    say "installed the Zient GTK4 theme"
+# WhiteSur is vendored in usr/share/zient/vendor/whitesur (pinned commit in its
+# PROVENANCE.md) and extracted here; our own rules are appended to it. GTK4
+# loads the theme named by gtk-theme from $XDG_DATA_DIRS/themes/<name>/gtk-4.0/
+# gtk.css, so a theme that is not installed is a theme nobody sees - which is
+# exactly how the store looked in the VM on 14 December.
+VENDOR="$R/usr/share/zient/vendor/whitesur"
+OURS="$R/etc/gtk-4.0"
+if [ -d "$VENDOR" ]; then
+    install -d -m 0755 "$R/usr/share/themes"
+    for variant in Dark Light; do
+        archive="$VENDOR/WhiteSur-$variant.tar.xz"
+        [ -f "$archive" ] || continue
+        tar -xJf "$archive" -C "$R/usr/share/themes"
+        mode=dark
+        [ "$variant" = Light ] && mode=light
+        for css in gtk.css gtk-dark.css; do
+            target="$R/usr/share/themes/WhiteSur-$variant/gtk-4.0/$css"
+            [ -f "$target" ] || continue
+            [ -f "$OURS/zient-overrides-$mode.css" ] && cat "$OURS/zient-overrides-$mode.css" >> "$target"
+        done
+        say "installed WhiteSur-$variant with the Zient overrides"
+    done
+    # The archives have done their work; the image does not need them again.
+    rm -f "$VENDOR/WhiteSur-Dark.tar.xz" "$VENDOR/WhiteSur-Light.tar.xz"
 fi
 
 # --- services --------------------------------------------------------------

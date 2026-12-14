@@ -20,6 +20,8 @@ TOKENS = ROOT / "mkosi.extra/usr/share/zient/theme/tokens.json"
 OUTPUT = ROOT / "mkosi.extra/etc/gtk-4.0/gtk.css"
 OUTPUT_DARK = ROOT / "mkosi.extra/etc/gtk-4.0/gtk-dark.css"
 OUTPUT_DOCK = ROOT / "mkosi.extra/usr/share/glib-2.0/schemas/99_zient-dock.gschema.override"
+OVERRIDES = ROOT / "mkosi.extra/etc/gtk-4.0/zient-overrides-light.css"
+OVERRIDES_DARK = ROOT / "mkosi.extra/etc/gtk-4.0/zient-overrides-dark.css"
 
 HEADER = """/* Generated from /usr/share/zient/theme/tokens.json by tools/theme-build.py.
  *
@@ -590,6 +592,132 @@ def dock_override(document):
             f"[{schema}]\n{settings}\n[{schema}:ubuntu]\n{settings}")
 
 
+def overrides(document, mode="light"):
+    """What stays ours on top of the vendored theme.
+
+    WhiteSur draws the widget set. This file is appended to its stylesheet and
+    carries only what is Zient: the colour tokens, our surfaces, our typography,
+    and the window controls the wizard draws itself. Nothing here restyles a
+    standard control, because a standard control is no longer ours to draw.
+    """
+    lines = ["/* Zient overrides on top of WhiteSur, generated from tokens.json. */"]
+    for name, value in document["modes"][mode].items():
+        lines.append("@define-color zient-%s %s;" % (name, value))
+    controls = document["window-controls"]
+    for token in ("glyph", "close", "minimize", "maximize"):
+        lines.append("@define-color zient-window-control-%s %s;" % (token, controls[token]))
+
+    radii = document["radii"]
+    space = document["space"]
+    elevation = document["elevation"]
+    type_tokens = document.get("type", {})
+
+    if type_tokens:
+        lines.append("* { font-family: %s; }" % type_tokens["stack"])
+        lines.append('.zient-mono { font-family: "%s"; }' % type_tokens["mono-family"])
+        for name, spec in type_tokens["scale"].items():
+            lines.append(".zient-%s { font-size: %s; font-weight: %s; line-height: %s; }"
+                         % (name, spec["size"], spec["weight"], spec["line"]))
+
+    lines += [
+        "/* The material, applied to the surfaces we draw ourselves. */",
+        ".zient-glass {",
+        "  padding: %s;" % space["surface-pad"],
+        "  background-color: @zient-material-tint;",
+        "  border-radius: %s;" % radii["window"],
+        "  border: 1px solid @zient-border;",
+        "  box-shadow: inset 0 1px 0 @zient-inner-glow, %s;" % elevation["e8"],
+        "}",
+        "",
+        ".zient-window {",
+        "  background-color: @zient-window-tint;",
+        "  border-radius: %s;" % radii["window"],
+        "  border: 1px solid @zient-border-strong;",
+        "  box-shadow: %s;" % elevation["e128"],
+        "}",
+        "",
+        ".zient-title { font-weight: 600; }",
+        "",
+        "headerbar.zient-header {",
+        "  background-image: none;",
+        "  background-color: transparent;",
+        "  border-bottom: 1px solid @zient-border;",
+        "  box-shadow: none;",
+        "  padding: %s %s;" % (space["control-gap"], space["surface-pad"]),
+        "}",
+        "headerbar.zient-header .title, headerbar.zient-header label { color: @zient-text; }",
+        "",
+        ".zient-card {",
+        "  padding: %s;" % space["surface-pad"],
+        "  background-color: @zient-card-tint;",
+        "  border-radius: %s;" % radii["card"],
+        "  border: 1px solid @zient-border;",
+        "  box-shadow: inset 0 1px 0 @zient-inner-glow, %s;" % elevation["e16"],
+        "}",
+        ".zient-card:hover {",
+        "  box-shadow: %s;" % elevation["e128"],
+        "}",
+        "",
+        ".zient-pill {",
+        "  min-height: 24px;",
+        "  padding: 4px %s;" % space["surface-pad"],
+        "  border-radius: %s;" % radii["pill"],
+        "  border: none;",
+        "  background-image: none;",
+        "  background-color: @zient-control-bg;",
+        "  color: @zient-accent;",
+        "  font-weight: 600;",
+        "}",
+        ".zient-pill:hover { background-color: @zient-control-bg-hover; }",
+        ".zient-pill:active { background-color: @zient-control-bg-active; }",
+        "",
+        "/* The sidebar's own material, and rows inset inside it. */",
+        ".zient-sidebar-pane {",
+        "  background-image: none;",
+        "  background-color: @zient-sidebar-tint;",
+        "  border-right: 1px solid @zient-border;",
+        "}",
+        "list.zient-sidebar {",
+        "  background-image: none;",
+        "  background-color: @zient-sidebar-tint;",
+        "}",
+        "list.zient-sidebar > row {",
+        "  border-radius: %s;" % radii["small"],
+        "  margin: 4px 8px;",
+        "}",
+        "list.zient-sidebar > row:hover { background-color: @zient-control-bg-hover; }",
+        "list.zient-sidebar > row:selected {",
+        "  background-image: none;",
+        "  background-color: @zient-surface-raised;",
+        "  color: @zient-accent;",
+        "}",
+        "list.zient-sidebar > row:selected label { color: @zient-accent; }",
+        ".zient-sidebar-row {",
+        "  padding: 4px %s;" % space["control-gap"],
+        "  min-height: 24px;",
+        "}",
+        "",
+        "/* The wizard's own window controls: ordinary buttons, our colours. */",
+        ".zient-window-controls { margin: 0; padding: 0; }",
+        ".zient-light {",
+        "  min-width: %s; min-height: %s;" % (controls["diameter"], controls["diameter"]),
+        "  padding: 0;",
+        "  margin: 0;",
+        "  border-radius: %s;" % controls["radius"],
+        "  border: 1px solid @zient-border-strong;",
+        "  background-image: none;",
+        "  box-shadow: none;",
+        "}",
+        ".zient-light.zient-light-close { background-color: %s; }" % controls["close"],
+        ".zient-light.zient-light-minimize { background-color: %s; }" % controls["minimize"],
+        ".zient-light.zient-light-maximize { background-color: %s; }" % controls["maximize"],
+        ".zient-light image { -gtk-icon-size: 0; opacity: 0; color: %s; }" % controls["glyph"],
+        ".zient-light:hover image { -gtk-icon-size: %s; opacity: 1; }" % controls["glyph-size"],
+        "",
+    ]
+    return "\n".join(lines) + "\n"
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(prog="theme-build", description=__doc__.splitlines()[0])
     parser.add_argument("--check", action="store_true")
@@ -598,6 +726,8 @@ def main(argv=None):
     document = json.loads(TOKENS.read_text(encoding="utf-8"))
     files = {OUTPUT: stylesheet(document, "light"),
              OUTPUT_DARK: stylesheet(document, "dark"),
+             OVERRIDES: overrides(document, "light"),
+             OVERRIDES_DARK: overrides(document, "dark"),
              OUTPUT_DOCK: dock_override(document)}
     if args.check:
         stale = [str(path.relative_to(ROOT)) for path, text in files.items()

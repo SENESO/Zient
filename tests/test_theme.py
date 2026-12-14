@@ -373,3 +373,46 @@ class Scrollbars(unittest.TestCase):
         motion = self.document["motion"]
         self.assertIn("transition: background-color %s %s"
                       % (motion["duration"]["fast"], motion["easing"]["enter"]), self.css)
+
+
+class TheVendoredTheme(unittest.TestCase):
+    """The widget set is WhiteSur, vendored and pinned, with our rules on top.
+
+    Drawing the widget set by hand is what the six store findings were about;
+    a complete theme closes that class of gap at once, and what stays ours is
+    named here so it cannot quietly grow back into a fork.
+    """
+
+    VENDOR = ROOT / "mkosi.extra/usr/share/zient/vendor/whitesur"
+    POSTINST = ROOT / "mkosi.postinst.chroot"
+    OVERRIDE = ROOT / "mkosi.extra/usr/share/glib-2.0/schemas/99_zient.gschema.override"
+
+    def test_both_variants_are_vendored(self):
+        for name in ("WhiteSur-Dark.tar.xz", "WhiteSur-Light.tar.xz"):
+            archive = self.VENDOR / name
+            self.assertTrue(archive.is_file(), name)
+            self.assertLess(archive.stat().st_size, 1024 * 1024, name)
+
+    def test_the_licence_and_the_pin_travel_with_it(self):
+        self.assertTrue((self.VENDOR / "COPYING").is_file())
+        provenance = (self.VENDOR / "PROVENANCE.md").read_text(encoding="utf-8")
+        self.assertIn("99247ecd219bdc1c7409baff062b4aafcf1102a7", provenance)
+        self.assertIn("GPL-3.0", provenance)
+
+    def test_the_image_extracts_it_and_appends_our_rules(self):
+        postinst = self.POSTINST.read_text(encoding="utf-8")
+        self.assertIn('tar -xJf "$archive" -C "$R/usr/share/themes"', postinst)
+        self.assertIn("zient-overrides-$mode.css", postinst)
+
+    def test_the_session_selects_it(self):
+        self.assertIn("gtk-theme='WhiteSur-Dark'", self.OVERRIDE.read_text(encoding="utf-8"))
+
+    def test_our_overrides_restyle_no_standard_control(self):
+        # Every selector in our overrides is one of ours or a header bar we draw
+        # ourselves: the widget set belongs to WhiteSur now.
+        css = (ROOT / "mkosi.extra/etc/gtk-4.0/zient-overrides-dark.css").read_text(encoding="utf-8")
+        selectors = [line.split("{")[0].strip() for line in css.splitlines() if line.rstrip().endswith("{")]
+        for selector in selectors:
+            self.assertTrue(
+                "zient" in selector or selector.startswith("headerbar.zient"),
+                "the override styles a standard control: %r" % selector)

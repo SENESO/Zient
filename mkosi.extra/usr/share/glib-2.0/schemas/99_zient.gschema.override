@@ -14,7 +14,12 @@ primary-color='#0B0E17'
 # a key in this schema, so writing it here is silently ignored and the desktop
 # keeps Adwaita. That is what the VM reported on 14 December while the theme
 # directory sat right there in /usr/share/themes.
-gtk-theme='Zient'
+#
+# The theme itself is WhiteSur, vendored and pinned (see
+# usr/share/zient/vendor/whitesur/PROVENANCE.md), with our colour tokens and our
+# own surfaces appended to it. Our icon and cursor themes are still ours until
+# the WhiteSur icon theme lands.
+gtk-theme='WhiteSur-Dark'
 icon-theme='Zient'
 cursor-theme='Zient'
 cursor-size=24

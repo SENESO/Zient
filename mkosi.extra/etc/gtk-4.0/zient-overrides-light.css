@@ -1,0 +1,140 @@
+/* Zient overrides on top of WhiteSur, generated from tokens.json. */
+@define-color zient-surface #FBF9F6;
+@define-color zient-surface-raised #FFFFFF;
+@define-color zient-surface-sunken #F1EEE9;
+@define-color zient-material-tint rgba(255,255,255,0.72);
+@define-color zient-rim rgba(255,255,255,0.32);
+@define-color zient-inner-glow rgba(255,255,255,0.55);
+@define-color zient-text #14161A;
+@define-color zient-text-dim #5A5F68;
+@define-color zient-text-faint #8B9099;
+@define-color zient-border rgba(0,0,0,0.07);
+@define-color zient-border-strong rgba(0,0,0,0.14);
+@define-color zient-accent #2F6BFF;
+@define-color zient-accent-dim #5B8BFF;
+@define-color zient-on-accent #FFFFFF;
+@define-color zient-danger #C62828;
+@define-color zient-warning #B26A00;
+@define-color zient-success #1F7A45;
+@define-color zient-scrollbar-slider rgba(0,0,0,0.45);
+@define-color zient-scrollbar-slider-hover rgba(0,0,0,0.60);
+@define-color zient-scrollbar-slider-active rgba(0,0,0,0.75);
+@define-color zient-accent-hover #1F5AEE;
+@define-color zient-accent-active #1B4FD8;
+@define-color zient-danger-hover #B01F1F;
+@define-color zient-danger-active #981A1A;
+@define-color zient-control-bg #FFFFFF;
+@define-color zient-control-bg-hover #F4F2EF;
+@define-color zient-control-bg-active #EAE7E2;
+@define-color zient-switch-off #D8D4CE;
+@define-color zient-switch-knob #FFFFFF;
+@define-color zient-window-tint rgba(251,249,246,0.72);
+@define-color zient-card-tint rgba(255,255,255,0.66);
+@define-color zient-sidebar-tint rgba(240,237,231,0.82);
+@define-color zient-window-control-glyph #241C16;
+@define-color zient-window-control-close #FF625A;
+@define-color zient-window-control-minimize #F6BD43;
+@define-color zient-window-control-maximize #48C95F;
+* { font-family: Inter, "Inter Variable", "Inter Display", "IBM Plex Sans Arabic", "Noto Sans Arabic", sans-serif; }
+.zient-mono { font-family: "DejaVu Sans Mono"; }
+.zient-caption { font-size: 9pt; font-weight: 400; line-height: 1.35; }
+.zient-body { font-size: 11pt; font-weight: 400; line-height: 1.45; }
+.zient-body-strong { font-size: 11pt; font-weight: 600; line-height: 1.45; }
+.zient-title-3 { font-size: 12pt; font-weight: 600; line-height: 1.3; }
+.zient-title-2 { font-size: 13pt; font-weight: 600; line-height: 1.25; }
+.zient-title-1 { font-size: 15pt; font-weight: 600; line-height: 1.2; }
+.zient-large-title { font-size: 21pt; font-weight: 600; line-height: 1.15; }
+/* The material, applied to the surfaces we draw ourselves. */
+.zient-glass {
+  padding: 16px;
+  background-color: @zient-material-tint;
+  border-radius: 16px;
+  border: 1px solid @zient-border;
+  box-shadow: inset 0 1px 0 @zient-inner-glow, 0 2px 6px rgba(0,0,0,0.08), 0 1px 2px rgba(0,0,0,0.06);
+}
+
+.zient-window {
+  background-color: @zient-window-tint;
+  border-radius: 16px;
+  border: 1px solid @zient-border-strong;
+  box-shadow: 0 24px 64px rgba(0,0,0,0.28), 0 8px 20px rgba(0,0,0,0.12);
+}
+
+.zient-title { font-weight: 600; }
+
+headerbar.zient-header {
+  background-image: none;
+  background-color: transparent;
+  border-bottom: 1px solid @zient-border;
+  box-shadow: none;
+  padding: 8px 16px;
+}
+headerbar.zient-header .title, headerbar.zient-header label { color: @zient-text; }
+
+.zient-card {
+  padding: 16px;
+  background-color: @zient-card-tint;
+  border-radius: 10px;
+  border: 1px solid @zient-border;
+  box-shadow: inset 0 1px 0 @zient-inner-glow, 0 4px 12px rgba(0,0,0,0.12), 0 1px 3px rgba(0,0,0,0.08);
+}
+.zient-card:hover {
+  box-shadow: 0 24px 64px rgba(0,0,0,0.28), 0 8px 20px rgba(0,0,0,0.12);
+}
+
+.zient-pill {
+  min-height: 24px;
+  padding: 4px 16px;
+  border-radius: 999px;
+  border: none;
+  background-image: none;
+  background-color: @zient-control-bg;
+  color: @zient-accent;
+  font-weight: 600;
+}
+.zient-pill:hover { background-color: @zient-control-bg-hover; }
+.zient-pill:active { background-color: @zient-control-bg-active; }
+
+/* The sidebar's own material, and rows inset inside it. */
+.zient-sidebar-pane {
+  background-image: none;
+  background-color: @zient-sidebar-tint;
+  border-right: 1px solid @zient-border;
+}
+list.zient-sidebar {
+  background-image: none;
+  background-color: @zient-sidebar-tint;
+}
+list.zient-sidebar > row {
+  border-radius: 6px;
+  margin: 4px 8px;
+}
+list.zient-sidebar > row:hover { background-color: @zient-control-bg-hover; }
+list.zient-sidebar > row:selected {
+  background-image: none;
+  background-color: @zient-surface-raised;
+  color: @zient-accent;
+}
+list.zient-sidebar > row:selected label { color: @zient-accent; }
+.zient-sidebar-row {
+  padding: 4px 8px;
+  min-height: 24px;
+}
+
+/* The wizard's own window controls: ordinary buttons, our colours. */
+.zient-window-controls { margin: 0; padding: 0; }
+.zient-light {
+  min-width: 14px; min-height: 14px;
+  padding: 0;
+  margin: 0;
+  border-radius: 999px;
+  border: 1px solid @zient-border-strong;
+  background-image: none;
+  box-shadow: none;
+}
+.zient-light.zient-light-close { background-color: #FF625A; }
+.zient-light.zient-light-minimize { background-color: #F6BD43; }
+.zient-light.zient-light-maximize { background-color: #48C95F; }
+.zient-light image { -gtk-icon-size: 0; opacity: 0; color: #241C16; }
+.zient-light:hover image { -gtk-icon-size: 8px; opacity: 1; }
+
