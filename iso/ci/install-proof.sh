@@ -159,7 +159,14 @@ say "waiting for the installer to draw (live boot, then the session)"
 deadline=$(( $(date +%s) + 600 ))
 drawn=0
 while [ "$(date +%s)" -lt "$deadline" ]; do
-    if $VMCTL wait-text --qmp "$QMP" --text "Next" --timeout 25 --wait 5; then
+    # Not "Next". The installer's Next button is white on our accent colour,
+    # and tesseract does not read white on a mid colour: run 54 had a perfectly
+    # healthy welcome page on screen for ten minutes, with Next enabled and
+    # clickable, and the driver never saw it. The sidebar's own step list is
+    # white on near-black and reads at confidence 95, so the page is recognised
+    # by that instead, and the button is reached with Enter if it stays
+    # unreadable.
+    if $VMCTL wait-text --qmp "$QMP" --text "Welcome" --timeout 25 --wait 5; then
         drawn=1
         break
     fi
