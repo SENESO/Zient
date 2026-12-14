@@ -56,6 +56,9 @@ if [ "$FINAL" -eq 1 ]; then
     [ -f mkosi-build.log ] && tail -200 mkosi-build.log > "$repo/build-tail.txt"
     [ -f screenshots/vm.log ] && tail -200 screenshots/vm.log > "$repo/vm-tail.txt"
     [ -f screenshots/console.log ] && tail -200 screenshots/console.log > "$repo/console-tail.txt"
+    # The capture script's own account of where it got to. Without it a run
+    # that dies before its first photograph leaves nothing to read.
+    [ -f screenshots/capture.log ] && tail -400 screenshots/capture.log > "$repo/capture-log.txt"
     # The whole session, with the terminal's escape codes stripped: tail -100
     # cut it off inside the failed-units table, so the journal and the
     # application logs never reached the branch at all.

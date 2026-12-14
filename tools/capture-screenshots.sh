@@ -1,5 +1,10 @@
-#!/bin/sh
+#!/bin/bash
 # Boot the built image headless and take the screenshots.
+#
+# Everything this script says is also written to $OUT_DIR/capture.log, so a run
+# that dies before its first photograph still leaves the reason in the
+# artifacts. Runs 77, 79 and 81 published nothing but an empty console, and
+# there was no way to tell where they stopped.
 #
 # The guest is driven through the monitor socket, but the timing comes from the
 # guest's own console: a picture is only worth taking once the thing that draws
@@ -24,6 +29,8 @@
 set -eu
 
 OUT_DIR=${1:-screenshots}
+mkdir -p "$OUT_DIR"
+exec > >(tee -a "$OUT_DIR/capture.log") 2>&1
 MEMORY=${MEMORY:-4096}
 CPUS=${CPUS:-2}
 HERE=$(dirname "$0")
@@ -196,9 +203,9 @@ shot 7-blur.png 6 8 || true
 
 # The fullscreen step of the smoke test: the picture is taken while the window
 # is fullscreen, then the console takes it back out.
-wait_for_console 'ZIENT-FULLSCREEN' 420 || true
+wait_for_console 'ZIENT-FULLSCREEN' 240 || true
 shot 8-fullscreen.png 6 8 || true
-wait_for_console 'ZIENT-SUSPENDED' 420 || true
+wait_for_console 'ZIENT-SUSPENDED' 240 || true
 say "waking the guest from suspend"
 monitor_cmd 'system_wakeup' >/dev/null || say "WARNING: system_wakeup was refused"
 wait_for_console 'resumed:' 300 || true

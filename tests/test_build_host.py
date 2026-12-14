@@ -30,8 +30,11 @@ class TheScripts(unittest.TestCase):
 
     @unittest.skipUnless(shutil.which("sh"), "no shell")
     def test_their_syntax_is_valid(self):
+        # The capture script is bash: it tees its own output into the artifacts
+        # so a run that dies before its first photograph still leaves a reason.
         for path in (BUILD, RUN, SHOT, CAPTURE, KEYS, PUBLISH):
-            result = subprocess.run(["sh", "-n", str(path)], capture_output=True, text=True)
+            shell = "bash" if path is CAPTURE else "sh"
+            result = subprocess.run([shell, "-n", str(path)], capture_output=True, text=True)
             self.assertEqual(result.returncode, 0, "%s: %s" % (path.name, result.stderr))
 
     def test_the_guest_scripts_no_longer_claim_to_be_untested(self):
