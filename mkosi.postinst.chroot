@@ -146,6 +146,11 @@ if [ -n "$R" ]; then
 fi
 $SYSTEMCTL enable zient-firstboot.service >/dev/null
 $SYSTEMCTL enable zient-firstboot-retry.timer >/dev/null
+# The capture units are inert on a machine someone is using: the run
+# unit is gated on the share being mounted, and nothing mounts it
+# unless the host passed -virtfs.
+$SYSTEMCTL enable zient-capture-share.service >/dev/null
+$SYSTEMCTL enable zient-capture-run.service >/dev/null
 $SYSTEMCTL set-default graphical.target >/dev/null
 $SYSTEMCTL enable zient-bootguard.service >/dev/null
 $SYSTEMCTL enable zient-bootguard-ok.service >/dev/null

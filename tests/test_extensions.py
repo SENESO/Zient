@@ -256,11 +256,11 @@ class TheBlurProof(unittest.TestCase):
     def setUp(self):
         self.capture = self.CAPTURE.read_text(encoding="utf-8")
 
-    PROBE = ROOT / "mkosi.extra/usr/lib/zient/capture/zient-capture-probe"
+    SEQUENCE = ROOT / "mkosi.extra/usr/lib/zient/capture/zient-capture-run"
 
     def setUp(self):
         self.capture = self.CAPTURE.read_text(encoding="utf-8")
-        self.probe = self.PROBE.read_text(encoding="utf-8")
+        self.probe = self.SEQUENCE.read_text(encoding="utf-8")
 
     def test_the_extension_is_asked_whether_it_is_on(self):
         self.assertIn("gnome-extensions info blur-my-shell@aunetx", self.probe)
@@ -272,22 +272,21 @@ class TheBlurProof(unittest.TestCase):
 
     def test_a_window_goes_fullscreen_and_the_picture_is_taken_there(self):
         self.assertIn("activate io.zient.Store /io/zient/Store/window/1 fullscreen", self.probe)
-        self.assertIn("ZIENT-FULLSCREEN", self.capture)
-        self.assertIn("8-fullscreen.png", self.capture)
+        self.assertIn("8-fullscreen.png", self.probe)
 
     def test_the_machine_suspends_and_the_host_wakes_it(self):
         self.assertIn("systemctl suspend", self.probe)
-        self.assertIn("ZIENT-SUSPENDED", self.capture)
+        self.assertIn('stage "suspend"', self.probe)
         self.assertIn("system_wakeup", self.capture)
 
     def test_the_blur_photograph_is_a_window_over_the_desktop(self):
-        self.assertIn("7-blur.png", self.capture)
+        self.assertIn("7-blur.png", self.probe)
 
     def test_the_store_publishes_the_fullscreen_action_the_test_drives(self):
         self.assertIn('Gio.SimpleAction.new("fullscreen"', self.STORE.read_text(encoding="utf-8"))
 
-    def test_the_console_runs_one_short_path(self):
-        # A command of several kilobytes never came back: runs 77 and 79
-        # published an empty console. The work lives in the image.
-        self.assertIn('--run "/usr/lib/zient/capture/zient-capture-probe"', self.capture)
-        self.assertLess(len(self.capture.split('--run "')[1].split('"')[0]), 80)
+    def test_the_pictures_come_out_of_a_shared_directory(self):
+        # No login, no typed command, no console session: the guest writes into
+        # the directory the host shared with -virtfs, and the host collects it.
+        self.assertIn('--share "$SHARE"', self.capture)
+        self.assertIn("zientshare", (ROOT / "tools/run-vm.sh").read_text(encoding="utf-8"))

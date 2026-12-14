@@ -26,6 +26,7 @@ SCREENSHOT=""
 MONITOR=""
 CONSOLE=""
 CONSOLE_SOCKET=""
+SHARE=""
 
 say() { printf 'zient: %s\n' "$*"; }
 die() { printf 'zient: %s\n' "$*" >&2; exit 1; }
@@ -42,6 +43,7 @@ while [ $# -gt 0 ]; do
         --monitor) MONITOR=$2; shift 2 ;;
         --console) CONSOLE=$2; shift 2 ;;
         --console-socket) CONSOLE_SOCKET=$2; shift 2 ;;
+        --share) SHARE=$2; shift 2 ;;
         -h|--help) sed -n '2,16p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
         *) die "unknown option $1" ;;
     esac
@@ -121,6 +123,18 @@ elif [ -n "$CONSOLE" ]; then
     SERIAL="-serial file:$CONSOLE"
 fi
 
+# A directory the guest can write and the host can read. This is how the
+# screenshots, the clip and the stage markers come out of the guest: the guest
+# writes them into the share, and they are on the host the moment they are
+# written. No login, no typed command, nothing that can silently fail to start.
+SHARED=""
+if [ -n "$SHARE" ]; then
+    mkdir -p "$SHARE"
+    SHARE=$(cd "$SHARE" && pwd)
+    SHARED="-virtfs local,path=$SHARE,mount_tag=zientshare,security_model=none,multidevs=remap"
+    say "shared directory: $SHARE (mount_tag zientshare)"
+fi
+
 say "graphics: $GRAPHICS"
 if [ -n "$CONSOLE" ]; then
     say "guest console log: $CONSOLE"
@@ -137,6 +151,7 @@ set -- $ACCEL -machine q35 -cpu "$CPU_MODEL" -smp "$CPUS" -m "$MEMORY" \
        -netdev user,id=net0 -device virtio-net-pci,netdev=net0 \
        $GRAPHICS \
        $SERIAL \
+       $SHARED \
        -monitor "unix:$MONITOR,server,nowait"
 
 if [ -n "$SCREENSHOT" ]; then

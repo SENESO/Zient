@@ -1,0 +1,18 @@
+[Unit]
+Description=Mount the capture share the host offered with -virtfs
+# A normal boot has no 9p device, and this unit must not be a problem there:
+# the mount is prefixed with '-' so a failure is a line in the journal, not a
+# failed unit, and the run unit below is skipped because it needs the mount.
+DefaultDependencies=no
+After=local-fs.target
+Before=zient-capture-run.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=-/bin/mkdir -p /run/zient-share
+ExecStart=-/bin/mount -t 9p -o trans=virtio,version=9p2000.L,msize=104857600 zientshare /run/zient-share
+ExecStop=-/bin/umount /run/zient-share
+
+[Install]
+WantedBy=multi-user.target

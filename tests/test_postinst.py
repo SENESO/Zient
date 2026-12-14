@@ -124,12 +124,14 @@ class FakeRoot(unittest.TestCase):
         # The capture harness starts one program by absolute path from the
         # guest's serial console; that is a real caller, so it counts.
         capture = (ROOT / "tools/capture-screenshots.sh").read_text()
+        units = "\n".join(path.read_text() for path in
+                          (EXTRA / "usr/lib/systemd/system").glob("*.service"))
         for directory in sorted(p for p in LIB.iterdir() if p.is_dir()):
             for program in sorted(directory.iterdir()):
                 if not (program.is_file() and program.name.startswith("zient-")):
                     continue
                 path = "/usr/lib/zient/%s/%s" % (directory.name, program.name)
-                self.assertTrue(path in script or path in desktop or path in capture,
+                self.assertTrue(path in script or path in desktop or path in capture or path in units,
                                 "%s is shipped but nothing starts it: it has no command "
                                 "on PATH and no .desktop file" % program.name)
 

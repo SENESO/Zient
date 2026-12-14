@@ -293,6 +293,7 @@ jobs:
             screenshots/console.log
             screenshots/console-session.log
             screenshots/capture.log
+            screenshots/stage.txt
             mkosi-build.log
             ci-facts/*.txt
             ci-status.txt

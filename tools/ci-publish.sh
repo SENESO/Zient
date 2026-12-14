@@ -59,6 +59,8 @@ if [ "$FINAL" -eq 1 ]; then
     # The capture script's own account of where it got to. Without it a run
     # that dies before its first photograph leaves nothing to read.
     [ -f screenshots/capture.log ] && tail -400 screenshots/capture.log > "$repo/capture-log.txt"
+    # The guest's own account of how far it got, one line per stage.
+    [ -f screenshots/stage.txt ] && cp screenshots/stage.txt "$repo/stage.txt"
     # The whole session, with the terminal's escape codes stripped: tail -100
     # cut it off inside the failed-units table, so the journal and the
     # application logs never reached the branch at all.

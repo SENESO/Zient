@@ -245,14 +245,17 @@ class TheCapture(unittest.TestCase):
                      "3-overview.png", "4-window.png", "5-store.png"):
             self.assertIn(name, body)
 
-    def test_the_shots_wait_for_the_guest_rather_than_for_a_clock(self):
-        # Run 26 photographed the boot menu twice because the monitor socket
-        # exists from the moment qemu starts. The timing has to come from the
-        # guest's own console, or every shot fires before anything is drawn.
-        body = CAPTURE.read_text(encoding="utf-8")
-        self.assertIn("Started gdm.service", body)
-        self.assertIn("user@1000.service", body)
-        self.assertIn("wait_for_console", body)
+    def test_the_guest_writes_its_own_pictures_into_the_share(self):
+        # Runs 77, 79 and 81 lost their pictures to a console session that never
+        # started. The guest now writes each picture into the shared directory
+        # as it takes it, and stage.txt says which stage it reached.
+        capture = CAPTURE.read_text(encoding="utf-8")
+        self.assertIn('--share "$SHARE"', capture)
+        self.assertIn("stage.txt", capture)
+        sequence = (ROOT / "mkosi.extra/usr/lib/zient/capture/zient-capture-run").read_text(encoding="utf-8")
+        for shot in ("1-firstrun.png", "2-desktop.png", "5-store.png", "7-blur.png", "8-fullscreen.png"):
+            self.assertIn(shot, sequence)
+        self.assertIn("org.gnome.Shell.Screenshot", sequence)
 
     def test_keys_reach_the_guest_through_the_monitor(self):
         body = KEYS.read_text(encoding="utf-8")

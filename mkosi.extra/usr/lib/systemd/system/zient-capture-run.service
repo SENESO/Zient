@@ -1,0 +1,20 @@
+[Unit]
+Description=Run the capture sequence and write its pictures into the share
+# Inert unless the host actually shared a directory: ConditionPathIsMountPoint
+# is what keeps this from running on a machine someone is using.
+After=zient-capture-share.service systemd-user-sessions.service
+# It is a system unit, so it waits for the user session itself rather than
+# asking for a user target it cannot see.
+Requires=zient-capture-share.service
+ConditionPathIsMountPoint=/run/zient-share
+
+[Service]
+Type=oneshot
+User=zient
+Group=zient
+TimeoutStartSec=900
+Environment=ZIENT_SHARE=/run/zient-share
+ExecStart=/usr/lib/zient/capture/zient-capture-run
+
+[Install]
+WantedBy=multi-user.target

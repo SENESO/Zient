@@ -1,0 +1,129 @@
+#!/bin/sh
+# The capture sequence, run inside the guest by zient-capture-run.service.
+#
+# Everything it produces goes into the shared directory the host mounted with
+# -virtfs, so the pictures arrive without a login, without a typed command and
+# without a console session that can silently fail to start. Each stage writes
+# one line to stage.txt before and after it runs: a run that stops early leaves
+# the stage it stopped at, and the pictures it did take are still pictures.
+set -u
+
+SHARE=${ZIENT_SHARE:-/run/zient-share}
+STAGE="$SHARE/stage.txt"
+export XDG_RUNTIME_DIR=/run/user/1000
+export WAYLAND_DISPLAY=wayland-0
+export DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/1000/bus
+
+stage() { printf '%s %s\n' "$(date -u +%H:%M:%S)" "$*" >> "$STAGE"; }
+
+# The shell's own screenshot API. No new dependency, and it writes where we
+# point it, which the monitor's screendump cannot do.
+shot() {
+    name=$1
+    for _ in 1 2 3 4 5 6 7 8; do
+        if gdbus call --session --dest org.gnome.Shell.Screenshot \
+            --object-path /org/gnome/Shell/Screenshot \
+            --method org.gnome.Shell.Screenshot.Screenshot true "$SHARE/$name" \
+            >/dev/null 2>&1 && [ -s "$SHARE/$name" ]; then
+            stage "shot $name"
+            return 0
+        fi
+        sleep 3
+    done
+    stage "MISSING $name"
+    return 1
+}
+
+activate() {
+    gdbus call --session --dest "$1" --object-path "$2" \
+        --method org.gtk.Actions.Activate "$3" '[]' '{}' >/dev/null 2>&1
+}
+
+windows() {
+    gdbus call --session --dest org.gnome.Shell.Introspect \
+        --object-path /org/gnome/Shell/Introspect \
+        --method org.gnome.Shell.Introspect.GetWindows 2>&1 \
+        | tr ',' '\n' | grep -E 'app-id|title' | head -20
+}
+
+stage "start"
+
+# The session bus comes up after this unit starts, so wait for it rather than
+# guessing: the first call that answers means the shell is there.
+for _ in $(seq 1 60); do
+    gdbus call --session --dest org.gnome.Shell --object-path /org/gnome/Shell \
+        --method org.freedesktop.DBus.Peer.Ping >/dev/null 2>&1 && break
+    sleep 2
+done
+stage "session-bus-ready"
+sleep 10
+
+stage "windows-at-login"
+windows >> "$STAGE" 2>&1
+
+# The first-run wizard owns the first session. Nothing is closed to photograph
+# it; it is simply what is on screen.
+stage "raise-wizard"
+gdbus call --session --dest io.zient.FirstRun --object-path /io/zient/FirstRun \
+    --method org.freedesktop.Application.Activate '{}' >/dev/null 2>&1
+sleep 3
+shot 1-firstrun.png
+
+stage "quit-wizard"
+gdbus call --session --dest io.zient.FirstRun --object-path /io/zient/FirstRun \
+    --method org.freedesktop.Application.Quit >/dev/null 2>&1
+sleep 4
+shot 2-desktop.png
+
+# The store, started here rather than by the session, and photographed once it
+# has drawn.
+stage "open-store"
+systemd-run --user --collect --unit=zient-capture-store zient-store gui >/dev/null 2>&1
+sleep 15
+pgrep -af zient-store >> "$STAGE" 2>&1
+shot 4-window.png
+shot 5-store.png
+shot 7-blur.png
+
+# The motion clip, recorded straight into the share. Two windows open while it
+# records, so the clip has motion in it rather than a still desktop.
+stage "motion"
+( zient-motion-record 10 "$SHARE/6-motion.webm" >/dev/null 2>&1 ) &
+MOTION=$!
+sleep 2
+zient-notes view >/dev/null 2>&1 &
+sleep 4
+/usr/lib/zient/files/zient-files-gui >/dev/null 2>&1 &
+wait $MOTION
+stage "motion-done $(wc -c < "$SHARE/6-motion.webm" 2>/dev/null || echo 0) bytes"
+
+# The blur smoke test: the four states a compositor effect can break.
+stage "blur-smoke"
+gnome-extensions info blur-my-shell@aunetx 2>&1 | head -2 >> "$STAGE"
+loginctl lock-session 2>&1 >> "$STAGE"
+sleep 4
+loginctl show-session "$XDG_SESSION_ID" -p LockedHint 2>&1 >> "$STAGE"
+gdbus call --session --dest org.gnome.ScreenSaver --object-path /org/gnome/ScreenSaver \
+    --method org.gnome.ScreenSaver.SetActive false >> "$STAGE" 2>&1
+sleep 4
+loginctl show-session "$XDG_SESSION_ID" -p LockedHint 2>&1 >> "$STAGE"
+
+stage "fullscreen"
+activate io.zient.Store /io/zient/Store/window/1 fullscreen
+sleep 4
+shot 8-fullscreen.png
+activate io.zient.Store /io/zient/Store/window/1 fullscreen
+sleep 2
+
+stage "journal"
+journalctl --user -b --no-pager 2>/dev/null \
+    | grep -iE 'blur|JS ERROR|zient-|ZIENT-' | tail -40 >> "$STAGE"
+
+# Suspend and resume last, so a guest that does not come back costs the tail of
+# the run and not the pictures. The host watches for this marker and wakes the
+# machine with the monitor's system_wakeup.
+stage "suspend"
+systemctl suspend 2>&1 >> "$STAGE"
+stage "resumed $(uptime 2>&1)"
+
+stage "done"
