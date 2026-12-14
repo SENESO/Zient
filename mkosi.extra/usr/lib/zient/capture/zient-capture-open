@@ -20,6 +20,12 @@ if ! grep -q 'ZIENT-CAPTURE' /sys/class/dmi/id/product_serial 2>/dev/null \
     exit 0
 fi
 
+# A marker from the session user, in the share. If the unit's marker is there
+# and this one is not, the share is writable by root and not by zient; if
+# neither is there, nothing in the guest ran at all.
+printf 'opener %s %s\n' "${1:-none}" "$(date -u +%H:%M:%S)" \
+    >> /run/zient-share/opener.txt 2>/dev/null || true
+
 case ${1:-} in
     store) exec zient-store gui ;;
     files) exec nautilus --new-window ;;

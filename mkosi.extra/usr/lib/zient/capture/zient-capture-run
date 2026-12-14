@@ -15,10 +15,13 @@ export WAYLAND_DISPLAY=wayland-0
 export DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/1000/bus
 
 stage() {
-    printf '%s %s\n' "$(date -u +%H:%M:%S)" "$*" >> "$STAGE"
+    printf '%s %s\n' "$(date -u +%H:%M:%S)" "$*" >> "$STAGE" 2>/dev/null || true
     # The same line on the serial console, which reaches the host whether or not
-    # the share worked. Writing it is best-effort: /dev/ttyS0 may not be ours.
-    printf 'CAPTURE-STAGE %s\n' "$*" > /dev/ttyS0 2>/dev/null || true
+    # the share worked. Non-blocking, because an open of the serial port from a
+    # process that is not the getty can wait for carrier and hang: run 88's unit
+    # printed nothing at all, and a blocked write is one way that happens.
+    printf 'CAPTURE-STAGE %s\n' "$*" 2>/dev/null \
+        | dd of=/dev/ttyS0 oflag=nonblock conv=notrunc 2>/dev/null || true
 }
 
 # The shell's own screenshot API. No new dependency, and it writes where we
@@ -52,7 +55,8 @@ windows() {
 }
 
 if ! mountpoint -q "$SHARE"; then
-    printf 'CAPTURE-STAGE NO-SHARE %s is not a mountpoint\n' "$SHARE" > /dev/ttyS0 2>/dev/null || true
+    printf 'CAPTURE-STAGE NO-SHARE %s is not a mountpoint\n' "$SHARE" 2>/dev/null \
+        | dd of=/dev/ttyS0 oflag=nonblock conv=notrunc 2>/dev/null || true
     exit 0
 fi
 

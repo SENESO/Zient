@@ -50,6 +50,11 @@ rm -f "$MON" "$CONSOLE"
 SHARE="$OUT_DIR/share"
 rm -rf "$SHARE"
 mkdir -p "$SHARE"
+# 9p with security_model=none lets the guest ask for any uid, and the guest
+# sequence runs as zient (1000). A directory owned by the runner at 0755 is
+# then not writable by it, which is one of the two reasons a run can end with
+# "the guest wrote no stage markers at all".
+chmod 0777 "$SHARE"
 
 say "booting $image"
 "$HERE/run-vm.sh" --image "$image" --headless --monitor "$MON" --console "$CONSOLE" \
@@ -192,7 +197,12 @@ for produced in "$SHARE"/*.png "$SHARE"/*.webm; do
     [ -f "$produced" ] || continue
     mv "$produced" "$OUT_DIR/"
 done
-[ -f "$STAGE" ] && cp "$STAGE" "$OUT_DIR/stage.txt"
+# Everything the guest wrote for us: the stage markers, the session facts, the
+# wizard's header tree, and the markers the opener and the unit leave behind.
+for produced_txt in "$SHARE"/*.txt; do
+    [ -f "$produced_txt" ] || continue
+    cp "$produced_txt" "$OUT_DIR/$(basename "$produced_txt")"
+done
 
 if ! ls "$OUT_DIR"/*.png >/dev/null 2>&1; then
     say "WARNING: no photographs came out of the guest"

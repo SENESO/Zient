@@ -132,6 +132,7 @@ fi
 SHARED=""
 if [ -n "$SHARE" ]; then
     mkdir -p "$SHARE"
+    chmod 0777 "$SHARE"
     SHARE=$(cd "$SHARE" && pwd)
     SHARED="-virtfs local,path=$SHARE,mount_tag=zientshare,security_model=none,multidevs=remap"
     say "shared directory: $SHARE (mount_tag zientshare)"

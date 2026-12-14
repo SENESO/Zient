@@ -14,10 +14,12 @@ Requires=zient-capture-share.service
 Type=oneshot
 User=zient
 Group=zient
-# The serial console is root:tty. Writing there is how this unit reports
-# anything at all when the share is not available.
 SupplementaryGroups=tty
-ExecStartPre=/bin/sh -c 'echo CAPTURE-RUN-STARTED >> /dev/ttyS0 || true' 
+# Into the share, not the console. Run 88 started this unit and printed nothing
+# at all: opening the serial port from a unit that starts after the login getty
+# can wait for carrier and hang the ExecStartPre forever, which looks exactly
+# like a unit that never ran. The share is the channel that works.
+ExecStartPre=/bin/sh -c 'printf "started %s\n" "$(date -u +%H:%M:%S)" > /run/zient-share/run-started.txt 2>/dev/null || true' 
 TimeoutStartSec=900
 Environment=ZIENT_SHARE=/run/zient-share
 ExecStart=/usr/lib/zient/capture/zient-capture-run
