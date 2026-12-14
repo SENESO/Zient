@@ -254,7 +254,7 @@ class TheStylesheet(unittest.TestCase):
             text = css.read_text(encoding="utf-8")
             for action in ("close", "minimize", "maximize"):
                 self.assertIn(f"@define-color zient-window-control-{action} {controls[action]};", text)
-                self.assertIn(f"headerbar windowcontrols button.{action}:not(:disabled)", text)
+                self.assertIn(f"windowcontrols button.titlebutton.{action}:not(:disabled)", text)
         window = ROOT / "mkosi.extra/usr/lib/zient/store/storewindow.py"
         self.assertIn('header.set_decoration_layout("close,minimize,maximize:")', window.read_text())
 

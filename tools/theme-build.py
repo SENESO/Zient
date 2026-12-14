@@ -385,7 +385,9 @@ def stylesheet(document, mode="light"):
     # Every window, not only ours: the first-run window and every other
     # GTK4 application draw their own header bar, and Adwaita's traffic
     # lights are grey circles with a glyph in each one.
-    selector = "headerbar windowcontrols button"
+    # A class as well as the elements: Adwaita styles .titlebutton, and a
+    # rule made only of type selectors loses to a class.
+    selector = "windowcontrols button.titlebutton"
     for token in ("glyph", "close", "minimize", "maximize"):
         lines.append(f"@define-color zient-window-control-{token} {controls[token]};")
     # Three circles of one diameter with a gap between them. Without the gap
@@ -394,7 +396,8 @@ def stylesheet(document, mode="light"):
     # got three ellipses with the last one clipped by the controls box.
     lines += [
         "headerbar windowcontrols { margin: 0; padding: 0; }",
-        f"{selector}:not(:disabled) {{",
+        "windowcontrols { margin: 0; padding: 0; }",
+        f"{selector} {{",
         "  min-width: %s; min-height: %s;" % (controls["diameter"], controls["diameter"]),
         "  padding: 0;",
         "  margin: 0 %s 0 0;" % controls["gap"],
@@ -404,11 +407,11 @@ def stylesheet(document, mode="light"):
         "  border: 1px solid @zient-border-strong;",
         "  box-shadow: inset 0 1px 0 @zient-inner-glow, %s;" % elevation[controls["shadow-rung"]],
         "}",
-        f"{selector}:not(:disabled):last-child {{ margin-right: 0; }}",
+        f"{selector}:last-child {{ margin-right: 0; }}",
         # macOS draws no glyph until the pointer is on the window controls, so
         # the circles are clean at rest and the glyph appears on hover.
-        f"{selector}:not(:disabled) image {{ -gtk-icon-size: 0; }}",
-        f"{selector}:not(:disabled):hover image {{ -gtk-icon-size: {controls['glyph-size']}; }}",
+        f"{selector} image {{ -gtk-icon-size: 0; }}",
+        f"{selector}:hover image {{ -gtk-icon-size: {controls['glyph-size']}; }}",
     ]
     for action in ("close", "minimize", "maximize"):
         lines += [

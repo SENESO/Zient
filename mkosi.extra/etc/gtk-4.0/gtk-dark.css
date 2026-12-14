@@ -344,7 +344,8 @@ scrollbar.overlay-indicator:not(.hovering):not(.dragging) slider {
 @define-color zient-window-control-minimize #F6BD43;
 @define-color zient-window-control-maximize #48C95F;
 headerbar windowcontrols { margin: 0; padding: 0; }
-headerbar windowcontrols button:not(:disabled) {
+windowcontrols { margin: 0; padding: 0; }
+windowcontrols button.titlebutton {
   min-width: 14px; min-height: 14px;
   padding: 0;
   margin: 0 8px 0 0;
@@ -354,21 +355,21 @@ headerbar windowcontrols button:not(:disabled) {
   border: 1px solid @zient-border-strong;
   box-shadow: inset 0 1px 0 @zient-inner-glow, 0 1px 2px rgba(0,0,0,0.06);
 }
-headerbar windowcontrols button:not(:disabled):last-child { margin-right: 0; }
-headerbar windowcontrols button:not(:disabled) image { -gtk-icon-size: 0; }
-headerbar windowcontrols button:not(:disabled):hover image { -gtk-icon-size: 8px; }
-headerbar windowcontrols button.close:not(:disabled),
-headerbar windowcontrols button.close:not(:disabled):hover,
-headerbar windowcontrols button.close:not(:disabled):active {
+windowcontrols button.titlebutton:last-child { margin-right: 0; }
+windowcontrols button.titlebutton image { -gtk-icon-size: 0; }
+windowcontrols button.titlebutton:hover image { -gtk-icon-size: 8px; }
+windowcontrols button.titlebutton.close:not(:disabled),
+windowcontrols button.titlebutton.close:not(:disabled):hover,
+windowcontrols button.titlebutton.close:not(:disabled):active {
   background-color: @zient-window-control-close;
 }
-headerbar windowcontrols button.minimize:not(:disabled),
-headerbar windowcontrols button.minimize:not(:disabled):hover,
-headerbar windowcontrols button.minimize:not(:disabled):active {
+windowcontrols button.titlebutton.minimize:not(:disabled),
+windowcontrols button.titlebutton.minimize:not(:disabled):hover,
+windowcontrols button.titlebutton.minimize:not(:disabled):active {
   background-color: @zient-window-control-minimize;
 }
-headerbar windowcontrols button.maximize:not(:disabled),
-headerbar windowcontrols button.maximize:not(:disabled):hover,
-headerbar windowcontrols button.maximize:not(:disabled):active {
+windowcontrols button.titlebutton.maximize:not(:disabled),
+windowcontrols button.titlebutton.maximize:not(:disabled):hover,
+windowcontrols button.titlebutton.maximize:not(:disabled):active {
   background-color: @zient-window-control-maximize;
 }
