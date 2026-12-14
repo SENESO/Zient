@@ -61,6 +61,11 @@ if [ "$FINAL" -eq 1 ]; then
     [ -f screenshots/capture.log ] && tail -400 screenshots/capture.log > "$repo/capture-log.txt"
     # The guest's own account of how far it got, one line per stage.
     [ -f screenshots/stage.txt ] && cp screenshots/stage.txt "$repo/stage.txt"
+    # The guest's own account of the session: which theme it resolved, which
+    # extensions loaded, and the wizard's widget tree. Published because the
+    # questions the frames cannot answer are answered in these two files.
+    [ -f screenshots/session.txt ] && cp screenshots/session.txt "$repo/session.txt"
+    [ -f screenshots/header-tree.txt ] && cp screenshots/header-tree.txt "$repo/header-tree.txt"
     # The whole session, with the terminal's escape codes stripped: tail -100
     # cut it off inside the failed-units table, so the journal and the
     # application logs never reached the branch at all.
