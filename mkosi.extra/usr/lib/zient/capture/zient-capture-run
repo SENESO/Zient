@@ -127,7 +127,10 @@ stage "session-bus-ready"
 sleep 10
 
 stage "windows-at-login"
-windows >> "$STAGE" 2>&1
+# Into its own file: with the trace on, appending this to stage.txt interleaves
+# the shell's answer with the commands that produced it, which is how run 93
+# published a window list nobody could read.
+{ echo "== at-login"; windows; } >> "$SHARE/windows.txt" 2>&1
 
 # The first-run wizard owns the first session. Nothing is closed to photograph
 # it; it is simply what is on screen.
@@ -148,7 +151,8 @@ shot 2-desktop.png
 stage "open-store"
 systemd-run --user --collect --unit=zient-capture-store zient-store gui >/dev/null 2>&1
 sleep 15
-pgrep -af zient-store >> "$STAGE" 2>&1
+pgrep -af zient-store >> "$SHARE/windows.txt" 2>&1
+{ echo "== after-store"; windows; } >> "$SHARE/windows.txt" 2>&1
 shot 4-window.png
 shot 5-store.png
 shot 7-blur.png
