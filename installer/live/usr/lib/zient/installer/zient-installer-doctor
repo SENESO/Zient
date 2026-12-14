@@ -63,7 +63,10 @@ dump "memory" free -m
 # The script the autostart entry runs writes its own log, because in run 31 the
 # journal tag was empty and an empty journal tag cannot say whether the script
 # never ran or ran and failed at its first line. This is the file it writes.
-dump "the autostart script's own file log" sh -c 'cat /tmp/zient-installer.log 2>&1 | tail -30'
+dump "the autostart script's own file log" sh -c 'cat /tmp/zient-installer.log 2>&1 | head -120'
+# Calamares' own stderr, attributed to it rather than to the session, for the
+# case where it dies before writing anything the script can log.
+dump "calamares itself" sh -c 'journalctl -b _COMM=calamares --no-pager | tail -40'
 # What the script tests for, and what it needs to start the installer. If the
 # entry ran, this is where it stopped.
 dump "the medium" sh -c 'cat /proc/cmdline; ls -l /cdrom /cdrom/casper 2>&1 | head -20'
