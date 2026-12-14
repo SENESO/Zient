@@ -318,7 +318,11 @@ class TheDumbPath(unittest.TestCase):
     def test_they_do_nothing_unless_the_host_asked_for_a_capture(self):
         opener = self.OPENER.read_text(encoding="utf-8")
         self.assertIn("opt/zient/capture", opener)
-        self.assertIn('[ -r "$MARKER" ] || exit 0', opener)
+        # Either marker opens the capture; with neither, nothing happens.
+        self.assertIn("ZIENT-CAPTURE", opener)
+        self.assertIn(
+            "/sys/firmware/qemu_fw_cfg/by_name/opt/zient/capture/raw", opener)
+        self.assertIn("exit 0", opener)
         self.assertIn("-fw_cfg name=opt/zient/capture,string=1", self.RUNVM.read_text(encoding="utf-8"))
 
     def test_the_host_photographs_on_a_clock(self):

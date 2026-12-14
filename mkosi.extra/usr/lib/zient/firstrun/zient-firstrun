@@ -6,6 +6,7 @@ tested without a desktop; this file only draws them.
 """
 
 import json
+import os
 import subprocess
 import sys
 from pathlib import Path
@@ -26,6 +27,16 @@ except (ImportError, ValueError) as error:  # pragma: no cover - needs a desktop
 _ = zientfirstrun._
 
 TOKENS_PATH = zientfirstrun.TOKENS_PATH
+
+
+def _report_control(action, state):
+    """One line per window control into the capture share, if there is one."""
+    share = os.environ.get("ZIENT_SHARE", "/run/zient-share")
+    try:
+        with open(os.path.join(share, "header-tree.txt"), "a", encoding="utf-8") as fh:
+            fh.write("control %s %s\n" % (action, state))
+    except OSError:
+        pass
 
 
 class Wizard(Gtk.ApplicationWindow):
@@ -67,7 +78,20 @@ class Wizard(Gtk.ApplicationWindow):
                 parts += dump(child, depth + 1)
                 child = child.get_next_sibling()
             return parts
-        print("\n".join(dump(header)), file=sys.stderr, flush=True)
+        tree = dump(header)
+        print("\n".join(tree), file=sys.stderr, flush=True)
+        # The same lines into the capture share, because stderr from a session
+        # application is only in the journal, and the journal is not published
+        # with the photographs. Without this the tree is written where nobody
+        # reads it, which is how two runs were spent guessing at a glyph.
+        share = os.environ.get("ZIENT_SHARE", "/run/zient-share")
+        try:
+            with open(os.path.join(share, "header-tree.txt"), "w", encoding="utf-8") as fh:
+                fh.write("tokens=%s exists=%s\n" % (
+                    zientfirstrun.TOKENS_PATH, os.path.exists(zientfirstrun.TOKENS_PATH)))
+                fh.write("\n".join(tree) + "\n")
+        except OSError:
+            pass
 
         self.stack = Gtk.Stack()
         self.stack.set_transition_type(Gtk.StackTransitionType.SLIDE_LEFT)
@@ -100,6 +124,10 @@ class Wizard(Gtk.ApplicationWindow):
             button.set_size_request(14, 14)
             button.set_tooltip_text(action.capitalize())
             css = zientfirstrun.window_control_css(action)
+            # A control whose stylesheet did not load is a grey GTK button, and
+            # nothing on screen says so. Say it in the share, where the next
+            # photograph is read.
+            _report_control(action, "css-missing" if not css else "css-ok")
             if css:
                 provider = Gtk.CssProvider()
                 provider.load_from_data(css.encode("utf-8"))

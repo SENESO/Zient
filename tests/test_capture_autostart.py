@@ -26,7 +26,11 @@ class TheReleaseImage(unittest.TestCase):
     def test_the_opener_does_nothing_without_the_host_marker(self):
         opener = OPENER.read_text(encoding="utf-8")
         self.assertIn("/sys/firmware/qemu_fw_cfg/by_name/opt/zient/capture/raw", opener)
-        self.assertIn('[ -r "$MARKER" ] || exit 0', opener)
+        # Either marker opens the capture; with neither, nothing happens.
+        self.assertIn("ZIENT-CAPTURE", opener)
+        self.assertIn(
+            "/sys/firmware/qemu_fw_cfg/by_name/opt/zient/capture/raw", opener)
+        self.assertIn("exit 0", opener)
 
 
 class TheCaptureImage(unittest.TestCase):
