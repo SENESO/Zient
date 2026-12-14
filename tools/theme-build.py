@@ -396,7 +396,10 @@ def stylesheet(document, mode="light"):
         "",
     ]
     controls = document["window-controls"]
-    selector = "headerbar.zient-header windowcontrols button"
+    # Every window, not only ours: the first-run window and every other
+    # GTK4 application draw their own header bar, and Adwaita's traffic
+    # lights are grey circles with a glyph in each one.
+    selector = "headerbar windowcontrols button"
     for token in ("glyph", "close", "minimize", "maximize"):
         lines.append(f"@define-color zient-window-control-{token} {controls[token]};")
     # Three circles of one diameter with a gap between them. Without the gap
@@ -404,7 +407,7 @@ def stylesheet(document, mode="light"):
     # the button wider than it is tall, which is how the 14 December photograph
     # got three ellipses with the last one clipped by the controls box.
     lines += [
-        "headerbar.zient-header windowcontrols { margin: 0; padding: 0; }",
+        "headerbar windowcontrols { margin: 0; padding: 0; }",
         f"{selector}:not(:disabled) {{",
         "  min-width: %s; min-height: %s;" % (controls["diameter"], controls["diameter"]),
         "  padding: 0;",
