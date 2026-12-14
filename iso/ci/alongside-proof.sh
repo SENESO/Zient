@@ -165,7 +165,15 @@ until [ "$waited" -ge 600 ]; do
     waited=$((waited + 15))
 done
 [ "$waited" -lt 600 ] || die "the installed system never drew a desktop"
-sleep 25
+sleep 20
+$VMCTL ocr --qmp "$QMP" > "$OUT/29-alongside-session-check.txt" 2>&1 || true
+if grep -qi "sign in\|password\|log in" "$OUT/29-alongside-session-check.txt"; then
+    say "a login screen is up; signing in"
+    $VMCTL type --qmp "$QMP" --text "$PASSWORD"
+    sleep 1
+    $VMCTL key --qmp "$QMP" --keys ret
+    sleep 15
+fi
 shot 29-alongside-desktop.png
 
 say "the disk, and Windows' files, read from inside the installed system"

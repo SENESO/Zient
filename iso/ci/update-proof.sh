@@ -24,6 +24,7 @@ OUT=$ROOT/screenshots
 REPO=""
 VERSION=26.04.2
 PORT=8080
+PASSWORD=zient2026
 WAIT_FOR_UPDATE=${WAIT_FOR_UPDATE:-600}
 
 say() { printf '\n=== %s  %s\n' "$(date -u +%H:%M:%S)" "$*"; }
@@ -85,6 +86,17 @@ until [ "$waited" -ge 600 ]; do
 done
 [ "$waited" -lt 600 ] || die "the installed system never drew a desktop"
 sleep 20
+
+# Signed in already, unless gdm is showing a login screen; then it is answered
+# with the password the installer was given.
+$VMCTL ocr --qmp "$QMP" > "$OUT/10-update-session-check.txt" 2>&1 || true
+if grep -qi "sign in\|password\|log in" "$OUT/10-update-session-check.txt"; then
+    say "a login screen is up; signing in"
+    $VMCTL type --qmp "$QMP" --text "$PASSWORD"
+    sleep 1
+    $VMCTL key --qmp "$QMP" --keys ret
+    sleep 15
+fi
 
 # A terminal is the only place a version number can be read. GNOME opens one
 # from the overview: Super, then its name, then Enter. That is the person

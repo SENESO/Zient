@@ -212,7 +212,23 @@ until [ "$waited" -ge 600 ]; do
     waited=$((waited + 15))
 done
 [ "$waited" -lt 600 ] || die "the installed system never drew a desktop"
-sleep 25
+sleep 20
+
+# The installer points gdm at the account it created, so the machine should be
+# signed in already. If it is not, the login screen is answered with the
+# password the installer was given: that is the person at the keyboard, not the
+# update, which has not run yet.
+session_check() {
+    $VMCTL ocr --qmp "$QMP" > "$OUT/$1-session-check.txt" 2>&1 || true
+    if grep -qi "sign in\|password\|log in" "$OUT/$1-session-check.txt"; then
+        say "a login screen is up; signing in"
+        $VMCTL type --qmp "$QMP" --text "$PASSWORD"
+        sleep 1
+        $VMCTL key --qmp "$QMP" --keys ret
+        sleep 15
+    fi
+}
+session_check installed
 shot 9-installed-desktop.png
 
 say "installed system proof"
