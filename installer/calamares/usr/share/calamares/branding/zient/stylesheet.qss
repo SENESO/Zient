@@ -22,14 +22,17 @@ QPushButton:hover {
     background-color: #232D45;
 }
 
-/* The default button is filled with the accent, but a darker shade of it: white
- * on #6E9BFF is about 2.4:1, which is thin for a person and, it turns out, too
- * thin for tesseract - run 52's driver read the enabled Next button as "ert"
- * and could not click it. Same hue, enough contrast to read. */
+/* The default button: the accent, with dark text on it.
+ *
+ * Not white on the accent. White on #6E9BFF is about 2.4:1, and it is also the
+ * one colour pair the proof driver cannot read: runs 52 and 54 had a healthy
+ * installer on screen and tesseract read the enabled Next button as "ert".
+ * Dark on the accent is about 7:1 - it reads for a person and for the driver,
+ * and the accent stays the accent. */
 QPushButton:default {
-    background-color: #2B55C9;
-    border-color: #2B55C9;
-    color: #FFFFFF;
+    background-color: #6E9BFF;
+    border-color: #6E9BFF;
+    color: #0B0E17;
 }
 
 /* Focus must not repaint the button differently: the proof driver reads the
