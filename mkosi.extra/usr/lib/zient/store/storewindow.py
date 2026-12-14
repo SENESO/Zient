@@ -254,6 +254,10 @@ def run(argv=None, catalog_path=None, page=None):
                 return
             while (child := detail_box.get_first_child()) is not None:
                 detail_box.remove(child)
+            icon = Gtk.Image.new_from_icon_name(page["id"])
+            icon.set_pixel_size(64)
+            icon.set_halign(Gtk.Align.START)
+            detail_box.append(icon)
             title = Gtk.Label(label=page["title"], xalign=0)
             title.add_css_class("title-1")
             detail_box.append(title)
@@ -365,9 +369,8 @@ def run(argv=None, catalog_path=None, page=None):
                 box.set_size_request(260, -1)
                 box.add_css_class("zient-card")
 
-                tile = Gtk.Label(label=card["monogram"])
-                tile.add_css_class("zient-tile")
-                tile.set_size_request(44, 44)
+                tile = Gtk.Image.new_from_icon_name(card["icon"])
+                tile.set_pixel_size(44)
                 tile.set_valign(Gtk.Align.START)
                 box.append(tile)
 
