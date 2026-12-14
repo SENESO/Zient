@@ -126,6 +126,14 @@ class TheIsoBuilder(unittest.TestCase):
     def test_it_refuses_an_iso_without_a_live_boot_script(self):
         self.assertIn("scripts/(casper|zient)", self.text)
 
+    def test_it_keeps_the_mount_point_directories(self):
+        # The initramfs moves its /dev, /proc and /sys into the new root before
+        # handing over. With no directory to move them onto, the handover fails
+        # and the medium dies with "Attempted to kill init" after mounting
+        # everything perfectly - which is exactly what runs 20 and 21 did.
+        for directory in ("dev", "proc", "sys", "run", "tmp"):
+            self.assertIn("-e '%s/*'" % directory, self.text)
+
     def test_it_checks_both_boot_images_are_on_the_iso(self):
         self.assertIn("El Torito", self.text)
         self.assertIn("EFI boot image", self.text)
@@ -155,6 +163,14 @@ class TheChassisBuilder(unittest.TestCase):
 
     def test_it_checks_the_chassis_against_the_published_checksum(self):
         self.assertIn("SHA256SUMS", self.text)
+
+    def test_it_keeps_the_mount_point_directories(self):
+        # The initramfs moves its /dev, /proc and /sys into the new root before
+        # handing over. With no directory to move them onto, the handover fails
+        # and the medium dies with "Attempted to kill init" after mounting
+        # everything perfectly - which is exactly what runs 20 and 21 did.
+        for directory in ("dev", "proc", "sys", "run", "tmp"):
+            self.assertIn("-e '%s/*'" % directory, self.text)
 
     def test_it_checks_both_boot_images_are_on_the_iso(self):
         self.assertIn("El Torito", self.text)

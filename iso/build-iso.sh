@@ -114,6 +114,13 @@ rm -rf "$TREE"
 mkdir -p "$TREE/casper" "$TREE/boot/grub" "$TREE/.disk"
 
 say "compressing the live filesystem (this is the slow step)"
+# The mount points themselves stay in the image, empty. A root filesystem
+# without /dev, /proc, /sys, /run and /tmp is not a root filesystem: the
+# initramfs moves its own /dev, /proc and /sys into the new root before handing
+# over, and with no directory to move them onto the handover fails and the
+# medium dies with "Attempted to kill init! exitcode=0x00000100" after mounting
+# everything perfectly. That is why the patterns below exclude the contents and
+# not the directories.
 # zstd because it is what the rest of the image uses and because it unpacks
 # fast enough on a slow machine that the live session starts in seconds. Level
 # 12 rather than 19: the difference is a few percent of the ISO and about
@@ -123,8 +130,8 @@ mksquashfs "$ROOTFS" "$TREE/casper/filesystem.squashfs" \
     -comp zstd -Xcompression-level 12 -b 262144 \
     -processors "$(nproc)" \
     -noappend -no-progress -wildcards \
-    -e proc -e sys -e dev -e run -e tmp \
-    -e var/cache/apt -e var/lib/apt/lists \
+    -e 'proc/*' -e 'sys/*' -e 'dev/*' -e 'run/*' -e 'tmp/*' \
+    -e 'var/cache/apt/*' -e 'var/lib/apt/lists/*' \
     >/tmp/zient-mksquashfs.log 2>&1 || {
         tail -20 /tmp/zient-mksquashfs.log >&2
         die "mksquashfs failed"

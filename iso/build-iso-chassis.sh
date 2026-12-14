@@ -184,13 +184,20 @@ fi
 # --- the filesystem --------------------------------------------------------
 SQ=$WORK/filesystem.squashfs
 rm -f "$SQ"
+# The mount points themselves stay in the image, empty. A root filesystem
+# without /dev, /proc, /sys, /run and /tmp is not a root filesystem: the
+# initramfs moves its own /dev, /proc and /sys into the new root before handing
+# over, and with no directory to move them onto the handover fails and the
+# medium dies with "Attempted to kill init! exitcode=0x00000100" after mounting
+# everything perfectly. That is why the patterns below exclude the contents and
+# not the directories.
 say "compressing the live filesystem (this is the slow step)"
 mksquashfs "$ROOTFS" "$SQ" \
     -comp zstd -Xcompression-level 12 -b 262144 \
     -processors "$(nproc)" \
     -noappend -no-progress -wildcards \
-    -e proc -e sys -e dev -e run -e tmp \
-    -e var/cache/apt -e var/lib/apt/lists \
+    -e 'proc/*' -e 'sys/*' -e 'dev/*' -e 'run/*' -e 'tmp/*' \
+    -e 'var/cache/apt/*' -e 'var/lib/apt/lists/*' \
     >"$WORK/mksquashfs.log" 2>&1 || {
         tail -20 "$WORK/mksquashfs.log" >&2
         die "mksquashfs failed"
