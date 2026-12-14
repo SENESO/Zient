@@ -37,4 +37,10 @@ jobs:
           gpg --version | head -1
 
       - name: Run the repository checks
+        # No display on a hosted runner, so the GTK4 stylesheet test cannot run
+        # here. That test carries its own name for "this machine cannot run
+        # GTK4"; setting it says the stylesheet was not checked on this run,
+        # which is true, instead of letting the suite look green about it.
+        env:
+          ZIENT_ALLOW_NO_GTK4: "1"
         run: ./tests/run.sh
