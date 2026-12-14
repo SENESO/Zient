@@ -59,15 +59,30 @@ mountroot() {
 	for dev in /dev/sr* /dev/vd* /dev/sd* /dev/nvme*n*; do
 		[ -b "$dev" ] || continue
 		say "zient-live: trying $dev"
-		if mount -o ro,noatime "$dev" /cdrom 2>/dev/null; then
+		# The error is kept and printed. It used to be sent to /dev/null, which
+		# is how a medium that could not be mounted looked exactly like a medium
+		# that was not there.
+		case "$dev" in
+			/dev/sr*) out=$(mount -t iso9660 -o ro,noatime "$dev" /cdrom 2>&1) && out="" ;;
+			*) out=$(mount -o ro,noatime "$dev" /cdrom 2>&1) && out="" ;;
+		esac
+		if [ -z "$out" ]; then
 			if [ -f /cdrom/casper/filesystem.squashfs ]; then
 				media="$dev"
 				break
 			fi
+			say "zient-live: $dev mounted but has no /casper/filesystem.squashfs"
 			umount /cdrom
+		else
+			say "zient-live: $dev: $out"
 		fi
 	done
 	if [ -z "$media" ]; then
+		# What the initrd does have, so the next run answers the question the
+		# previous one raised instead of raising it again.
+		say "zient-live: filesystems known: $(tr '\n' ' ' < /proc/filesystems | tr -s ' ')"
+		say "zient-live: block devices: $(ls /dev/sr* /dev/vd* /dev/sd* /dev/nvme* 2>/dev/null | tr '\n' ' ')"
+		say "zient-live: modules for: $(ls /lib/modules 2>/dev/null | tr '\n' ' ')"
 		panic "zient-live: no device carries /casper/filesystem.squashfs"
 	fi
 	say "zient-live: the medium is $media"

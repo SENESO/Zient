@@ -128,6 +128,19 @@ if command -v update-initramfs >/dev/null 2>&1; then
             say "ERROR: initrd.img-live has neither casper nor the live boot script; the medium would not boot"
             exit 1
         fi
+        # The script needs mount and losetup to be in there with it, and the
+        # isofs filesystem to read the medium. Without them the medium boots to
+        # an initramfs shell that cannot say what is wrong, so the initrd is
+        # checked for them while there is still a log to read.
+        lsinitramfs /boot/initrd.img-live 2>/dev/null > /tmp/zient-initrd.list || true
+        for need in bin/mount sbin/losetup; do
+            grep -qE "(^|/)$need$" /tmp/zient-initrd.list \
+                && say "the initrd has $need" \
+                || say "ERROR: the initrd has no $need; the medium would not find its own filesystem"
+        done
+        grep -qi 'isofs' /tmp/zient-initrd.list \
+            && say "the initrd has the iso9660 filesystem" \
+            || say "WARNING: no isofs in the initrd; reading the medium would depend on the kernel having it built in"
     fi
 else
     say "ERROR: update-initramfs is not installed"
