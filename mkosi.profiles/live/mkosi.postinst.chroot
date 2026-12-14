@@ -1,6 +1,12 @@
 #!/bin/sh
 # Runs inside the live filesystem at the end of `mkosi --profile=live build`.
 #
+# The .chroot suffix is what decides where this runs: without it mkosi runs the
+# script on the build host with the image at $BUILDROOT and /etc pointing at the
+# host, which is how the first version of this file tried to write casper.conf
+# into the runner and got EROFS. With it, the image is the root and every path
+# below is the image's own.
+#
 # mkosi has already installed the packages and copied mkosi.extra and the
 # profile's ExtraTrees in. What is left is everything that only makes sense for
 # a medium that boots a read-only squashfs: casper's configuration, an initrd
