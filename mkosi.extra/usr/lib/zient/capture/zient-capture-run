@@ -54,8 +54,11 @@ shot() {
 }
 
 activate() {
+    # The error goes to the trace: run 107's wizard was still on screen after the
+    # quit it was sent, and a call whose failure is thrown away looks the same as
+    # one that worked.
     timeout 10 gdbus call --session --dest "$1" --object-path "$2" \
-        --method org.gtk.Actions.Activate "$3" '[]' '{}' >/dev/null 2>&1
+        --method org.gtk.Actions.Activate "$3" '[]' '{}' 2>>"$SHARE/trace.txt"
 }
 
 windows() {
@@ -149,7 +152,7 @@ shot 1-firstrun.png
 
 stage "quit-wizard"
 timeout 10 gdbus call --session --dest io.zient.FirstRun --object-path /io/zient/FirstRun \
-    --method org.freedesktop.Application.Quit >/dev/null 2>&1
+    --method org.freedesktop.Application.Quit 2>>"$SHARE/trace.txt"
 sleep 4
 shot 2-desktop.png
 

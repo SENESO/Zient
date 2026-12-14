@@ -220,7 +220,7 @@ kill "$VM_PID" 2>/dev/null || true
 sleep 2
 
 # Collect what the guest wrote.
-for produced in "$SHARE"/*.png "$SHARE"/*.webm; do
+for produced in "$SHARE"/*.png "$SHARE"/*.webm "$SHARE"/*.log; do
     [ -f "$produced" ] || continue
     mv "$produced" "$OUT_DIR/"
 done
