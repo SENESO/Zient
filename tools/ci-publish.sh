@@ -49,8 +49,8 @@ if [ "$FINAL" -eq 1 ]; then
     # The branch only ever holds this run's pictures: a shot renamed between
     # runs would otherwise sit there for ever next to the new ones, and a
     # reader cannot tell which of the two is the current picture.
-    rm -f "$repo"/*.png
-    for shot in screenshots/*.png; do
+    rm -f "$repo"/*.png "$repo"/*.webm
+    for shot in screenshots/*.png screenshots/*.webm; do
         [ -e "$shot" ] && cp "$shot" "$repo/"
     done
     [ -f mkosi-build.log ] && tail -200 mkosi-build.log > "$repo/build-tail.txt"

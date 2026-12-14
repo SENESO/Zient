@@ -170,7 +170,7 @@ SESSION="export XDG_RUNTIME_DIR=/run/user/1000 WAYLAND_DISPLAY=wayland-0 DBUS_SE
 # because a program launched from a root shell has no session settings.
 say "logging in on the serial console for the firstboot log"
 python3 -u "$HERE/vm-console.py" "$CONSOLE_SOCK" --login zient:zient \
-    --run "echo '--- firstboot log'; cat /var/lib/zient/firstboot.log 2>/dev/null | tail -25; echo '--- theme settings'; gsettings get org.gnome.desktop.interface gtk-theme; gsettings get org.gnome.desktop.interface color-scheme; ls /usr/share/themes/; ls /usr/share/themes/Zient/gtk-4.0/ 2>&1 | head -4; echo '--- store'; XDG_RUNTIME_DIR=/run/user/1000 systemd-run --user --collect --setenv=GTK_THEME=Zient:dark --unit=zient-capture-store zient-store gui 2>&1; sleep 12; echo '--- running?'; pgrep -af zient-store || echo none; echo '--- fonts'; fc-match Inter; fc-match sans-serif; fc-list 2>/dev/null | grep -ci inter; echo '--- shell journal'; journalctl --user -b --no-pager 2>/dev/null | grep -iE 'zient-dock|zient-menubar|JS ERROR|Extension .*zient' | head -30" --settle 10 \
+    --run "echo '--- firstboot log'; cat /var/lib/zient/firstboot.log 2>/dev/null | tail -25; echo '--- theme settings'; gsettings get org.gnome.desktop.interface gtk-theme; gsettings get org.gnome.desktop.interface color-scheme; ls /usr/share/themes/; ls /usr/share/themes/Zient/gtk-4.0/ 2>&1 | head -4; echo '--- store'; XDG_RUNTIME_DIR=/run/user/1000 systemd-run --user --collect --setenv=GTK_THEME=Zient:dark --unit=zient-capture-store zient-store gui 2>&1; sleep 12; echo '--- running?'; pgrep -af zient-store || echo none; echo '--- fonts'; fc-match Inter; fc-match sans-serif; fc-list 2>/dev/null | grep -ci inter; echo '--- shell journal'; journalctl --user -b --no-pager 2>/dev/null | grep -iE 'zient-dock|zient-menubar|JS ERROR|Extension .*zient' | head -30; echo '--- motion'; XDG_RUNTIME_DIR=/run/user/1000 systemd-run --user --collect --unit=zient-capture-motion zient-motion-record 10 /var/lib/zient/motion.webm >/dev/null 2>&1; sleep 14; echo 'ZIENT-MOTION-BEGIN'; base64 -w0 /var/lib/zient/motion.webm 2>/dev/null; echo; echo 'ZIENT-MOTION-END'" --settle 10 \
     2>&1 | sed "s/${ESC}\[[0-9;?]*[a-zA-Z]//g" > "$OUT_DIR/console-session.log" &
 CONSOLE_PID=$!
 
@@ -182,6 +182,23 @@ sleep 10
 shot 5-store.png 6 8 || true
 wait "$CONSOLE_PID" 2>/dev/null || say "WARNING: the console session ended with an error; see console-session.log"
 [ -f "$OUT_DIR/console-session.log" ] && tail -50 "$OUT_DIR/console-session.log" | sed 's/^/    /'
+
+# The clip arrives as base64 on the console, the only way out of the guest.
+# Eight frames are cut from it as well: a video that will not decode still
+# leaves a record of what the motion looked like.
+if [ -f "$OUT_DIR/console-session.log" ]; then
+    sed -n '/ZIENT-MOTION-BEGIN/,/ZIENT-MOTION-END/p' "$OUT_DIR/console-session.log" \
+        | grep -v 'ZIENT-MOTION' | tr -d '\r\n' | base64 -d > "$OUT_DIR/6-motion.webm" 2>/dev/null || true
+    if [ -s "$OUT_DIR/6-motion.webm" ]; then
+        say "recording is $(wc -c < "$OUT_DIR/6-motion.webm") bytes"
+        if command -v ffmpeg >/dev/null 2>&1; then
+            ffmpeg -loglevel error -y -i "$OUT_DIR/6-motion.webm" -vf fps=8 "$OUT_DIR/6-motion-%02d.png" 2>/dev/null || true
+        fi
+    else
+        say "WARNING: no recording came back on the console"
+        rm -f "$OUT_DIR/6-motion.webm"
+    fi
+fi
 
 say "guest run state at the end: $(monitor_cmd 'info status' | tr '\n' ' ')"
 say "screenshots in $OUT_DIR"

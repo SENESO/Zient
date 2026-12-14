@@ -288,6 +288,7 @@ jobs:
           if-no-files-found: warn
           path: |
             screenshots/*.png
+            screenshots/*.webm
             screenshots/vm.log
             screenshots/console.log
             screenshots/console-session.log

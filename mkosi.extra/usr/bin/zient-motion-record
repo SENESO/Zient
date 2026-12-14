@@ -1,0 +1,73 @@
+#!/usr/bin/env python3
+"""Record a few seconds of the session with the shell's own recorder.
+
+Motion is half of what the desktop is judged on and a photograph cannot show it,
+so this is the instrument: the compositor records itself for a short, small clip
+that travels back through the serial console.
+
+    zient-motion-record [seconds] [output]
+
+It must run inside the session - the recorder is a D-Bus service on the session
+bus, so a program started from a root shell cannot reach it. The capture script
+starts it with systemd-run --user for that reason.
+"""
+
+import base64
+import sys
+import time
+
+SECONDS = float(sys.argv[1]) if len(sys.argv) > 1 else 10.0
+OUTPUT = sys.argv[2] if len(sys.argv) > 2 else "/var/lib/zient/motion.webm"
+BUS = "org.gnome.Shell.Screencast"
+PATH = "/org/gnome/Shell/Screencast"
+IFACE = "org.gnome.Shell.Screencast"
+
+
+def main():
+    import gi
+
+    gi.require_version("GLib", "2.0")
+    from gi.repository import Gio, GLib
+
+    bus = Gio.bus_get_sync(Gio.BusType.SESSION, None)
+
+    def call(method, params, reply):
+        return bus.call_sync(BUS, PATH, IFACE, method, params,
+                             GLib.VariantType.new(reply), Gio.DBusCallFlags.NONE,
+                             5000, None)
+
+    # 10 frames a second, and the pointer drawn: smoothness is what the clip is
+    # for, and the pointer is what shows a hover and a click landing.
+    options = {
+        "framerate": GLib.Variant("u", 10),
+        "draw-cursor": GLib.Variant("b", True),
+    }
+    try:
+        started, name = call("Screencast", GLib.Variant("(sa{sv})", (OUTPUT, options)), "(bs)").unpack()
+    except GLib.Error as error:
+        print("motion: the shell refused to record: %s" % error.message, file=sys.stderr)
+        return 2
+    if not started:
+        print("motion: the recorder did not start", file=sys.stderr)
+        return 3
+
+    time.sleep(SECONDS)
+    try:
+        call("StopScreencast", None, "(b)")
+    except GLib.Error as error:
+        print("motion: could not stop the recorder: %s" % error.message, file=sys.stderr)
+
+    # Straight to stdout as base64: the only way out of the guest is the serial
+    # console, and a binary file on a console is a corrupted file.
+    try:
+        with open(name or OUTPUT, "rb") as handle:
+            sys.stdout.write(base64.b64encode(handle.read()).decode("ascii"))
+            sys.stdout.write("\n")
+    except OSError as error:
+        print("motion: no recording at %s: %s" % (name or OUTPUT, error), file=sys.stderr)
+        return 4
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
