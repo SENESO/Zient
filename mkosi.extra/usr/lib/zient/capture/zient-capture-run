@@ -48,6 +48,21 @@ windows() {
 
 stage "start"
 
+# What the session is, in one place: the autologin setting that decides whether
+# there is a desktop at all, the session the sequence is running inside, and the
+# themes it should be drawing with. A picture of an empty desktop is a question
+# about these lines, so they are written before any picture is taken.
+{
+    echo "autologin: $(grep -E '^AutomaticLogin' /etc/gdm3/custom.conf 2>/dev/null | tr '\n' ' ')"
+    echo "sessions: $(loginctl list-sessions --no-legend 2>/dev/null | tr '\n' ' ')"
+    echo "this session: $(loginctl show-session "${XDG_SESSION_ID:-none}" -p Type -p Active -p State -p Class 2>/dev/null | tr '\n' ' ')"
+    echo "gtk-theme: $(gsettings get org.gnome.desktop.interface gtk-theme 2>&1)"
+    echo "icon-theme: $(gsettings get org.gnome.desktop.interface icon-theme 2>&1)"
+    echo "cursor-theme: $(gsettings get org.gnome.desktop.interface cursor-theme 2>&1)"
+    echo "themes: $(ls /usr/share/themes 2>&1 | tr '\n' ' ')"
+    echo "icons: $(ls /usr/share/icons 2>&1 | tr '\n' ' ')"
+} >> "$STAGE" 2>&1
+
 # The session bus comes up after this unit starts, so wait for it rather than
 # guessing: the first call that answers means the shell is there.
 for _ in $(seq 1 60); do
