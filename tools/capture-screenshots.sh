@@ -152,9 +152,9 @@ sleep 10
 shot 9-last-frame.png 4 5 || true
 
 STAGE="$SHARE/stage.txt"
-deadline=$((SECONDS + 900))
+deadline=$((SECONDS + 240))
 WOKE=""
-say "waiting for the guest to run its capture sequence"
+say "waiting up to four minutes for the guest to run its capture sequence"
 while [ "$SECONDS" -lt "$deadline" ]; do
     if [ -f "$STAGE" ] && grep -q ' suspend$' "$STAGE" && [ -z "$WOKE" ]; then
         say "the guest suspended; waking it"
