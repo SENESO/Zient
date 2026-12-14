@@ -492,7 +492,12 @@ def stylesheet(document, mode="light"):
         f"{selector}:not(:disabled):last-child {{ margin-right: 0; }}",
         # No glyph at rest, in every state: the third button kept drawing a white
         # square in the backdrop state.
-        f"{selector} image {{ -gtk-icon-size: 0; }}",
+        # The white square that survives in an unfocused window: Adwaita has a
+        # rule for the backdrop state with two classes in it, which outranks a
+        # selector with one, so the class is spelled out here.
+        f"{selector} image,",
+        f"{selector}.titlebutton:backdrop image,",
+        f"{selector}.titlebutton:disabled image {{ -gtk-icon-size: 0; }}",
         f"{selector}:hover image {{ -gtk-icon-size: {controls['glyph-size']}; }}",
     ]
     for action in ("close", "minimize", "maximize"):
