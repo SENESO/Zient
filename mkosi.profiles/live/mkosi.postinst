@@ -20,7 +20,10 @@ say() { printf 'zient-live: %s\n' "$*"; }
 # the image already ships (mkosi.postinst.chroot creates zient:zient and gdm
 # signs it in), so the live session and the image's own session are the same
 # session - which is why the installer looks the same in CI as it does here.
-install -d -m 0755 /etc
+#
+# No "install -d /etc": mkosi runs this in a sandbox where /etc is a mount
+# point, and chmod on the mount point itself fails with EROFS even though
+# everything inside it is writable.
 cat > /etc/casper.conf <<'EOF'
 # Written by mkosi.profiles/live/mkosi.postinst. Read by casper at boot.
 export USERNAME="zient"
