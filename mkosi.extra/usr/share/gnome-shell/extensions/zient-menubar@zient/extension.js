@@ -119,6 +119,11 @@ export default class ZientMenubarExtension extends Extension {
     _addAppMenu() {
         this._appMenu = new PanelMenu.Button(0.0, _('Application menu'), false);
         this._appMenu.add_style_class_name('zient-appmenu');
+        // The fill is removed inline as well as in the stylesheet. The theme's
+        // rule for .panel-button won against the extension's stylesheet in run
+        // 51 - the name still sat in a grey pill - and an actor's own style is
+        // the one thing a theme cannot outrank.
+        this._appMenu.set_style('background-color: transparent; border: none; box-shadow: none;');
 
         const box = new St.BoxLayout({style_class: 'zient-appmenu-box'});
         this._appLabel = new St.Label({
