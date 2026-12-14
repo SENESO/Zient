@@ -223,6 +223,19 @@ def load_theme_above_everything(Gio, Gtk, Gdk):
     return False
 
 
+def _trace(message):
+    """One line per startup step, on stderr, where the capture opener keeps it.
+
+    Run 100 and 101 both had two store processes alive, no window and an empty
+    log: the process starts, stays running and never draws, and nothing says
+    where it stopped. A trace is the difference between that and an answer.
+    """
+    try:
+        print("store: %s" % message, file=sys.stderr, flush=True)
+    except Exception:
+        pass
+
+
 def run(argv=None, catalog_path=None, page=None):
     try:
         import gi
@@ -239,8 +252,11 @@ def run(argv=None, catalog_path=None, page=None):
 
     from gi.repository import Gdk
 
+    _trace("run start pid=%d" % os.getpid())
     apply_session_scheme(Gio, Gtk)
+    _trace("session scheme applied")
     load_theme_above_everything(Gio, Gtk, Gdk)
+    _trace("theme loaded")
 
     # The theme is loaded explicitly when asked, because a screenshot taken from
     # a checkout has no /etc/gtk-4.0 to read. In the image it is the session's
@@ -255,9 +271,12 @@ def run(argv=None, catalog_path=None, page=None):
             Gdk.Display.get_default(), provider, Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION)
 
     catalog = store.load(catalog_path)
+    _trace("catalog loaded")
     app = Gtk.Application(application_id="io.zient.Store", flags=Gio.ApplicationFlags.NON_UNIQUE)
+    _trace("application created")
 
     def on_activate(application):
+        _trace("activate")
         window = Gtk.ApplicationWindow(application=application)
         window.set_title(_("Store"))
         window.add_css_class("zient-window")
@@ -552,7 +571,9 @@ def run(argv=None, catalog_path=None, page=None):
             backdrop.fullscreen()
             backdrop.present()
 
+        _trace("presenting the window")
         window.present()
+        _trace("window presented")
         if page:
             # Not "_" for the separator: that name is gettext here, and binding
             # it locally turns every later _() into an UnboundLocalError.
@@ -576,4 +597,7 @@ def run(argv=None, catalog_path=None, page=None):
                 later(show_updates)
 
     app.connect("activate", on_activate)
-    return app.run(argv or [])
+    _trace("running the application")
+    result = app.run(argv or [])
+    _trace("application exited %s" % result)
+    return result
