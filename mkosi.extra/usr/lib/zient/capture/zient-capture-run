@@ -8,6 +8,14 @@
 # the stage it stopped at, and the pictures it did take are still pictures.
 set -u
 
+# 9p with security_model=none cannot chown a file to the guest's uid, so a file
+# the guest creates lands owned by the host runner with the mode the guest
+# asked for. At 0644 that means the guest can write a file once and never
+# again: run 92 created stage.txt, then got "Permission denied" on every later
+# stage line, and the wizard's header tree stopped after its first block for
+# the same reason. 0666 makes the share usable by the guest that owns it.
+umask 000
+
 SHARE=${ZIENT_SHARE:-/run/zient-share}
 STAGE="$SHARE/stage.txt"
 export XDG_RUNTIME_DIR=/run/user/1000
@@ -31,7 +39,7 @@ shot() {
         if timeout 10 gdbus call --session --dest org.gnome.Shell.Screenshot \
             --object-path /org/gnome/Shell/Screenshot \
             --method org.gnome.Shell.Screenshot.Screenshot true "$SHARE/$name" \
-            >/dev/null 2>&1 && [ -s "$SHARE/$name" ]; then
+            >/dev/null 2>>"$SHARE/trace.txt" && [ -s "$SHARE/$name" ]; then
             stage "shot $name"
             return 0
         fi

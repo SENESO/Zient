@@ -55,6 +55,10 @@ mkdir -p "$SHARE"
 # then not writable by it, which is one of the two reasons a run can end with
 # "the guest wrote no stage markers at all".
 chmod 0777 "$SHARE"
+# The guest appends to these from several processes; created here, world
+# writable, so the guest never has to create them itself.
+: > "$SHARE/stage.txt"; chmod 0666 "$SHARE/stage.txt"
+: > "$SHARE/trace.txt"; chmod 0666 "$SHARE/trace.txt"
 
 say "booting $image"
 "$HERE/run-vm.sh" --image "$image" --headless --monitor "$MON" --console "$CONSOLE" \

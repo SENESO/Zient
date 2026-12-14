@@ -10,6 +10,9 @@
 # -fw_cfg name=opt/zient/capture,string=1, and the marker below is what that
 # leaves behind. Without it, a machine someone is using never sees this.
 set -u
+# See the note in zient-capture-run: a 9p file created 0644 cannot be written
+# twice by the guest.
+umask 000
 
 # Two markers, because one of them has to work: the SMBIOS serial is in
 # /sys/class/dmi/id on every guest, and the fw_cfg entry needs a kernel built

@@ -11,6 +11,11 @@ import subprocess
 import sys
 from pathlib import Path
 
+# Files this process writes into the capture share are created world-writable:
+# the 9p server cannot give them back to this uid, so at 0644 the second write
+# to the same file is refused and the report stops halfway.
+os.umask(0)
+
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import zientfirstrun  # noqa: E402
 
