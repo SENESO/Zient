@@ -36,6 +36,7 @@ const PAD = 12;           /* the strip's own padding, horizontally */
 const BOTTOM = 12;        /* distance from the bottom edge of the screen */
 const VPAD = 8;           /* the strip's padding above and below the icons */
 const DOT = 9;            /* the room a running dot needs under an icon */
+const DOT_SIZE = 4;       /* the dot itself */
 const DURATION = 180;     /* the study's magnification time */
 const UBUNTU_DOCK = 'ubuntu-dock@ubuntu.com';
 const SHELL_SCHEMA = 'org.gnome.shell';
@@ -225,7 +226,15 @@ class ZientDock {
         const box = new St.BoxLayout({vertical: true, y_align: Clutter.ActorAlign.END});
         const icon = app.create_icon_texture(BASE);
         icon.set_size(BASE, BASE);
-        const dot = new St.Widget({style_class: 'zient-dock-dot', visible: false});
+        // A dot, not a bar: the box would stretch a plain widget to the
+        // button's width, which is how run 60 got a white line under the icon.
+        const dot = new St.Widget({
+            style_class: 'zient-dock-dot',
+            visible: false,
+            x_align: Clutter.ActorAlign.CENTER,
+            width: DOT_SIZE,
+            height: DOT_SIZE,
+        });
         box.add_child(icon);
         box.add_child(dot);
         button.set_child(box);

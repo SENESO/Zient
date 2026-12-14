@@ -411,6 +411,13 @@ def stylesheet(document, mode="light"):
         # macOS draws no glyph until the pointer is on the window controls, so
         # the circles are clean at rest and the glyph appears on hover.
         f"{selector} image {{ -gtk-icon-size: 0; }}",
+        # The glyph still appeared in the maximise button of a window that
+        # cannot be resized and in the backdrop state: Adwaita's own rules for
+        # those states carry a class, so each action gets a rule with the class
+        # in the selector and the state spelled out.
+        "windowcontrols button.titlebutton image,",
+        "windowcontrols button.titlebutton:disabled image,",
+        "windowcontrols button.titlebutton:backdrop image { -gtk-icon-size: 0; }",
         f"{selector}:hover image {{ -gtk-icon-size: {controls['glyph-size']}; }}",
     ]
     for action in ("close", "minimize", "maximize"):

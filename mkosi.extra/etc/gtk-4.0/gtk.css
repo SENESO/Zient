@@ -357,6 +357,9 @@ windowcontrols button.titlebutton {
 }
 windowcontrols button.titlebutton:last-child { margin-right: 0; }
 windowcontrols button.titlebutton image { -gtk-icon-size: 0; }
+windowcontrols button.titlebutton image,
+windowcontrols button.titlebutton:disabled image,
+windowcontrols button.titlebutton:backdrop image { -gtk-icon-size: 0; }
 windowcontrols button.titlebutton:hover image { -gtk-icon-size: 8px; }
 windowcontrols button.titlebutton.close:not(:disabled),
 windowcontrols button.titlebutton.close:not(:disabled):hover,
