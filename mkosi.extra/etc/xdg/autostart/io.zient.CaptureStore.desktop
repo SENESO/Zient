@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Zient Store
+Comment=Opens for the capture, when the host asked for one
+Exec=/usr/lib/zient/capture/zient-capture-open store
+Icon=io.zient.Store
+Terminal=false
+NoDisplay=true
+X-GNOME-Autostart-enabled=true
+X-GNOME-Autostart-Delay=20
+OnlyShowIn=GNOME;

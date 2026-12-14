@@ -53,7 +53,7 @@ mkdir -p "$SHARE"
 
 say "booting $image"
 "$HERE/run-vm.sh" --image "$image" --headless --monitor "$MON" --console "$CONSOLE" \
-    --console-socket "$CONSOLE_SOCK" --share "$SHARE" \
+    --console-socket "$CONSOLE_SOCK" --share "$SHARE" --capture \
     --memory "$MEMORY" --cpus "$CPUS" --allow-tcg >"$OUT_DIR/vm.log" 2>&1 &
 VM_PID=$!
 
@@ -135,6 +135,22 @@ shot 0-boot.png 1 0 || true
 # offered. The only thing this script does is watch stage.txt, so a stage that
 # does not happen is a line in that file rather than a picture that quietly is
 # not there.
+# The dumb path first, and it does not depend on anything the guest runs: the
+# image autostarts the wizard, the store at 20 seconds and a file manager at 30
+# whenever the host asked for a capture, and the monitor photographs whatever is
+# on screen at fixed offsets. If the desktop comes up at all, these four frames
+# exist, whatever the share and the units did.
+wait_for_console 'user@1000.service' 420 || true
+say "taking the four timed frames"
+sleep 15
+shot 1-firstrun.png 4 5 || true
+sleep 10
+shot 5-store.png 4 5 || true
+sleep 10
+shot 7-blur.png 4 5 || true
+sleep 10
+shot 9-last-frame.png 4 5 || true
+
 STAGE="$SHARE/stage.txt"
 deadline=$((SECONDS + 900))
 WOKE=""
@@ -165,7 +181,7 @@ fi
 
 # The monitor's screendump is the independent fallback: it works whether or not
 # the guest cooperates. If the guest produced nothing, this is what is left.
-shot 9-last-frame.png 2 5 || true
+shot 9-final-frame.png 2 5 || true
 
 say "stopping the guest"
 kill "$VM_PID" 2>/dev/null || true

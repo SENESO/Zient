@@ -1,0 +1,21 @@
+#!/bin/sh
+# Open one application for the capture, and do nothing at all anywhere else.
+#
+# This is the dumb path: an autostart entry with a delay, no systemd unit, no
+# share, no login. It exists so that a desktop which comes up at all always has
+# something on screen for the host's screendump to photograph, even when the
+# share or the unit that writes into it has failed.
+#
+# It only runs when the host said this boot is a capture: run-vm.sh passes
+# -fw_cfg name=opt/zient/capture,string=1, and the marker below is what that
+# leaves behind. Without it, a machine someone is using never sees this.
+set -u
+
+MARKER=/sys/firmware/qemu_fw_cfg/by_name/opt/zient/capture/raw
+[ -r "$MARKER" ] || exit 0
+
+case ${1:-} in
+    store) exec zient-store gui ;;
+    files) exec nautilus --new-window ;;
+    *) exit 0 ;;
+esac

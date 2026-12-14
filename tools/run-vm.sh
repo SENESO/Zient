@@ -27,6 +27,7 @@ MONITOR=""
 CONSOLE=""
 CONSOLE_SOCKET=""
 SHARE=""
+CAPTURE=0
 
 say() { printf 'zient: %s\n' "$*"; }
 die() { printf 'zient: %s\n' "$*" >&2; exit 1; }
@@ -44,6 +45,7 @@ while [ $# -gt 0 ]; do
         --console) CONSOLE=$2; shift 2 ;;
         --console-socket) CONSOLE_SOCKET=$2; shift 2 ;;
         --share) SHARE=$2; shift 2 ;;
+        --capture) CAPTURE=1; shift ;;
         -h|--help) sed -n '2,16p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
         *) die "unknown option $1" ;;
     esac
@@ -135,6 +137,15 @@ if [ -n "$SHARE" ]; then
     say "shared directory: $SHARE (mount_tag zientshare)"
 fi
 
+# The image carries two autostart entries that open the store and a file manager
+# so a photograph always has something on screen. They check this marker and do
+# nothing without it, so a machine someone is using never sees them.
+CAPTURE_FLAG=""
+if [ "$CAPTURE" -eq 1 ]; then
+    CAPTURE_FLAG="-fw_cfg name=opt/zient/capture,string=1"
+    say "this boot is a capture: the guest's autostart entries will open windows"
+fi
+
 say "graphics: $GRAPHICS"
 if [ -n "$CONSOLE" ]; then
     say "guest console log: $CONSOLE"
@@ -152,6 +163,7 @@ set -- $ACCEL -machine q35 -cpu "$CPU_MODEL" -smp "$CPUS" -m "$MEMORY" \
        $GRAPHICS \
        $SERIAL \
        $SHARED \
+       $CAPTURE_FLAG \
        -monitor "unix:$MONITOR,server,nowait"
 
 if [ -n "$SCREENSHOT" ]; then

@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Files
+Comment=Opens for the capture, when the host asked for one
+Exec=/usr/lib/zient/capture/zient-capture-open files
+Icon=org.gnome.Nautilus
+Terminal=false
+NoDisplay=true
+X-GNOME-Autostart-enabled=true
+X-GNOME-Autostart-Delay=30
+OnlyShowIn=GNOME;

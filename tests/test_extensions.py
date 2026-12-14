@@ -290,3 +290,39 @@ class TheBlurProof(unittest.TestCase):
         # the directory the host shared with -virtfs, and the host collects it.
         self.assertIn('--share "$SHARE"', self.capture)
         self.assertIn("zientshare", (ROOT / "tools/run-vm.sh").read_text(encoding="utf-8"))
+
+
+class TheDumbPath(unittest.TestCase):
+    """A photograph that does not depend on anything the guest runs.
+
+    The share and its units are the good evidence; they are also a systemd
+    service inside a guest, and four runs in a row came back empty because
+    something in that chain failed silently. Two autostart entries with delays
+    and the monitor's screendump cannot fail that way: if the desktop comes up,
+    there is something on screen to photograph.
+    """
+
+    AUTOSTART = ROOT / "mkosi.extra/etc/xdg/autostart"
+    OPENER = ROOT / "mkosi.extra/usr/lib/zient/capture/zient-capture-open"
+    CAPTURE = ROOT / "tools/capture-screenshots.sh"
+    RUNVM = ROOT / "tools/run-vm.sh"
+
+    def test_the_store_and_a_file_manager_open_on_a_delay(self):
+        store = (self.AUTOSTART / "io.zient.CaptureStore.desktop").read_text(encoding="utf-8")
+        files = (self.AUTOSTART / "io.zient.CaptureFiles.desktop").read_text(encoding="utf-8")
+        self.assertIn("X-GNOME-Autostart-Delay=20", store)
+        self.assertIn("X-GNOME-Autostart-Delay=30", files)
+        self.assertIn("zient-capture-open store", store)
+        self.assertIn("zient-capture-open files", files)
+
+    def test_they_do_nothing_unless_the_host_asked_for_a_capture(self):
+        opener = self.OPENER.read_text(encoding="utf-8")
+        self.assertIn("opt/zient/capture", opener)
+        self.assertIn('[ -r "$MARKER" ] || exit 0', opener)
+        self.assertIn("-fw_cfg name=opt/zient/capture,string=1", self.RUNVM.read_text(encoding="utf-8"))
+
+    def test_the_host_photographs_on_a_clock(self):
+        capture = self.CAPTURE.read_text(encoding="utf-8")
+        for name in ("1-firstrun.png", "5-store.png", "7-blur.png", "9-last-frame.png"):
+            self.assertIn("shot %s" % name, capture)
+        self.assertIn("--capture", capture)
