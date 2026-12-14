@@ -248,6 +248,7 @@ class Wizard(Gtk.ApplicationWindow):
 class WizardApplication(Gtk.Application):
     def __init__(self):
         super().__init__(application_id="io.zient.FirstRun")
+        self.window = None
 
     def do_startup(self):
         Gtk.Application.do_startup(self)
@@ -255,7 +256,15 @@ class WizardApplication(Gtk.Application):
         Adw.init()
 
     def do_activate(self):
-        Wizard(self).present()
+        # One window, always. A Gtk.Application is single instance per id, so a
+        # second launch, a D-Bus activation or the session starting the
+        # autostart entry again all arrive back here, in this process - and a
+        # fresh window each time is what put two wizards on screen in run 86.
+        if self.window is not None:
+            self.window.present()
+            return
+        self.window = Wizard(self)
+        self.window.present()
 
 
 def main():
