@@ -97,6 +97,13 @@ class TrafficLight(Gtk.DrawingArea):
         self.queue_draw()
 
     def draw(self, _area, cr, width, height, _data=None):
+        try:
+            self._draw(cr, width, height)
+            _report_control(self.action, "drawn %dx%d" % (width, height))
+        except Exception as error:  # noqa: BLE001 - a control must never break the wizard
+            _report_control(self.action, "draw-error %s" % error)
+
+    def _draw(self, cr, width, height):
         radius = min(width, height) / 2.0
         if radius <= 0:
             return
@@ -153,7 +160,13 @@ class Wizard(Gtk.ApplicationWindow):
         # looks exactly like a widget that never painted.
         def report_sizes():
             for light in self.lights:
-                _report_control(light.action, "alloc=%dx%d" % (light.get_width(), light.get_height()))
+                # Where it is as well as how big: a widget allocated 14x14 and
+                # placed outside the visible area is invisible for a different
+                # reason than one that never painted.
+                allocation = light.get_allocation()
+                _report_control(light.action, "alloc=%dx%d at=%d,%d mapped=%s" % (
+                    light.get_width(), light.get_height(),
+                    allocation.x, allocation.y, light.get_mapped()))
             return False
 
         GLib.timeout_add(1500, report_sizes)

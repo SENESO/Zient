@@ -174,7 +174,11 @@ while [ "$SECONDS" -lt "$deadline" ]; do
     if [ -f "$STAGE" ]; then
         total=$(grep -c . "$STAGE" 2>/dev/null || true)
         if [ "${total:-0}" -gt "$seen" ]; then
-            tail -n "+$((seen + 1))" "$STAGE" | while IFS= read -r line; do
+            # Only stage lines, which start with a timestamp. The block that
+            # writes the session facts appends its own shell trace, and run 96
+            # photographed every line of it: forty-five frames of shell noise.
+            tail -n "+$((seen + 1))" "$STAGE" | grep -E '^[0-9]{2}:[0-9]{2}:[0-9]{2} ' \
+              | while IFS= read -r line; do
                 name=$(printf '%s\n' "$line" | awk '{ $1 = ""; sub(/^ /, ""); print }' \
                        | tr ' /:' '___' | cut -c1-40)
                 [ -n "$name" ] || continue

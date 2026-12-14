@@ -118,7 +118,7 @@ stage "session facts"
     echo "cursor-theme: $(gsettings get org.gnome.desktop.interface cursor-theme 2>&1)"
     echo "themes: $(ls /usr/share/themes 2>&1 | tr '\n' ' ')"
     echo "icons: $(ls /usr/share/icons 2>&1 | tr '\n' ' ')"
-} >> "$STAGE" 2>&1
+} >> "$STAGE" 2>>"$SHARE/trace.txt"
 
 # The session bus comes up after this unit starts, so wait for it rather than
 # guessing: the first call that answers means the shell is there.
