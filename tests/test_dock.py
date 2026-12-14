@@ -8,12 +8,21 @@ docs/dock.md next to the rest of the dock work.
 """
 
 import json
+import shutil
+import subprocess
+import tempfile
 import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 DOCK_OVERRIDE = ROOT / "mkosi.extra/usr/share/glib-2.0/schemas/99_zient-dock.gschema.override"
 TOKENS = ROOT / "mkosi.extra/usr/share/zient/theme/tokens.json"
+UUID = "zient-dock@zient"
+EXT = ROOT / "mkosi.extra/usr/share/gnome-shell/extensions" / UUID
+DCONF = ROOT / "mkosi.extra/etc/dconf/db/local.d/10-zient-blur"
+PO = ROOT / "locale/ar/LC_MESSAGES/zient-dock.po"
+DOC = ROOT / "docs/dock.md"
+SOURCE = (EXT / "extension.js").read_text(encoding="utf-8")
 
 
 class TheDock(unittest.TestCase):
@@ -50,6 +59,121 @@ class TheDock(unittest.TestCase):
         self.assertLess(float(opacity), 1.0)
 
 
+
+
+class TheExtension(unittest.TestCase):
+    def test_the_metadata_matches_the_directory_and_runs_on_50(self):
+        meta = json.loads((EXT / "metadata.json").read_text(encoding="utf-8"))
+        self.assertEqual(meta["uuid"], UUID)
+        self.assertEqual(EXT.name, UUID)
+        self.assertIn("50", meta["shell-version"])
+        self.assertIn("user", meta["session-modes"])
+        self.assertEqual(meta["gettext-domain"], "zient-dock")
+
+    @unittest.skipUnless(shutil.which("node"), "node not installed")
+    def test_the_javascript_parses(self):
+        for name in ("extension.js", "magnify.js"):
+            with tempfile.TemporaryDirectory() as tmp:
+                copy = Path(tmp) / "check.mjs"
+                copy.write_text((EXT / name).read_text(encoding="utf-8"), encoding="utf-8")
+                result = subprocess.run(["node", "--check", str(copy)],
+                                        capture_output=True, text=True)
+                self.assertEqual(result.returncode, 0, "%s: %s" % (name, result.stderr[-600:]))
+
+    def test_it_is_enabled_and_leaves_ubuntu_dock_enabled_underneath(self):
+        value = dict(line.split("=", 1) for line in
+                     DCONF.read_text(encoding="utf-8").splitlines()
+                     if line.startswith("enabled-extensions"))["enabled-extensions"]
+        enabled = [part.strip().strip("'") for part in value.strip("[]").split(",")]
+        self.assertIn(UUID, enabled)
+        self.assertIn("ubuntu-dock@ubuntu.com", enabled, "the fallback would be gone")
+
+    def test_the_fallback_hides_ubuntu_dock_only_after_ours_exists(self):
+        # The order in enable() is the fallback: build, add, then hide.
+        enable = SOURCE[SOURCE.index("    enable()"):SOURCE.index("    disable()")]
+        self.assertLess(enable.index("this._dock.add()"), enable.index("this._hideUbuntuDock()"))
+        self.assertIn("manualhide", SOURCE)
+        self.assertIn("this._ubuntuWasHidden", SOURCE, "the old value has to come back")
+
+    def test_the_launcher_is_real_not_a_placeholder(self):
+        # The launcher opens the shell's own application grid, so it shows the
+        # same applications the overview does.
+        self.assertIn("Main.overview.show()", SOURCE)
+        self.assertIn("showAppsButton", SOURCE)
+
+    def test_it_is_hidden_while_the_overview_is_up(self):
+        self.assertIn("Main.overview.connect('showing'", SOURCE)
+        self.assertIn("Main.overview.connect('hidden'", SOURCE)
+
+    def test_the_arabic_catalogue_ships_where_the_shell_looks(self):
+        body = PO.read_text(encoding="utf-8")
+        self.assertIn('msgid "Launchpad"', body)
+        self.assertRegex(body, r"msgstr \"[\u0600-\u06ff]")
+        self.assertTrue((EXT / "locale/ar/LC_MESSAGES/zient-dock.mo").is_file())
+        self.assertTrue((ROOT / "mkosi.extra/usr/share/locale/ar/LC_MESSAGES/zient-dock.mo").is_file())
+
+    def test_the_doc_says_what_it_does_not_do(self):
+        text = DOC.read_text(encoding="utf-8").lower()
+        for gap in ("reorder", "preview", "monitor"):
+            self.assertIn(gap, text)
+
+
+class TheMagnification(unittest.TestCase):
+    """The study's numbers, checked as arithmetic: no shell needed."""
+
+    @classmethod
+    def setUpClass(cls):
+        if not shutil.which("node"):
+            raise unittest.SkipTest("node not installed")
+        cls.tmp = tempfile.TemporaryDirectory()
+        work = Path(cls.tmp.name)
+        shutil.copy(EXT / "magnify.js", work / "magnify.mjs")
+        harness = work / "harness.mjs"
+        harness.write_text("""
+import {scaleFor, magnified, stripWidth} from './magnify.mjs';
+
+const pointer = 12 + 3 * (48 + 8) + 24;
+console.log(JSON.stringify({
+    peak: scaleFor(0),
+    one: scaleFor(1),
+    two: scaleFor(2),
+    three: scaleFor(3),
+    far: scaleFor(10),
+    seven: magnified(7, pointer, 48, 8, 12),
+    widthSeven: stripWidth(7, 48, 8, 12),
+    widthNone: stripWidth(0, 48, 8, 12),
+}));
+""", encoding="utf-8")
+        result = subprocess.run(["node", str(harness)], capture_output=True, text=True)
+        if result.returncode != 0:
+            raise AssertionError(result.stderr[-800:])
+        cls.measured = json.loads(result.stdout)
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.tmp.cleanup()
+
+    def test_the_peak_is_the_studys_1_4(self):
+        self.assertAlmostEqual(self.measured["peak"], 1.4, places=3)
+
+    def test_it_falls_off_to_nothing_at_three_neighbours(self):
+        self.assertAlmostEqual(self.measured["three"], 1.0, places=3)
+        self.assertAlmostEqual(self.measured["far"], 1.0, places=3)
+
+    def test_the_falloff_never_goes_back_up(self):
+        values = [self.measured[k] for k in ("peak", "one", "two", "three", "far")]
+        self.assertEqual(values, sorted(values, reverse=True))
+
+    def test_the_icon_under_the_pointer_stays_under_it(self):
+        seven = self.measured["seven"]
+        self.assertEqual(seven["nearest"], 3)
+        self.assertEqual(seven["widths"][3], 67)          # 48 * 1.4, rounded
+        self.assertEqual(seven["widths"][0], 48)          # three away: at rest
+        self.assertNotEqual(seven["offset"], 0, "the strip has to move to keep the icon still")
+
+    def test_the_strip_is_as_wide_as_its_icons(self):
+        self.assertEqual(self.measured["widthSeven"], 7 * 48 + 6 * 8 + 24)
+        self.assertEqual(self.measured["widthNone"], 24)
 
 
 if __name__ == "__main__":

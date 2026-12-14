@@ -1,0 +1,310 @@
+/* The dock: the strip along the bottom of the screen.
+ *
+ * Ubuntu Dock draws ours today, and it is a good dock that cannot be made to
+ * look like this one: it has no magnification at all, and it does not mask
+ * other applications' icons into squircles. So this is a dock of our own, with
+ * the numbers from docs/macos-study.md 5.4: 48px icons, a 1.4x peak, a cosine
+ * falloff over three neighbours, the icon under the pointer staying under the
+ * pointer while the strip grows around it, and a launcher at the left end.
+ *
+ * The fallback matters more than the feature. Ubuntu Dock stays enabled and
+ * installed; this extension only asks it to hide (its own `manualhide` setting)
+ * after our strip has been built and added, and asks it to come back when this
+ * extension is disabled. If this file throws before that point, nothing has
+ * been hidden and the session still has a dock. If it throws later, the
+ * handlers are guarded so the strip stays where it is.
+ *
+ * What it does not do yet, and the doc says so: dragging icons to reorder them,
+ * window previews on hover, and multiple monitors (the strip lives on the
+ * primary one).
+ */
+
+import Clutter from 'gi://Clutter';
+import Gio from 'gi://Gio';
+import Shell from 'gi://Shell';
+import St from 'gi://St';
+
+import * as Main from 'resource:///org/gnome/shell/ui/main.js';
+
+import {Extension, gettext as _} from 'resource:///org/gnome/shell/extensions/extension.js';
+
+import {magnified, stripWidth} from './magnify.js';
+
+const BASE = 48;          /* icon size at rest, study 5.4 */
+const GAP = 8;            /* space between icons */
+const PAD = 12;           /* the strip's own padding, horizontally */
+const BOTTOM = 12;        /* distance from the bottom edge of the screen */
+const VPAD = 8;           /* the strip's padding above and below the icons */
+const DOT = 9;            /* the room a running dot needs under an icon */
+const DURATION = 180;     /* the study's magnification time */
+const UBUNTU_DOCK = 'ubuntu-dock@ubuntu.com';
+
+export default class ZientDockExtension extends Extension {
+    enable() {
+        this._dock = new ZientDock();
+        this._dock.add();
+        this._hideUbuntuDock();
+    }
+
+    disable() {
+        this._showUbuntuDock();
+        this._dock?.destroy();
+        this._dock = null;
+    }
+
+    /* The fallback, in two steps: read the current value, then set it. Both are
+     * wrapped, because a machine without Dash to Dock installed has no such
+     * schema and that is not an error for us. */
+    _hideUbuntuDock() {
+        try {
+            this._ubuntu = new Gio.Settings({schema_id: 'org.gnome.shell.extensions.dash-to-dock'});
+            this._ubuntuWasHidden = this._ubuntu.get_boolean('manualhide');
+            this._ubuntu.set_boolean('manualhide', true);
+        } catch (error) {
+            this._ubuntu = null;
+            log(`zient-dock: could not hide Ubuntu Dock: ${error}`);
+        }
+    }
+
+    _showUbuntuDock() {
+        try {
+            if (this._ubuntu)
+                this._ubuntu.set_boolean('manualhide', this._ubuntuWasHidden ?? false);
+        } catch (error) {
+            log(`zient-dock: could not restore Ubuntu Dock: ${error}`);
+        }
+        this._ubuntu = null;
+    }
+}
+
+class ZientDock {
+    constructor() {
+        this._items = [];
+        this._restX = 0;
+        this._container = new St.BoxLayout({
+            style_class: 'zient-dock',
+            reactive: true,
+            track_hover: true,
+            x_align: Clutter.ActorAlign.CENTER,
+            y_align: Clutter.ActorAlign.END,
+        });
+        this._container.set_style(`spacing: ${GAP}px;`);
+
+        this._motionId = this._container.connect('motion-event', (_actor, event) => {
+            this._onMotion(event);
+            return Clutter.EVENT_PROPAGATE;
+        });
+        this._leaveId = this._container.connect('leave-event', () => {
+            this._relax();
+            return Clutter.EVENT_PROPAGATE;
+        });
+
+        this._appSystem = Shell.AppSystem.get_default();
+        this._stateId = this._appSystem.connect('app-state-changed', () => this._sync());
+        this._installedId = this._appSystem.connect('installed-changed', () => this._build());
+    }
+
+    add() {
+        this._build();
+        Main.layoutManager.addChrome(this._container, {
+            affectsInputRegion: true,
+            trackFullscreen: true,
+        });
+        this._place();
+
+        this._monitorsId = Main.layoutManager.connect('monitors-changed', () => this._place());
+        this._overviewShowingId = Main.overview.connect('showing', () => this._container.hide());
+        this._overviewHiddenId = Main.overview.connect('hidden', () => this._container.show());
+    }
+
+    destroy() {
+        if (this._stateId)
+            this._appSystem.disconnect(this._stateId);
+        if (this._installedId)
+            this._appSystem.disconnect(this._installedId);
+        if (this._monitorsId)
+            Main.layoutManager.disconnect(this._monitorsId);
+        if (this._overviewShowingId)
+            Main.overview.disconnect(this._overviewShowingId);
+        if (this._overviewHiddenId)
+            Main.overview.disconnect(this._overviewHiddenId);
+        if (this._motionId)
+            this._container.disconnect(this._motionId);
+        if (this._leaveId)
+            this._container.disconnect(this._leaveId);
+
+        Main.layoutManager.removeChrome(this._container);
+        this._container.destroy();
+        this._container = null;
+        this._items = [];
+    }
+
+    /* The launcher, then the favourites, then anything running that is not a
+     * favourite: the same order a Mac shows. */
+    _build() {
+        for (const item of this._items)
+            item.button.destroy();
+        this._items = [];
+
+        this._addLaunchpad();
+
+        const seen = new Set();
+        for (const id of this._appSystem.get_favorites()) {
+            const app = this._appSystem.lookup_app(id);
+            if (app && !seen.has(app.get_id())) {
+                seen.add(app.get_id());
+                this._addApp(app);
+            }
+        }
+        for (const app of this._appSystem.get_running()) {
+            if (!seen.has(app.get_id())) {
+                seen.add(app.get_id());
+                this._addApp(app);
+            }
+        }
+
+        this._sync();
+        this._place();
+    }
+
+    _addLaunchpad() {
+        const button = new St.Button({
+            style_class: 'zient-dock-item zient-dock-launchpad',
+            can_focus: true,
+            y_align: Clutter.ActorAlign.END,
+        });
+        button.set_accessible_name(_('Launchpad'));
+        button.set_size(BASE, BASE);
+        const icon = new St.Icon({
+            icon_name: 'view-grid-symbolic',
+            icon_size: Math.round(BASE * 0.55),
+        });
+        button.set_child(icon);
+        button.connect('clicked', () => this._openLaunchpad());
+        this._container.add_child(button);
+        this._items.push({app: null, button, icon, dot: null, width: BASE});
+    }
+
+    _addApp(app) {
+        const button = new St.Button({
+            style_class: 'zient-dock-item',
+            can_focus: true,
+            y_align: Clutter.ActorAlign.END,
+        });
+        button.set_accessible_name(app.get_name());
+        button.set_size(BASE, BASE);
+
+        const box = new St.BoxLayout({vertical: true, y_align: Clutter.ActorAlign.END});
+        const icon = app.create_icon_texture(BASE);
+        icon.set_size(BASE, BASE);
+        const dot = new St.Widget({style_class: 'zient-dock-dot', visible: false});
+        box.add_child(icon);
+        box.add_child(dot);
+        button.set_child(box);
+        button.connect('clicked', () => this._activate(app));
+
+        this._container.add_child(button);
+        this._items.push({app, button, icon, dot, width: BASE});
+    }
+
+    _sync() {
+        for (const item of this._items) {
+            if (item.dot)
+                item.dot.visible = item.app.state !== Shell.AppState.STOPPED;
+        }
+    }
+
+    _activate(app) {
+        try {
+            if (app.state === Shell.AppState.STOPPED)
+                app.open_new_window(-1);
+            else
+                app.activate();
+        } catch (error) {
+            log(`zient-dock: could not activate ${app.get_id()}: ${error}`);
+        }
+    }
+
+    /* The launcher is the shell's own application grid: the same set of
+     * applications the overview shows, not a second list we maintain. */
+    _openLaunchpad() {
+        try {
+            Main.overview.show();
+            const dash = Main.overview.dash;
+            if (dash?.showAppsButton)
+                dash.showAppsButton.checked = true;
+        } catch (error) {
+            log(`zient-dock: could not open the application grid: ${error}`);
+        }
+    }
+
+    _monitor() {
+        return Main.layoutManager.primaryMonitor;
+    }
+
+    /* At rest the strip is centred on the primary monitor and sits BOTTOM px
+     * above its bottom edge. When it magnifies it grows upward from that same
+     * bottom edge, so the strip's bottom never moves. */
+    _layout(widths, offset) {
+        const monitor = this._monitor();
+        if (!monitor || !this._container)
+            return;
+
+        const biggest = widths.length ? Math.max(...widths) : BASE;
+        const height = biggest + DOT + 2 * VPAD;
+        this._container.set_height(height);
+        this._container.set_position(
+            Math.round(this._restX + offset),
+            Math.round(monitor.y + monitor.height - BOTTOM - height));
+    }
+
+    _place() {
+        const monitor = this._monitor();
+        if (!monitor || !this._container)
+            return;
+
+        const width = stripWidth(this._items.length, BASE, GAP, PAD);
+        this._restX = Math.round(monitor.x + (monitor.width - width) / 2);
+        this._layout(this._items.map(() => BASE), 0);
+    }
+
+    _onMotion(event) {
+        const [stageX] = event.get_coords();
+        const count = this._items.length;
+        if (!count)
+            return;
+
+        const local = stageX - this._restX;
+        const {widths, offset} = magnified(count, local, BASE, GAP, PAD);
+
+        for (let i = 0; i < count; i++) {
+            const item = this._items[i];
+            if (item.width === widths[i])
+                continue;
+            item.width = widths[i];
+            item.button.set_width(widths[i]);
+            item.icon.set_size(widths[i], widths[i]);
+        }
+
+        this._layout(widths, offset);
+    }
+
+    /* The pointer left: back to rest, over the study's 180ms rather than in one
+     * frame, so leaving reads as the same motion as entering. */
+    _relax() {
+        for (const item of this._items) {
+            if (item.width === BASE)
+                continue;
+            item.width = BASE;
+            item.button.ease({width: BASE, duration: DURATION, mode: Clutter.AnimationMode.EASE_OUT_QUAD});
+            item.icon.ease({width: BASE, height: BASE, duration: DURATION, mode: Clutter.AnimationMode.EASE_OUT_QUAD});
+        }
+        this._layout(this._items.map(() => BASE), 0);
+        this._container.ease({
+            x: this._restX,
+            height: BASE + DOT + 2 * VPAD,
+            duration: DURATION,
+            mode: Clutter.AnimationMode.EASE_OUT_QUAD,
+        });
+    }
+}

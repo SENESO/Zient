@@ -13,7 +13,7 @@
 # this default. Nothing here is locked.
 
 [org/gnome/shell]
-enabled-extensions=['ubuntu-dock@ubuntu.com', 'ding@rastersoft.com', 'ubuntu-appindicators@ubuntu.com', 'tiling-assistant@ubuntu.com', 'snapd-prompting@canonical.com', 'snapd-search-provider@canonical.com', 'blur-my-shell@aunetx', 'zient-menubar@zient']
+enabled-extensions=['ubuntu-dock@ubuntu.com', 'ding@rastersoft.com', 'ubuntu-appindicators@ubuntu.com', 'tiling-assistant@ubuntu.com', 'snapd-prompting@canonical.com', 'snapd-search-provider@canonical.com', 'blur-my-shell@aunetx', 'zient-menubar@zient', 'zient-dock@zient']
 
 # Upstream defaults that we keep, stated here so they are visible rather than
 # inherited: blur switches itself off on battery saver (v77 added the switch
