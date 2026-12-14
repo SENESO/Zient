@@ -21,6 +21,7 @@ STORE_DIR = ROOT / "mkosi.extra/usr/lib/zient/store"
 CATALOG = ROOT / "mkosi.extra/usr/share/zient/store/catalog.json"
 DESKTOP = ROOT / "mkosi.extra/usr/share/applications/io.zient.Store.desktop"
 PO = ROOT / "locale/ar/LC_MESSAGES/zient-store.po"
+TOKENS = ROOT / "mkosi.extra/usr/share/zient/theme/tokens.json"
 
 
 def load(name, path):
@@ -34,6 +35,7 @@ def load(name, path):
 sys.path.insert(0, str(STORE_DIR))
 store = load("zientstore_window_test", STORE_DIR / "zientstore.py")
 view = load("zientstoreview", STORE_DIR / "storeview.py")
+window = load("zientstorewindow", STORE_DIR / "storewindow.py")
 catalog = json.loads(CATALOG.read_text(encoding="utf-8"))
 
 
@@ -186,6 +188,112 @@ class TheCommand(unittest.TestCase):
         )
         self.assertIn(result.returncode, (0, 2))
         self.assertNotIn("Traceback", result.stderr)
+
+
+def gtk4():
+    """GTK 4 with a display, or None. The suite normally has neither."""
+    try:
+        import gi
+
+        gi.require_version("Gtk", "4.0")
+        from gi.repository import Gtk
+    except (ImportError, ValueError):
+        return None
+    started = Gtk.init_check()
+    if isinstance(started, tuple):
+        started = started[0]
+    return Gtk if started else None
+
+
+class TheToolbar(unittest.TestCase):
+    """The search field and the traffic lights share one row.
+
+    On the system itself the field was drawn under the lights: its left edge and
+    the first letters of its placeholder sat beneath the green button. The rig's
+    GTK happens to leave room, which is why a rig screenshot never showed it, so
+    the reservation is tested as arithmetic here and as geometry where a display
+    exists.
+    """
+
+    GAP = 8
+
+    WIDTH = 1000
+
+    def test_an_item_under_the_lights_is_moved_one_gap_past_them(self):
+        # Controls 60 wide from the header's edge, the item already at 42.
+        self.assertEqual(view.toolbar_start(0, 60, 42, self.GAP, self.WIDTH), 26)
+
+    def test_an_item_the_platform_already_cleared_does_not_move(self):
+        self.assertEqual(view.toolbar_start(0, 72, 85, self.GAP, self.WIDTH), 0)
+
+    def test_an_item_that_starts_before_the_lights_gets_all_of_their_width(self):
+        # A bar that lays its title out across the whole width starts the item
+        # at the edge, under every one of the lights.
+        self.assertEqual(view.toolbar_start(0, 60, 0, self.GAP, self.WIDTH), 68)
+
+    def test_a_header_that_puts_the_lights_elsewhere_reserves_nothing(self):
+        # Lights on the right: they are on the other side of the bar.
+        self.assertEqual(view.toolbar_start(900, 72, 16, self.GAP, self.WIDTH), 0)
+
+    def test_the_gap_is_the_token_not_a_number_in_the_window(self):
+        self.assertEqual(window.control_gap(window.tokens(TOKENS)), 8)
+        self.assertEqual(window.control_gap({}), 8)
+        self.assertEqual(window.pixels("14px", 0), 14)
+        self.assertEqual(window.pixels(None, 3), 3)
+
+    def settled(self, Gtk, margin):
+        """A realised header, and the widgets in it, after the main loop ran."""
+        from gi.repository import GLib
+
+        holder = Gtk.Window()
+        holder.set_default_size(1000, 680)
+        header, search = window.header_bar(Gtk, self.GAP)
+        search.set_margin_start(margin)
+        holder.set_titlebar(header)
+        holder.set_child(Gtk.Label(label="body"))
+        holder.present()
+
+        loop = GLib.MainLoop()
+        GLib.timeout_add(600, lambda: (loop.quit(), False)[1])
+        loop.run()
+        self.addCleanup(holder.destroy)
+        return header, search
+
+    def bounds(self, header, widget):
+        found, box = widget.compute_bounds(header)
+        self.assertTrue(found, "the widget was never allocated")
+        return box
+
+    def test_the_search_field_is_drawn_after_the_traffic_lights(self):
+        Gtk = gtk4()
+        if Gtk is None:
+            self.skipTest("no GTK 4 and no display here")
+        header, search = self.settled(Gtk, 0)
+        lights = self.bounds(header, window.window_controls(header))
+        field = self.bounds(header, search)
+        self.assertGreaterEqual(
+            field.get_x(), lights.get_x() + lights.get_width() + self.GAP - 1,
+            "the search field starts inside the window controls",
+        )
+
+    def test_a_platform_that_draws_the_field_under_the_lights_is_corrected(self):
+        """The system's own header, simulated: the field starts under the lights.
+
+        GTK 4.6 on this machine already leaves room, so a negative margin stands
+        in for the build that does not. The reservation has to move the field
+        clear of the lights whatever it started with.
+        """
+        Gtk = gtk4()
+        if Gtk is None:
+            self.skipTest("no GTK 4 and no display here")
+        header, search = self.settled(Gtk, -40)
+        lights = self.bounds(header, window.window_controls(header))
+        field = self.bounds(header, search)
+        self.assertGreaterEqual(
+            field.get_x(), lights.get_x() + lights.get_width() + self.GAP - 1,
+            "the search field was left under the window controls",
+        )
+        self.assertGreater(search.get_margin_start(), -40, "the reservation did nothing")
 
 
 class TheTranslation(unittest.TestCase):

@@ -21,6 +21,99 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 if HERE not in sys.path:
     sys.path.insert(0, HERE)
 
+TOKENS = os.environ.get("ZIENT_TOKENS", "/usr/share/zient/theme/tokens.json")
+
+
+def tokens(path=None):
+    """The theme's numbers, so the window does not carry its own copy of them."""
+    import json
+
+    try:
+        with open(path or TOKENS, encoding="utf-8") as handle:
+            return json.load(handle)
+    except (OSError, ValueError):
+        return {}
+
+
+def pixels(value, fallback):
+    """"16px" as 16, and anything unexpected as the fallback."""
+    try:
+        return int(round(float(str(value).strip().removesuffix("px"))))
+    except (TypeError, ValueError):
+        return fallback
+
+
+def control_gap(document):
+    """The toolbar's spacing, from the space scale."""
+    return pixels((document.get("space") or {}).get("control-gap"), 8)
+
+
+def window_controls(header):
+    """The traffic lights, wherever the toolkit put them inside the header.
+
+    GTK names these by CSS name rather than by class, and the header carries an
+    empty one on the trailing side as well, so the one with buttons in it is the
+    one that occupies space.
+    """
+    def walk(widget, found):
+        if widget.get_css_name() == "windowcontrols":
+            found.append(widget)
+        child = widget.get_first_child()
+        while child is not None:
+            walk(child, found)
+            child = child.get_next_sibling()
+
+    found = []
+    walk(header, found)
+    for candidate in found:
+        if candidate.get_first_child() is not None:
+            return candidate
+    return None
+
+
+def reserve_window_controls(header, title_widget, gap):
+    """Keep the toolbar's first item out from under the traffic lights.
+
+    Measured from the realised widgets, not from a number copied out of a
+    stylesheet: what the lights are worth depends on the toolkit and the theme
+    both, and a build that already leaves room gets a margin of zero.
+    """
+    from gi.repository import GLib
+
+    def apply():
+        import storeview
+
+        controls = window_controls(header)
+        if controls is None:
+            return False
+        have_controls, box = controls.compute_bounds(header)
+        have_title, title = title_widget.compute_bounds(header)
+        if not (have_controls and have_title):
+            return False
+        needed = storeview.toolbar_start(
+            box.get_x(), box.get_width(), title.get_x(), gap, header.get_width())
+        if needed:
+            title_widget.set_margin_start(title_widget.get_margin_start() + needed)
+        return False
+
+    header.connect("map", lambda *_args: GLib.idle_add(apply))
+
+
+def header_bar(Gtk, gap):
+    """The toolbar: the window controls at the left, then the search field."""
+    header = Gtk.HeaderBar()
+    header.add_css_class("zient-header")
+    header.set_decoration_layout("close,minimize,maximize:")
+    # Gtk.Entry rather than Gtk.SearchEntry: the placeholder setter on
+    # SearchEntry only exists from GTK 4.8, and 4.6 is what the rig and
+    # Ubuntu's own apps may be built against.
+    search = Gtk.Entry()
+    search.set_placeholder_text(_("Search, in Arabic or English"))
+    search.set_hexpand(True)
+    header.set_title_widget(search)
+    reserve_window_controls(header, search, gap)
+    return header, search
+
 
 def system_installed(catalog):
     """Which catalog apps are actually on this machine.
@@ -88,16 +181,7 @@ def run(argv=None, catalog_path=None, page=None):
         if os.environ.get("ZIENT_MODE") == "dark":
             window.add_css_class("zient-dark")
 
-        header = Gtk.HeaderBar()
-        header.add_css_class("zient-header")
-        header.set_decoration_layout("close,minimize,maximize:")
-        # Gtk.Entry rather than Gtk.SearchEntry: the placeholder setter on
-        # SearchEntry only exists from GTK 4.8, and 4.6 is what the rig and
-        # Ubuntu's own apps may be built against.
-        search = Gtk.Entry()
-        search.set_placeholder_text(_("Search, in Arabic or English"))
-        search.set_hexpand(True)
-        header.set_title_widget(search)
+        header, search = header_bar(Gtk, control_gap(tokens()))
         window.set_titlebar(header)
 
         split = Gtk.Paned.new(Gtk.Orientation.HORIZONTAL)

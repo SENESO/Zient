@@ -172,3 +172,26 @@ def _checked_on(app):
         if entry.get("checked"):
             return entry["checked"]
     return _("not recorded")
+
+
+def toolbar_start(controls_start, controls_width, title_start, gap, header_width):
+    """How far the toolbar's first item has to move to clear the window controls.
+
+    GTK lays the header bar's title widget out against the header itself, and on
+    some builds that space begins under the window controls, so a title widget
+    that expands is drawn beneath the traffic lights: the search field's left
+    edge and its first letters end up under the green button. macOS reserves the
+    lights' width before the first toolbar item, so this is that reservation.
+
+    Given where the controls begin and how wide they are, where the item already
+    starts, the gap the toolbar wants after the lights, and how wide the bar is,
+    this is the extra margin that puts the item one gap past them. A build that
+    already leaves room needs nothing and gets zero, so the same code is right on
+    both. An item that starts before the lights, which is what a bar that lays
+    its title out across the whole width does, gets the full width of the lights
+    as its margin. Lights on the trailing side of the bar are on the other side
+    and reserve nothing.
+    """
+    if header_width and controls_start + controls_width / 2.0 >= header_width / 2.0:
+        return 0
+    return max(0, int(round(controls_start + controls_width + gap - title_start)))
