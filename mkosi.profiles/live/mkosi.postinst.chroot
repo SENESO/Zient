@@ -118,6 +118,17 @@ if [ -f /etc/xdg/autostart/io.zient.FirstRun.desktop ]; then
     say "the first-run wizard is off on the medium; the installer is what it shows"
 fi
 
+# The installer as root, started by PID1: the session's autostart entry runs as
+# the live account and cannot open a block device, and this image's sudo has no
+# setuid bit to fix that with (run 45). The unit takes the same lock as the
+# entry, so the two cannot open two installers.
+if [ -f /etc/systemd/system/zient-installer.service ]; then
+    systemctl enable zient-installer.service >/dev/null
+    say "enabled zient-installer.service"
+else
+    say "WARNING: zient-installer.service is missing; the installer would only start as the live account, which cannot see the disk"
+fi
+
 if [ -f /etc/systemd/system/zient-live-home.service ]; then
     systemctl enable zient-live-home.service >/dev/null
     say "enabled zient-live-home.service"
