@@ -27,8 +27,13 @@ fi
 printf 'opener %s %s\n' "${1:-none}" "$(date -u +%H:%M:%S)" \
     >> /run/zient-share/opener.txt 2>/dev/null || true
 
+# Run the program rather than exec it, so its exit code and its stderr land in
+# the share. Run 90's marker says the store was asked to open and no store
+# window ever appeared, and a program that exits at once leaves no other trace.
 case ${1:-} in
-    store) exec zient-store gui ;;
-    files) exec nautilus --new-window ;;
+    store) zient-store gui >> /run/zient-share/opener-store.log 2>&1; rc=$? ;;
+    files) nautilus --new-window >> /run/zient-share/opener-files.log 2>&1; rc=$? ;;
     *) exit 0 ;;
 esac
+printf 'opener %s exited %s\n' "${1:-none}" "${rc:-?}" \
+    >> /run/zient-share/opener.txt 2>/dev/null || true
