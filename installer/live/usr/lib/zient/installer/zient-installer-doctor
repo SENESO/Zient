@@ -60,4 +60,17 @@ dump "plymouth journal" sh -c 'journalctl -b -u plymouth-quit-wait -u plymouth-q
 dump "autostart entries" ls -l /etc/xdg/autostart
 dump "the session's processes" sh -c 'ps -eo user,pid,ppid,args | grep -E "gnome-session|firstrun|calamares|gnome-shell" | grep -v grep'
 dump "memory" free -m
+# The script the autostart entry runs writes its own log, because in run 31 the
+# journal tag was empty and an empty journal tag cannot say whether the script
+# never ran or ran and failed at its first line. This is the file it writes.
+dump "the autostart script's own file log" sh -c 'cat /tmp/zient-installer.log 2>&1 | tail -30'
+# What the script tests for, and what it needs to start the installer. If the
+# entry ran, this is where it stopped.
+dump "the medium" sh -c 'cat /proc/cmdline; ls -l /cdrom /cdrom/casper 2>&1 | head -20'
+dump "the installer and the tools it needs" sh -c 'command -v calamares logger runuser setpriv; echo "exit=$?"'
+# The session manager is what runs /etc/xdg/autostart. Its own lines are not on
+# the console and are not in the gdm unit's journal, so this is the only place
+# they are visible.
+dump "gnome-session" sh -c 'journalctl -b _COMM=gnome-session-binary --no-pager | tail -40'
+dump "the medium's idle setting" sh -c 'cat /etc/dconf/db/local.d/30-zient-live-idle 2>&1 | tail -6; runuser -u zient -- env XDG_RUNTIME_DIR=/run/user/1000 DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/1000/bus gsettings get org.gnome.desktop.session idle-delay 2>&1'
 say "end of the report"
