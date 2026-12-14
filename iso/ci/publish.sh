@@ -58,14 +58,22 @@ git -C "$WORK/branch" add installer
 git -C "$WORK/branch" -c user.name=zient-ci -c user.email=ci@zient.invalid \
     commit -q -m "installer run $RUN: $STAGE" || { say "nothing changed"; exit 0; }
 
+# Push first, rebase only if that fails. On the very first publish the branch
+# does not exist yet, and pulling a branch that is not there fails - which, with
+# the pull first, meant the push never ran and every run died at its first
+# publish.
 attempt=1
 while [ "$attempt" -le 6 ]; do
-    if quiet git -C "$WORK/branch" pull --rebase --autostash origin "$BRANCH" >/dev/null 2>&1 \
-       && quiet git -C "$WORK/branch" push origin "$BRANCH" >/dev/null; then
+    if quiet git -C "$WORK/branch" push origin "$BRANCH" >/dev/null; then
         say "published $STAGE to $BRANCH/installer"
         exit 0
     fi
-    say "push attempt $attempt lost the race or failed; retrying"
+    say "push attempt $attempt failed; rebasing onto the branch and trying again"
+    quiet git -C "$WORK/branch" pull --rebase --autostash origin "$BRANCH" >/dev/null 2>&1 || true
+    if quiet git -C "$WORK/branch" push origin "$BRANCH" >/dev/null; then
+        say "published $STAGE to $BRANCH/installer"
+        exit 0
+    fi
     sleep 5
     attempt=$((attempt + 1))
 done

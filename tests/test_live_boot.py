@@ -194,6 +194,14 @@ class TheResultsBranch(unittest.TestCase):
         self.assertIn("ci-results-installer", self.text)
         self.assertNotIn("origin ci-results", self.text)
 
+    def test_it_pushes_before_it_pulls(self):
+        # On the first publish the branch does not exist, and a pull of a branch
+        # that is not there fails. With the pull first, the push never ran and
+        # every run died at its first publish.
+        push = self.text.index('push origin "$BRANCH"')
+        pull = self.text.index('pull --rebase')
+        self.assertLess(push, pull)
+
     def test_it_retries_a_lost_race(self):
         self.assertIn("--rebase", self.text)
         self.assertIn("attempt", self.text)

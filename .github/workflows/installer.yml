@@ -60,7 +60,11 @@ jobs:
 
       - name: Publish status (checkout)
         if: always()
-        run: printf 'checkout of %s\n' "$GITHUB_SHA" > /tmp/status.txt && iso/ci/publish.sh checkout /tmp/status.txt
+        # A results branch that will not take a push must never fail the proof:
+        # the run is the evidence, the branch is where it is kept.
+        run: |
+          printf 'checkout of %s\n' "$GITHUB_SHA" > /tmp/status.txt
+          iso/ci/publish.sh checkout /tmp/status.txt 2>&1 | tail -3 || true
 
       - name: Free disk space
         run: |
