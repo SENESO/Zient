@@ -98,6 +98,21 @@ if command -v update-desktop-database >/dev/null 2>&1; then
     say "registered the Zient file handlers"
 fi
 
+# --- the GTK theme, where GTK4 actually looks ------------------------------
+# /etc/gtk-4.0/gtk.css is a GTK3 convention. GTK4 ignores it and loads the theme
+# named by gtk-theme-name from $XDG_DATA_DIRS/themes/<name>/gtk-4.0/gtk.css, so
+# the same stylesheet is installed as a theme too. Without this every Zient
+# window draws in plain Adwaita: that is exactly how the store looked in the VM
+# on 14 December, light and with none of our chrome.
+if [ -f "$R/etc/gtk-4.0/gtk.css" ]; then
+    install -d -m 0755 "$R/usr/share/themes/Zient/gtk-4.0"
+    install -m 0644 "$R/etc/gtk-4.0/gtk.css" "$R/usr/share/themes/Zient/gtk-4.0/gtk.css"
+    if [ -f "$R/etc/gtk-4.0/gtk-dark.css" ]; then
+        install -m 0644 "$R/etc/gtk-4.0/gtk-dark.css" "$R/usr/share/themes/Zient/gtk-4.0/gtk-dark.css"
+    fi
+    say "installed the Zient GTK4 theme"
+fi
+
 # --- services --------------------------------------------------------------
 # systemctl takes --root= for a tree that is not the running system, and
 # refuses an empty one, so the flag only appears when ZIENT_ROOT is set.

@@ -10,6 +10,10 @@ picture-uri-dark='file:///usr/share/backgrounds/zient/midnight.jpg'
 primary-color='#0B0E17'
 
 [org.gnome.desktop.interface]
+# gtk-theme-name is what makes GTK4 applications read our stylesheet at all;
+# the icon and cursor themes were already named here. See the note in
+# mkosi.postinst.chroot for why the CSS is installed as a theme as well.
+gtk-theme-name='Zient'
 icon-theme='Zient'
 cursor-theme='Zient'
 cursor-size=24
