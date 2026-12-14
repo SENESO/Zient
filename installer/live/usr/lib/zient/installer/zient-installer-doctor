@@ -38,7 +38,12 @@ done
 say "the installer is not running 90 seconds after boot; here is why"
 dump "failed units" systemctl --failed --no-pager
 dump "gdm" sh -c 'journalctl -b -u gdm --no-pager | tail -40'
-dump "gnome-shell" sh -c 'journalctl -b _COMM=gnome-shell --no-pager | tail -30'
+# The desktop icons extension retries once a second and fills the journal, so
+# its lines are filtered out: what is left is everything else gnome-shell had to
+# say, which is where a compositor that never got the GPU says so.
+dump "gnome-shell, without the desktop icons" sh -c 'journalctl -b _COMM=gnome-shell --no-pager | grep -vi "ding" | tail -40'
+dump "the session's user" sh -c 'id; echo; groups'
+dump "graphics device permissions" ls -l /dev/dri
 dump "sessions" loginctl list-sessions --no-pager
 dump "seats" loginctl list-seats --no-pager
 dump "graphics devices" ls -l /dev/dri

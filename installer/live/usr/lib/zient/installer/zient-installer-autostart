@@ -16,6 +16,17 @@ if [ ! -f "$MEDIUM" ]; then
     exit 0
 fi
 
+# casper creates the live account itself, with uid 1000 hardcoded (launchpad
+# 2138476), and the image's own account can have a different uid. When they
+# disagree the home directory belongs to the other one, and everything that
+# keeps state there fails: the desktop icons extension retries forever and
+# Calamares, which writes its configuration under the home, never opens. The
+# live account has passwordless sudo on the medium (that is what the installer
+# needs anyway), so it can put this right before it starts.
+if [ -d "$HOME" ] && [ "$(stat -c %u "$HOME")" != "$(id -u)" ]; then
+    sudo -n chown -R "$(id -u):$(id -g)" "$HOME" || true
+fi
+
 # One installer at a time. Calamares has no lock of its own and two of them
 # would fight over the same disk.
 if pgrep -x calamares >/dev/null 2>&1; then
