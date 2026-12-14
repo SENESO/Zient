@@ -194,7 +194,12 @@ say "disk: erase and install, already selected"
 advance "Next" 4-disk.png
 
 say "account"
-shot 5-account.png
+# The partition page comes before this one and its radio is already on "Erase
+# disk", so the page only needs its Next pressed. Without this line the walk
+# photographs the partition page as 4-disk.png and then tries to type a name
+# into it - which is what run 57's "could not type into 'name'" was, on a run
+# that had not even left the welcome page.
+advance "Next" 5-account.png
 fill "name" "$FULLNAME"
 fill_secret "Password" "$PASSWORD"
 fill_secret "Confirm" "$PASSWORD"
