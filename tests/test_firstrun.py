@@ -240,12 +240,14 @@ class TheWindowControlColours(unittest.TestCase):
             self.assertIn("min-width: %s" % self.controls["diameter"], css)
             self.assertIn("border-radius: %s" % self.controls["radius"], css)
 
-    def test_the_controls_are_painted_not_styled(self):
-        # Runs 75, 77, 86, 88, 90, 91 and 92 all came back grey from stylesheet
-        # work. The controls are drawn now, so there is no provider to lose.
-        self.assertIn("class TrafficLight(Gtk.DrawingArea)", self.source)
-        self.assertIn("set_draw_func(self.draw)", self.source)
+    def test_the_controls_are_text_not_a_styled_button(self):
+        # Runs 75 to 96 came back grey from stylesheet work, and the drawing
+        # surface never had its draw callback called at all. A label renders,
+        # because the window title is a label and it renders every frame.
+        self.assertIn("class TrafficLight(Gtk.Label)", self.source)
+        self.assertIn("set_markup(", self.source)
         self.assertNotIn("button.get_style_context().add_provider(", self.source)
+        self.assertNotIn("class TrafficLight(Gtk.DrawingArea)", self.source)
 
     def test_the_painted_colours_come_from_the_tokens(self):
         colours, diameter = fr.window_control_colours(self.TOKENS)

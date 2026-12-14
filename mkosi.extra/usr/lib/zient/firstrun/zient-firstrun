@@ -46,40 +46,34 @@ def _report_control(action, state):
         pass
 
 
-class TrafficLight(Gtk.DrawingArea):
-    """One window control, painted instead of styled.
+class TrafficLight(Gtk.Label):
+    """One window control: a coloured dot, drawn as text.
 
-    Every earlier attempt drew these as Gtk.Buttons and asked a stylesheet to
-    colour them: the theme first, then a provider on the button, then a provider
-    on the display at user priority. Runs 86, 88, 90, 91 and 92 all came back
-    with three grey headerbar buttons and a white square on the third one. A
-    widget that fights the theme is not the widget to use, so this one has no
-    theme styling to lose: it paints a filled circle in the colour it was given
-    and nothing above it can repaint that.
+    The history of this widget is worth keeping. It began as a Gtk.Button the
+    theme could not colour, then a button with a provider on it, then a button
+    with a provider on the display, then a drawing surface with a draw function.
+    Run 97 settled the drawing surface: the widget was allocated 14 by 14 at a
+    real position, mapped, and its draw callback never ran once, so the title
+    bar stayed empty.
+
+    What does render is text: the window's own title label proves it every
+    frame. So each light is a label holding a coloured bullet, with a click
+    gesture for the action and a darker shade on hover. Nothing here depends on
+    a stylesheet, a draw callback or a theme.
     """
 
     def __init__(self, action, colour, handler, diameter=14):
         super().__init__()
-        # Both: the content size is the documented way, and the size request is
-        # the one the header bar honoured in run 95, where the tree listed the
-        # three widgets and the frame showed an empty title bar.
-        self.set_content_width(diameter)
-        self.set_content_height(diameter)
-        self.set_size_request(diameter, diameter)
-        self.set_valign(Gtk.Align.CENTER)
-        self.set_tooltip_text(action.capitalize())
-        self.add_css_class("zient-light")
-        self.add_css_class("zient-light-%s" % action)
         self.action = action
+        self.colour = colour
         self.handler = handler
         self.hover = False
         self.diameter = diameter
-        self.colour = Gdk.RGBA()
-        if not self.colour.parse(colour):
-            # Impossible to miss in a photograph, and it says the parse failed
-            # rather than that the widget is missing.
-            self.colour.parse("#FF00FF")
-        self.set_draw_func(self.draw)
+        self.add_css_class("zient-light")
+        self.add_css_class("zient-light-%s" % action)
+        self.set_tooltip_text(action.capitalize())
+        self.set_valign(Gtk.Align.CENTER)
+        self.paint()
         click = Gtk.GestureClick()
         click.connect("pressed", lambda *_args: self.handler())
         self.add_controller(click)
@@ -88,38 +82,35 @@ class TrafficLight(Gtk.DrawingArea):
         motion.connect("leave", self._on_leave)
         self.add_controller(motion)
 
+    def paint(self):
+        colour = self.colour
+        if self.hover:
+            colour = _darker(colour)
+        try:
+            self.set_markup('<span foreground="%s" font_size="%d">\u25cf</span>'
+                            % (colour, int(self.diameter * 1024)))
+            _report_control(self.action, "painted %s" % colour)
+        except Exception as error:  # noqa: BLE001 - a control must never break the wizard
+            _report_control(self.action, "paint-error %s" % error)
+
     def _on_enter(self, *_args):
         self.hover = True
-        self.queue_draw()
+        self.paint()
 
     def _on_leave(self, *_args):
         self.hover = False
-        self.queue_draw()
+        self.paint()
 
-    def draw(self, _area, cr, width, height, _data=None):
-        try:
-            self._draw(cr, width, height)
-            _report_control(self.action, "drawn %dx%d" % (width, height))
-        except Exception as error:  # noqa: BLE001 - a control must never break the wizard
-            _report_control(self.action, "draw-error %s" % error)
 
-    def _draw(self, cr, width, height):
-        radius = min(width, height) / 2.0
-        if radius <= 0:
-            return
-        red, green, blue, alpha = self.colour.red, self.colour.green, self.colour.blue, 1.0
-        if self.hover:
-            # A little darker on hover, the way the reference behaves.
-            red, green, blue = red * 0.85, green * 0.85, blue * 0.85
-        cr.set_source_rgba(red, green, blue, alpha)
-        cr.arc(width / 2.0, height / 2.0, radius, 0.0, 2.0 * math.pi)
-        cr.fill()
-        # The faint rim the reference has, so a light circle keeps its edge on a
-        # light title bar.
-        cr.set_source_rgba(0.0, 0.0, 0.0, 0.25)
-        cr.set_line_width(1.0)
-        cr.arc(width / 2.0, height / 2.0, radius - 0.5, 0.0, 2.0 * math.pi)
-        cr.stroke()
+def _darker(colour, factor=0.8):
+    """The same colour, a shade darker, for hover."""
+    try:
+        red = int(colour[1:3], 16)
+        green = int(colour[3:5], 16)
+        blue = int(colour[5:7], 16)
+        return "#%02X%02X%02X" % (int(red * factor), int(green * factor), int(blue * factor))
+    except (ValueError, IndexError):
+        return colour
 
 
 class Wizard(Gtk.ApplicationWindow):
