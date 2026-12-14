@@ -5,7 +5,31 @@
   background-color: rgba(11, 14, 23, 0.62);
 }
 
-/* The application's name, at the weight macOS gives it in that corner. */
+/* The application's name is text on the bar, not a control on it. The shell
+   theme paints every panel button as a filled pill, and that pill is what read
+   as a broken button in the corner of the first photograph; macOS has no such
+   shape there. The fill comes back only while the pointer is on it or the menu
+   is open, which is when macOS highlights it too. The selectors name the panel
+   as well as the class, because the theme's own rule for .panel-button is at
+   least as specific as a bare class selector. */
+#panel .zient-appmenu,
+#panel .zient-appmenu:hover,
+#panel .zient-appmenu:active,
+#panel .zient-appmenu:checked,
+#panel .zient-appmenu:focus {
+  background-color: transparent;
+  border: none;
+  box-shadow: none;
+}
+
+#panel .zient-appmenu:hover,
+#panel .zient-appmenu:active,
+#panel .zient-appmenu:checked {
+  background-color: rgba(255, 255, 255, 0.12);
+  border-radius: 6px;
+}
+
+/* The name, at the weight macOS gives it in that corner. */
 .zient-appmenu-name {
   font-weight: 600;
   padding: 0 4px;

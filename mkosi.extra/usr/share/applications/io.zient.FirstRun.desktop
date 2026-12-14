@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Zient
+Name[ar]=Zient
+Comment=Language, network, and a plain-words hardware check
+Comment[ar]=اللغة والشبكة وفحص الهاردوير بكلام واضح
+Exec=/usr/lib/zient/firstrun/zient-firstrun
+Icon=zient-logo
+Terminal=false
+NoDisplay=true
+StartupNotify=true

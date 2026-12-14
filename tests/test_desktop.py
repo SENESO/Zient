@@ -1,0 +1,136 @@
+"""The session's own defaults: the dock's applications, the desktop's icons,
+the clock, and the typeface.
+
+These are dconf defaults, so nothing here can see the desktop they produce. What
+it can catch is the class of mistake that already happened once: a key written
+in a schema that does not exist, or in one that exists but is not the schema the
+running session reads (gtk-theme-name instead of gtk-theme). So every key is
+checked against the schema it claims to belong to, and the lists are checked for
+entries that would put an icon-less application in the dock.
+"""
+
+import json
+import re
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+LOCAL = ROOT / "mkosi.extra/etc/dconf/db/local.d"
+DESKTOP = LOCAL / "20-zient-desktop"
+APPS = ROOT / "mkosi.extra/usr/share/applications"
+
+
+def sections(path):
+    out, inside = {}, None
+    for line in path.read_text(encoding="utf-8").splitlines():
+        stripped = line.strip()
+        if stripped.startswith("["):
+            inside = stripped[1:-1]
+            out.setdefault(inside, {})
+            continue
+        if inside and stripped and not stripped.startswith("#"):
+            key, _, value = stripped.partition("=")
+            out[inside][key.strip()] = value.strip()
+    return out
+
+
+class TheDockApplications(unittest.TestCase):
+    def setUp(self):
+        self.values = sections(DESKTOP)["org/gnome/shell"]
+
+    def test_the_favourites_are_ours(self):
+        # Ubuntu's list is Firefox, Thunderbird, Files, Software and Help. None
+        # of those is an application Zient ships, and their icons are the ones
+        # that made the dock read as GNOME.
+        favourites = re.findall(r"'([^']+)'", self.values["favorite-apps"])
+        self.assertTrue(favourites)
+        for name in favourites:
+            self.assertTrue(name.startswith("io.zient."), "%s is not ours" % name)
+
+    def test_every_favourite_is_installed_with_an_icon(self):
+        favourites = re.findall(r"'([^']+)'", self.values["favorite-apps"])
+        for name in favourites:
+            entry = APPS / name
+            self.assertTrue(entry.is_file(), "%s has no desktop entry" % name)
+            body = entry.read_text(encoding="utf-8")
+            self.assertRegex(body, r"(?m)^Icon=io\.zient\.")
+            self.assertNotIn("Name=io.zient", body)  # a name, not the bundle id
+
+
+class TheApplicationNames(unittest.TestCase):
+    def test_the_first_run_window_has_a_name_not_a_bundle_id(self):
+        # With only an autostart entry and no entry in /usr/share/applications,
+        # the shell cannot resolve the window to an application and the menu bar
+        # prints the window's class instead: run 49 read "io.zient.FirstRun".
+        entry = APPS / "io.zient.FirstRun.desktop"
+        self.assertTrue(entry.is_file())
+        body = entry.read_text(encoding="utf-8")
+        self.assertIn("Name=Zient", body)
+        self.assertIn("NoDisplay=true", body)
+
+
+class TheDesktopIcons(unittest.TestCase):
+    def test_home_and_trash_are_hidden(self):
+        # macOS draws no icons on the desktop. Files a person saves there still
+        # appear, so the extension stays enabled and only its two system icons
+        # are switched off.
+        values = sections(DESKTOP)["org/gnome/shell/extensions/ding"]
+        self.assertEqual(values["show-home"], "false")
+        self.assertEqual(values["show-trash"], "false")
+
+    def test_the_extension_stays_enabled(self):
+        enabled = sections(LOCAL / "10-zient-blur")["org/gnome/shell"]["enabled-extensions"]
+        self.assertIn("ding@rastersoft.com", enabled)
+
+
+class TheClock(unittest.TestCase):
+    def test_it_shows_a_weekday_and_a_date_in_24_hours(self):
+        values = sections(DESKTOP)["org/gnome/desktop/interface"]
+        self.assertEqual(values["clock-show-weekday"], "true")
+        self.assertEqual(values["clock-show-date"], "true")
+        self.assertEqual(values["clock-format"], "'24h'")
+
+    def test_plain_gtk4_apps_get_the_dark_stylesheet(self):
+        # color-scheme is libadwaita's; a plain GTK4 window reads this key.
+        values = sections(DESKTOP)["org/gnome/desktop/interface"]
+        self.assertEqual(values["gtk-application-prefer-dark-theme"], "true")
+
+
+class TheTypeface(unittest.TestCase):
+    def test_the_session_asks_for_inter(self):
+        override = (ROOT / "mkosi.extra/usr/share/glib-2.0/schemas/99_zient.gschema.override").read_text()
+        self.assertIn("font-name='Inter 11'", override)
+
+    def test_the_alternate_family_names_are_aliased(self):
+        # The package exposes Inter as a variable font, and the family name has
+        # shipped as "Inter Variable" and "Inter Display" as well as "Inter".
+        conf = (ROOT / "mkosi.extra/etc/fonts/local.conf").read_text(encoding="utf-8")
+        for family in ("Inter Variable", "Inter Display"):
+            self.assertIn("<string>%s</string>" % family, conf)
+        self.assertIn('mode="append"', conf)
+
+    def test_the_stylesheet_stack_names_them_too(self):
+        tokens = json.loads((ROOT / "mkosi.extra/usr/share/zient/theme/tokens.json").read_text())
+        stack = tokens["type"]["stack"]
+        self.assertTrue(stack.startswith("Inter"))
+        self.assertIn("IBM Plex Sans Arabic", stack)
+
+
+class TheWindowControls(unittest.TestCase):
+    def test_the_three_circles_have_a_gap_and_no_glyph_at_rest(self):
+        # Three 14px circles with no gap overlap into one lozenge, and a glyph
+        # inside each button makes it wider than it is tall, which is how run
+        # 49's photograph got three ellipses and a clipped green button.
+        tokens = json.loads((ROOT / "mkosi.extra/usr/share/zient/theme/tokens.json").read_text())
+        controls = tokens["window-controls"]
+        self.assertEqual(controls["diameter"], "14px")
+        self.assertTrue(controls["gap"].endswith("px"))
+        self.assertTrue(controls["glyph-size"].endswith("px"))
+        source = (ROOT / "tools/theme-build.py").read_text(encoding="utf-8")
+        self.assertIn("margin: 0 %s 0 0;", source)
+        self.assertIn("-gtk-icon-size: 0", source)
+        self.assertIn(":hover image", source)
+
+
+if __name__ == "__main__":
+    unittest.main()

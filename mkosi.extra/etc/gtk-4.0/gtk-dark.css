@@ -38,7 +38,7 @@
 @define-color zient-card-tint rgba(22,27,38,0.66);
 
 /* One family, one scale. Nothing else is a text style. */
-* { font-family: Inter, "IBM Plex Sans Arabic", "Noto Sans Arabic", sans-serif; }
+* { font-family: Inter, "Inter Variable", "Inter Display", "IBM Plex Sans Arabic", "Noto Sans Arabic", sans-serif; }
 .zient-mono { font-family: "DejaVu Sans Mono"; }
 .zient-caption { font-size: 9pt; font-weight: 400; line-height: 1.35; }
 .zient-body { font-size: 11pt; font-weight: 400; line-height: 1.45; }
@@ -328,16 +328,20 @@ scrollbar.overlay-indicator:not(.hovering):not(.dragging) slider {
 @define-color zient-window-control-close #FF625A;
 @define-color zient-window-control-minimize #F6BD43;
 @define-color zient-window-control-maximize #48C95F;
+headerbar.zient-header windowcontrols { margin: 0; padding: 0; }
 headerbar.zient-header windowcontrols button:not(:disabled) {
   min-width: 14px; min-height: 14px;
   padding: 0;
+  margin: 0 8px 0 0;
   border-radius: 999px;
   color: @zient-window-control-glyph;
   background-image: none;
   border: 1px solid @zient-border-strong;
   box-shadow: inset 0 1px 0 @zient-inner-glow, 0 1px 2px rgba(0,0,0,0.06);
 }
-headerbar.zient-header windowcontrols button:not(:disabled) image { -gtk-icon-size: 14px; }
+headerbar.zient-header windowcontrols button:not(:disabled):last-child { margin-right: 0; }
+headerbar.zient-header windowcontrols button:not(:disabled) image { -gtk-icon-size: 0; }
+headerbar.zient-header windowcontrols button:not(:disabled):hover image { -gtk-icon-size: 8px; }
 headerbar.zient-header windowcontrols button.close:not(:disabled),
 headerbar.zient-header windowcontrols button.close:not(:disabled):hover,
 headerbar.zient-header windowcontrols button.close:not(:disabled):active {

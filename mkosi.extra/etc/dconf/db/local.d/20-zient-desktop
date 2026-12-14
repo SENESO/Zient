@@ -1,0 +1,31 @@
+# The desktop's own defaults, as opposed to the shortcuts in 00-zient-keys.
+#
+# The dock's applications are ours. Ubuntu's list is Firefox, Thunderbird,
+# Files, Software and Help; those icons are what made the dock read as GNOME in
+# the 14 December photograph, and none of those five is an application Zient
+# actually ships. These are the ones that carry an icon of our own.
+#
+# The launcher is not in the list: zient-dock draws it at the left end itself,
+# and Ubuntu Dock's own launcher comes from show-apps-at-top in
+# 99_zient-dock.gschema.override.
+[org/gnome/shell]
+favorite-apps=['io.zient.Files.desktop', 'io.zient.Store.desktop', 'io.zient.Notes.desktop', 'io.zient.Preview.desktop', 'io.zient.Phone.desktop', 'io.zient.Shot.desktop']
+
+# macOS puts no icons on the desktop: no home folder, no trash. A file saved to
+# the Desktop still appears, which is what a Mac does too; what goes is the pair
+# of system icons the desktop draws whether or not anyone put them there.
+[org/gnome/shell/extensions/ding]
+show-home=false
+show-trash=false
+
+# The clock reads like the reference: weekday, date, 24-hour time, and no
+# seconds. 99_zient.gschema.override sets the same keys, and this file repeats
+# them because dconf's local database is what a running session actually reads.
+[org/gnome/desktop/interface]
+clock-show-date=true
+clock-show-weekday=true
+clock-format='24h'
+# A plain GTK4 application picks its dark stylesheet from this key, not from
+# color-scheme: that one is libadwaita's. Run 49 photographed the store in the
+# light theme inside a dark session for exactly this reason.
+gtk-application-prefer-dark-theme=true
