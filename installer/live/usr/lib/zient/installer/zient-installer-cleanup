@@ -53,6 +53,9 @@ rm -f /etc/polkit-1/rules.d/49-zient-live-installer.rules
 # The doctor reports on a medium that did not open its installer. An installed
 # machine has no medium, and a timer that writes to a serial port has no place
 # on a machine someone uses.
+rm -f /etc/systemd/system/zient-live-home.service
+rm -f /etc/systemd/system/multi-user.target.wants/zient-live-home.service
+rm -f /usr/lib/zient/installer/zient-live-home
 rm -f /etc/systemd/system/zient-installer-doctor.timer
 rm -f /etc/systemd/system/zient-installer-doctor.service
 rm -f /etc/systemd/system/timers.target.wants/zient-installer-doctor.timer

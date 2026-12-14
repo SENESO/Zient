@@ -1,0 +1,20 @@
+# Puts the live account's home right before the display manager starts.
+#
+# The ordering is the point: gnome-shell creates its session data as soon as the
+# session starts, and if the home belongs to another uid it cannot, the session
+# manager never comes up, and nothing autostarts. Fixing it later is fixing it
+# after the failure.
+
+[Unit]
+Description=Give the live account its own home
+ConditionPathExists=/cdrom/casper/filesystem.squashfs
+Before=gdm.service
+After=systemd-tmpfiles-setup.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/lib/zient/installer/zient-live-home
+RemainAfterExit=yes
+
+[Install]
+WantedBy=multi-user.target

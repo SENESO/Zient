@@ -1,0 +1,37 @@
+#!/bin/sh
+# Give the live account its own home, before anything tries to use it.
+#
+# casper creates the live account itself, in the initramfs, with the uid
+# hardcoded to 1000 (launchpad 2138476). The image's own account can have a
+# different uid, and then /home/<user> belongs to somebody else. gnome-shell
+# starts, registers a display and then fails to create its session data:
+#
+#   Could not create session manager: Could not create directory for session
+#   data: Permission denied
+#
+# and with no session manager, nothing autostarts - so the installer never
+# opens, on a session that looks completely healthy in a session list.
+#
+# This runs as root before the display manager, so the home is already right
+# when the session starts. On an installed machine there is no medium and this
+# does nothing.
+set -u
+
+[ -e /cdrom/casper/filesystem.squashfs ] || exit 0
+
+user=zient
+if ! getent passwd "$user" >/dev/null 2>&1; then
+    exit 0
+fi
+
+uid=$(id -u "$user")
+gid=$(id -g "$user")
+home=$(getent passwd "$user" | cut -d: -f6)
+[ -n "$home" ] && [ -d "$home" ] || exit 0
+
+if [ "$(stat -c %u "$home")" != "$uid" ]; then
+    chown -R "$uid:$gid" "$home" 2>/dev/null || true
+fi
+chmod 0755 "$home" 2>/dev/null || true
+
+printf 'zient-live-home: %s is uid %s and owns %s\n' "$user" "$uid" "$home" > /dev/kmsg 2>/dev/null || true

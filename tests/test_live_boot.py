@@ -112,6 +112,20 @@ class TheDoctor(unittest.TestCase):
         self.assertIn("systemctl enable zient-installer-doctor.timer",
                       read(LIVE / "mkosi.postinst.chroot"))
 
+    def test_the_home_is_fixed_before_the_display_manager_starts(self):
+        # gnome-shell creates its session data as soon as the session starts;
+        # with a home owned by another uid the session manager never comes up
+        # and nothing autostarts, so fixing it later fixes nothing.
+        unit = read(INSTALLER_LIVE / "etc/systemd/system/zient-live-home.service")
+        self.assertIn("Before=gdm.service", unit)
+        script = INSTALLER_LIVE / "usr/lib/zient/installer/zient-live-home"
+        self.assertTrue(script.stat().st_mode & 0o111)
+        self.assertIn("chown", read(script))
+
+    def test_the_home_fix_is_removed_from_the_installed_system(self):
+        cleanup = read(INSTALLER_LIVE / "usr/lib/zient/installer/zient-installer-cleanup")
+        self.assertIn("zient-live-home.service", cleanup)
+
     def test_the_installer_removes_it_from_the_installed_system(self):
         cleanup = read(INSTALLER_LIVE / "usr/lib/zient/installer/zient-installer-cleanup")
         self.assertIn("zient-installer-doctor.timer", cleanup)

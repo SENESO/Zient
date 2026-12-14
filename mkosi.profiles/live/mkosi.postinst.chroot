@@ -108,6 +108,13 @@ fi
 # reports on is the session not starting, and a unit ordered after a target that
 # never arrives never runs either. It only exists on the medium; the installer's
 # cleanup removes it from the installed system.
+if [ -f /etc/systemd/system/zient-live-home.service ]; then
+    systemctl enable zient-live-home.service >/dev/null
+    say "enabled zient-live-home.service"
+else
+    say "WARNING: zient-live-home.service is missing; a live session whose account uid differs from the image's would have no writable home"
+fi
+
 if [ -f /etc/systemd/system/zient-installer-doctor.timer ]; then
     systemctl enable zient-installer-doctor.timer >/dev/null
     say "enabled zient-installer-doctor.timer"

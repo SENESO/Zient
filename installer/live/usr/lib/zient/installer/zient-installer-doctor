@@ -42,7 +42,7 @@ dump "gdm" sh -c 'journalctl -b -u gdm --no-pager | tail -40'
 # its lines are filtered out: what is left is everything else gnome-shell had to
 # say, which is where a compositor that never got the GPU says so.
 dump "gnome-shell, without the desktop icons" sh -c 'journalctl -b _COMM=gnome-shell --no-pager | grep -vi "ding" | tail -40'
-dump "the session's user" sh -c 'id; echo; groups'
+dump "the accounts" sh -c 'getent passwd | awk -F: '\''$3 >= 1000 && $3 < 1100'\'''
 dump "graphics device permissions" ls -l /dev/dri
 dump "sessions" loginctl list-sessions --no-pager
 dump "seats" loginctl list-seats --no-pager
