@@ -152,7 +152,7 @@ shot 1-firstrun.png
 
 stage "quit-wizard"
 timeout 10 gdbus call --session --dest io.zient.FirstRun --object-path /io/zient/FirstRun \
-    --method org.freedesktop.Application.Quit 2>>"$SHARE/trace.txt"
+    --method org.gtk.Actions.Activate quit '[]' '{}' 2>>"$SHARE/trace.txt"
 sleep 4
 shot 2-desktop.png
 
@@ -163,8 +163,10 @@ systemd-run --user --collect --unit=zient-capture-store zient-store gui >/dev/nu
 sleep 10
 # The store is the window the design is judged on, and the wizard was sitting on
 # top of it in run 107. Quit the wizard, raise the store, then photograph it.
+# Quit is not a method of org.freedesktop.Application: it is an action on the
+# application, which is what run 109's "No such method Quit" was saying.
 timeout 10 gdbus call --session --dest io.zient.FirstRun --object-path /io/zient/FirstRun \
-    --method org.freedesktop.Application.Quit 2>>"$SHARE/trace.txt" || true
+    --method org.gtk.Actions.Activate quit '[]' '{}' 2>>"$SHARE/trace.txt" || true
 sleep 2
 timeout 10 gdbus call --session --dest io.zient.Store --object-path /io/zient/Store \
     --method org.freedesktop.Application.Activate '{}' 2>>"$SHARE/trace.txt" || true

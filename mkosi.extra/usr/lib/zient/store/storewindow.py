@@ -590,10 +590,13 @@ def run(argv=None, catalog_path=None, page=None):
             # Wayland gives no way to move or resize another application's
             # window, so the application is asked, through an environment
             # variable that nothing in a normal session sets.
-            if os.environ.get("ZIENT_MAXIMIZE") == "1":
-                window.maximize()
             _trace("presenting the window")
             window.present()
+            # After present, not before: a maximize request on a window that has
+            # not been mapped yet is dropped, which is why run 109's blur frame
+            # had no full-screen window in it.
+            if os.environ.get("ZIENT_MAXIMIZE") == "1":
+                window.maximize()
             _trace("window presented")
             if page:
                 # Not "_" for the separator: that name is gettext here, and binding
