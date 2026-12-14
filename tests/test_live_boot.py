@@ -93,6 +93,12 @@ class TheDoctor(unittest.TestCase):
         # the one place the report cannot go.
         self.assertIn("/dev/ttyS0", self.text)
 
+    def test_it_asks_whether_the_session_is_the_active_one(self):
+        # A session that exists but is not active has no DRM device and no
+        # picture, and everything looks started.
+        self.assertIn("/sys/class/tty/tty0/active", self.text)
+        self.assertIn("loginctl show-session", self.text)
+
     def test_it_only_speaks_on_the_live_medium(self):
         self.assertIn("/cdrom/casper/filesystem.squashfs", self.text)
 

@@ -39,6 +39,19 @@ export BUILD_SYSTEM="Ubuntu"
 EOF
 say "wrote /etc/casper.conf"
 
+# The live session runs as the image's own account, and it needs to be able to
+# walk into its home: /home has to be traversable and the home directory has to
+# belong to the account. Without this the session starts, gnome-shell runs, and
+# everything that touches the home fails - the desktop icons extension retries
+# once a second, and Calamares, which keeps its configuration under the home,
+# never opens at all.
+if [ -d /home/zient ]; then
+    chmod 0755 /home
+    chown zient:zient /home/zient
+    chmod 0755 /home/zient
+    say "the live account can reach /home/zient"
+fi
+
 # The live medium has no swap and no persistence: a person installing Zient
 # should not be asked about either, and casper's defaults already match.
 mkdir -p /cdrom 2>/dev/null || true

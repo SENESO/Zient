@@ -44,5 +44,13 @@ dump "seats" loginctl list-seats --no-pager
 dump "graphics devices" ls -l /dev/dri
 dump "the installer's autostart" sh -c 'cat /etc/xdg/autostart/zient-installer.desktop 2>/dev/null | head -20'
 dump "the autostart's own log" sh -c 'journalctl -b -t zient-installer --no-pager | tail -20'
+# A session that exists but is not the active one on its seat has no access to
+# the display: logind hands out the DRM device to the active session only, and
+# the screen stays black with everything looking started.
+dump "active virtual terminal" cat /sys/class/tty/tty0/active
+dump "session state" sh -c 'loginctl show-session 1 -p Active -p State -p VTNr -p Type -p Remote 2>&1'
+dump "home permissions" ls -ld /home /home/zient
+dump "plymouth" sh -c 'systemctl --no-pager --lines=0 status plymouth-quit-wait.service plymouth-quit.service 2>&1 | head -20'
+dump "plymouth journal" sh -c 'journalctl -b -u plymouth-quit-wait -u plymouth-quit --no-pager | tail -10'
 dump "memory" free -m
 say "end of the report"
