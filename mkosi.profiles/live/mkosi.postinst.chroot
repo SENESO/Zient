@@ -91,6 +91,17 @@ else
     say "WARNING: zient-update.timer is missing; the installed system will not update itself"
 fi
 
+# The doctor: a timer, not a service wanted by a target, because the failure it
+# reports on is the session not starting, and a unit ordered after a target that
+# never arrives never runs either. It only exists on the medium; the installer's
+# cleanup removes it from the installed system.
+if [ -f /etc/systemd/system/zient-installer-doctor.timer ]; then
+    systemctl enable zient-installer-doctor.timer >/dev/null
+    say "enabled zient-installer-doctor.timer"
+else
+    say "WARNING: zient-installer-doctor.timer is missing; a medium whose installer does not open will not say why"
+fi
+
 # --- an initrd that can find the squashfs ---------------------------------
 # casper's initramfs hooks are what turn the initrd into a live-boot initrd:
 # they mount the ISO, find /casper/filesystem.squashfs, and hand over to it.

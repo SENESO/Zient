@@ -1,0 +1,15 @@
+# Starts the installer doctor a minute after boot, once, on the live medium.
+#
+# Not OnUnitActiveSec and not Persistent: this is a diagnosis of one boot, and a
+# machine that has been installed has no medium for it to look at.
+
+[Unit]
+Description=Start the installer doctor a minute after boot
+
+[Timer]
+OnBootSec=60
+AccuracySec=10s
+Unit=zient-installer-doctor.service
+
+[Install]
+WantedBy=timers.target

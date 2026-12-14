@@ -1,0 +1,48 @@
+#!/bin/sh
+# Why the installer did not open, written where a person can read it.
+#
+# A medium that boots to a black screen cannot say what happened. The installer
+# is a graphical program: if the session behind it never starts, there is no
+# window to put an error in, and the person in front of the machine has nothing
+# to report beyond "it did not work". This runs once on the live medium, waits
+# for the installer the way a person would, and if it never appears it writes
+# the reasons to the serial console - which CI reads, and which a person at the
+# machine can read with a cable and a terminal.
+#
+# It is not part of an installed system: zient-installer-cleanup removes it.
+set -u
+
+say() { printf 'zient-doctor: %s\n' "$*" > /dev/ttyS0 2>/dev/null || true; }
+dump() {
+    printf '\n===== %s =====\n' "$1" >> /dev/ttyS0 2>/dev/null || true
+    shift
+    "$@" >> /dev/ttyS0 2>&1 || true
+}
+
+# Only on the live medium. On an installed machine the medium is not there and
+# this has nothing to say.
+[ -e /cdrom/casper/filesystem.squashfs ] || exit 0
+
+# A minute and a half: booting from a squashfs on a slow drive is slow, and a
+# doctor that reports a failure during a normal boot is worse than no doctor.
+i=0
+while [ "$i" -lt 18 ]; do
+    if pgrep -x calamares >/dev/null 2>&1; then
+        say "the installer is running"
+        exit 0
+    fi
+    sleep 5
+    i=$((i + 1))
+done
+
+say "the installer is not running 90 seconds after boot; here is why"
+dump "failed units" systemctl --failed --no-pager
+dump "gdm" sh -c 'journalctl -b -u gdm --no-pager | tail -40'
+dump "gnome-shell" sh -c 'journalctl -b _COMM=gnome-shell --no-pager | tail -30'
+dump "sessions" loginctl list-sessions --no-pager
+dump "seats" loginctl list-seats --no-pager
+dump "graphics devices" ls -l /dev/dri
+dump "the installer's autostart" sh -c 'cat /etc/xdg/autostart/zient-installer.desktop 2>/dev/null | head -20'
+dump "the autostart's own log" sh -c 'journalctl -b -t zient-installer --no-pager | tail -20'
+dump "memory" free -m
+say "end of the report"

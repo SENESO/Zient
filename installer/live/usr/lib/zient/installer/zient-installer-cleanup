@@ -50,6 +50,13 @@ rm -f /home/*/.config/autostart/zient-store.desktop
 # where an account can do anything without authentication.
 rm -f /etc/sudoers.d/zient-live
 rm -f /etc/polkit-1/rules.d/49-zient-live-installer.rules
+# The doctor reports on a medium that did not open its installer. An installed
+# machine has no medium, and a timer that writes to a serial port has no place
+# on a machine someone uses.
+rm -f /etc/systemd/system/zient-installer-doctor.timer
+rm -f /etc/systemd/system/zient-installer-doctor.service
+rm -f /etc/systemd/system/timers.target.wants/zient-installer-doctor.timer
+rm -f /usr/lib/zient/installer/zient-installer-doctor
 say "removed the live session's autostart entries and the live account's rules"
 
 # --- the live medium's packages --------------------------------------------

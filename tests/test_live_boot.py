@@ -76,6 +76,42 @@ class TheLiveBoot(unittest.TestCase):
             self.assertIn(name, modules.split("\n"), "%s is not in the initrd" % name)
 
 
+class TheDoctor(unittest.TestCase):
+    """The medium has to be able to say why its installer did not open."""
+
+    def setUp(self):
+        self.script = INSTALLER_LIVE / "usr/lib/zient/installer/zient-installer-doctor"
+        self.text = read(self.script)
+        self.unit = read(INSTALLER_LIVE / "etc/systemd/system/zient-installer-doctor.service")
+        self.timer = read(INSTALLER_LIVE / "etc/systemd/system/zient-installer-doctor.timer")
+
+    def test_it_is_executable(self):
+        self.assertTrue(self.script.stat().st_mode & 0o111)
+
+    def test_it_writes_to_the_serial_console(self):
+        # The screen is black in the failure this exists for, so the screen is
+        # the one place the report cannot go.
+        self.assertIn("/dev/ttyS0", self.text)
+
+    def test_it_only_speaks_on_the_live_medium(self):
+        self.assertIn("/cdrom/casper/filesystem.squashfs", self.text)
+
+    def test_it_is_started_by_a_timer_and_not_by_a_target(self):
+        # A unit wanted by graphical.target does not run when the session is
+        # what failed.
+        self.assertIn("OnBootSec=", self.timer)
+        self.assertNotIn("WantedBy=graphical.target", self.unit)
+
+    def test_the_postinstall_enables_the_timer(self):
+        self.assertIn("systemctl enable zient-installer-doctor.timer",
+                      read(LIVE / "mkosi.postinst.chroot"))
+
+    def test_the_installer_removes_it_from_the_installed_system(self):
+        cleanup = read(INSTALLER_LIVE / "usr/lib/zient/installer/zient-installer-cleanup")
+        self.assertIn("zient-installer-doctor.timer", cleanup)
+        self.assertIn("zient-installer-doctor.service", cleanup)
+
+
 class TheBootMenu(unittest.TestCase):
     def setUp(self):
         self.text = read(ISO / "grub.cfg")

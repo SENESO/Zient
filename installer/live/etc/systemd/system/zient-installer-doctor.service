@@ -1,0 +1,15 @@
+# Waits for the installer, and if it never opens, writes why to the serial
+# console. See the script it runs for the reasoning; this unit is only the
+# launch.
+#
+# It is started by a timer and not by graphical.target on purpose: the failure
+# this exists for is the session not coming up, and a unit wanted by a target
+# that never arrives never runs either. A timer runs whatever the boot did.
+
+[Unit]
+Description=Report why the installer did not open
+ConditionPathExists=/cdrom/casper/filesystem.squashfs
+
+[Service]
+Type=oneshot
+ExecStart=/usr/lib/zient/installer/zient-installer-doctor
