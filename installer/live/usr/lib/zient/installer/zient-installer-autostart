@@ -28,6 +28,36 @@ log() {
 
 log "started as uid $(id -u), HOME=${HOME:-unset}, PATH=${PATH:-unset}"
 
+# Two ways in, one of them always works. Started by the session's autostart
+# this runs as the live account, which cannot open a disk: block devices are
+# root:disk, mode 0660, and the installer has to write them. sudo would be the
+# obvious way up, but run 45 found /usr/bin/sudo in this image without its
+# setuid bit - "sudo must be owned by uid 0 and have the setuid bit set" - so
+# the medium also ships zient-installer.service, which PID1 starts as root.
+# Whichever runs first takes the lock below; the other says so and leaves.
+if [ "$(id -u)" -ne 0 ]; then
+    if sudo -n true 2>/dev/null; then
+        log "not root; re-running myself through sudo"
+        exec sudo -n -E "$0" "$@"
+    fi
+    log "not root and sudo is not usable here; leaving the installer to zient-installer.service"
+    exit 0
+fi
+
+# As root there is no session to inherit a display from, so wait for the
+# compositor's own socket and hand Qt the session's environment.
+i=0
+while [ "$i" -lt 60 ] && [ ! -S /run/user/1000/wayland-0 ]; do
+    sleep 2
+    i=$((i + 1))
+done
+log "the session's wayland socket after $((i * 2))s: $([ -S /run/user/1000/wayland-0 ] && echo present || echo missing)"
+export XDG_RUNTIME_DIR=/run/user/1000
+export WAYLAND_DISPLAY=wayland-0
+export DISPLAY=:0
+export XDG_SESSION_TYPE=wayland
+export DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/1000/bus
+
 MEDIUM=/cdrom/casper/filesystem.squashfs
 if [ ! -f "$MEDIUM" ] && ! grep -q 'boot=casper' /proc/cmdline 2>/dev/null; then
     log "no medium at $MEDIUM and no boot=casper on the command line; this is not a live session, so there is nothing to install"
@@ -97,6 +127,6 @@ log "starting the installer from $(command -v calamares)"
 # The environment is carried across so the window lands on the session that is
 # already on screen: XDG_RUNTIME_DIR and WAYLAND_DISPLAY for the compositor,
 # DISPLAY and XAUTHORITY for the XWayland fallback Qt is using here.
-sudo -n -E calamares --debug >> "$LOG" 2>&1
+calamares --debug >> "$LOG" 2>&1
 rc=$?
 log "calamares exited with status $rc"
