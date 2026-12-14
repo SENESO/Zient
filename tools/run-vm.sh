@@ -142,7 +142,7 @@ fi
 # nothing without it, so a machine someone is using never sees them.
 CAPTURE_FLAG=""
 if [ "$CAPTURE" -eq 1 ]; then
-    CAPTURE_FLAG="-fw_cfg name=opt/zient/capture,string=1"
+    CAPTURE_FLAG="-fw_cfg name=opt/zient/capture,string=1 -smbios type=1,serial=ZIENT-CAPTURE"
     say "this boot is a capture: the guest's autostart entries will open windows"
 fi
 

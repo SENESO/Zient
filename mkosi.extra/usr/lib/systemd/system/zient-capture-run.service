@@ -6,16 +6,18 @@ After=zient-capture-share.service systemd-user-sessions.service
 # It is a system unit, so it waits for the user session itself rather than
 # asking for a user target it cannot see.
 Requires=zient-capture-share.service
-# Gated on the share being requested, not on it having mounted: a mount that
-# failed has to say so on the console rather than leave this unit silently
-# skipped. /run/zient-share exists only when the host passed -virtfs, because
-# the share script creates it.
-ConditionPathExists=/run/zient-share
+# No condition: this unit always starts and the script decides what it can do,
+# because a condition that fails is a unit that is skipped in silence, and four
+# runs were spent guessing whether it had started at all.
 
 [Service]
 Type=oneshot
 User=zient
 Group=zient
+# The serial console is root:tty. Writing there is how this unit reports
+# anything at all when the share is not available.
+SupplementaryGroups=tty
+ExecStartPre=/bin/sh -c 'echo CAPTURE-RUN-STARTED >> /dev/ttyS0 || true' 
 TimeoutStartSec=900
 Environment=ZIENT_SHARE=/run/zient-share
 ExecStart=/usr/lib/zient/capture/zient-capture-run

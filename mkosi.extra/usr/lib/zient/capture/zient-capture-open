@@ -11,8 +11,14 @@
 # leaves behind. Without it, a machine someone is using never sees this.
 set -u
 
-MARKER=/sys/firmware/qemu_fw_cfg/by_name/opt/zient/capture/raw
-[ -r "$MARKER" ] || exit 0
+# Two markers, because one of them has to work: the SMBIOS serial is in
+# /sys/class/dmi/id on every guest, and the fw_cfg entry needs a kernel built
+# with CONFIG_FW_CFG_SYSFS. Run 86 opened nothing, which is what a marker check
+# that cannot succeed looks like.
+if ! grep -q 'ZIENT-CAPTURE' /sys/class/dmi/id/product_serial 2>/dev/null \
+   && [ ! -r /sys/firmware/qemu_fw_cfg/by_name/opt/zient/capture/raw ]; then
+    exit 0
+fi
 
 case ${1:-} in
     store) exec zient-store gui ;;

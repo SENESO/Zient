@@ -52,8 +52,8 @@ windows() {
 }
 
 if ! mountpoint -q "$SHARE"; then
-    stage "NO-SHARE $SHARE is not a mountpoint"
-    exit 1
+    printf 'CAPTURE-STAGE NO-SHARE %s is not a mountpoint\n' "$SHARE" > /dev/ttyS0 2>/dev/null || true
+    exit 0
 fi
 
 stage "start"
