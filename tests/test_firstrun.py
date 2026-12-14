@@ -204,6 +204,11 @@ class TheWindowControls(unittest.TestCase):
     def test_gtk_draws_none_of_them(self):
         self.assertIn("header.set_show_title_buttons(False)", self.source)
 
+    def test_the_header_bar_is_attached_to_the_window(self):
+        # A header bar that is built and never attached leaves GTK's own title
+        # bar on screen. That is what runs 75 to 94 photographed.
+        self.assertIn("self.set_titlebar(header)", self.source)
+
     def test_three_of_our_own_are_packed(self):
         self.assertIn('self.add_css_class("zient-light-%s" % action)', self.source)
         for action in ("close", "minimize", "maximize"):

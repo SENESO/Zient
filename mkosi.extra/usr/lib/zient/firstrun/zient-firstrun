@@ -134,6 +134,12 @@ class Wizard(Gtk.ApplicationWindow):
         # answer to a widget that fights the theme is not to use that widget.
         header.set_show_title_buttons(False)
         header.pack_start(self.window_controls())
+        # Attach it. Without this the bar below is built, filled, dumped into
+        # the capture share and then thrown away, and the window keeps GTK's own
+        # title bar: three grey circles with a white square on the third, which
+        # is exactly what runs 75 through 94 photographed while the theme, the
+        # button providers and the display provider were all blamed in turn.
+        self.set_titlebar(header)
 
         # One line of diagnosis, once per launch: what the header bar actually
         # contains, by CSS name and class. The third traffic light draws a white
