@@ -177,6 +177,9 @@ if [ -x /usr/lib/zient/capture/zient-capture-blurtest ]; then
     # frame was taken while the old wallpaper was still on screen.
     sleep 5
     stage "blur-test-wallpaper"
+    # Hold it. The host photographs the stage a second or two after it sees the
+    # line, and run 101 restored the wallpaper before the frame was taken.
+    sleep 10
     shot 8-blur-test-wallpaper.png
     /usr/lib/zient/capture/zient-capture-blurtest restore "$SHARE" >> "$SHARE/trace.txt" 2>&1 || true
     stage "blur-test-wallpaper-done"
