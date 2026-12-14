@@ -21,6 +21,32 @@ HWD = os.environ.get("ZIENT_HWD", "/usr/lib/zient/hwd/zient-hwd")
 TOKENS_PATH = os.environ.get("ZIENT_TOKENS", "/usr/share/zient/theme/tokens.json")
 
 
+# The reference colours, used when the tokens cannot be read. A traffic light
+# that falls back to grey is the bug these controls have had for five runs.
+WINDOW_CONTROL_FALLBACK = {
+    "close": "#FF625A",
+    "minimize": "#F6BD43",
+    "maximize": "#48C95F",
+}
+
+
+def window_control_colours(path=TOKENS_PATH):
+    """The three colours and the diameter for the painted controls.
+
+    The painted controls take their colours from here rather than from a
+    stylesheet, and fall back to the reference colours rather than to nothing:
+    an unreadable token file must not produce three grey circles again.
+    """
+    try:
+        with open(path, encoding="utf-8") as fh:
+            controls = json.load(fh)["window-controls"]
+        colours = {action: controls[action] for action in WINDOW_CONTROL_FALLBACK}
+        diameter = int(str(controls.get("diameter", "14px")).replace("px", ""))
+        return colours, diameter
+    except (OSError, ValueError, KeyError, TypeError):
+        return dict(WINDOW_CONTROL_FALLBACK), 14
+
+
 def window_control_css(action, path=TOKENS_PATH):
     """One window control's rule, built from the tokens, for one widget.
 

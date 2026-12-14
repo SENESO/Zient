@@ -205,7 +205,7 @@ class TheWindowControls(unittest.TestCase):
         self.assertIn("header.set_show_title_buttons(False)", self.source)
 
     def test_three_of_our_own_are_packed(self):
-        self.assertIn('button.add_css_class("zient-light-%s" % action)', self.source)
+        self.assertIn('self.add_css_class("zient-light-%s" % action)', self.source)
         for action in ("close", "minimize", "maximize"):
             self.assertIn('("%s"' % action, self.source)
         self.assertIn("toggle_maximized", self.source)
@@ -235,13 +235,23 @@ class TheWindowControlColours(unittest.TestCase):
             self.assertIn("min-width: %s" % self.controls["diameter"], css)
             self.assertIn("border-radius: %s" % self.controls["radius"], css)
 
-    def test_the_provider_is_attached_to_the_button(self):
-        self.assertIn("button.get_style_context().add_provider(", self.source)
-        self.assertIn("Gtk.STYLE_PROVIDER_PRIORITY_USER", self.source)
-        # A display-level provider is allowed as a second path, and it has to be
-        # at user priority. What must not come back is an application-priority
-        # provider: that is the one that lost to libadwaita in runs 75 and 77.
-        self.assertNotIn("STYLE_PROVIDER_PRIORITY_APPLICATION", self.source)
+    def test_the_controls_are_painted_not_styled(self):
+        # Runs 75, 77, 86, 88, 90, 91 and 92 all came back grey from stylesheet
+        # work. The controls are drawn now, so there is no provider to lose.
+        self.assertIn("class TrafficLight(Gtk.DrawingArea)", self.source)
+        self.assertIn("set_draw_func(self.draw)", self.source)
+        self.assertNotIn("button.get_style_context().add_provider(", self.source)
+
+    def test_the_painted_colours_come_from_the_tokens(self):
+        colours, diameter = fr.window_control_colours(self.TOKENS)
+        for action in ("close", "minimize", "maximize"):
+            self.assertEqual(colours[action], self.controls[action])
+        self.assertEqual(diameter, 14)
+
+    def test_a_missing_token_file_falls_back_to_the_reference_colours(self):
+        colours, diameter = fr.window_control_colours(ROOT / "no-such-tokens.json")
+        self.assertEqual(colours["close"], fr.WINDOW_CONTROL_FALLBACK["close"])
+        self.assertEqual(diameter, 14)
 
     def test_the_buttons_have_no_child_at_all(self):
         # The white square was a glyph drawn at full size; a button with no

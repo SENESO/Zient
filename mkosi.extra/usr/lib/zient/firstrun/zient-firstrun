@@ -6,6 +6,7 @@ tested without a desktop; this file only draws them.
 """
 
 import json
+import math
 import os
 import subprocess
 import sys
@@ -43,6 +44,68 @@ def _report_control(action, state):
             fh.write("control %s %s\n" % (action, state))
     except OSError:
         pass
+
+
+class TrafficLight(Gtk.DrawingArea):
+    """One window control, painted instead of styled.
+
+    Every earlier attempt drew these as Gtk.Buttons and asked a stylesheet to
+    colour them: the theme first, then a provider on the button, then a provider
+    on the display at user priority. Runs 86, 88, 90, 91 and 92 all came back
+    with three grey headerbar buttons and a white square on the third one. A
+    widget that fights the theme is not the widget to use, so this one has no
+    theme styling to lose: it paints a filled circle in the colour it was given
+    and nothing above it can repaint that.
+    """
+
+    def __init__(self, action, colour, handler, diameter=14):
+        super().__init__()
+        self.set_content_width(diameter)
+        self.set_content_height(diameter)
+        self.set_valign(Gtk.Align.CENTER)
+        self.set_tooltip_text(action.capitalize())
+        self.add_css_class("zient-light")
+        self.add_css_class("zient-light-%s" % action)
+        self.action = action
+        self.handler = handler
+        self.hover = False
+        self.diameter = diameter
+        self.colour = Gdk.RGBA()
+        self.colour.parse(colour)
+        self.set_draw_func(self.draw)
+        click = Gtk.GestureClick()
+        click.connect("pressed", lambda *_args: self.handler())
+        self.add_controller(click)
+        motion = Gtk.EventControllerMotion()
+        motion.connect("enter", self._on_enter)
+        motion.connect("leave", self._on_leave)
+        self.add_controller(motion)
+
+    def _on_enter(self, *_args):
+        self.hover = True
+        self.queue_draw()
+
+    def _on_leave(self, *_args):
+        self.hover = False
+        self.queue_draw()
+
+    def draw(self, _area, cr, width, height, _data=None):
+        radius = min(width, height) / 2.0
+        if radius <= 0:
+            return
+        red, green, blue, alpha = self.colour.red, self.colour.green, self.colour.blue, 1.0
+        if self.hover:
+            # A little darker on hover, the way the reference behaves.
+            red, green, blue = red * 0.85, green * 0.85, blue * 0.85
+        cr.set_source_rgba(red, green, blue, alpha)
+        cr.arc(width / 2.0, height / 2.0, radius, 0.0, 2.0 * math.pi)
+        cr.fill()
+        # The faint rim the reference has, so a light circle keeps its edge on a
+        # light title bar.
+        cr.set_source_rgba(0.0, 0.0, 0.0, 0.25)
+        cr.set_line_width(1.0)
+        cr.arc(width / 2.0, height / 2.0, radius - 0.5, 0.0, 2.0 * math.pi)
+        cr.stroke()
 
 
 class Wizard(Gtk.ApplicationWindow):
@@ -116,59 +179,22 @@ class Wizard(Gtk.ApplicationWindow):
         self.set_child(self.stack)
 
     def window_controls(self):
-        """Three buttons of our own: close, minimise, maximise.
+        """Three traffic lights: close, minimise, maximise.
 
-        Each one carries its own stylesheet, attached to the button itself. A
-        widget-level provider beats every application-level one, libadwaita's
-        included, so the colour cannot be lost to load order - which is what
-        happened to the application-level provider in runs 75 and 77. The
-        buttons have no child at all: the white square was a glyph drawn at
-        full size, and a button with nothing inside it has nothing to draw.
+        Painted, not styled. See TrafficLight: five runs of stylesheet work came
+        back grey, so these do not ask the theme for anything.
         """
-        # A display-level provider at user priority, above libadwaita's
-        # application stylesheet. A plain Gtk.Button takes its background from
-        # libadwaita at application priority (600), so a rule in the theme (200)
-        # loses no matter how specific it is - which is why the controls were
-        # grey in run 86 while the colours sat in the theme. The per-button
-        # provider below stays as the second path.
-        rules = "".join(
-            zientfirstrun.window_control_css(action) or ""
-            for action in ("close", "minimize", "maximize"))
-        display = Gdk.Display.get_default()
-        if rules and display is not None:
-            provider = Gtk.CssProvider()
-            provider.load_from_data(rules.encode("utf-8"))
-            Gtk.StyleContext.add_provider_for_display(
-                display, provider, Gtk.STYLE_PROVIDER_PRIORITY_USER)
-            _report_control("display", "css-ok")
-        else:
-            _report_control("display", "css-missing")
-
         box = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=8)
         box.add_css_class("zient-window-controls")
         box.set_valign(Gtk.Align.CENTER)
+        colours, diameter = zientfirstrun.window_control_colours()
         for action, handler in (
             ("close", self.close),
             ("minimize", self.minimize),
             ("maximize", self.toggle_maximized),
         ):
-            button = Gtk.Button()
-            button.add_css_class("zient-light")
-            button.add_css_class("zient-light-%s" % action)
-            button.set_size_request(14, 14)
-            button.set_tooltip_text(action.capitalize())
-            css = zientfirstrun.window_control_css(action)
-            # A control whose stylesheet did not load is a grey GTK button, and
-            # nothing on screen says so. Say it in the share, where the next
-            # photograph is read.
-            _report_control(action, "css-missing" if not css else "css-ok")
-            if css:
-                provider = Gtk.CssProvider()
-                provider.load_from_data(css.encode("utf-8"))
-                button.get_style_context().add_provider(
-                    provider, Gtk.STYLE_PROVIDER_PRIORITY_USER)
-            button.connect("clicked", lambda _button, call=handler: call())
-            box.append(button)
+            box.append(TrafficLight(action, colours[action], handler, diameter))
+            _report_control(action, "painted")
         return box
 
     def toggle_maximized(self):
