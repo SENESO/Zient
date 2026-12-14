@@ -149,7 +149,12 @@ jobs:
           # by 1001, "sudo: invalid configuration: /etc/sudoers must be owned by
           # root" - and /home belonged to 1001 too. The tree is read from here,
           # and the one file the next step writes is chowned there.
-          du -sh mkosi.output/zient-live | tee -a /tmp/live-build.txt
+          # As root: the tree belongs to root now, which is the point, and the
+          # private directories inside it are mode 0700 - a plain du as the
+          # runner stops at /var/log/private and fails the step. Run 51 built
+          # the filesystem perfectly and then failed here, which is how the
+          # ownership fix announced itself.
+          sudo du -sh mkosi.output/zient-live | tee -a /tmp/live-build.txt
           ls mkosi.output/zient-live/boot/ | head | tee -a /tmp/live-build.txt
 
       # The medium is Ubuntu's own live ISO with our filesystem inside it: their
