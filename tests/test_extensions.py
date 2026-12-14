@@ -302,7 +302,7 @@ class TheDumbPath(unittest.TestCase):
     there is something on screen to photograph.
     """
 
-    AUTOSTART = ROOT / "mkosi.extra/etc/xdg/autostart"
+    AUTOSTART = ROOT / "ci/autostart"
     OPENER = ROOT / "mkosi.extra/usr/lib/zient/capture/zient-capture-open"
     CAPTURE = ROOT / "tools/capture-screenshots.sh"
     RUNVM = ROOT / "tools/run-vm.sh"

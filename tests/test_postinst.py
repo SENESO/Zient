@@ -128,13 +128,15 @@ class FakeRoot(unittest.TestCase):
                           (EXTRA / "usr/lib/systemd/system").glob("*.service"))
         autostart = "\n".join(path.read_text() for path in
                               (EXTRA / "etc/xdg/autostart").glob("*.desktop"))
+        ci_autostart = "\n".join(path.read_text() for path in
+                                 (ROOT / "ci/autostart").glob("*.desktop"))
         for directory in sorted(p for p in LIB.iterdir() if p.is_dir()):
             for program in sorted(directory.iterdir()):
                 if not (program.is_file() and program.name.startswith("zient-")):
                     continue
                 path = "/usr/lib/zient/%s/%s" % (directory.name, program.name)
                 self.assertTrue(path in script or path in desktop or path in capture
-                                or path in units or path in autostart,
+                                or path in units or path in autostart or path in ci_autostart,
                                 "%s is shipped but nothing starts it: it has no command "
                                 "on PATH and no .desktop file" % program.name)
 

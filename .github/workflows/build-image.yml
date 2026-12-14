@@ -236,6 +236,12 @@ jobs:
           mark() { printf '%s %s\n' "$*" "$(date -u +%H:%M:%S)" >> ci-status.txt; }
           mark "start: build"
           set -o pipefail
+          # The capture's autostart entries are not part of a release image: a
+          # window that opens by itself is the kind of bug that makes a system
+          # feel untrustworthy. They are copied in here, for this build only.
+          install -d -m 0755 mkosi.extra/etc/xdg/autostart
+          install -m 0644 ci/autostart/*.desktop mkosi.extra/etc/xdg/autostart/
+          ls -l mkosi.extra/etc/xdg/autostart/ > ci-facts/autostart.txt 2>&1 || true
           # The floor is the script's own documented default, not the number
           # measured a minute ago: asking for exactly what exists fails the
           # build when a single gigabyte moves in between, which is what run 36
