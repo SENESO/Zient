@@ -145,6 +145,21 @@ shot 4-window.png
 shot 5-store.png
 shot 7-blur.png
 
+# The blur proof. Our own wallpaper is a dark gradient, and blur behind a dark
+# gradient looks exactly like translucency, which is why "is Blur my Shell
+# working" has stayed open while the extension reports ACTIVE. This stage puts
+# saturated colour behind the panel and the dock for one frame, then puts the
+# shipped wallpaper back. The frame's name says what it is, so nobody mistakes
+# it for the shipped look.
+stage "blur-test-wallpaper"
+if [ -x /usr/lib/zient/capture/zient-capture-blurtest ]; then
+    /usr/lib/zient/capture/zient-capture-blurtest set "$SHARE" >> "$SHARE/trace.txt" 2>&1 || true
+    sleep 3
+    shot 8-blur-test-wallpaper.png
+    /usr/lib/zient/capture/zient-capture-blurtest restore "$SHARE" >> "$SHARE/trace.txt" 2>&1 || true
+    stage "blur-test-wallpaper-done"
+fi
+
 # The motion clip, recorded straight into the share. Two windows open while it
 # records, so the clip has motion in it rather than a still desktop.
 stage "motion"
