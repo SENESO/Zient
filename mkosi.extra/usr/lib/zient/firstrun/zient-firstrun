@@ -25,7 +25,7 @@ try:
 
     gi.require_version("Gtk", "4.0")
     gi.require_version("Adw", "1")
-    from gi.repository import Adw, Gdk, Gtk
+    from gi.repository import Adw, Gdk, GLib, Gtk
 except (ImportError, ValueError) as error:  # pragma: no cover - needs a desktop
     print(zientfirstrun._("the first-run wizard needs GTK4 and libadwaita: %s") % error, file=sys.stderr)
     sys.exit(2)
@@ -60,8 +60,12 @@ class TrafficLight(Gtk.DrawingArea):
 
     def __init__(self, action, colour, handler, diameter=14):
         super().__init__()
+        # Both: the content size is the documented way, and the size request is
+        # the one the header bar honoured in run 95, where the tree listed the
+        # three widgets and the frame showed an empty title bar.
         self.set_content_width(diameter)
         self.set_content_height(diameter)
+        self.set_size_request(diameter, diameter)
         self.set_valign(Gtk.Align.CENTER)
         self.set_tooltip_text(action.capitalize())
         self.add_css_class("zient-light")
@@ -71,7 +75,10 @@ class TrafficLight(Gtk.DrawingArea):
         self.hover = False
         self.diameter = diameter
         self.colour = Gdk.RGBA()
-        self.colour.parse(colour)
+        if not self.colour.parse(colour):
+            # Impossible to miss in a photograph, and it says the parse failed
+            # rather than that the widget is missing.
+            self.colour.parse("#FF00FF")
         self.set_draw_func(self.draw)
         click = Gtk.GestureClick()
         click.connect("pressed", lambda *_args: self.handler())
@@ -141,6 +148,16 @@ class Wizard(Gtk.ApplicationWindow):
         # button providers and the display provider were all blamed in turn.
         self.set_titlebar(header)
 
+        # Once the window has been through a frame, say how big the lights
+        # actually are. A widget that is in the tree and allocated zero pixels
+        # looks exactly like a widget that never painted.
+        def report_sizes():
+            for light in self.lights:
+                _report_control(light.action, "alloc=%dx%d" % (light.get_width(), light.get_height()))
+            return False
+
+        GLib.timeout_add(1500, report_sizes)
+
         # One line of diagnosis, once per launch: what the header bar actually
         # contains, by CSS name and class. The third traffic light draws a white
         # square that no selector in the theme reaches, and two runs have now
@@ -194,12 +211,15 @@ class Wizard(Gtk.ApplicationWindow):
         box.add_css_class("zient-window-controls")
         box.set_valign(Gtk.Align.CENTER)
         colours, diameter = zientfirstrun.window_control_colours()
+        self.lights = []
         for action, handler in (
             ("close", self.close),
             ("minimize", self.minimize),
             ("maximize", self.toggle_maximized),
         ):
-            box.append(TrafficLight(action, colours[action], handler, diameter))
+            light = TrafficLight(action, colours[action], handler, diameter)
+            self.lights.append(light)
+            box.append(light)
             _report_control(action, "painted")
         return box
 
