@@ -46,7 +46,7 @@ mkdir -p /cdrom 2>/dev/null || true
 # --- the installer's own files --------------------------------------------
 for f in /usr/lib/zient/installer/zient-installer-autostart \
          /usr/lib/zient/installer/zient-installer-cleanup \
-         /usr/share/initramfs-tools/scripts/zient-live \
+         /usr/share/initramfs-tools/scripts/zient \
          /usr/share/initramfs-tools/hooks/zient-live; do
     [ -f "$f" ] || { say "ERROR: $f is missing: the ExtraTrees in mkosi.profiles/live did not land"; exit 1; }
     chmod 0755 "$f"

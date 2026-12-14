@@ -1,0 +1,142 @@
+"""The live medium: what the ISO is made of, and what it boots.
+
+Every failure this file guards against was a real one, in this order:
+  * the ISO was never built at all, so "the installer" was a set of YAML files
+  * mkosi built its own initrd after the live postinstall had built the one
+    with the live-boot script in it, so the medium booted a kernel with no
+    root to mount
+  * casper panicked at three seconds because `modprobe -b overlay` fails when
+    overlayfs is not in the initrd (launchpad 2055021)
+
+None of these are visible from the Calamares configuration, which is why they
+are checked here: the medium is its own piece of the product.
+"""
+
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+LIVE = ROOT / "mkosi.profiles/live"
+INSTALLER_LIVE = ROOT / "installer/live"
+ISO = ROOT / "iso"
+
+
+def read(path):
+    return Path(path).read_text(encoding="utf-8")
+
+
+class TheLiveProfile(unittest.TestCase):
+    def setUp(self):
+        self.text = read(LIVE / "mkosi.conf")
+
+    def test_it_builds_a_directory_and_not_a_disk_image(self):
+        self.assertIn("Format=directory", self.text)
+        self.assertIn("Bootable=no", self.text)
+
+    def test_it_carries_the_installer_the_live_files_and_the_update_units(self):
+        self.assertIn("ExtraTrees=../../installer/calamares:/", self.text)
+        self.assertIn("ExtraTrees=../../installer/live:/", self.text)
+        self.assertIn("ExtraTrees=../../repo/units:/", self.text)
+
+    def test_it_installs_calamares(self):
+        self.assertIn("calamares", self.text)
+
+    def test_the_postinstall_runs_inside_the_image(self):
+        # mkosi decides by file name: mkosi.postinst runs on the build host with
+        # the image at $BUILDROOT, mkosi.postinst.chroot runs with the image as
+        # the root. The live script writes /etc/casper.conf and rebuilds the
+        # initrd, so it has to be the second kind.
+        self.assertTrue((LIVE / "mkosi.postinst.chroot").is_file())
+        self.assertFalse((LIVE / "mkosi.postinst").exists())
+
+
+class TheLiveBoot(unittest.TestCase):
+    def test_the_initramfs_hook_and_script_exist_and_are_executable(self):
+        for path in (INSTALLER_LIVE / "usr/share/initramfs-tools/hooks/zient-live",
+                     INSTALLER_LIVE / "usr/share/initramfs-tools/scripts/zient"):
+            self.assertTrue(path.is_file(), path)
+            self.assertTrue(path.stat().st_mode & 0o111, "%s is not executable" % path)
+
+    def test_the_script_defines_mountroot(self):
+        # initramfs-tools runs mountroot() instead of its own when the kernel
+        # command line names this script with boot=.
+        self.assertIn("mountroot()", read(INSTALLER_LIVE / "usr/share/initramfs-tools/scripts/zient"))
+
+    def test_the_script_says_what_it_is_doing_through_the_kernel_log(self):
+        # mountroot's stdout is redirected by initramfs-tools, so echo is a
+        # message nobody sees and a failed boot is a black screen.
+        self.assertIn("/dev/kmsg", read(INSTALLER_LIVE / "usr/share/initramfs-tools/scripts/zient"))
+
+    def test_the_filesystems_the_medium_mounts_are_in_the_initrd(self):
+        # This is the casper fix as well as ours: casper runs
+        # `modprobe -b overlay || panic`, and a module that is not in the initrd
+        # makes that panic before anything is mounted.
+        modules = read(INSTALLER_LIVE / "etc/initramfs-tools/modules")
+        for name in ("overlay", "squashfs", "loop"):
+            self.assertIn(name, modules.split("\n"), "%s is not in the initrd" % name)
+
+
+class TheBootMenu(unittest.TestCase):
+    def setUp(self):
+        self.text = read(ISO / "grub.cfg")
+
+    def test_every_entry_boots_the_live_kernel_and_initrd(self):
+        entries = [line for line in self.text.splitlines() if line.strip().startswith("linux ")]
+        self.assertGreaterEqual(len(entries), 1)
+        for line in entries:
+            self.assertIn("/casper/vmlinuz", line)
+            self.assertIn("boot=", line, "an entry with no boot= has no mountroot")
+        self.assertEqual(self.text.count("initrd /casper/initrd.img"), len(entries))
+
+    def test_the_boot_word_names_a_script_that_exists(self):
+        # initramfs-tools' init runs `. /scripts/${BOOT}`, and sourcing a file
+        # that is not there makes the init shell exit 2, which the kernel
+        # reports as "Attempted to kill init! exitcode=0x00000200" with no
+        # other message. The name in the command line and the name of the file
+        # are the same word or the medium does not boot.
+        scripts = {path.name for path in (INSTALLER_LIVE / "usr/share/initramfs-tools/scripts").iterdir()}
+        words = set()
+        for line in self.text.splitlines():
+            for word in line.split():
+                if word.startswith("boot="):
+                    words.add(word.split("=", 1)[1])
+        self.assertTrue(words)
+        for word in words:
+            self.assertIn(word, scripts, "boot=%s has no /scripts/%s in the initrd" % (word, word))
+
+    def test_the_console_is_the_screen_and_the_serial_port(self):
+        # The screen is what a person sees; the serial port is what a run that
+        # failed can be read from. One without the other is either a silent
+        # machine or an unreadable one.
+        for line in self.text.splitlines():
+            if line.strip().startswith("linux "):
+                self.assertIn("console=tty0", line)
+                self.assertIn("console=ttyS0", line)
+
+
+class TheIsoBuilder(unittest.TestCase):
+    def setUp(self):
+        self.text = read(ISO / "build-iso.sh")
+
+    def test_it_boots_the_initrd_the_postinstall_built(self):
+        # mkosi builds its own initrd after the postinstall scripts run, so the
+        # medium boots a copy under a name nothing else writes.
+        self.assertIn("initrd.img-live", self.text)
+
+    def test_it_refuses_an_iso_without_a_live_boot_script(self):
+        self.assertIn("scripts/(casper|zient)", self.text)
+
+    def test_it_checks_both_boot_images_are_on_the_iso(self):
+        self.assertIn("El Torito", self.text)
+        self.assertIn("EFI boot image", self.text)
+
+    def test_it_puts_the_squashfs_where_the_installer_reads_it(self):
+        # installer/calamares/etc/calamares/modules/unpackfs.conf names
+        # /cdrom/casper/filesystem.squashfs; this is where it comes from.
+        self.assertIn("casper/filesystem.squashfs", self.text)
+        unpackfs = read(ROOT / "installer/calamares/etc/calamares/modules/unpackfs.conf")
+        self.assertIn("/cdrom/casper/filesystem.squashfs", unpackfs)
+
+
+if __name__ == "__main__":
+    unittest.main()

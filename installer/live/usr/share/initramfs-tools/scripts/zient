@@ -4,16 +4,29 @@
 #
 # casper is Ubuntu's script for this, and this does the same two mounts in the
 # same order - the squashfs read-only, then a writable tmpfs layered over it -
-# because casper's version cannot boot a kernel whose overlayfs is built in.
-# It runs `modprobe -b overlay || panic "/cow format specified as 'overlay' and
-# no support found"`, and modprobe returns non-zero when there is no module to
-# load, so the medium panics at three seconds with "Attempted to kill init"
-# (launchpad bug 2055021, confirmed against 26.04 in the bug itself). A live
-# medium that cannot start because a filesystem is compiled in is not something
-# to inherit.
+# because casper's version cannot boot this kernel. It runs
+# `modprobe -b overlay || panic "/cow format specified as 'overlay' and no
+# support found"`, and the medium dies at three seconds with "Attempted to kill
+# init! exitcode=0x00000100".
+#
+# Two fixes were tried before this file, in this order:
+#   1. overlay, squashfs and loop listed in /etc/initramfs-tools/modules, so
+#      casper's modprobe has something to find. It still panicked at 3.4
+#      seconds with the same exit status. (launchpad bug 2055021, confirmed
+#      against 26.04 in the bug itself)
+#   2. this script.
+# The modules stay listed, because this script mounts the same three filesystems
+# and they have to be in the initrd either way.
 #
 # initramfs-tools runs this file's mountroot() instead of its own when the
 # kernel command line says boot=zient, which is what iso/grub.cfg says.
+#
+# The name matters to the byte: initramfs-tools' init runs `. /scripts/${BOOT}`,
+# and sourcing a file that is not there makes the init shell exit with status 2
+# - which the kernel reports as "Attempted to kill init! exitcode=0x00000200"
+# at three seconds, with no message of any kind. That is why this file is called
+# zient and not zient-live, and why the name in the command line is the same
+# word.
 #
 # Everything it prints goes to the console, which is how a medium that fails to
 # boot explains itself instead of showing a black screen.

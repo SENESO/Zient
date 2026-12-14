@@ -13,7 +13,7 @@
 #      and on one without it.
 #
 # Options:
-#   --rootfs DIR        the tree mkosi built (default mkosi.output/zient-live)
+#   --rootfs DIR        the tree mkosi built (default mkosi.output/zient)
 #   --out FILE          the ISO to write (default mkosi.output/zient-installer.iso)
 #   --repo-url URL      point the image's apt at this Zient repository and turn
 #                       it on. Without it the image ships the template only, the
@@ -75,7 +75,7 @@ initrd="$ROOTFS/boot/initrd.img-live"
 [ -f "$initrd" ] || initrd="$ROOTFS/boot/initrd.img-$kver"
 [ -f "$initrd" ] || die "no initrd for $kver: the live postinst did not build one"
 if command -v lsinitramfs >/dev/null 2>&1; then
-    lsinitramfs "$initrd" 2>/dev/null | grep -Eq 'scripts/(casper|zient-live)' \
+    lsinitramfs "$initrd" 2>/dev/null | grep -Eq 'scripts/(casper|zient)' \
         || die "$initrd has neither casper nor the live boot script; the ISO would boot to a kernel panic"
     say "$(basename "$initrd") carries a live boot script"
 fi
