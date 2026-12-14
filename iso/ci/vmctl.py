@@ -360,6 +360,17 @@ def do_ocr(qmp, args):
     return 0
 
 
+def screen_words(words):
+    """What the screen says, and roughly where: one page's fingerprint.
+
+    Two different installer pages never have the same words in the same places,
+    so a comparison of this before and after a click answers "did the page
+    turn?" without needing a marker word for every page.
+    """
+    return tuple(sorted((w["text"].strip().lower(), w["x"] // 24, w["y"] // 24)
+                        for w in words))
+
+
 def do_clicktext(qmp, args):
     ppm = "/tmp/vmctl-find.ppm"
     png = "/tmp/vmctl-find.png"
@@ -368,15 +379,45 @@ def do_clicktext(qmp, args):
         write_png(png, width, height, pixels)
         words = ocr_words(png)
         hit = find(words, args.text, args.nth)
-        if hit:
+        if not hit:
+            print("attempt %d: no %r on screen yet (%d words read)" % (attempt, args.text, len(words)))
+            time.sleep(args.wait)
+            continue
+        before = screen_words(words)
+        for press in range(1, args.clicks + 1):
             x, y = hit["x"] + args.dx, hit["y"] + args.dy
-            print("found %r at %d,%d (conf %.0f); clicking %d,%d"
-                  % (hit["text"], hit["x"], hit["y"], hit["confidence"], x, y))
+            print("found %r at %d,%d (conf %.0f); clicking %d,%d%s"
+                  % (hit["text"], hit["x"], hit["y"], hit["confidence"], x, y,
+                     "" if press == 1 else " (press %d)" % press))
             click_at(qmp, x, y, width, height)
             time.sleep(args.settle)
-            return 0
-        print("attempt %d: no %r on screen yet (%d words read)" % (attempt, args.text, len(words)))
-        time.sleep(args.wait)
+            width, height, pixels, colours = grab(qmp, ppm)
+            write_png(png, width, height, pixels)
+            words = ocr_words(png)
+            if screen_words(words) != before:
+                print("the screen changed")
+                return 0
+            # The page did not turn. Two things do that, and both want another
+            # press rather than a different approach:
+            #
+            # 1. The window was still settling when the picture was read. Run 57
+            #    found "Next" at 998,619 and clicked it, but by then the window
+            #    had grown 28 pixels and dropped 21, so the click landed 46
+            #    pixels above the button - on the window background.
+            # 2. The first click on a window that does not have the focus is
+            #    spent giving it the focus. Run 57's buttons also never showed
+            #    the default button's accent, which Qt only draws for an active
+            #    window, and Enter did nothing either: nothing in that window had
+            #    the keyboard.
+            #
+            # So read the screen again and press again where the word is now.
+            hit = find(words, args.text, args.nth)
+            if not hit:
+                print("clicked %r and the screen did not change" % args.text)
+                return 1
+        print("clicked %r %d times and the screen never changed" % (args.text, args.clicks),
+              file=sys.stderr)
+        return 1
     print("never found %r on screen" % args.text, file=sys.stderr)
     return 1
 
@@ -444,6 +485,7 @@ def main(argv=None):
     p_ct.add_argument("--retry", type=int, default=12)
     p_ct.add_argument("--wait", type=int, default=5)
     p_ct.add_argument("--settle", type=float, default=1.5)
+    p_ct.add_argument("--clicks", type=int, default=3)
 
     p_type = sub.add_parser("type", help="type a string")
     p_type.add_argument("--qmp", required=True)
