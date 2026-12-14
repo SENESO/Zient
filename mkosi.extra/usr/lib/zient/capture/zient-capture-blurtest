@@ -87,10 +87,15 @@ set)
     # alone has not changed a single frame in three runs: the setting is right
     # and the shell does not repaint, so this gives the dock something it cannot
     # miss to blur. The dock floats above windows, which is what makes it work.
+    # A second nudge at the shell: picture-uri alone has not repainted the
+    # desktop in three runs, and a change to picture-options is the other thing
+    # the background manager listens to.
+    as_user gsettings set org.gnome.desktop.background picture-options "'zoom'" 2>/dev/null || true
     if [ -x "$PREVIEW" ]; then
-        as_user "$PREVIEW" view "$IMAGE" >/dev/null 2>&1 &
+        as_user "$PREVIEW" view "$IMAGE" >> "$SHARE/preview.log" 2>&1 &
         echo $! > "$PIDFILE"
-        echo "blurtest: preview started as $(cat "$PIDFILE")"
+        sleep 2
+        echo "blurtest: preview started as $(cat "$PIDFILE"), running: $(pgrep -c -f zient-preview 2>/dev/null || echo 0)"
     fi
     ;;
 restore)
