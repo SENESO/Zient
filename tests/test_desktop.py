@@ -38,6 +38,13 @@ class TheDockApplications(unittest.TestCase):
     def setUp(self):
         self.values = sections(DESKTOP)["org/gnome/shell"]
 
+    # The file manager is Nautilus, themed by WhiteSur. One machine has one
+    # file manager; io.zient.Files stays installed only for the package
+    # inspection Nautilus cannot do, and is not the door to the filesystem.
+    # This is the one favourite that is not ours, and it is named here rather
+    # than allowed by a pattern.
+    THEIRS = {"org.gnome.Nautilus.desktop"}
+
     def test_the_favourites_are_ours(self):
         # Ubuntu's list is Firefox, Thunderbird, Files, Software and Help. None
         # of those is an application Zient ships, and their icons are the ones
@@ -45,11 +52,21 @@ class TheDockApplications(unittest.TestCase):
         favourites = re.findall(r"'([^']+)'", self.values["favorite-apps"])
         self.assertTrue(favourites)
         for name in favourites:
+            if name in self.THEIRS:
+                continue
             self.assertTrue(name.startswith("io.zient."), "%s is not ours" % name)
+
+    def test_the_only_borrowed_favourite_is_the_file_manager(self):
+        favourites = re.findall(r"'([^']+)'", self.values["favorite-apps"])
+        borrowed = [name for name in favourites if not name.startswith("io.zient.")]
+        self.assertEqual(borrowed, ["org.gnome.Nautilus.desktop"])
 
     def test_every_favourite_is_installed_with_an_icon(self):
         favourites = re.findall(r"'([^']+)'", self.values["favorite-apps"])
         for name in favourites:
+            if name in self.THEIRS:
+                # Installed by its own package, with its own icon theme.
+                continue
             entry = APPS / name
             self.assertTrue(entry.is_file(), "%s has no desktop entry" % name)
             body = entry.read_text(encoding="utf-8")
