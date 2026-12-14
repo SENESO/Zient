@@ -56,3 +56,38 @@ class TheCaptureImage(unittest.TestCase):
     def test_the_host_asks_for_a_capture(self):
         self.assertIn("-fw_cfg name=opt/zient/capture,string=1",
                       (ROOT / "tools/run-vm.sh").read_text(encoding="utf-8"))
+
+
+class TheCaptureSequence(unittest.TestCase):
+    """Run 109's frames, read back as rules about the sequence itself."""
+
+    RUN = (ROOT / "mkosi.extra/usr/lib/zient/capture/zient-capture-run").read_text(encoding="utf-8")
+    WIZARD_APP = ROOT / "mkosi.extra/usr/share/applications/io.zient.FirstRun.desktop"
+    WIZARD_AUTOSTART = ROOT / "mkosi.extra/etc/xdg/autostart/io.zient.FirstRun.desktop"
+
+    def test_only_one_store_window_is_opened(self):
+        # The autostart entry already opens one; a second launch put two windows
+        # on the screen, and run 109's frame shows the back one ghosting out
+        # from behind the front one.
+        self.assertIn("if ! pgrep -f 'zient-store gui'", self.RUN)
+
+    def test_the_blur_stage_reuses_that_window(self):
+        self.assertNotIn("ZIENT_MAXIMIZE=1 zient-store gui", self.RUN)
+        self.assertIn("/io/zient/Store/window/1 maximize", self.RUN)
+
+    def test_the_wizard_is_quit_through_an_action(self):
+        # org.freedesktop.Application has no Quit method; run 109's trace says so.
+        self.assertNotIn("org.freedesktop.Application.Quit", self.RUN)
+        self.assertIn('org.gtk.Actions.Activate quit', self.RUN)
+
+    def test_a_capture_turns_notification_banners_off(self):
+        opener = OPENER.read_text(encoding="utf-8")
+        self.assertIn("org.gnome.desktop.notifications show-banners false", opener)
+
+    def test_the_wizard_does_not_ask_to_be_announced(self):
+        # A "Welcome to Zient is ready" banner across the store's title bar is
+        # the shell announcing the wizard, and in the photograph it reads as the
+        # store interrupting itself.
+        for path in (self.WIZARD_APP, self.WIZARD_AUTOSTART):
+            text = path.read_text(encoding="utf-8")
+            self.assertIn("StartupNotify=false", text, path.name)

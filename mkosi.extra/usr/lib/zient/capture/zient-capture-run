@@ -159,7 +159,13 @@ shot 2-desktop.png
 # The store, started here rather than by the session, and photographed once it
 # has drawn.
 stage "open-store"
-systemd-run --user --collect --unit=zient-capture-store zient-store gui >/dev/null 2>&1
+# One store, not two. The capture autostart entry already opens the store 20 s
+# after login on the dumb path; starting another here put two store windows on
+# the screen, and run 109's frame shows the second one's card grid ghosting out
+# from behind the front window.
+if ! pgrep -f 'zient-store gui' >/dev/null 2>&1; then
+    systemd-run --user --collect --unit=zient-capture-store zient-store gui >/dev/null 2>&1
+fi
 sleep 10
 # The store is the window the design is judged on, and the wizard was sitting on
 # top of it in run 107. Quit the wizard, raise the store, then photograph it.
@@ -180,16 +186,17 @@ shot 7-blur.png
 # The blur proof, without changing any setting: the dock floats over a window
 # that fills the screen, so whatever the window shows is what the dock has to
 # blur. Wayland gives no way to resize another application's window, so the
-# store is asked to maximize itself through an environment variable that only
-# this stage sets.
+# store is asked, through its own action, to fill the screen. A second store
+# process would have given the dock two windows to sit over, which is not the
+# picture this stage is for.
 stage "blur-over-window"
-ZIENT_MAXIMIZE=1 zient-store gui >> "$SHARE/trace.txt" 2>&1 &
-sleep 8
+activate io.zient.Store /io/zient/Store/window/1 maximize
+sleep 4
+pgrep -af zient-store >> "$SHARE/windows.txt" 2>>"$SHARE/trace.txt"
 stage "blur-window-up"
 # The host photographs the stage a second or two after it sees the line.
 sleep 10
 shot 8-blur-over-window.png
-pkill -f 'zient-store gui' 2>/dev/null || true
 stage "blur-over-window-done"
 
 stage "motion"

@@ -8,5 +8,8 @@ Exec=/usr/lib/zient/firstrun/zient-firstrun
 Icon=zient-logo
 Terminal=false
 NoDisplay=true
+# No startup notification: the shell turns a slow launch into a "X is ready"
+# banner, and the first-run wizard is exactly a slow launch.
+StartupNotify=false
 X-GNOME-Autostart-enabled=true
 OnlyShowIn=GNOME;

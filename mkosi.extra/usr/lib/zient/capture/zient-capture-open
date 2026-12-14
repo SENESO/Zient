@@ -30,6 +30,13 @@ fi
 printf 'opener %s %s\n' "${1:-none}" "$(date -u +%H:%M:%S)" \
     >> /run/zient-share/opener.txt 2>/dev/null || true
 
+# A capture has no business showing notification banners. Run 109's store frame
+# has a "Welcome to Zient is ready" banner sitting across the title bar, which
+# is the shell announcing the wizard, not anything the store did; in the
+# photograph it reads as the store interrupting itself. This runs before the
+# windows open, so nothing is left over the window we came to photograph.
+gsettings set org.gnome.desktop.notifications show-banners false 2>/dev/null || true
+
 # Run the program rather than exec it, so its exit code and its stderr land in
 # the share. Run 90's marker says the store was asked to open and no store
 # window ever appeared, and a program that exits at once leaves no other trace.
