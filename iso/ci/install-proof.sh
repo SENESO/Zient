@@ -65,6 +65,12 @@ shot() {
     name=$1
     $VMCTL shot --qmp "$QMP" --out "$OUT/$name" --retry 3 --wait 3 || \
         say "WARNING: $name did not draw"
+    # Published as it is taken, not at the end of the stage: a stage that runs
+    # for twenty minutes and then fails is twenty minutes of not knowing what
+    # the guest was doing.
+    if [ -n "${TOKEN:-}" ] && [ -f "$OUT/$name" ]; then
+        "$HERE/publish.sh" "photo-$name" "$OUT/$name" >/dev/null 2>&1 || true
+    fi
 }
 
 # Click the word, and say what is on screen afterwards. Every screen in the
