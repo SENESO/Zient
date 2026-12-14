@@ -105,8 +105,14 @@ rm -rf "$TREE"
 mkdir -p "$TREE/casper" "$TREE/boot/grub" "$TREE/.disk"
 
 say "compressing the live filesystem (this is the slow step)"
+# zstd because it is what the rest of the image uses and because it unpacks
+# fast enough on a slow machine that the live session starts in seconds. Level
+# 12 rather than 19: the difference is a few percent of the ISO and about
+# fifteen minutes of every build, and the build is run far more often than the
+# ISO is downloaded.
 mksquashfs "$ROOTFS" "$TREE/casper/filesystem.squashfs" \
-    -comp zstd -Xcompression-level 19 -b 262144 \
+    -comp zstd -Xcompression-level 12 -b 262144 \
+    -processors "$(nproc)" \
     -noappend -no-progress -wildcards \
     -e './proc/*' -e './sys/*' -e './dev/*' -e './run/*' -e './tmp/*' \
     -e './var/cache/apt/*' -e './var/lib/apt/lists/*' \
