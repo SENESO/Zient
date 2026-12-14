@@ -159,24 +159,23 @@ SESSION="export XDG_RUNTIME_DIR=/run/user/1000 WAYLAND_DISPLAY=wayland-0 DBUS_SE
 # chardev serves one client at a time, so the login and both launches share it.
 # Each launch prints the application's own log and whether it is still running,
 # because "nothing appeared" is not a diagnosis.
-say "logging in on the serial console and starting Files, then the store"
-# -u because stdout to a file is block-buffered: a session that is killed with
-# the step leaves an empty log, which is what happened to run 36's evidence.
+# One connection, one command: only the first command of a session has ever
+# survived to the published log, so everything the run needs to say is said in
+# that one line, starting with the thing that matters most. The store is
+# started with 'gui', which is the subcommand that opens a window; 'zient-store'
+# on its own prints its usage and exits.
+say "logging in on the serial console and starting the store"
 python3 -u "$HERE/vm-console.py" "$CONSOLE_SOCK" --login zient:zient \
-    --run "systemctl is-system-running; systemctl --failed --no-pager | head -20" --settle 1 \
-    --run "journalctl -u zient-firstboot --no-pager -n 30 2>&1 | tail -30" --settle 1 \
-    --run "loginctl list-sessions; echo '--- session env'; systemctl show-environment --user 2>/dev/null | head -20" --settle 1 \
-    --run "$SESSION; export XDG_CURRENT_DESKTOP=GNOME XDG_SESSION_TYPE=wayland; setsid zient-files-gui >/tmp/zient-files.log 2>&1 </dev/null & sleep 8; echo '--- files log'; cat /tmp/zient-files.log 2>/dev/null; echo '--- running?'; pgrep -af zient-files-gui || echo none" --settle 12 \
-    --run "pkill -f zient-files-gui; $SESSION; export XDG_CURRENT_DESKTOP=GNOME XDG_SESSION_TYPE=wayland; setsid zient-store gui >/tmp/zient-store.log 2>&1 </dev/null & sleep 10; echo '--- store log'; cat /tmp/zient-store.log 2>/dev/null; echo '--- running?'; pgrep -af "zient-store" || echo none" --settle 22 \
+    --run "echo '--- firstboot log'; cat /var/lib/zient/firstboot.log 2>/dev/null | tail -25; echo '--- store'; $SESSION; export XDG_CURRENT_DESKTOP=GNOME XDG_SESSION_TYPE=wayland; setsid zient-store gui >/tmp/zient-store.log 2>&1 </dev/null & sleep 12; echo '--- store log'; cat /tmp/zient-store.log 2>/dev/null | tail -25; echo '--- running?'; pgrep -af 'zient-store' || echo none" --settle 12 \
     2>&1 | sed "s/${ESC}\[[0-9;?]*[a-zA-Z]//g" > "$OUT_DIR/console-session.log" &
 CONSOLE_PID=$!
 
 sleep 16
 shot 4-window.png 5 8 || true
-sleep 34
+sleep 12
 shot 5-store.png 5 8 || true
 wait "$CONSOLE_PID" 2>/dev/null || say "WARNING: the console session ended with an error; see console-session.log"
-[ -f "$OUT_DIR/console-session.log" ] && tail -40 "$OUT_DIR/console-session.log" | sed 's/^/    /'
+[ -f "$OUT_DIR/console-session.log" ] && tail -50 "$OUT_DIR/console-session.log" | sed 's/^/    /'
 
 say "guest run state at the end: $(monitor_cmd 'info status' | tr '\n' ' ')"
 say "screenshots in $OUT_DIR"
