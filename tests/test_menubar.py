@@ -98,10 +98,27 @@ class TheExtension(unittest.TestCase):
         self.assertRegex(STYLESHEET, r"background-color:\s*rgba\(")
         self.assertRegex(STYLESHEET, r"\.zient-appmenu-name\s*\{[^}]*font-weight:\s*600")
 
-    def test_it_does_not_pretend_to_read_the_application_menus(self):
-        # The study asks for the app's menus; we ship the two commands the shell
-        # can perform, and the doc has to say so rather than implying parity.
-        self.assertIn("does **not** read", DOC.read_text(encoding="utf-8"))
+    def test_the_menus_come_from_the_window_actions(self):
+        # Edit and View exist because the focused window publishes the actions
+        # behind them, and the doc has to say where they come from.
+        doc = DOC.read_text(encoding="utf-8")
+        self.assertIn("org.gtk.Actions", doc)
+        self.assertIn("org.gtk.Menus", doc)
+
+    def test_edit_and_view_are_built_from_what_is_offered(self):
+        for action in ("text.undo", "text.redo", "clipboard.cut", "clipboard.copy",
+                       "clipboard.paste", "selection.select-all",
+                       "view-all", "view-installed", "view-updates", "focus-search"):
+            self.assertIn("'%s'" % action, SOURCE, action)
+        # Nothing is offered that the window did not say it has.
+        self.assertIn("names.includes(action)", SOURCE)
+
+    def test_an_application_with_no_actions_gets_no_menus(self):
+        # The callback is skipped when the focus moved, and an empty answer
+        # adds nothing: both are the guard against a dead menu.
+        self.assertIn("if (this._app !== app || !this._menus)", SOURCE)
+        self.assertIn("if (edit.length)", SOURCE)
+        self.assertIn("if (view.length)", SOURCE)
 
 
 class TheDefault(unittest.TestCase):
@@ -117,7 +134,9 @@ class TheArabic(unittest.TestCase):
     def test_the_catalogue_has_every_string_the_extension_asks_for(self):
         body = PO.read_text(encoding="utf-8")
         for msgid in ("Application menu", "New Window", "Quit", "File", "Window",
-                      "Close Window", "Minimize", "Zoom", "Full Screen"):
+                      "Close Window", "Minimize", "Zoom", "Full Screen",
+                      "Edit", "View", "Undo", "Redo", "Cut", "Copy", "Paste",
+                      "Select All", "All apps", "Installed", "Updates", "Search"):
             self.assertIn('msgid "%s"' % msgid, body)
 
     def test_each_one_is_actually_translated(self):

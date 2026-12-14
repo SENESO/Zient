@@ -468,34 +468,41 @@ def run(argv=None, catalog_path=None, page=None):
 
         search.connect("changed", on_search)
 
-        all_row = Gtk.ListBoxRow()
-        all_row.section = None
-        all_row.set_child(Gtk.Label(label=_("All apps"), xalign=0, margin_start=6, margin_end=6))
-        sidebar.append(all_row)
-
-        for label_text, handler in ((_("Installed"), show_installed), (_("Updates"), show_updates)):
-            row = Gtk.ListBoxRow()
-            row.section = None
-            row.set_child(Gtk.Label(label=label_text, xalign=0, margin_start=6, margin_end=6))
-            sidebar.append(row)
-            row.handler = handler
-
         icons = Gtk.IconTheme.get_for_display(window.get_display())
-        for row_data in storeview.section_rows(catalog):
-            label = _("%s (%d)") % (row_data["name"], row_data["count"])
+
+        def sidebar_row(label_text, icon_name):
+            """A row is a symbol and a label, the way every row in the study is.
+
+            One builder for all of them, so no row is left without a symbol and
+            the console line about the icon covers every name the window asks
+            for, not only the sections.
+            """
             row = Gtk.ListBoxRow()
             line = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=8)
             line.add_css_class("zient-sidebar-row")
-            symbol = Gtk.Image.new_from_icon_name(row_data["icon"])
+            symbol = Gtk.Image.new_from_icon_name(icon_name)
             symbol.set_pixel_size(16)
             line.append(symbol)
-            line.append(Gtk.Label(label=label, xalign=0))
+            line.append(Gtk.Label(label=label_text, xalign=0))
             row.set_child(line)
+            print("ZIENT-ICONS %s %s" % (
+                icon_name, "ok" if icons.has_icon(icon_name) else "MISSING"), file=sys.stderr)
+            return row
+
+        all_row = sidebar_row(_("All apps"), storeview.SECTION_ICONS["all"])
+        all_row.section = None
+        sidebar.append(all_row)
+
+        installed_row = sidebar_row(_("Installed"), storeview.SECTION_ICONS["installed"])
+        updates_row = sidebar_row(_("Updates"), storeview.SECTION_ICONS["updates"])
+        for row, handler in ((installed_row, show_installed), (updates_row, show_updates)):
+            row.section = None
+            sidebar.append(row)
+            row.handler = handler
+        for row_data in storeview.section_rows(catalog):
+            row = sidebar_row(_("%s (%d)") % (row_data["name"], row_data["count"]), row_data["icon"])
             row.section = row_data["id"]
             sidebar.append(row)
-            print("ZIENT-ICONS %s=%s %s" % (
-                row_data["id"], row_data["icon"], "ok" if icons.has_icon(row_data["icon"]) else "MISSING"),
-                file=sys.stderr)
 
         def on_section(_listbox, row):
             if row is None:
@@ -512,6 +519,18 @@ def run(argv=None, catalog_path=None, page=None):
         refresh()
         sidebar.select_row(all_row)
         sidebar.connect("row-selected", on_section)
+
+        # The window's own view actions. The menu bar reads them over D-Bus
+        # (org.gtk.Actions) and offers exactly these, so a View menu exists
+        # because the commands do, not because macOS has one.
+        for name, row in (("view-all", all_row), ("view-installed", installed_row),
+                          ("view-updates", updates_row)):
+            action = Gio.SimpleAction.new(name, None)
+            action.connect("activated", lambda *_a, target=row: sidebar.select_row(target))
+            window.add_action(action)
+        search_action = Gio.SimpleAction.new("focus-search", None)
+        search_action.connect("activated", lambda *_a: search.grab_focus())
+        window.add_action(search_action)
         # A screenshot harness, not a feature: with ZIENT_BACKDROP set, a
         # fullscreen window paints the wallpaper behind the store so the
         # translucent surface has something to be translucent over. On a real

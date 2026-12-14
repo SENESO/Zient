@@ -11,13 +11,17 @@
  * items. Everything it touches is put back when it is disabled, including the
  * position the clock came from.
  *
- * What it does not do: it does not read the application's own menus over
- * D-Bus. Those are the menus each toolkit exports (org.gtk.Menus), and an
- * application that exports nothing would show an empty bar section; the two
- * items here are the ones the shell can act on for any application.
+ * The menus after File are the application's own. A GTK 4 window publishes its
+ * actions over D-Bus (org.gtk.Actions), so the bar asks what the focused window
+ * actually has and offers that: Edit from the standard text actions, View from
+ * the view actions our applications publish. An application that publishes
+ * neither gets neither menu, because a menu item that does nothing is worse
+ * than a menu that is not there.
  */
 
 import Clutter from 'gi://Clutter';
+import Gio from 'gi://Gio';
+import GLib from 'gi://GLib';
 import Meta from 'gi://Meta';
 import Shell from 'gi://Shell';
 import St from 'gi://St';
@@ -28,6 +32,25 @@ import * as PanelMenu from 'resource:///org/gnome/shell/ui/panelMenu.js';
 import {Extension, gettext as _} from 'resource:///org/gnome/shell/extensions/extension.js';
 
 const ROLE = 'zient-appmenu';
+
+/* The standard actions every GTK 4 text widget publishes on its window. */
+const EDIT_ACTIONS = [
+    ['Undo', 'text.undo'],
+    ['Redo', 'text.redo'],
+    ['Cut', 'clipboard.cut'],
+    ['Copy', 'clipboard.copy'],
+    ['Paste', 'clipboard.paste'],
+    ['Select All', 'selection.select-all'],
+];
+
+/* The view actions our own windows publish, so View is their commands. */
+const VIEW_ACTIONS = [
+    ['All apps', 'view-all'],
+    ['Installed', 'view-installed'],
+    ['Updates', 'view-updates'],
+    ['Search', 'focus-search'],
+];
+
 
 export default class ZientMenubarExtension extends Extension {
     enable() {
@@ -171,8 +194,63 @@ export default class ZientMenubarExtension extends Extension {
                 [_('Minimize'), () => this._window()?.minimize()],
                 [_('Zoom'), () => this._toggleMaximize()],
                 [_('Full Screen'), () => this._toggleFullscreen()],
-            ], 2),
+            ], 4),
         ];
+        this._addActionMenus();
+    }
+
+    /* Where the focused window's actions live, or null when the application
+     * does not name itself the way GTK names it on the bus. */
+    _actionTarget() {
+        const appId = this._app?.get_id?.() ?? null;
+        if (!appId)
+            return null;
+        const name = appId.replace(/\.desktop$/, '');
+        return {name, path: '/' + name.replace(/\./g, '/') + '/window/1'};
+    }
+
+    _describeActions(target, callback) {
+        Gio.DBus.session.call(target.name, target.path, 'org.gtk.Actions', 'DescribeAll',
+            null, new GLib.VariantType('(asa{sv})'), Gio.DBusCallFlags.NONE, 500, null,
+            (connection, result) => {
+                try {
+                    const [names] = connection.call_finish(result).deepUnpack();
+                    callback(names ?? []);
+                } catch (error) {
+                    // No actions exported: no Edit and no View, which is the
+                    // honest answer rather than two menus of dead items.
+                    callback([]);
+                }
+            });
+    }
+
+    _activate(target, action) {
+        Gio.DBus.session.call(target.name, target.path, 'org.gtk.Actions', 'Activate',
+            new GLib.Variant('(sava{sv})', [action, [], {}]), null,
+            Gio.DBusCallFlags.NONE, 500, null, null);
+    }
+
+    _addActionMenus() {
+        const target = this._actionTarget();
+        if (!target)
+            return;
+        const app = this._app;
+        this._describeActions(target, names => {
+            // The focus may have moved while the answer was in flight.
+            if (this._app !== app || !this._menus)
+                return;
+            const offered = wanted => wanted.filter(([, action]) => names.includes(action));
+            const edit = offered(EDIT_ACTIONS);
+            const view = offered(VIEW_ACTIONS);
+            if (edit.length) {
+                this._menus.push(this._addMenu(_('Edit'), edit.map(([label, action]) =>
+                    [_(label), () => this._activate(target, action)]), 2));
+            }
+            if (view.length) {
+                this._menus.push(this._addMenu(_('View'), view.map(([label, action]) =>
+                    [_(label), () => this._activate(target, action)]), 3));
+            }
+        });
     }
 
     _addMenu(name, entries, position) {

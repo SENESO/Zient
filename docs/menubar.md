@@ -32,16 +32,20 @@ Beside the name are **File** (New Window, Close Window) and **Window**
 nothing to act on is disabled rather than hidden, so the bar does not change
 width as windows come and go.
 
-There is no **Edit** and no **View**, and that is a decision rather than an
-omission. On a Mac those menus exist because every application exports its own
-menu tree over D-Bus; our applications do not, and a menu item that does nothing
-is worse than a menu that is not there. When an application publishes a menu the
-shell can read, its entries belong here.
+**Edit** and **View** are built from the focused window's own actions, not from
+a fixed list. A GTK 4 window publishes its actions over D-Bus
+(`org.gtk.Actions`, at `/<app-id>/window/<n>`), so the bar asks what that window
+has and offers exactly that: Edit from the standard text actions
+(`text.undo`, `text.redo`, `clipboard.cut`, `clipboard.copy`, `clipboard.paste`,
+`selection.select-all`), and View from the view actions our own windows publish
+(`view-all`, `view-installed`, `view-updates`, `focus-search`).
 
-It does **not** read the application's own menus. Those are exported over D-Bus
-(`org.gtk.Menus`) by toolkits that choose to, and an application that exports
-nothing would leave a menu section that looks broken. That is a separate piece
-of work with a real coverage question, and it is not pretended here.
+An application that publishes neither gets neither menu. That is the same rule
+as before, applied one step later: a menu item that does nothing is worse than a
+menu that is not there, and the way to avoid both is to ask the window what it
+can do rather than to guess. The application's *menu tree* (`org.gtk.Menus`) is
+still not read: this is the actions behind it, which is what a menu needs to
+work.
 
 The bar's height stays whatever the shell theme sets. The study asks for 24px
 (`macos-study.md` §5.3, tagged `[ح]`, our judgement); changing it changes every

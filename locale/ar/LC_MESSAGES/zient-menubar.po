@@ -33,3 +33,39 @@ msgstr "تكبير"
 
 msgid "Full Screen"
 msgstr "ملء الشاشة"
+
+msgid "Edit"
+msgstr "تحرير"
+
+msgid "View"
+msgstr "عرض"
+
+msgid "Undo"
+msgstr "تراجع"
+
+msgid "Redo"
+msgstr "إعادة"
+
+msgid "Cut"
+msgstr "قص"
+
+msgid "Copy"
+msgstr "نسخ"
+
+msgid "Paste"
+msgstr "لصق"
+
+msgid "Select All"
+msgstr "تحديد الكل"
+
+msgid "All apps"
+msgstr "كل التطبيقات"
+
+msgid "Installed"
+msgstr "المثبَّتة"
+
+msgid "Updates"
+msgstr "التحديثات"
+
+msgid "Search"
+msgstr "بحث"
