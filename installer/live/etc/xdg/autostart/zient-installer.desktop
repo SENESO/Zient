@@ -7,6 +7,24 @@ Icon=io.zient.Installer
 Terminal=false
 NoDisplay=true
 X-GNOME-Autostart-enabled=true
+# This entry is deliberately shaped like io.zient.FirstRun.desktop, which is the
+# autostart entry this image has been seen to run: no X-GNOME-Autostart-Phase
+# and no X-GNOME-Autostart-Delay.
+#
+# It used to carry both (Phase=Applications, Delay=2), and in run 31 the session
+# came up, gnome-shell registered its display, the wizard's entry opened its
+# window, and this entry never ran: the journal tag its script logs to had no
+# entries at all, so nothing executed. The phase pair was the only difference
+# between the entry that ran and the one that did not.
+[Desktop Entry]
+Type=Application
+Name=Install Zient
+Comment=Install Zient on this computer
+Exec=/usr/lib/zient/installer/zient-installer-autostart
+Icon=io.zient.Installer
+Terminal=false
+NoDisplay=true
+X-GNOME-Autostart-enabled=true
 # The installer is the first thing a person should see, so it must not wait
 # behind the rest of the session's autostart.
 X-GNOME-Autostart-Phase=Applications
