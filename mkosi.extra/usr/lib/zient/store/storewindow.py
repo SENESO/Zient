@@ -223,6 +223,31 @@ def load_theme_above_everything(Gio, Gtk, Gdk):
     return False
 
 
+def window_size(display, fallback=(1000, 680)):
+    """The size the window should open at, in the room it actually has.
+
+    The window used to open at a fixed 1000x680. On the 1280x800 guest the
+    dock sits over the bottom of the screen, so a 680-tall window centred in
+    800 put its last row of cards underneath the dock, which is what run 109's
+    frame shows. The screen's size is the ceiling, not the target: leave room
+    for the top bar and the dock.
+    """
+    try:
+        monitors = display.get_monitors()
+        count = monitors.get_n_items()
+    except Exception:
+        count = 0
+    if not count:
+        return fallback
+    try:
+        geometry = monitors.get_item(0).get_geometry()
+    except Exception:
+        return fallback
+    width = min(1080, max(760, geometry.width - 200))
+    height = min(720, max(520, geometry.height - 190))
+    return width, height
+
+
 def _trace(message):
     """One line per startup step, on stderr, where the capture opener keeps it.
 
@@ -292,7 +317,10 @@ def run(argv=None, catalog_path=None, page=None):
             window.add_css_class("zient-window")
             # Smaller than a full screen on purpose: the window is translucent, and
             # a window that fills the display shows nothing of what is behind it.
-            window.set_default_size(1000, 680)
+            # The size comes from the room on screen, so the dock does not sit on
+            # the last row of cards.
+            width, height = window_size(window.get_display())
+            window.set_default_size(width, height)
             if os.environ.get("ZIENT_MODE") == "dark":
                 window.add_css_class("zient-dark")
 
@@ -461,21 +489,22 @@ def run(argv=None, catalog_path=None, page=None):
                 while (child := flow.get_first_child()) is not None:
                     flow.remove(child)
                 for card in storeview.cards(catalog, state["section"], state["term"] or None):
-                    # A macOS App Store card: the icon at the left, the name and one
-                    # line under it, and a small button at the trailing edge. The
-                    # full-width button that used to sit under the text made every
-                    # card read as a form row rather than as an application.
+                    # A macOS App Store card is one click target: the tile, the name
+                    # and the action belong to the same thing. Run 109's frame had a
+                    # Details button on every card, twelve identical pills in a grid,
+                    # which made the store read as a table rather than as a shelf. The
+                    # card is the button now, and the word appears on hover.
                     box = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=12)
                     box.set_size_request(260, -1)
-                    box.add_css_class("zient-card")
 
                     tile = Gtk.Image.new_from_icon_name(card["icon"])
                     tile.set_pixel_size(44)
-                    tile.set_valign(Gtk.Align.START)
+                    tile.set_valign(Gtk.Align.CENTER)
                     box.append(tile)
 
                     text = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2)
                     text.set_hexpand(True)
+                    text.set_valign(Gtk.Align.CENTER)
                     name = Gtk.Label(label=card["title"], xalign=0)
                     name.add_css_class("heading")
                     name.set_ellipsize(Pango.EllipsizeMode.END)
@@ -486,12 +515,18 @@ def run(argv=None, catalog_path=None, page=None):
                     text.append(sub)
                     box.append(text)
 
-                    button = Gtk.Button(label=_("Details"))
-                    button.add_css_class("zient-pill")
-                    button.set_valign(Gtk.Align.CENTER)
-                    button.connect("clicked", lambda _b, app_id=card["id"]: show_detail(app_id))
-                    box.append(button)
-                    flow.append(box)
+                    action = Gtk.Label(label=_("Details"))
+                    action.add_css_class("zient-card-action")
+                    action.set_valign(Gtk.Align.CENTER)
+                    box.append(action)
+
+                    target = Gtk.Button()
+                    target.add_css_class("zient-card")
+                    target.set_valign(Gtk.Align.CENTER)
+                    target.set_child(box)
+                    target.set_tooltip_text(_("Open the details for %s") % card["title"])
+                    target.connect("clicked", lambda _b, app_id=card["id"]: show_detail(app_id))
+                    flow.append(target)
 
             def on_search(entry):
                 state["term"] = entry.get_text()
@@ -502,7 +537,7 @@ def run(argv=None, catalog_path=None, page=None):
 
             icons = Gtk.IconTheme.get_for_display(window.get_display())
 
-            def sidebar_row(label_text, candidates):
+            def sidebar_row(label_text, candidates, count=None):
                 """A row is a symbol and a label, the way every row in the study is.
 
                 The first name the icon theme has wins, and the console says which
@@ -516,7 +551,17 @@ def run(argv=None, catalog_path=None, page=None):
                 symbol = Gtk.Image.new_from_icon_name(icon_name)
                 symbol.set_pixel_size(16)
                 line.append(symbol)
-                line.append(Gtk.Label(label=label_text, xalign=0))
+                label = Gtk.Label(label=label_text, xalign=0)
+                label.set_hexpand(True)
+                line.append(label)
+                if count is not None:
+                    # Bare "(12)" in the label's own weight was the cheapest thing
+                    # in run 109's frame. The number is a chip now, or it is not
+                    # there at all.
+                    chip = Gtk.Label(label="%d" % count)
+                    chip.add_css_class("zient-count")
+                    chip.set_valign(Gtk.Align.CENTER)
+                    line.append(chip)
                 row.set_child(line)
                 print("ZIENT-ICONS %s %s" % (
                     icon_name, "fallback" if fell_back else "ok"), file=sys.stderr)
@@ -533,7 +578,7 @@ def run(argv=None, catalog_path=None, page=None):
                 sidebar.append(row)
                 row.handler = handler
             for row_data in storeview.section_rows(catalog):
-                row = sidebar_row(_("%s (%d)") % (row_data["name"], row_data["count"]), row_data["icon"])
+                row = sidebar_row(row_data["name"], row_data["icon"], row_data["count"])
                 row.section = row_data["id"]
                 sidebar.append(row)
 
@@ -564,6 +609,14 @@ def run(argv=None, catalog_path=None, page=None):
             search_action = Gio.SimpleAction.new("focus-search", None)
             search_action.connect("activate", lambda *_a: search.grab_focus())
             window.add_action(search_action)
+            # Asked for by the window, not by another program: Wayland gives no way
+            # to maximize someone else's surface, so the blur stage calls this
+            # instead of starting a second store window.
+            maximize_action = Gio.SimpleAction.new("maximize", None)
+            maximize_action.connect(
+                "activate",
+                lambda *_a: window.unmaximize() if window.is_maximized() else window.maximize())
+            window.add_action(maximize_action)
             fullscreen_action = Gio.SimpleAction.new("fullscreen", None)
             fullscreen_action.connect(
                 "activate", lambda *_a: window.unfullscreen() if window.is_fullscreen() else window.fullscreen())

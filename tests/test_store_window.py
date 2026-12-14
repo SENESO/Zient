@@ -395,3 +395,84 @@ class TheSidebar(unittest.TestCase):
         self.assertIn("def load_theme_above_everything", source)
         self.assertIn("Gtk.STYLE_PROVIDER_PRIORITY_USER", source)
         self.assertIn('"gtk-dark.css" if wants_dark(scheme) else "gtk.css"', source)
+
+
+class TheCardGrid(unittest.TestCase):
+    """Run 109's store frame, read back as three rules.
+
+    Twelve identical Details buttons in a grid made the store read as a table
+    with a colour chip, the section count was a bare parenthesis in the label's
+    own weight, and the window opened at a fixed height that put its last row of
+    cards under the dock.
+    """
+
+    SOURCE = (STORE_DIR / "storewindow.py").read_text(encoding="utf-8")
+
+    def test_the_card_is_the_click_target(self):
+        self.assertIn("target = Gtk.Button()", self.SOURCE)
+        self.assertIn('target.add_css_class("zient-card")', self.SOURCE)
+        self.assertIn("target.set_child(box)", self.SOURCE)
+        self.assertNotIn('Gtk.Button(label=_("Details"))', self.SOURCE)
+
+    def test_the_action_shows_on_hover_and_on_keyboard_focus(self):
+        for name in ("zient-overrides-dark.css", "zient-overrides-light.css"):
+            css = (ROOT / "mkosi.extra/etc/gtk-4.0" / name).read_text(encoding="utf-8")
+            self.assertIn(".zient-card-action {", css, name)
+            self.assertIn(".zient-card:hover .zient-card-action", css, name)
+            self.assertIn(".zient-card:focus .zient-card-action", css, name)
+            block = css[css.index(".zient-card-action {"):]
+            self.assertIn("opacity: 0;", block[:block.index("}")], name)
+
+    def test_the_card_does_not_keep_the_theme_button_fill(self):
+        for name in ("zient-overrides-dark.css", "zient-overrides-light.css"):
+            css = (ROOT / "mkosi.extra/etc/gtk-4.0" / name).read_text(encoding="utf-8")
+            block = css[css.index(".zient-card {"):]
+            self.assertIn("background-image: none;", block[:block.index("}")], name)
+
+    def test_the_section_count_is_a_chip_not_a_parenthesis(self):
+        self.assertIn('chip.add_css_class("zient-count")', self.SOURCE)
+        self.assertNotIn('(%d)") % (row_data["name"]', self.SOURCE)
+        css = (ROOT / "mkosi.extra/etc/gtk-4.0/zient-overrides-dark.css").read_text(encoding="utf-8")
+        self.assertIn(".zient-count {", css)
+
+    def test_the_window_is_sized_to_the_room_it_has(self):
+        class Geometry:
+            def __init__(self, width, height):
+                self.width, self.height = width, height
+
+        class Monitor:
+            def __init__(self, geometry):
+                self.geometry = geometry
+
+            def get_geometry(self):
+                return self.geometry
+
+        class Monitors:
+            def __init__(self, geometry):
+                self.geometry = geometry
+
+            def get_n_items(self):
+                return 1
+
+            def get_item(self, index):
+                return Monitor(self.geometry)
+
+        class Display:
+            def __init__(self, width, height):
+                self.geometry = Geometry(width, height)
+
+            def get_monitors(self):
+                return Monitors(self.geometry)
+
+        small = window.window_size(Display(1280, 800))
+        large = window.window_size(Display(1920, 1200))
+        # The dock sits at the bottom of the screen: a window as tall as the
+        # display puts its last row underneath it, which is the photograph.
+        self.assertLess(small[1], 800)
+        self.assertLess(small[0], 1280)
+        self.assertGreater(large[1], small[1])
+        # A display that cannot be measured still gets a window, not a crash.
+        self.assertEqual(window.window_size(None), (1000, 680))
+
+    def test_the_blur_stage_asks_the_window_to_fill_the_screen(self):
+        self.assertIn('Gio.SimpleAction.new("maximize", None)', self.SOURCE)

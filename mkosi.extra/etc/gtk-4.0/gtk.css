@@ -37,6 +37,7 @@
 @define-color zient-window-tint rgba(251,249,246,0.72);
 @define-color zient-card-tint rgba(255,255,255,0.66);
 @define-color zient-sidebar-tint rgba(240,237,231,0.82);
+@define-color zient-count-bg rgba(0,0,0,0.06);
 
 /* One family, one scale. Nothing else is a text style. */
 * { font-family: Inter, "Inter Variable", "Inter Display", "IBM Plex Sans Arabic", "Noto Sans Arabic", sans-serif; }
@@ -81,6 +82,7 @@ headerbar.zient-header {
 
 .zient-card {
   padding: 16px;
+  background-image: none;
   background-color: @zient-card-tint;
   border-radius: 10px;
   border: 1px solid @zient-border;
@@ -91,6 +93,34 @@ headerbar.zient-header {
 .zient-card:hover {
   transform: translateY(-2px);
   box-shadow: 0 24px 64px rgba(0,0,0,0.28), 0 8px 20px rgba(0,0,0,0.12);
+}
+
+.zient-card-action {
+  opacity: 0;
+  color: @zient-accent;
+  font-weight: 600;
+  padding: 0 4px;
+}
+.zient-card:hover .zient-card-action, .zient-card:focus .zient-card-action {
+  opacity: 1;
+}
+.zient-card:active {
+  box-shadow: 0 1px 2px rgba(0,0,0,0.06);
+}
+.zient-card:focus {
+  outline: 2px solid @zient-accent;
+  outline-offset: 2px;
+}
+
+.zient-count {
+  font-size: 9pt;
+  font-weight: 600;
+  min-width: 18px;
+  min-height: 16px;
+  padding: 0 4px;
+  border-radius: 10px;
+  background-color: @zient-count-bg;
+  color: @zient-text-dim;
 }
 
 .zient-pill {

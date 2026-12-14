@@ -31,6 +31,7 @@
 @define-color zient-window-tint rgba(11,14,23,0.72);
 @define-color zient-card-tint rgba(22,27,38,0.66);
 @define-color zient-sidebar-tint rgba(26,32,45,0.72);
+@define-color zient-count-bg rgba(255,255,255,0.08);
 @define-color zient-window-control-glyph #241C16;
 @define-color zient-window-control-close #FF625A;
 @define-color zient-window-control-minimize #F6BD43;
@@ -73,6 +74,7 @@ headerbar.zient-header .title, headerbar.zient-header label { color: @zient-text
 
 .zient-card {
   padding: 16px;
+  background-image: none;
   background-color: @zient-card-tint;
   border-radius: 10px;
   border: 1px solid @zient-border;
@@ -80,6 +82,34 @@ headerbar.zient-header .title, headerbar.zient-header label { color: @zient-text
 }
 .zient-card:hover {
   box-shadow: 0 24px 64px rgba(0,0,0,0.28), 0 8px 20px rgba(0,0,0,0.12);
+}
+
+.zient-card-action {
+  opacity: 0;
+  color: @zient-accent;
+  font-weight: 600;
+  padding: 0 4px;
+}
+.zient-card:hover .zient-card-action, .zient-card:focus .zient-card-action {
+  opacity: 1;
+}
+.zient-card:active {
+  box-shadow: 0 1px 2px rgba(0,0,0,0.06);
+}
+.zient-card:focus {
+  outline: 2px solid @zient-accent;
+  outline-offset: 2px;
+}
+
+.zient-count {
+  font-size: 9pt;
+  font-weight: 600;
+  min-width: 18px;
+  min-height: 16px;
+  padding: 0 4px;
+  border-radius: 10px;
+  background-color: @zient-count-bg;
+  color: @zient-text-dim;
 }
 
 .zient-pill {
@@ -138,31 +168,3 @@ list.zient-sidebar > row:selected label { color: @zient-accent; }
 .zient-light image { -gtk-icon-size: 0; opacity: 0; color: #241C16; }
 .zient-light:hover image { -gtk-icon-size: 8px; opacity: 1; }
 
-/* The toolkit's own window controls, made to look like the reference's.
-   Every application that is not our wizard draws these: WhiteSur paints them as
-   a grey circle with the widget set's glyph, and the third one's glyph is a
-   white square that no selector in the widget set hides. Run 104's frame of the
-   Notes window is what that looks like. Three coloured lights, no glyph, the
-   same treatment the wizard's own controls get. */
-headerbar windowcontrols button.close,
-headerbar windowcontrols button.minimize,
-headerbar windowcontrols button.maximize,
-headerbar windowcontrols button.restore {
-  min-width: 14px;
-  min-height: 14px;
-  padding: 0;
-  margin: 0;
-  border: 1px solid @zient-border-strong;
-  border-radius: 999px;
-  background-image: none;
-  box-shadow: none;
-}
-headerbar windowcontrols button.close { background-color: #FF625A; }
-headerbar windowcontrols button.minimize { background-color: #F6BD43; }
-headerbar windowcontrols button.maximize,
-headerbar windowcontrols button.restore { background-color: #48C95F; }
-headerbar windowcontrols button > image {
-  color: transparent;
-  opacity: 0;
-  -gtk-icon-size: 0;
-}
