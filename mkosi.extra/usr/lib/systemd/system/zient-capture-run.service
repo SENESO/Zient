@@ -6,7 +6,11 @@ After=zient-capture-share.service systemd-user-sessions.service
 # It is a system unit, so it waits for the user session itself rather than
 # asking for a user target it cannot see.
 Requires=zient-capture-share.service
-ConditionPathIsMountPoint=/run/zient-share
+# Gated on the share being requested, not on it having mounted: a mount that
+# failed has to say so on the console rather than leave this unit silently
+# skipped. /run/zient-share exists only when the host passed -virtfs, because
+# the share script creates it.
+ConditionPathExists=/run/zient-share
 
 [Service]
 Type=oneshot

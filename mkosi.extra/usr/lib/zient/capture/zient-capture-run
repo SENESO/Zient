@@ -14,7 +14,12 @@ export XDG_RUNTIME_DIR=/run/user/1000
 export WAYLAND_DISPLAY=wayland-0
 export DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/1000/bus
 
-stage() { printf '%s %s\n' "$(date -u +%H:%M:%S)" "$*" >> "$STAGE"; }
+stage() {
+    printf '%s %s\n' "$(date -u +%H:%M:%S)" "$*" >> "$STAGE"
+    # The same line on the serial console, which reaches the host whether or not
+    # the share worked. Writing it is best-effort: /dev/ttyS0 may not be ours.
+    printf 'CAPTURE-STAGE %s\n' "$*" > /dev/ttyS0 2>/dev/null || true
+}
 
 # The shell's own screenshot API. No new dependency, and it writes where we
 # point it, which the monitor's screendump cannot do.
@@ -45,6 +50,11 @@ windows() {
         --method org.gnome.Shell.Introspect.GetWindows 2>&1 \
         | tr ',' '\n' | grep -E 'app-id|title' | head -20
 }
+
+if ! mountpoint -q "$SHARE"; then
+    stage "NO-SHARE $SHARE is not a mountpoint"
+    exit 1
+fi
 
 stage "start"
 

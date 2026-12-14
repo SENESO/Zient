@@ -1,0 +1,43 @@
+#!/bin/sh
+# Mount the directory the host offered with -virtfs, and say on the serial
+# console whether it worked.
+#
+# The console is the one channel that reaches the host even when nothing else
+# does: run-vm.sh logs ttyS0 to screenshots/console.log, which is published as
+# console-tail.txt. A capture that produces no pictures has to be explainable,
+# and "the mount failed" is the first thing worth knowing.
+set -u
+
+TAG=zientshare
+MNT=/run/zient-share
+
+say() { printf 'CAPTURE-SHARE %s\n' "$*" > /dev/ttyS0 2>/dev/null; printf 'zient-capture-share: %s\n' "$*"; }
+
+say "start"
+mkdir -p "$MNT"
+
+# The module is in linux-modules-extra; loading it by name makes the failure
+# say "no such module" instead of "mount: unknown filesystem type".
+for module in 9p 9pnet_virtio; do
+    if modprobe "$module" 2>/dev/null; then
+        say "loaded $module"
+    else
+        say "could not load $module"
+    fi
+done
+
+if mount -t 9p -o trans=virtio,version=9p2000.L,msize=104857600 "$TAG" "$MNT" 2>/tmp/zient-share.err; then
+    say "mounted $TAG at $MNT"
+    say "contents: $(ls -A "$MNT" 2>&1 | head -5 | tr '\n' ' ')"
+    if touch "$MNT/.zient-writable" 2>/dev/null; then
+        say "writable"
+        rm -f "$MNT/.zient-writable"
+    else
+        say "NOT writable"
+    fi
+    exit 0
+fi
+
+say "mount failed: $(cat /tmp/zient-share.err 2>/dev/null | tr '\n' ' ')"
+say "devices: $(ls /sys/bus/virtio/devices 2>/dev/null | tr '\n' ' ')"
+exit 1
