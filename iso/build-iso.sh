@@ -114,8 +114,8 @@ mksquashfs "$ROOTFS" "$TREE/casper/filesystem.squashfs" \
     -comp zstd -Xcompression-level 12 -b 262144 \
     -processors "$(nproc)" \
     -noappend -no-progress -wildcards \
-    -e './proc/*' -e './sys/*' -e './dev/*' -e './run/*' -e './tmp/*' \
-    -e './var/cache/apt/*' -e './var/lib/apt/lists/*' \
+    -e proc -e sys -e dev -e run -e tmp \
+    -e var/cache/apt -e var/lib/apt/lists \
     >/tmp/zient-mksquashfs.log 2>&1 || {
         tail -20 /tmp/zient-mksquashfs.log >&2
         die "mksquashfs failed"
