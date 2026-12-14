@@ -80,4 +80,12 @@ log "starting the installer from $(command -v calamares)"
 # settings and its theme. Nothing here runs it as root: it asks for what it
 # needs through polkit, which is what puts the password prompt in front of the
 # person installing.
-exec calamares
+#
+# Not exec: a start that dies before its first window leaves no window to
+# explain itself, and exec throws its output into the session's stdout where
+# nothing reads it. Run 37 started Calamares at 18:09:49 and it was gone ninety
+# seconds later with no window and nothing in the journal. Its own words go in
+# the log now, followed by the status it left behind.
+calamares --debug >> "$LOG" 2>&1
+rc=$?
+log "calamares exited with status $rc"
