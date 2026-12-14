@@ -92,6 +92,31 @@ headerbar.zient-header {
   box-shadow: 0 24px 64px rgba(0,0,0,0.28), 0 8px 20px rgba(0,0,0,0.12);
 }
 
+.zient-tile {
+  min-width: 44px; min-height: 44px;
+  border-radius: 10px;
+  background-color: @zient-surface-raised;
+  border: 1px solid @zient-border;
+  color: @zient-text;
+  font-size: 15pt;
+  font-weight: 600;
+}
+
+.zient-pill {
+  min-height: 24px;
+  padding: 4px 16px;
+  border-radius: 999px;
+  border: 1px solid @zient-border-strong;
+  background-image: none;
+  background-color: transparent;
+  color: @zient-text;
+  font-weight: 600;
+}
+
+.zient-pill:hover {
+  background-color: @zient-surface-raised;
+}
+
 button.zient {
   border-radius: 8px;
   transition: transform 83ms linear;

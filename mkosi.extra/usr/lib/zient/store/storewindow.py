@@ -165,7 +165,7 @@ def run(argv=None, catalog_path=None, page=None):
         import gi
 
         gi.require_version("Gtk", "4.0")
-        from gi.repository import Gio, GLib, Gtk
+        from gi.repository import Gio, GLib, Gtk, Pango
     except (ImportError, ValueError) as error:
         print(_("the store window needs GTK 4: %s") % error, file=sys.stderr)
         print(_("the command line still works: zient-store list"), file=sys.stderr)
@@ -357,20 +357,35 @@ def run(argv=None, catalog_path=None, page=None):
             while (child := flow.get_first_child()) is not None:
                 flow.remove(child)
             for card in storeview.cards(catalog, state["section"], state["term"] or None):
-                box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6)
-                box.set_size_request(220, -1)
+                # A macOS App Store card: the icon at the left, the name and one
+                # line under it, and a small button at the trailing edge. The
+                # full-width button that used to sit under the text made every
+                # card read as a form row rather than as an application.
+                box = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=12)
+                box.set_size_request(260, -1)
                 box.add_css_class("zient-card")
-                name = Gtk.Label(label=card["title"], xalign=0, wrap=True)
+
+                tile = Gtk.Label(label=card["monogram"])
+                tile.add_css_class("zient-tile")
+                tile.set_size_request(44, 44)
+                tile.set_valign(Gtk.Align.START)
+                box.append(tile)
+
+                text = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2)
+                text.set_hexpand(True)
+                name = Gtk.Label(label=card["title"], xalign=0)
                 name.add_css_class("heading")
-                box.append(name)
-                sub = Gtk.Label(label=card["subtitle"], xalign=0, wrap=True)
+                name.set_ellipsize(Pango.EllipsizeMode.END)
+                text.append(name)
+                sub = Gtk.Label(label=card["subtitle"], xalign=0)
                 sub.add_css_class("dim-label")
-                box.append(sub)
-                if card["status"]:
-                    chip = Gtk.Label(label=card["status"], xalign=0)
-                    chip.add_css_class("caption")
-                    box.append(chip)
+                sub.set_ellipsize(Pango.EllipsizeMode.END)
+                text.append(sub)
+                box.append(text)
+
                 button = Gtk.Button(label=_("Details"))
+                button.add_css_class("zient-pill")
+                button.set_valign(Gtk.Align.CENTER)
                 button.connect("clicked", lambda _b, app_id=card["id"]: show_detail(app_id))
                 box.append(button)
                 flow.append(box)

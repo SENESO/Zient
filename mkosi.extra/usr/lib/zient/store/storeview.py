@@ -68,6 +68,11 @@ def cards(catalog, section=None, term=None):
             "subtitle": app.get("category", ""),
             "summary": app.get("summary", ""),
             "status": status,
+            # The tile's letter. There is no icon to ship for these: they are
+            # other people's applications, and an upstream icon is an upstream
+            # trademark. The card draws the app's initial in our own material
+            # until there is an icon we own.
+            "monogram": (app["name"][:1] or "?").upper(),
             # The badge is upstream's own word for the app, and it is shown as
             # upstream's word, never as ours.
             "badge": app.get("upstream_badge", ""),

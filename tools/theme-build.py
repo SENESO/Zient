@@ -118,6 +118,37 @@ def stylesheet(document, mode="light"):
         "  box-shadow: %s;" % elevation["e128"],
         "}",
         "",
+        # A card's icon: our own material with the application's initial in it,
+        # because an upstream application's icon is upstream's trademark and
+        # this store ships none of them. 44px is the row's height, so the text
+        # beside it starts on the same line as the tile's top edge.
+        ".zient-tile {",
+        "  min-width: 44px; min-height: 44px;",
+        "  border-radius: %s;" % radii["card"],
+        "  background-color: @zient-surface-raised;",
+        "  border: 1px solid @zient-border;",
+        "  color: @zient-text;",
+        "  font-size: %s;" % type_tokens["scale"]["title-1"]["size"],
+        "  font-weight: 600;",
+        "}",
+        "",
+        # The card's one action, at the trailing edge: a pill, the height of a
+        # small control, the weight macOS gives a button's label.
+        ".zient-pill {",
+        "  min-height: 24px;",
+        "  padding: 4px %s;" % space["surface-pad"],
+        "  border-radius: %s;" % radii["pill"],
+        "  border: 1px solid @zient-border-strong;",
+        "  background-image: none;",
+        "  background-color: transparent;",
+        "  color: @zient-text;",
+        "  font-weight: 600;",
+        "}",
+        "",
+        ".zient-pill:hover {",
+        "  background-color: @zient-surface-raised;",
+        "}",
+        "",
         "button.zient {",
         "  border-radius: %s;" % radii["button"],
         "  transition: transform %s %s;"
