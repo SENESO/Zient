@@ -206,11 +206,17 @@ def move(qmp, x, y, width, height):
 
 
 def click_at(qmp, x, y, width, height, button="left"):
+    # Every event is a tagged union, and qemu 10 wants the members nested under
+    # "data": {"type": "abs", "data": {"axis": ...}} works and
+    # {"type": "btn", "down": True} does not. Sent flat, qemu answers
+    # "Parameter 'events[0].data' is missing" and the click never happens - which
+    # is what stopped run 40 on the installer's first screen, after the installer
+    # had finally drawn it.
     move(qmp, x, y, width, height)
     time.sleep(0.25)
-    qmp.command("input-send-event", events=[{"type": "btn", "down": True, "button": button}])
+    qmp.command("input-send-event", events=[{"type": "btn", "data": {"down": True, "button": button}}])
     time.sleep(0.12)
-    qmp.command("input-send-event", events=[{"type": "btn", "down": False, "button": button}])
+    qmp.command("input-send-event", events=[{"type": "btn", "data": {"down": False, "button": button}}])
 
 
 CHARS = {
