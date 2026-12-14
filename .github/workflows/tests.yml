@@ -36,6 +36,17 @@ jobs:
           python3 --version
           gpg --version | head -1
 
+      # The checks import these: PyYAML for the workflow files, PIL and pypdf
+      # for the screenshots and the PDFs, jsonschema for the wine recipes and
+      # the store pages, cairo for the screenshot renderer. A bare runner has
+      # none of them, which is why the first two runs of this workflow failed
+      # in the checks step rather than in a check.
+      - name: The python packages the checks import
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq python3-yaml python3-pil python3-pypdf \
+            python3-jsonschema python3-cairo
+
       - name: Run the repository checks
         # No display on a hosted runner, so the GTK4 stylesheet test cannot run
         # here. That test carries its own name for "this machine cannot run
