@@ -115,6 +115,13 @@ say "what the machine has now"
 # in the photo.
 run "echo ZIENT NOW \$(cat /usr/share/zient/release) \$(dpkg-query -W zient-desktop)" 3
 shot 11-before-update.png
+# What the photo says, in words, so the report does not depend on someone
+# looking at a picture: if the timer has already fired by the time this runs,
+# the before photo is not a before and that has to be visible.
+$VMCTL ocr --qmp "$QMP" > "$OUT/11-before-update.txt" 2>&1 || true
+grep -q '26\.04\.1' "$OUT/11-before-update.txt" \
+    && say "the machine is still on 26.04.1; the before photo is a before" \
+    || say "WARNING: the machine is no longer on 26.04.1 at the first photo"
 
 say "waiting ${WAIT_FOR_UPDATE}s for the timer to do its work, touching nothing"
 sleep "$WAIT_FOR_UPDATE"

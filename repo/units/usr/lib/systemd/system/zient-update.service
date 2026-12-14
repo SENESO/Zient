@@ -16,6 +16,11 @@ Type=oneshot
 Environment=DEBIAN_FRONTEND=noninteractive
 Environment=APT_LISTCHANGES_FRONTEND=none
 Environment=NEEDRESTART_MODE=l
+# The package lists first. An installed machine has none of its own: the image
+# is built without them, so without this the machine would look for updates in
+# an index that does not exist and always find nothing. A failure here is not
+# fatal (the machine may be offline); the check that follows then says so.
+ExecStartPre=-/usr/bin/apt-get -qq update
 # --yes is the whole design: the snapshot before the transaction is taken by the
 # apt hook, and the way back is in the boot menu, so there is nothing left to
 # ask.

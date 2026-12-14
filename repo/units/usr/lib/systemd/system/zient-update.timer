@@ -5,10 +5,11 @@ After=network-online.target
 Wants=network-online.target
 
 [Timer]
-# Three minutes after boot: long enough that the network and the desktop are up,
-# short enough that a person who turns the machine on in the morning finds it
-# current before they start working. OnUnitActiveSec is the rest of the day.
-OnBootSec=3min
+# Five minutes after boot: long enough that the network is up and the desktop
+# has stopped settling, short enough that a person who turns the machine on in
+# the morning finds it current before they start working. OnUnitActiveSec is the
+# rest of the day.
+OnBootSec=5min
 OnUnitActiveSec=6h
 # A machine that was off misses its window; this makes up for it on the next
 # boot instead of silently skipping the day.
