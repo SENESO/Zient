@@ -6,13 +6,14 @@
 # package ships (resolute file list, 13 Dec 2026) and adds ours. If Ubuntu
 # changes its bundle, this list has to change with it or the missing entries
 # silently stop being enabled. tests/test_extensions.py checks ours is in here;
+# tests/test_menubar.py checks the menu bar's uuid the same way.
 # tools/preflight.py cannot see the package, so the check is on the list itself.
 #
 # A user who turns blur off in Tweaks writes their own dconf value, which beats
 # this default. Nothing here is locked.
 
 [org/gnome/shell]
-enabled-extensions=['ubuntu-dock@ubuntu.com', 'ding@rastersoft.com', 'ubuntu-appindicators@ubuntu.com', 'tiling-assistant@ubuntu.com', 'snapd-prompting@canonical.com', 'snapd-search-provider@canonical.com', 'blur-my-shell@aunetx']
+enabled-extensions=['ubuntu-dock@ubuntu.com', 'ding@rastersoft.com', 'ubuntu-appindicators@ubuntu.com', 'tiling-assistant@ubuntu.com', 'snapd-prompting@canonical.com', 'snapd-search-provider@canonical.com', 'blur-my-shell@aunetx', 'zient-menubar@zient']
 
 # Upstream defaults that we keep, stated here so they are visible rather than
 # inherited: blur switches itself off on battery saver (v77 added the switch

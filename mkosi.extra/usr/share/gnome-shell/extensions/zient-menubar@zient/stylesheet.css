@@ -1,0 +1,12 @@
+/* The bar itself. The shell theme decides how tall it is; this only changes the
+   material, so the bar is translucent over whatever is behind it the way a
+   macOS menu bar is, instead of the shell's opaque slab. */
+#panel.zient-menubar {
+  background-color: rgba(11, 14, 23, 0.62);
+}
+
+/* The application's name, at the weight macOS gives it in that corner. */
+.zient-appmenu-name {
+  font-weight: 600;
+  padding: 0 4px;
+}

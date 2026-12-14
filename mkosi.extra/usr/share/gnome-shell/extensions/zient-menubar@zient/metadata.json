@@ -1,0 +1,8 @@
+{
+    "uuid": "zient-menubar@zient",
+    "name": "Zient menu bar",
+    "description": "The top bar the way macOS has it: the active application's name and its menu at the left, the clock and the status items at the right, and no workspace pill in the corner.",
+    "shell-version": ["46", "47", "48", "49", "50", "51"],
+    "session-modes": ["user"],
+    "gettext-domain": "zient-menubar"
+}
