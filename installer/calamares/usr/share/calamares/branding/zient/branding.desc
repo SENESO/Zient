@@ -27,6 +27,18 @@ style:
     sidebarText: "#F2F4F8"
     sidebarTextSelect: "#6E9BFF"
 
+# Calamares 3.3 requires this key and says so the hard way: with it missing,
+# 3.3.14 writes "ERROR: FATAL in branding.desc: key not found: slideshow" and
+# exits 1 before it ever puts a window on the screen. That is what kept the
+# installer invisible in runs 37 and 39, after the session and the autostart
+# entry had both started working.
+#
+# A list of images is the older slideshow API, which needs no QML file to ship
+# and cannot fail to load: Calamares warns about a picture it cannot find and
+# carries on. The one picture is our own wallpaper.
+slideshow:
+    - wallpaper.png
+
 strings:
     bootLoaderEntryName: Zient
     welcome: "Welcome to Zient"
