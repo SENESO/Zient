@@ -44,6 +44,23 @@ done
     || { say "ERROR: the installer autostart entry is missing"; exit 1; }
 say "the installer autostarts from /etc/xdg/autostart/zient-installer.desktop"
 
+# --- the live account may do what the installer needs, without a prompt -----
+# sudo refuses a sudoers.d file that is readable by anyone, and mkosi copies the
+# file with the repository's mode, so the mode is set here rather than hoped for.
+if [ -f /etc/sudoers.d/zient-live ]; then
+    chmod 0440 /etc/sudoers.d/zient-live
+    if command -v visudo >/dev/null 2>&1; then
+        visudo -cf /etc/sudoers.d/zient-live >/dev/null || {
+            say "ERROR: /etc/sudoers.d/zient-live does not parse"
+            exit 1
+        }
+    fi
+    say "the live account has passwordless sudo"
+fi
+if [ -f /etc/polkit-1/rules.d/49-zient-live-installer.rules ]; then
+    say "polkit lets the live account install without asking"
+fi
+
 # --- the store does not open over the installer ---------------------------
 # The image's shipped account starts the store in its first session. That is
 # right for the image and wrong for the medium: the first thing a person sees

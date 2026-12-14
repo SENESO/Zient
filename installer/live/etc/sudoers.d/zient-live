@@ -1,0 +1,8 @@
+# The live medium's account: no password, because there is nothing to protect
+# and a prompt in the middle of the install is a prompt in front of the person
+# installing. casper's own live sessions ship exactly this rule.
+#
+# Removed from the installed system by zient-installer-cleanup. The mode has to
+# be 0440 or sudo ignores the file; mkosi copies it with the repository's mode,
+# so mkosi.profiles/live/mkosi.postinst sets it.
+zient ALL=(ALL) NOPASSWD: ALL

@@ -132,10 +132,11 @@ jobs:
       - name: Build the live filesystem
         run: |
           set -eu
-          sudo mkosi --profile=live build 2>&1 | tail -40
+          set -o pipefail
+          sudo mkosi --profile=live build 2>&1 | tee /tmp/live-build.txt | tail -40
           sudo chown -R "$(id -u):$(id -g)" mkosi.output
-          du -sh mkosi.output/zient-live
-          ls mkosi.output/zient-live/boot/ | head
+          du -sh mkosi.output/zient-live | tee -a /tmp/live-build.txt
+          ls mkosi.output/zient-live/boot/ | head | tee -a /tmp/live-build.txt
 
       - name: Build the installer ISO
         run: |
@@ -148,9 +149,10 @@ jobs:
           sudo chown "$(id -u):$(id -g)" mkosi.output/zient-installer.iso
           ls -l mkosi.output/zient-installer.iso
 
-      - name: Publish status (iso)
+      - name: Publish the build (always)
         if: always()
-        run: iso/ci/publish.sh iso /tmp/iso.txt /tmp/disk.txt 2>&1 | tail -3 || true
+        run: |
+          iso/ci/publish.sh build /tmp/live-build.txt /tmp/live-summary.txt /tmp/iso.txt /tmp/disk.txt 2>&1 | tail -3 || true
 
       # --- stage 1: install ---------------------------------------------------
       - name: Install a machine from the ISO
@@ -162,7 +164,7 @@ jobs:
       - name: Publish the install photos
         if: always()
         run: |
-          iso/ci/publish.sh install screenshots/*.png screenshots/install-proof.txt /tmp/install.txt 2>&1 | tail -5 || true
+          iso/ci/publish.sh install screenshots/*.png screenshots/*.log screenshots/*.txt /tmp/install.txt 2>&1 | tail -5 || true
 
       # --- stage 2: alongside -------------------------------------------------
       - name: Install alongside a Windows disk
@@ -175,7 +177,7 @@ jobs:
       - name: Publish the alongside photos
         if: always()
         run: |
-          iso/ci/publish.sh alongside screenshots/*alongside*.png screenshots/alongside-*.txt /tmp/alongside.txt 2>&1 | tail -5 || true
+          iso/ci/publish.sh alongside screenshots/*alongside*.png screenshots/*alongside*.log screenshots/*alongside*.txt /tmp/alongside.txt 2>&1 | tail -5 || true
 
       # --- stage 3: updates ---------------------------------------------------
       - name: Update an installed machine with nobody touching it
@@ -190,7 +192,7 @@ jobs:
       - name: Publish the update photos
         if: always()
         run: |
-          iso/ci/publish.sh update screenshots/1[0-4]-*.png /tmp/update.txt 2>&1 | tail -5 || true
+          iso/ci/publish.sh update screenshots/1[0-4]-*.png screenshots/serial-update.log /tmp/update.txt 2>&1 | tail -5 || true
 
       - name: Upload everything
         if: always()

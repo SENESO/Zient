@@ -1,0 +1,18 @@
+// Let the live session's account do what an installer has to do, without a
+// password prompt in the middle of the install.
+//
+// Calamares does its privileged work through polkit, and polkit's default for
+// "run this program as another user" is to ask. On a live medium there is
+// nobody to ask: the account exists for the length of one boot, has no password
+// the person knows, and the only thing it is used for is writing the disk the
+// person just asked it to write. Ubuntu's own live sessions do the same thing
+// with a passwordless sudo rule.
+//
+// This file is removed from the installed system by
+// /usr/lib/zient/installer/zient-installer-cleanup: an installed machine must
+// never carry a rule that lets an account act without authentication.
+polkit.addRule(function(action, subject) {
+    if (subject.user == "zient" && subject.local && subject.active) {
+        return polkit.Result.YES;
+    }
+});

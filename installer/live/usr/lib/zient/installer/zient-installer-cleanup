@@ -45,7 +45,12 @@ fi
 # --- the live session's installer ------------------------------------------
 rm -f /etc/xdg/autostart/zient-installer.desktop
 rm -f /home/*/.config/autostart/zient-store.desktop
-say "removed the live session's autostart entries"
+# The rules that let the live account act without a password are the live
+# medium's, not the machine's. An installed system with them would be a machine
+# where an account can do anything without authentication.
+rm -f /etc/sudoers.d/zient-live
+rm -f /etc/polkit-1/rules.d/49-zient-live-installer.rules
+say "removed the live session's autostart entries and the live account's rules"
 
 # --- the live medium's packages --------------------------------------------
 # Purged, not just removed: casper's initramfs hooks and calamares' polkit
