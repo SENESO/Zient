@@ -44,8 +44,13 @@ class Wizard(Gtk.ApplicationWindow):
 
         header = Gtk.HeaderBar()
         header.add_css_class("zient-header")
-        header.set_decoration_layout("close,minimize,maximize:")
-        self.set_titlebar(header)
+        # No window controls from GTK: ours are packed at the start of the bar,
+        # with our own classes and our own colours. Adwaita's controls carry
+        # state rules the theme cannot outrank - the third one kept drawing a
+        # white square through every selector written for it - and the honest
+        # answer to a widget that fights the theme is not to use that widget.
+        header.set_show_title_buttons(False)
+        header.pack_start(self.window_controls())
 
         # One line of diagnosis, once per launch: what the header bar actually
         # contains, by CSS name and class. The third traffic light draws a white
@@ -67,6 +72,32 @@ class Wizard(Gtk.ApplicationWindow):
         self.stack.add_named(self.page_network(), "network")
         self.stack.add_named(self.page_hardware(), "hardware")
         self.set_child(self.stack)
+
+    def window_controls(self):
+        """Three buttons of our own: close, minimise, maximise."""
+        box = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=8)
+        box.add_css_class("zient-window-controls")
+        box.set_valign(Gtk.Align.CENTER)
+        for action, handler, icon in (
+            ("close", self.close, "window-close-symbolic"),
+            ("minimize", self.minimize, "window-minimize-symbolic"),
+            ("maximize", self.toggle_maximized, "window-maximize-symbolic"),
+        ):
+            button = Gtk.Button()
+            button.add_css_class("zient-light")
+            button.add_css_class("zient-light-%s" % action)
+            button.set_size_request(14, 14)
+            button.set_tooltip_text(action.capitalize())
+            button.set_child(Gtk.Image.new_from_icon_name(icon))
+            button.connect("clicked", lambda _button, call=handler: call())
+            box.append(button)
+        return box
+
+    def toggle_maximized(self):
+        if self.is_maximized():
+            self.unmaximize()
+        else:
+            self.maximize()
 
     def _page(self, title, body):
         box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=18)

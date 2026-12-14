@@ -187,3 +187,24 @@ class LanguageFile(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TheWindowControls(unittest.TestCase):
+    """The wizard's traffic lights are ours, not GTK's.
+
+    Adwaita's window controls carry state rules that a theme cannot outrank - the
+    third one drew a white square through every selector written for it - so the
+    wizard hides GTK's and packs its own.
+    """
+
+    def setUp(self):
+        self.source = (ROOT / "mkosi.extra/usr/lib/zient/firstrun/zient-firstrun").read_text(encoding="utf-8")
+
+    def test_gtk_draws_none_of_them(self):
+        self.assertIn("header.set_show_title_buttons(False)", self.source)
+
+    def test_three_of_our_own_are_packed(self):
+        self.assertIn('button.add_css_class("zient-light-%s" % action)', self.source)
+        for action in ("close", "minimize", "maximize"):
+            self.assertIn('("%s"' % action, self.source)
+        self.assertIn("toggle_maximized", self.source)

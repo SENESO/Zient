@@ -468,7 +468,31 @@ def stylesheet(document, mode="light"):
         ".zient-rung-4 .zient-glass { background-color: @zient-surface; }",
         "",
     ]
+    # The wizard's own window controls. It packs them itself rather than using
+    # Gtk.HeaderBar's, because Adwaita's carry state rules the theme cannot
+    # outrank; these are ordinary buttons with our classes, so the colours are
+    # ours in every state.
     controls = document["window-controls"]
+    lines += [
+        ".zient-window-controls { margin: 0; padding: 0; }",
+        ".zient-light {",
+        "  min-width: %s; min-height: %s;" % (controls["diameter"], controls["diameter"]),
+        "  padding: 0;",
+        "  margin: 0;",
+        "  border-radius: %s;" % controls["radius"],
+        "  border: 1px solid @zient-border-strong;",
+        "  background-image: none;",
+        "  box-shadow: none;",
+        "}",
+        ".zient-light-close { background-color: @zient-window-control-close; }",
+        ".zient-light-minimize { background-color: @zient-window-control-minimize; }",
+        ".zient-light-maximize { background-color: @zient-window-control-maximize; }",
+        # macOS draws no glyph until the pointer is on the window controls.
+        ".zient-light image { -gtk-icon-size: 0; opacity: 0; color: @zient-window-control-glyph; }",
+        ".zient-light:hover image { -gtk-icon-size: %s; opacity: 1; }" % controls["glyph-size"],
+        "",
+    ]
+
     # The store's header, which is what this scoped rule was written for and
     # what run 54 got right: three coloured circles with a gap. Anything wider
     # than this - the generic selector, the state list, the position rules -
