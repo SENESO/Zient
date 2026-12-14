@@ -64,7 +64,7 @@ say "booting the installer against the Windows disk"
 $VMCTL start --iso "$ISO" --disk "$DISK" --qmp "$QMP" --serial "$OUT/serial-alongside.log" \
     --memory 4096 --cpus 2 --log "$OUT/qemu-alongside.log"
 sleep 20
-$VMCTL wait-text --qmp "$QMP" --text "Next" --timeout 1500 --wait 10 \
+$VMCTL wait-text --qmp "$QMP" --text "Next" --timeout 600 --wait 10 \
     || { $VMCTL ocr --qmp "$QMP" > "$OUT/failed-alongside-welcome.txt" 2>&1 || true; die "no installer"; }
 shot 20-alongside-welcome.png
 

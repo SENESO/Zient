@@ -147,7 +147,7 @@ sleep 20
 shot 0-boot.png
 
 say "waiting for the installer to draw (live boot, then the session)"
-$VMCTL wait-text --qmp "$QMP" --text "Next" --timeout 1500 --wait 10 || {
+$VMCTL wait-text --qmp "$QMP" --text "Next" --timeout 600 --wait 10 || {
     $VMCTL ocr --qmp "$QMP" > "$OUT/failed-welcome.txt" 2>&1 || true
     shot 1-never-arrived.png
     die "the installer never drew its first screen; see serial-live.log"
