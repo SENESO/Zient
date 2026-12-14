@@ -101,9 +101,11 @@ class TheCursorFiles(unittest.TestCase):
                 for corner in (words[0], words[image["width"] - 1], words[-1]):
                     self.assertEqual(corner >> 24, 0, "%s has a painted corner" % name)
 
-    def test_the_desktop_selects_the_cursor_theme(self):
+    def test_the_desktop_selects_the_white_cursors(self):
+        # The cursors are WhiteSur's, vendored and pinned; our own theme is
+        # still installed as a brand layer, not as the pointer.
         override = (ROOT / "mkosi.extra/usr/share/glib-2.0/schemas/99_zient.gschema.override").read_text(encoding="utf-8")
-        self.assertIn("cursor-theme='Zient'", override)
+        self.assertIn("cursor-theme='WhiteSur-cursors'", override)
         self.assertIn("cursor-size=24", override)
 
     def test_the_theme_is_installed_as_an_icon_theme(self):

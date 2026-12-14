@@ -64,8 +64,11 @@ class TheTheme(unittest.TestCase):
         for category in {c for c, _ in icons_build.ICONS.values()}:
             self.assertIn("[scalable/%s]" % category, index)
 
-    def test_the_desktop_actually_uses_our_theme(self):
-        self.assertIn("icon-theme='Zient'", OVERRIDE.read_text(encoding="utf-8"))
+    def test_the_desktop_uses_the_white_icons(self):
+        # WhiteSur's icon theme is the session's, so the dock has a folder for
+        # Nautilus; our own set stays in the image as a brand layer.
+        override = OVERRIDE.read_text(encoding="utf-8")
+        self.assertIn("icon-theme='WhiteSur-dark'", override)
 
     def test_the_generator_is_idempotent(self):
         """Running it twice must not rewrite files; drift means someone edited output."""

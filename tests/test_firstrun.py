@@ -212,35 +212,38 @@ class TheWindowControls(unittest.TestCase):
 
 
 class TheWindowControlColours(unittest.TestCase):
-    """The three circles are coloured by a provider the window owns.
+    """Each control carries its own rule, attached to the button itself.
 
-    libadwaita loads its stylesheet above the theme's, so the theme's own
-    .zient-light rules never reached these buttons: run 73 drew three grey
-    circles with the maximise glyph as a white square.
+    libadwaita loads its stylesheet above the theme's, and an application-level
+    provider lost to it twice (runs 75 and 77). A widget-level provider beats
+    every application-level one, so the colour cannot be lost to load order.
     """
 
     TOKENS = ROOT / "mkosi.extra/usr/share/zient/theme/tokens.json"
+    WIZARD = ROOT / "mkosi.extra/usr/lib/zient/firstrun/zient-firstrun"
 
     def setUp(self):
         self.controls = json.loads(self.TOKENS.read_text(encoding="utf-8"))["window-controls"]
-        self.css = fr.window_control_css(self.TOKENS)
+        self.source = self.WIZARD.read_text(encoding="utf-8")
 
-    def test_each_button_gets_its_own_colour(self):
+    def test_each_button_gets_its_own_colour_and_size(self):
         for action in ("close", "minimize", "maximize"):
-            self.assertIn(
-                ".zient-light.zient-light-%s { background-color: %s; }" % (action, self.controls[action]),
-                self.css)
+            css = fr.window_control_css(action, self.TOKENS)
+            self.assertIn("background-color: %s" % self.controls[action], css)
+            self.assertIn("min-width: %s" % self.controls["diameter"], css)
+            self.assertIn("border-radius: %s" % self.controls["radius"], css)
 
-    def test_the_circle_is_round_and_the_glyph_waits_for_the_pointer(self):
-        self.assertIn("border-radius: %s" % self.controls["radius"], self.css)
-        self.assertIn("-gtk-icon-size: 0", self.css)
-        self.assertIn(".zient-light:hover image { -gtk-icon-size: %s" % self.controls["glyph-size"], self.css)
+    def test_the_provider_is_attached_to_the_button(self):
+        self.assertIn("button.get_style_context().add_provider(", self.source)
+        self.assertIn("Gtk.STYLE_PROVIDER_PRIORITY_USER", self.source)
+        # No application-level provider: that is the thing that kept losing.
+        self.assertNotIn("add_provider_for_display", self.source)
+
+    def test_the_buttons_have_no_child_at_all(self):
+        # The white square was a glyph drawn at full size; a button with no
+        # child has nothing that can draw one.
+        self.assertNotIn("new_from_icon_name", self.source)
+        self.assertNotIn("set_child(Gtk.Image", self.source)
 
     def test_missing_tokens_are_not_a_crash(self):
-        self.assertIsNone(fr.window_control_css(ROOT / "no-such-tokens.json"))
-
-    def test_the_window_installs_it_above_libadwaita(self):
-        source = (ROOT / "mkosi.extra/usr/lib/zient/firstrun/zient-firstrun").read_text(encoding="utf-8")
-        self.assertIn("Gtk.STYLE_PROVIDER_PRIORITY_USER", source)
-        self.assertIn("install_window_control_css()", source)
-        self.assertIn("zientfirstrun.window_control_css()", source)
+        self.assertIsNone(fr.window_control_css("close", ROOT / "no-such-tokens.json"))

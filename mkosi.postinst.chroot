@@ -121,8 +121,20 @@ if [ -d "$VENDOR" ]; then
         done
         say "installed WhiteSur-$variant with the Zient overrides"
     done
+    # The icons and the cursors: the dock's first icon was a blank page until
+    # these were here, because Nautilus had no icon in our own theme.
+    install -d -m 0755 "$R/usr/share/icons"
+    for archive in "$VENDOR/WhiteSur-icons.tar.xz" "$VENDOR/WhiteSur-cursors.tar.xz"; do
+        [ -f "$archive" ] || continue
+        tar -xJf "$archive" -C "$R/usr/share/icons"
+    done
+    for theme in WhiteSur-dark WhiteSur-light WhiteSur-cursors; do
+        [ -d "$R/usr/share/icons/$theme" ] || continue
+        gtk-update-icon-cache -f -t "$R/usr/share/icons/$theme" >/dev/null 2>&1 || true
+    done
+    say "installed the WhiteSur icons and cursors"
     # The archives have done their work; the image does not need them again.
-    rm -f "$VENDOR/WhiteSur-Dark.tar.xz" "$VENDOR/WhiteSur-Light.tar.xz"
+    rm -f "$VENDOR"/*.tar.xz
 fi
 
 # --- services --------------------------------------------------------------

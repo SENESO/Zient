@@ -393,6 +393,13 @@ class TheVendoredTheme(unittest.TestCase):
             self.assertTrue(archive.is_file(), name)
             self.assertLess(archive.stat().st_size, 1024 * 1024, name)
 
+    def test_the_icons_and_cursors_are_vendored_too(self):
+        # The dock's first icon was a blank page until these were in the image.
+        for name in ("WhiteSur-icons.tar.xz", "WhiteSur-cursors.tar.xz"):
+            archive = self.VENDOR / name
+            self.assertTrue(archive.is_file(), name)
+            self.assertLess(archive.stat().st_size, 4 * 1024 * 1024, name)
+
     def test_the_licence_and_the_pin_travel_with_it(self):
         self.assertTrue((self.VENDOR / "COPYING").is_file())
         provenance = (self.VENDOR / "PROVENANCE.md").read_text(encoding="utf-8")
@@ -403,6 +410,12 @@ class TheVendoredTheme(unittest.TestCase):
         postinst = self.POSTINST.read_text(encoding="utf-8")
         self.assertIn('tar -xJf "$archive" -C "$R/usr/share/themes"', postinst)
         self.assertIn("zient-overrides-$mode.css", postinst)
+        self.assertIn('tar -xJf "$archive" -C "$R/usr/share/icons"', postinst)
+
+    def test_the_session_selects_the_white_icons_and_cursors(self):
+        override = self.OVERRIDE.read_text(encoding="utf-8")
+        self.assertIn("icon-theme='WhiteSur-dark'", override)
+        self.assertIn("cursor-theme='WhiteSur-cursors'", override)
 
     def test_the_session_selects_it(self):
         self.assertIn("gtk-theme='WhiteSur-Dark'", self.OVERRIDE.read_text(encoding="utf-8"))

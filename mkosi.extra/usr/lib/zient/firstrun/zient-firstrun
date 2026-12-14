@@ -28,22 +28,6 @@ _ = zientfirstrun._
 TOKENS_PATH = zientfirstrun.TOKENS_PATH
 
 
-def install_window_control_css():
-    """Add the rules above, and say on the console whether they went in."""
-    css = zientfirstrun.window_control_css()
-    display = Gdk.Display.get_default()
-    if not css or display is None:
-        print("ZIENT-CSS no provider: css=%r display=%r" % (bool(css), display), file=sys.stderr)
-        return False
-    provider = Gtk.CssProvider()
-    provider.load_from_data(css.encode("utf-8"))
-    Gtk.StyleContext.add_provider_for_display(
-        display, provider, Gtk.STYLE_PROVIDER_PRIORITY_USER)
-    print("ZIENT-CSS window controls styled from %s" % TOKENS_PATH, file=sys.stderr)
-    return True
-
-
-
 class Wizard(Gtk.ApplicationWindow):
     """A plain GTK4 window, not an Adw one.
 
@@ -60,7 +44,6 @@ class Wizard(Gtk.ApplicationWindow):
         super().__init__(application=application, title=_("Welcome to Zient"))
         self.set_default_size(640, 560)
         self.add_css_class("zient-window")
-        install_window_control_css()
 
         header = Gtk.HeaderBar()
         header.add_css_class("zient-header")
@@ -94,21 +77,34 @@ class Wizard(Gtk.ApplicationWindow):
         self.set_child(self.stack)
 
     def window_controls(self):
-        """Three buttons of our own: close, minimise, maximise."""
+        """Three buttons of our own: close, minimise, maximise.
+
+        Each one carries its own stylesheet, attached to the button itself. A
+        widget-level provider beats every application-level one, libadwaita's
+        included, so the colour cannot be lost to load order - which is what
+        happened to the application-level provider in runs 75 and 77. The
+        buttons have no child at all: the white square was a glyph drawn at
+        full size, and a button with nothing inside it has nothing to draw.
+        """
         box = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=8)
         box.add_css_class("zient-window-controls")
         box.set_valign(Gtk.Align.CENTER)
-        for action, handler, icon in (
-            ("close", self.close, "window-close-symbolic"),
-            ("minimize", self.minimize, "window-minimize-symbolic"),
-            ("maximize", self.toggle_maximized, "window-maximize-symbolic"),
+        for action, handler in (
+            ("close", self.close),
+            ("minimize", self.minimize),
+            ("maximize", self.toggle_maximized),
         ):
             button = Gtk.Button()
             button.add_css_class("zient-light")
             button.add_css_class("zient-light-%s" % action)
             button.set_size_request(14, 14)
             button.set_tooltip_text(action.capitalize())
-            button.set_child(Gtk.Image.new_from_icon_name(icon))
+            css = zientfirstrun.window_control_css(action)
+            if css:
+                provider = Gtk.CssProvider()
+                provider.load_from_data(css.encode("utf-8"))
+                button.get_style_context().add_provider(
+                    provider, Gtk.STYLE_PROVIDER_PRIORITY_USER)
             button.connect("clicked", lambda _button, call=handler: call())
             box.append(button)
         return box
