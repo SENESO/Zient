@@ -38,7 +38,7 @@ shot() {
     for _ in 1 2 3 4 5 6 7 8; do
         if timeout 10 gdbus call --session --dest org.gnome.Shell.Screenshot \
             --object-path /org/gnome/Shell/Screenshot \
-            --method org.gnome.Shell.Screenshot.Screenshot true "$SHARE/$name" \
+            --method org.gnome.Shell.Screenshot.Screenshot true false "$SHARE/$name" \
             >/dev/null 2>>"$SHARE/trace.txt" && [ -s "$SHARE/$name" ]; then
             stage "shot $name"
             return 0
