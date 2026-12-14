@@ -138,5 +138,40 @@ class TheIsoBuilder(unittest.TestCase):
         self.assertIn("/cdrom/casper/filesystem.squashfs", unpackfs)
 
 
+class TheChassisBuilder(unittest.TestCase):
+    """The medium CI builds: Ubuntu's live ISO with our filesystem inside it."""
+
+    def setUp(self):
+        self.text = read(ISO / "build-iso-chassis.sh")
+
+    def test_it_replaces_only_the_filesystem(self):
+        # Everything else on the medium - kernel, initrd, boot images - is
+        # Ubuntu's, and that is the point of building it this way.
+        self.assertIn("-boot_image any replay", self.text)
+        self.assertIn("/casper/filesystem.squashfs", self.text)
+
+    def test_it_refuses_a_chassis_that_is_not_a_casper_medium(self):
+        self.assertIn("not a casper medium", self.text)
+
+    def test_it_checks_the_chassis_against_the_published_checksum(self):
+        self.assertIn("SHA256SUMS", self.text)
+
+    def test_it_checks_both_boot_images_are_on_the_iso(self):
+        self.assertIn("El Torito", self.text)
+        self.assertIn("EFI boot image", self.text)
+
+    def test_the_chassis_has_one_filesystem_to_replace(self):
+        # 26.04's own desktop image has no /casper/filesystem.squashfs: it ships
+        # install-sources.yaml and a stack of layered squashfs files, so there
+        # is no single file to put ours in. Kubuntu 26.04.1 is the same release
+        # and the same kernel with the classic layout.
+        self.assertIn("kubuntu", self.text)
+        self.assertIn("install-sources.yaml", self.text)
+
+    def test_the_workflow_builds_the_medium_this_way(self):
+        workflow = read(ROOT / ".github/workflows/installer.yml")
+        self.assertIn("iso/build-iso-chassis.sh", workflow)
+
+
 if __name__ == "__main__":
     unittest.main()

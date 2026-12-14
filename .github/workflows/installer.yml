@@ -141,10 +141,18 @@ jobs:
           du -sh mkosi.output/zient-live | tee -a /tmp/live-build.txt
           ls mkosi.output/zient-live/boot/ | head | tee -a /tmp/live-build.txt
 
+      # The medium is Ubuntu's own live ISO with our filesystem inside it: their
+      # casper initrd, their kernel, their El Torito layout, and one file
+      # replaced. iso/build-iso.sh is the other way to build it - grub, an initrd
+      # of our own and a mountroot script of our own - and it is not used here.
+      # Building that chain cost five runs: a kernel panic from casper, a second
+      # from a misnamed script, a hang in blkid, and an initramfs that could not
+      # mount the CD-ROM. The boot chain is not the part of this project that is
+      # ours; the filesystem is, and that is what this builds.
       - name: Build the installer ISO
         run: |
           set -eu
-          sudo ./iso/build-iso.sh \
+          sudo ./iso/build-iso-chassis.sh \
             --repo-url http://10.0.2.2:8080/apt \
             --keyring "$PWD/mkosi.output/repo/zient-archive-keyring.gpg" \
             --package "$PWD/mkosi.output/repo/www/apt/pool/main/z/zient-desktop/zient-desktop_26.04.1_all.deb" \

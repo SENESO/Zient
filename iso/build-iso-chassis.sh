@@ -11,9 +11,9 @@
 # three runs to a kernel panic and a fourth to a hang before the medium reached
 # the installer at all.
 #
-# Ubuntu ships that chain already built and tested on millions of machines: the
-# desktop ISO's casper initrd, its vmlinuz, its El Torito layout and its menu.
-# Here the ISO is Ubuntu's, byte for byte, except for four files:
+# Ubuntu ships that chain already built and tested on millions of machines: a
+# casper initrd, a vmlinuz, an El Torito layout and a menu. Here the ISO is
+# Ubuntu's, byte for byte, except for four files:
 #
 #   /casper/filesystem.squashfs   ours - the Zient live filesystem
 #   /casper/filesystem.size       ours - its size, so casper knows what to read
@@ -22,6 +22,15 @@
 #
 # So the only thing this project builds here is the filesystem, which is the
 # thing that is actually ours.
+#
+# Which Ubuntu image is the chassis matters, and it is Kubuntu 26.04.1 rather
+# than the Ubuntu desktop image of the same release. 26.04's own desktop, server
+# and Xubuntu images no longer carry a /casper/filesystem.squashfs: they carry
+# /casper/install-sources.yaml and a stack of layered squashfs files that the
+# installer assembles, so there is no single file to put our filesystem in.
+# Kubuntu 26.04.1 is built from the same 26.04 archive and the same kernel, and
+# still ships the classic single /casper/filesystem.squashfs with casper's own
+# initrd - and it ships Calamares, the installer this medium runs.
 #
 # Options:
 #   --rootfs DIR        the tree mkosi built (default mkosi.output/zient-live)
@@ -43,7 +52,7 @@ ROOT=$(cd "$(dirname "$0")/.." && pwd)
 ROOTFS=$ROOT/mkosi.output/zient-live
 OUT=$ROOT/mkosi.output/zient-installer.iso
 CHASSIS=""
-CHASSIS_URL="https://releases.ubuntu.com/26.04.1/ubuntu-26.04.1-desktop-amd64.iso"
+CHASSIS_URL="https://cdimage.ubuntu.com/kubuntu/releases/26.04/release/kubuntu-26.04.1-desktop-amd64.iso"
 WORK=""
 REPO_URL=""
 KEYRING=""
