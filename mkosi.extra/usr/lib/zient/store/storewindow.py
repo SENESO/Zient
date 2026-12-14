@@ -285,329 +285,334 @@ def run(argv=None, catalog_path=None, page=None):
     _trace("application created")
 
     def on_activate(application):
-        _trace("activate")
-        window = Gtk.ApplicationWindow(application=application)
-        window.set_title(_("Store"))
-        window.add_css_class("zient-window")
-        # Smaller than a full screen on purpose: the window is translucent, and
-        # a window that fills the display shows nothing of what is behind it.
-        window.set_default_size(1000, 680)
-        if os.environ.get("ZIENT_MODE") == "dark":
-            window.add_css_class("zient-dark")
+        try:
+            _trace("activate")
+            window = Gtk.ApplicationWindow(application=application)
+            window.set_title(_("Store"))
+            window.add_css_class("zient-window")
+            # Smaller than a full screen on purpose: the window is translucent, and
+            # a window that fills the display shows nothing of what is behind it.
+            window.set_default_size(1000, 680)
+            if os.environ.get("ZIENT_MODE") == "dark":
+                window.add_css_class("zient-dark")
 
-        _trace("window created")
-        header, search, title = header_bar(Gtk, control_gap(tokens()))
-        _trace("header bar built")
-        window.set_titlebar(header)
+            _trace("window created")
+            header, search, title = header_bar(Gtk, control_gap(tokens()))
+            _trace("header bar built")
+            window.set_titlebar(header)
 
-        def set_title(text):
-            """The window's name in the toolbar. Not window.set_title: the
-            capture script finds the window by the name it has now."""
-            title.set_text(text)
+            def set_title(text):
+                """The window's name in the toolbar. Not window.set_title: the
+                capture script finds the window by the name it has now."""
+                title.set_text(text)
 
-        _trace("title set")
-        split = Gtk.Paned.new(Gtk.Orientation.HORIZONTAL)
-        split.set_position(240)
-        window.set_child(split)
+            _trace("title set")
+            split = Gtk.Paned.new(Gtk.Orientation.HORIZONTAL)
+            split.set_position(240)
+            window.set_child(split)
 
-        # --- sections ---------------------------------------------------
-        sidebar = Gtk.ListBox()
-        sidebar.set_selection_mode(Gtk.SelectionMode.SINGLE)
-        # Our own class as well as Adwaita's: the theme styles zient-sidebar, so
-        # the window does not depend on an Adwaita class name staying put.
-        sidebar.add_css_class("navigation-sidebar")
-        sidebar.add_css_class("zient-sidebar")
-        scroller = Gtk.ScrolledWindow()
-        scroller.add_css_class("zient-sidebar-pane")
-        scroller.set_child(sidebar)
-        split.set_start_child(scroller)
+            # --- sections ---------------------------------------------------
+            sidebar = Gtk.ListBox()
+            sidebar.set_selection_mode(Gtk.SelectionMode.SINGLE)
+            # Our own class as well as Adwaita's: the theme styles zient-sidebar, so
+            # the window does not depend on an Adwaita class name staying put.
+            sidebar.add_css_class("navigation-sidebar")
+            sidebar.add_css_class("zient-sidebar")
+            scroller = Gtk.ScrolledWindow()
+            scroller.add_css_class("zient-sidebar-pane")
+            scroller.set_child(sidebar)
+            split.set_start_child(scroller)
 
-        # --- cards and detail -------------------------------------------
-        stack = Gtk.Stack()
-        split.set_end_child(stack)
+            # --- cards and detail -------------------------------------------
+            stack = Gtk.Stack()
+            split.set_end_child(stack)
 
-        flow = Gtk.FlowBox()
-        flow.set_selection_mode(Gtk.SelectionMode.NONE)
-        flow.set_max_children_per_line(4)
-        flow.set_min_children_per_line(2)
-        flow.set_row_spacing(12)
-        flow.set_column_spacing(12)
-        grid_scroll = Gtk.ScrolledWindow()
-        grid_scroll.set_child(flow)
-        stack.add_named(grid_scroll, "cards")
+            flow = Gtk.FlowBox()
+            flow.set_selection_mode(Gtk.SelectionMode.NONE)
+            flow.set_max_children_per_line(4)
+            flow.set_min_children_per_line(2)
+            flow.set_row_spacing(12)
+            flow.set_column_spacing(12)
+            grid_scroll = Gtk.ScrolledWindow()
+            grid_scroll.set_child(flow)
+            stack.add_named(grid_scroll, "cards")
 
-        detail_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12)
-        detail_box.set_margin_top(18)
-        detail_box.set_margin_bottom(18)
-        detail_box.set_margin_start(18)
-        detail_box.set_margin_end(18)
-        detail_scroll = Gtk.ScrolledWindow()
-        detail_scroll.set_child(detail_box)
-        stack.add_named(detail_scroll, "detail")
+            detail_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12)
+            detail_box.set_margin_top(18)
+            detail_box.set_margin_bottom(18)
+            detail_box.set_margin_start(18)
+            detail_box.set_margin_end(18)
+            detail_scroll = Gtk.ScrolledWindow()
+            detail_scroll.set_child(detail_box)
+            stack.add_named(detail_scroll, "detail")
 
-        state = {"section": None, "term": ""}
+            state = {"section": None, "term": ""}
 
-        def show_detail(app_id):
-            page = storeview.detail(catalog, app_id)
-            if page is None:
-                return
-            while (child := detail_box.get_first_child()) is not None:
-                detail_box.remove(child)
-            icon = Gtk.Image.new_from_icon_name(page["id"])
-            icon.set_pixel_size(64)
-            icon.set_halign(Gtk.Align.START)
-            detail_box.append(icon)
-            title = Gtk.Label(label=page["title"], xalign=0)
-            title.add_css_class("title-1")
-            detail_box.append(title)
-            subtitle = Gtk.Label(label=page["subtitle"], xalign=0)
-            subtitle.add_css_class("dim-label")
-            detail_box.append(subtitle)
-            for block in page["blocks"]:
-                heading = Gtk.Label(label=block["heading"], xalign=0)
-                heading.add_css_class("heading")
-                detail_box.append(heading)
-                for line in block["lines"]:
-                    body = Gtk.Label(label=line, xalign=0, wrap=True)
-                    detail_box.append(body)
-            button = Gtk.Button(label=_("Install"))
-            button.add_css_class("suggested-action")
-            button.set_sensitive(page["installable"])
-            if not page["installable"]:
-                button.set_tooltip_text(_("This app cannot be installed on Zient yet"))
-            button.connect("clicked", lambda _b: start_install(app_id, button))
-            detail_box.append(button)
-            stack.set_visible_child_name("detail")
-            set_title(page["title"])
+            def show_detail(app_id):
+                page = storeview.detail(catalog, app_id)
+                if page is None:
+                    return
+                while (child := detail_box.get_first_child()) is not None:
+                    detail_box.remove(child)
+                icon = Gtk.Image.new_from_icon_name(page["id"])
+                icon.set_pixel_size(64)
+                icon.set_halign(Gtk.Align.START)
+                detail_box.append(icon)
+                title = Gtk.Label(label=page["title"], xalign=0)
+                title.add_css_class("title-1")
+                detail_box.append(title)
+                subtitle = Gtk.Label(label=page["subtitle"], xalign=0)
+                subtitle.add_css_class("dim-label")
+                detail_box.append(subtitle)
+                for block in page["blocks"]:
+                    heading = Gtk.Label(label=block["heading"], xalign=0)
+                    heading.add_css_class("heading")
+                    detail_box.append(heading)
+                    for line in block["lines"]:
+                        body = Gtk.Label(label=line, xalign=0, wrap=True)
+                        detail_box.append(body)
+                button = Gtk.Button(label=_("Install"))
+                button.add_css_class("suggested-action")
+                button.set_sensitive(page["installable"])
+                if not page["installable"]:
+                    button.set_tooltip_text(_("This app cannot be installed on Zient yet"))
+                button.connect("clicked", lambda _b: start_install(app_id, button))
+                detail_box.append(button)
+                stack.set_visible_child_name("detail")
+                set_title(page["title"])
 
-        output = Gtk.Label(xalign=0, wrap=True)
-        output.add_css_class("dim-label")
-        detail_box.append(output)
+            output = Gtk.Label(xalign=0, wrap=True)
+            output.add_css_class("dim-label")
+            detail_box.append(output)
 
-        def start_install(app_id, button):
-            """Run the command line tool we already have and show what it says.
+            def start_install(app_id, button):
+                """Run the command line tool we already have and show what it says.
 
-            The window does not reimplement installing: the queue, the routes and
-            the checksum handling live in one place, and the window drives them.
-            """
-            button.set_sensitive(False)
-            button.set_label(_("Installing..."))
-            process = subprocess.Popen(
-                ["zient-store", "install", app_id, "--yes"],
-                stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True,
-            )
+                The window does not reimplement installing: the queue, the routes and
+                the checksum handling live in one place, and the window drives them.
+                """
+                button.set_sensitive(False)
+                button.set_label(_("Installing..."))
+                process = subprocess.Popen(
+                    ["zient-store", "install", app_id, "--yes"],
+                    stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True,
+                )
 
-            def pump():
-                line = process.stdout.readline()
-                if line:
-                    output.set_text((output.get_text() + "\n" + line).strip())
-                    return True
-                process.wait()
-                button.set_label(_("Install") if process.returncode else _("Installed"))
-                button.set_sensitive(process.returncode != 0)
-                return False
-
-            GLib.timeout_add(200, pump)
-
-        # --- installed and updates ---------------------------------------
-        extra = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8)
-        extra.set_margin_top(18)
-        extra.set_margin_start(18)
-        extra.set_margin_end(18)
-        extra_scroll = Gtk.ScrolledWindow()
-        extra_scroll.set_child(extra)
-        stack.add_named(extra_scroll, "extra")
-
-        def clear(box):
-            while (child := box.get_first_child()) is not None:
-                box.remove(child)
-
-        def show_installed():
-            clear(extra)
-            installed = storeview.installed_rows(catalog, system_installed(catalog))
-            heading = Gtk.Label(label=_("Installed from the store"), xalign=0)
-            heading.add_css_class("title-2")
-            extra.append(heading)
-            if not installed:
-                extra.append(Gtk.Label(label=_("Nothing from the store is installed yet."), xalign=0))
-            for row in installed:
-                line = Gtk.Label(label=_("%s - %s") % (row["title"], row["version"]), xalign=0)
-                extra.append(line)
-            stack.set_visible_child_name("extra")
-            set_title(_("Installed"))
-
-        def show_updates():
-            clear(extra)
-            heading = Gtk.Label(label=_("Updates"), xalign=0)
-            heading.add_css_class("title-2")
-            extra.append(heading)
-            # The updater is the one that knows; the window shows what it says
-            # rather than repeating its logic in a second place.
-            try:
-                report = subprocess.run(["zient-update", "check"], capture_output=True, text=True)
-                text = (report.stdout + report.stderr).strip() or _("The updater said nothing.")
-            except OSError:
-                text = _("zient-update is not installed on this machine.")
-            body = Gtk.Label(label=text, xalign=0, wrap=True)
-            extra.append(body)
-            stack.set_visible_child_name("extra")
-            set_title(_("Updates"))
-
-        section_names = {row["id"]: row["name"] for row in storeview.section_rows(catalog)}
-
-        def refresh():
-            set_title(section_names.get(state["section"], _("All apps")))
-            while (child := flow.get_first_child()) is not None:
-                flow.remove(child)
-            for card in storeview.cards(catalog, state["section"], state["term"] or None):
-                # A macOS App Store card: the icon at the left, the name and one
-                # line under it, and a small button at the trailing edge. The
-                # full-width button that used to sit under the text made every
-                # card read as a form row rather than as an application.
-                box = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=12)
-                box.set_size_request(260, -1)
-                box.add_css_class("zient-card")
-
-                tile = Gtk.Image.new_from_icon_name(card["icon"])
-                tile.set_pixel_size(44)
-                tile.set_valign(Gtk.Align.START)
-                box.append(tile)
-
-                text = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2)
-                text.set_hexpand(True)
-                name = Gtk.Label(label=card["title"], xalign=0)
-                name.add_css_class("heading")
-                name.set_ellipsize(Pango.EllipsizeMode.END)
-                text.append(name)
-                sub = Gtk.Label(label=card["subtitle"], xalign=0)
-                sub.add_css_class("dim-label")
-                sub.set_ellipsize(Pango.EllipsizeMode.END)
-                text.append(sub)
-                box.append(text)
-
-                button = Gtk.Button(label=_("Details"))
-                button.add_css_class("zient-pill")
-                button.set_valign(Gtk.Align.CENTER)
-                button.connect("clicked", lambda _b, app_id=card["id"]: show_detail(app_id))
-                box.append(button)
-                flow.append(box)
-
-        def on_search(entry):
-            state["term"] = entry.get_text()
-            stack.set_visible_child_name("cards")
-            refresh()
-
-        search.connect("changed", on_search)
-
-        icons = Gtk.IconTheme.get_for_display(window.get_display())
-
-        def sidebar_row(label_text, candidates):
-            """A row is a symbol and a label, the way every row in the study is.
-
-            The first name the icon theme has wins, and the console says which
-            one that was: a name that does not exist is a blank space in a
-            photograph and nothing else.
-            """
-            icon_name, fell_back = storeview.pick_icon(candidates, icons.has_icon)
-            row = Gtk.ListBoxRow()
-            line = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=8)
-            line.add_css_class("zient-sidebar-row")
-            symbol = Gtk.Image.new_from_icon_name(icon_name)
-            symbol.set_pixel_size(16)
-            line.append(symbol)
-            line.append(Gtk.Label(label=label_text, xalign=0))
-            row.set_child(line)
-            print("ZIENT-ICONS %s %s" % (
-                icon_name, "fallback" if fell_back else "ok"), file=sys.stderr)
-            return row
-
-        all_row = sidebar_row(_("All apps"), storeview.SECTION_ICONS["all"])
-        all_row.section = None
-        sidebar.append(all_row)
-
-        installed_row = sidebar_row(_("Installed"), storeview.SECTION_ICONS["installed"])
-        updates_row = sidebar_row(_("Updates"), storeview.SECTION_ICONS["updates"])
-        for row, handler in ((installed_row, show_installed), (updates_row, show_updates)):
-            row.section = None
-            sidebar.append(row)
-            row.handler = handler
-        for row_data in storeview.section_rows(catalog):
-            row = sidebar_row(_("%s (%d)") % (row_data["name"], row_data["count"]), row_data["icon"])
-            row.section = row_data["id"]
-            sidebar.append(row)
-
-        def on_section(_listbox, row):
-            if row is None:
-                return
-            if getattr(row, "handler", None) is not None:
-                row.handler()
-                return
-            state["section"] = row.section
-            stack.set_visible_child_name("cards")
-            refresh()
-
-        # The grid opens on every app, and the handler is connected after the
-        # first refresh so that building the list does not count as a click.
-        refresh()
-        sidebar.select_row(all_row)
-        sidebar.connect("row-selected", on_section)
-
-        # The window's own view actions. The menu bar reads them over D-Bus
-        # (org.gtk.Actions) and offers exactly these, so a View menu exists
-        # because the commands do, not because macOS has one.
-        for name, row in (("view-all", all_row), ("view-installed", installed_row),
-                          ("view-updates", updates_row)):
-            action = Gio.SimpleAction.new(name, None)
-            action.connect("activated", lambda *_a, target=row: sidebar.select_row(target))
-            window.add_action(action)
-        search_action = Gio.SimpleAction.new("focus-search", None)
-        search_action.connect("activated", lambda *_a: search.grab_focus())
-        window.add_action(search_action)
-        fullscreen_action = Gio.SimpleAction.new("fullscreen", None)
-        fullscreen_action.connect(
-            "activated", lambda *_a: window.unfullscreen() if window.is_fullscreen() else window.fullscreen())
-        window.add_action(fullscreen_action)
-        # A screenshot harness, not a feature: with ZIENT_BACKDROP set, a
-        # fullscreen window paints the wallpaper behind the store so the
-        # translucent surface has something to be translucent over. On a real
-        # desktop the compositor and the wallpaper do this.
-        backdrop_path = os.environ.get("ZIENT_BACKDROP")
-        if backdrop_path and os.path.exists(backdrop_path):
-            backdrop = Gtk.Window(application=application)
-            backdrop.set_decorated(False)
-            picture = Gtk.Picture.new_for_filename(backdrop_path)
-            # GTK 4.6 has neither set_content_fit nor a content-fit property,
-            # so the wallpaper keeps Picture's default fit. For a screenshot
-            # that is enough; it is not a feature anyone uses.
-            backdrop.set_child(picture)
-            backdrop.fullscreen()
-            backdrop.present()
-
-        _trace("window built")
-        _trace("presenting the window")
-        window.present()
-        _trace("window presented")
-        if page:
-            # Not "_" for the separator: that name is gettext here, and binding
-            # it locally turns every later _() into an UnboundLocalError.
-            kind, separator, value = page.partition(":")
-
-            # Switched after the window is mapped and on the next main-loop
-            # turn: a stack that changes its visible child before the window is
-            # mapped keeps drawing the page it started on.
-            def later(callback):
-                def run_once():
-                    callback()
+                def pump():
+                    line = process.stdout.readline()
+                    if line:
+                        output.set_text((output.get_text() + "\n" + line).strip())
+                        return True
+                    process.wait()
+                    button.set_label(_("Install") if process.returncode else _("Installed"))
+                    button.set_sensitive(process.returncode != 0)
                     return False
 
-                GLib.timeout_add(300, run_once)
+                GLib.timeout_add(200, pump)
 
-            if kind == "detail" and value:
-                later(lambda: show_detail(value))
-            elif kind == "installed":
-                later(show_installed)
-            elif kind == "updates":
-                later(show_updates)
+            # --- installed and updates ---------------------------------------
+            extra = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8)
+            extra.set_margin_top(18)
+            extra.set_margin_start(18)
+            extra.set_margin_end(18)
+            extra_scroll = Gtk.ScrolledWindow()
+            extra_scroll.set_child(extra)
+            stack.add_named(extra_scroll, "extra")
+
+            def clear(box):
+                while (child := box.get_first_child()) is not None:
+                    box.remove(child)
+
+            def show_installed():
+                clear(extra)
+                installed = storeview.installed_rows(catalog, system_installed(catalog))
+                heading = Gtk.Label(label=_("Installed from the store"), xalign=0)
+                heading.add_css_class("title-2")
+                extra.append(heading)
+                if not installed:
+                    extra.append(Gtk.Label(label=_("Nothing from the store is installed yet."), xalign=0))
+                for row in installed:
+                    line = Gtk.Label(label=_("%s - %s") % (row["title"], row["version"]), xalign=0)
+                    extra.append(line)
+                stack.set_visible_child_name("extra")
+                set_title(_("Installed"))
+
+            def show_updates():
+                clear(extra)
+                heading = Gtk.Label(label=_("Updates"), xalign=0)
+                heading.add_css_class("title-2")
+                extra.append(heading)
+                # The updater is the one that knows; the window shows what it says
+                # rather than repeating its logic in a second place.
+                try:
+                    report = subprocess.run(["zient-update", "check"], capture_output=True, text=True)
+                    text = (report.stdout + report.stderr).strip() or _("The updater said nothing.")
+                except OSError:
+                    text = _("zient-update is not installed on this machine.")
+                body = Gtk.Label(label=text, xalign=0, wrap=True)
+                extra.append(body)
+                stack.set_visible_child_name("extra")
+                set_title(_("Updates"))
+
+            section_names = {row["id"]: row["name"] for row in storeview.section_rows(catalog)}
+
+            def refresh():
+                set_title(section_names.get(state["section"], _("All apps")))
+                while (child := flow.get_first_child()) is not None:
+                    flow.remove(child)
+                for card in storeview.cards(catalog, state["section"], state["term"] or None):
+                    # A macOS App Store card: the icon at the left, the name and one
+                    # line under it, and a small button at the trailing edge. The
+                    # full-width button that used to sit under the text made every
+                    # card read as a form row rather than as an application.
+                    box = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=12)
+                    box.set_size_request(260, -1)
+                    box.add_css_class("zient-card")
+
+                    tile = Gtk.Image.new_from_icon_name(card["icon"])
+                    tile.set_pixel_size(44)
+                    tile.set_valign(Gtk.Align.START)
+                    box.append(tile)
+
+                    text = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2)
+                    text.set_hexpand(True)
+                    name = Gtk.Label(label=card["title"], xalign=0)
+                    name.add_css_class("heading")
+                    name.set_ellipsize(Pango.EllipsizeMode.END)
+                    text.append(name)
+                    sub = Gtk.Label(label=card["subtitle"], xalign=0)
+                    sub.add_css_class("dim-label")
+                    sub.set_ellipsize(Pango.EllipsizeMode.END)
+                    text.append(sub)
+                    box.append(text)
+
+                    button = Gtk.Button(label=_("Details"))
+                    button.add_css_class("zient-pill")
+                    button.set_valign(Gtk.Align.CENTER)
+                    button.connect("clicked", lambda _b, app_id=card["id"]: show_detail(app_id))
+                    box.append(button)
+                    flow.append(box)
+
+            def on_search(entry):
+                state["term"] = entry.get_text()
+                stack.set_visible_child_name("cards")
+                refresh()
+
+            search.connect("changed", on_search)
+
+            icons = Gtk.IconTheme.get_for_display(window.get_display())
+
+            def sidebar_row(label_text, candidates):
+                """A row is a symbol and a label, the way every row in the study is.
+
+                The first name the icon theme has wins, and the console says which
+                one that was: a name that does not exist is a blank space in a
+                photograph and nothing else.
+                """
+                icon_name, fell_back = storeview.pick_icon(candidates, icons.has_icon)
+                row = Gtk.ListBoxRow()
+                line = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=8)
+                line.add_css_class("zient-sidebar-row")
+                symbol = Gtk.Image.new_from_icon_name(icon_name)
+                symbol.set_pixel_size(16)
+                line.append(symbol)
+                line.append(Gtk.Label(label=label_text, xalign=0))
+                row.set_child(line)
+                print("ZIENT-ICONS %s %s" % (
+                    icon_name, "fallback" if fell_back else "ok"), file=sys.stderr)
+                return row
+
+            all_row = sidebar_row(_("All apps"), storeview.SECTION_ICONS["all"])
+            all_row.section = None
+            sidebar.append(all_row)
+
+            installed_row = sidebar_row(_("Installed"), storeview.SECTION_ICONS["installed"])
+            updates_row = sidebar_row(_("Updates"), storeview.SECTION_ICONS["updates"])
+            for row, handler in ((installed_row, show_installed), (updates_row, show_updates)):
+                row.section = None
+                sidebar.append(row)
+                row.handler = handler
+            for row_data in storeview.section_rows(catalog):
+                row = sidebar_row(_("%s (%d)") % (row_data["name"], row_data["count"]), row_data["icon"])
+                row.section = row_data["id"]
+                sidebar.append(row)
+
+            def on_section(_listbox, row):
+                if row is None:
+                    return
+                if getattr(row, "handler", None) is not None:
+                    row.handler()
+                    return
+                state["section"] = row.section
+                stack.set_visible_child_name("cards")
+                refresh()
+
+            # The grid opens on every app, and the handler is connected after the
+            # first refresh so that building the list does not count as a click.
+            refresh()
+            sidebar.select_row(all_row)
+            sidebar.connect("row-selected", on_section)
+
+            # The window's own view actions. The menu bar reads them over D-Bus
+            # (org.gtk.Actions) and offers exactly these, so a View menu exists
+            # because the commands do, not because macOS has one.
+            for name, row in (("view-all", all_row), ("view-installed", installed_row),
+                              ("view-updates", updates_row)):
+                action = Gio.SimpleAction.new(name, None)
+                action.connect("activated", lambda *_a, target=row: sidebar.select_row(target))
+                window.add_action(action)
+            search_action = Gio.SimpleAction.new("focus-search", None)
+            search_action.connect("activated", lambda *_a: search.grab_focus())
+            window.add_action(search_action)
+            fullscreen_action = Gio.SimpleAction.new("fullscreen", None)
+            fullscreen_action.connect(
+                "activated", lambda *_a: window.unfullscreen() if window.is_fullscreen() else window.fullscreen())
+            window.add_action(fullscreen_action)
+            # A screenshot harness, not a feature: with ZIENT_BACKDROP set, a
+            # fullscreen window paints the wallpaper behind the store so the
+            # translucent surface has something to be translucent over. On a real
+            # desktop the compositor and the wallpaper do this.
+            backdrop_path = os.environ.get("ZIENT_BACKDROP")
+            if backdrop_path and os.path.exists(backdrop_path):
+                backdrop = Gtk.Window(application=application)
+                backdrop.set_decorated(False)
+                picture = Gtk.Picture.new_for_filename(backdrop_path)
+                # GTK 4.6 has neither set_content_fit nor a content-fit property,
+                # so the wallpaper keeps Picture's default fit. For a screenshot
+                # that is enough; it is not a feature anyone uses.
+                backdrop.set_child(picture)
+                backdrop.fullscreen()
+                backdrop.present()
+
+            _trace("window built")
+            _trace("presenting the window")
+            window.present()
+            _trace("window presented")
+            if page:
+                # Not "_" for the separator: that name is gettext here, and binding
+                # it locally turns every later _() into an UnboundLocalError.
+                kind, separator, value = page.partition(":")
+
+                # Switched after the window is mapped and on the next main-loop
+                # turn: a stack that changes its visible child before the window is
+                # mapped keeps drawing the page it started on.
+                def later(callback):
+                    def run_once():
+                        callback()
+                        return False
+
+                    GLib.timeout_add(300, run_once)
+
+                if kind == "detail" and value:
+                    later(lambda: show_detail(value))
+                elif kind == "installed":
+                    later(show_installed)
+                elif kind == "updates":
+                    later(show_updates)
+        except Exception as error:  # noqa: BLE001 - the trace is the point
+            _trace("activate failed: %r" % error)
+            import traceback as _tb
+            _trace(_tb.format_exc().replace(chr(10), " | ")[:600])
 
     app.connect("activate", on_activate)
     _trace("running the application")

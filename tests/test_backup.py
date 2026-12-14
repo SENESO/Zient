@@ -150,7 +150,11 @@ class CommandLine(unittest.TestCase):
         # The list speaks in days relative to now, so the fixture is built from
         # the clock: a name frozen on the day this test was written says
         # "yesterday" the next morning and the suite goes red for no reason.
-        self.newest = datetime.now().strftime("%Y%m%d") + "T091500Z-before-upgrade"
+        # An hour ago, not a fixed hour: a fixed 09:15 is in the future for
+        # anyone running the suite just after midnight, and the list then says
+        # "1 days ago" for a snapshot that has not happened yet.
+        self.newest = (datetime.now(timezone.utc) - timedelta(hours=1)).strftime(
+            "%Y%m%dT%H%M%SZ-before-upgrade")
         self.older = (datetime.now() - timedelta(days=1)).strftime("%Y%m%d") + "T210000Z-manual"
         for name in (self.newest, self.older):
             (self.snapshots / name).mkdir()
@@ -184,7 +188,8 @@ class CommandLine(unittest.TestCase):
     def test_list_speaks_plainly(self):
         result = self.run_cli("list")
         self.assertEqual(result.returncode, 0, result.stderr)
-        self.assertIn("today at 9:15", result.stdout)
+        # Plain language, whichever day the hour before now lands on.
+        self.assertRegex(result.stdout, r"(today|yesterday) at \d{1,2}:\d{2}")
         self.assertIn("before an update", result.stdout)
 
     def test_list_with_nothing_says_how_to_make_one(self):
