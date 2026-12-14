@@ -495,9 +495,15 @@ def stylesheet(document, mode="light"):
         # The white square that survives in an unfocused window: Adwaita has a
         # rule for the backdrop state with two classes in it, which outranks a
         # selector with one, so the class is spelled out here.
+        # Every child, in every state, and no background image: the maximise
+        # button kept its white square through a rule naming the backdrop state
+        # and the titlebutton class, so the glyph is either a child that is not
+        # an image or a background. Both are covered here.
         f"{selector} image,",
-        f"{selector}.titlebutton:backdrop image,",
-        f"{selector}.titlebutton:disabled image {{ -gtk-icon-size: 0; }}",
+        f"{selector} *,",
+        f"{selector}:backdrop image,",
+        f"{selector}:disabled image {{ -gtk-icon-size: 0; }}",
+        f"{selector}, {selector}:backdrop, {selector}:disabled {{ background-image: none; }}",
         f"{selector}:hover image {{ -gtk-icon-size: {controls['glyph-size']}; }}",
     ]
     for action in ("close", "minimize", "maximize"):
