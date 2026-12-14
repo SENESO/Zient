@@ -1,0 +1,32 @@
+[Unit]
+Description=Zient update: install what the repository is offering
+Documentation=https://zient.io/docs/updates
+# The promise is that an installed Zient keeps itself current without the person
+# using it doing anything, so this is a timer, not a button. It needs the
+# network to be up first, and it must never run while the person is installing
+# something themselves: apt takes its own lock, and this unit waits for it
+# instead of failing.
+After=network-online.target
+Wants=network-online.target
+ConditionPathExists=/usr/bin/zient-update
+
+[Service]
+Type=oneshot
+# No questions, ever. A prompt in a unit with no terminal is a hang.
+Environment=DEBIAN_FRONTEND=noninteractive
+Environment=APT_LISTCHANGES_FRONTEND=none
+Environment=NEEDRESTART_MODE=l
+# --yes is the whole design: the snapshot before the transaction is taken by the
+# apt hook, and the way back is in the boot menu, so there is nothing left to
+# ask.
+ExecStart=/usr/bin/zient-update apply --yes
+# A laptop that is closed mid-update must not be killed half way through dpkg.
+KillMode=process
+# Be the least important thing on the machine while it happens.
+Nice=10
+IOSchedulingClass=best-effort
+IOSchedulingPriority=7
+TimeoutStartSec=2h
+
+[Install]
+WantedBy=multi-user.target

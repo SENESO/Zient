@@ -101,16 +101,16 @@ class Grub(unittest.TestCase):
 class Calamares(unittest.TestCase):
     def test_branding_desc_is_valid_yaml(self):
         yaml = __import__("yaml")
-        data = yaml.safe_load(read("usr/share/calamares/branding/zient/branding.desc"))
+        data = yaml.safe_load((ROOT / "installer/calamares/usr/share/calamares/branding/zient/branding.desc").read_text(encoding="utf-8"))
         self.assertEqual(data["componentName"], "zient")
         self.assertEqual(data["productName"], "Zient")
         for key, value in data["images"].items():
             self.assertTrue(
-                (EXTRA / "usr/share/calamares/branding/zient" / value).exists(), f"{key}: {value}"
+                (ROOT / "installer/calamares/usr/share/calamares/branding/zient" / value).exists(), f"{key}: {value}"
             )
 
     def test_stylesheet_exists(self):
-        self.assertTrue((EXTRA / "usr/share/calamares/branding/zient/stylesheet.qss").exists())
+        self.assertTrue((ROOT / "installer/calamares/usr/share/calamares/branding/zient/stylesheet.qss").exists())
 
 
 class DesktopDefaults(unittest.TestCase):

@@ -1,0 +1,102 @@
+#!/bin/sh
+# Runs inside the live filesystem at the end of `mkosi --profile=live build`.
+#
+# mkosi has already installed the packages and copied mkosi.extra and the
+# profile's ExtraTrees in. What is left is everything that only makes sense for
+# a medium that boots a read-only squashfs: casper's configuration, an initrd
+# that can find the squashfs, and the two services an installed machine keeps.
+#
+# The installed system is this tree unpacked, so nothing here may be live-only
+# unless something at runtime decides it is. The installer's own autostart is
+# guarded by the script it runs (it checks for the medium), and the cleanup the
+# installer runs at the end removes the rest.
+set -eu
+
+say() { printf 'zient-live: %s\n' "$*"; }
+
+# --- casper ---------------------------------------------------------------
+# casper reads this before it starts the live session: which account to create
+# in the tmpfs overlay, and what to call the machine. The account is the one
+# the image already ships (mkosi.postinst.chroot creates zient:zient and gdm
+# signs it in), so the live session and the image's own session are the same
+# session - which is why the installer looks the same in CI as it does here.
+install -d -m 0755 /etc
+cat > /etc/casper.conf <<'EOF'
+# Written by mkosi.profiles/live/mkosi.postinst. Read by casper at boot.
+export USERNAME="zient"
+export USERFULLNAME="Zient"
+export HOST="zient-live"
+export BUILD_SYSTEM="Ubuntu"
+EOF
+say "wrote /etc/casper.conf"
+
+# The live medium has no swap and no persistence: a person installing Zient
+# should not be asked about either, and casper's defaults already match.
+mkdir -p /cdrom 2>/dev/null || true
+
+# --- the installer's own files --------------------------------------------
+for f in /usr/lib/zient/installer/zient-installer-autostart \
+         /usr/lib/zient/installer/zient-installer-cleanup; do
+    [ -f "$f" ] || { say "ERROR: $f is missing: the ExtraTrees in mkosi.profiles/live did not land"; exit 1; }
+    chmod 0755 "$f"
+done
+[ -f /etc/xdg/autostart/zient-installer.desktop ] \
+    || { say "ERROR: the installer autostart entry is missing"; exit 1; }
+say "the installer autostarts from /etc/xdg/autostart/zient-installer.desktop"
+
+# --- the store does not open over the installer ---------------------------
+# The image's shipped account starts the store in its first session. That is
+# right for the image and wrong for the medium: the first thing a person sees
+# has to be the installer, not a store window on top of it.
+rm -f /home/zient/.config/autostart/zient-store.desktop
+say "the store does not autostart on the live medium"
+
+# --- updates on the installed machine -------------------------------------
+# The units come from repo/units through the profile's ExtraTrees. Enabling
+# them here is what makes an installed Zient update itself: the timer is part
+# of the filesystem the installer writes, so the first boot of the installed
+# system already has it.
+if [ -f /usr/lib/systemd/system/zient-update.timer ]; then
+    systemctl enable zient-update.timer >/dev/null
+    say "enabled zient-update.timer"
+else
+    say "WARNING: zient-update.timer is missing; the installed system will not update itself"
+fi
+
+# --- an initrd that can find the squashfs ---------------------------------
+# casper's initramfs hooks are what turn the initrd into a live-boot initrd:
+# they mount the ISO, find /casper/filesystem.squashfs, and hand over to it.
+# The hook is installed by the casper package, so the initrd has to be built
+# after casper is installed - which is now.
+if command -v update-initramfs >/dev/null 2>&1; then
+    if ! mountpoint -q /proc 2>/dev/null; then
+        mount -t proc proc /proc 2>/dev/null || true
+    fi
+    if ! mountpoint -q /sys 2>/dev/null; then
+        mount -t sysfs sysfs /sys 2>/dev/null || true
+    fi
+    if update-initramfs -u -k all >/tmp/zient-initramfs.log 2>&1; then
+        say "built the live initrd: $(ls -1 /boot/initrd.img-* 2>/dev/null | tr '\n' ' ')"
+    else
+        say "ERROR: update-initramfs failed; the medium would not boot"
+        tail -20 /tmp/zient-initramfs.log || true
+        exit 1
+    fi
+    # The hook is what makes it a live initrd; if it did not land, the ISO
+    # would boot to a kernel panic about a missing root, so it is checked here
+    # rather than discovered by a person.
+    if command -v lsinitramfs >/dev/null 2>&1; then
+        initrd=$(ls -1t /boot/initrd.img-* | head -1)
+        if lsinitramfs "$initrd" 2>/dev/null | grep -q 'scripts/casper'; then
+            say "casper's boot scripts are in $(basename "$initrd")"
+        else
+            say "ERROR: $initrd has no casper scripts; the medium would not boot"
+            exit 1
+        fi
+    fi
+else
+    say "ERROR: update-initramfs is not installed"
+    exit 1
+fi
+
+say "live filesystem finished"

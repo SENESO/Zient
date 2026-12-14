@@ -181,8 +181,8 @@ MARK = ('<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBo
 # needs a new size is a row here, not a new file drawn by hand.
 SURFACES = {
     "mkosi.extra/usr/share/plymouth/themes/zient/logo.png": ("mark", 256),
-    "mkosi.extra/usr/share/calamares/branding/zient/productLogo.png": ("mark", 256),
-    "mkosi.extra/usr/share/calamares/branding/zient/productIcon.png": ("tile", 128),
+    "installer/calamares/usr/share/calamares/branding/zient/productLogo.png": ("mark", 256),
+    "installer/calamares/usr/share/calamares/branding/zient/productIcon.png": ("tile", 128),
     "mkosi.extra/usr/share/pixmaps/distributor-logo.png": ("tile", 128),
     "mkosi.extra/usr/share/pixmaps/zient-logo.png": ("mark", 128),
 }
@@ -227,7 +227,7 @@ def build_pngs():
 # installer's wallpaper and the desktop's. One composite, three files.
 BACKGROUNDS = (
     "mkosi.extra/usr/share/grub/themes/zient/background.png",
-    "mkosi.extra/usr/share/calamares/branding/zient/wallpaper.png",
+    "installer/calamares/usr/share/calamares/branding/zient/wallpaper.png",
     "mkosi.extra/usr/share/backgrounds/zient/default.png",
 )
 BACKGROUND_SIZE = (1920, 1080)

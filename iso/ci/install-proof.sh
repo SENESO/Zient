@@ -1,0 +1,201 @@
+#!/bin/sh
+# Walk the installer from the boot menu to a booted installed system, taking a
+# photo of every step.
+#
+#   iso/ci/install-proof.sh --iso mkosi.output/zient-installer.iso --out screenshots
+#
+# This is the proof the installer exists: not that the configuration parses, but
+# that a machine started from the ISO, a person (this script, with a real
+# pointer and a real keyboard) answered the questions, and the disk it wrote
+# boots on its own afterwards. Every photo is a frame from the guest's own
+# display, taken through QEMU's control socket while the guest was running.
+#
+# The steps are found by reading the screen, not by clicking fixed coordinates:
+# see iso/ci/vmctl.py. A screen that cannot be found is a failure with a photo
+# and the OCR text attached, because "it hung" is not a diagnosis.
+set -eu
+
+HERE=$(cd "$(dirname "$0")" && pwd)
+ROOT=$(cd "$HERE/../.." && pwd)
+VMCTL="python3 $HERE/vmctl.py"
+
+ISO=""
+OUT=$ROOT/screenshots
+DISK=""
+MEMORY=4096
+CPUS=2
+# What the installer will put on the machine. The username is not "zient":
+# that is the account the live medium itself ships, and the installer deletes
+# it, so the two must not collide.
+FULLNAME="Zient User"
+USERNAME="zientuser"
+PASSWORD="zient2026"
+
+say() { printf '\n=== %s  %s\n' "$(date -u +%H:%M:%S)" "$*"; }
+die() { printf '\n!!! %s\n' "$*" >&2; exit 1; }
+
+while [ $# -gt 0 ]; do
+    case $1 in
+        --iso) ISO=$2; shift 2 ;;
+        --out) OUT=$2; shift 2 ;;
+        --disk) DISK=$2; shift 2 ;;
+        --memory) MEMORY=$2; shift 2 ;;
+        --cpus) CPUS=$2; shift 2 ;;
+        -h|--help) sed -n '2,18p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
+        *) die "unknown option $1" ;;
+    esac
+done
+
+[ -n "$ISO" ] || die "pass --iso"
+[ -f "$ISO" ] || die "no ISO at $ISO"
+mkdir -p "$OUT"
+DISK=${DISK:-$ROOT/mkosi.output/installed.img}
+rm -f "$DISK"
+# 30 GB, sparse: the installer needs room for the root filesystem, and the
+# partitioner needs a disk that is big enough to be worth erasing.
+truncate -s 30G "$DISK"
+
+QMP=$OUT/qmp.sock
+SERIAL=$OUT/serial-live.log
+
+shot() {
+    name=$1
+    $VMCTL shot --qmp "$QMP" --out "$OUT/$name" --retry 3 --wait 3 || \
+        say "WARNING: $name did not draw"
+}
+
+# Click the word, and say what is on screen afterwards. Every screen in the
+# sequence is followed by a photo, so the log and the pictures line up.
+advance() {
+    wanted=$1
+    name=$2
+    $VMCTL clicktext --qmp "$QMP" --text "$wanted" --retry 24 --wait 5 || {
+        $VMCTL ocr --qmp "$QMP" > "$OUT/failed-$name.txt" 2>&1 || true
+        die "could not find '$wanted' for $name; see $OUT/failed-$name.txt"
+    }
+    sleep 2
+    shot "$name"
+}
+
+# Fill one field by finding its label and clicking the box beside it. The offset
+# is tried a few times because a form can put its label above the field or to
+# its left, and the only thing that tells the two apart is whether the text
+# appears where it was typed.
+fill() {
+    label=$1
+    text=$2
+    for dx in 220 120 320 40; do
+        $VMCTL clicktext --qmp "$QMP" --text "$label" --dx "$dx" --retry 3 --wait 2 >/dev/null 2>&1 || continue
+        $VMCTL key --qmp "$QMP" --keys ctrl,a >/dev/null 2>&1 || true
+        $VMCTL type --qmp "$QMP" --text "$text"
+        sleep 1
+        if $VMCTL ocr --qmp "$QMP" 2>/dev/null | grep -qi -- "$text"; then
+            say "typed '$text' into '$label' (offset $dx)"
+            return 0
+        fi
+        say "offset $dx did not land in the field for '$label'; trying the next"
+    done
+    $VMCTL ocr --qmp "$QMP" > "$OUT/failed-field-$label.txt" 2>&1 || true
+    die "could not type into '$label'"
+}
+
+cleanup() {
+    if [ -S "$QMP" ]; then
+        $VMCTL quit --qmp "$QMP" >/dev/null 2>&1 || true
+    fi
+}
+trap cleanup EXIT INT TERM
+
+# --- 1. the medium boots ---------------------------------------------------
+say "starting the guest from the ISO"
+$VMCTL start --iso "$ISO" --disk "$DISK" --qmp "$QMP" --serial "$SERIAL" \
+    --memory "$MEMORY" --cpus "$CPUS" --log "$OUT/qemu-live.log"
+sleep 20
+shot 0-boot.png
+
+say "waiting for the installer to draw (live boot, then the session)"
+$VMCTL wait-text --qmp "$QMP" --text "Next" --timeout 1500 --wait 10 || {
+    $VMCTL ocr --qmp "$QMP" > "$OUT/failed-welcome.txt" 2>&1 || true
+    shot 1-never-arrived.png
+    die "the installer never drew its first screen; see serial-live.log"
+}
+shot 1-welcome.png
+
+# --- 2. the questions ------------------------------------------------------
+say "language and location"
+advance "Next" 2-locale.png
+
+say "keyboard"
+advance "Next" 3-keyboard.png
+
+say "disk: erase and install, already selected"
+advance "Next" 4-disk.png
+
+say "account"
+shot 5-account.png
+fill "name" "$FULLNAME"
+fill "Password" "$PASSWORD"
+fill "Confirm" "$PASSWORD"
+shot 5-account-filled.png
+advance "Next" 6-summary.png
+
+# --- 3. the install --------------------------------------------------------
+say "summary: install"
+$VMCTL clicktext --qmp "$QMP" --text "Install" --retry 24 --wait 5 \
+    || die "could not find the Install button on the summary"
+sleep 3
+shot 7-confirm.png
+# Calamares asks once more before it writes. The dialog's own button says
+# "Install" too, so the same click finds it; if there is no dialog the click
+# lands on the progress page and does nothing.
+$VMCTL clicktext --qmp "$QMP" --text "Install" --retry 3 --wait 3 >/dev/null 2>&1 || true
+sleep 5
+shot 7-installing.png
+
+say "waiting for the install to finish (this is the long one)"
+$VMCTL wait-text --qmp "$QMP" --text "Done" --timeout 2400 --wait 15 || {
+    $VMCTL ocr --qmp "$QMP" > "$OUT/failed-finished.txt" 2>&1 || true
+    shot 8-never-finished.png
+    die "the install never reached its last screen"
+}
+shot 8-finished.png
+
+say "finishing: the finished screen restarts the machine"
+$VMCTL clicktext --qmp "$QMP" --text "Done" --retry 6 --wait 4 >/dev/null 2>&1 || true
+sleep 20
+$VMCTL quit --qmp "$QMP" >/dev/null 2>&1 || true
+sleep 5
+
+# --- 4. the installed system boots on its own ------------------------------
+say "booting the disk the installer wrote, with no medium attached"
+QMP2=$OUT/qmp-installed.sock
+$VMCTL start --disk "$DISK" --qmp "$QMP2" --serial "$OUT/serial-installed.log" \
+    --memory "$MEMORY" --cpus "$CPUS" --log "$OUT/qemu-installed.log"
+QMP=$QMP2
+trap cleanup EXIT INT TERM
+
+# Nothing to read on a desktop, so the wait is for a picture that is actually a
+# desktop: a boot screen and a login screen are both flat next to a wallpaper
+# with a dock and a menu bar on it.
+say "waiting for the desktop"
+waited=0
+until [ "$waited" -ge 600 ]; do
+    if $VMCTL shot --qmp "$QMP" --out "$OUT/9-installed-booting.png" --retry 1 --wait 0 --min-colours 400 >/dev/null 2>&1; then
+        say "the screen has a desktop on it after ${waited}s"
+        break
+    fi
+    sleep 15
+    waited=$((waited + 15))
+done
+[ "$waited" -lt 600 ] || die "the installed system never drew a desktop"
+sleep 25
+shot 9-installed-desktop.png
+
+say "installed system proof"
+{
+    printf 'installed disk: %s\n' "$DISK"
+    printf 'photos: %s\n' "$(ls -1 "$OUT"/*.png | tr '\n' ' ')"
+    printf 'live serial log: %s lines\n' "$(wc -l < "$OUT/serial-live.log" 2>/dev/null || echo 0)"
+} | tee "$OUT/install-proof.txt"
+
+say "done"

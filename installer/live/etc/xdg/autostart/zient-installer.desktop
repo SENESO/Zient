@@ -1,0 +1,13 @@
+[Desktop Entry]
+Type=Application
+Name=Install Zient
+Comment=Install Zient on this computer
+Exec=/usr/lib/zient/installer/zient-installer-autostart
+Icon=io.zient.Installer
+Terminal=false
+NoDisplay=true
+X-GNOME-Autostart-enabled=true
+# The installer is the first thing a person should see, so it must not wait
+# behind the rest of the session's autostart.
+X-GNOME-Autostart-Phase=Applications
+X-GNOME-Autostart-Delay=2

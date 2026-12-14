@@ -1,0 +1,72 @@
+#!/bin/sh
+# What the installer removes from the system it just wrote, before that system
+# boots for the first time.
+#
+# Calamares runs this inside the new system's chroot as the last step of the
+# install (settings.conf, shellprocess@cleanup). It is the one place the
+# installer is allowed to delete something, so it is a script in the repository
+# rather than a line in a YAML file: it can be read, tested and changed without
+# touching the module sequence.
+#
+# Three things have to go:
+#   * the shipped account. The image carries zient:zient so the image itself
+#     boots to something usable; an installed machine must have the account the
+#     person typed in and no other.
+#   * the live session's autostart, so the installer does not open on a machine
+#     that has already been installed (the guard in the script would stop it,
+#     but leaving the entry behind is a lie in the menu of startup programs).
+#   * the live medium's own packages, which are ~200 MB of installer that an
+#     installed machine has no use for. casper is the one that matters: it is
+#     the live-boot machinery, and a machine with it installed will happily
+#     mount a tmpfs over its own root if anything passes boot=casper.
+set -eu
+
+say() { printf 'zient-installer: %s\n' "$*"; }
+
+# --- the shipped account ---------------------------------------------------
+if id zient >/dev/null 2>&1; then
+    # Kill its session first: a userdel on an account with a running session
+    # leaves the session's processes behind.
+    pkill -u zient 2>/dev/null || true
+    sleep 1
+    if userdel -r zient 2>/dev/null; then
+        say "removed the shipped account"
+    else
+        # The home directory can hold a mounted tmpfs; removing the account is
+        # what matters, the directory is not.
+        userdel zient 2>/dev/null || true
+        rm -rf /home/zient
+        say "removed the shipped account (home directory removed separately)"
+    fi
+else
+    say "no shipped account to remove"
+fi
+
+# --- the live session's installer ------------------------------------------
+rm -f /etc/xdg/autostart/zient-installer.desktop
+rm -f /home/*/.config/autostart/zient-store.desktop
+say "removed the live session's autostart entries"
+
+# --- the live medium's packages --------------------------------------------
+# Purged, not just removed: casper's initramfs hooks and calamares' polkit
+# rules are configuration files, and a leftover hook in the installed system is
+# the kind of thing that only shows up on the machine that breaks.
+if command -v apt-get >/dev/null 2>&1; then
+    DEBIAN_FRONTEND=noninteractive apt-get purge -y -qq \
+        casper calamares calamares-settings-ubuntu-common 2>&1 | tail -3 || \
+        say "WARNING: could not purge the live packages; they stay installed"
+fi
+
+# --- the installed system's own first boot ---------------------------------
+# The installer created this account, so it is the one that signs in. Zient's
+# promise is a working session with no login screen, and gdm is configured for
+# the shipped account until now; point it at the account that exists.
+if [ -f /etc/gdm3/custom.conf ]; then
+    user=$(awk -F: '$3 >= 1000 && $3 < 60000 {print $1; exit}' /etc/passwd)
+    if [ -n "${user:-}" ]; then
+        sed -i "s/^AutomaticLogin=.*/AutomaticLogin=$user/" /etc/gdm3/custom.conf
+        say "gdm signs in $user automatically"
+    fi
+fi
+
+say "cleanup finished"

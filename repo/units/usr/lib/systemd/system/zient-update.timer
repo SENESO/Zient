@@ -1,0 +1,21 @@
+[Unit]
+Description=Zient update check: ask the repository what is new, a few minutes after boot and twice a day
+Documentation=https://zient.io/docs/updates
+After=network-online.target
+Wants=network-online.target
+
+[Timer]
+# Three minutes after boot: long enough that the network and the desktop are up,
+# short enough that a person who turns the machine on in the morning finds it
+# current before they start working. OnUnitActiveSec is the rest of the day.
+OnBootSec=3min
+OnUnitActiveSec=6h
+# A machine that was off misses its window; this makes up for it on the next
+# boot instead of silently skipping the day.
+Persistent=true
+# Not all at once: a million machines waking the same second is a denial of
+# service on our own repository.
+RandomizedDelaySec=5min
+
+[Install]
+WantedBy=timers.target

@@ -1,0 +1,217 @@
+# Build the installer ISO, install a machine from it, and prove an installed
+# Zient updates itself.
+#
+# Three stages, in the order Eslam asked for them, each one publishing its
+# photos to the ci-results branch as it goes so a run that dies at stage two is
+# still visible at stage two:
+#
+#   install    the ISO boots, Calamares is walked through every screen with a
+#              real pointer and keyboard, and the disk it wrote boots on its own
+#   alongside  the same, onto a disk that already has Windows on it, and the
+#              Windows partitions and files are still there afterwards
+#   update     the installed machine takes a newer package from Zient's own
+#              signed repository without anyone touching it
+#
+# Why this runs here and not on a laptop: the guest needs KVM and 4 GB, and the
+# image needs about 20 GB of packages. A hosted runner has all three; the
+# sandbox this was written in has none.
+#
+# What a photo is: a frame from the guest's own framebuffer, read through QEMU's
+# control socket while the guest was drawing it. Not a render of what the
+# installer would look like - the thing itself.
+name: installer
+
+on:
+  workflow_dispatch:
+    inputs:
+      stage:
+        description: "which stage to run: all, install, alongside or update"
+        type: string
+        default: all
+  push:
+    branches: [main]
+    paths:
+      - "installer/**"
+      - "iso/**"
+      - "repo/**"
+      - "mkosi.profiles/live/**"
+      - ".github/workflows/installer.yml"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: installer-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  TOKEN: ${{ secrets.GITHUB_TOKEN }}
+  REPOSITORY: ${{ github.repository }}
+  RUN: ${{ github.run_number }}
+  STAGE: ${{ github.event.inputs.stage || 'all' }}
+
+jobs:
+  installer:
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Publish status (checkout)
+        if: always()
+        run: printf 'checkout of %s\n' "$GITHUB_SHA" > /tmp/status.txt && iso/ci/publish.sh checkout /tmp/status.txt
+
+      - name: Free disk space
+        run: |
+          set -eu
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc \
+            /opt/hostedtoolcache /usr/local/.ghcup /usr/lib/jvm /usr/share/swift \
+            /usr/local/share/boost /opt/az /usr/local/aws-cli /usr/share/miniconda \
+            /opt/microsoft /usr/local/lib/node_modules /var/lib/docker 2>/dev/null || true
+          sudo apt-get clean
+          free_gb=$(( $(df -Pk / | awk 'NR==2 {print $4}') / 1024 / 1024 ))
+          printf 'free_gb=%d\n' "$free_gb" | tee /tmp/disk.txt
+          [ "$free_gb" -ge 40 ] || { printf '::error::only %d GB free\n' "$free_gb"; exit 1; }
+
+      - name: Install mkosi
+        run: |
+          set -eu
+          candidate=$(apt-cache policy mkosi 2>/dev/null | awk '/Candidate:/ {print $2}')
+          major=${candidate%%.*}
+          if [ -n "$candidate" ] && [ "$candidate" != "(none)" ] && [ "${major:-0}" -ge 26 ] 2>/dev/null; then
+            sudo apt-get install -y mkosi
+          else
+            sudo apt-get install -y python3-venv git
+            sudo python3 -m venv /opt/mkosi-venv
+            sudo /opt/mkosi-venv/bin/pip install --upgrade pip
+            sudo /opt/mkosi-venv/bin/pip install "git+https://github.com/systemd/mkosi@v27.1"
+            sudo ln -sf /opt/mkosi-venv/bin/mkosi /usr/local/bin/mkosi
+          fi
+          mkosi --version
+          # The live profile is parsed here, before twenty minutes of packages:
+          # a typo in a config file should cost a minute, not a run.
+          mkosi --profile=live summary > /tmp/live-summary.txt
+          grep -E "Postinstall Scripts|ExtraTrees|Output Format" -A3 /tmp/live-summary.txt | head -20
+
+      - name: Enable KVM and install the tools the guest needs
+        run: |
+          set -eu
+          [ -e /dev/kvm ] || { printf '::error::no /dev/kvm on this runner\n'; exit 1; }
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' \
+            | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm || true
+          sudo chmod 666 /dev/kvm 2>/dev/null || true
+          [ -w /dev/kvm ] || { printf '::error::/dev/kvm is not writable\n'; exit 1; }
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends \
+            qemu-system-x86 qemu-utils ovmf xorriso grub-pc-bin grub-efi-amd64-bin \
+            mtools dosfstools squashfs-tools tesseract-ocr ntfs-3g parted \
+            util-linux zstd
+          qemu-system-x86_64 --version | head -1
+          tesseract --version | head -1
+
+      # --- the repository -----------------------------------------------------
+      - name: Build Zient's repository and its signing key
+        run: |
+          set -eu
+          # A throwaway key for this run: the real one is created offline by
+          # repo/scripts/zient-repo-key.sh and never exists in a runner. The
+          # public half is copied into the image, which is why a machine built
+          # here trusts the repository built here.
+          mkdir -p mkosi.output/gnupg mkosi.output/repo/www
+          chmod 700 mkosi.output/gnupg
+          GNUPGHOME=$PWD/mkosi.output/gnupg PUBLIC_DIR=$PWD/mkosi.output/repo \
+            ./repo/scripts/zient-repo-key.sh 2>&1 | tail -3
+          GNUPGHOME=$PWD/mkosi.output/gnupg \
+            ./repo/build-repo.sh --out "$PWD/mkosi.output/repo/www/apt" --version 26.04.1
+          ls -R mkosi.output/repo/www/apt | head -20
+
+      # --- the medium ---------------------------------------------------------
+      - name: Build the live filesystem
+        run: |
+          set -eu
+          sudo mkosi --profile=live build 2>&1 | tail -40
+          sudo chown -R "$(id -u):$(id -g)" mkosi.output
+          du -sh mkosi.output/zient-live
+          ls mkosi.output/zient-live/boot/ | head
+
+      - name: Build the installer ISO
+        run: |
+          set -eu
+          sudo ./iso/build-iso.sh \
+            --repo-url http://10.0.2.2:8080/apt \
+            --keyring "$PWD/mkosi.output/repo/zient-archive-keyring.gpg" \
+            --package "$PWD/mkosi.output/repo/www/apt/pool/main/z/zient-desktop/zient-desktop_26.04.1_all.deb" \
+            2>&1 | tee /tmp/iso.txt
+          sudo chown "$(id -u):$(id -g)" mkosi.output/zient-installer.iso
+          ls -l mkosi.output/zient-installer.iso
+
+      - name: Publish status (iso)
+        if: always()
+        run: iso/ci/publish.sh iso /tmp/iso.txt /tmp/disk.txt 2>&1 | tail -3 || true
+
+      # --- stage 1: install ---------------------------------------------------
+      - name: Install a machine from the ISO
+        if: ${{ always() && (env.STAGE == 'all' || env.STAGE == 'install') }}
+        run: |
+          set -eu
+          ./iso/ci/install-proof.sh --iso mkosi.output/zient-installer.iso --out screenshots 2>&1 | tee /tmp/install.txt
+
+      - name: Publish the install photos
+        if: always()
+        run: |
+          iso/ci/publish.sh install screenshots/*.png screenshots/install-proof.txt /tmp/install.txt 2>&1 | tail -5 || true
+
+      # --- stage 2: alongside -------------------------------------------------
+      - name: Install alongside a Windows disk
+        if: ${{ always() && (env.STAGE == 'all' || env.STAGE == 'alongside') }}
+        run: |
+          set -eu
+          sudo ./iso/ci/alongside-proof.sh --iso mkosi.output/zient-installer.iso --out screenshots 2>&1 | tee /tmp/alongside.txt
+          sudo chown -R "$(id -u):$(id -g)" screenshots
+
+      - name: Publish the alongside photos
+        if: always()
+        run: |
+          iso/ci/publish.sh alongside screenshots/*alongside*.png screenshots/alongside-*.txt /tmp/alongside.txt 2>&1 | tail -5 || true
+
+      # --- stage 3: updates ---------------------------------------------------
+      - name: Update an installed machine with nobody touching it
+        if: ${{ always() && (env.STAGE == 'all' || env.STAGE == 'update') }}
+        run: |
+          set -eu
+          GNUPGHOME=$PWD/mkosi.output/gnupg ./iso/ci/update-proof.sh \
+            --disk mkosi.output/installed.img \
+            --repo "$PWD/mkosi.output/repo/www" \
+            --version 26.04.2 --out screenshots 2>&1 | tee /tmp/update.txt
+
+      - name: Publish the update photos
+        if: always()
+        run: |
+          iso/ci/publish.sh update screenshots/1[0-4]-*.png /tmp/update.txt 2>&1 | tail -5 || true
+
+      - name: Upload everything
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: installer-proof
+          if-no-files-found: warn
+          path: |
+            screenshots/
+            /tmp/install.txt
+            /tmp/alongside.txt
+            /tmp/update.txt
+            /tmp/iso.txt
+            mkosi.output/repo/www/apt/dists/resolute/InRelease
+          retention-days: 14
+
+      - name: Say what happened
+        if: always()
+        run: |
+          for stage in install alongside update; do
+            printf '\n== %s\n' "$stage"
+            tail -12 "/tmp/$stage.txt" 2>/dev/null || printf 'this stage did not run\n'
+          done
+          ls -l screenshots/*.png 2>/dev/null | tail -20 || true

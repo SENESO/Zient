@@ -255,7 +255,7 @@ class Catalogues(unittest.TestCase):
     def test_calamares_translation_is_valid_xml(self):
         import xml.dom.minidom
 
-        path = ROOT / "mkosi.extra/usr/share/calamares/branding/zient/lang/ar.ts"
+        path = ROOT / "installer/calamares/usr/share/calamares/branding/zient/lang/ar.ts"
         xml.dom.minidom.parse(str(path))
 
 

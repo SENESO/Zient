@@ -1,0 +1,13 @@
+Source: zient-desktop
+Section: metapackages
+Priority: optional
+Maintainer: Zient <repo@zient.io>
+Package: zient-desktop
+Version: @VERSION@
+Architecture: @ARCH@
+Description: The Zient OS desktop release
+ This package is the release marker for the desktop an installed Zient runs.
+ It carries the release version the machine reports, so a machine that has
+ taken an update says so, and so the update path has something real to
+ upgrade: the repository is the only place a newer version of it can come
+ from.

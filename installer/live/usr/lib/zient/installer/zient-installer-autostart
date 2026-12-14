@@ -1,0 +1,29 @@
+#!/bin/sh
+# Open the installer, but only on the live medium.
+#
+# This runs from the session's autostart on every boot of every system that
+# carries this file, and the installed system carries it: the installed system
+# is the live filesystem unpacked. So the first thing it does is find out
+# whether it is running from the ISO. On an installed machine there is no live
+# media, the test fails, and this exits without doing anything.
+#
+# The test is the medium, not a file the installer could leave behind: casper
+# mounts the ISO at /cdrom, and that path only exists while booted from it.
+set -eu
+
+MEDIUM=/cdrom/casper/filesystem.squashfs
+if [ ! -f "$MEDIUM" ]; then
+    exit 0
+fi
+
+# One installer at a time. Calamares has no lock of its own and two of them
+# would fight over the same disk.
+if pgrep -x calamares >/dev/null 2>&1; then
+    exit 0
+fi
+
+# The installer runs in the session, so it inherits the session's bus, its
+# settings and its theme. Nothing here runs it as root: it asks for what it
+# needs through polkit, which is what puts the password prompt in front of the
+# person installing.
+exec calamares

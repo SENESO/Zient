@@ -17,9 +17,13 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 EXTRA = ROOT / "mkosi.extra"
-CALAMARES = EXTRA / "etc/calamares"
+# The installer lives in installer/calamares, not in mkosi.extra: it is the
+# installer, and only the live medium carries it (mkosi.profiles/live/mkosi.conf
+# copies it in with ExtraTrees). Keeping it out of mkosi.extra is also what keeps
+# a change to the installer from rebuilding the desktop image.
+CALAMARES = ROOT / "installer/calamares/etc/calamares"
 MODULES = CALAMARES / "modules"
-BRANDING = EXTRA / "usr/share/calamares/branding/zient"
+BRANDING = ROOT / "installer/calamares/usr/share/calamares/branding/zient"
 SHIPPED = ROOT / "tools/calamares-modules.txt"
 BASE = ROOT / "tools/calamares-modules-base.txt"
 UBUNTU = ROOT / "tools/calamares-modules-ubuntu.txt"
@@ -81,7 +85,10 @@ class TheModuleList(unittest.TestCase):
             for kind, modules in step.items():
                 for name in modules:
                     if "@" in name:
-                        self.assertIn(name, declared, "%s is named without an instance" % name)
+                        # The id after the @ is what has to be declared, not the
+                        # module name in front of it.
+                        self.assertIn(name.split("@", 1)[1], declared,
+                                      "%s is named without an instance" % name)
 
 
 class TheSequence(unittest.TestCase):
@@ -110,8 +117,10 @@ class TheSequence(unittest.TestCase):
         for step in self.settings["sequence"]:
             for kind, modules in step.items():
                 for name in modules:
-                    if name in instances:
-                        config = instances[name]["config"]
+                    if "@" in name:
+                        module, identifier = name.split("@", 1)
+                        config = instances[identifier]["config"]
+                        name = module
                     else:
                         config = name + ".conf"
                     if name in ("finished",):
@@ -124,12 +133,30 @@ class TheSequence(unittest.TestCase):
         settings = self.settings
         self.assertFalse(settings.get("prompt-install", False))
         self.assertFalse(settings.get("oem-setup", False))
+        # shellprocess is the one exception, and it is not a question: it is the
+        # cleanup that runs after the install, named as an instance so the
+        # script it runs is in cleanup.conf and not in this file.
+        instances = {instance["id"]: instance for instance in settings.get("instances", [])}
+        allowed = {name for name, instance in instances.items()
+                   if instance["module"] == "shellprocess"}
         for step in settings["sequence"]:
             for kind, modules in step.items():
                 for name in modules:
+                    if "@" in name and name.split("@", 1)[1] in allowed:
+                        continue
                     self.assertNotIn(name, ("packages", "netinstall", "packagechooser",
                                             "rawfs", "zfs", "shellprocess"),
                                      "%s would ask a person a question they cannot answer" % name)
+
+    def test_the_one_shell_step_is_the_cleanup(self):
+        settings = self.settings
+        instances = {instance["id"]: instance for instance in settings.get("instances", [])}
+        self.assertEqual(sorted(instances), ["cleanup"])
+        self.assertEqual(instances["cleanup"]["module"], "shellprocess")
+        config = load_yaml(MODULES / "cleanup.conf")
+        self.assertFalse(config["dontChroot"], "the cleanup has to run inside the target")
+        self.assertEqual(config["script"], ["/usr/lib/zient/installer/zient-installer-cleanup"])
+        self.assertTrue((ROOT / "installer/live/usr/lib/zient/installer/zient-installer-cleanup").is_file())
 
     def test_the_cancel_button_goes_away_once_the_disk_is_written(self):
         self.assertTrue(self.settings["disable-cancel-during-exec"])
@@ -147,7 +174,15 @@ class TheModuleConfigs(unittest.TestCase):
         config = load_yaml(MODULES / "partition.conf")
         self.assertEqual(config["initialPartitioningChoice"], "erase")
         self.assertEqual(config["initialSwapChoice"], "none")
-        self.assertEqual(config["defaultFileSystemType"], "ext4")
+        # btrfs, because the update path snapshots / before every package
+        # transaction and the apt hook aborts the transaction when the snapshot
+        # fails. An ext4 install would be a machine that can never update.
+        self.assertEqual(config["defaultFileSystemType"], "btrfs")
+        self.assertEqual(config["availableFileSystemTypes"], ["btrfs"])
+        # The ESP goes where the image puts it, so an installed machine and the
+        # image have the same filesystem layout.
+        self.assertEqual(config["efiSystemPartition"], "/efi")
+        self.assertEqual([entry["mountPoint"] for entry in config["btrfsSubvolumes"]], ["/", "/home"])
 
     def test_the_account_screen_asks_for_one_password_and_no_root_password(self):
         config = load_yaml(MODULES / "users.conf")

@@ -208,8 +208,8 @@ class ThePlacesTheMarkAppears(unittest.TestCase):
     def test_the_five_small_size_places_are_covered(self):
         expected = {
             "mkosi.extra/usr/share/plymouth/themes/zient/logo.png": ("mark", 256),
-            "mkosi.extra/usr/share/calamares/branding/zient/productLogo.png": ("mark", 256),
-            "mkosi.extra/usr/share/calamares/branding/zient/productIcon.png": ("tile", 128),
+            "installer/calamares/usr/share/calamares/branding/zient/productLogo.png": ("mark", 256),
+            "installer/calamares/usr/share/calamares/branding/zient/productIcon.png": ("tile", 128),
             "mkosi.extra/usr/share/pixmaps/distributor-logo.png": ("tile", 128),
             "mkosi.extra/usr/share/pixmaps/zient-logo.png": ("mark", 128),
         }
@@ -220,7 +220,7 @@ class ThePlacesTheMarkAppears(unittest.TestCase):
         # login screen on ink. One form per surface, not one form everywhere.
         self.assertEqual(icons_build.SURFACES["mkosi.extra/usr/share/pixmaps/distributor-logo.png"][0], "tile")
         for path in ("mkosi.extra/usr/share/plymouth/themes/zient/logo.png",
-                     "mkosi.extra/usr/share/calamares/branding/zient/productLogo.png",
+                     "installer/calamares/usr/share/calamares/branding/zient/productLogo.png",
                      "mkosi.extra/usr/share/pixmaps/zient-logo.png"):
             self.assertEqual(icons_build.SURFACES[path][0], "mark", path)
 
