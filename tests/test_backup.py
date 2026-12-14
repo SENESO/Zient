@@ -147,7 +147,12 @@ class CommandLine(unittest.TestCase):
         self.dir = tempfile.mkdtemp()
         self.snapshots = Path(self.dir) / "snapshots"
         self.snapshots.mkdir()
-        for name in ("20261213T091500Z-before-upgrade", "20261212T210000Z-manual"):
+        # The list speaks in days relative to now, so the fixture is built from
+        # the clock: a name frozen on the day this test was written says
+        # "yesterday" the next morning and the suite goes red for no reason.
+        self.newest = datetime.now().strftime("%Y%m%d") + "T091500Z-before-upgrade"
+        self.older = (datetime.now() - timedelta(days=1)).strftime("%Y%m%d") + "T210000Z-manual"
+        for name in (self.newest, self.older):
             (self.snapshots / name).mkdir()
         self.grub = Path(self.dir) / "grub"
         self.grub.mkdir()
@@ -190,33 +195,33 @@ class CommandLine(unittest.TestCase):
         self.assertIn("zient-backup save", result.stdout)
 
     def test_show_prints_the_consequences(self):
-        result = self.run_cli("show", "20261213T091500Z-before-upgrade")
+        result = self.run_cli("show", self.newest)
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertIn("Your files are not deleted", result.stdout)
 
     def test_restore_without_yes_changes_nothing(self):
-        result = self.run_cli("restore", "20261213T091500Z-before-upgrade")
+        result = self.run_cli("restore", self.newest)
         self.assertEqual(result.returncode, 3)
         self.assertIn("nothing has changed", result.stdout)
         self.assertEqual(self.grubenv.read_bytes(), b"")
         self.assertFalse(self.state.exists())
 
     def test_restore_with_yes_points_the_next_start_at_the_checkpoint(self):
-        result = self.run_cli("restore", "20261213T091500Z-before-upgrade", "--yes")
+        result = self.run_cli("restore", self.newest, "--yes")
         self.assertEqual(result.returncode, 0, result.stderr)
         body = self.grubenv.read_text()
-        self.assertIn("zient_default=20261213T091500Z-before-upgrade", body)
+        self.assertIn("zient_default=%s" % self.newest, body)
         self.assertEqual(len(self.grubenv.read_bytes()), 1024)
         self.assertIn("before-restore", (Path(self.dir) / "snapshot.log").read_text())
-        self.assertIn("20261213T091500Z-before-upgrade", self.state.read_text())
+        self.assertIn(self.newest, self.state.read_text())
 
     def test_restore_never_restarts_on_its_own(self):
-        result = self.run_cli("restore", "20261213T091500Z-before-upgrade", "--yes")
+        result = self.run_cli("restore", self.newest, "--yes")
         self.assertIn("systemctl reboot", result.stdout)
         self.assertIn("restart the machine", result.stdout)
 
     def test_undo_goes_back_to_the_safety_copy(self):
-        self.run_cli("restore", "20261213T091500Z-before-upgrade", "--yes")
+        self.run_cli("restore", self.newest, "--yes")
         result = self.run_cli("undo", "--yes")
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertIn("before-restore-safety", self.grubenv.read_text())
