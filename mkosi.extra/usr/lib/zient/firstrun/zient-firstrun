@@ -17,12 +17,35 @@ try:
 
     gi.require_version("Gtk", "4.0")
     gi.require_version("Adw", "1")
-    from gi.repository import Adw, Gtk
+    from gi.repository import Adw, Gdk, Gtk
 except (ImportError, ValueError) as error:  # pragma: no cover - needs a desktop
     print(zientfirstrun._("the first-run wizard needs GTK4 and libadwaita: %s") % error, file=sys.stderr)
     sys.exit(2)
 
 _ = zientfirstrun._
+
+
+THEME = Path("/usr/share/themes/Zient/gtk-4.0/gtk.css")
+
+
+def load_theme():
+    """Put our stylesheet above libadwaita's.
+
+    libadwaita loads its own stylesheet for its widgets - its header bar, its
+    window controls - at the user priority, which is above the theme's. The
+    result on run 60 was a first-run window with Adwaita's grey traffic lights
+    and a white square in the third while the store, which is plain GTK4, had
+    ours. Loading the theme at the same priority from here, after libadwaita has
+    initialised, puts ours last, and the window controls follow the theme.
+    """
+    if not THEME.is_file():
+        return
+    provider = Gtk.CssProvider()
+    provider.load_from_path(str(THEME))
+    display = Gdk.Display.get_default()
+    if display is not None:
+        Gtk.StyleContext.add_provider_for_display(
+            display, provider, Gtk.STYLE_PROVIDER_PRIORITY_USER)
 
 
 class Wizard(Adw.ApplicationWindow):
@@ -148,6 +171,7 @@ class WizardApplication(Adw.Application):
         super().__init__(application_id="io.zient.FirstRun")
 
     def do_activate(self):
+        load_theme()
         Wizard(self).present()
 
 
