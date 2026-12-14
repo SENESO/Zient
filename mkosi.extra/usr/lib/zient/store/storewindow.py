@@ -234,6 +234,15 @@ def _trace(message):
         print("store: %s" % message, file=sys.stderr, flush=True)
     except Exception:
         pass
+    # Into the capture share as well. Run 102's opener log never appeared, so a
+    # trace that only exists on stderr can vanish with the redirect that was
+    # supposed to keep it.
+    share = os.environ.get("ZIENT_SHARE", "/run/zient-share")
+    try:
+        with open(os.path.join(share, "store-trace.txt"), "a", encoding="utf-8") as fh:
+            fh.write("%d %s\n" % (os.getpid(), message))
+    except OSError:
+        pass
 
 
 def run(argv=None, catalog_path=None, page=None):
