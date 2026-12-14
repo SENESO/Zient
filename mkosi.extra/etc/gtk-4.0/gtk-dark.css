@@ -440,18 +440,24 @@ windowcontrols button.titlebutton image,
 windowcontrols button.titlebutton:disabled image,
 windowcontrols button.titlebutton:backdrop image { -gtk-icon-size: 0; }
 windowcontrols button.titlebutton:hover image { -gtk-icon-size: 8px; }
-windowcontrols button.titlebutton.close:not(:disabled),
-windowcontrols button.titlebutton.close:not(:disabled):hover,
-windowcontrols button.titlebutton.close:not(:disabled):active {
+windowcontrols button.titlebutton.close,
+windowcontrols button.titlebutton.close:hover,
+windowcontrols button.titlebutton.close:active,
+windowcontrols button.titlebutton.close:backdrop,
+windowcontrols button.titlebutton.close:disabled {
   background-color: @zient-window-control-close;
 }
-windowcontrols button.titlebutton.minimize:not(:disabled),
-windowcontrols button.titlebutton.minimize:not(:disabled):hover,
-windowcontrols button.titlebutton.minimize:not(:disabled):active {
+windowcontrols button.titlebutton.minimize,
+windowcontrols button.titlebutton.minimize:hover,
+windowcontrols button.titlebutton.minimize:active,
+windowcontrols button.titlebutton.minimize:backdrop,
+windowcontrols button.titlebutton.minimize:disabled {
   background-color: @zient-window-control-minimize;
 }
-windowcontrols button.titlebutton.maximize:not(:disabled),
-windowcontrols button.titlebutton.maximize:not(:disabled):hover,
-windowcontrols button.titlebutton.maximize:not(:disabled):active {
+windowcontrols button.titlebutton.maximize,
+windowcontrols button.titlebutton.maximize:hover,
+windowcontrols button.titlebutton.maximize:active,
+windowcontrols button.titlebutton.maximize:backdrop,
+windowcontrols button.titlebutton.maximize:disabled {
   background-color: @zient-window-control-maximize;
 }

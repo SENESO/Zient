@@ -509,9 +509,11 @@ def stylesheet(document, mode="light"):
     ]
     for action in ("close", "minimize", "maximize"):
         lines += [
-            f"{selector}.{action}:not(:disabled),",
-            f"{selector}.{action}:not(:disabled):hover,",
-            f"{selector}.{action}:not(:disabled):active {{",
+            f"{selector}.{action},",
+            f"{selector}.{action}:hover,",
+            f"{selector}.{action}:active,",
+            f"{selector}.{action}:backdrop,",
+            f"{selector}.{action}:disabled {{",
             f"  background-color: @zient-window-control-{action};",
             "}",
         ]
