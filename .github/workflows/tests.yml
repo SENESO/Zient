@@ -45,7 +45,7 @@ jobs:
         run: |
           sudo apt-get update -qq
           sudo apt-get install -y -qq python3-yaml python3-pil python3-pypdf \
-            python3-jsonschema python3-cairo
+            python3-jsonschema python3-cairo gir1.2-pango
 
       - name: Run the repository checks
         # No display on a hosted runner, so the GTK4 stylesheet test cannot run
