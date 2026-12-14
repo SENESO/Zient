@@ -175,7 +175,16 @@ jobs:
       - name: Publish the install photos
         if: always()
         run: |
-          iso/ci/publish.sh install screenshots/*.png screenshots/*.log screenshots/*.txt /tmp/install.txt 2>&1 | tail -5 || true
+          # The doctor's report comes out of the serial log as its own file,
+          # raw. It is the medium explaining itself, and a summary of a journal
+          # is not the journal.
+          if grep -q 'zient-doctor:' screenshots/serial-live.log 2>/dev/null; then
+            tr -d '\000' < screenshots/serial-live.log | sed 's/\r$//' \
+              | sed -n '/zient-doctor:/,$p' > /tmp/doctor.txt
+            echo "the doctor reported; see doctor.txt"
+          fi
+          iso/ci/publish.sh install screenshots/*.png screenshots/*.log screenshots/*.txt \
+            /tmp/install.txt /tmp/doctor.txt 2>&1 | tail -5 || true
 
       # --- stage 2: alongside -------------------------------------------------
       - name: Install alongside a Windows disk

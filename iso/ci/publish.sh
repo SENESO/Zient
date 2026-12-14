@@ -1,14 +1,15 @@
 #!/bin/sh
-# Publish one stage of the installer run to the ci-results branch, where a run
-# that is still going is visible while it goes.
+# Publish one stage of the installer run to the installer's own results branch.
 #
 #   iso/ci/publish.sh <stage> <file>...
 #
-# Everything this writes goes under installer/, so a run of the desktop workflow
-# writing its own screenshots at the top of the branch and a run of this one
-# never fight over the same paths. Pushes are rebased and retried: the desktop
-# workflow pushes to this branch too, and losing the race must not lose the
-# photos.
+# The branch is ci-results-installer and it belongs to this workflow alone. It
+# used to share ci-results with the desktop workflow, which publishes its own
+# screenshots there: two workflows pushing to one branch on their own schedules
+# means one of them regularly loses the race and a green run publishes nothing.
+# Separate branches cannot collide.
+#
+# Everything this writes goes under installer/.
 set -eu
 
 STAGE=${1:?pass a stage name}
@@ -17,6 +18,9 @@ shift
 : "${TOKEN:?TOKEN must be set: the workflow token with contents: write}"
 : "${REPOSITORY:?REPOSITORY must be set: owner/name}"
 RUN=${RUN:-0}
+# The installer workflow's own results branch. ci-results belongs to the
+# desktop workflow and is not written here.
+BRANCH=${BRANCH:-ci-results-installer}
 
 WORK=$(mktemp -d)
 trap 'rm -rf "$WORK"' EXIT INT TERM
@@ -28,10 +32,10 @@ say() { printf 'publish: %s\n' "$*"; }
 # reaches a log: one failed push should not print a credential.
 quiet() { "$@" 2>&1 | sed "s|${TOKEN}|<token>|g" | tail -5; }
 
-if ! quiet git clone --depth 1 --branch ci-results "$URL" "$WORK/branch" >/dev/null; then
-    say "no ci-results branch yet; creating it"
+if ! quiet git clone --depth 1 --branch "$BRANCH" "$URL" "$WORK/branch" >/dev/null; then
+    say "no $BRANCH branch yet; creating it"
     quiet git clone --depth 1 "$URL" "$WORK/branch" || exit 1
-    git -C "$WORK/branch" checkout --orphan ci-results
+    git -C "$WORK/branch" checkout --orphan "$BRANCH"
     git -C "$WORK/branch" rm -rf . >/dev/null 2>&1 || true
 fi
 
@@ -56,9 +60,9 @@ git -C "$WORK/branch" -c user.name=zient-ci -c user.email=ci@zient.invalid \
 
 attempt=1
 while [ "$attempt" -le 6 ]; do
-    if quiet git -C "$WORK/branch" pull --rebase --autostash origin ci-results >/dev/null 2>&1 \
-       && quiet git -C "$WORK/branch" push origin ci-results >/dev/null; then
-        say "published $STAGE to ci-results/installer"
+    if quiet git -C "$WORK/branch" pull --rebase --autostash origin "$BRANCH" >/dev/null 2>&1 \
+       && quiet git -C "$WORK/branch" push origin "$BRANCH" >/dev/null; then
+        say "published $STAGE to $BRANCH/installer"
         exit 0
     fi
     say "push attempt $attempt lost the race or failed; retrying"

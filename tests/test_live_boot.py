@@ -182,6 +182,27 @@ class TheIsoBuilder(unittest.TestCase):
         self.assertIn("/cdrom/casper/filesystem.squashfs", unpackfs)
 
 
+class TheResultsBranch(unittest.TestCase):
+    """Where a run's artifacts go, and who else writes there."""
+
+    def setUp(self):
+        self.text = read(ISO / "ci/publish.sh")
+
+    def test_it_publishes_to_its_own_branch(self):
+        # Two workflows pushing to one branch on their own schedules means one
+        # of them regularly loses the race and a green run publishes nothing.
+        self.assertIn("ci-results-installer", self.text)
+        self.assertNotIn("origin ci-results", self.text)
+
+    def test_it_retries_a_lost_race(self):
+        self.assertIn("--rebase", self.text)
+        self.assertIn("attempt", self.text)
+
+    def test_the_proof_does_not_publish_a_photo_on_a_timer(self):
+        proof = read(ISO / "ci/install-proof.sh")
+        self.assertNotIn('publish.sh" "photo-', proof)
+
+
 class TheChassisBuilder(unittest.TestCase):
     """The medium CI builds: Ubuntu's live ISO with our filesystem inside it."""
 
