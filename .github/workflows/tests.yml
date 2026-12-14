@@ -1,0 +1,40 @@
+name: tests
+
+# The repository's own checks: shell and python syntax, the unit tests, the
+# preflight, the apt chains and the wine recipes. tests/run.sh is the list;
+# this file only says when to run it and on what.
+#
+# It exists because .github/workflows/image.yml, which used to carry these
+# checks, had not started a single job in 229 runs - so the checks had not run
+# at all. The image itself is built and booted by build-image.yml, which does
+# not run them either.
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  repository-checks:
+    name: Repository checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: What the runner is
+        run: |
+          uname -a
+          python3 --version
+          gpg --version | head -1
+
+      - name: Run the repository checks
+        run: ./tests/run.sh
