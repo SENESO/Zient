@@ -147,11 +147,22 @@ sleep 20
 shot 0-boot.png
 
 say "waiting for the installer to draw (live boot, then the session)"
-$VMCTL wait-text --qmp "$QMP" --text "Next" --timeout 600 --wait 10 || {
+# A photo every half minute while waiting, not one at the end: a stage that
+# waits ten minutes and then fails leaves nothing to look at, and what the
+# guest was showing at minute two is the whole diagnosis.
+deadline=$(( $(date +%s) + 600 ))
+drawn=0
+while [ "$(date +%s)" -lt "$deadline" ]; do
+    if $VMCTL wait-text --qmp "$QMP" --text "Next" --timeout 25 --wait 5; then
+        drawn=1
+        break
+    fi
+    shot "1-waiting-$(date -u +%H%M%S).png" || true
+done
+if [ "$drawn" != "1" ]; then
     $VMCTL ocr --qmp "$QMP" > "$OUT/failed-welcome.txt" 2>&1 || true
-    shot 1-never-arrived.png
-    die "the installer never drew its first screen; see serial-live.log"
-}
+    die "the installer never drew its first screen; see serial-live.log and the 1-waiting photos"
+fi
 shot 1-welcome.png
 
 # --- 2. the questions ------------------------------------------------------

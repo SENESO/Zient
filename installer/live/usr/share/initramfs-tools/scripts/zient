@@ -47,11 +47,18 @@ mountroot() {
 	say "zient-live: looking for the medium"
 	mkdir -p /cdrom /lower /cow /root
 
+	for tool in mount umount mkdir losetup; do
+		command -v "$tool" >/dev/null 2>&1 || say "zient-live: WARNING: $tool is not in the initrd"
+	done
+
+	# The devices are listed, not probed. blkid with no arguments reads every
+	# block device to work out what is on it, and on a medium whose drive has
+	# not spun up yet it blocks: the boot then stops after the line above with
+	# no error, which is what it did. A glob cannot block.
 	media=""
-	for dev in $(blkid -o device 2>/dev/null); do
-		case "$dev" in
-			/dev/loop*|/dev/ram*) continue ;;
-		esac
+	for dev in /dev/sr* /dev/vd* /dev/sd* /dev/nvme*n*; do
+		[ -b "$dev" ] || continue
+		say "zient-live: trying $dev"
 		if mount -o ro,noatime "$dev" /cdrom 2>/dev/null; then
 			if [ -f /cdrom/casper/filesystem.squashfs ]; then
 				media="$dev"
