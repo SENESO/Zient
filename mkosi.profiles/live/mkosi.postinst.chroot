@@ -45,7 +45,9 @@ mkdir -p /cdrom 2>/dev/null || true
 
 # --- the installer's own files --------------------------------------------
 for f in /usr/lib/zient/installer/zient-installer-autostart \
-         /usr/lib/zient/installer/zient-installer-cleanup; do
+         /usr/lib/zient/installer/zient-installer-cleanup \
+         /usr/share/initramfs-tools/scripts/zient-live \
+         /usr/share/initramfs-tools/hooks/zient-live; do
     [ -f "$f" ] || { say "ERROR: $f is missing: the ExtraTrees in mkosi.profiles/live did not land"; exit 1; }
     chmod 0755 "$f"
 done
@@ -120,10 +122,10 @@ if command -v update-initramfs >/dev/null 2>&1; then
     # would boot to a kernel panic about a missing root, so it is checked here
     # rather than discovered by a person.
     if command -v lsinitramfs >/dev/null 2>&1; then
-        if lsinitramfs /boot/initrd.img-live 2>/dev/null | grep -q 'scripts/casper'; then
-            say "casper's boot scripts are in initrd.img-live"
+        if lsinitramfs /boot/initrd.img-live 2>/dev/null | grep -q 'scripts/zient-live'; then
+            say "the live boot script is in initrd.img-live"
         else
-            say "ERROR: initrd.img-live has no casper scripts; the medium would not boot"
+            say "ERROR: initrd.img-live has no zient-live script; the medium would not boot"
             exit 1
         fi
     fi

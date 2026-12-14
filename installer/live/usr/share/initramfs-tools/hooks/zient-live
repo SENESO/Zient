@@ -1,0 +1,44 @@
+#!/bin/sh
+# Puts into the initrd everything installer/live/usr/share/initramfs-tools/
+# scripts/zient-live needs to find the medium, mount the squashfs and layer a
+# writable filesystem over it.
+#
+# initramfs-tools runs every hook in this directory when the initrd is built,
+# which happens in mkosi.profiles/live/mkosi.postinst.chroot after the packages
+# are installed.
+
+PREREQ=""
+prereqs() { echo "$PREREQ"; }
+case "$1" in
+	prereqs)
+		prereqs
+		exit 0
+		;;
+esac
+
+. /usr/share/initramfs-tools/hook-functions
+
+# The commands the script runs. mount and umount come with the initrd's
+# busybox, but losetup and blkid do not always, and a missing blkid is a medium
+# that "cannot be found" for no visible reason.
+copy_exec /bin/mount /bin/mount
+copy_exec /bin/umount /bin/umount
+copy_exec /bin/mkdir /bin/mkdir
+copy_exec /sbin/losetup /sbin/losetup
+copy_exec /sbin/blkid /sbin/blkid
+
+# The filesystems and the block layer under them. Adding a module that is built
+# into the kernel is not an error here: manual_add_modules skips those.
+manual_add_modules squashfs
+manual_add_modules overlay
+manual_add_modules loop
+manual_add_modules isofs
+manual_add_modules cdrom
+manual_add_modules sr_mod
+manual_add_modules virtio_blk
+manual_add_modules virtio_pci
+manual_add_modules ata_piix
+manual_add_modules ahci
+manual_add_modules usb_storage
+
+exit 0

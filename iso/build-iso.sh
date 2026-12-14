@@ -70,14 +70,14 @@ kernel=$(ls -1 "$ROOTFS"/boot/vmlinuz-* 2>/dev/null | sort | tail -1 || true)
 kver=${kernel##*/vmlinuz-}
 # The live postinstall writes initrd.img-live on purpose: every other name in
 # /boot is written by something else too, and the medium has to boot the initrd
-# that was checked for casper's scripts.
+# that was checked for the live boot script.
 initrd="$ROOTFS/boot/initrd.img-live"
 [ -f "$initrd" ] || initrd="$ROOTFS/boot/initrd.img-$kver"
 [ -f "$initrd" ] || die "no initrd for $kver: the live postinst did not build one"
 if command -v lsinitramfs >/dev/null 2>&1; then
-    lsinitramfs "$initrd" 2>/dev/null | grep -q 'scripts/casper' \
-        || die "$initrd has no casper scripts; the ISO would boot to a kernel panic"
-    say "$(basename "$initrd") has casper's boot scripts"
+    lsinitramfs "$initrd" 2>/dev/null | grep -q 'scripts/zient-live' \
+        || die "$initrd has no zient-live script; the ISO would boot to a kernel panic"
+    say "$(basename "$initrd") has the live boot script"
 fi
 say "kernel $kver, initrd $(basename "$initrd")"
 
@@ -137,7 +137,7 @@ cp "$kernel" "$TREE/casper/vmlinuz"
 cp "$initrd" "$TREE/casper/initrd.img"
 cp "$ROOT/iso/grub.cfg" "$TREE/boot/grub/grub.cfg"
 
-# casper reads this to name the medium in the session and in the installer.
+# The medium names itself from this file; the live boot and the installer both read it.
 printf 'Zient %s %s %s\n' "$VERSION" "$(date -u +%Y%m%d)" "$(uname -m)" > "$TREE/.disk/info"
 printf 'Zient installer %s\n' "$VERSION" > "$TREE/.disk/release_notes_url"
 

@@ -1,0 +1,68 @@
+#!/bin/sh
+# Zient's live boot: what turns the read-only image on the ISO into a running
+# system.
+#
+# casper is Ubuntu's script for this, and this does the same two mounts in the
+# same order - the squashfs read-only, then a writable tmpfs layered over it -
+# because casper's version cannot boot a kernel whose overlayfs is built in.
+# It runs `modprobe -b overlay || panic "/cow format specified as 'overlay' and
+# no support found"`, and modprobe returns non-zero when there is no module to
+# load, so the medium panics at three seconds with "Attempted to kill init"
+# (launchpad bug 2055021, confirmed against 26.04 in the bug itself). A live
+# medium that cannot start because a filesystem is compiled in is not something
+# to inherit.
+#
+# initramfs-tools runs this file's mountroot() instead of its own when the
+# kernel command line says boot=zient, which is what iso/grub.cfg says.
+#
+# Everything it prints goes to the console, which is how a medium that fails to
+# boot explains itself instead of showing a black screen.
+
+mountroot() {
+	echo "zient-live: looking for the medium"
+	mkdir -p /cdrom /lower /cow /root
+
+	media=""
+	for dev in $(blkid -o device 2>/dev/null); do
+		case "$dev" in
+			/dev/loop*|/dev/ram*) continue ;;
+		esac
+		if mount -o ro,noatime "$dev" /cdrom 2>/dev/null; then
+			if [ -f /cdrom/casper/filesystem.squashfs ]; then
+				media="$dev"
+				break
+			fi
+			umount /cdrom
+		fi
+	done
+	if [ -z "$media" ]; then
+		panic "zient-live: no device carries /casper/filesystem.squashfs"
+	fi
+	echo "zient-live: the medium is $media"
+
+	# Built in or a module, either way the filesystem has to be there; the
+	# mount below is what decides that, not a modprobe exit code.
+	modprobe squashfs 2>/dev/null || true
+	modprobe overlay 2>/dev/null || true
+
+	loop=$(losetup -f --show /cdrom/casper/filesystem.squashfs) || \
+		panic "zient-live: cannot attach the squashfs to a loop device"
+	echo "zient-live: squashfs on $loop"
+	mount -t squashfs -o ro,noatime "$loop" /lower || \
+		panic "zient-live: cannot mount the squashfs"
+	echo "zient-live: the image is mounted read-only at /lower"
+
+	mount -t tmpfs -o rw,nosuid,nodev,size=75%,mode=0755 tmpfs /cow || \
+		panic "zient-live: cannot create the writable layer"
+	mkdir -p /cow/upper /cow/work
+	mount -t overlay -o lowerdir=/lower,upperdir=/cow/upper,workdir=/cow/work \
+		overlay /root || panic "zient-live: cannot layer the writable filesystem over the image"
+	echo "zient-live: the session's root is ready"
+
+	# The installer reads the squashfs off the medium it is installing from, so
+	# the medium has to still be there inside the session, at the path
+	# installer/calamares/etc/calamares/modules/unpackfs.conf names.
+	mkdir -p /root/cdrom
+	mount --move /cdrom /root/cdrom || panic "zient-live: cannot move the medium into the session"
+	echo "zient-live: the medium is at /cdrom inside the session"
+}
