@@ -559,14 +559,14 @@ def run(argv=None, catalog_path=None, page=None):
             for name, row in (("view-all", all_row), ("view-installed", installed_row),
                               ("view-updates", updates_row)):
                 action = Gio.SimpleAction.new(name, None)
-                action.connect("activated", lambda *_a, target=row: sidebar.select_row(target))
+                action.connect("activate", lambda *_a, target=row: sidebar.select_row(target))
                 window.add_action(action)
             search_action = Gio.SimpleAction.new("focus-search", None)
-            search_action.connect("activated", lambda *_a: search.grab_focus())
+            search_action.connect("activate", lambda *_a: search.grab_focus())
             window.add_action(search_action)
             fullscreen_action = Gio.SimpleAction.new("fullscreen", None)
             fullscreen_action.connect(
-                "activated", lambda *_a: window.unfullscreen() if window.is_fullscreen() else window.fullscreen())
+                "activate", lambda *_a: window.unfullscreen() if window.is_fullscreen() else window.fullscreen())
             window.add_action(fullscreen_action)
             # A screenshot harness, not a feature: with ZIENT_BACKDROP set, a
             # fullscreen window paints the wallpaper behind the store so the
