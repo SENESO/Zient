@@ -295,7 +295,9 @@ def run(argv=None, catalog_path=None, page=None):
         if os.environ.get("ZIENT_MODE") == "dark":
             window.add_css_class("zient-dark")
 
+        _trace("window created")
         header, search, title = header_bar(Gtk, control_gap(tokens()))
+        _trace("header bar built")
         window.set_titlebar(header)
 
         def set_title(text):
@@ -303,6 +305,7 @@ def run(argv=None, catalog_path=None, page=None):
             capture script finds the window by the name it has now."""
             title.set_text(text)
 
+        _trace("title set")
         split = Gtk.Paned.new(Gtk.Orientation.HORIZONTAL)
         split.set_position(240)
         window.set_child(split)
@@ -580,6 +583,7 @@ def run(argv=None, catalog_path=None, page=None):
             backdrop.fullscreen()
             backdrop.present()
 
+        _trace("window built")
         _trace("presenting the window")
         window.present()
         _trace("window presented")

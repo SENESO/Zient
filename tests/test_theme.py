@@ -422,12 +422,31 @@ class TheVendoredTheme(unittest.TestCase):
     def test_the_session_selects_it(self):
         self.assertIn("gtk-theme='WhiteSur-Dark'", self.OVERRIDE.read_text(encoding="utf-8"))
 
+    # The one standard control we do style on purpose. Every window that is not
+    # our wizard draws the toolkit's own window controls, and the widget set
+    # paints them as a grey circle with a glyph, the third one a white square
+    # (run 104's Notes frame). The product's look is three coloured lights, so
+    # these selectors are ours to write. Anything else outside the widget set's
+    # own components stays WhiteSur's.
+    WINDOW_CONTROLS = (
+        "headerbar windowcontrols button.close",
+        "headerbar windowcontrols button.minimize",
+        "headerbar windowcontrols button.maximize",
+        "headerbar windowcontrols button.restore",
+        "headerbar windowcontrols button > image",
+    )
+
     def test_our_overrides_restyle_no_standard_control(self):
-        # Every selector in our overrides is one of ours or a header bar we draw
-        # ourselves: the widget set belongs to WhiteSur now.
+        # Every selector in our overrides is one of ours, a header bar we draw
+        # ourselves, or the window controls above: the widget set belongs to
+        # WhiteSur now.
         css = (ROOT / "mkosi.extra/etc/gtk-4.0/zient-overrides-dark.css").read_text(encoding="utf-8")
         selectors = [line.split("{")[0].strip() for line in css.splitlines() if line.rstrip().endswith("{")]
-        for selector in selectors:
-            self.assertTrue(
-                "zient" in selector or selector.startswith("headerbar.zient"),
-                "the override styles a standard control: %r" % selector)
+        allowed = set(self.WINDOW_CONTROLS)
+        for line in selectors:
+            for selector in line.split(","):
+                selector = selector.strip()
+                self.assertTrue(
+                    "zient" in selector or selector.startswith("headerbar.zient")
+                    or selector in allowed,
+                    "the override styles a standard control: %r" % selector)
