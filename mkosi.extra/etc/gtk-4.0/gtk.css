@@ -107,6 +107,85 @@ headerbar.zient-header {
   background-color: @zient-surface-raised;
 }
 
+button {
+  min-height: 28px;
+  padding: 0 12px;
+  border-radius: 8px;
+  border: 1px solid @zient-border-strong;
+  background-image: none;
+  background-color: @zient-surface-raised;
+  color: @zient-text;
+  box-shadow: 0 1px 2px rgba(0,0,0,0.06);
+}
+
+button:hover { background-color: @zient-control-bg-hover; }
+button:active { background-color: @zient-control-bg-active; box-shadow: none; }
+button:disabled { color: @zient-text-faint; background-color: @zient-control-bg; }
+
+button.suggested-action, button.default {
+  background-color: @zient-accent;
+  border-color: @zient-accent;
+  color: @zient-on-accent;
+}
+button.suggested-action:hover { background-color: @zient-accent-hover; }
+button.suggested-action:active { background-color: @zient-accent-active; }
+
+entry, spinbutton, dropdown > button, combobox button {
+  min-height: 28px;
+  padding: 0 8px;
+  border-radius: 8px;
+  border: 1px solid @zient-border-strong;
+  background-image: none;
+  background-color: @zient-control-bg;
+  color: @zient-text;
+}
+entry:focus-within, dropdown > button:focus, combobox button:focus {
+  border-color: @zient-accent;
+}
+
+switch {
+  min-width: 38px; min-height: 22px;
+  border-radius: 999px;
+  background-image: none;
+  background-color: @zient-switch-off;
+  border: none;
+}
+switch:checked { background-color: @zient-accent; }
+switch > slider {
+  min-width: 18px; min-height: 18px;
+  border-radius: 999px;
+  background-color: @zient-switch-knob;
+  box-shadow: 0 1px 2px rgba(0,0,0,0.08), 0 1px 1px rgba(0,0,0,0.04);
+}
+
+checkbutton check, check {
+  min-width: 16px; min-height: 16px;
+  border-radius: 4px;
+  border: 1px solid @zient-border-strong;
+  background-image: none;
+  background-color: @zient-control-bg;
+}
+check:checked, checkbutton check:checked {
+  background-color: @zient-accent;
+  border-color: @zient-accent;
+  color: @zient-on-accent;
+}
+radio { border-radius: 999px; }
+
+scrollbar { background: none; border: none; }
+scrollbar slider {
+  min-width: 6px; min-height: 6px;
+  border-radius: 999px;
+  background-color: @zient-scrollbar-slider;
+}
+scrollbar slider:hover { background-color: @zient-scrollbar-slider-hover; }
+scrollbar slider:active { background-color: @zient-scrollbar-slider-active; }
+
+*:focus-visible {
+  outline: 2px solid @zient-accent;
+  outline-offset: 2px;
+}
+
 button.zient {
   border-radius: 8px;
   transition: transform 83ms linear;
