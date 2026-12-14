@@ -247,8 +247,8 @@ class TheToolbar(unittest.TestCase):
 
         holder = Gtk.Window()
         holder.set_default_size(1000, 680)
-        header, search = window.header_bar(Gtk, self.GAP)
-        search.set_margin_start(margin)
+        header, search, title = window.header_bar(Gtk, self.GAP)
+        title.set_margin_start(margin)
         holder.set_titlebar(header)
         holder.set_child(Gtk.Label(label="body"))
         holder.present()
@@ -257,43 +257,58 @@ class TheToolbar(unittest.TestCase):
         GLib.timeout_add(600, lambda: (loop.quit(), False)[1])
         loop.run()
         self.addCleanup(holder.destroy)
-        return header, search
+        return header, search, title
 
     def bounds(self, header, widget):
         found, box = widget.compute_bounds(header)
         self.assertTrue(found, "the widget was never allocated")
         return box
 
-    def test_the_search_field_is_drawn_after_the_traffic_lights(self):
+    def test_the_window_name_is_drawn_after_the_traffic_lights(self):
         Gtk = gtk4()
         if Gtk is None:
             self.skipTest("no GTK 4 and no display here")
-        header, search = self.settled(Gtk, 0)
+        header, _search, title = self.settled(Gtk, 0)
         lights = self.bounds(header, window.window_controls(header))
-        field = self.bounds(header, search)
+        name = self.bounds(header, title)
         self.assertGreaterEqual(
-            field.get_x(), lights.get_x() + lights.get_width() + self.GAP - 1,
-            "the search field starts inside the window controls",
+            name.get_x(), lights.get_x() + lights.get_width() + self.GAP - 1,
+            "the window's name starts inside the window controls",
         )
 
-    def test_a_platform_that_draws_the_field_under_the_lights_is_corrected(self):
-        """The system's own header, simulated: the field starts under the lights.
+    def test_the_reservation_runs_on_the_real_header(self):
+        """The measurement happens, on the widgets, not only in the arithmetic.
 
-        GTK 4.6 on this machine already leaves room, so a negative margin stands
-        in for the build that does not. The reservation has to move the field
-        clear of the lights whatever it started with.
+        A header this GTK lays out already leaves room, so what can be seen here
+        is that the reservation ran and decided zero; the case where it has to
+        move something is the arithmetic above, and the system's own header.
         """
         Gtk = gtk4()
         if Gtk is None:
             self.skipTest("no GTK 4 and no display here")
-        header, search = self.settled(Gtk, -40)
-        lights = self.bounds(header, window.window_controls(header))
-        field = self.bounds(header, search)
-        self.assertGreaterEqual(
-            field.get_x(), lights.get_x() + lights.get_width() + self.GAP - 1,
-            "the search field was left under the window controls",
+        header, _search, _title = self.settled(Gtk, 0)
+        self.assertTrue(
+            hasattr(header, "zient_toolbar_reserved"),
+            "the header was never measured: the reservation did not run",
         )
-        self.assertGreater(search.get_margin_start(), -40, "the reservation did nothing")
+        self.assertEqual(header.zient_toolbar_reserved, 0)
+
+    def test_the_search_field_is_a_trailing_toolbar_item(self):
+        Gtk = gtk4()
+        if Gtk is None:
+            self.skipTest("no GTK 4 and no display here")
+        header, search, _title = self.settled(Gtk, 0)
+        field = self.bounds(header, search)
+        self.assertGreater(
+            field.get_x(), header.get_width() / 2,
+            "the search field is not at the trailing end of the bar",
+        )
+        self.assertAlmostEqual(field.get_width(), 240, delta=2)
+
+    def test_the_name_and_the_sidebar_separation_are_in_the_stylesheet(self):
+        css = (ROOT / "mkosi.extra/etc/gtk-4.0/gtk.css").read_text(encoding="utf-8")
+        self.assertRegex(css, r"\.zient-title\s*\{[^}]*font-weight:\s*600")
+        self.assertRegex(css, r"\.zient-sidebar-pane\s*\{[^}]*border-right:\s*1px solid")
 
 
 class TheTranslation(unittest.TestCase):

@@ -89,6 +89,12 @@ def stylesheet(document, mode="light"):
         "  box-shadow: %s;" % elevation["e32"],
         "}",
         "",
+        # A window's name belongs in its toolbar, centred, in the weight macOS
+        # gives it. The search field is a toolbar item at the trailing end.
+        ".zient-title {",
+        "  font-weight: 600;",
+        "}",
+        "",
         "headerbar.zient-header {",
         "  background-image: none;",
         "  background-color: transparent;",
@@ -222,6 +228,14 @@ def stylesheet(document, mode="light"):
         "  background-color: @zient-surface-sunken;",
         "  color: @zient-text;",
         "}",
+        # The pane around the list, not just the rows: macOS separates a
+        # sidebar from the content with its own material and a hairline, and a
+        # list that stops being coloured below its last row does not.
+        ".zient-sidebar-pane {",
+        "  background-image: none;",
+        "  background-color: @zient-surface-sunken;",
+        "  border-right: 1px solid @zient-border;",
+        "}",
         "list.navigation-sidebar > row, list.sidebar > row, list.zient-sidebar > row {",
         "  border-radius: %s;" % radii["small"],
         "  margin: 4px 8px;",
@@ -291,12 +305,15 @@ def stylesheet(document, mode="light"):
         "  outline: %s solid @zient-accent;" % focus["ring"],
         "  outline-offset: %s;" % focus["gap"],
         "}",
-        "/* A selected row keeps its accent whether or not the list has focus. */",
+        # A selected row keeps its accent whether or not the list has focus,
+        # but as the same quiet pill: a full accent fill with accent text on it
+        # is unreadable, and a full accent fill with dark text shouts louder
+        # than the one button on the page that is meant to be pressed.
         "list > row:selected:not(:focus), list.navigation-sidebar > row:selected:not(:focus),",
-        "list.boxed-list > row:selected:not(:focus) {",
+        "list.boxed-list > row:selected:not(:focus), list.zient-sidebar > row:selected:not(:focus) {",
         "  background-image: none;",
-        "  background-color: @zient-accent;",
-        "  color: @zient-on-accent;",
+        "  background-color: @zient-surface-raised;",
+        "  color: @zient-accent;",
         "}",
         "selection, *:selected { background-color: @zient-accent; color: @zient-on-accent; }",
         "",

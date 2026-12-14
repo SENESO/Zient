@@ -94,25 +94,43 @@ def reserve_window_controls(header, title_widget, gap):
             box.get_x(), box.get_width(), title.get_x(), gap, header.get_width())
         if needed:
             title_widget.set_margin_start(title_widget.get_margin_start() + needed)
+        # What the reservation decided, on the header itself: the tests can then
+        # tell "it measured and nothing was needed" from "it never ran".
+        header.zient_toolbar_reserved = needed
         return False
 
     header.connect("map", lambda *_args: GLib.idle_add(apply))
 
 
 def header_bar(Gtk, gap):
-    """The toolbar: the window controls at the left, then the search field."""
+    """The toolbar: window controls at the left, the window's name in the middle,
+    the search field at the right.
+
+    macOS keeps a window's name in the toolbar, centred, with the search field
+    as a toolbar item at the trailing end. The bar is not a search field with no
+    name on it, which is what the store had.
+    """
     header = Gtk.HeaderBar()
     header.add_css_class("zient-header")
     header.set_decoration_layout("close,minimize,maximize:")
+
+    title = Gtk.Label()
+    title.add_css_class("zient-title")
+    header.set_title_widget(title)
+
     # Gtk.Entry rather than Gtk.SearchEntry: the placeholder setter on
     # SearchEntry only exists from GTK 4.8, and 4.6 is what the rig and
     # Ubuntu's own apps may be built against.
     search = Gtk.Entry()
     search.set_placeholder_text(_("Search, in Arabic or English"))
-    search.set_hexpand(True)
-    header.set_title_widget(search)
-    reserve_window_controls(header, search, gap)
-    return header, search
+    search.set_size_request(240, -1)
+    search.add_css_class("zient-search")
+    header.pack_end(search)
+
+    # The name is the centred widget, so it is the one the window controls can
+    # be drawn over; the search field sits at the trailing end and cannot be.
+    reserve_window_controls(header, title, gap)
+    return header, search, title
 
 
 def system_installed(catalog):
@@ -181,8 +199,13 @@ def run(argv=None, catalog_path=None, page=None):
         if os.environ.get("ZIENT_MODE") == "dark":
             window.add_css_class("zient-dark")
 
-        header, search = header_bar(Gtk, control_gap(tokens()))
+        header, search, title = header_bar(Gtk, control_gap(tokens()))
         window.set_titlebar(header)
+
+        def set_title(text):
+            """The window's name in the toolbar. Not window.set_title: the
+            capture script finds the window by the name it has now."""
+            title.set_text(text)
 
         split = Gtk.Paned.new(Gtk.Orientation.HORIZONTAL)
         split.set_position(240)
@@ -196,6 +219,7 @@ def run(argv=None, catalog_path=None, page=None):
         sidebar.add_css_class("navigation-sidebar")
         sidebar.add_css_class("zient-sidebar")
         scroller = Gtk.ScrolledWindow()
+        scroller.add_css_class("zient-sidebar-pane")
         scroller.set_child(sidebar)
         split.set_start_child(scroller)
 
@@ -251,6 +275,7 @@ def run(argv=None, catalog_path=None, page=None):
             button.connect("clicked", lambda _b: start_install(app_id, button))
             detail_box.append(button)
             stack.set_visible_child_name("detail")
+            set_title(page["title"])
 
         output = Gtk.Label(xalign=0, wrap=True)
         output.add_css_class("dim-label")
@@ -306,6 +331,7 @@ def run(argv=None, catalog_path=None, page=None):
                 line = Gtk.Label(label=_("%s - %s") % (row["title"], row["version"]), xalign=0)
                 extra.append(line)
             stack.set_visible_child_name("extra")
+            set_title(_("Installed"))
 
         def show_updates():
             clear(extra)
@@ -322,8 +348,12 @@ def run(argv=None, catalog_path=None, page=None):
             body = Gtk.Label(label=text, xalign=0, wrap=True)
             extra.append(body)
             stack.set_visible_child_name("extra")
+            set_title(_("Updates"))
+
+        section_names = {row["id"]: row["name"] for row in storeview.section_rows(catalog)}
 
         def refresh():
+            set_title(section_names.get(state["section"], _("All apps")))
             while (child := flow.get_first_child()) is not None:
                 flow.remove(child)
             for card in storeview.cards(catalog, state["section"], state["term"] or None):
