@@ -127,7 +127,6 @@ sleep 20
 # to raise the wizard (runs 65, 72 and 75 show what closing windows to make a
 # picture does), and the window list is printed beside the picture so an empty
 # frame can never be reported without one.
-wait_for_console 'ZIENT-RAISED' 240 || true
 shot 1-firstrun.png 8 10 || true
 
 # The session is a user@1000.service; automatic login starts it a moment after
@@ -136,8 +135,11 @@ wait_for_console 'user@1000.service' 180 || true
 sleep 30
 
 # The wizard is asked to quit by its own application id, so the desktop shot
-# has a clean desktop and nothing else is touched.
-wait_for_console 'ZIENT-DESKTOP-READY' 240 || true
+# has a clean desktop and nothing else is touched. The window list is printed
+# beside it, so an empty frame cannot be reported without one.
+say "closing the first-run window"
+"$HERE/vm-keys.sh" "$MON" key alt-f4 || true
+sleep 4
 shot 2-desktop.png 10 10 || true
 
 say "opening the overview for the blur"
@@ -183,15 +185,15 @@ QUIT_WIZARD="gdbus call --session --dest io.zient.FirstRun --object-path /io/zie
 
 say "logging in on the serial console for the firstboot log"
 python3 -u "$HERE/vm-console.py" "$CONSOLE_SOCK" --login zient:zient \
-    --run "export XDG_RUNTIME_DIR=/run/user/1000 WAYLAND_DISPLAY=wayland-0 DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/1000/bus; echo '--- windows'; ${WINDOWS}; echo '--- raise the first-run window'; ${RAISE}; sleep 4; echo '--- windows'; ${WINDOWS}; echo ZIENT-RAISED; sleep 45; echo '--- closing the first-run window'; ${QUIT_WIZARD}; sleep 6; echo '--- windows'; ${WINDOWS}; echo ZIENT-DESKTOP-READY; sleep 45; echo '--- firstboot log'; cat /var/lib/zient/firstboot.log 2>/dev/null | tail -25; echo '--- theme settings'; gsettings get org.gnome.desktop.interface gtk-theme; gsettings get org.gnome.desktop.interface color-scheme; ls /usr/share/themes/; ls /usr/share/themes/Zient/gtk-4.0/ 2>&1 | head -4; echo '--- store'; XDG_RUNTIME_DIR=/run/user/1000 systemd-run --user --collect --unit=zient-capture-store zient-store gui 2>&1; sleep 12; echo '--- running?'; pgrep -af zient-store || echo none; ${WINDOWS}; echo ZIENT-STORE-UP; sleep 45; echo '--- fonts'; fc-match Inter; fc-match sans-serif; fc-list 2>/dev/null | grep -ci inter; echo '--- shell journal'; journalctl --user -b --no-pager 2>/dev/null | grep -iE 'zient-dock|zient-menubar|JS ERROR|Extension .*zient|ZIENT-HEADER|ZIENT-CSS|ZIENT-ICONS|ZIENT-THEME' | head -40; echo '--- motion'; ( XDG_RUNTIME_DIR=/run/user/1000 systemd-run --user --wait --collect --unit=zient-capture-motion --property=StandardOutput=file:/tmp/motion.b64 --property=StandardError=file:/tmp/motion.err zient-motion-record 10 /home/zient/motion.webm ) & MOTION=$!; sleep 2; XDG_RUNTIME_DIR=/run/user/1000 zient-notes view >/dev/null 2>&1 & sleep 4; XDG_RUNTIME_DIR=/run/user/1000 /usr/lib/zient/files/zient-files-gui >/dev/null 2>&1 & sleep 3; wait $MOTION; echo \"motion exit: $?\"; for _ in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20; do [ -s /tmp/motion.b64 ] && break; sleep 0.25; done; echo \"motion bytes: $(wc -c < /tmp/motion.b64 2>/dev/null || echo 0)\"; echo \"motion clip bytes: $(wc -c < /home/zient/motion.webm 2>/dev/null || echo 0)\"; echo 'ZIENT-MOTION-BEGIN'; cat /tmp/motion.b64 2>/dev/null; echo; echo 'ZIENT-MOTION-END'; tail -3 /tmp/motion.err 2>/dev/null" --settle 10 \
+    --run "export XDG_RUNTIME_DIR=/run/user/1000 WAYLAND_DISPLAY=wayland-0 DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/1000/bus; echo '--- windows'; ${WINDOWS}; echo '--- firstboot log'; cat /var/lib/zient/firstboot.log 2>/dev/null | tail -25; echo '--- theme settings'; gsettings get org.gnome.desktop.interface gtk-theme; gsettings get org.gnome.desktop.interface color-scheme; ls /usr/share/themes/; ls /usr/share/themes/Zient/gtk-4.0/ 2>&1 | head -4; echo '--- store'; XDG_RUNTIME_DIR=/run/user/1000 systemd-run --user --collect --unit=zient-capture-store zient-store gui 2>&1; sleep 12; echo '--- running?'; pgrep -af zient-store || echo none; echo '--- windows'; ${WINDOWS}; echo '--- fonts'; fc-match Inter; fc-match sans-serif; fc-list 2>/dev/null | grep -ci inter; echo '--- shell journal'; journalctl --user -b --no-pager 2>/dev/null | grep -iE 'zient-dock|zient-menubar|JS ERROR|Extension .*zient|ZIENT-HEADER|ZIENT-CSS|ZIENT-ICONS|ZIENT-THEME' | head -40; echo '--- motion'; ( XDG_RUNTIME_DIR=/run/user/1000 systemd-run --user --wait --collect --unit=zient-capture-motion --property=StandardOutput=file:/tmp/motion.b64 --property=StandardError=file:/tmp/motion.err zient-motion-record 10 /home/zient/motion.webm ) & MOTION=$!; sleep 2; XDG_RUNTIME_DIR=/run/user/1000 zient-notes view >/dev/null 2>&1 & sleep 4; XDG_RUNTIME_DIR=/run/user/1000 /usr/lib/zient/files/zient-files-gui >/dev/null 2>&1 & sleep 3; wait $MOTION; echo \"motion exit: $?\"; for _ in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20; do [ -s /tmp/motion.b64 ] && break; sleep 0.25; done; echo \"motion bytes: $(wc -c < /tmp/motion.b64 2>/dev/null || echo 0)\"; echo \"motion clip bytes: $(wc -c < /home/zient/motion.webm 2>/dev/null || echo 0)\"; echo 'ZIENT-MOTION-BEGIN'; cat /tmp/motion.b64 2>/dev/null; echo; echo 'ZIENT-MOTION-END'; tail -3 /tmp/motion.err 2>/dev/null" --settle 10 \
     2>&1 | sed "s/${ESC}\[[0-9;?]*[a-zA-Z]//g" > "$OUT_DIR/console-session.log" &
 CONSOLE_PID=$!
 
-# The two pictures that are about the store are taken when the console says the
-# store is up, not on a stopwatch: the session's own clock moved once the
-# console started carrying the window list and the raise.
-wait_for_console 'ZIENT-STORE-UP' 300 || true
+# The session has been up for a while now; give the store time to draw, then
+# take the two pictures that are about it.
+sleep 25
 shot 4-window.png 6 8 || true
+sleep 10
 shot 5-store.png 6 8 || true
 wait "$CONSOLE_PID" 2>/dev/null || say "WARNING: the console session ended with an error; see console-session.log"
 [ -f "$OUT_DIR/console-session.log" ] && tail -50 "$OUT_DIR/console-session.log" | sed 's/^/    /'

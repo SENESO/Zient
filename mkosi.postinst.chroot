@@ -151,24 +151,15 @@ if [ -z "$R" ] && command -v useradd >/dev/null 2>&1 && ! id zient >/dev/null 2>
     printf 'zient:zient\n' | chpasswd
     say "created the out-of-the-box account zient"
 
-    # The store opens once in that account's first session, so a person who
-    # boots the image sees what Zient offers without being told to look for it.
-    # It is started by the session, not by anything outside it: a program
-    # launched from a root shell has no session bus and no dconf, which is how
-    # the store drew in plain Adwaita with no theme at all in the VM.
+    # The store does not autostart. It used to, so that a person who boots the
+    # image sees what Zient offers - but the first thing that session shows is
+    # the first-run wizard, and a store window landing on top of it means the
+    # person is asked nothing and shown a shop instead. It is one click away in
+    # the dock, and the wizard's own autostart entry is the only one.
+    rm -f /home/zient/.config/autostart/zient-store.desktop
     install -d -m 0755 /home/zient/.config/autostart
-    cat > /home/zient/.config/autostart/zient-store.desktop <<'DESKTOP'
-[Desktop Entry]
-Type=Application
-Name=Zient Store
-Comment=The apps Zient offers, ready to install
-Exec=zient-store gui
-Icon=io.zient.Store
-Terminal=false
-X-GNOME-Autostart-enabled=true
-DESKTOP
     chown -R zient:zient /home/zient/.config
-    say "the store opens in the first session of the shipped account"
+    say "the first session opens the wizard, not the store"
 fi
 
 # --- commands on PATH ------------------------------------------------------
