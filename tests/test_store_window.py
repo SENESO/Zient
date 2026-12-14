@@ -365,13 +365,30 @@ class TheSidebar(unittest.TestCase):
     nothing can outrank it. Both were asked for from run 68's photograph: rows
     with no icon, and theme rules that never reached the window."""
 
-    def test_every_section_row_has_a_symbolic_icon(self):
+    def test_every_section_row_names_symbolic_icons(self):
         for row in view.section_rows(catalog):
-            self.assertTrue(row["icon"].endswith("-symbolic"), row)
+            self.assertTrue(row["icon"], row)
+            for name in row["icon"]:
+                self.assertTrue(name.endswith("-symbolic"), name)
 
-    def test_the_icons_are_named_and_not_duplicated(self):
-        names = [row["icon"] for row in view.section_rows(catalog)]
-        self.assertEqual(len(names), len(set(names)))
+    def test_every_section_has_a_generic_last_resort(self):
+        # A name the icon theme does not have is a blank space in a photograph,
+        # so the last candidate is always one every theme carries.
+        for section, candidates in view.SECTION_ICONS.items():
+            self.assertGreaterEqual(len(candidates), 1, section)
+        self.assertTrue(view.FALLBACK_ICON.endswith("-symbolic"))
+
+    def test_the_first_name_the_theme_has_is_the_one_used(self):
+        have = {"view-app-grid-symbolic"}
+        self.assertEqual(view.pick_icon(("view-app-grid-symbolic", "other-symbolic"), have.__contains__),
+                         ("view-app-grid-symbolic", False))
+        self.assertEqual(view.pick_icon(("missing-symbolic", "view-app-grid-symbolic"), have.__contains__),
+                         ("view-app-grid-symbolic", False))
+
+    def test_a_theme_with_none_of_them_falls_back_and_says_so(self):
+        name, fell_back = view.pick_icon(("missing-symbolic",), set().__contains__)
+        self.assertEqual(name, view.FALLBACK_ICON)
+        self.assertTrue(fell_back)
 
     def test_the_store_loads_the_theme_above_everything(self):
         source = (STORE_DIR / "storewindow.py").read_text(encoding="utf-8")

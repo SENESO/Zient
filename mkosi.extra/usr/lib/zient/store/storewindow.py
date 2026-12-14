@@ -470,13 +470,14 @@ def run(argv=None, catalog_path=None, page=None):
 
         icons = Gtk.IconTheme.get_for_display(window.get_display())
 
-        def sidebar_row(label_text, icon_name):
+        def sidebar_row(label_text, candidates):
             """A row is a symbol and a label, the way every row in the study is.
 
-            One builder for all of them, so no row is left without a symbol and
-            the console line about the icon covers every name the window asks
-            for, not only the sections.
+            The first name the icon theme has wins, and the console says which
+            one that was: a name that does not exist is a blank space in a
+            photograph and nothing else.
             """
+            icon_name, fell_back = storeview.pick_icon(candidates, icons.has_icon)
             row = Gtk.ListBoxRow()
             line = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=8)
             line.add_css_class("zient-sidebar-row")
@@ -486,7 +487,7 @@ def run(argv=None, catalog_path=None, page=None):
             line.append(Gtk.Label(label=label_text, xalign=0))
             row.set_child(line)
             print("ZIENT-ICONS %s %s" % (
-                icon_name, "ok" if icons.has_icon(icon_name) else "MISSING"), file=sys.stderr)
+                icon_name, "fallback" if fell_back else "ok"), file=sys.stderr)
             return row
 
         all_row = sidebar_row(_("All apps"), storeview.SECTION_ICONS["all"])

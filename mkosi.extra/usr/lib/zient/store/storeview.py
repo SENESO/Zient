@@ -24,19 +24,36 @@ def _gettext():
 _ = _gettext()
 
 
+# Each section names the symbols it would like, best first. The window takes the
+# first one the icon theme actually has and says on the console which it took,
+# because a name that does not exist is a blank space in a photograph and
+# nothing else - run 75 shipped two of those.
 SECTION_ICONS = {
-    "all": "view-app-grid-symbolic",
-    "installed": "system-software-install-symbolic",
-    "updates": "software-update-available-symbolic",
-    "graphics": "applications-graphics-symbolic",
-    "sound-video": "applications-multimedia-symbolic",
-    "office": "x-office-document-symbolic",
-    "internet": "applications-internet-symbolic",
-    "development": "applications-development-symbolic",
-    "games": "applications-games-symbolic",
-    "utilities": "applications-utilities-symbolic",
-    "education": "accessories-dictionary-symbolic",
+    "all": ("view-app-grid-symbolic", "application-x-executable-symbolic"),
+    "installed": ("system-software-install-symbolic", "application-x-executable-symbolic"),
+    "updates": ("software-update-available-symbolic", "view-refresh-symbolic"),
+    "graphics": ("applications-graphics-symbolic", "image-x-generic-symbolic"),
+    "media": ("media-playback-start-symbolic", "audio-x-generic-symbolic",
+              "applications-multimedia-symbolic"),
+    "office": ("x-office-document-symbolic", "text-x-generic-symbolic"),
+    "internet": ("web-browser-symbolic", "network-wireless-symbolic",
+                 "applications-internet-symbolic"),
+    "development": ("utilities-terminal-symbolic", "text-x-script-symbolic",
+                    "applications-development-symbolic"),
+    "games": ("applications-games-symbolic", "input-gaming-symbolic"),
+    "utilities": ("applications-utilities-symbolic", "preferences-system-symbolic"),
+    "education": ("accessories-dictionary-symbolic", "x-office-presentation-symbolic"),
 }
+
+FALLBACK_ICON = "application-x-executable-symbolic"
+
+
+def pick_icon(candidates, has_icon):
+    """The first symbol the theme has, or the generic one, and which it was."""
+    for name in candidates:
+        if has_icon(name):
+            return name, False
+    return FALLBACK_ICON, True
 
 
 def section_rows(catalog):
@@ -61,7 +78,7 @@ def section_rows(catalog):
             # are the standard names, and the window prints whether the icon
             # theme actually has each one, so a wrong name shows up on the
             # console instead of as a blank space in a photograph.
-            "icon": SECTION_ICONS.get(section["id"], "application-x-executable-symbolic"),
+            "icon": SECTION_ICONS.get(section["id"], (FALLBACK_ICON,)),
         })
     return rows
 
