@@ -41,7 +41,7 @@ permissions:
   contents: write
 
 concurrency:
-  group: installer-${{ github.ref }}
+  group: installer-iso-${{ github.ref }}
   cancel-in-progress: true
 
 env:
