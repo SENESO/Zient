@@ -30,7 +30,18 @@ say() { printf 'publish: %s\n' "$*"; }
 
 # The token is in the URL, so git's own output has to be filtered before it
 # reaches a log: one failed push should not print a credential.
-quiet() { "$@" 2>&1 | sed "s|${TOKEN}|<token>|g" | tail -5; }
+#
+# The exit status is the command's, not the filter's. As a plain pipeline this
+# returned tail's status, which is always 0, so every failed clone and every
+# failed push looked like success: the first publish to a branch that did not
+# exist yet cloned nothing, then died adding files to a directory that was not
+# a repository, and the run published nothing while reporting nothing wrong.
+quiet() {
+    out=$("$@" 2>&1)
+    rc=$?
+    printf '%s\n' "$out" | sed "s|${TOKEN}|<token>|g" | tail -5
+    return "$rc"
+}
 
 if ! quiet git clone --depth 1 --branch "$BRANCH" "$URL" "$WORK/branch" >/dev/null; then
     say "no $BRANCH branch yet; creating it"
