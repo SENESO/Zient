@@ -166,7 +166,7 @@ SESSION="export XDG_RUNTIME_DIR=/run/user/1000 WAYLAND_DISPLAY=wayland-0 DBUS_SE
 # on its own prints its usage and exits.
 say "logging in on the serial console and starting the store"
 python3 -u "$HERE/vm-console.py" "$CONSOLE_SOCK" --login zient:zient \
-    --run "echo '--- firstboot log'; cat /var/lib/zient/firstboot.log 2>/dev/null | tail -25; echo '--- store'; $SESSION; export XDG_CURRENT_DESKTOP=GNOME XDG_SESSION_TYPE=wayland; setsid zient-store gui >/tmp/zient-store.log 2>&1 </dev/null & sleep 12; echo '--- store log'; cat /tmp/zient-store.log 2>/dev/null | tail -25; echo '--- running?'; pgrep -af 'zient-store' || echo none" --settle 12 \
+    --run "echo '--- firstboot log'; cat /var/lib/zient/firstboot.log 2>/dev/null | tail -25; echo '--- store'; $SESSION; export XDG_CURRENT_DESKTOP=GNOME XDG_SESSION_TYPE=wayland GSK_RENDERER=cairo LIBGL_ALWAYS_SOFTWARE=1; setsid zient-store gui >/tmp/zient-store.log 2>&1 </dev/null & sleep 12; echo '--- store log'; cat /tmp/zient-store.log 2>/dev/null | tail -25; echo '--- running?'; pgrep -af 'zient-store' || echo none" --settle 12 \
     2>&1 | sed "s/${ESC}\[[0-9;?]*[a-zA-Z]//g" > "$OUT_DIR/console-session.log" &
 CONSOLE_PID=$!
 

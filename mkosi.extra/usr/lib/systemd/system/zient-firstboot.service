@@ -10,6 +10,12 @@ Wants=network.target
 Type=oneshot
 ExecStart=/usr/lib/zient/firstboot/zient-firstboot
 RemainAfterExit=yes
+# Exit 3 is the script's "some driver packages are still pending, the retry
+# timer owns them". That is a normal first boot on a machine whose packages
+# were not reachable yet, not a failed unit: without this every such machine
+# shows a red unit in systemctl --failed and nobody can tell the real failures
+# from this one.
+SuccessExitStatus=3
 StandardOutput=journal
 StandardError=journal
 # It installs packages and writes kernel command line fragments.

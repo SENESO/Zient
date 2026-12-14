@@ -169,6 +169,17 @@ def apply(actions, root, state_dir, dry_run, log):
                 log("apt-get not found, cannot install packages")
                 pending.extend(missing)
             else:
+                # The image ships without package lists (they are large and
+                # stale the moment they are built), so the first install of the
+                # first boot is always "Unable to locate package" until apt has
+                # been refreshed once. That is what happened on the VM.
+                log("refreshing the package lists")
+                refresh = subprocess.run(
+                    [apt, "update"], capture_output=True, text=True
+                )
+                if refresh.returncode != 0:
+                    tail = (refresh.stderr or refresh.stdout).strip().splitlines()[-3:]
+                    log("package list refresh failed: " + " | ".join(tail))
                 log(f"installing: {' '.join(missing)}")
                 result = subprocess.run(
                     [
