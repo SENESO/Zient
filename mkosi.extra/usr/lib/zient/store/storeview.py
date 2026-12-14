@@ -24,6 +24,21 @@ def _gettext():
 _ = _gettext()
 
 
+SECTION_ICONS = {
+    "all": "view-app-grid-symbolic",
+    "installed": "system-software-install-symbolic",
+    "updates": "software-update-available-symbolic",
+    "graphics": "applications-graphics-symbolic",
+    "sound-video": "applications-multimedia-symbolic",
+    "office": "x-office-document-symbolic",
+    "internet": "applications-internet-symbolic",
+    "development": "applications-development-symbolic",
+    "games": "applications-games-symbolic",
+    "utilities": "applications-utilities-symbolic",
+    "education": "accessories-dictionary-symbolic",
+}
+
+
 def section_rows(catalog):
     """The eight sections as the sidebar wants them.
 
@@ -42,6 +57,11 @@ def section_rows(catalog):
             "name_ar": section.get("title_ar", section["title"]),
             "count": section["count"],
             "empty": section["count"] == 0,
+            # Every row in the study carries a symbol beside its label. These
+            # are the standard names, and the window prints whether the icon
+            # theme actually has each one, so a wrong name shows up on the
+            # console instead of as a blank space in a photograph.
+            "icon": SECTION_ICONS.get(section["id"], "application-x-executable-symbolic"),
         })
     return rows
 

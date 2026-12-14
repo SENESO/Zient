@@ -10,6 +10,7 @@ import gettext
 import os
 import subprocess
 import sys
+from pathlib import Path
 
 _ = gettext.translation(
     "zient-store",
@@ -190,6 +191,38 @@ def apply_session_scheme(Gio, Gtk):
     return dark
 
 
+def load_theme_above_everything(Gio, Gtk, Gdk):
+    """Load the session's own Zient stylesheet at user priority.
+
+    The rules a window is judged by are the theme's, and the theme normally
+    loads at theme priority, where a widget set's own stylesheet can outrank
+    it. The store is the window the design is measured on, so it loads the same
+    file where nothing outranks it: the sidebar's inset rows, the filled pill
+    and the window's edge then apply whatever else is on the display.
+    """
+    try:
+        name = Gio.Settings.new("org.gnome.desktop.interface").get_string("gtk-theme") or "Zient"
+        scheme = Gio.Settings.new("org.gnome.desktop.interface").get_string("color-scheme")
+    except Exception:
+        return False
+    display = Gdk.Display.get_default()
+    if display is None:
+        return False
+    variant = "gtk-dark.css" if wants_dark(scheme) else "gtk.css"
+    for base in ("/usr/share/themes", str(Path.home() / ".themes")):
+        path = Path(base) / name / "gtk-4.0" / variant
+        if not path.exists():
+            continue
+        provider = Gtk.CssProvider()
+        provider.load_from_path(str(path))
+        Gtk.StyleContext.add_provider_for_display(
+            display, provider, Gtk.STYLE_PROVIDER_PRIORITY_USER)
+        print("ZIENT-THEME %s at user priority" % path, file=sys.stderr)
+        return True
+    print("ZIENT-THEME no stylesheet for %r %r" % (name, variant), file=sys.stderr)
+    return False
+
+
 def run(argv=None, catalog_path=None, page=None):
     try:
         import gi
@@ -204,7 +237,10 @@ def run(argv=None, catalog_path=None, page=None):
     import storeview
     import zientstore as store
 
+    from gi.repository import Gdk
+
     apply_session_scheme(Gio, Gtk)
+    load_theme_above_everything(Gio, Gtk, Gdk)
 
     # The theme is loaded explicitly when asked, because a screenshot taken from
     # a checkout has no /etc/gtk-4.0 to read. In the image it is the session's
@@ -444,12 +480,22 @@ def run(argv=None, catalog_path=None, page=None):
             sidebar.append(row)
             row.handler = handler
 
+        icons = Gtk.IconTheme.get_for_display(window.get_display())
         for row_data in storeview.section_rows(catalog):
             label = _("%s (%d)") % (row_data["name"], row_data["count"])
             row = Gtk.ListBoxRow()
-            row.set_child(Gtk.Label(label=label, xalign=0, margin_start=6, margin_end=6))
+            line = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=8)
+            line.add_css_class("zient-sidebar-row")
+            symbol = Gtk.Image.new_from_icon_name(row_data["icon"])
+            symbol.set_pixel_size(16)
+            line.append(symbol)
+            line.append(Gtk.Label(label=label, xalign=0))
+            row.set_child(line)
             row.section = row_data["id"]
             sidebar.append(row)
+            print("ZIENT-ICONS %s=%s %s" % (
+                row_data["id"], row_data["icon"], "ok" if icons.has_icon(row_data["icon"]) else "MISSING"),
+                file=sys.stderr)
 
         def on_section(_listbox, row):
             if row is None:

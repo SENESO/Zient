@@ -358,3 +358,23 @@ class TheSessionScheme(unittest.TestCase):
         # is already dark rather than flashing light.
         self.assertLess(source.index("apply_session_scheme(Gio, Gtk)"),
                         source.index("app = Gtk.Application("))
+
+
+class TheSidebar(unittest.TestCase):
+    """The sidebar's rows carry a symbol, and the store wears the theme where
+    nothing can outrank it. Both were asked for from run 68's photograph: rows
+    with no icon, and theme rules that never reached the window."""
+
+    def test_every_section_row_has_a_symbolic_icon(self):
+        for row in view.section_rows(catalog):
+            self.assertTrue(row["icon"].endswith("-symbolic"), row)
+
+    def test_the_icons_are_named_and_not_duplicated(self):
+        names = [row["icon"] for row in view.section_rows(catalog)]
+        self.assertEqual(len(names), len(set(names)))
+
+    def test_the_store_loads_the_theme_above_everything(self):
+        source = (STORE_DIR / "storewindow.py").read_text(encoding="utf-8")
+        self.assertIn("def load_theme_above_everything", source)
+        self.assertIn("Gtk.STYLE_PROVIDER_PRIORITY_USER", source)
+        self.assertIn('"gtk-dark.css" if wants_dark(scheme) else "gtk.css"', source)

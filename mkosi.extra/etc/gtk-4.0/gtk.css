@@ -36,6 +36,7 @@
 @define-color zient-switch-knob #FFFFFF;
 @define-color zient-window-tint rgba(251,249,246,0.72);
 @define-color zient-card-tint rgba(255,255,255,0.66);
+@define-color zient-sidebar-tint rgba(240,237,231,0.82);
 
 /* One family, one scale. Nothing else is a text style. */
 * { font-family: Inter, "Inter Variable", "Inter Display", "IBM Plex Sans Arabic", "Noto Sans Arabic", sans-serif; }
@@ -63,7 +64,7 @@
   background-color: @zient-window-tint;
   border-radius: 16px;
   border: 1px solid @zient-border-strong;
-  box-shadow: 0 8px 24px rgba(0,0,0,0.16), 0 2px 6px rgba(0,0,0,0.08);
+  box-shadow: 0 24px 64px rgba(0,0,0,0.28), 0 8px 20px rgba(0,0,0,0.12);
 }
 
 .zient-title {
@@ -96,15 +97,19 @@ headerbar.zient-header {
   min-height: 24px;
   padding: 4px 16px;
   border-radius: 999px;
-  border: 1px solid @zient-border-strong;
+  border: none;
   background-image: none;
-  background-color: transparent;
-  color: @zient-text;
+  background-color: @zient-control-bg;
+  color: @zient-accent;
   font-weight: 600;
 }
 
 .zient-pill:hover {
-  background-color: @zient-surface-raised;
+  background-color: @zient-control-bg-hover;
+}
+
+.zient-pill:active {
+  background-color: @zient-control-bg-active;
 }
 
 button {
@@ -299,12 +304,20 @@ list.navigation-sidebar, list.sidebar, list.zient-sidebar {
 }
 .zient-sidebar-pane {
   background-image: none;
-  background-color: @zient-surface-sunken;
+  background-color: @zient-sidebar-tint;
   border-right: 1px solid @zient-border;
+}
+list.zient-sidebar {
+  background-image: none;
+  background-color: @zient-sidebar-tint;
 }
 list.navigation-sidebar > row, list.sidebar > row, list.zient-sidebar > row {
   border-radius: 6px;
   margin: 4px 8px;
+}
+.zient-sidebar-row {
+  padding: 4px 8px;
+  min-height: 24px;
 }
 list.navigation-sidebar > row:hover, list.sidebar > row:hover,
 list.zient-sidebar > row:hover, list.boxed-list > row:hover {

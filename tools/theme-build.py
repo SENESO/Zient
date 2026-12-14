@@ -86,7 +86,9 @@ def stylesheet(document, mode="light"):
         "  background-color: @zient-window-tint;",
         "  border-radius: %s;" % radii["window"],
         "  border: 1px solid @zient-border-strong;",
-        "  box-shadow: %s;" % elevation["e32"],
+        # A window has to sit above the desktop, not blend into it: the deepest
+        # rung of the ladder, plus the hairline above, is what separates it.
+        "  box-shadow: %s;" % elevation["e128"],
         "}",
         "",
         # A window's name belongs in its toolbar, centred, in the weight macOS
@@ -124,15 +126,22 @@ def stylesheet(document, mode="light"):
         "  min-height: 24px;",
         "  padding: 4px %s;" % space["surface-pad"],
         "  border-radius: %s;" % radii["pill"],
-        "  border: 1px solid @zient-border-strong;",
+        # A small filled pill with the accent on its label, the way the study
+        # draws the one action on a card. An outline reads as a second-class
+        # button and, on a card that already has a hairline, as a third border.
+        "  border: none;",
         "  background-image: none;",
-        "  background-color: transparent;",
-        "  color: @zient-text;",
+        "  background-color: @zient-control-bg;",
+        "  color: @zient-accent;",
         "  font-weight: 600;",
         "}",
         "",
         ".zient-pill:hover {",
-        "  background-color: @zient-surface-raised;",
+        "  background-color: @zient-control-bg-hover;",
+        "}",
+        "",
+        ".zient-pill:active {",
+        "  background-color: @zient-control-bg-active;",
         "}",
         "",
         # --- the widget set -------------------------------------------------
@@ -337,12 +346,25 @@ def stylesheet(document, mode="light"):
         # list that stops being coloured below its last row does not.
         ".zient-sidebar-pane {",
         "  background-image: none;",
-        "  background-color: @zient-surface-sunken;",
+        # A sidebar is its own material, not the content's tone and not the
+        # sunken well behind a list: in the study it is the lighter surface, and
+        # the content sits on something else.
+        "  background-color: @zient-sidebar-tint;",
         "  border-right: 1px solid @zient-border;",
+        "}",
+        "list.zient-sidebar {",
+        "  background-image: none;",
+        "  background-color: @zient-sidebar-tint;",
         "}",
         "list.navigation-sidebar > row, list.sidebar > row, list.zient-sidebar > row {",
         "  border-radius: %s;" % radii["small"],
         "  margin: 4px 8px;",
+        "}",
+        # The symbol and the label sit inside the row's own pill, so the row
+        # needs its own padding rather than the window's.
+        ".zient-sidebar-row {",
+        "  padding: 4px %s;" % space["control-gap"],
+        "  min-height: 24px;",
         "}",
         "list.navigation-sidebar > row:hover, list.sidebar > row:hover,",
         "list.zient-sidebar > row:hover, list.boxed-list > row:hover {",
