@@ -45,7 +45,15 @@ done
 [ -n "$DISK" ] || die "pass --disk, the disk the installer wrote"
 [ -f "$DISK" ] || die "no disk at $DISK"
 [ -n "$REPO" ] || die "pass --repo, the directory to serve as the repository root"
+# The disk has to be one the installer actually wrote. An install that failed
+# still leaves the empty disk it was about to write to, and updating nothing is
+# not a proof of anything: the install stage leaves this file behind when it
+# finished.
+[ -f "$OUT/install-proof.txt" ] || die "the install stage did not finish, so there is no installed system to update; see $OUT"
 mkdir -p "$OUT"
+# Absolute from here on: the HTTP server and the guests run from other
+# directories, and a relative path stops meaning the same place after a cd.
+OUT=$(cd "$OUT" && pwd)
 
 # --- the newer release -----------------------------------------------------
 # The repository the installed machine was pointed at is republished with a

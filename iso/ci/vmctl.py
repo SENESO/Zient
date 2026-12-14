@@ -275,7 +275,7 @@ def start(args):
                "-device", "usb-tablet",
                "-netdev", "user,id=net0",
                "-device", "virtio-net-pci,netdev=net0",
-               "-qmp", "unix:%s,server=nowait" % args.qmp,
+               "-qmp", "unix:%s,server=on,wait=off" % args.qmp,
                "-serial", "file:%s" % args.serial,
                "-pidfile", args.pidfile]
 

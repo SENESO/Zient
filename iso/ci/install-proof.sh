@@ -49,6 +49,9 @@ done
 [ -n "$ISO" ] || die "pass --iso"
 [ -f "$ISO" ] || die "no ISO at $ISO"
 mkdir -p "$OUT"
+# Absolute from here on: the HTTP server and the guests run from other
+# directories, and a relative path stops meaning the same place after a cd.
+OUT=$(cd "$OUT" && pwd)
 DISK=${DISK:-$ROOT/mkosi.output/installed.img}
 rm -f "$DISK"
 # 30 GB, sparse: the installer needs room for the root filesystem, and the
