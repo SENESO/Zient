@@ -8,35 +8,48 @@
 # media, the test fails, and this exits without doing anything.
 #
 # The test is the medium, not a file the installer could leave behind: casper
-# mounts the ISO at /cdrom, and that path only exists while booted from it.
+# mounts the ISO at /cdrom, and that path only exists while booted from it. The
+# kernel command line is checked as well, because it says boot=casper whether or
+# not the mount landed where this expects it to.
 #
-# Every decision is logged. The first version was silent, and a silent script
-# that does not start the installer looks exactly like a session that never ran
-# it - which cost a run to work out.
+# Every decision is logged, twice. The journal is where a person looks
+# afterwards. /tmp/zient-installer.log is what the doctor can read when the
+# thing that failed is the logging itself: in run 31 the journal tag was empty,
+# which looks exactly like a script that never ran, and a run was spent telling
+# those two apart.
 set -u
 
-# Two channels on purpose: the journal is where a person looks afterwards, and
-# the serial console is what CI can read even when the session is the thing that
-# failed. A silent script that does not start the installer looks exactly like a
-# session that never ran it.
+LOG=/tmp/zient-installer.log
 log() {
+    printf 'zient-installer: %s\n' "$*" >> "$LOG" 2>/dev/null || true
     logger -t zient-installer -- "$*" 2>/dev/null || true
     printf 'zient-installer: %s\n' "$*" > /dev/kmsg 2>/dev/null || true
 }
 
+log "started as uid $(id -u), HOME=${HOME:-unset}, PATH=${PATH:-unset}"
+
 MEDIUM=/cdrom/casper/filesystem.squashfs
-if [ ! -f "$MEDIUM" ]; then
-    log "no medium at $MEDIUM; this is not a live session, so there is nothing to install"
+if [ ! -f "$MEDIUM" ] && ! grep -q 'boot=casper' /proc/cmdline 2>/dev/null; then
+    log "no medium at $MEDIUM and no boot=casper on the command line; this is not a live session, so there is nothing to install"
     exit 0
 fi
 log "the medium is at $MEDIUM"
+
+# One launcher at a time: nothing that starts this script must be able to open a
+# second Calamares, because two of them would fight over the same disk. mkdir is
+# atomic, so the loser of the race says so and leaves.
+LOCK=/tmp/zient-installer.lock
+if ! mkdir "$LOCK" 2>/dev/null; then
+    log "another copy already holds $LOCK; leaving the installer to it"
+    exit 0
+fi
 
 # casper creates the live account itself with uid 1000 hardcoded (launchpad
 # 2138476) and the image's account can have a different uid, so the home can
 # belong to somebody else. zient-live-home fixes that before the session starts;
 # this is the belt to that braces, for the case where the session came up before
 # the unit ran.
-if [ -d "$HOME" ] && [ "$(stat -c %u "$HOME")" != "$(id -u)" ]; then
+if [ -n "${HOME:-}" ] && [ -d "$HOME" ] && [ "$(stat -c %u "$HOME")" != "$(id -u)" ]; then
     sudo -n chown -R "$(id -u):$(id -g)" "$HOME" || true
     log "took ownership of $HOME"
 fi
@@ -44,20 +57,25 @@ fi
 # The first-run wizard is the installed system's welcome, not the installer.
 # Both are autostart entries, and the wizard has no delay, so it opens first and
 # sits on top of the installer - or, as it did in run 30, on its own, with the
-# installer never starting behind it.
+# installer never starting behind it. The medium moves the wizard's entry aside;
+# this catches the case where it is back.
 if pgrep -f zient-firstrun >/dev/null 2>&1; then
     pkill -f zient-firstrun 2>/dev/null || true
     log "closed the first-run wizard; the installer is what this medium shows"
 fi
 
-# One installer at a time. Calamares has no lock of its own and two of them
-# would fight over the same disk.
+# Calamares has no lock of its own.
 if pgrep -x calamares >/dev/null 2>&1; then
     log "the installer is already running"
     exit 0
 fi
 
-log "starting the installer"
+if ! command -v calamares >/dev/null 2>&1; then
+    log "calamares is not on PATH; there is nothing to start"
+    exit 1
+fi
+
+log "starting the installer from $(command -v calamares)"
 # The installer runs in the session, so it inherits the session's bus, its
 # settings and its theme. Nothing here runs it as root: it asks for what it
 # needs through polkit, which is what puts the password prompt in front of the
