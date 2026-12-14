@@ -35,14 +35,13 @@ while [ "$i" -lt 18 ]; do
     i=$((i + 1))
 done
 
-# The disk facts are written down whether or not the installer is running,
-# because the failure they explain - a first page that refuses to install - is
-# one where the installer is running perfectly well and cannot see the disk.
-# Calamares' own session log is the device scan, in its own words.
-dump "the disk and who can open it" sh -c 'id; ls -l /dev/vda /dev/disk/by-id 2>&1 | head -20; sudo -n id 2>&1'
-dump "calamares' own session log" sh -c 'tail -60 /home/zient/.cache/calamares/session.log 2>&1'
-
 say "the installer is not running 90 seconds after boot; here is why"
+# First, before anything about the session: the disk, who may open it, and
+# whether the medium can still elevate. These are written down on every run,
+# good or bad, because the failure they explain is one where the installer runs
+# perfectly well and simply cannot see the disk.
+dump "the disk and who can open it" sh -c 'id; ls -l /dev/vda /dev/disk/by-id 2>&1 | head -20; ls -l /usr/bin/sudo; findmnt -no OPTIONS /; sudo -n id 2>&1'
+dump "calamares' own session log" sh -c 'tail -60 /home/zient/.cache/calamares/session.log 2>&1'
 dump "failed units" systemctl --failed --no-pager
 dump "gdm" sh -c 'journalctl -b -u gdm --no-pager | tail -40'
 # The desktop icons extension retries once a second and fills the journal, so
