@@ -72,11 +72,32 @@ class TheSet(unittest.TestCase):
                                         "%s: %s is washed out under a white glyph"
                                         % (app["id"], colour))
 
+    def test_no_two_apps_are_the_same_picture(self):
+        # Two plates with the same hue and the same glyph read as one app
+        # repeated, which is worse than a letter.
+        seen = {}
+        for app in self.apps:
+            body = (ICONS / ("%s.svg" % app["id"])).read_text(encoding="utf-8")
+            plate = tuple(c for c in COLOUR.findall(body) if c.upper() != "#FFFFFF")
+            glyph = body.split("stroke-linejoin=\"round\">")[1]
+            key = (plate, glyph)
+            self.assertNotIn(key, seen, "%s and %s are the same picture" % (seen.get(key), app["id"]))
+            seen[key] = app["id"]
+
+    def test_grey_is_kept_for_the_system_families(self):
+        grey = {"#64748B", "#334155", "#78716C", "#44403C"}
+        for app in self.apps:
+            body = (ICONS / ("%s.svg" % app["id"])).read_text(encoding="utf-8")
+            if grey & set(COLOUR.findall(body)):
+                self.assertIn(app["category"],
+                              ("System", "Utility", "Software exploration"),
+                              "%s is grey and is not a system app" % app["id"])
+
     def test_the_generator_is_the_only_source(self):
         # The SVGs are checked in; a hand edit and a table that disagree is how
         # a set stops being a set.
         self.assertIn("superellipse", BUILD.read_text(encoding="utf-8"))
-        self.assertIn("EXPONENT = 5", BUILD.read_text(encoding="utf-8"))
+        self.assertIn("EXPONENT = 4", BUILD.read_text(encoding="utf-8"))
 
 
 if __name__ == "__main__":
