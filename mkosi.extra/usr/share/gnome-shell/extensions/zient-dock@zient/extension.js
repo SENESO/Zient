@@ -114,10 +114,11 @@ class ZientDock {
 
     add() {
         this._safeBuild();
-        Main.layoutManager.addChrome(this._container, {
-            affectsInputRegion: true,
-            trackFullscreen: true,
-        });
+        // Only the parameters this shell version knows. addChrome rejects an
+        // unrecognised one outright rather than ignoring it, which is how the
+        // strip failed to appear for three runs: "Unrecognized parameter
+        // affectsInputRegion" in run 58's journal.
+        Main.layoutManager.addChrome(this._container, {trackFullscreen: true});
         this._place();
 
         this._monitorsId = Main.layoutManager.connect('monitors-changed', () => this._place());
