@@ -17,6 +17,8 @@ set -u
 MODE=${1:-}
 SHARE=${2:-/run/zient-share}
 IMAGE="$SHARE/blur-test-wallpaper.png"
+PREVIEW=/usr/lib/zient/preview/zient-preview
+PIDFILE="$SHARE/blurtest-preview.pid"
 SAVED="$SHARE/blur-test-wallpaper.saved"
 RUNTIME=/run/user/1000
 USER_NAME=zient
@@ -81,8 +83,22 @@ set)
     as_user gsettings set org.gnome.desktop.background picture-uri-dark "file://$IMAGE"
     echo "blurtest: set $IMAGE, status=$set_status saved: $(tr '\n' ' ' < "$SAVED" 2>/dev/null)"
     echo "blurtest: now $(as_user gsettings get org.gnome.desktop.background picture-uri 2>&1)"
+    # And a window full of the same colour behind the dock. The wallpaper route
+    # alone has not changed a single frame in three runs: the setting is right
+    # and the shell does not repaint, so this gives the dock something it cannot
+    # miss to blur. The dock floats above windows, which is what makes it work.
+    if [ -x "$PREVIEW" ]; then
+        as_user "$PREVIEW" view "$IMAGE" >/dev/null 2>&1 &
+        echo $! > "$PIDFILE"
+        echo "blurtest: preview started as $(cat "$PIDFILE")"
+    fi
     ;;
 restore)
+    if [ -s "$PIDFILE" ]; then
+        kill "$(cat "$PIDFILE")" 2>/dev/null || true
+        rm -f "$PIDFILE"
+        echo "blurtest: preview closed"
+    fi
     if [ -s "$SAVED" ]; then
         light=$(sed -n 1p "$SAVED")
         dark=$(sed -n 2p "$SAVED")
