@@ -123,7 +123,11 @@ class FakeRoot(unittest.TestCase):
                             (EXTRA / "usr/share/applications").glob("*.desktop"))
         # The capture harness starts one program by absolute path from the
         # guest's serial console; that is a real caller, so it counts.
+        # The capture harness starts programs by absolute path, from the host
+        # script and from the sequence that runs inside the guest.
         capture = (ROOT / "tools/capture-screenshots.sh").read_text()
+        capture += "\n".join(path.read_text() for path in
+                              (EXTRA / "usr/lib/zient/capture").glob("zient-*"))
         units = "\n".join(path.read_text() for path in
                           (EXTRA / "usr/lib/systemd/system").glob("*.service"))
         autostart = "\n".join(path.read_text() for path in
