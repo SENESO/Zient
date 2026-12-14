@@ -116,7 +116,8 @@ class TheDefault(unittest.TestCase):
 class TheArabic(unittest.TestCase):
     def test_the_catalogue_has_every_string_the_extension_asks_for(self):
         body = PO.read_text(encoding="utf-8")
-        for msgid in ("Application menu", "New Window", "Quit"):
+        for msgid in ("Application menu", "New Window", "Quit", "File", "Window",
+                      "Close Window", "Minimize", "Zoom", "Full Screen"):
             self.assertIn('msgid "%s"' % msgid, body)
 
     def test_each_one_is_actually_translated(self):
@@ -127,7 +128,8 @@ class TheArabic(unittest.TestCase):
         po2mo = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(po2mo)
         entries = po2mo.parse_po(PO.read_text(encoding="utf-8"))
-        for msgid in ("Application menu", "New Window", "Quit"):
+        for msgid in ("Application menu", "New Window", "Quit", "File", "Window",
+                      "Close Window", "Minimize", "Zoom", "Full Screen"):
             translated = entries.get(msgid, "")
             self.assertTrue(translated, msgid)
             self.assertRegex(translated, r"[\u0600-\u06ff]", msgid)

@@ -27,6 +27,17 @@ holds the two commands the shell can perform for any application, **New Window**
 and **Quit**, and both are disabled when there is no application to perform them
 on.
 
+Beside the name are **File** (New Window, Close Window) and **Window**
+(Minimize, Zoom, Full Screen), each acting on the focused window. A menu with
+nothing to act on is disabled rather than hidden, so the bar does not change
+width as windows come and go.
+
+There is no **Edit** and no **View**, and that is a decision rather than an
+omission. On a Mac those menus exist because every application exports its own
+menu tree over D-Bus; our applications do not, and a menu item that does nothing
+is worse than a menu that is not there. When an application publishes a menu the
+shell can read, its entries belong here.
+
 It does **not** read the application's own menus. Those are exported over D-Bus
 (`org.gtk.Menus`) by toolkits that choose to, and an application that exports
 nothing would leave a menu section that looks broken. That is a separate piece

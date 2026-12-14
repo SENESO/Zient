@@ -18,6 +18,7 @@
  */
 
 import Clutter from 'gi://Clutter';
+import Meta from 'gi://Meta';
 import Shell from 'gi://Shell';
 import St from 'gi://St';
 
@@ -38,6 +39,7 @@ export default class ZientMenubarExtension extends Extension {
         this._hideWorkspacePill();
         this._moveClockRight();
         this._addAppMenu();
+        this._addApplicationMenus();
 
         this._focusId = this._tracker.connect('notify::focus-app', () => this._sync());
         this._sync();
@@ -48,6 +50,10 @@ export default class ZientMenubarExtension extends Extension {
             this._tracker.disconnect(this._focusId);
             this._focusId = 0;
         }
+
+        for (const menu of this._menus ?? [])
+            menu.button.destroy();
+        this._menus = null;
 
         this._appMenu?.destroy();
         this._appMenu = null;
@@ -146,6 +152,73 @@ export default class ZientMenubarExtension extends Extension {
         Main.panel.addToStatusArea(ROLE, this._appMenu, 0, 'left');
     }
 
+    /* The bar's menus, beside the application's name.
+     *
+     * Only the commands that do something are here. macOS shows File, Edit,
+     * View, Window and Help because every Mac application exports its own menu
+     * tree over D-Bus; ours do not, and a menu item that does nothing is worse
+     * than a menu that is not there. So File and Window hold the commands the
+     * shell can perform on any window, and Edit and View are absent until the
+     * applications publish menus the shell can read.
+     */
+    _addApplicationMenus() {
+        this._menus = [
+            this._addMenu(_('File'), [
+                [_('New Window'), () => this._app?.open_new_window(-1)],
+                [_('Close Window'), () => this._window()?.delete(global.get_current_time())],
+            ], 1),
+            this._addMenu(_('Window'), [
+                [_('Minimize'), () => this._window()?.minimize()],
+                [_('Zoom'), () => this._toggleMaximize()],
+                [_('Full Screen'), () => this._toggleFullscreen()],
+            ], 2),
+        ];
+    }
+
+    _addMenu(name, entries, position) {
+        const button = new PanelMenu.Button(0.0, name, false);
+        button.add_style_class_name('zient-appmenu');
+        button.add_style_class_name('zient-bar-menu');
+        // The same inline clearing as the application's name: the theme's
+        // .panel-button fill wins against a stylesheet rule.
+        button.set_style('background-color: transparent; border: none; box-shadow: none;');
+
+        const label = new St.Label({
+            text: name,
+            y_align: Clutter.ActorAlign.CENTER,
+            style_class: 'zient-bar-menu-name',
+        });
+        button.add_child(label);
+
+        const items = entries.map(([text, handler]) => button.menu.addAction(text, handler));
+        Main.panel.addToStatusArea(`zient-menu-${name}`, button, position, 'left');
+        return {button, items};
+    }
+
+    _window() {
+        return this._tracker?.focus_window ?? null;
+    }
+
+    _toggleMaximize() {
+        const window = this._window();
+        if (!window)
+            return;
+        if (window.get_maximized())
+            window.unmaximize(Meta.MaximizeFlags.BOTH);
+        else
+            window.maximize(Meta.MaximizeFlags.BOTH);
+    }
+
+    _toggleFullscreen() {
+        const window = this._window();
+        if (!window)
+            return;
+        if (window.is_fullscreen())
+            window.unmake_fullscreen();
+        else
+            window.make_fullscreen();
+    }
+
     /* The application the menu bar is about: the one whose window has focus, or
      * the desktop itself, which macOS calls Finder and we call Zient. */
     _sync() {
@@ -157,5 +230,13 @@ export default class ZientMenubarExtension extends Extension {
 
         this._newWindowItem.sensitive = Boolean(this._app?.can_open_new_window());
         this._quitItem.sensitive = Boolean(this._app);
+
+        // A menu with nothing to act on is disabled rather than hidden, so the
+        // bar does not change width as windows come and go.
+        const window = Boolean(this._window());
+        for (const menu of this._menus ?? []) {
+            for (const item of menu.items)
+                item.sensitive = window || menu.button === this._menus[0]?.button;
+        }
     }
 }

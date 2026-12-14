@@ -15,3 +15,21 @@ msgstr "نافذة جديدة"
 
 msgid "Quit"
 msgstr "إنهاء"
+
+msgid "File"
+msgstr "ملف"
+
+msgid "Window"
+msgstr "نافذة"
+
+msgid "Close Window"
+msgstr "إغلاق النافذة"
+
+msgid "Minimize"
+msgstr "تصغير"
+
+msgid "Zoom"
+msgstr "تكبير"
+
+msgid "Full Screen"
+msgstr "ملء الشاشة"
