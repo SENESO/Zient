@@ -28,7 +28,7 @@ stage() {
 shot() {
     name=$1
     for _ in 1 2 3 4 5 6 7 8; do
-        if gdbus call --session --dest org.gnome.Shell.Screenshot \
+        if timeout 10 gdbus call --session --dest org.gnome.Shell.Screenshot \
             --object-path /org/gnome/Shell/Screenshot \
             --method org.gnome.Shell.Screenshot.Screenshot true "$SHARE/$name" \
             >/dev/null 2>&1 && [ -s "$SHARE/$name" ]; then
@@ -42,12 +42,12 @@ shot() {
 }
 
 activate() {
-    gdbus call --session --dest "$1" --object-path "$2" \
+    timeout 10 gdbus call --session --dest "$1" --object-path "$2" \
         --method org.gtk.Actions.Activate "$3" '[]' '{}' >/dev/null 2>&1
 }
 
 windows() {
-    gdbus call --session --dest org.gnome.Shell.Introspect \
+    timeout 10 gdbus call --session --dest org.gnome.Shell.Introspect \
         --object-path /org/gnome/Shell/Introspect \
         --method org.gnome.Shell.Introspect.GetWindows 2>&1 \
         | tr ',' '\n' | grep -E 'app-id|title' | head -20
@@ -58,7 +58,24 @@ if ! mountpoint -q "$SHARE"; then
     exit 0
 fi
 
+# A trace, so a sequence that stops leaves more than one line behind. Run 90
+# and run 91 both stopped right after "start" with nothing to say why, and
+# guessing at that has cost more runs than the trace ever will.
+exec 2>>"$SHARE/trace.txt"
+set -x
+
 stage "start"
+
+# The unit is a system unit, so it starts before the user session exists:
+# /run/user/1000 and the session bus are created by gdm a few seconds later.
+# Everything below needs them, and the first two runs to get this far proved it
+# by trying too early. Wait for the bus, bounded, and say what was there.
+waited=0
+while [ ! -S /run/user/1000/bus ] && [ "$waited" -lt 120 ]; do
+    sleep 2
+    waited=$((waited + 2))
+done
+stage "session-runtime waited=${waited}s dir=$([ -d /run/user/1000 ] && echo yes || echo no) bus=$([ -S /run/user/1000/bus ] && echo yes || echo no)"
 
 # What the session actually has, written next to the pictures. A frame shows a
 # window; it cannot show which theme the toolkit resolved or whether an
@@ -94,7 +111,7 @@ stage "session facts"
 # The session bus comes up after this unit starts, so wait for it rather than
 # guessing: the first call that answers means the shell is there.
 for _ in $(seq 1 60); do
-    gdbus call --session --dest org.gnome.Shell --object-path /org/gnome/Shell \
+    timeout 10 gdbus call --session --dest org.gnome.Shell --object-path /org/gnome/Shell \
         --method org.freedesktop.DBus.Peer.Ping >/dev/null 2>&1 && break
     sleep 2
 done
@@ -107,13 +124,13 @@ windows >> "$STAGE" 2>&1
 # The first-run wizard owns the first session. Nothing is closed to photograph
 # it; it is simply what is on screen.
 stage "raise-wizard"
-gdbus call --session --dest io.zient.FirstRun --object-path /io/zient/FirstRun \
+timeout 10 gdbus call --session --dest io.zient.FirstRun --object-path /io/zient/FirstRun \
     --method org.freedesktop.Application.Activate '{}' >/dev/null 2>&1
 sleep 3
 shot 1-firstrun.png
 
 stage "quit-wizard"
-gdbus call --session --dest io.zient.FirstRun --object-path /io/zient/FirstRun \
+timeout 10 gdbus call --session --dest io.zient.FirstRun --object-path /io/zient/FirstRun \
     --method org.freedesktop.Application.Quit >/dev/null 2>&1
 sleep 4
 shot 2-desktop.png
