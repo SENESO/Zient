@@ -160,36 +160,36 @@ shot 2-desktop.png
 # has drawn.
 stage "open-store"
 systemd-run --user --collect --unit=zient-capture-store zient-store gui >/dev/null 2>&1
-sleep 15
+sleep 10
+# The store is the window the design is judged on, and the wizard was sitting on
+# top of it in run 107. Quit the wizard, raise the store, then photograph it.
+timeout 10 gdbus call --session --dest io.zient.FirstRun --object-path /io/zient/FirstRun \
+    --method org.freedesktop.Application.Quit 2>>"$SHARE/trace.txt" || true
+sleep 2
+timeout 10 gdbus call --session --dest io.zient.Store --object-path /io/zient/Store \
+    --method org.freedesktop.Application.Activate '{}' 2>>"$SHARE/trace.txt" || true
+sleep 3
 pgrep -af zient-store >> "$SHARE/windows.txt" 2>>"$SHARE/trace.txt"
 { echo "== after-store"; windows; } >> "$SHARE/windows.txt" 2>>"$SHARE/trace.txt"
 shot 4-window.png
 shot 5-store.png
 shot 7-blur.png
 
-# The blur proof. Our own wallpaper is a dark gradient, and blur behind a dark
-# gradient looks exactly like translucency, which is why "is Blur my Shell
-# working" has stayed open while the extension reports ACTIVE. This stage puts
-# saturated colour behind the panel and the dock for one frame, then puts the
-# shipped wallpaper back. The frame's name says what it is, so nobody mistakes
-# it for the shipped look.
-if [ -x /usr/lib/zient/capture/zient-capture-blurtest ]; then
-    /usr/lib/zient/capture/zient-capture-blurtest set "$SHARE" >> "$SHARE/trace.txt" 2>&1 || true
-    # The stage line comes after the wallpaper has been up for a few seconds, not
-    # before it: the host photographs the moment it sees the line, and run 100's
-    # frame was taken while the old wallpaper was still on screen.
-    sleep 5
-    stage "blur-test-wallpaper"
-    # Hold it. The host photographs the stage a second or two after it sees the
-    # line, and run 101 restored the wallpaper before the frame was taken.
-    sleep 10
-    shot 8-blur-test-wallpaper.png
-    /usr/lib/zient/capture/zient-capture-blurtest restore "$SHARE" >> "$SHARE/trace.txt" 2>&1 || true
-    stage "blur-test-wallpaper-done"
-fi
+# The blur proof, without changing any setting: the dock floats over a window
+# that fills the screen, so whatever the window shows is what the dock has to
+# blur. Wayland gives no way to resize another application's window, so the
+# store is asked to maximize itself through an environment variable that only
+# this stage sets.
+stage "blur-over-window"
+ZIENT_MAXIMIZE=1 zient-store gui >> "$SHARE/trace.txt" 2>&1 &
+sleep 8
+stage "blur-window-up"
+# The host photographs the stage a second or two after it sees the line.
+sleep 10
+shot 8-blur-over-window.png
+pkill -f 'zient-store gui' 2>/dev/null || true
+stage "blur-over-window-done"
 
-# The motion clip, recorded straight into the share. Two windows open while it
-# records, so the clip has motion in it rather than a still desktop.
 stage "motion"
 ( zient-motion-record 10 "$SHARE/6-motion.webm" >/dev/null 2>&1 ) &
 MOTION=$!

@@ -585,6 +585,13 @@ def run(argv=None, catalog_path=None, page=None):
                 backdrop.present()
 
             _trace("window built")
+            # Capture affordance, and only that: the blur stage needs a window
+            # that reaches the bottom of the screen so the dock floats over it.
+            # Wayland gives no way to move or resize another application's
+            # window, so the application is asked, through an environment
+            # variable that nothing in a normal session sets.
+            if os.environ.get("ZIENT_MAXIMIZE") == "1":
+                window.maximize()
             _trace("presenting the window")
             window.present()
             _trace("window presented")
