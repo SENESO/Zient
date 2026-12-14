@@ -160,6 +160,36 @@ def system_installed(catalog):
     return found
 
 
+def wants_dark(scheme):
+    """Whether the session's colour scheme asks for the dark stylesheet.
+
+    Only one value means dark; "default" is the light stylesheet, the same way
+    libadwaita reads it.
+    """
+    return scheme == "prefer-dark"
+
+
+def apply_session_scheme(Gio, Gtk):
+    """Make the store follow the session's colour scheme on its own.
+
+    A plain GTK 4 window goes dark only when gtk-application-prefer-dark-theme
+    is set, which a full GNOME session normally does through its settings
+    daemon. The store reads the same key libadwaita reads and sets the flag
+    itself, so the store and the wizard cannot end up one light and one dark in
+    the same session - which is exactly what run 72 showed.
+    """
+    try:
+        scheme = Gio.Settings.new("org.gnome.desktop.interface").get_string("color-scheme")
+    except Exception:
+        return False
+    settings = Gtk.Settings.get_default()
+    if settings is None:
+        return False
+    dark = wants_dark(scheme)
+    settings.props.gtk_application_prefer_dark_theme = dark
+    return dark
+
+
 def run(argv=None, catalog_path=None, page=None):
     try:
         import gi
@@ -173,6 +203,8 @@ def run(argv=None, catalog_path=None, page=None):
 
     import storeview
     import zientstore as store
+
+    apply_session_scheme(Gio, Gtk)
 
     # The theme is loaded explicitly when asked, because a screenshot taken from
     # a checkout has no /etc/gtk-4.0 to read. In the image it is the session's

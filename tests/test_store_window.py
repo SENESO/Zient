@@ -334,3 +334,27 @@ class TheTranslation(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TheSessionScheme(unittest.TestCase):
+    """The store has to go dark because the session is dark, not because a
+    harness told it to. Run 72 showed a light store next to a dark wizard in one
+    session: the wizard reads the colour scheme through libadwaita, the store
+    read nothing at all."""
+
+    def test_prefer_dark_means_dark(self):
+        self.assertTrue(window.wants_dark("prefer-dark"))
+
+    def test_default_and_prefer_light_mean_light(self):
+        self.assertFalse(window.wants_dark("default"))
+        self.assertFalse(window.wants_dark("prefer-light"))
+        self.assertFalse(window.wants_dark(""))
+
+    def test_the_window_applies_the_setting_to_gtk(self):
+        source = (STORE_DIR / "storewindow.py").read_text(encoding="utf-8")
+        self.assertIn("gtk_application_prefer_dark_theme", source)
+        self.assertIn('get_string("color-scheme")', source)
+        # It is applied before the application is created, so the first frame
+        # is already dark rather than flashing light.
+        self.assertLess(source.index("apply_session_scheme(Gio, Gtk)"),
+                        source.index("app = Gtk.Application("))
