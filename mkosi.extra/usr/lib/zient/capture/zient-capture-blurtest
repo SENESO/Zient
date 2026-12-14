@@ -29,7 +29,14 @@ as_user() {
     # "saved:" line. Whatever is available is used, and the exit status is
     # reported, because a wallpaper that silently does not change looks exactly
     # like a blur that does not work.
-    if command -v runuser >/dev/null 2>&1; then
+    # Run 99 proved this unit already runs as the session user: runuser answered
+    # "may not be used by non-root users". Switching is only for the case where
+    # it does run as root.
+    if [ "$(id -un 2>/dev/null)" = "$USER_NAME" ]; then
+        env XDG_RUNTIME_DIR="$RUNTIME" \
+            DBUS_SESSION_BUS_ADDRESS="unix:path=$RUNTIME/bus" \
+            "$@"
+    elif command -v runuser >/dev/null 2>&1; then
         runuser -u "$USER_NAME" -- env \
             XDG_RUNTIME_DIR="$RUNTIME" \
             DBUS_SESSION_BUS_ADDRESS="unix:path=$RUNTIME/bus" \
