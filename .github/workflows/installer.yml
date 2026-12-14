@@ -141,7 +141,14 @@ jobs:
           set -eu
           set -o pipefail
           sudo mkosi --profile=live build 2>&1 | tee /tmp/live-build.txt | tail -40
-          sudo chown -R "$(id -u):$(id -g)" mkosi.output
+          # No chown of the tree. It was here so the next steps could write
+          # into mkosi.output, and it cost the medium its ownership: chown -R
+          # also clears every setuid bit it touches, so the image shipped with
+          # every file owned by the runner's uid and with /usr/bin/sudo no
+          # longer setuid. Run 45's doctor says it plainly - /usr/bin/sudo owned
+          # by 1001, "sudo: invalid configuration: /etc/sudoers must be owned by
+          # root" - and /home belonged to 1001 too. The tree is read from here,
+          # and the one file the next step writes is chowned there.
           du -sh mkosi.output/zient-live | tee -a /tmp/live-build.txt
           ls mkosi.output/zient-live/boot/ | head | tee -a /tmp/live-build.txt
 
