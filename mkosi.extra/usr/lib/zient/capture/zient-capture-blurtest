@@ -24,10 +24,20 @@ USER_NAME=zient
 as_user() {
     # gsettings writes to the user's dconf through the session bus, so it has to
     # run as that user with that user's environment. This unit is root.
-    runuser -u "$USER_NAME" -- env \
-        XDG_RUNTIME_DIR="$RUNTIME" \
-        DBUS_SESSION_BUS_ADDRESS="unix:path=$RUNTIME/bus" \
-        "$@"
+    #
+    # Run 98 called runuser, got nothing back and said so only as an empty
+    # "saved:" line. Whatever is available is used, and the exit status is
+    # reported, because a wallpaper that silently does not change looks exactly
+    # like a blur that does not work.
+    if command -v runuser >/dev/null 2>&1; then
+        runuser -u "$USER_NAME" -- env \
+            XDG_RUNTIME_DIR="$RUNTIME" \
+            DBUS_SESSION_BUS_ADDRESS="unix:path=$RUNTIME/bus" \
+            "$@"
+    else
+        su -s /bin/sh -c "XDG_RUNTIME_DIR=$RUNTIME DBUS_SESSION_BUS_ADDRESS=unix:path=$RUNTIME/bus $*" \
+            "$USER_NAME"
+    fi
 }
 
 make_image() {
@@ -58,10 +68,12 @@ set)
     {
         as_user gsettings get org.gnome.desktop.background picture-uri
         as_user gsettings get org.gnome.desktop.background picture-uri-dark
-    } > "$SAVED" 2>/dev/null
+    } > "$SAVED" 2>&1
     as_user gsettings set org.gnome.desktop.background picture-uri "file://$IMAGE"
+    set_status=$?
     as_user gsettings set org.gnome.desktop.background picture-uri-dark "file://$IMAGE"
-    echo "blurtest: set $IMAGE, saved: $(tr '\n' ' ' < "$SAVED" 2>/dev/null)"
+    echo "blurtest: set $IMAGE, status=$set_status saved: $(tr '\n' ' ' < "$SAVED" 2>/dev/null)"
+    echo "blurtest: now $(as_user gsettings get org.gnome.desktop.background picture-uri 2>&1)"
     ;;
 restore)
     if [ -s "$SAVED" ]; then
