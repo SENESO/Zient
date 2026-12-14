@@ -412,10 +412,12 @@ class TheVendoredTheme(unittest.TestCase):
         self.assertIn("zient-overrides-$mode.css", postinst)
         self.assertIn('tar -xJf "$archive" -C "$R/usr/share/icons"', postinst)
 
-    def test_the_session_selects_the_white_icons_and_cursors(self):
+    def test_the_session_selects_our_themes_which_inherit_white_sur(self):
+        # Not WhiteSur's themes directly: that dropped our own applications'
+        # icons in run 79. Ours inherit, so nothing falls back to a generic.
         override = self.OVERRIDE.read_text(encoding="utf-8")
-        self.assertIn("icon-theme='WhiteSur-dark'", override)
-        self.assertIn("cursor-theme='WhiteSur-cursors'", override)
+        self.assertIn("icon-theme='Zient'", override)
+        self.assertIn("cursor-theme='Zient'", override)
 
     def test_the_session_selects_it(self):
         self.assertIn("gtk-theme='WhiteSur-Dark'", self.OVERRIDE.read_text(encoding="utf-8"))

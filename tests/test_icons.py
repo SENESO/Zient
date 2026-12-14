@@ -55,20 +55,25 @@ class TheSet(unittest.TestCase):
 
 
 class TheTheme(unittest.TestCase):
-    def test_the_theme_inherits_adwaita_for_everything_it_does_not_draw(self):
+    def test_the_theme_inherits_white_sur_then_adwaita(self):
+        # What we drew wins; what we did not draw comes from WhiteSur, and
+        # Adwaita is the last resort rather than the second one.
         index = (THEME / "index.theme").read_text(encoding="utf-8")
-        self.assertIn("Inherits=Adwaita,hicolor", index)
+        self.assertIn("Inherits=WhiteSur-dark,Adwaita,hicolor", index)
 
     def test_every_category_directory_is_declared(self):
         index = (THEME / "index.theme").read_text(encoding="utf-8")
         for category in {c for c, _ in icons_build.ICONS.values()}:
             self.assertIn("[scalable/%s]" % category, index)
 
-    def test_the_desktop_uses_the_white_icons(self):
-        # WhiteSur's icon theme is the session's, so the dock has a folder for
-        # Nautilus; our own set stays in the image as a brand layer.
+    def test_the_desktop_uses_our_theme_which_inherits_white_sur(self):
+        # Selecting WhiteSur's theme directly dropped our applications' icons
+        # and filled the dock with one generic diamond (run 79). Ours wins,
+        # theirs fills the gaps.
         override = OVERRIDE.read_text(encoding="utf-8")
-        self.assertIn("icon-theme='WhiteSur-dark'", override)
+        self.assertIn("icon-theme='Zient'", override)
+        index = (ROOT / "mkosi.extra/usr/share/icons/Zient/index.theme").read_text(encoding="utf-8")
+        self.assertIn("Inherits=WhiteSur-dark,Adwaita,hicolor", index)
 
     def test_the_generator_is_idempotent(self):
         """Running it twice must not rewrite files; drift means someone edited output."""

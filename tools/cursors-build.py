@@ -197,7 +197,7 @@ def build(with_png=False):
                 written.append(str(target.relative_to(ROOT)))
     index = OUT / "index.theme"
     index.parent.mkdir(parents=True, exist_ok=True)
-    text = ("[Icon Theme]\nName=%s\nComment=Zient cursors\nInherits=Adwaita\n" % CURSOR_THEME)
+    text = ("[Icon Theme]\nName=%s\nComment=Zient cursors\nInherits=WhiteSur-cursors,Adwaita\n" % CURSOR_THEME)
     if not index.exists() or index.read_text(encoding="utf-8") != text:
         index.write_text(text, encoding="utf-8")
         written.append(str(index.relative_to(ROOT)))

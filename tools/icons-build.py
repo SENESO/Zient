@@ -291,7 +291,9 @@ def build():
         "[Icon Theme]\n"
         "Name=Zient\n"
         "Comment=Zient's own icons\n"
-        "Inherits=Adwaita,hicolor\n"
+        # Our icons win, WhiteSur fills the gaps: the theme this one inherits
+        # carries the application and folder icons we do not draw.
+        "Inherits=WhiteSur-dark,Adwaita,hicolor\n"
         "Directories=%s\n\n" % ",".join("scalable/" + c for c in categories)
     ) + "".join(
         "[scalable/%s]\nSize=16\nMinSize=16\nMaxSize=512\nType=Scalable\nContext=%s\n\n"

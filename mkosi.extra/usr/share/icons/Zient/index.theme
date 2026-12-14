@@ -1,7 +1,7 @@
 [Icon Theme]
 Name=Zient
 Comment=Zient's own icons
-Inherits=Adwaita,hicolor
+Inherits=WhiteSur-dark,Adwaita,hicolor
 Directories=scalable/actions,scalable/categories,scalable/mimetypes,scalable/places,scalable/status
 
 [scalable/actions]

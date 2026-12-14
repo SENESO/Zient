@@ -17,12 +17,16 @@ primary-color='#0B0E17'
 #
 # The theme itself is WhiteSur, vendored and pinned (see
 # usr/share/zient/vendor/whitesur/PROVENANCE.md), with our colour tokens and our
-# own surfaces appended to it, and its icon theme and cursors are the session's
-# too. Our own icon set stays in the image as a brand layer, not as the thing
-# holding the desktop up.
+# own surfaces appended to it.
+#
+# The icon and cursor themes are ours by name and WhiteSur's by inheritance:
+# Zient inherits WhiteSur-dark, so an icon we drew is used and an icon we did
+# not draw falls through to WhiteSur's. Selecting WhiteSur's theme directly
+# instead dropped our applications' icons and filled the dock with one generic
+# diamond - the picture in run 79.
 gtk-theme='WhiteSur-Dark'
-icon-theme='WhiteSur-dark'
-cursor-theme='WhiteSur-cursors'
+icon-theme='Zient'
+cursor-theme='Zient'
 cursor-size=24
 color-scheme='prefer-dark'
 accent-color='blue'
