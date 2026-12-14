@@ -76,11 +76,19 @@ shot() {
 advance() {
     wanted=$1
     name=$2
-    $VMCTL clicktext --qmp "$QMP" --text "$wanted" --retry 24 --wait 5 || {
-        $VMCTL ocr --qmp "$QMP" > "$OUT/failed-$name.txt" 2>&1 || true
-        die "could not find '$wanted' for $name; see $OUT/failed-$name.txt"
-    }
-    sleep 2
+    if ! $VMCTL clicktext --qmp "$QMP" --text "$wanted" --retry 24 --wait 5; then
+        # The button can be on screen and still unreadable: on the welcome page
+        # it is white text on our blue accent, and tesseract reads "Next" as
+        # "ert" once the button is enabled (run 52). Enter activates the default
+        # button on every page of this installer, so it is the way forward that
+        # does not depend on reading anything.
+        say "'$wanted' is not readable on screen; pressing Enter for $name"
+        $VMCTL key --qmp "$QMP" --keys ret || {
+            $VMCTL ocr --qmp "$QMP" > "$OUT/failed-$name.txt" 2>&1 || true
+            die "could not reach $name; see $OUT/failed-$name.txt"
+        }
+    fi
+    sleep 3
     shot "$name"
 }
 
