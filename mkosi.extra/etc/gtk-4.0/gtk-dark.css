@@ -422,9 +422,8 @@ scrollbar.overlay-indicator:not(.hovering):not(.dragging) slider {
 @define-color zient-window-control-close #FF625A;
 @define-color zient-window-control-minimize #F6BD43;
 @define-color zient-window-control-maximize #48C95F;
-headerbar windowcontrols { margin: 0; padding: 0; }
-windowcontrols { margin: 0; padding: 0; }
-windowcontrols button.titlebutton {
+headerbar.zient-header windowcontrols { margin: 0; padding: 0; }
+headerbar.zient-header windowcontrols button:not(:disabled) {
   min-width: 14px; min-height: 14px;
   padding: 0;
   margin: 0 8px 0 0;
@@ -434,39 +433,21 @@ windowcontrols button.titlebutton {
   border: 1px solid @zient-border-strong;
   box-shadow: inset 0 1px 0 @zient-inner-glow, 0 1px 2px rgba(0,0,0,0.06);
 }
-windowcontrols button.titlebutton:last-child { margin-right: 0; }
-windowcontrols button.titlebutton image { -gtk-icon-size: 0; }
-windowcontrols button.titlebutton image,
-windowcontrols button.titlebutton:disabled image,
-windowcontrols button.titlebutton:backdrop image { -gtk-icon-size: 0; }
-windowcontrols button.titlebutton:hover image { -gtk-icon-size: 8px; }
-windowcontrols button.titlebutton:first-child {
+headerbar.zient-header windowcontrols button:not(:disabled):last-child { margin-right: 0; }
+headerbar.zient-header windowcontrols button image { -gtk-icon-size: 0; }
+headerbar.zient-header windowcontrols button:hover image { -gtk-icon-size: 8px; }
+headerbar.zient-header windowcontrols button.close:not(:disabled),
+headerbar.zient-header windowcontrols button.close:not(:disabled):hover,
+headerbar.zient-header windowcontrols button.close:not(:disabled):active {
   background-color: @zient-window-control-close;
 }
-windowcontrols button.titlebutton:nth-child(2) {
+headerbar.zient-header windowcontrols button.minimize:not(:disabled),
+headerbar.zient-header windowcontrols button.minimize:not(:disabled):hover,
+headerbar.zient-header windowcontrols button.minimize:not(:disabled):active {
   background-color: @zient-window-control-minimize;
 }
-windowcontrols button.titlebutton:last-child {
-  background-color: @zient-window-control-maximize;
-}
-windowcontrols button.titlebutton.close,
-windowcontrols button.titlebutton.close:hover,
-windowcontrols button.titlebutton.close:active,
-windowcontrols button.titlebutton.close:backdrop,
-windowcontrols button.titlebutton.close:disabled {
-  background-color: @zient-window-control-close;
-}
-windowcontrols button.titlebutton.minimize,
-windowcontrols button.titlebutton.minimize:hover,
-windowcontrols button.titlebutton.minimize:active,
-windowcontrols button.titlebutton.minimize:backdrop,
-windowcontrols button.titlebutton.minimize:disabled {
-  background-color: @zient-window-control-minimize;
-}
-windowcontrols button.titlebutton.maximize,
-windowcontrols button.titlebutton.maximize:hover,
-windowcontrols button.titlebutton.maximize:active,
-windowcontrols button.titlebutton.maximize:backdrop,
-windowcontrols button.titlebutton.maximize:disabled {
+headerbar.zient-header windowcontrols button.maximize:not(:disabled),
+headerbar.zient-header windowcontrols button.maximize:not(:disabled):hover,
+headerbar.zient-header windowcontrols button.maximize:not(:disabled):active {
   background-color: @zient-window-control-maximize;
 }

@@ -469,22 +469,17 @@ def stylesheet(document, mode="light"):
         "",
     ]
     controls = document["window-controls"]
-    # Every window, not only ours: the first-run window and every other
-    # GTK4 application draw their own header bar, and Adwaita's traffic
-    # lights are grey circles with a glyph in each one.
-    # A class as well as the elements: Adwaita styles .titlebutton, and a
-    # rule made only of type selectors loses to a class.
-    selector = "windowcontrols button.titlebutton"
+    # The store's header, which is what this scoped rule was written for and
+    # what run 54 got right: three coloured circles with a gap. Anything wider
+    # than this - the generic selector, the state list, the position rules -
+    # took the colour away from the store window twice, so it goes back to what
+    # the photograph showed working.
+    selector = "headerbar.zient-header windowcontrols button"
     for token in ("glyph", "close", "minimize", "maximize"):
         lines.append(f"@define-color zient-window-control-{token} {controls[token]};")
-    # Three circles of one diameter with a gap between them. Without the gap
-    # they overlap into a single lozenge, and a glyph inside each button makes
-    # the button wider than it is tall, which is how the 14 December photograph
-    # got three ellipses with the last one clipped by the controls box.
     lines += [
-        "headerbar windowcontrols { margin: 0; padding: 0; }",
-        "windowcontrols { margin: 0; padding: 0; }",
-        f"{selector} {{",
+        "headerbar.zient-header windowcontrols { margin: 0; padding: 0; }",
+        f"{selector}:not(:disabled) {{",
         "  min-width: %s; min-height: %s;" % (controls["diameter"], controls["diameter"]),
         "  padding: 0;",
         "  margin: 0 %s 0 0;" % controls["gap"],
@@ -494,37 +489,17 @@ def stylesheet(document, mode="light"):
         "  border: 1px solid @zient-border-strong;",
         "  box-shadow: inset 0 1px 0 @zient-inner-glow, %s;" % elevation[controls["shadow-rung"]],
         "}",
-        f"{selector}:last-child {{ margin-right: 0; }}",
-        # macOS draws no glyph until the pointer is on the window controls, so
-        # the circles are clean at rest and the glyph appears on hover.
+        f"{selector}:not(:disabled):last-child {{ margin-right: 0; }}",
+        # No glyph at rest, in every state: the third button kept drawing a white
+        # square in the backdrop state.
         f"{selector} image {{ -gtk-icon-size: 0; }}",
-        # The glyph still appeared in the maximise button of a window that
-        # cannot be resized and in the backdrop state: Adwaita's own rules for
-        # those states carry a class, so each action gets a rule with the class
-        # in the selector and the state spelled out.
-        "windowcontrols button.titlebutton image,",
-        "windowcontrols button.titlebutton:disabled image,",
-        "windowcontrols button.titlebutton:backdrop image { -gtk-icon-size: 0; }",
         f"{selector}:hover image {{ -gtk-icon-size: {controls['glyph-size']}; }}",
     ]
-    # libadwaita's own window controls carry the action class, but not every
-    # version and not every toolkit does; the three are always in this order, so
-    # position is the rule that cannot miss.
-    for position, action in ((":first-child", "close"),
-                             (":nth-child(2)", "minimize"),
-                             (":last-child", "maximize")):
-        lines += [
-            f"{selector}{position} {{",
-            f"  background-color: @zient-window-control-{action};",
-            "}",
-        ]
     for action in ("close", "minimize", "maximize"):
         lines += [
-            f"{selector}.{action},",
-            f"{selector}.{action}:hover,",
-            f"{selector}.{action}:active,",
-            f"{selector}.{action}:backdrop,",
-            f"{selector}.{action}:disabled {{",
+            f"{selector}.{action}:not(:disabled),",
+            f"{selector}.{action}:not(:disabled):hover,",
+            f"{selector}.{action}:not(:disabled):active {{",
             f"  background-color: @zient-window-control-{action};",
             "}",
         ]
