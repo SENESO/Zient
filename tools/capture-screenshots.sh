@@ -161,10 +161,29 @@ sleep 10
 shot 9-last-frame.png 4 5 || true
 
 STAGE="$SHARE/stage.txt"
-deadline=$((SECONDS + 240))
+deadline=$((SECONDS + 300))
 WOKE=""
-say "waiting up to four minutes for the guest to run its capture sequence"
+seen=0
+# One frame per stage, taken by the monitor. The guest cannot photograph itself:
+# GNOME 50 answers the shell screenshot method with AccessDenied, which is what
+# run 94's trace says. So the guest decides when, by writing a stage line, and
+# the host takes the picture. A stage that does not happen leaves a line and no
+# picture, which is exactly the difference worth seeing.
+say "following the guest's stage markers, one frame per stage"
 while [ "$SECONDS" -lt "$deadline" ]; do
+    if [ -f "$STAGE" ]; then
+        total=$(grep -c . "$STAGE" 2>/dev/null || true)
+        if [ "${total:-0}" -gt "$seen" ]; then
+            tail -n "+$((seen + 1))" "$STAGE" | while IFS= read -r line; do
+                name=$(printf '%s\n' "$line" | awk '{ $1 = ""; sub(/^ /, ""); print }' \
+                       | tr ' /:' '___' | cut -c1-40)
+                [ -n "$name" ] || continue
+                say "stage: $name"
+                shot "stage-$name.png" 1 1 || true
+            done
+            seen=$total
+        fi
+    fi
     if [ -f "$STAGE" ] && grep -q ' suspend$' "$STAGE" && [ -z "$WOKE" ]; then
         say "the guest suspended; waking it"
         monitor_cmd 'system_wakeup' >/dev/null || say "WARNING: system_wakeup was refused"
@@ -178,7 +197,7 @@ while [ "$SECONDS" -lt "$deadline" ]; do
         say "WARNING: the guest exited before it finished; see vm.log"
         break
     fi
-    sleep 5
+    sleep 2
 done
 
 if [ -f "$STAGE" ]; then
