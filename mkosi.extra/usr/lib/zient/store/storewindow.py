@@ -532,6 +532,10 @@ def run(argv=None, catalog_path=None, page=None):
         search_action = Gio.SimpleAction.new("focus-search", None)
         search_action.connect("activated", lambda *_a: search.grab_focus())
         window.add_action(search_action)
+        fullscreen_action = Gio.SimpleAction.new("fullscreen", None)
+        fullscreen_action.connect(
+            "activated", lambda *_a: window.unfullscreen() if window.is_fullscreen() else window.fullscreen())
+        window.add_action(fullscreen_action)
         # A screenshot harness, not a feature: with ZIENT_BACKDROP set, a
         # fullscreen window paints the wallpaper behind the store so the
         # translucent surface has something to be translucent over. On a real

@@ -242,3 +242,40 @@ class TheDoc(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TheBlurProof(unittest.TestCase):
+    """The blur has never been shown working in a guest, and a photograph of a
+    window over the wallpaper is the only thing that shows it. The smoke test
+    covers the four states a compositor effect can break: the lock screen, a
+    resume from suspend, and a fullscreen window that must not be blurred."""
+
+    CAPTURE = ROOT / "tools/capture-screenshots.sh"
+    STORE = ROOT / "mkosi.extra/usr/lib/zient/store/storewindow.py"
+
+    def setUp(self):
+        self.capture = self.CAPTURE.read_text(encoding="utf-8")
+
+    def test_the_extension_is_asked_whether_it_is_on(self):
+        self.assertIn("gnome-extensions info blur-my-shell@aunetx", self.capture)
+
+    def test_the_session_is_locked_and_unlocked(self):
+        self.assertIn("loginctl lock-session", self.capture)
+        self.assertIn("LockedHint", self.capture)
+        self.assertIn("org.gnome.ScreenSaver.SetActive false", self.capture)
+
+    def test_a_window_goes_fullscreen_and_the_picture_is_taken_there(self):
+        self.assertIn("'fullscreen' '[]' '{}'", self.capture)
+        self.assertIn("ZIENT-FULLSCREEN", self.capture)
+        self.assertIn("8-fullscreen.png", self.capture)
+
+    def test_the_machine_suspends_and_the_host_wakes_it(self):
+        self.assertIn("systemctl suspend", self.capture)
+        self.assertIn("ZIENT-SUSPENDED", self.capture)
+        self.assertIn("system_wakeup", self.capture)
+
+    def test_the_blur_photograph_is_a_window_over_the_desktop(self):
+        self.assertIn("7-blur.png", self.capture)
+
+    def test_the_store_publishes_the_fullscreen_action_the_test_drives(self):
+        self.assertIn('Gio.SimpleAction.new("fullscreen"', self.STORE.read_text(encoding="utf-8"))
