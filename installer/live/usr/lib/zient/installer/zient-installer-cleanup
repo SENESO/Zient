@@ -44,6 +44,14 @@ fi
 
 # --- the live session's installer ------------------------------------------
 rm -f /etc/xdg/autostart/zient-installer.desktop
+# The medium put the first-run wizard aside so the installer could be the only
+# thing on screen. The installed machine wants it back: it is the first thing a
+# person sees after the reboot.
+if [ -f /etc/xdg/autostart/io.zient.FirstRun.desktop.medium ]; then
+    mv /etc/xdg/autostart/io.zient.FirstRun.desktop.medium \
+       /etc/xdg/autostart/io.zient.FirstRun.desktop
+    say "put the first-run wizard back"
+fi
 rm -f /home/*/.config/autostart/zient-store.desktop
 # The rules that let the live account act without a password are the live
 # medium's, not the machine's. An installed system with them would be a machine

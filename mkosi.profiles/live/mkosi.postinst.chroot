@@ -108,6 +108,16 @@ fi
 # reports on is the session not starting, and a unit ordered after a target that
 # never arrives never runs either. It only exists on the medium; the installer's
 # cleanup removes it from the installed system.
+# The first-run wizard belongs to a machine somebody has just installed, and it
+# autostarts with no delay. On the medium it opens first and the installer never
+# appears behind it, so it is put aside here and the installer's cleanup puts it
+# back before the installed system boots.
+if [ -f /etc/xdg/autostart/io.zient.FirstRun.desktop ]; then
+    mv /etc/xdg/autostart/io.zient.FirstRun.desktop \
+       /etc/xdg/autostart/io.zient.FirstRun.desktop.medium
+    say "the first-run wizard is off on the medium; the installer is what it shows"
+fi
+
 if [ -f /etc/systemd/system/zient-live-home.service ]; then
     systemctl enable zient-live-home.service >/dev/null
     say "enabled zient-live-home.service"

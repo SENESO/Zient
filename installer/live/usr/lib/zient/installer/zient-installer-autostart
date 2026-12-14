@@ -15,7 +15,14 @@
 # it - which cost a run to work out.
 set -u
 
-log() { logger -t zient-installer -- "$*" 2>/dev/null || true; }
+# Two channels on purpose: the journal is where a person looks afterwards, and
+# the serial console is what CI can read even when the session is the thing that
+# failed. A silent script that does not start the installer looks exactly like a
+# session that never ran it.
+log() {
+    logger -t zient-installer -- "$*" 2>/dev/null || true
+    printf 'zient-installer: %s\n' "$*" > /dev/kmsg 2>/dev/null || true
+}
 
 MEDIUM=/cdrom/casper/filesystem.squashfs
 if [ ! -f "$MEDIUM" ]; then

@@ -91,6 +91,14 @@ class TheInstallerAutostart(unittest.TestCase):
         # session that never ran it.
         self.assertIn("logger -t zient-installer", self.text)
 
+    def test_the_medium_puts_the_wizard_aside_and_the_cleanup_puts_it_back(self):
+        # The wizard has no autostart delay, so on the medium it opens first and
+        # the installer never appears behind it. The installed machine wants it.
+        self.assertIn("io.zient.FirstRun.desktop.medium",
+                      read(LIVE / "mkosi.postinst.chroot"))
+        self.assertIn("io.zient.FirstRun.desktop.medium",
+                      read(INSTALLER_LIVE / "usr/lib/zient/installer/zient-installer-cleanup"))
+
     def test_it_closes_the_first_run_wizard(self):
         # Both are autostart entries and the wizard has no delay, so it opens
         # first and the installer never appears behind it.

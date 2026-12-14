@@ -57,5 +57,7 @@ dump "session state" sh -c 'loginctl show-session 1 -p Active -p State -p VTNr -
 dump "home permissions" ls -ld /home /home/zient
 dump "plymouth" sh -c 'systemctl --no-pager --lines=0 status plymouth-quit-wait.service plymouth-quit.service 2>&1 | head -20'
 dump "plymouth journal" sh -c 'journalctl -b -u plymouth-quit-wait -u plymouth-quit --no-pager | tail -10'
+dump "autostart entries" ls -l /etc/xdg/autostart
+dump "the session's processes" sh -c 'ps -eo user,pid,ppid,args | grep -E "gnome-session|firstrun|calamares|gnome-shell" | grep -v grep'
 dump "memory" free -m
 say "end of the report"
