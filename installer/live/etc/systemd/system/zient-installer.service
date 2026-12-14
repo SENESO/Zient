@@ -1,0 +1,39 @@
+# Opens Zient's installer on the live medium, as root.
+#
+# Why a system unit and not the session's autostart alone: the installer has to
+# write the disk, block devices belong to root and the disk group (mode 0660),
+# and the session runs as the live account. sudo would be the usual way up, but
+# run 45 found /usr/bin/sudo in this image without its setuid bit, so PID1
+# starts the installer instead - root with no password and nothing to trust.
+#
+# The session's autostart entry stays: it is the belt to this braces, it takes
+# the same lock, and whichever runs first opens the installer.
+[Unit]
+Description=Open Zient's installer on the live medium
+Documentation=https://zient.io/docs/installer
+After=gdm.service zient-live-home.service
+Wants=zient-live-home.service
+ConditionPathExists=/cdrom/casper/filesystem.squashfs
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+# The live session's display, not root's: the window has to land on the
+# compositor that is already on the screen, and the script waits for its socket
+# before it starts anything.
+Environment=HOME=/home/zient
+Environment=XDG_RUNTIME_DIR=/run/user/1000
+Environment=WAYLAND_DISPLAY=wayland-0
+Environment=DISPLAY=:0
+Environment=XAUTHORITY=/run/user/1000/gdm/Xauthority
+Environment=XDG_SESSION_TYPE=wayland
+Environment=DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/1000/bus
+ExecStart=/usr/lib/zient/installer/zient-installer-autostart
+# The installer is the long part of the boot, and a oneshot unit that times out
+# would kill the window in front of the person using it.
+TimeoutStartSec=0
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target
