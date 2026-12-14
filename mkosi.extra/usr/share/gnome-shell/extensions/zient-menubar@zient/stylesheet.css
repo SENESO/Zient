@@ -3,6 +3,10 @@
    macOS menu bar is, instead of the shell's opaque slab. */
 #panel.zient-menubar {
   background-color: rgba(11, 14, 23, 0.62);
+  /* The study's height for the bar is 24px (macos-study.md 5.3). The shell
+     theme sets 2.2em, which is 31px at our font size, and the difference is
+     most of what makes the bar read as GNOME's rather than the reference's. */
+  height: 24px;
 }
 
 /* The application's name is text on the bar, not a control on it. The shell
