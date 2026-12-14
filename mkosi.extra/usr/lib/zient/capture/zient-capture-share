@@ -29,6 +29,8 @@ done
 if mount -t 9p -o trans=virtio,version=9p2000.L,msize=104857600 "$TAG" "$MNT" 2>/tmp/zient-share.err; then
     say "mounted $TAG at $MNT"
     say "contents: $(ls -A "$MNT" 2>&1 | head -5 | tr '\n' ' ')"
+    say "serial: $(cat /sys/class/dmi/id/product_serial 2>/dev/null)"
+    say "autostart: $(ls /etc/xdg/autostart 2>/dev/null | tr '\n' ' ')"
     if printf 'root wrote this\n' > "$MNT/share-ready.txt" 2>/dev/null; then
         say "writable"
         rm -f "$MNT/.zient-writable"

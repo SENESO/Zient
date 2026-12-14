@@ -16,7 +16,8 @@ set -u
 # with CONFIG_FW_CFG_SYSFS. Run 86 opened nothing, which is what a marker check
 # that cannot succeed looks like.
 if ! grep -q 'ZIENT-CAPTURE' /sys/class/dmi/id/product_serial 2>/dev/null \
-   && [ ! -r /sys/firmware/qemu_fw_cfg/by_name/opt/zient/capture/raw ]; then
+   && [ ! -r /sys/firmware/qemu_fw_cfg/by_name/opt/zient/capture/raw ] \
+   && [ ! -f /run/zient-share/share-ready.txt ]; then
     exit 0
 fi
 
