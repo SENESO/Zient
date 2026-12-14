@@ -38,6 +38,7 @@ const VPAD = 8;           /* the strip's padding above and below the icons */
 const DOT = 9;            /* the room a running dot needs under an icon */
 const DURATION = 180;     /* the study's magnification time */
 const UBUNTU_DOCK = 'ubuntu-dock@ubuntu.com';
+const SHELL_SCHEMA = 'org.gnome.shell';
 
 export default class ZientDockExtension extends Extension {
     enable() {
@@ -100,12 +101,19 @@ class ZientDock {
         });
 
         this._appSystem = Shell.AppSystem.get_default();
+        // The favourites list is read from the shell's own settings rather than
+        // from the app system: get_favorites() was on AppSystem for years and
+        // is not there any more, and calling it threw inside _build() on the
+        // first shell this ever ran on (run 51's journal:
+        // "this._appSystem.get_favorites is not a function"). The key has not
+        // moved, and a key is what a distro can rely on.
+        this._settings = new Gio.Settings({schema_id: SHELL_SCHEMA});
         this._stateId = this._appSystem.connect('app-state-changed', () => this._sync());
-        this._installedId = this._appSystem.connect('installed-changed', () => this._build());
+        this._installedId = this._appSystem.connect('installed-changed', () => this._safeBuild());
     }
 
     add() {
-        this._build();
+        this._safeBuild();
         Main.layoutManager.addChrome(this._container, {
             affectsInputRegion: true,
             trackFullscreen: true,
@@ -117,8 +125,27 @@ class ZientDock {
         this._overviewHiddenId = Main.overview.connect('hidden', () => this._container.show());
     }
 
+    /* A rebuild is never worth losing the strip over: a throw here leaves the
+     * dock where it was, which is a dock, instead of an empty corner. */
+    _safeBuild() {
+        try {
+            this._build();
+        } catch (error) {
+            logError(error, 'zient-dock: could not rebuild the strip');
+        }
+    }
+
+    _favorites() {
+        try {
+            return this._settings.get_strv('favorite-apps');
+        } catch (error) {
+            logError(error, 'zient-dock: could not read favorite-apps');
+            return [];
+        }
+    }
+
     destroy() {
-        if (this._stateId)
+        this._stateId
             this._appSystem.disconnect(this._stateId);
         if (this._installedId)
             this._appSystem.disconnect(this._installedId);
@@ -149,7 +176,7 @@ class ZientDock {
         this._addLaunchpad();
 
         const seen = new Set();
-        for (const id of this._appSystem.get_favorites()) {
+        for (const id of this._favorites()) {
             const app = this._appSystem.lookup_app(id);
             if (app && !seen.has(app.get_id())) {
                 seen.add(app.get_id());
