@@ -174,6 +174,11 @@ jobs:
         if: ${{ always() && (env.STAGE == 'all' || env.STAGE == 'install') }}
         run: |
           set -eu
+          # A proof that fails must fail the run. The proof is piped into tee, so
+          # without this the step returns tee's status and a run whose installer
+          # never drew its first screen is green - run 37 was, and a green tick is
+          # the one thing a person reads instead of the photographs.
+          set -o pipefail
           ./iso/ci/install-proof.sh --iso mkosi.output/zient-installer.iso --out screenshots 2>&1 | tee /tmp/install.txt
 
       - name: Publish the install photos
@@ -195,6 +200,7 @@ jobs:
         if: ${{ always() && (env.STAGE == 'all' || env.STAGE == 'alongside') }}
         run: |
           set -eu
+          set -o pipefail
           sudo ./iso/ci/alongside-proof.sh --iso mkosi.output/zient-installer.iso --out screenshots 2>&1 | tee /tmp/alongside.txt
           sudo chown -R "$(id -u):$(id -g)" screenshots
 
@@ -208,6 +214,7 @@ jobs:
         if: ${{ always() && (env.STAGE == 'all' || env.STAGE == 'update') }}
         run: |
           set -eu
+          set -o pipefail
           GNUPGHOME=$PWD/mkosi.output/gnupg ./iso/ci/update-proof.sh \
             --disk mkosi.output/installed.img \
             --repo "$PWD/mkosi.output/repo/www" \
