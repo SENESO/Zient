@@ -108,7 +108,10 @@ jobs:
           sudo apt-get install -y --no-install-recommends \
             qemu-system-x86 qemu-utils ovmf xorriso grub-pc-bin grub-efi-amd64-bin \
             mtools dosfstools squashfs-tools tesseract-ocr ntfs-3g parted \
-            util-linux zstd
+            util-linux zstd \
+            debian-archive-keyring ubuntu-keyring sbsigntool systemd-ukify \
+            systemd-boot-tools systemd-repart e2fsprogs python3-pefile \
+            python3-virt-firmware
           qemu-system-x86_64 --version | head -1
           tesseract --version | head -1
 
