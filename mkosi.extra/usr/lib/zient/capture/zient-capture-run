@@ -59,10 +59,13 @@ activate() {
 }
 
 windows() {
+    # The raw answer, not a filtered one: run 100 published an empty list because
+    # the filter kept nothing, and an empty list cannot say whether the call
+    # failed or the window is missing.
     timeout 10 gdbus call --session --dest org.gnome.Shell.Introspect \
         --object-path /org/gnome/Shell/Introspect \
         --method org.gnome.Shell.Introspect.GetWindows 2>&1 \
-        | tr ',' '\n' | grep -E 'app-id|title' | head -20
+        | tr ',' '\n' | head -40
 }
 
 if ! mountpoint -q "$SHARE"; then
@@ -167,10 +170,13 @@ shot 7-blur.png
 # saturated colour behind the panel and the dock for one frame, then puts the
 # shipped wallpaper back. The frame's name says what it is, so nobody mistakes
 # it for the shipped look.
-stage "blur-test-wallpaper"
 if [ -x /usr/lib/zient/capture/zient-capture-blurtest ]; then
     /usr/lib/zient/capture/zient-capture-blurtest set "$SHARE" >> "$SHARE/trace.txt" 2>&1 || true
-    sleep 3
+    # The stage line comes after the wallpaper has been up for a few seconds, not
+    # before it: the host photographs the moment it sees the line, and run 100's
+    # frame was taken while the old wallpaper was still on screen.
+    sleep 5
+    stage "blur-test-wallpaper"
     shot 8-blur-test-wallpaper.png
     /usr/lib/zient/capture/zient-capture-blurtest restore "$SHARE" >> "$SHARE/trace.txt" 2>&1 || true
     stage "blur-test-wallpaper-done"
