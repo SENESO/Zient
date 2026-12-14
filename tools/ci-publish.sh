@@ -103,7 +103,35 @@ if ! git -C "$repo" commit -q -m "run ${RUN:-unknown}: $STAGE" 2>/dev/null; then
     exit 0
 fi
 
-if git -C "$repo" push origin "HEAD:$BRANCH" 2>"$work/push.err"; then
+# The installer workflow publishes to this same branch, so a push that lands
+# while it is publishing is rejected as non-fast-forward and the loser loses its
+# pictures. Run 87's screenshots went that way at 14:05. A rejection like that
+# is a race, not a permission problem: rebase onto what landed and try again.
+pushed=no
+attempt=1
+while [ "$attempt" -le 6 ]; do
+    if git -C "$repo" push origin "HEAD:$BRANCH" 2>"$work/push.err"; then
+        pushed=yes
+        break
+    fi
+    if ! grep -qiE "rejected|non-fast-forward|fetch first|stale info" "$work/push.err"; then
+        break
+    fi
+    say "push rejected by a concurrent publisher, rebasing and retrying ($attempt)"
+    git -C "$repo" fetch -q origin "$BRANCH" || true
+    if ! git -C "$repo" rebase -q "origin/$BRANCH" >/dev/null 2>&1; then
+        # Both runs touched the same status files. Keep this run's tree and put
+        # it on top of what landed; the newer run's numbers are the ones worth
+        # keeping anyway.
+        git -C "$repo" rebase --abort >/dev/null 2>&1 || true
+        git -C "$repo" reset -q --soft "origin/$BRANCH" || true
+        git -C "$repo" commit -q -m "run ${RUN:-unknown}: $STAGE" || true
+    fi
+    attempt=$((attempt + 1))
+    sleep $((attempt * 2))
+done
+
+if [ "$pushed" = yes ]; then
     say "published $STAGE to $BRANCH"
     exit 0
 fi
