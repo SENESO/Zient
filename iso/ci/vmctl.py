@@ -217,6 +217,11 @@ CHARS = {
     " ": "spc", ".": "dot", "-": "minus", "/": "slash", "'": "apostrophe",
     ",": "comma", ";": "semicolon", "=": "equal", "_": "shift-minus",
     ":": "shift-semicolon", "@": "shift-2", "!": "shift-1", "?": "shift-slash",
+    "(": "shift-9", ")": "shift-0", "$": "shift-4", "*": "shift-8",
+    "|": "shift-backslash", "{": "shift-bracketleft", "}": "shift-bracketright",
+    "[": "bracketleft", "]": "bracketright", "<": "shift-comma", ">": "shift-dot",
+    "+": "shift-equal", "\"": "shift-apostrophe", "%": "shift-5", "&": "shift-7",
+    "#": "shift-3", "~": "shift-grave", "`": "grave", "^": "shift-6", "\\": "backslash",
 }
 
 

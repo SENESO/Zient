@@ -98,13 +98,30 @@ fill() {
         $VMCTL key --qmp "$QMP" --keys ctrl,a >/dev/null 2>&1 || true
         $VMCTL type --qmp "$QMP" --text "$text"
         sleep 1
-        if $VMCTL ocr --qmp "$QMP" 2>/dev/null | grep -qi -- "$text"; then return 0; fi
+        if $VMCTL ocr --qmp "$QMP" 2>/dev/null | grep -qi -- "$text"; then
+            FIELD_DX=$dx
+            return 0
+        fi
     done
     die "could not type into '$label'"
 }
+
+FIELD_DX=""
+fill_secret() {
+    label=$1
+    text=$2
+    for dx in ${FIELD_DX:-220} 220 120 320 40; do
+        $VMCTL clicktext --qmp "$QMP" --text "$label" --dx "$dx" --retry 3 --wait 2 >/dev/null 2>&1 || continue
+        $VMCTL key --qmp "$QMP" --keys ctrl,a >/dev/null 2>&1 || true
+        $VMCTL type --qmp "$QMP" --text "$text"
+        sleep 1
+        return 0
+    done
+    die "could not find the field for '$label'"
+}
 fill "name" "$FULLNAME"
-fill "Password" "$PASSWORD"
-fill "Confirm" "$PASSWORD"
+fill_secret "Password" "$PASSWORD"
+fill_secret "Confirm" "$PASSWORD"
 shot 25-alongside-account.png
 
 $VMCTL clicktext --qmp "$QMP" --text "Next" --retry 24 --wait 5 || die "stuck on the account page"

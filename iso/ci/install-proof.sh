@@ -81,6 +81,12 @@ advance() {
 # is tried a few times because a form can put its label above the field or to
 # its left, and the only thing that tells the two apart is whether the text
 # appears where it was typed.
+#
+# A password field cannot be checked that way: it draws dots, so what was typed
+# is not on screen to read. Instead the offset that worked for the name field is
+# remembered and reused, because the fields are laid out the same way.
+FIELD_DX=""
+
 fill() {
     label=$1
     text=$2
@@ -91,12 +97,30 @@ fill() {
         sleep 1
         if $VMCTL ocr --qmp "$QMP" 2>/dev/null | grep -qi -- "$text"; then
             say "typed '$text' into '$label' (offset $dx)"
+            FIELD_DX=$dx
             return 0
         fi
         say "offset $dx did not land in the field for '$label'; trying the next"
     done
     $VMCTL ocr --qmp "$QMP" > "$OUT/failed-field-$label.txt" 2>&1 || true
     die "could not type into '$label'"
+}
+
+fill_secret() {
+    label=$1
+    text=$2
+    # The offset that worked for the visible field, then the others in case this
+    # form puts the password boxes somewhere else.
+    for dx in ${FIELD_DX:-220} 220 120 320 40; do
+        $VMCTL clicktext --qmp "$QMP" --text "$label" --dx "$dx" --retry 3 --wait 2 >/dev/null 2>&1 || continue
+        $VMCTL key --qmp "$QMP" --keys ctrl,a >/dev/null 2>&1 || true
+        $VMCTL type --qmp "$QMP" --text "$text"
+        sleep 1
+        say "typed the password into '$label' (offset $dx)"
+        return 0
+    done
+    $VMCTL ocr --qmp "$QMP" > "$OUT/failed-field-$label.txt" 2>&1 || true
+    die "could not find the field for '$label'"
 }
 
 cleanup() {
@@ -134,8 +158,8 @@ advance "Next" 4-disk.png
 say "account"
 shot 5-account.png
 fill "name" "$FULLNAME"
-fill "Password" "$PASSWORD"
-fill "Confirm" "$PASSWORD"
+fill_secret "Password" "$PASSWORD"
+fill_secret "Confirm" "$PASSWORD"
 shot 5-account-filled.png
 advance "Next" 6-summary.png
 

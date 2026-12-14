@@ -113,14 +113,14 @@ shot() { $VMCTL shot --qmp "$QMP" --out "$OUT/$1" --retry 3 --wait 3 || say "WAR
 say "what the machine has now"
 # One line, because a terminal window is small and the number has to be legible
 # in the photo.
-run "echo ZIENT NOW: \$(cat /usr/share/zient/release) installed \$(dpkg-query -W -f='\${Version}' zient-desktop)" 3
+run "echo ZIENT NOW \$(cat /usr/share/zient/release) \$(dpkg-query -W zient-desktop)" 3
 shot 11-before-update.png
 
 say "waiting ${WAIT_FOR_UPDATE}s for the timer to do its work, touching nothing"
 sleep "$WAIT_FOR_UPDATE"
 
 say "what the machine has after"
-run "echo ZIENT NOW: \$(cat /usr/share/zient/release) installed \$(dpkg-query -W -f='\${Version}' zient-desktop)" 3
+run "echo ZIENT NOW \$(cat /usr/share/zient/release) \$(dpkg-query -W zient-desktop)" 3
 shot 12-after-update.png
 run "systemctl list-timers zient-update.timer --no-pager | head -3" 3
 shot 13-timer.png
