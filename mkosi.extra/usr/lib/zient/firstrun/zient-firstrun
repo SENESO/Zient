@@ -71,8 +71,16 @@ class Wizard(Gtk.ApplicationWindow):
         # square that no selector in the theme reaches, and two runs have now
         # been spent guessing what it is.
         def dump(widget, depth=0):
-            parts = ["ZIENT-HEADER %s%s[%s]" % ("  " * depth, widget.get_css_name(),
-                                                " ".join(widget.get_css_classes()))]
+            # The icon name matters as much as the node: if a button asks for a
+            # glyph and the theme does not have it, the button is where the
+            # answer is, and a tree of css names alone cannot say that.
+            extra = ""
+            if isinstance(widget, Gtk.Button):
+                icon = widget.get_icon_name()
+                extra = " icon=%s child=%s" % (
+                    icon or "none", "none" if widget.get_first_child() is None else "yes")
+            parts = ["ZIENT-HEADER %s%s[%s]%s" % ("  " * depth, widget.get_css_name(),
+                                                  " ".join(widget.get_css_classes()), extra)]
             child = widget.get_first_child()
             while child is not None:
                 parts += dump(child, depth + 1)
