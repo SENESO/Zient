@@ -353,28 +353,44 @@ fill_password_pair() {
 # The brightest pixel inside the square before "Log in automatically without
 # asking for the password". A tick is a light glyph on a dark square, which no
 # amount of OCR will report, so the square is measured instead.
+#
+# Every way this can fail to measure returns empty rather than an error. Run 99
+# died here without a word in its own log: the walk runs under set -eu, the
+# measurement returned 1 when the label was not where it expected, and a bare
+# exit status in an assignment ended the run silently one step after the
+# passwords were accepted.
 autologin_brightness() {
-    words=$($VMCTL ocr --qmp "$QMP" 2>/dev/null)
+    words=$($VMCTL ocr --qmp "$QMP" 2>/dev/null || true)
     row=$(printf '%s\n' "$words" | awk 'tolower($1)=="automatically" && $2=="at" {split($3,a,","); print a[2]; exit}')
-    [ -n "$row" ] || return 1
-    left=$(printf '%s\n' "$words" | awk -v ry="$row" '$2=="at" {split($3,a,","); if (a[2]>=ry-6 && a[2]<=ry+6 && (min=="" || a[1]<min)) min=a[1]} END{print min}')
-    [ -n "$left" ] || return 1
+    if [ -z "${row:-}" ]; then
+        say "the autologin label is not in the OCR, so its box cannot be measured"
+        return 0
+    fi
+    left=$(printf '%s\n' "$words" | awk -v ry="$row" '$2=="at" {split($3,a,","); if (a[2]>=ry-10 && a[2]<=ry+10 && (min=="" || a[1]<min)) min=a[1]} END{if (min!="") print min}')
+    if [ -z "${left:-}" ]; then
+        say "no words on the autologin row, so its box cannot be measured"
+        return 0
+    fi
     BOX_X=$((left - 17))
     BOX_Y=$((row))
-    $VMCTL probe --qmp "$QMP" --x $((left - 26)) --y $((row - 9)) --w 18 --h 18 \
+    $VMCTL probe --qmp "$QMP" --x $((left - 26)) --y $((row - 9)) --w 18 --h 18 2>/dev/null \
         | sed -n 's/.*brightest=\([0-9]*\).*/\1/p'
+    return 0
 }
 
 # Ticked, Calamares wants a home directory for the account it is about to log
-# into by itself, which is a much better explanation of run 91's "No Home
-# Directory" than the passwords were. So it is asserted before Next, and if it
-# is ticked it is unticked deliberately and said so.
+# into by itself, which is a better explanation of run 91's "No Home Directory"
+# than the passwords were. So it is asserted before Next, and if it is ticked it
+# is unticked deliberately and said so. A box that cannot be measured is said so
+# and left alone: guessing would tick it.
 assert_autologin_unticked() {
-    before=$(autologin_brightness)
-    if [ -z "$before" ]; then
-        say "the autologin label is not on screen; not asserting the box"
-        return 0
-    fi
+    before=$(autologin_brightness || true)
+    case "${before:-}" in
+        ''|*[!0-9]*)
+            say "the autologin box could not be measured; leaving it alone and carrying on"
+            return 0
+            ;;
+    esac
     if [ "$before" -lt 170 ]; then
         say "the autologin box is unticked (brightest pixel in it: $before)"
         return 0
@@ -382,17 +398,22 @@ assert_autologin_unticked() {
     say "the autologin box reads as ticked (brightest pixel in it: $before); clicking it off"
     $VMCTL click --qmp "$QMP" --x "$BOX_X" --y "$BOX_Y" >/dev/null 2>&1 || true
     sleep 1
-    after=$(autologin_brightness)
-    if [ -n "$after" ] && [ "$after" -lt "$before" ]; then
+    after=$(autologin_brightness || true)
+    case "${after:-}" in
+        ''|*[!0-9]*) after=$before ;;
+    esac
+    if [ "$after" -lt "$before" ]; then
         say "the autologin box is unticked now (brightest pixel in it: $after)"
         return 0
     fi
-    # The click made it brighter, which means it was empty and this ticked it:
-    # the reading is what is wrong here, not the box. Put it back and carry on.
-    say "the box did not get darker (was $before, now ${after:-unreadable}); it was empty and the click ticked it, so it is clicked back"
+    # The click made it brighter or changed nothing, which means the reading is
+    # what is wrong here, not the box. Put it back and carry on rather than
+    # dying on my own misreading.
+    say "the box did not get darker (was $before, now $after); it may have been empty, so it is clicked back"
     $VMCTL click --qmp "$QMP" --x "$BOX_X" --y "$BOX_Y" >/dev/null 2>&1 || true
     sleep 1
     $VMCTL ocr --qmp "$QMP" > "$OUT/autologin-state.txt" 2>&1 || true
+    return 0
 }
 
 say "account"
