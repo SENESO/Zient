@@ -29,6 +29,15 @@ i=0
 while [ "$i" -lt 18 ]; do
     if pgrep -x calamares >/dev/null 2>&1; then
         say "the installer is running"
+        # Running is not the same as working. The run that needs these lines is
+        # the one where the window is up and the install is stuck or refusing a
+        # page - run 91 pressed Next on the Users page, was told "No Home
+        # Directory", and the serial log held one line from this script and not
+        # one word from the installer. So its own log is written here too.
+        dump "calamares' own log, while it runs" sh -c 'for f in /home/zient/.cache/calamares/session.log /root/.cache/calamares/session.log; do [ -f "$f" ] && { echo "== $f"; tail -150 "$f"; }; done'
+        dump "the installer launcher's log, while it runs" sh -c 'tail -150 /tmp/zient-installer.log 2>&1'
+        dump "windows on screen" sh -c 'command -v wmctrl >/dev/null && wmctrl -l || true'
+        say "end of the report"
         exit 0
     fi
     sleep 5
