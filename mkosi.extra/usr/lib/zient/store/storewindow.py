@@ -638,6 +638,15 @@ def run(argv=None, catalog_path=None, page=None):
             sidebar.add_css_class("zient-sidebar")
             scroller = Gtk.ScrolledWindow()
             scroller.add_css_class("zient-sidebar-pane")
+            # A vertical Box gives a child its natural height unless it is told
+            # to expand, so without this the list is squeezed to the height of
+            # its own scrollbars: the sidebar came out 14px tall with a
+            # horizontal scrollbar, and that scrollbar's slider is the white
+            # dash under the lights in the render. The list never scrolls
+            # sideways either - it is a list of names, not a table.
+            scroller.set_vexpand(True)
+            scroller.set_hexpand(True)
+            scroller.set_policy(Gtk.PolicyType.NEVER, Gtk.PolicyType.AUTOMATIC)
             scroller.set_child(sidebar)
             sidebar_column.append(scroller)
 
@@ -663,6 +672,8 @@ def run(argv=None, catalog_path=None, page=None):
             # --- cards and detail -------------------------------------------
             stack = Gtk.Stack()
             stack.add_css_class("zient-content-stack")
+            stack.set_vexpand(True)
+            stack.set_hexpand(True)
             content_column.append(stack)
 
             # Navigation the window actually has: the pages it has shown, in
