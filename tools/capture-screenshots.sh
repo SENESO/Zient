@@ -172,6 +172,9 @@ seen=0
 # One frame per stage, taken by the monitor. The guest cannot photograph itself:
 # GNOME 50 answers the shell screenshot method with AccessDenied, which is what
 # run 94's trace says. So the guest decides when, by writing a stage line, and
+# A frame is evidence only once it is off this branch. ci-results is a single
+# orphan commit per publish, so the next run's publish overwrites it: runs 134
+# and 139 were both lost that way. Copy a run's frames out before pushing.
 # the host takes the picture. A stage that does not happen leaves a line and no
 # picture, which is exactly the difference worth seeing.
 say "following the guest's stage markers, one frame per stage"
