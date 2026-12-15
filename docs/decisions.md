@@ -144,6 +144,12 @@
 **الأرقام:** ٦٧ اسم باكيدج في القوايم التلاتة بعد التقليم، كان ٧٩. ١٢ باكيدج طلعوا (file-roller، gamemode، gnome-calculator، gnome-disk-utility، gnome-shell-extension-manager، gnome-sushi، gnome-system-monitor، gnome-text-editor، gnome-tweaks، mangohud، seahorse، steam-installer) وواحد دخل (flatpak). ده عدد أسماء في القوايم، مش عدد حزم مثبّتة: عدد الحزم المثبّتة بيطلع من `dpkg-query` بعد بناء حقيقي، والبناء لسه ما اتعملش هنا.
 
 **Waydroid:** محجوب بصراحة، مش موعود. مش في أرشيف 26.04، وتعليمات Waydroid نفسها بتحيل على المستودعات الرسمية من Debian 14 وUbuntu 26.10.
+**تصحيح (١٥ ديسمبر ٢٠٢٦): خمسة منهم في الصورة، وده صح.** الآلة الحاسبة، وDisks، ومحرر النصوص، وPasswords and Keys، وGame Mode بقوا جزء من الصورة مش من المتجر. مش لأن حد غيّر رأيه في الحجم، ومش لأن القايمة اتنسيت: `ubuntu-desktop-minimal` بيوصّي بيهم (Recommends)، وapt بيركّب الـ Recommends افتراضيًا، فلما اتحققنا على الحزم المثبّتة (١٨٩٢ حزمة محسوبة من فهارس الأرشيف) لقيناهم موجودين. وسيبناها لأن الهدف ماك: الماك فيه Calculator وDisk Utility وTextEdit وKeychain Access وGame Mode من الأول. تثبيتهم بره بـ pin -1 كان هيخلي الصورة تطابق جملة في ملف بدل ما تطابق المنتج. اللي بيفضل في المتجر هو اللي النظام مش شايله: مدير الأرشيف، وTweaks، ومدير الإضافات، وSystem Monitor، وmangohud، وSteam، والباقي.
+
+**اللي اتغيّر في الملفات:** جملة `mkosi.conf.d/20-packages-desktop.conf` اللي كانت بتقول إن الحاسبة ومدير الأرشيف والت Tweaks ومدير الإضافات وPasswords «كليك واحدة في المتجر» بقت بتقول الصح. والـ Recommends مش مضمون: أي حزمة أوبنتو تزوّد توصية جديدة تدخل الصورة من غير ما حد ياخد باله، فعشان كده فيه pin لـ snapd في `mkosi.sandbox/etc/apt/preferences.d/no-snapd.pref`، لأن القرار ٩ بيقول إنه مش موجود وكان داخل من الباب ده بالظبط (٨٤ ميجا).
+
+**فرق يستاهل التسجيل:** `ubuntu-pro-client` و`ubuntu-report` بيوصلوا الصورة برضه، الأول Depends من `ubuntu-minimal` والتاني Recommends من `ubuntu-desktop-minimal`، وبيتشالوا بعد التركيب بـ `RemovePackages`. يعني مش غايبين، لكن متشالين. الشكل واحد في صورة نهائية، والفرق إن الـ pin بيمنع من الأول والـ RemovePackages بيمسح بعد ما كان — والمسح الصامت ممكن يخبي انحراف جديد، فسايبينه مكتوب هنا.
+
 
 ---
 
