@@ -127,6 +127,11 @@ log "starting the installer from $(command -v calamares)"
 # The environment is carried across so the window lands on the session that is
 # already on screen: XDG_RUNTIME_DIR and WAYLAND_DISPLAY for the compositor,
 # DISPLAY and XAUTHORITY for the XWayland fallback Qt is using here.
-calamares --debug >> "$LOG" 2>&1
-rc=$?
-log "calamares exited with status $rc"
+# Its output goes to the log file and to this script's stdout, which the unit
+# sends to the console as well as to the journal, so a debug line is on ttyS0 as
+# Calamares writes it. The exit status comes back through a file rather than
+# through the pipeline: /bin/sh has no pipefail, and the status of tee is always
+# the status of a success.
+{ calamares --debug 2>&1; echo "calamares-exit:$?" > /tmp/zient-installer.rc; } | tee -a "$LOG"
+rc=$(sed -n 's/^calamares-exit://p' /tmp/zient-installer.rc 2>/dev/null)
+log "calamares exited with status ${rc:-?}"
