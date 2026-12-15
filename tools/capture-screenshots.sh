@@ -304,11 +304,11 @@ pointer_click() {  # press and release, apart, because one instant is not a clic
 
 # A click that leaves the screen unchanged is a failed click, not a menu that is
 # not wired: the two look identical in a photograph, and run 183 published the
-# second as if it were the first.
-click_changed() {  # before-hash file-after
-    after=$(sha256sum "$2" 2>/dev/null | cut -d' ' -f1 || true)
-    [ -n "$1" ] && [ -n "$after" ] && [ "$1" != "$after" ]
-}
+# second as if it were the first. But "the frame changed" was still too weak:
+# run 192's launcher click changed the frame by closing the control centre and
+# focusing a window, and that was read as the application grid opening. A click
+# is judged now by where the change is, in tools/frame-diff.py - the panel's own
+# region for a menu, the desktop and not the dock's row for an overview.
 
 # The variables here are local and named apart from the loop's, because `name`
 # in the loop is the stage's name and this function was overwriting it: after
@@ -456,15 +456,27 @@ while [ "$SECONDS" -lt "$deadline" ]; do
                             say "control centre at ${coords:-unknown}"
                             say "pointing devices: $(monitor_cmd 'info mice' | tr '\n' ' ')"
                             if [ -n "${coords:-}" ]; then
-                                desktop_sum=$(sha256sum "$OUT_DIR/$kept" 2>/dev/null | cut -d' ' -f1 || true)
                                 if pointer_move $coords; then
+                                    # The frame the pointer proof has just taken,
+                                    # which is the screen as it stands one moment
+                                    # before the click. A menu that opens changes
+                                    # its own panel and leaves the rest alone; a
+                                    # window appearing behind it does not count as
+                                    # the menu opening, which is what "the frame
+                                    # differs" could not tell apart.
+                                    panel_before="$OUT_DIR/.pointer-after.ppm"
                                     pointer_click >/dev/null
                                     sleep 2
                                     shot "status-menu.png" 1 1 || true
-                                    if click_changed "$desktop_sum" "$OUT_DIR/status-menu.png"; then
-                                        say "the control centre opened: the frame after the click differs from the desktop"
+                                    if [ -s "$OUT_DIR/status-menu.ppm" ] \
+                                       && python3 "$HERE/frame-diff.py" \
+                                            --before "$panel_before" --after "$OUT_DIR/status-menu.ppm" \
+                                            --region 870,28,1272,208 \
+                                            --inside-min 4 --outside-max 2 \
+                                            --label "the control centre"; then
+                                        say "the control centre opened: its own panel changed and the rest of the screen did not"
                                     else
-                                        say "FAILED: the control centre click left the screen unchanged, so the item is not wired"
+                                        say "FAILED: the control centre click did not change its own panel, or changed more of the screen than the panel, so the item is not wired"
                                         : > "$OUT_DIR/.click-failed"
                                     fi
                                     pointer_click >/dev/null
@@ -477,15 +489,27 @@ while [ "$SECONDS" -lt "$deadline" ]; do
                             launcher=$(cat "$SHARE/dock-geometry.txt" 2>/dev/null || true)
                             say "launcher at ${launcher:-unknown}"
                             if [ -n "${launcher:-}" ]; then
-                                before_grid=$(sha256sum "$OUT_DIR/status-menu.png" 2>/dev/null | cut -d' ' -f1 || true)
                                 if pointer_move $launcher; then
+                                    # The overview covers the screen: the desktop
+                                    # changes everywhere and the dock's own row
+                                    # stays where it is. Run 192's click missed the
+                                    # launcher, lit the Files tile, closed the
+                                    # control centre and focused a window - 2.6% of
+                                    # the frame - and a check that only asked "did
+                                    # the frame change" called that the grid.
+                                    grid_before="$OUT_DIR/.pointer-after.ppm"
                                     pointer_click >/dev/null
                                     sleep 3
                                     shot "app-grid.png" 1 1 || true
-                                    if click_changed "$before_grid" "$OUT_DIR/app-grid.png"; then
-                                        say "the launcher opened: the frame after the click differs"
+                                    if [ -s "$OUT_DIR/app-grid.ppm" ] \
+                                       && python3 "$HERE/frame-diff.py" \
+                                            --before "$grid_before" --after "$OUT_DIR/app-grid.ppm" \
+                                            --region 379,718,901,784 \
+                                            --outside-min 25 --inside-under-outside \
+                                            --label "the application grid"; then
+                                        say "the application grid opened: the desktop changed like an overview and the dock row did not"
                                     else
-                                        say "FAILED: the launcher click left the screen unchanged"
+                                        say "FAILED: the launcher click did not change the desktop the way an overview does, so the grid did not open"
                                         : > "$OUT_DIR/.grid-failed"
                                     fi
                                     monitor_cmd 'sendkey esc' >/dev/null
