@@ -271,25 +271,45 @@ jobs:
       - name: Publish status (build)
         if: always()
         run: |
-          # What is in the tree repart would not fit, measured where it exists:
-          # the rootfs mkosi builds, before repart writes a disk from it. This
-          # runs in the always() path on purpose. A build that dies at repart
-          # has to say what the thing that did not fit was made of, or the only
-          # number we get is the one that failed.
+          # What is in the tree repart would not fit, measured where it exists.
+          # mkosi builds the rootfs in its workspace, not in mkosi.output, so
+          # the candidates below are the directories mkosi itself picks from
+          # (config.py: workspace_dir_or_default), plus mkosi.output in case a
+          # build got as far as writing there. This runs in the always() path on
+          # purpose: a build that dies at repart has to say what the thing that
+          # did not fit was made of.
           {
-            printf 'du of the rootfs mkosi built: top level, MiB, largest first\n'
-            du -x -m -d1 mkosi.output/zient 2>/dev/null | sort -rn | head -20 \
-              || printf 'no tree at mkosi.output/zient: mkosi did not get that far\n'
-            printf '\nsecond level of the largest directory above\n'
-            largest=$(du -x -m -d1 mkosi.output/zient 2>/dev/null | sort -rn \
-              | awk '$2 != "mkosi.output/zient" {print $2; exit}')
-            if [ -n "${largest:-}" ]; then
-              du -x -m -d1 "$largest" 2>/dev/null | sort -rn | head -20
+            printf 'where the build keeps its tree, and how big each candidate is (MiB)\n'
+            for base in /root/.cache/mkosi "$HOME/.cache/mkosi" /var/tmp mkosi.output; do
+              [ -d "$base" ] || continue
+              printf '\n%s\n' "$base"
+              du -x -m -d1 "$base" 2>/dev/null | sort -rn | head -12
+            done
+            printf '\nthe rootfs itself, top level\n'
+            root=$(find /root/.cache/mkosi "$HOME/.cache/mkosi" /var/tmp -maxdepth 4 -type d -name root 2>/dev/null | head -1)
+            if [ -n "$root" ]; then
+              printf 'root tree: %s\n' "$root"
+              du -x -m -d1 "$root" 2>/dev/null | sort -rn | head -20
+              biggest=$(du -x -m -d1 "$root" 2>/dev/null | sort -rn | awk -v r="$root" '$2 != r {print $2; exit}')
+              if [ -n "${biggest:-}" ]; then
+                printf '\nsecond level of %s\n' "$biggest"
+                du -x -m -d1 "$biggest" 2>/dev/null | sort -rn | head -20
+              fi
+              printf '\nthe two directories the question is about\n'
+              du -x -m -s "$root/var/cache/apt/archives" "$root/var/lib/apt/lists" 2>/dev/null || true
             else
-              printf 'nothing to break down\n'
+              printf 'no directory named root under the workspace candidates\n'
             fi
           } > ci-facts/rootfs-du.txt 2>&1 || true
-          cat ci-facts/rootfs-du.txt
+          # The masker's own account, which the 200-line tail loses because it
+          # runs long before the end of the build.
+          {
+            grep -E 'indexed [0-9]+ icon names' mkosi-build.log 2>/dev/null | tail -1
+            grep -E 'masked [0-9]+ icons into' mkosi-build.log 2>/dev/null | tail -1
+            grep -E '^masking ' mkosi-build.log 2>/dev/null | tail -5
+            grep -E 'ERROR|Traceback' mkosi-build.log 2>/dev/null | tail -5
+          } > ci-facts/masker.txt 2>&1 || true
+          cat ci-facts/rootfs-du.txt ci-facts/masker.txt
           tools/ci-publish.sh build
 
       - name: Boot headless and take the four screenshots
