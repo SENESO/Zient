@@ -1,0 +1,16 @@
+# The medium looks like Zient, including the one window that is not ours.
+#
+# Calamares is Qt and draws its own window frame and dialogs. Left alone it
+# follows Adwaita's light palette: a light grey title bar and a white failure
+# dialog in the middle of a dark installer, which is what the user saw first
+# when he was shown run 75's "Installation Failed" frame.
+#
+# Naming the dark theme here is what reaches it: qt6-gtk-platformtheme makes Qt
+# read the GTK theme, so the installer's frame and dialogs come out dark with
+# the rest of the session. The stylesheet in the Calamares branding sets the
+# same palette for the widgets Qt does draw itself.
+#
+# The live medium only. An installed Zient keeps its own desktop settings.
+[org/gnome/desktop/interface]
+color-scheme='prefer-dark'
+gtk-theme='Adwaita-dark'
