@@ -5,13 +5,17 @@ Every run that produces a frame produces its comparison too: a lone screenshot
 asks a reader to remember what the reference looked like and to work out what
 changed, and that is how a band that should not exist survived three frames.
 
-Two panels only mean something if they are the same surface. So the default
-mode does not take a hand-written rectangle: it takes the window's own reported
-size from the store's geometry file, finds the window's origin in the frame,
-cuts exactly the window, and scales both halves to the same width. A frame in
-one theme compared against a reference in another proves only that the colours
-differ, which is why --theme is printed in each label and a light reference
-refuses a dark frame unless --allow-theme-mismatch says so.
+Two panels only mean something if they are the same surface at the same scale.
+So the comparison normalises on scale, never on width: both halves show the
+same logical rectangle of the window from the same origin (its top-left corner),
+at one scale factor - 1x for review, 2x when a detail is the point. Nothing is
+fitted to the other side, because fitting hides the one finding that matters:
+if our window is a different size to the reference's, that is printed, not
+scaled away. The window's origin comes from the frame (Wayland gives an
+application no origin), and its size from the store's own geometry file. A
+frame in one theme compared against a reference in another proves only that the
+colours differ, which is why --theme is printed in each label and a light
+reference refuses a dark frame unless --allow-theme-mismatch says so.
 
     zient-compare --frame 5-store.png --geometry store-geometry.txt \
                   --reference finder-window.png --out compare-store.png
@@ -105,8 +109,10 @@ def main(argv=None):
     parser.add_argument("--label", default="ours")
     parser.add_argument("--reference-label", default="reference")
     parser.add_argument("--out", required=True)
-    parser.add_argument("--width", type=int, default=560,
-                        help="the width both panels are scaled to")
+    parser.add_argument("--logical", default="560x280",
+                        help="the rectangle both panels show, in logical pixels")
+    parser.add_argument("--reference-scale", type=int, default=2,
+                        help="the reference crop's own scale factor")
     parser.add_argument("--scale", type=int, default=1)
     parser.add_argument("--theme", default="light",
                         help="the theme this frame was drawn in")
@@ -133,9 +139,16 @@ def main(argv=None):
         raise SystemExit("zient-compare: cannot read %s: %s" % (args.reference, error))
 
     note = ""
+    try:
+        logical_w, logical_h = (int(v) for v in args.logical.lower().split("x"))
+    except (AttributeError, ValueError):
+        raise SystemExit("zient-compare: --logical is WxH, e.g. 560x280")
+
+    window_w = window_h = None
     if args.crop:
         box = crop(args.crop)
         origin = (box[0], box[1])
+        window_w, window_h = box[2] - box[0], box[3] - box[1]
     else:
         window_w, window_h = window_size(args.geometry)
         fill = SIDEBAR_LIGHT if args.theme == "light" else SIDEBAR_DARK
@@ -149,48 +162,53 @@ def main(argv=None):
             raise SystemExit("zient-compare: the sidebar fill spans %d px, which is "
                              "not a sidebar, so the origin is not trusted" % sidebar_w)
         origin = (origin_x, origin_y)
-        # What the frame can hold. A window that reaches past the frame is the
-        # clamp fault, and it belongs in the label rather than in a silent crop.
-        available_w = min(window_w, ours.size[0] - origin_x)
-        available_h = min(window_h, ours.size[1] - origin_y)
-        if (available_w, available_h) != (window_w, window_h):
-            note = " (the window runs past the frame: %dx%d of %dx%d)" % (
-                available_w, available_h, window_w, window_h)
-        box = (origin_x, origin_y, origin_x + available_w, origin_y + available_h)
 
-    ours = ours.crop(box)
+    # The same logical rectangle of each window, from each window's own top-left
+    # corner. Ours is cropped from the frame at 1:1; the reference crop is kept
+    # at the capture's own resolution and is therefore 2x.
+    ours_w = min(logical_w, ours.size[0] - origin[0])
+    ours_h = min(logical_h, ours.size[1] - origin[1])
+    if (ours_w, ours_h) != (logical_w, logical_h):
+        note = " (the frame cuts the rectangle: %dx%d of %dx%d)" % (
+            ours_w, ours_h, logical_w, logical_h)
+    ours_panel = ours.crop((origin[0], origin[1], origin[0] + ours_w, origin[1] + ours_h))
+    ours_panel = ours_panel.resize((ours_w * args.scale, ours_h * args.scale), Image.LANCZOS)
 
-    # Both halves at one width: the reference is the one crop kept in the repo,
-    # so it decides the scale and ours is fitted to it.
-    target_w = args.width
-    ref_ratio = reference.size[1] / reference.size[0]
-    ours_ratio = ours.size[1] / ours.size[0]
-    ref_h = int(round(target_w * ref_ratio))
-    ours_h = int(round(target_w * ours_ratio))
-    reference = reference.resize((target_w, ref_h), Image.LANCZOS)
-    ours = ours.resize((target_w, ours_h), Image.LANCZOS)
-    if args.scale > 1:
-        reference = reference.resize((target_w * args.scale, ref_h * args.scale), Image.NEAREST)
-        ours = ours.resize((target_w * args.scale, ours_h * args.scale), Image.NEAREST)
-        target_w, ref_h, ours_h = (target_w * args.scale, ref_h * args.scale,
-                                   ours_h * args.scale)
+    scale = max(args.reference_scale, 1)
+    ref_box = (0, 0, min(logical_w * scale, reference.size[0]),
+               min(logical_h * scale, reference.size[1]))
+    reference_panel = reference.crop(ref_box)
+    reference_panel = reference_panel.resize(
+        (logical_w * args.scale, logical_h * args.scale), Image.LANCZOS)
+
+    reference_logical = (reference.size[0] // scale, reference.size[1] // scale)
+    finding = ""
+    if window_w is not None and (window_w, window_h) != reference_logical:
+        finding = ("ours %dx%d logical, the reference %dx%d logical: the windows "
+                   "are not the same size" % (window_w, window_h,
+                                              reference_logical[0], reference_logical[1]))
 
     band = 18
-    sheet = Image.new("RGB", (target_w, ref_h + ours_h + band * 2), (24, 24, 24))
-    sheet.paste(reference, (0, band))
-    sheet.paste(ours, (0, ref_h + band * 2))
+    panel_h = logical_h * args.scale
+    panel_w = logical_w * args.scale
+    sheet = Image.new("RGB", (panel_w, panel_h * 2 + band * 2), (24, 24, 24))
+    sheet.paste(reference_panel, (0, band))
+    sheet.paste(ours_panel, (0, panel_h + band * 2))
     draw = ImageDraw.Draw(sheet)
-    draw.text((4, 4), "%s (%dx%d, %s)" % (args.reference_label, reference.size[0],
-                                          reference.size[1], args.reference_theme),
-              fill=(235, 235, 235))
-    draw.text((4, ref_h + band + 4), "%s (%dx%d at %d,%d, %s)%s" % (
-        args.label, box[2] - box[0], box[3] - box[1], origin[0], origin[1],
-        args.theme, note), fill=(235, 235, 235))
-    draw.line((0, ref_h + band, target_w, ref_h + band), fill=(90, 90, 90))
+    draw.text((4, 4), "%s (%dx%d at %dx, %s)" % (
+        args.reference_label, reference_logical[0], reference_logical[1],
+        args.scale, args.reference_theme), fill=(235, 235, 235))
+    draw.text((4, panel_h + band + 4), "%s (window %sx%s at %d,%d, %s)%s" % (
+        args.label, window_w if window_w is not None else "?",
+        window_h if window_h is not None else "?",
+        origin[0], origin[1], args.theme, note), fill=(235, 235, 235))
+    draw.line((0, panel_h + band, panel_w, panel_h + band), fill=(90, 90, 90))
     sheet.save(args.out)
-    print("zient-compare: wrote %s (%dx%d) origin %d,%d window %dx%d%s" % (
-        args.out, sheet.size[0], sheet.size[1], origin[0], origin[1],
-        box[2] - box[0], box[3] - box[1], note))
+    print("zient-compare: wrote %s (%dx%d) rectangle %dx%d at %d,%d scale %dx%s" % (
+        args.out, sheet.size[0], sheet.size[1], logical_w, logical_h,
+        origin[0], origin[1], args.scale, note))
+    if finding:
+        print("zient-compare: finding: %s" % finding)
     return 0
 
 
