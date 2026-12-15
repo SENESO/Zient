@@ -228,7 +228,10 @@ say "account"
 advance 5-account.png "computer?"
 fill "your" "$FULLNAME"
 fill_secret "Password" "$PASSWORD"
-fill_secret "Confirm" "$PASSWORD"
+# The second box is labelled "Repeat Password", not "Confirm". Run 64 filled the
+# name and the first password and then died looking for a field called Confirm,
+# which this page has never had.
+fill_secret "Repeat" "$PASSWORD"
 shot 5-account-filled.png
 advance 6-summary.png ""
 
