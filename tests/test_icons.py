@@ -185,7 +185,9 @@ class TheDistroMark(unittest.TestCase):
         text = self.mark()
         mark = iconplate.squircle(iconplate.CANVAS)
         self.assertIn(mark, text)
-        self.assertIn(mark, text.replace(mark, "", 1))
+        # One plate, drawn once: the rim that used to draw it a second time is
+        # gone, because Apple's plates have no rim.
+        self.assertEqual(text.count(mark), 1)
 
     def test_the_mark_is_a_filled_form_not_a_stroke_drawing(self):
         # A stroke drawing dies at 32 pixels: the thin line turns to mush before

@@ -54,8 +54,9 @@ class TheSet(unittest.TestCase):
             body = (ICONS / ("%s.svg" % app["id"])).read_text(encoding="utf-8")
             self.assertIn('width="%d" height="%d"' % (iconplate.CANVAS, iconplate.CANVAS),
                           body, app["id"])
-            self.assertIn('stroke-opacity="%s"' % iconplate.RIM_OPACITY, body, app["id"])
-            self.assertIn('stroke-width="%s"' % iconplate.RIM_WIDTH, body, app["id"])
+            # No rim: Apple's plates carry none, and a hairline inside the edge
+            # read as a sticker at 128 px.
+            self.assertNotIn("stroke=", body, app["id"])
             # One plate, one gradient, one rim, one group of glyph strokes.
             self.assertEqual(body.count("<linearGradient"), 1, app["id"])
             plate = [c for c in COLOUR.findall(body) if c.upper() != "#FFFFFF"]
@@ -108,6 +109,7 @@ class TheSet(unittest.TestCase):
         # The corner is a measured number, not a preference: 26% of the canvas.
         self.assertIn("CORNER = 0.26", plate)
 
+
     def test_the_glyphs_are_phosphor_and_the_licence_ships_with_them(self):
         # MIT, so the notice costs nothing to keep and tells the next person
         # where the shapes came from and which version they are.
@@ -120,6 +122,31 @@ class TheSet(unittest.TestCase):
             glyph = body.split('fill="#FFFFFF">')[1]
             self.assertTrue(any(glyph.startswith(b[:40]) for b in bodies),
                             "%s does not draw a vendored glyph" % app["id"])
+
+
+class TheCorner(unittest.TestCase):
+    """The outline is one smooth curve: a superellipse, solved, not eyeballed."""
+
+    def test_the_corner_radius_is_the_measured_one(self):
+        self.assertAlmostEqual(iconplate.CORNER * iconplate.CANVAS, 266.24, places=2)
+
+    def test_the_exponent_is_solved_so_the_diagonal_curvature_is_the_radius(self):
+        curvature = iconplate._curvature(iconplate.EXPONENT)
+        self.assertAlmostEqual(curvature, iconplate.CORNER * iconplate.CANVAS, delta=0.5)
+
+    def test_the_outline_is_a_spline_not_a_polygon(self):
+        # A polygon through the same points is visibly faceted at the corner
+        # once the plate is drawn at 128 px, which reads as a kink.
+        outline = iconplate.squircle()
+        self.assertNotIn("L", outline)
+        self.assertGreater(outline.count("C"), 24)
+
+    def test_the_spline_passes_through_the_superellipse(self):
+        import math
+        for point in iconplate._samples(iconplate.CANVAS, iconplate.EXPONENT):
+            x = abs(point[0] - iconplate.CANVAS / 2) / (iconplate.CANVAS / 2)
+            y = abs(point[1] - iconplate.CANVAS / 2) / (iconplate.CANVAS / 2)
+            self.assertAlmostEqual(x ** iconplate.EXPONENT + y ** iconplate.EXPONENT, 1.0, places=6)
 
 
 if __name__ == "__main__":

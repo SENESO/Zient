@@ -10,27 +10,40 @@ A number without a source is a guess, so each one is labelled here:
   own renderer, Icon Composer 27.2, by starck.studio/iconwright/guides/
   app-icon-corner-radius, read 15 Dec 2026. The 22.37% shape is the
   pre-Liquid-Glass corner and is deliberately not used: we match 27.
-- Continuous corner, not a quarter-circle: the outline is the superellipse
-  |2x/c|^n + |2y/c|^n = 1. A superellipse has no single radius, so "26%" is
-  pinned where the eye reads it, at the diagonal: its radius of curvature there
-  is R(n) = sqrt(2) * (c/2) * 2**(-1/n) / (n - 1). R(2) = 512 (a circle),
-  R(3) = 287.4, R(3.2) = 265.1, and EXPONENT is the n solved for R = 266.24.
+- The corner is continuous, and the outline is a superellipse: the exponent is
+  solved so the curve's radius at the diagonal is 266.24, which lands on
+  3.188. Two other shapes were built and measured before settling on this one:
+    * a quarter-circle rounded rectangle of r=266 leaves 492 px of straight
+      edge and reads as a rounded square;
+    * the three-segment Bezier continuous corner (cubic, arc, cubic, smoothing
+      0.6) matches Apple's proportions - 373 px of straight edge - but its
+      curvature jumps from zero to 1/r where the cubic meets the arc. At
+      128-256 px that jump is visible as a wave along the edge, and Apple's
+      corner has no such jump.
+  The superellipse has no curvature discontinuity anywhere, and its straight
+  run measures 286 px, i.e. the corner occupies 36% of the width. That is the
+  26% corner scaled the way Apple's own pre-27 mask measures: on
+  "Mac App Store logo.png" (1024 px, transparent corners, Wikimedia Commons)
+  the corner occupies 31.6% of the width for a 22.37% radius, and
+  26/22.37 * 31.6 = 36.7.
+- The outline is emitted as cubic Beziers through points sampled from the
+  superellipse, not as a polygon: a 256-point polygon leaves facets at the
+  corner that read as a kink at icon size, which is what the first version of
+  this plate did.
 - Glyph box 55% of the canvas, measured over the glyph's own ink, not its
   grid: Phosphor's fill glyphs fill between 69% and 100% of their 256 box, so
   the plate places each one by its bounding box and the set keeps one optical
   size. 55% is our choice; Apple publishes none.
-- Rim: a white hairline, 4 px on 1024, at 18% opacity, just inside the edge.
-  Our choice. Without it the plate reads flat where the gradient is darkest.
+- No rim. Apple's plates carry none, and a white hairline inside the edge made
+  the plate read as a sticker at 128 px.
 """
 
 import math
 
 CANVAS = 1024
 CORNER = 0.26               # of the canvas width; 266.24 px on 1024
+SMOOTHING = 0.6             # the continuous corner's smoothing, as tools use it
 GLYPH_BOX = 0.55            # of the canvas, over the glyph's own ink
-RIM_WIDTH = 4.0             # canvas units
-RIM_OPACITY = 0.18
-STEPS = 256                 # polygon samples for the outline
 
 
 def _curvature(exponent, half=CANVAS / 2.0):
@@ -53,18 +66,41 @@ def _solve_exponent(target):
 EXPONENT = round(_solve_exponent(CORNER * CANVAS), 3)   # 3.188
 
 
-def squircle(size, exponent=None, steps=STEPS):
-    """The plate's outline: a superellipse sampled into a closed path."""
-    exponent = EXPONENT if exponent is None else exponent
+def _samples(size, exponent, per_quadrant=12):
+    """Points on the superellipse, one per equal step of the parameter."""
     half = size / 2.0
     points = []
-    for step in range(steps):
-        angle = 2 * math.pi * step / steps
+    for step in range(4 * per_quadrant):
+        angle = 2 * math.pi * step / (4 * per_quadrant)
         cos, sin = math.cos(angle), math.sin(angle)
         x = half + half * (abs(cos) ** (2.0 / exponent)) * (1 if cos >= 0 else -1)
         y = half + half * (abs(sin) ** (2.0 / exponent)) * (1 if sin >= 0 else -1)
         points.append((x, y))
-    return "M%.2f,%.2f " % points[0] + " ".join("L%.2f,%.2f" % p for p in points[1:]) + " Z"
+    return points
+
+
+def squircle(size=CANVAS, exponent=None, per_quadrant=12):
+    """The plate's outline: a closed spline through points on the superellipse.
+
+    Cubic Beziers through the samples (Catmull-Rom), so the curve stays smooth
+    at any size. A polygon through the same points is shorter to write and
+    visibly faceted at the corner once the plate is drawn at 128 px.
+    """
+    exponent = EXPONENT if exponent is None else exponent
+    points = _samples(size, exponent, per_quadrant)
+    count = len(points)
+    parts = ["M%.3f,%.3f" % points[0]]
+    for index in range(count):
+        p0 = points[(index - 1) % count]
+        p1 = points[index]
+        p2 = points[(index + 1) % count]
+        p3 = points[(index + 2) % count]
+        c1 = (p1[0] + (p2[0] - p0[0]) / 6.0, p1[1] + (p2[1] - p0[1]) / 6.0)
+        c2 = (p2[0] - (p3[0] - p1[0]) / 6.0, p2[1] - (p3[1] - p1[1]) / 6.0)
+        parts.append("C%.3f,%.3f %.3f,%.3f %.3f,%.3f"
+                     % (c1[0], c1[1], c2[0], c2[1], p2[0], p2[1]))
+    parts.append("Z")
+    return " ".join(parts)
 
 
 def place(bbox, box=GLYPH_BOX, canvas=CANVAS):
@@ -82,8 +118,8 @@ def place(bbox, box=GLYPH_BOX, canvas=CANVAS):
 
 
 def render(light, dark, glyph, bbox, title, gradient_id):
-    """One plate: the superellipse, its gradient, its rim, one white glyph."""
-    outline = squircle(CANVAS)
+    """One plate: the continuous-corner outline, its gradient, one white glyph."""
+    outline = squircle()
     scale, tx, ty = place(bbox)
     return (
         '<svg xmlns="http://www.w3.org/2000/svg" width="%d" height="%d" viewBox="0 0 %d %d">'
@@ -92,11 +128,9 @@ def render(light, dark, glyph, bbox, title, gradient_id):
         '<stop offset="0" stop-color="%s"/><stop offset="1" stop-color="%s"/>'
         "</linearGradient></defs>"
         '<path d="%s" fill="url(#%s)"/>'
-        '<path d="%s" fill="none" stroke="#FFFFFF" stroke-opacity="%s" stroke-width="%s"/>'
         '<g transform="translate(%.2f,%.2f) scale(%.6f)" fill="#FFFFFF">%s</g>'
         "</svg>\n"
     ) % (CANVAS, CANVAS, CANVAS, CANVAS, title, gradient_id,
          light, dark,
          outline, gradient_id,
-         outline, RIM_OPACITY, RIM_WIDTH,
          tx, ty, scale, glyph)
