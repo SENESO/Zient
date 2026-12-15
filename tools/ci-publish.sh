@@ -58,6 +58,9 @@ if [ "$FINAL" -eq 1 ]; then
     # Without it a run that dies at repart tells us the size and nothing about
     # what the size is, which is the question that decides what to cut.
     [ -f ci-facts/rootfs-du.txt ] && cp ci-facts/rootfs-du.txt "$repo/rootfs-du.txt"
+    # What the icon masker did, which the 200-line build tail never reaches: it
+    # runs early in the post-install and the log ends at repart.
+    [ -f ci-facts/masker.txt ] && cp ci-facts/masker.txt "$repo/masker.txt"
     [ -f screenshots/vm.log ] && tail -200 screenshots/vm.log > "$repo/vm-tail.txt"
     [ -f screenshots/console.log ] && tail -200 screenshots/console.log > "$repo/console-tail.txt"
     # The capture script's own account of where it got to. Without it a run
