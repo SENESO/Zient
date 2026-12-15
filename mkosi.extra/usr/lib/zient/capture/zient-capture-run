@@ -530,6 +530,17 @@ stage "suspend"
 systemctl suspend 2>&1 >> "$STAGE"
 stage "resumed $(uptime 2>&1)"
 
+# The launcher's centre, once more, from the freshest line the dock wrote. The
+# strip is centred on the monitor, so its tiles move whenever the number of
+# tiles changes; run 192's click landed in the gap before Files because the
+# coordinate was read from before the strip had settled.
+dockgeometry=$(journalctl --user -b --no-pager 2>/dev/null \
+    | sed -n 's/.*zient-dock: launchpad at \([0-9][0-9]*\),\([0-9][0-9]*\).*/\1 \2/p' | tail -1)
+if [ -n "${dockgeometry:-}" ]; then
+    printf '%s\n' "$dockgeometry" > "$SHARE/dock-geometry.txt"
+    stage "launcher $dockgeometry"
+fi
+
 stage "done"
 # A comparison that could not be made fails the capture, so the job goes red
 # with the reason instead of publishing a frame with no proof beside it.

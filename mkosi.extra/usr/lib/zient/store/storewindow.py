@@ -1199,6 +1199,15 @@ def run(argv=None, catalog_path=None, page=None):
                 walk(window)
                 _trace("window-controls lights=%d toolkit=%d %s" % (
                     len(lights), len(toolkits), ",".join(toolkits)))
+                # Where each light actually is, not only how many there are.
+                # Run 192's frame has two coloured lights and no red one, while
+                # the same code in the rig draws three; a count of three widgets
+                # is true in both cases, so the numbers are what tell them apart.
+                for index, light in enumerate(lights):
+                    allocation = light.get_allocation()
+                    _trace("light %d at %d,%d %dx%d" % (
+                        index, allocation.x, allocation.y,
+                        allocation.width, allocation.height))
                 if len(lights) != 3 or toolkits:
                     _trace("WINDOW-CONTROLS-WRONG lights=%d toolkit=%s" % (
                         len(lights), ",".join(toolkits) or "none"))

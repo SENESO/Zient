@@ -332,13 +332,33 @@ class ZientDock {
          * own centre: a picture of the grid is the only thing that answers
          * "which icons does this system actually draw", and the host can only
          * click what it can find. */
-        button.connect('notify::allocation', () => {
-            if (this._loggedLaunchpad || !button.mapped)
+        /* The tile's centre, re-emitted every time the strip is laid out again.
+         * One line at the first allocation is not enough: the strip is centred
+         * on the monitor, so every tile moves when the number of tiles changes,
+         * and run 192's capture clicked 440,752 - five pixels past the plate's
+         * right edge, in the gap before Files - because it had read the position
+         * from before the strip was re-centred with all of its tiles. The last
+         * line in the journal is the current one, and the host reads the last.
+         */
+        const report = () => {
+            if (!button.mapped)
                 return;
-            this._loggedLaunchpad = true;
             const [x, y] = button.get_transformed_position();
-            log(`zient-dock: launchpad at ${Math.round(x + button.width / 2)},` +
-                `${Math.round(y + button.height / 2)}`);
+            const centre = [Math.round(x + button.width / 2),
+                Math.round(y + button.height / 2)];
+            if (this._launchpadCentre &&
+                this._launchpadCentre[0] === centre[0] &&
+                this._launchpadCentre[1] === centre[1])
+                return;
+            this._launchpadCentre = centre;
+            log(`zient-dock: launchpad at ${centre[0]},${centre[1]}`);
+        };
+        button.connect('notify::allocation', report);
+        /* Once more after the strip has settled, because the container's own
+         * allocation changes after its children's. */
+        GLib.timeout_add(GLib.PRIORITY_DEFAULT, 1500, () => {
+            report();
+            return GLib.SOURCE_REMOVE;
         });
     }
 

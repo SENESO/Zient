@@ -301,7 +301,9 @@ class TheWindowBehaviour(unittest.TestCase):
     def test_every_behaviour_row_has_a_status_and_a_frame(self):
         rows = [line for line in self.SPEC.read_text(encoding="utf-8").splitlines()
                 if line.startswith("| ") and line.split("|")[1].strip().isdigit()]
-        self.assertGreaterEqual(len(rows), 9)
+        self.assertGreaterEqual(len(rows), 15)
+        numbers = [int(cell.split("|")[1].strip()) for cell in rows]
+        self.assertEqual(numbers, sorted(numbers), "the rows are out of order")
         statuses = {"done", "built, unphotographed", "partial", "missing", "costly",
                     "unverified", "not possible"}
         for row in rows:
