@@ -270,6 +270,13 @@ GSK_RENDERER=cairo LIBGL_ALWAYS_SOFTWARE=1 \
     nautilus --new-window "$HOME" >>"$SHARE/nautilus.txt" 2>&1 &
 sleep 12
 shot 3-files.png
+# Which window this frame is of, written next to it: 3-files.png is the file
+# manager's frame and nothing else's. Run 178 put a Nautilus picture under the
+# store's name because nothing recorded what the screen was showing.
+{
+    echo "== windows at the file manager frame"
+    windows
+} >> "$SHARE/windows.txt" 2>>"$SHARE/trace.txt"
 pkill -f '^nautilus' 2>/dev/null || true
 sleep 2
 
@@ -315,7 +322,23 @@ pgrep -af zient-store >> "$SHARE/windows.txt" 2>>"$SHARE/trace.txt"
 # keeps this frame under the store's own name as well: run 123 published a
 # 5-store.png that was the early fallback frame, taken before this sequence had
 # even started, and a blank file under the right name is worse than no file.
-stage "store-drawn"
+# A frame under the store's name has to contain the store's window. Run 178's
+# 5-store.png was the file manager: the store was not in front, and the host
+# photographs whatever the screen shows when it sees a stage. So the window list
+# is read first and the store's own id has to be in it. When it is not, this
+# stage says MISSING under the picture's name: the host still photographs it,
+# but 5-store.png stays absent and the step summary says so, instead of handing
+# another window's picture the store's name.
+{
+    echo "== windows before the store frame"
+    windows
+} >> "$SHARE/windows.txt" 2>>"$SHARE/trace.txt"
+if windows | grep -q 'io.zient.Store'; then
+    stage "store-drawn"
+else
+    echo "== store window is not mapped, so no store frame is claimed" >> "$SHARE/store-window.txt"
+    stage "MISSING 5-store.png"
+fi
 # Held, not just announced. The host photographs a stage one or two seconds after
 # it sees the line, and run 127's store-drawn, blur-over-window and blur-window-up
 # frames are the same bytes: all three were taken after the maximize, so the
@@ -324,7 +347,8 @@ stage "store-drawn"
 # length. So the guest waits for the host to say it has saved this frame, and
 # only then moves on to the stage that maximizes the window.
 waited=0
-while [ "$waited" -lt 60 ] && [ ! -f "$SHARE/shot-store-drawn.done" ]; do
+while [ "$waited" -lt 60 ] && windows | grep -q 'io.zient.Store' \
+        && [ ! -f "$SHARE/shot-store-drawn.done" ]; do
     sleep 1
     waited=$((waited + 1))
 done

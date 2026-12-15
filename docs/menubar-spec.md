@@ -21,6 +21,7 @@ frame proves the line, because a line without one is a claim.
 | 4 | The application's own menus: File, Edit, View, Go, Window, Help, changing with the application | partial | ours, from what the window publishes | one frame per application, showing a different menu set |
 | 5 | Menus switch on hover while one is open, without a click | missing | ours | a frame mid-hover with the second menu open |
 | 6 | Right side is battery, wifi, control centre, clock, and nothing else | built, unphotographed | ours | `2-desktop.png`, right end of the bar |
+| 6a | Battery is absent on a machine without one, and that is correct: the live VM shows three items, not four | measured | ours | `2-desktop.png` on a VM with no battery; the row exists so nobody later "fixes" the missing item |
 | 7 | An overflow arrow that collects items that do not fit, chosen by width and not by the user | missing | ours, no base | a frame with the bar full and the arrow visible |
 | 8 | Cmd-drag to rearrange the status items | missing | ours, our own items only | two frames, before and after a drag |
 | 9 | The clock opens notifications and the calendar when clicked | built by GNOME, unphotographed | GNOME's date menu | a frame with the clock's menu open |

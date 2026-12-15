@@ -54,7 +54,12 @@ ICONS = {
     "emblem-system-symbolic": ("categories", '<rect x="2.5" y="3.5" width="11" height="9" rx="1.5"/><path d="M5 6.5 H8"/><path d="M5 9.5 H11"/>'),
     "dialog-warning-symbolic": ("status", '<path d="M8 2.5 L14.5 13.5 H1.5 Z"/><path d="M8 6.5 V9.5"/><path d="M8 11.5 H8.01"/>'),
     "dialog-information-symbolic": ("status", '<circle cx="8" cy="8" r="6"/><path d="M8 7 V11.5"/><path d="M8 4.8 H8.01"/>'),
-    "network-wireless-symbolic": ("status", '<path d="M2 6 A9 9 0 0 1 14 6"/><path d="M4.5 8.6 A5.5 5.5 0 0 1 11.5 8.6"/><path d="M8 12.5 H8.01"/>'),
+    # The status items are drawn to fill the box and at a heavier weight than
+    # the in-window icons: run 178's frame has a caret where a Mac has a wifi
+    # fan, because the artwork filled 6.5 of 16 units and the bar drew it at 13.
+    # Artwork now spans the box and the weight is 2, so at 16 it reads as the
+    # reference's 11.5 to 13 points of drawn shape.
+    "network-wireless-symbolic": ("status", '<path d="M1.5 6.2 A8 8 0 0 1 14.5 6.2"/><path d="M4.2 9.1 A4.6 4.6 0 0 1 11.8 9.1"/><circle cx="8" cy="13.2" r="1.7" fill="#000000" stroke="none"/>', 2),
     "audio-volume-high-symbolic": ("status", '<path d="M3 6 H5.5 L9 3 V13 L5.5 10 H3 Z"/><path d="M11 6 A3 3 0 0 1 11 10"/>'),
     "battery-symbolic": ("status", '<rect x="1.5" y="5.5" width="11" height="5" rx="1.5"/><path d="M14 7 V9"/><path d="M3.5 7 V9 H8 V7 Z"/>'),
     "application-x-executable-symbolic": ("mimetypes", '<rect x="2.5" y="2.5" width="11" height="11" rx="2"/><path d="M5.5 6 L8 8 L5.5 10"/><path d="M9 10.5 H11"/>'),
@@ -238,16 +243,28 @@ HEADER = ('<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBo
           'stroke-linejoin="round">')
 
 
-def render(body):
-    return HEADER + body + "</svg>\n"
+def render(body, stroke=STROKE):
+    """One header, with the icon's own stroke weight in it.
+
+    The weight is a property of the icon, not of the file: an icon inside a
+    window is drawn at 1.5 on a 16 grid, and a status item on the bar is drawn
+    at 2 because the bar is read at a glance and a hairline at that size is a
+    hairline nobody sees. Declared here, so the set still has one place where a
+    weight is decided and the test can check the file against the table.
+    """
+    header = HEADER if stroke == STROKE else HEADER.replace(
+        'stroke-width="%s"' % STROKE, 'stroke-width="%s"' % stroke)
+    return header + body + "</svg>\n"
 
 
 def build():
     written = []
-    for name, (category, body) in sorted(ICONS.items()):
+    for name, entry in sorted(ICONS.items()):
+        category, body = entry[0], entry[1]
+        stroke = entry[2] if len(entry) > 2 else STROKE
         target = OUT / "scalable" / category / (name + ".svg")
         target.parent.mkdir(parents=True, exist_ok=True)
-        text = render(body)
+        text = render(body, stroke)
         if not target.exists() or target.read_text(encoding="utf-8") != text:
             target.write_text(text, encoding="utf-8")
             written.append(str(target.relative_to(ROOT)))
@@ -259,7 +276,7 @@ def build():
     # 101's dock showed Adwaita for every one of our own applications. The size
     # directories are where mask-app-icons.py writes the masked third-party
     # icons, so they are declared for the same reason.
-    categories = sorted({category for category, _ in ICONS.values()} | {"apps"})
+    categories = sorted({entry[0] for entry in ICONS.values()} | {"apps"})
     index_text = (
         "[Icon Theme]\n"
         "Name=Zient\n"

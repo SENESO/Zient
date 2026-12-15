@@ -122,10 +122,12 @@ class TheExtension(unittest.TestCase):
         self.assertIn("zient-control", SOURCE)
 
     def test_the_status_glyphs_are_the_reference_s_size_and_ours(self):
-        # The glyphs are 13pt in the Golden Gate capture, not a 16px box, and
-        # every one of them is a file our own theme carries, so none can fall
-        # back to a placeholder.
-        self.assertIn("icon_size: 13", SOURCE)
+        # The reference's drawn shape is 11.5 to 13 points, and the glyph fills
+        # its own box, so the box is 16: drawing a full-box glyph at 13 made a
+        # caret where a Mac has a wifi fan (run 178's frame). Every one of them
+        # is a file our own theme carries, so none can fall back to a
+        # placeholder.
+        self.assertIn("icon_size: 16", SOURCE)
         theme = ROOT / "mkosi.extra/usr/share/icons/Zient"
         for icon in ("network-wireless-symbolic",
                      "battery-symbolic",

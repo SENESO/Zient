@@ -229,7 +229,7 @@ export default class ZientMenubarExtension extends Extension {
             button.add_child(new St.Icon({
                 icon_name: content,
                 style_class: 'zient-menubar-status-icon',
-                icon_size: 13,
+                icon_size: 16,
             }));
         else
             button.add_child(new St.Label({

@@ -22,25 +22,32 @@ OVERRIDE = ROOT / "mkosi.extra/usr/share/glib-2.0/schemas/99_zient.gschema.overr
 
 class TheSet(unittest.TestCase):
     def test_every_icon_is_installed_where_the_table_says(self):
-        for name, (category, _) in icons_build.ICONS.items():
+        for name, entry in icons_build.ICONS.items():
+            category = entry[0]
             path = THEME / "scalable" / category / (name + ".svg")
             self.assertTrue(path.is_file(), path)
 
     def test_the_files_match_the_table(self):
         """Editing an SVG by hand would break the shared grid silently."""
-        for name, (category, body) in icons_build.ICONS.items():
+        for name, entry in icons_build.ICONS.items():
+            category, body = entry[0], entry[1]
+            stroke = entry[2] if len(entry) > 2 else icons_build.STROKE
             path = THEME / "scalable" / category / (name + ".svg")
-            self.assertEqual(path.read_text(encoding="utf-8"), icons_build.render(body), name)
+            self.assertEqual(path.read_text(encoding="utf-8"),
+                             icons_build.render(body, stroke), name)
 
     def test_one_grid_one_stroke(self):
-        for name, (category, _) in icons_build.ICONS.items():
+        for name, entry in icons_build.ICONS.items():
+            category = entry[0]
             text = (THEME / "scalable" / category / (name + ".svg")).read_text(encoding="utf-8")
             self.assertIn('width="16" height="16" viewBox="0 0 16 16"', text, name)
-            self.assertIn('stroke-width="1.5"', text, name)
+            declared = entry[2] if len(entry) > 2 else 1.5
+            self.assertIn('stroke-width="%s"' % declared, text, name)
             self.assertIn('stroke-linecap="round"', text, name)
 
     def test_symbolic_icons_are_drawn_in_black_so_gtk_can_recolour_them(self):
-        for name, (category, _) in icons_build.ICONS.items():
+        for name, entry in icons_build.ICONS.items():
+            category = entry[0]
             text = (THEME / "scalable" / category / (name + ".svg")).read_text(encoding="utf-8")
             self.assertIn('stroke="#000000"', text, name)
             colours = set(re.findall(r"#[0-9a-fA-F]{3,6}", text))
@@ -51,7 +58,8 @@ class TheSet(unittest.TestCase):
             self.assertTrue(name.endswith("-symbolic"), name)
 
     def test_shapes_stay_inside_the_grid(self):
-        for name, (category, body) in icons_build.ICONS.items():
+        for name, entry in icons_build.ICONS.items():
+            category, body = entry[0], entry[1]
             for number in re.findall(r"-?[0-9]+(?:\.[0-9]+)?", body):
                 value = float(number)
                 self.assertTrue(-0.01 <= value <= 16.01, "%s: %s is off the grid" % (name, number))
@@ -69,7 +77,7 @@ class TheTheme(unittest.TestCase):
 
     def test_every_category_directory_is_declared(self):
         index = (THEME / "index.theme").read_text(encoding="utf-8")
-        for category in {c for c, _ in icons_build.ICONS.values()}:
+        for category in {entry[0] for entry in icons_build.ICONS.values()}:
             self.assertIn("[scalable/%s]" % category, index)
 
     def test_every_directory_the_theme_has_is_declared(self):
