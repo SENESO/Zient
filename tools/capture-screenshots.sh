@@ -222,7 +222,7 @@ while [ "$SECONDS" -lt "$deadline" ]; do
                 # under the plain names never happened, and the click below
                 # never ran in two runs running.
                 case "$name" in
-                    1-firstrun*|2-desktop*|8-blur-over-window*)
+                    1-firstrun*|2-desktop*|8-blur-over-window*|3-files*)
                         if [ -s "$OUT_DIR/stage-$name.png" ]; then
                             cp "$OUT_DIR/stage-$name.png" "$OUT_DIR/$name.png"
                         fi
@@ -249,6 +249,29 @@ while [ "$SECONDS" -lt "$deadline" ]; do
                                 monitor_cmd 'mouse_button 0' >/dev/null
                                 sleep 1
                             fi
+                            # The application grid, from the launcher's own
+                            # click: the one picture that shows which icons the
+                            # system draws rather than saying so.
+                            launcher=$(cat "$SHARE/dock-geometry.txt" 2>/dev/null || true)
+                            say "launcher at ${launcher:-unknown}"
+                            if [ -n "${launcher:-}" ]; then
+                                monitor_cmd "mouse_move ${launcher}" >/dev/null
+                                monitor_cmd 'mouse_button 1' >/dev/null
+                                monitor_cmd 'mouse_button 0' >/dev/null
+                                sleep 3
+                                shot "app-grid.png" 1 1 || true
+                                monitor_cmd 'sendkey esc' >/dev/null
+                                sleep 2
+                            fi
+                            # The dock under the pointer, so the magnification
+                            # the extension has had since run 101 is finally in
+                            # a picture instead of in a claim.
+                            say "dock magnification: $(monitor_cmd 'mouse_move 640 745' | tr '\n' ' ')"
+                            sleep 1
+                            shot "dock-magnified.png" 1 1 || true
+                            monitor_cmd 'mouse_move 200 400' >/dev/null
+                            sleep 1
+                            : > "$SHARE/desktop-extra.done"
                             ;;
                         esac
                         ;;

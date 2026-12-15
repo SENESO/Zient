@@ -210,7 +210,31 @@ sleep 4
 geometry=$(journalctl --user -b --no-pager 2>/dev/null \
     | sed -n 's/.*zient-menubar: control-centre at \([0-9][0-9]*\),\([0-9][0-9]*\).*/\1 \2/p' | tail -1)
 printf '%s\n' "${geometry:-}" > "$SHARE/status-geometry.txt"
+dockgeometry=$(journalctl --user -b --no-pager 2>/dev/null \
+    | sed -n 's/.*zient-dock: launchpad at \([0-9][0-9]*\),\([0-9][0-9]*\).*/\1 \2/p' | tail -1)
+printf '%s\n' "${dockgeometry:-}" > "$SHARE/dock-geometry.txt"
 shot 2-desktop.png
+# The host clicks the control centre, the launcher and the dock from here, so
+# three more pictures come out of the state this desktop is in. Nothing else may
+# open on top of them, so the sequence waits for its marker.
+for _ in $(seq 1 40); do
+    [ -f "$SHARE/desktop-extra.done" ] && break
+    sleep 1
+done
+
+# The file manager, early and on purpose: the same picture later in the sequence
+# came out black in run 162 - one distinct colour, no window - and the file
+# manager is the frame that shows a window at all, with its sidebar, its toolbar
+# height and its traffic lights.
+stage "open-files-early"
+pkill -f '^nautilus' 2>/dev/null || true
+sleep 2
+GSK_RENDERER=cairo LIBGL_ALWAYS_SOFTWARE=1 \
+    nautilus --new-window "$HOME" >>"$SHARE/nautilus.txt" 2>&1 &
+sleep 12
+shot 3-files.png
+pkill -f '^nautilus' 2>/dev/null || true
+sleep 2
 
 # The store, started here rather than by the session, and photographed once it
 # has drawn.

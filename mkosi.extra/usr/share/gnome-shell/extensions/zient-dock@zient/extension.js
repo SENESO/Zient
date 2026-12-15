@@ -314,6 +314,20 @@ class ZientDock {
         button.connect('clicked', () => this._openLaunchpad());
         this._container.add_child(button);
         this._items.push({app: null, button, icon, dot: null, width: BASE});
+
+        /* Where the launcher landed, so the capture can click it and photograph
+         * the application grid. The same reason the control centre logs its
+         * own centre: a picture of the grid is the only thing that answers
+         * "which icons does this system actually draw", and the host can only
+         * click what it can find. */
+        button.connect('notify::allocation', () => {
+            if (this._loggedLaunchpad || !button.mapped)
+                return;
+            this._loggedLaunchpad = true;
+            const [x, y] = button.get_transformed_position();
+            log(`zient-dock: launchpad at ${Math.round(x + button.width / 2)},` +
+                `${Math.round(y + button.height / 2)}`);
+        });
     }
 
     _addApp(app) {
