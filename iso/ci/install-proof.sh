@@ -21,6 +21,13 @@ VMCTL="python3 $HERE/vmctl.py"
 
 ISO=""
 OUT=$ROOT/screenshots
+
+# Where the installer's Next button is, in the frame's own pixels. The window
+# sits in the same place every run once it has settled, so this is a position
+# that can be clicked without reading anything. Back is at 710 and Cancel at
+# 1100; Next is the middle of the three.
+NEXT_X=${NEXT_X:-1017}
+NEXT_Y=${NEXT_Y:-669}
 DISK=""
 MEMORY=4096
 CPUS=2
@@ -81,34 +88,39 @@ advance() {
     # do that, which is why it is a flag and not the default.
     if ! $VMCTL clicktext --qmp "$QMP" --text "$wanted" --clicks 3 --retry 24 --wait 5; then
         # The button can be on screen and still unreadable: tesseract read it as
-        # "ert" in run 52 and could not read it at all in run 59.
-        #
-        # The button's own accelerator, not Enter. Every button in this
-        # installer has an underlined letter - Next is Alt+N - and an
-        # accelerator reaches the button whatever widget holds the focus.
-        # Enter does not: run 58 pressed Escape then Enter on the location page
-        # and Enter went into the region list that had the focus, opening it, so
-        # the walk sat there and 4-disk.png is that page with the list dropped
-        # down. Run 59 could not read the word "Next" at all, on any page, so
-        # this is the way forward that does not depend on reading anything.
+        # "ert" in run 52, could not read it at all in run 59, and in run 60 read
+        # it at confidence 92 one step after failing to read it on the same page.
         before=$($VMCTL ocr --qmp "$QMP" 2>/dev/null | sort | md5sum)
-        say "'$wanted' is not readable on screen; pressing Escape and Alt+N for $name"
-        $VMCTL key --qmp "$QMP" --keys esc >/dev/null 2>&1 || true
-        sleep 1
-        $VMCTL key --qmp "$QMP" --keys alt,n || {
-            $VMCTL ocr --qmp "$QMP" > "$OUT/failed-$name.txt" 2>&1 || true
-            die "could not reach $name; see $OUT/failed-$name.txt"
-        }
-        sleep 3
-        after=$($VMCTL ocr --qmp "$QMP" 2>/dev/null | sort | md5sum)
-        if [ "$before" = "$after" ]; then
-            # Alt+N did not move it either. Enter is still worth one press on a
-            # page whose focus is not in a list.
-            say "Alt+N did not turn the page; pressing Enter as well"
-            $VMCTL key --qmp "$QMP" --keys ret || {
+        # Click where the button is. The word is the unreliable part, not the
+        # button: run 60 could not read "Next" on the location page for two
+        # minutes, and one step later read it on that same page at confidence 92
+        # and clicked it successfully. The window has been in the same place in
+        # every frame since it settled - top edge at y=140, buttons from y=652 to
+        # 682 - and Next is the middle of the three at x=1017.
+        say "'$wanted' is not readable on screen; clicking where the button is"
+        changed=0
+        for press in 1 2 3; do
+            $VMCTL click --qmp "$QMP" --x "$NEXT_X" --y "$NEXT_Y" >/dev/null 2>&1 || true
+            sleep 2
+            after=$($VMCTL ocr --qmp "$QMP" 2>/dev/null | sort | md5sum)
+            if [ "$before" != "$after" ]; then
+                say "the page changed after pressing at $NEXT_X,$NEXT_Y"
+                changed=1
+                break
+            fi
+            say "press $press at $NEXT_X,$NEXT_Y did not turn the page"
+        done
+        if [ "$changed" != "1" ]; then
+            # Nothing on the pointer or the reading worked. The button's own
+            # accelerator is the last way that does not depend on either.
+            say "pressing Escape and Alt+N for $name"
+            $VMCTL key --qmp "$QMP" --keys esc >/dev/null 2>&1 || true
+            sleep 1
+            $VMCTL key --qmp "$QMP" --keys alt,n || {
                 $VMCTL ocr --qmp "$QMP" > "$OUT/failed-$name.txt" 2>&1 || true
                 die "could not reach $name; see $OUT/failed-$name.txt"
             }
+            sleep 3
         fi
     fi
     sleep 3
