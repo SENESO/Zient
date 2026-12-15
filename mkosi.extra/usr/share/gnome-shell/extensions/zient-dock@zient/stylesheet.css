@@ -4,9 +4,12 @@
    sharp and legible (run 111's frame), which is what makes a dock look cheap.
    Blur my Shell cannot help here - its dash-to-dock component hooks Ubuntu's
    dash, and this extension hides that dash and draws its own strip - so the
-   fill carries the job alone. */
+   fill carries the job alone. 0.88 kept the words out but read as a solid slab
+   (run 113's frame): the wallpaper's colour was not perceptible through it.
+   0.84 is the trade - the wallpaper tints the strip, and a window's text behind
+   it is dimmed to a suggestion rather than a word. */
 .zient-dock {
-  background-color: rgba(18, 22, 31, 0.88);
+  background-color: rgba(18, 22, 31, 0.84);
   border: 1px solid rgba(255, 255, 255, 0.12);
   border-radius: 22px;
   padding: 8px 12px;

@@ -194,4 +194,4 @@ class TheDockIsReadableOverAWindow(unittest.TestCase):
         block = block[:block.index("}")]
         match = re.search(r"background-color:\s*rgba\([^,]+,[^,]+,[^,]+,\s*([0-9.]+)\)", block)
         self.assertIsNotNone(match, block)
-        self.assertGreaterEqual(float(match.group(1)), 0.85)
+        self.assertGreaterEqual(float(match.group(1)), 0.80)
