@@ -181,18 +181,37 @@ class TheWorkflow(unittest.TestCase):
         self.assertNotIn("push origin main", body)
         self.assertIn("x-access-token", body)
 
-    def test_a_refused_push_is_reported_once_and_never_fails_the_job(self):
+    def test_the_three_publish_outcomes_are_three_different_things(self):
         body = PUBLISH.read_text(encoding="utf-8")
+
+        # 1. Nothing to show: no frames, or a frame whose bytes or hash cannot be
+        #    read. The job fails, the branch keeps the last good artefacts, and
+        #    the message names what was wrong.
+        self.assertIn("frames that cannot be read", body)
+        self.assertIn("no frames captured", body)
+        nothing_to_show = body[body.index("if [ -n \"$unreadable\" ]"):]
+        self.assertIn("exit 1", nothing_to_show[:600],
+                      "a publish with nothing to show must fail the job")
+
+        # 2. Nothing new: the tree this run would publish is the tree the branch
+        #    already holds. Reported once and a success - a quiet run is not a
+        #    broken one, and failing it would paint every quiet run red.
+        nothing_new = body[body.index("nothing new to publish"):]
+        self.assertIn("exit 0", nothing_new[:400],
+                      "a publish with nothing new must not fail the job")
+
+        # 3. Refused: auth, a protected branch, a non-fast-forward. The job
+        #    fails and the remote's own words are printed, because a run that
+        #    did not publish did not succeed.
         self.assertIn("403", body)
+        self.assertIn("Workflow permissions", body)
+        self.assertIn('cat "$work/push.err"', body)
+        after_push = body[body.index('if [ "$pushed" = yes ]'):]
+        self.assertIn("exit 1", after_push, "a run that did not publish did not succeed")
+
+        # And a push refused earlier in the same run is not retried or reported
+        # twice, which is what the marker file is for.
         self.assertIn("ci-push-blocked", body)
-        self.assertIn("::warning::", body)
-        # A push that cannot happen is still a success: the run has its
-        # artifact and the log says why. The one failure left is the publish
-        # contradicting its own capture log, which is the silent success that
-        # cost an evening of frames; that path is the only exit 1.
-        self.assertEqual(1, body.count("exit 1"), "an unexpected failure path in the publish")
-        refusal = body[:body.index("exit 1")]
-        self.assertIn("the capture log and the publish disagree", refusal)
 
     def test_the_branch_stays_small(self):
         body = PUBLISH.read_text(encoding="utf-8")
