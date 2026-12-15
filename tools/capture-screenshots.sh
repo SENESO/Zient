@@ -126,7 +126,10 @@ PY
 # launcher and the dock in turn, so every click landed wherever the pointer
 # already was, and status-menu.png was a picture of a menu that never opened.
 # input-send-event addresses the absolute axes in 0..32767, which is the only
-# way to put this pointer somewhere on purpose.
+# way to put this pointer somewhere on purpose - and it exists only in QMP, not
+# in the human monitor: run 190 sent it to the monitor and QEMU answered
+# "unknown command: 'input-send-event'", so no absolute event was ever
+# delivered. The events go over the control socket now.
 #
 # The move is not trusted until the position reads back. `info mice` names the
 # devices but not where the pointer is, so the position comes from QEMU's
@@ -165,17 +168,19 @@ try:
 except Exception:
     raise SystemExit(0)
 for mouse in reply.get("return", []):
-    if mouse.get("absolute"):
+    # x and y are optional in the schema: QEMU only fills them in once an
+    # absolute event has been accepted, so a missing pair means the move did
+    # not land rather than a broken reply.
+    if mouse.get("absolute") and "x" in mouse and "y" in mouse:
         print("%d %d" % (round(mouse["x"] * 1279 / 32767), round(mouse["y"] * 799 / 32767)))
         break
 '
 }
 
-pointer_move() {  # x y - sends the move, then proves the pointer arrived
+pointer_move() {  # x y - sends the move over QMP, then proves the pointer arrived
     px=$(( $1 * 32767 / 1279 ))
     py=$(( $2 * 32767 / 799 ))
-    monitor_cmd "input-send-event {\"type\":\"abs\",\"data\":{\"axis\":\"x\",\"value\":$px}}"
-    monitor_cmd "input-send-event {\"type\":\"abs\",\"data\":{\"axis\":\"y\",\"value\":$py}}"
+    say "pointer event: $(qmp "{\"execute\":\"input-send-event\",\"arguments\":{\"events\":[{\"type\":\"abs\",\"data\":{\"axis\":\"x\",\"value\":$px}},{\"type\":\"abs\",\"data\":{\"axis\":\"y\",\"value\":$py}}]}}" | cut -c1-160)"
     got=$(pointer_at)
     say "pointer at ${got:-unreadable}, asked for $1 $2"
     case $got in
@@ -198,9 +203,10 @@ pointer_move() {  # x y - sends the move, then proves the pointer arrived
     esac
 }
 
-pointer_click() {
-    monitor_cmd 'input-send-event {"type":"btn","data":{"down":true,"button":"left"}}'
-    monitor_cmd 'input-send-event {"type":"btn","data":{"down":false,"button":"left"}}'
+pointer_click() {  # press and release, apart, because one instant is not a click
+    qmp '{"execute":"input-send-event","arguments":{"events":[{"type":"btn","data":{"down":true,"button":"left"}}]}}' >/dev/null
+    sleep 0.2
+    qmp '{"execute":"input-send-event","arguments":{"events":[{"type":"btn","data":{"down":false,"button":"left"}}]}}' >/dev/null
 }
 
 # A click that leaves the screen unchanged is a failed click, not a menu that is
