@@ -43,6 +43,9 @@ on:
       # unwatched edit would have us reading a frame taken by the old one.
       - "ci/autostart/**"
       - "tools/build-image.sh"
+      # The printout the build runs before mkosi starts. It landed without being
+      # watched here, so the fix that made it run at all queued no build.
+      - "tools/package-list.py"
       - "tools/run-vm.sh"
       - "tools/vm-console.py"
       - "tools/vm-keys.sh"
