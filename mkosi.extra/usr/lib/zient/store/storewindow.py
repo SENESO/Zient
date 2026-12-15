@@ -50,6 +50,87 @@ def control_gap(document):
     return pixels((document.get("space") or {}).get("control-gap"), 8)
 
 
+def work_area(window):
+    """The monitor's usable size in window units, or None.
+
+    The dock and the top bar are taken off here for the same reason window_size
+    takes them off: a zoomed window that reaches the screen's last row puts its
+    content under the dock.
+    """
+    try:
+        display = window.get_display()
+        monitor = display.get_monitor_at_surface(window.get_surface())
+        geometry = monitor.get_geometry()
+        scale = monitor.get_scale_factor() or 1
+        return (int(geometry.width / scale), int(geometry.height / scale) - 230)
+    except Exception:
+        return None
+
+
+def zoom(window):
+    """macOS zoom: grow to the window's own best size, or go back to the size it had.
+
+    The best size is the content's natural request, clamped to the monitor's
+    usable area, and never smaller than the window already is. GTK's green
+    button maximises instead, which covers the screen and the dock with it.
+    """
+    if getattr(window, "_zient_zoomed", False):
+        width, height = window._zient_zoom_restore
+        try:
+            if window.is_maximized():
+                window.unmaximize()
+        except Exception:
+            pass
+        window.set_default_size(width, height)
+        window._zient_zoomed = False
+        return
+    width, height = window.get_width(), window.get_height()
+    try:
+        natural = window.get_preferred_size()[1]
+        target_width = max(width, natural.width)
+        target_height = max(height, natural.height)
+    except Exception:
+        target_width, target_height = width, height
+    area = work_area(window)
+    if area is not None:
+        target_width = min(target_width, area[0])
+        target_height = min(target_height, area[1])
+    window._zient_zoom_restore = (width, height)
+    window._zient_zoomed = True
+    window.set_default_size(target_width, target_height)
+
+
+def wire_zoom(window, header, Gtk, Gio):
+    """The green light and a double-click on the title bar both zoom.
+
+    The button is pointed at an action of ours rather than left with GTK's
+    maximise: a handler added afterwards cannot stop the one already connected,
+    so the action name is what changes.
+    """
+    action = Gio.SimpleAction.new("zoom", None)
+    action.connect("activate", lambda *_args: zoom(window))
+    window.add_action(action)
+
+    controls = window_controls(header)
+    if controls is not None:
+        child = controls.get_first_child()
+        while child is not None:
+            name = child.get_action_name() or ""
+            if name.endswith(".maximize"):
+                child.set_action_name("win.zoom")
+            child = child.get_next_sibling()
+
+    gesture = Gtk.GestureClick()
+    gesture.set_button(1)
+
+    def on_pressed(_gesture, count, _x, _y):
+        if count == 2:
+            zoom(window)
+
+    gesture.connect("pressed", on_pressed)
+    header.add_controller(gesture)
+
+
 def window_controls(header):
     """The traffic lights, wherever the toolkit put them inside the header.
 
@@ -456,6 +537,9 @@ def run(argv=None, catalog_path=None, page=None):
             header, search, title = header_bar(Gtk, control_gap(tokens()))
             _trace("header bar built")
             window.set_titlebar(header)
+            # The green light zooms rather than maximises, and so does a
+            # double-click on the title bar.
+            wire_zoom(window, header, Gtk, Gio)
 
             def set_title(text):
                 """The window's name in the toolbar. Not window.set_title: the

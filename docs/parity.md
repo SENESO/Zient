@@ -26,9 +26,9 @@ that would carry it. Nothing in this file is a promise about when.
 | Close, minimise, zoom buttons at the left | present | Three 12 pt circles, seen in every store frame. |
 | Red closes the window | present | GTK's own control. |
 | Yellow minimises | present | GTK's own control. |
-| Green zooms to the window's best size | missing | Ours: the control must zoom rather than maximise. |
+| Green zooms to the window's best size | unverified | Built: the button is repointed at our own zoom action, which grows to the content's natural size clamped to the work area. No frame has shown it yet. |
 | Green in full-screen mode | missing | macOS toggles full screen from the same control. |
-| Double-click the title bar zooms | missing | GTK maximises on double-click. |
+| Double-click the title bar zooms | unverified | Built: a double-click gesture on the header calls the same zoom. No frame has shown it yet. |
 | Drag the title bar to move | present | GTK default. |
 | Drag any window edge to resize | present | GTK default. |
 | Option-drag a window edge resizes from the centre | missing | Ours. |

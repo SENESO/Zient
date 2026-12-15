@@ -561,3 +561,67 @@ class TheHomeShelf(unittest.TestCase):
 
     def test_a_search_finds_apps(self):
         self.assertTrue(view.cards(catalog, None, "craft"))
+
+
+class Zoom(unittest.TestCase):
+    """The green light zooms to the window's best size; it does not maximise.
+
+    macOS grows a window to what its content wants and leaves the screen's edge
+    alone; GTK's maximise covers everything including the dock. Both the green
+    button and a double-click on the title bar call this.
+    """
+
+    class FakeWindow:
+        def __init__(self, width, height, natural):
+            self.width, self.height = width, height
+            self.natural = natural
+            self.size = (width, height)
+            self.maximized = False
+
+        def get_width(self):
+            return self.width
+
+        def get_height(self):
+            return self.height
+
+        def get_preferred_size(self):
+            class Requisition:
+                pass
+
+            requisition = Requisition()
+            requisition.width, requisition.height = self.natural
+            return requisition, requisition
+
+        def get_display(self):
+            raise RuntimeError("no display in a test")
+
+        def set_default_size(self, width, height):
+            self.size = (width, height)
+
+        def is_maximized(self):
+            return self.maximized
+
+        def unmaximize(self):
+            self.maximized = False
+
+    def test_zoom_grows_to_the_content_and_back(self):
+        fake = self.FakeWindow(800, 600, (900, 700))
+        window.zoom(fake)
+        self.assertEqual(fake.size, (900, 700))
+        window.zoom(fake)
+        self.assertEqual(fake.size, (800, 600))
+
+    def test_zoom_never_shrinks_a_window(self):
+        fake = self.FakeWindow(1000, 800, (700, 500))
+        window.zoom(fake)
+        self.assertEqual(fake.size, (1000, 800))
+
+    def test_zoom_is_clamped_to_the_work_area(self):
+        fake = self.FakeWindow(800, 600, (4000, 3000))
+        original = window.work_area
+        window.work_area = lambda _window: (1280, 570)
+        try:
+            window.zoom(fake)
+        finally:
+            window.work_area = original
+        self.assertEqual(fake.size, (1280, 570))
