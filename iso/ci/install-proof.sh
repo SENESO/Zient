@@ -220,7 +220,12 @@ say "account"
 # photographs the partition page as 4-disk.png and then tries to type a name
 # into it - which is what run 57's "could not type into 'name'" was, on a run
 # that had not even left the welcome page.
-advance 5-account.png "Repeat"
+# The marker is the third question on the Users page, not the "Repeat
+# Password" placeholder: that placeholder is drawn greyed until a login name
+# exists, and tesseract does not read it at all (run 63's dump of the page it
+# could not recognise is the Users page, with every question on it but no
+# "Repeat").
+advance 5-account.png "computer?"
 fill "your" "$FULLNAME"
 fill_secret "Password" "$PASSWORD"
 fill_secret "Confirm" "$PASSWORD"
