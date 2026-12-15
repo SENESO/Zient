@@ -84,12 +84,75 @@ def darkened(colour, floor=CONTRAST_FLOOR):
     return (red, green, blue, 255)
 
 
+def corners_are_clear(artwork):
+    """True when the artwork's own corners are transparent.
+
+    Most program icons are already a rounded square on a transparent canvas.
+    Whatever we fill behind one shows in the corner wedge its own corner leaves,
+    so the colour we choose there is the one that has to look right.
+    """
+    artwork = artwork.convert("RGBA")
+    width, height = artwork.size
+    pixels = artwork.load()
+    inset = max(1, min(width, height) // 32)
+    for x, y in ((inset, inset), (width - 1 - inset, inset),
+                 (inset, height - 1 - inset), (width - 1 - inset, height - 1 - inset)):
+        if pixels[x, y][3] > 200:
+            return False
+    return True
+
+
+def edge_colour(artwork):
+    """The colour of the artwork's own outline, near its corners.
+
+    The wedge a pre-rounded icon leaves in our plate's corner is surrounded by
+    the artwork's edge, so filling with the edge's colour continues the artwork
+    instead of framing it. The dominant colour can come from the middle of the
+    artwork, which then reads as a frame. Sampled from the silhouette itself -
+    the first opaque pixel on each scan line near each corner - and taken as the
+    median channel, so a gradient gives the middle of the gradient rather than
+    whichever end happens to be most common. A flat colour cannot follow a
+    gradient, so a faint tone step stays where the edge is one; that is honest
+    about the artwork.
+    """
+    artwork = artwork.convert("RGBA")
+    width, height = artwork.size
+    pixels = artwork.load()
+    reach = max(2, min(width, height) // 6)
+    samples = []
+
+    for corner_x, corner_y in ((0, 0), (width - 1, 0), (0, height - 1), (width - 1, height - 1)):
+        step_x = 1 if corner_x == 0 else -1
+        step_y = 1 if corner_y == 0 else -1
+        for offset in range(reach):
+            for x in range(corner_x, corner_x + step_x * reach, step_x):
+                pixel = pixels[x, corner_y + step_y * offset]
+                if pixel[3] > 200:
+                    samples.append(pixel[:3])
+                    break
+            for y in range(corner_y, corner_y + step_y * reach, step_y):
+                pixel = pixels[corner_x + step_x * offset, y]
+                if pixel[3] > 200:
+                    samples.append(pixel[:3])
+                    break
+
+    if not samples:
+        return background(artwork)
+    middle = len(samples) // 2
+    channels = [sorted(sample[index] for sample in samples)[middle] for index in range(3)]
+    return darkened(tuple(channels))
+
+
 def plate(artwork, size=iconplate.CANVAS):
     """The artwork centred on its own colour, squared, at `size`."""
     from PIL import Image
 
     artwork = artwork.convert("RGBA")
-    square = Image.new("RGBA", (size, size), background(artwork))
+    # The artwork's own rim colour behind a rounded icon, the dominant colour
+    # behind anything else. The artwork is never enlarged: these are other
+    # people's marks, and cropping one changes it.
+    fill = edge_colour(artwork) if corners_are_clear(artwork) else background(artwork)
+    square = Image.new("RGBA", (size, size), fill)
     ratio = min(size / artwork.width, size / artwork.height)
     scaled = artwork.resize((max(1, round(artwork.width * ratio)),
                              max(1, round(artwork.height * ratio))), Image.LANCZOS)
