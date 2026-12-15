@@ -99,36 +99,31 @@ fi
     printf 'tail of the logs land when the run reaches --final.\n'
 } > "$repo/README.md"
 
+# One commit, every time. Cloning the branch and committing on top kept every
+# run's pictures in its history, and the repository went from 6 MB to 207 MB in
+# two days on a public repo the owner pays to serve. The tree below is exactly
+# what it was; the history is this run and nothing older. status.md is read
+# before this, so a run still adds its stages to one page.
+git -C "$repo" checkout -q --orphan "publish-${RUN:-run}" 2>/dev/null \
+    || git -C "$repo" checkout -q --orphan "publish-$$"
 git -C "$repo" add -A
 if ! git -C "$repo" commit -q -m "run ${RUN:-unknown}: $STAGE" 2>/dev/null; then
     say "nothing changed to publish for $STAGE"
     exit 0
 fi
 
-# The installer workflow publishes to this same branch, so a push that lands
-# while it is publishing is rejected as non-fast-forward and the loser loses its
-# pictures. Run 87's screenshots went that way at 14:05. A rejection like that
-# is a race, not a permission problem: rebase onto what landed and try again.
+# The branch is rebuilt, not appended to, so this is a force push: the old tip
+# is the run before this one and keeping it is the thing being fixed. A failure
+# here is a permission or a network problem rather than a race, so it is retried
+# a few times and then reported rather than rebased around.
 pushed=no
 attempt=1
-while [ "$attempt" -le 6 ]; do
-    if git -C "$repo" push origin "HEAD:$BRANCH" 2>"$work/push.err"; then
+while [ "$attempt" -le 4 ]; do
+    if git -C "$repo" push --force origin "HEAD:$BRANCH" 2>"$work/push.err"; then
         pushed=yes
         break
     fi
-    if ! grep -qiE "rejected|non-fast-forward|fetch first|stale info" "$work/push.err"; then
-        break
-    fi
-    say "push rejected by a concurrent publisher, rebasing and retrying ($attempt)"
-    git -C "$repo" fetch -q origin "$BRANCH" || true
-    if ! git -C "$repo" rebase -q "origin/$BRANCH" >/dev/null 2>&1; then
-        # Both runs touched the same status files. Keep this run's tree and put
-        # it on top of what landed; the newer run's numbers are the ones worth
-        # keeping anyway.
-        git -C "$repo" rebase --abort >/dev/null 2>&1 || true
-        git -C "$repo" reset -q --soft "origin/$BRANCH" || true
-        git -C "$repo" commit -q -m "run ${RUN:-unknown}: $STAGE" || true
-    fi
+    say "push to $BRANCH failed ($attempt): $(tr '\n' ' ' < "$work/push.err" | cut -c1-200)"
     attempt=$((attempt + 1))
     sleep $((attempt * 2))
 done
