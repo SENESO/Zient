@@ -390,6 +390,14 @@
           "size_is_lower_bound": {
             "type": "boolean",
             "description": "The route installs a metapackage, so the real size is larger than the number."
+          },
+          "desktop": {
+            "type": "string",
+            "description": "The desktop file that belongs to this application, resolved where the packages are installed. The store reads the program's icon from it."
+          },
+          "no_icon": {
+            "type": "boolean",
+            "description": "True for an entry that ships no desktop file and therefore no icon of its own: a command-line tool or a language runtime. The store shows the neutral placeholder for it, and the build does not fail on it."
           }
         },
         "if": {
