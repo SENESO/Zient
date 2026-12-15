@@ -81,62 +81,33 @@ shot() {
 # Click the word, and say what is on screen afterwards. Every screen in the
 # sequence is followed by a photo, so the log and the pictures line up.
 advance() {
-    wanted=$1
-    name=$2
-    # --clicks 3 asks vmctl to check that the page actually turned, and to press
-    # again where the word has moved if it did not. A click into a field must not
-    # do that, which is why it is a flag and not the default.
-    if ! $VMCTL clicktext --qmp "$QMP" --text "$wanted" --clicks 3 --retry 24 --wait 5; then
-        # The button can be on screen and still unreadable: tesseract read it as
-        # "ert" in run 52, could not read it at all in run 59, and in run 60 read
-        # it at confidence 92 one step after failing to read it on the same page.
-        before=$($VMCTL ocr --qmp "$QMP" 2>/dev/null | sort | md5sum)
-        # Click where the button is. The word is the unreliable part, not the
-        # button: run 60 could not read "Next" on the location page for two
-        # minutes, and one step later read it on that same page at confidence 92
-        # and clicked it successfully. The window has been in the same place in
-        # every frame since it settled - top edge at y=140, buttons from y=652 to
-        # 682 - and Next is the middle of the three at x=1017.
-        say "'$wanted' is not readable on screen; clicking where the button is"
-        changed=0
-        for press in 1 2 3; do
-            $VMCTL click --qmp "$QMP" --x "$NEXT_X" --y "$NEXT_Y" >/dev/null 2>&1 || true
+    name=$1
+    marker=$2
+    # The page is confirmed by a word that only that page has, not by "the
+    # screen changed". A page that has not turned still changes: the clock in the
+    # top bar ticks, and the map on the location page redraws. Runs 60, 61 and 62
+    # each published a set of frames one page behind their names because of it.
+    #
+    # "Next" is only ever the button to press, and it is pressed by position
+    # first: it has sat at 1017,669 in every frame since the window settled, and
+    # the word itself is the part tesseract cannot be relied on to read.
+    tries=0
+    while [ "$tries" -lt 8 ]; do
+        if [ -z "$marker" ] || $VMCTL wait-text --qmp "$QMP" --text "$marker" --timeout 6 --wait 2 >/dev/null 2>&1; then
+            say "on the $name page${marker:+ (saw '$marker')}"
             sleep 2
-            after=$($VMCTL ocr --qmp "$QMP" 2>/dev/null | sort | md5sum)
-            if [ "$before" != "$after" ]; then
-                say "the page changed after pressing at $NEXT_X,$NEXT_Y"
-                changed=1
-                break
-            fi
-            say "press $press at $NEXT_X,$NEXT_Y did not turn the page"
-        done
-        if [ "$changed" != "1" ]; then
-            # Nothing on the pointer or the reading worked. The button's own
-            # accelerator is the last way that does not depend on either.
-            say "pressing Escape and Alt+N for $name"
-            $VMCTL key --qmp "$QMP" --keys esc >/dev/null 2>&1 || true
-            sleep 1
-            $VMCTL key --qmp "$QMP" --keys alt,n || {
-                $VMCTL ocr --qmp "$QMP" > "$OUT/failed-$name.txt" 2>&1 || true
-                die "could not reach $name; see $OUT/failed-$name.txt"
-            }
-            sleep 3
+            shot "$name"
+            return 0
         fi
-    fi
-    sleep 3
-    shot "$name"
+        tries=$((tries + 1))
+        if ! $VMCTL clicktext --qmp "$QMP" --text "Next" --clicks 1 --retry 1 --wait 1 >/dev/null 2>&1; then
+            $VMCTL click --qmp "$QMP" --x "$NEXT_X" --y "$NEXT_Y" >/dev/null 2>&1 || true
+        fi
+        sleep 3
+    done
+    $VMCTL ocr --qmp "$QMP" > "$OUT/failed-$name.txt" 2>&1 || true
+    die "could not reach the $name page; see $OUT/failed-$name.txt"
 }
-
-# Fill one field by finding its label and clicking the box beside it. The offset
-# is tried a few times because a form can put its label above the field or to
-# its left, and the only thing that tells the two apart is whether the text
-# appears where it was typed.
-#
-# A password field cannot be checked that way: it draws dots, so what was typed
-# is not on screen to read. Instead the offset that worked for the name field is
-# remembered and reused, because the fields are laid out the same way.
-FIELD_DX=""
-FIELD_DY=""
 
 fill() {
     label=$1
@@ -146,7 +117,7 @@ fill() {
     # which is the row of the next question, and the only reason anything was
     # typed at all is that the login field caught it. The offsets are pairs now,
     # and the first one is straight below.
-    for offset in "0 0" "0 24" "0 44" "120 24" "220 0"; do
+    for offset in "0 24" "0 44" "0 0" "120 24" "220 0"; do
         dx=${offset%% *}
         dy=${offset##* }
         $VMCTL clicktext --qmp "$QMP" --text "$label" --dx "$dx" --dy "$dy" --retry 3 --wait 2 >/dev/null 2>&1 || continue
@@ -235,13 +206,13 @@ shot 1-welcome.png
 
 # --- 2. the questions ------------------------------------------------------
 say "language and location"
-advance "Next" 2-locale.png
+advance 2-locale.png "Zone"
 
 say "keyboard"
-advance "Next" 3-keyboard.png
+advance 3-keyboard.png "model"
 
 say "disk: erase and install, already selected"
-advance "Next" 4-disk.png
+advance 4-disk.png "Erase"
 
 say "account"
 # The partition page comes before this one and its radio is already on "Erase
@@ -249,12 +220,12 @@ say "account"
 # photographs the partition page as 4-disk.png and then tries to type a name
 # into it - which is what run 57's "could not type into 'name'" was, on a run
 # that had not even left the welcome page.
-advance "Next" 5-account.png
-fill "Full" "$FULLNAME"
+advance 5-account.png "Repeat"
+fill "your" "$FULLNAME"
 fill_secret "Password" "$PASSWORD"
 fill_secret "Confirm" "$PASSWORD"
 shot 5-account-filled.png
-advance "Next" 6-summary.png
+advance 6-summary.png ""
 
 # --- 3. the install --------------------------------------------------------
 say "summary: install"
