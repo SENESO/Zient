@@ -234,13 +234,26 @@ def index_icons(directories):
     from PIL import Image
 
     best = {}
+    applications = set()
     for directory in directories:
         for path in pathlib.Path(directory).rglob("*"):
             if not path.is_file():
                 continue
             suffix = path.suffix.lower()
-            if suffix not in (".png", ".svg", ".xpm"):
+            if suffix not in (".png", ".svg"):
                 continue
+            # An app icon is the one in an "apps" directory. Collected here,
+            # during the walk that already visits everything, rather than by a
+            # second pattern that has to guess the theme's directory depth:
+            # run 149's glob "*/apps/*" matched <theme>/apps/<file> and found
+            # nothing, because the real layout is <theme>/<size>/apps/<file>.
+            # An app icon is one in an "apps" directory, or a file sitting
+            # directly in /usr/share/pixmaps: both layouts are real, and the
+            # second is where several packages put the only icon they ship.
+            if path.parent.name == "apps" or (
+                    path.parent.name == "pixmaps"
+                    and path.parent.parent.name == "share"):
+                applications.add(path.stem)
             if suffix == ".svg":
                 area = 10 ** 9          # a vector is the largest there is
             else:
@@ -251,7 +264,7 @@ def index_icons(directories):
                     continue
             if area > best.get(path.stem, (0, None))[0]:
                 best[path.stem] = (area, path)
-    return {name: path for name, (area, path) in best.items()}
+    return {name: path for name, (area, path) in best.items()}, applications
 
 
 def largest(name, index):
@@ -271,13 +284,14 @@ def main(argv):
     directories = [options.icons, options.pixmaps]
     print("indexing %s" % ", ".join(str(directory) for directory in directories),
           flush=True)
-    index = index_icons(directories)
-    print("indexed %d icon names" % len(index), flush=True)
-    names = options.names or sorted(
-        path.stem for directory in directories
-        for path in pathlib.Path(directory).glob("*/apps/*")
-        if path.is_file() and path.suffix.lower() in (".svg", ".png")
-    )
+    index, applications = index_icons(directories)
+    print("indexed %d icon names, %d of them applications"
+          % (len(index), len(applications)), flush=True)
+    names = options.names or sorted(applications)
+    if not names:
+        print("ERROR: no application icons under %s; nothing to mask"
+              % ", ".join(str(directory) for directory in directories))
+        return 1
 
     out = pathlib.Path(options.out)
     written, skipped = 0, []
