@@ -34,6 +34,14 @@ on:
       - "mkosi.repart/**"
       - "mkosi.postinst.chroot"
       - "mkosi.version"
+      # The sandbox tree mkosi reads for apt: the sources, the keyring and the
+      # Mozilla pin. It decides what apt can reach and which firefox the image
+      # gets, so an edit here changes the image and has to rebuild it.
+      - "mkosi.sandbox/**"
+      # The capture's autostart entries, copied into mkosi.extra by the build
+      # step below. An edit here changes what the screenshots show, and an
+      # unwatched edit would have us reading a frame taken by the old one.
+      - "ci/autostart/**"
       - "tools/build-image.sh"
       - "tools/run-vm.sh"
       - "tools/vm-console.py"
@@ -41,6 +49,16 @@ on:
       - "tools/vm-screenshot.sh"
       - "tools/capture-screenshots.sh"
       - "tools/ci-publish.sh"
+      # Staged into the image by ExtraTrees (mkosi.conf) and run there at
+      # post-install: the catalogue resolver, the icon masker, the plate
+      # geometry it imports, and the Colloid installer with its pin. They are
+      # watched for the same reason mkosi.postinst.chroot is - they run inside
+      # the build, and an edit to them changes the image. Not watching them is
+      # why three fixes today appeared not to work: their pushes queued no build.
+      - "tools/catalog-desktop-ids.py"
+      - "tools/iconplate.py"
+      - "tools/mask-app-icons.py"
+      - "tools/colloid/**"
       - ".github/workflows/build-image.yml"
 
 permissions:
