@@ -207,5 +207,36 @@ class MatchingARealProgram(unittest.TestCase):
         self.assertIsNone(self.storeview.match_desktop(entry, self.installed))
 
 
+class TheMaskerSaysWhatItDid(unittest.TestCase):
+    """A mask run that writes nothing must fail, and say what it could not find.
+
+    An icon directory that resolves to nothing fails silently and shows Adwaita
+    for every program; run 101's dock showed exactly that. The build log has to
+    carry the count, and zero has to be an error rather than a quiet success.
+    """
+
+    MASKER = ROOT / "tools/mask-app-icons.py"
+
+    def run_masker(self, icons):
+        import subprocess, sys, tempfile
+        with tempfile.TemporaryDirectory() as out:
+            return subprocess.run(
+                [sys.executable, str(self.MASKER), "--icons", str(icons),
+                 "--pixmaps", str(icons), "--out", out, "nothing-here"],
+                stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+
+    def test_nothing_masked_is_an_error_with_a_reason(self):
+        import tempfile
+        with tempfile.TemporaryDirectory() as empty:
+            result = self.run_masker(empty)
+        self.assertEqual(result.returncode, 1, result.stdout)
+        self.assertIn("nothing was masked", result.stdout)
+
+    def test_the_count_is_printed(self):
+        text = self.MASKER.read_text(encoding="utf-8")
+        self.assertIn("masked %d icons into %s", text)
+        self.assertIn("no file for:", text)
+
+
 if __name__ == "__main__":
     unittest.main()

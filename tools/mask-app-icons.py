@@ -240,7 +240,17 @@ def main(argv):
             directory.mkdir(parents=True, exist_ok=True)
             image.resize((size, size), 1).save(directory / ("%s.png" % name), optimize=True)
         written += 1
-    print("masked %d icons, %d names with no file" % (written, len(skipped)))
+    # Say it in the build log, not just in a directory nobody reads: an icon
+    # directory that resolves to nothing fails silently and shows Adwaita, and
+    # the theme declaring its directories is not proof that anything is in them.
+    print("masked %d icons into %s; %d names had no file to mask"
+          % (written, out, len(skipped)))
+    if skipped:
+        print("  no file for: %s" % ", ".join(skipped[:20]))
+    if written == 0:
+        print("ERROR: nothing was masked, so every program would fall back to "
+              "Adwaita; refusing to finish quietly")
+        return 1
     return 0
 
 
