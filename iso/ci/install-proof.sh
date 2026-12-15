@@ -297,17 +297,32 @@ say "account"
 # "Repeat").
 advance 5-account.png "computer?"
 fill_at "name" "$NAME_X" "$NAME_Y" "$FULLNAME" || fill "your" "$FULLNAME"
-fill_secret_at "password" "$PASS_X" "$PASS_Y" "$PASSWORD" || fill_secret "Password" "$PASSWORD"
-# The second box is labelled "Repeat Password", not "Confirm". Run 64 filled the
-# name and the first password and then died looking for a field called Confirm,
-# which this page has never had.
-# Tab, not a second click. Run 72 clicked the second password box at 550,388
-# and its text did not arrive: the page said "Your passwords do not match" with
-# the first box full and the second empty. Tab moves to the next field in the
-# form whatever the pixels say.
+# Tab through the rest of the form, not a click on each box.
+#
+# The password boxes are disabled until the login name has been set, and a click
+# on a disabled box does nothing at all - the focus stays where it was. Run 81
+# clicked the password box at 378,388, the focus never left the name field, and
+# the password replaced the name: the frame reads "zient-installer-proof-42"
+# where the name should be, with the login name derived from it as "zie".
+#
+# Tab walks the form in its own order - login name, computer name, password,
+# repeat password - whatever is enabled and wherever the boxes are drawn.
+$VMCTL key --qmp "$QMP" --keys tab >/dev/null 2>&1 || true
+$VMCTL key --qmp "$QMP" --keys tab >/dev/null 2>&1 || true
 $VMCTL key --qmp "$QMP" --keys tab >/dev/null 2>&1 || true
 $VMCTL type --qmp "$QMP" --text "$PASSWORD"
-say "typed the password again into the field after Tab"
+say "typed the password into the third field after the name"
+$VMCTL key --qmp "$QMP" --keys tab >/dev/null 2>&1 || true
+$VMCTL type --qmp "$QMP" --text "$PASSWORD"
+say "typed the password again into the field after it"
+# The page says "Password is too short" while a password box is empty or short.
+# If it still says so, the typing did not land and the walk should say that here
+# rather than fail three steps later on a Summary page that cannot be left.
+if $VMCTL ocr --qmp "$QMP" 2>/dev/null | grep -qi 'too short'; then
+    $VMCTL ocr --qmp "$QMP" > "$OUT/failed-password.txt" 2>&1 || true
+    shot 5-account-password-failed.png
+    die "the password did not reach its box; see 5-account-password-failed.png"
+fi
 shot 5-account-filled.png
 advance 6-summary.png ""
 
