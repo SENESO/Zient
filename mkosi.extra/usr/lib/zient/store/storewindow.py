@@ -381,17 +381,15 @@ def run(argv=None, catalog_path=None, page=None):
             stack = Gtk.Stack()
             split.set_end_child(stack)
 
-            # A grid with three columns, not a flow box. The flow box decides how
-            # many fit from the width it measures, and in run 112 and run 114 it
-            # measured two in a pane that holds three, whatever the card asked
-            # for; the shelf is three wide by design, so it is three wide here.
-            flow = Gtk.Grid()
-            flow.set_column_homogeneous(True)
-            flow.set_row_spacing(12)
-            flow.set_column_spacing(12)
-            flow.set_margin_top(4)
-            flow.set_margin_bottom(4)
-            flow.zient_columns = 3
+            # The home page is a shelf, not a grid. Run 120's store was eighteen
+            # tiles of identical size and weight under no headings at all, which
+            # gives the eye nowhere to land and reads as a list of files. This
+            # is one thing put forward, then rows under headings.
+            flow = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8)
+            flow.set_margin_top(12)
+            flow.set_margin_bottom(24)
+            flow.set_margin_start(16)
+            flow.set_margin_end(16)
             grid_scroll = Gtk.ScrolledWindow()
             grid_scroll.add_css_class("zient-content-pane")
             grid_scroll.set_child(flow)
@@ -518,58 +516,91 @@ def run(argv=None, catalog_path=None, page=None):
 
             section_names = {row["id"]: row["name"] for row in storeview.section_rows(catalog)}
 
+            def card_tile(card, size):
+                tile = Gtk.Image.new_from_icon_name(card["icon"])
+                tile.set_pixel_size(size)
+                tile.set_halign(Gtk.Align.START)
+                return tile
+
+            def card_button(card, role="small"):
+                """One card. The hero carries the weight; the rest are quiet.
+
+                A card's shape follows its job: the featured one has room for a
+                summary and shows its action, a shelf card is a tile with two
+                lines under it, and both give the text the width of the card
+                rather than squeezing it beside the icon.
+                """
+                box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6)
+                if role == "hero":
+                    top = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=14)
+                    top.append(card_tile(card, 72))
+                    text = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2)
+                    text.set_valign(Gtk.Align.CENTER)
+                    text.set_hexpand(True)
+                    name = Gtk.Label(label=card["title"], xalign=0)
+                    name.add_css_class("title-3")
+                    text.append(name)
+                    sub = Gtk.Label(label=card["subtitle"], xalign=0)
+                    sub.add_css_class("dim-label")
+                    text.append(sub)
+                    top.append(text)
+                    box.append(top)
+                    summary = Gtk.Label(label=card["summary"], xalign=0, wrap=True)
+                    summary.set_lines(2)
+                    summary.set_ellipsize(Pango.EllipsizeMode.END)
+                    box.append(summary)
+                    action = Gtk.Label(label=_("Details"), xalign=0)
+                    action.add_css_class("zient-card-action")
+                    box.append(action)
+                else:
+                    box.append(card_tile(card, 40))
+                    name = Gtk.Label(label=card["title"], xalign=0)
+                    name.add_css_class("heading")
+                    name.set_ellipsize(Pango.EllipsizeMode.END)
+                    box.append(name)
+                    sub = Gtk.Label(label=card["subtitle"], xalign=0)
+                    sub.add_css_class("dim-label")
+                    sub.set_ellipsize(Pango.EllipsizeMode.END)
+                    box.append(sub)
+
+                button = Gtk.Button()
+                button.add_css_class("zient-card")
+                if role == "hero":
+                    button.add_css_class("zient-card-hero")
+                button.set_child(box)
+                button.connect("clicked", lambda _b, app_id=card["id"]: show_detail(app_id))
+                return button
+
             def refresh():
                 set_title(section_names.get(state["section"], _("All apps")))
                 while (child := flow.get_first_child()) is not None:
                     flow.remove(child)
-                placed = 0
-                for card in storeview.cards(catalog, state["section"], state["term"] or None):
-                    # A macOS App Store card is one click target: the tile, the name
-                    # and the action belong to the same thing. Run 109's frame had a
-                    # Details button on every card, twelve identical pills in a grid,
-                    # which made the store read as a table rather than as a shelf. The
-                    # card is the button now, and the word appears on hover.
-                    box = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=12)
 
-                    tile = Gtk.Image.new_from_icon_name(card["icon"])
-                    # 40 rather than 44: at three columns the width is the scarce
-                    # thing, and four pixels of tile buy a word of subtitle.
-                    tile.set_pixel_size(40)
-                    tile.set_valign(Gtk.Align.CENTER)
-                    box.append(tile)
+                if not state["section"] and not state["term"]:
+                    featured = storeview.featured(catalog)
+                    if featured:
+                        shelf = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=12)
+                        hero = card_button(featured[0], "hero")
+                        hero.set_hexpand(True)
+                        shelf.append(hero)
+                        side = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12)
+                        side.set_size_request(236, -1)
+                        for card in featured[1:3]:
+                            side.append(card_button(card, "small"))
+                        shelf.append(side)
+                        flow.append(shelf)
 
-                    text = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2)
-                    text.set_hexpand(True)
-                    text.set_valign(Gtk.Align.CENTER)
-                    name = Gtk.Label(label=card["title"], xalign=0)
-                    name.add_css_class("heading")
-                    name.set_ellipsize(Pango.EllipsizeMode.END)
-                    text.append(name)
-                    sub = Gtk.Label(label=card["subtitle"], xalign=0)
-                    sub.add_css_class("dim-label")
-                    sub.set_ellipsize(Pango.EllipsizeMode.END)
-                    text.append(sub)
-                    box.append(text)
-
-                    action = Gtk.Label(label=_("Details"))
-                    action.add_css_class("zient-card-action")
-                    action.set_valign(Gtk.Align.CENTER)
-                    box.append(action)
-
-                    target = Gtk.Button()
-                    # The width goes on the button, because the button is what the
-                    # flow box measures: the request used to sit on the box inside
-                    # it, and the button's own padding pushed three columns over
-                    # the pane's width, so the grid stayed at two.
-                    target.set_size_request(220, -1)
-                    target.add_css_class("zient-card")
-                    target.set_valign(Gtk.Align.CENTER)
-                    target.set_child(box)
-                    target.set_tooltip_text(_("Open the details for %s") % card["title"])
-                    target.connect("clicked", lambda _b, app_id=card["id"]: show_detail(app_id))
-                    flow.attach(target, placed % flow.zient_columns,
-                                placed // flow.zient_columns, 1, 1)
-                    placed += 1
+                for row_data in storeview.home_sections(catalog, state["section"], state["term"]):
+                    heading = Gtk.Label(label=row_data["name"], xalign=0)
+                    heading.add_css_class("title-2")
+                    heading.set_margin_top(16)
+                    heading.set_margin_bottom(2)
+                    flow.append(heading)
+                    line = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=12)
+                    line.set_homogeneous(True)
+                    for card in row_data["cards"]:
+                        line.append(card_button(card, "small"))
+                    flow.append(line)
 
             def on_search(entry):
                 state["term"] = entry.get_text()
@@ -580,7 +611,7 @@ def run(argv=None, catalog_path=None, page=None):
 
             icons = Gtk.IconTheme.get_for_display(window.get_display())
 
-            def sidebar_row(label_text, candidates, count=None):
+            def sidebar_row(label_text, candidates):
                 """A row is a symbol and a label, the way every row in the study is.
 
                 The first name the icon theme has wins, and the console says which
@@ -597,14 +628,6 @@ def run(argv=None, catalog_path=None, page=None):
                 label = Gtk.Label(label=label_text, xalign=0)
                 label.set_hexpand(True)
                 line.append(label)
-                if count is not None:
-                    # Bare "(12)" in the label's own weight was the cheapest thing
-                    # in run 109's frame. The number is a chip now, or it is not
-                    # there at all.
-                    chip = Gtk.Label(label="%d" % count)
-                    chip.add_css_class("zient-count")
-                    chip.set_valign(Gtk.Align.CENTER)
-                    line.append(chip)
                 row.set_child(line)
                 # Through the trace, not only stderr: run 112's photograph shows
                 # two icons that read as smudges and no published line saying
@@ -624,7 +647,9 @@ def run(argv=None, catalog_path=None, page=None):
                 sidebar.append(row)
                 row.handler = handler
             for row_data in storeview.section_rows(catalog):
-                row = sidebar_row(row_data["name"], row_data["icon"], row_data["count"])
+                # No counts: a list of categories with numbers beside them reads
+                # as Settings. A store's sidebar is a set of places to go.
+                row = sidebar_row(row_data["name"], row_data["icon"])
                 row.section = row_data["id"]
                 sidebar.append(row)
 

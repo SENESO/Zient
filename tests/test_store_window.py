@@ -409,9 +409,9 @@ class TheCardGrid(unittest.TestCase):
     SOURCE = (STORE_DIR / "storewindow.py").read_text(encoding="utf-8")
 
     def test_the_card_is_the_click_target(self):
-        self.assertIn("target = Gtk.Button()", self.SOURCE)
-        self.assertIn('target.add_css_class("zient-card")', self.SOURCE)
-        self.assertIn("target.set_child(box)", self.SOURCE)
+        self.assertIn("def card_button(card, role=", self.SOURCE)
+        self.assertIn('button.add_css_class("zient-card")', self.SOURCE)
+        self.assertIn("button.set_child(box)", self.SOURCE)
         self.assertNotIn('Gtk.Button(label=_("Details"))', self.SOURCE)
 
     def test_the_action_shows_on_hover_and_on_keyboard_focus(self):
@@ -420,8 +420,11 @@ class TheCardGrid(unittest.TestCase):
             self.assertIn(".zient-card-action {", css, name)
             self.assertIn(".zient-card:hover .zient-card-action", css, name)
             self.assertIn(".zient-card:focus .zient-card-action", css, name)
-            block = css[css.index(".zient-card-action {"):]
+            block = css[css.index("\n.zient-card-action {"):]
             self.assertIn("opacity: 0;", block[:block.index("}")], name)
+            # The featured card is the exception: its action is always shown,
+            # because it is the one thing the page is putting forward.
+            self.assertIn(".zient-card-hero .zient-card-action", css, name)
 
     def test_the_card_does_not_keep_the_theme_button_fill(self):
         for name in ("zient-overrides-dark.css", "zient-overrides-light.css"):
@@ -429,11 +432,11 @@ class TheCardGrid(unittest.TestCase):
             block = css[css.index(".zient-card {"):]
             self.assertIn("background-image: none;", block[:block.index("}")], name)
 
-    def test_the_section_count_is_a_chip_not_a_parenthesis(self):
-        self.assertIn('chip.add_css_class("zient-count")', self.SOURCE)
+    def test_the_sidebar_carries_no_counts(self):
+        # A list of categories with numbers beside them reads as Settings; the
+        # parent said so about run 120's frame. A store's sidebar is places to go.
         self.assertNotIn('(%d)") % (row_data["name"]', self.SOURCE)
-        css = (ROOT / "mkosi.extra/etc/gtk-4.0/zient-overrides-dark.css").read_text(encoding="utf-8")
-        self.assertIn(".zient-count {", css)
+        self.assertNotIn('chip.add_css_class("zient-count")', self.SOURCE)
 
     def test_the_window_is_sized_to_the_room_it_has(self):
         class Geometry:
@@ -490,10 +493,11 @@ class TheContentPane(unittest.TestCase):
             css = (ROOT / "mkosi.extra/etc/gtk-4.0" / name).read_text(encoding="utf-8")
             self.assertIn(".zient-content-pane {", css, name)
 
-    def test_the_card_width_is_asked_for_on_the_button(self):
-        # The flow box measures the button, not the box inside it.
-        self.assertIn("target.set_size_request(220, -1)", self.SOURCE)
-        self.assertNotIn("box.set_size_request(220, -1)", self.SOURCE)
+    def test_the_shelf_rows_share_their_width(self):
+        # The home page is rows of equal cards under headings now; the width
+        # comes from the row, not from a request on each card.
+        self.assertIn("line.set_homogeneous(True)", self.SOURCE)
+        self.assertNotIn("flow.set_column_homogeneous(True)", self.SOURCE)
 
 
 class TheSubtitle(unittest.TestCase):
@@ -512,3 +516,33 @@ class TheSubtitle(unittest.TestCase):
         self.assertTrue(any("Photo library and raw developer" in line
                             for block in page["blocks"] for line in block["lines"])
                         or page["subtitle"])
+
+
+class TheHomeShelf(unittest.TestCase):
+    """The store's home is a shelf: one thing put forward, then rows under
+    headings. Run 120's grid was eighteen tiles of identical weight with no
+    headings, which is what the parent called a design disaster."""
+
+    def test_the_home_leads_with_a_featured_app(self):
+        featured = view.featured(catalog)
+        self.assertTrue(featured)
+        self.assertLessEqual(len(featured), 3)
+        for card in featured:
+            self.assertTrue(card["title"])
+
+    def test_the_home_is_rows_under_headings(self):
+        rows = view.home_sections(catalog)
+        self.assertGreaterEqual(len(rows), 3)
+        for row in rows:
+            self.assertTrue(row["name"])
+            self.assertLessEqual(len(row["cards"]), 4)
+
+    def test_a_section_choice_is_one_row(self):
+        rows = view.home_sections(catalog, section="graphics")
+        self.assertEqual(len(rows), 1)
+        self.assertTrue(all(card["section"] == "graphics" for card in rows[0]["cards"]))
+
+    def test_a_search_is_one_row_called_results(self):
+        rows = view.home_sections(catalog, term="craft")
+        self.assertEqual(len(rows), 1)
+        self.assertEqual(rows[0]["name"], "Results")

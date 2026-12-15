@@ -138,6 +138,21 @@ def stylesheet(document, mode="light"):
         "  background-color: @zient-content-tint;",
         "}",
         "",
+        # The featured card carries the weight the shelf cards do not: a larger
+        # tile, a summary, and its action always visible rather than on hover.
+        ".zient-card-hero {",
+        "  padding: %s;" % space["surface-pad"],
+        "  background-color: @zient-card-hero-tint;",
+        "}",
+        ".zient-card-hero .zient-card-action {",
+        "  opacity: 1;",
+        "  color: @zient-accent;",
+        "  font-weight: 600;",
+        "}",
+        ".zient-card-hero:hover {",
+        "  box-shadow: %s;" % elevation["e128"],
+        "}",
+        "",
         # A popup button: the current choice as a field with a chevron, the way
         # a Mac draws a menu, rather than a combo with a caret inside the field.
         ".zient-popup-button {",
@@ -758,6 +773,21 @@ def overrides(document, mode="light"):
         ".zient-content-pane {",
         "  background-image: none;",
         "  background-color: @zient-content-tint;",
+        "}",
+        "",
+        # The featured card carries the weight the shelf cards do not: a larger
+        # tile, a summary, and its action always visible rather than on hover.
+        ".zient-card-hero {",
+        "  padding: %s;" % space["surface-pad"],
+        "  background-color: @zient-card-hero-tint;",
+        "}",
+        ".zient-card-hero .zient-card-action {",
+        "  opacity: 1;",
+        "  color: @zient-accent;",
+        "  font-weight: 600;",
+        "}",
+        ".zient-card-hero:hover {",
+        "  box-shadow: %s;" % elevation["e128"],
         "}",
         "",
         # A popup button: the current choice as a field with a chevron, the way

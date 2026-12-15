@@ -154,6 +154,43 @@ def cards(catalog, section=None, term=None):
     return out
 
 
+# The store's home is not a list of everything: it is a shelf with one thing
+# put forward and rows under headings. These are the apps the home page leads
+# with, chosen for what a new machine should show first.
+FEATURED_IDS = ("lightcraft", "designcraft", "soundcraft")
+
+
+def featured(catalog):
+    """The cards the home page puts forward, in order."""
+    by_id = {app["id"]: app for app in catalog["apps"]}
+    chosen = [by_id[app_id] for app_id in FEATURED_IDS if app_id in by_id]
+    if not chosen:
+        chosen = list(catalog["apps"])[:3]
+    return [card for card in cards(catalog) if card["id"] in {a["id"] for a in chosen}]
+
+
+def home_sections(catalog, section=None, term=None, per_section=4):
+    """Rows of cards under headings: what a store shows instead of a flat grid.
+
+    With a search term there is one row and it is called Results. With a
+    section chosen there is one row and it is that section. With neither, every
+    section that has apps gets its row.
+    """
+    import zientstore as store
+
+    if term:
+        found = cards(catalog, section, term)
+        return [{"id": "results", "name": _("Results"), "cards": found}] if found else []
+    rows = []
+    for entry in store.sections(catalog):
+        if section and entry["id"] != section:
+            continue
+        found = cards(catalog, entry["id"])[:per_section]
+        if found:
+            rows.append({"id": entry["id"], "name": entry["title"], "cards": found})
+    return rows
+
+
 def detail(catalog, app_id, locale=None):
     """The detail page for one app, as headings and lines.
 
