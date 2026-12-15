@@ -32,16 +32,23 @@ SECTION_ICONS = {
     "all": ("view-app-grid-symbolic", "application-x-executable-symbolic"),
     "installed": ("system-software-install-symbolic", "application-x-executable-symbolic"),
     "updates": ("software-update-available-symbolic", "view-refresh-symbolic"),
-    "graphics": ("applications-graphics-symbolic", "image-x-generic-symbolic"),
+    # applications-graphics-symbolic is a pen and two tools drawn small: at 16px
+    # in the sidebar it reads as a scribble (run 112's frame). A picture frame
+    # is the same idea in one shape.
+    "graphics": ("image-x-generic-symbolic", "applications-graphics-symbolic"),
     "media": ("media-playback-start-symbolic", "audio-x-generic-symbolic",
               "applications-multimedia-symbolic"),
-    "office": ("x-office-document-symbolic", "text-x-generic-symbolic"),
+    # The document with the badge reads as a page with a smudge on it at this
+    # size; a plain page reads as a page.
+    "office": ("text-x-generic-symbolic", "x-office-document-symbolic"),
     "internet": ("web-browser-symbolic", "network-wireless-symbolic",
                  "applications-internet-symbolic"),
     "development": ("utilities-terminal-symbolic", "text-x-script-symbolic",
                     "applications-development-symbolic"),
     "games": ("applications-games-symbolic", "input-gaming-symbolic"),
-    "utilities": ("applications-utilities-symbolic", "preferences-system-symbolic"),
+    # A wrench and a screwdriver crossed read as a smudge at 16px; the gear is
+    # one shape and is unmistakable.
+    "utilities": ("preferences-system-symbolic", "applications-utilities-symbolic"),
     "education": ("accessories-dictionary-symbolic", "x-office-presentation-symbolic"),
 }
 

@@ -585,8 +585,11 @@ def run(argv=None, catalog_path=None, page=None):
                     chip.set_valign(Gtk.Align.CENTER)
                     line.append(chip)
                 row.set_child(line)
-                print("ZIENT-ICONS %s %s" % (
-                    icon_name, "fallback" if fell_back else "ok"), file=sys.stderr)
+                # Through the trace, not only stderr: run 112's photograph shows
+                # two icons that read as smudges and no published line saying
+                # which names the theme actually gave us.
+                _trace("icon %s %s %s" % (
+                    label_text, icon_name, "fallback" if fell_back else "ok"))
                 return row
 
             all_row = sidebar_row(_("All apps"), storeview.SECTION_ICONS["all"])
