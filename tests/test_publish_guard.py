@@ -58,8 +58,12 @@ class ThePublishGuard(unittest.TestCase):
         self.assertEqual(pushes, "", "it pushed a publish it had just refused")
 
     def test_a_run_that_captured_nothing_leaves_the_last_publish_alone(self):
+        # Two rules that both hold: the branch keeps the last good run, and a
+        # run with nothing to show for itself is red rather than green. The
+        # publish used to exit 0 here, which is how a build with no frames
+        # looked healthy for two runs; it now exits 1 and still pushes nothing.
         result, pushes = self.run_publish([], "zient: capture steps:\nzient:   5-store.png: MISSING\n")
-        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
         self.assertIn("previous publish is left as it was", result.stdout)
         self.assertEqual(pushes, "", "an empty run replaced the branch")
 
