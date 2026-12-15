@@ -352,7 +352,9 @@ say "waiting for the install to finish (this is the long one)"
 # with an eye on the error dialog. Run 75's 7-installing.png is that dialog
 # ("Installation Failed ... rsync failed with error code 127") and the driver
 # read "Done" straight through it and announced the install had finished.
-deadline=$(( $(date +%s) + 2400 ))
+# Fifteen minutes, not forty: the workflow bounds this step at twenty-five, and a
+# wait that outlives the step never gets to photograph anything.
+deadline=$(( $(date +%s) + 900 ))
 finished=0
 while [ "$(date +%s)" -lt "$deadline" ]; do
     if $VMCTL wait-text --qmp "$QMP" --text "Failed" --timeout 4 --wait 2 >/dev/null 2>&1; then
