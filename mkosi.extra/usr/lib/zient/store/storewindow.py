@@ -273,7 +273,10 @@ def window_size(display, fallback=(1000, 680)):
     _trace("screen %dx%d scale %.2f -> %dx%d" % (
         geometry.width, geometry.height, scale, screen_w, screen_h))
     width = min(1080, max(760, screen_w - 200))
-    height = min(720, max(520, screen_h - 190))
+    # The dock is about 90 tall and the top bar 32: a window that stops 130
+    # short of the screen has both clear of it. 190 short was a window with a
+    # gap under it and a home page too tall to fit.
+    height = min(720, max(520, screen_h - 130))
     return width, height
 
 
@@ -421,7 +424,7 @@ def run(argv=None, catalog_path=None, page=None):
             # tiles of identical size and weight under no headings at all, which
             # gives the eye nowhere to land and reads as a list of files. This
             # is one thing put forward, then rows under headings.
-            flow = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6)
+            flow = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4)
             flow.set_margin_top(10)
             flow.set_margin_bottom(12)
             flow.set_margin_start(16)
@@ -569,7 +572,7 @@ def run(argv=None, catalog_path=None, page=None):
                 box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6)
                 if role == "hero":
                     top = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=12)
-                    top.append(card_tile(card, 72))
+                    top.append(card_tile(card, 64))
                     text = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2)
                     text.set_valign(Gtk.Align.CENTER)
                     text.set_hexpand(True)
@@ -648,7 +651,7 @@ def run(argv=None, catalog_path=None, page=None):
                 for row_data in rows:
                     heading = Gtk.Label(label=row_data["name"], xalign=0)
                     heading.add_css_class("title-2")
-                    heading.set_margin_top(10)
+                    heading.set_margin_top(6)
                     heading.set_margin_bottom(0)
                     flow.append(heading)
                     # Four to a row, and a short row keeps the same tile

@@ -253,16 +253,16 @@ class TheResultsBranch(unittest.TestCase):
         # halfway through.
         self.assertIn("return \"$rc\"", self.text)
 
-    def test_it_pushes_before_it_pulls(self):
-        # On the first publish the branch does not exist, and a pull of a branch
-        # that is not there fails. With the pull first, the push never ran and
-        # every run died at its first publish.
-        push = self.text.index('push origin "$BRANCH"')
-        pull = self.text.index('pull --rebase')
-        self.assertLess(push, pull)
+    def test_it_rebuilds_the_branch_rather_than_adding_to_it(self):
+        # The branch used to keep every run's frames in its history and grew to
+        # 101 MB of a 207 MB repository. Each publish now builds one orphan
+        # commit and force-pushes it, so there is nothing to pull and no race to
+        # rebase around.
+        self.assertIn("--orphan", self.text)
+        self.assertIn("push --force", self.text)
+        self.assertNotIn("pull --rebase", self.text)
 
-    def test_it_retries_a_lost_race(self):
-        self.assertIn("--rebase", self.text)
+    def test_it_retries_a_failed_push(self):
         self.assertIn("attempt", self.text)
 
     def test_the_proof_does_not_publish_a_photo_on_a_timer(self):

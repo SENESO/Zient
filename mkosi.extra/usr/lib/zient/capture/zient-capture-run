@@ -208,6 +208,12 @@ pgrep -af zient-store >> "$SHARE/windows.txt" 2>>"$SHARE/trace.txt"
 # 5-store.png that was the early fallback frame, taken before this sequence had
 # even started, and a blank file under the right name is worse than no file.
 stage "store-drawn"
+# Held, not just announced. The host photographs a stage one or two seconds after
+# it sees the line, and run 127's store-drawn, blur-over-window and blur-window-up
+# frames are the same bytes: all three were taken after the maximize, so the
+# picture of the window was a picture of the maximized window. The state has to
+# stand still long enough to be seen.
+sleep 6
 
 # The blur proof, without changing any setting: the dock floats over a window
 # that fills the screen, so whatever the window shows is what the dock has to
