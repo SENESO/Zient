@@ -36,6 +36,12 @@ static-blur=false
 # gets no blur, because blurring it would lower the window's own opacity over
 # the video. Opaque windows cannot be detected, so the known ones are named:
 # upstream's Plank and Conky, plus the video players in our own package set.
+# The dash section of the extension is not set here on purpose, and it is worth
+# writing down why: its keys (dash-to-dock.blur, override-background,
+# style-dash-to-dock) exist and default to on, but they hook Ubuntu's
+# dash-to-dock, and zient-dock@zient hides that dash and draws its own strip.
+# Setting them would change nothing on screen. The dock's own fill is what makes
+# it readable; see extensions/zient-dock@zient/stylesheet.css.
 [org/gnome/shell/extensions/blur-my-shell/applications]
 blur=true
 enable-all=true

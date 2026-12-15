@@ -1,8 +1,12 @@
-/* The strip: a translucent material with rounded corners and a shadow, the
-   shape macOS gives the dock. The alpha is low on purpose; the wallpaper is
-   meant to be visible through it. */
+/* The strip: a material with rounded corners and a shadow, the shape macOS
+   gives the dock. The wallpaper is still meant to be sensed through it, but
+   not read: at 0.62 the words of a window behind the dock came through it
+   sharp and legible (run 111's frame), which is what makes a dock look cheap.
+   Blur my Shell cannot help here - its dash-to-dock component hooks Ubuntu's
+   dash, and this extension hides that dash and draws its own strip - so the
+   fill carries the job alone. */
 .zient-dock {
-  background-color: rgba(18, 22, 31, 0.62);
+  background-color: rgba(18, 22, 31, 0.88);
   border: 1px solid rgba(255, 255, 255, 0.12);
   border-radius: 22px;
   padding: 8px 12px;

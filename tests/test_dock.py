@@ -178,3 +178,20 @@ console.log(JSON.stringify({
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TheDockIsReadableOverAWindow(unittest.TestCase):
+    """Run 111's blur frame: the words of the window behind the dock read
+    straight through it. Blur my Shell's dash component cannot help, because it
+    hooks Ubuntu's dash and zient-dock hides that dash."""
+
+    CSS = (ROOT / "mkosi.extra/usr/share/gnome-shell/extensions/zient-dock@zient/stylesheet.css")
+
+    def test_the_strip_is_opaque_enough_to_keep_words_out(self):
+        import re
+        text = self.CSS.read_text(encoding="utf-8")
+        block = text[text.index(".zient-dock {"):]
+        block = block[:block.index("}")]
+        match = re.search(r"background-color:\s*rgba\([^,]+,[^,]+,[^,]+,\s*([0-9.]+)\)", block)
+        self.assertIsNotNone(match, block)
+        self.assertGreaterEqual(float(match.group(1)), 0.85)
