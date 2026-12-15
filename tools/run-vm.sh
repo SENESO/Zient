@@ -24,6 +24,7 @@ HEADLESS=0
 ALLOW_TCG=0
 SCREENSHOT=""
 MONITOR=""
+QMP=""
 CONSOLE=""
 CONSOLE_SOCKET=""
 SHARE=""
@@ -42,6 +43,7 @@ while [ $# -gt 0 ]; do
         --allow-tcg) ALLOW_TCG=1; shift ;;
         --screenshot) SCREENSHOT=$2; shift 2 ;;
         --monitor) MONITOR=$2; shift 2 ;;
+        --qmp) QMP=$2; shift 2 ;;
         --console) CONSOLE=$2; shift 2 ;;
         --console-socket) CONSOLE_SOCKET=$2; shift 2 ;;
         --share) SHARE=$2; shift 2 ;;
@@ -147,6 +149,16 @@ if [ "$CAPTURE" -eq 1 ]; then
     say "this boot is a capture: the guest's autostart entries will open windows"
 fi
 
+# The control socket, separate from the monitor. The monitor is where commands
+# are typed; this is where a program asks questions, and the one that matters
+# here is `query-mice`: the pointer's absolute position, which is how the
+# capture proves a move landed before it clicks. The monitor cannot answer that.
+QMP_ARG=""
+if [ -n "$QMP" ]; then
+    QMP_ARG="-qmp unix:$QMP,server=on,wait=off"
+    say "qmp socket: $QMP"
+fi
+
 say "graphics: $GRAPHICS"
 if [ -n "$CONSOLE" ]; then
     say "guest console log: $CONSOLE"
@@ -165,7 +177,8 @@ set -- $ACCEL -machine q35 -cpu "$CPU_MODEL" -smp "$CPUS" -m "$MEMORY" \
        $SERIAL \
        $SHARED \
        $CAPTURE_FLAG \
-       -monitor "unix:$MONITOR,server,nowait"
+       -monitor "unix:$MONITOR,server,nowait" \
+       $QMP_ARG
 
 if [ -n "$SCREENSHOT" ]; then
     # Boot, give the desktop time to come up, take one picture, stay running.
