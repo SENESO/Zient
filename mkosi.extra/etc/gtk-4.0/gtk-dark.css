@@ -101,6 +101,11 @@ headerbar.zient-header {
   background-color: @zient-content-tint;
 }
 
+.zient-page-footer {
+  border-top: 1px solid @zient-border;
+  padding-top: 8px;
+}
+
 .zient-card-action {
   opacity: 0;
   color: @zient-accent;

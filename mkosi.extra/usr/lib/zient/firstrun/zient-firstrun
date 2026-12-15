@@ -234,6 +234,14 @@ class Wizard(Gtk.ApplicationWindow):
             self.maximize()
 
     def _page(self, title, body):
+        """A page: what it says at the top, and its one action at the bottom.
+
+        Run 119's wizard frame is a 560-tall window with a heading, a menu and a
+        button in its top third and an empty half underneath. The action belongs
+        at the foot of the window, where a setup assistant keeps it, and the
+        space between the question and the action is the page breathing rather
+        than a hole.
+        """
         box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=18)
         for margin in ("set_margin_top", "set_margin_bottom", "set_margin_start", "set_margin_end"):
             getattr(box, margin)(32)
@@ -247,7 +255,21 @@ class Wizard(Gtk.ApplicationWindow):
             label.set_wrap(True)
             label.set_xalign(0)
             box.append(label)
-        return box, heading
+
+        footer = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=8)
+        footer.add_css_class("zient-page-footer")
+        footer.set_halign(Gtk.Align.END)
+        footer.set_margin_top(12)
+        footer.set_margin_bottom(20)
+        footer.set_margin_start(32)
+        footer.set_margin_end(32)
+
+        page = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
+        box.set_vexpand(True)
+        box.set_valign(Gtk.Align.START)
+        page.append(box)
+        page.append(footer)
+        return page, box, footer, heading
 
     def _next_button(self, label, target):
         button = Gtk.Button(label=label)
@@ -257,7 +279,7 @@ class Wizard(Gtk.ApplicationWindow):
         return button
 
     def page_language(self):
-        box, _heading = self._page(_("Choose your language"), _("You can change this later in Settings."))
+        page, box, footer, _heading = self._page(_("Choose your language"), _("You can change this later in Settings."))
         languages = zientfirstrun.languages()
         self.language_codes = [code for code, _name in languages]
         dropdown = Gtk.DropDown.new_from_strings([name for _code, name in languages])
@@ -268,12 +290,12 @@ class Wizard(Gtk.ApplicationWindow):
             dropdown.set_selected(self.language_codes.index(suggested))
         box.append(dropdown)
         self.language_dropdown = dropdown
-        box.append(self._next_button(_("Continue"), "network"))
-        return box
+        footer.append(self._next_button(_("Continue"), "network"))
+        return page
 
     def page_network(self):
         connected, description = zientfirstrun.network_state()
-        box, _heading = self._page(_("Network"), description)
+        page, box, footer, _heading = self._page(_("Network"), description)
         if not connected:
             retry = Gtk.Button(label=_("Check again"))
             retry.connect("clicked", self.on_retry)
@@ -283,8 +305,8 @@ class Wizard(Gtk.ApplicationWindow):
             note.add_css_class("dim-label")
             note.set_xalign(0)
             box.append(note)
-        box.append(self._next_button(_("Continue"), "hardware"))
-        return box
+        footer.append(self._next_button(_("Continue"), "hardware"))
+        return page
 
     def on_retry(self, _button):
         connected, description = zientfirstrun.network_state()
@@ -302,7 +324,7 @@ class Wizard(Gtk.ApplicationWindow):
                 "details": [],
             }
 
-        box, _heading = self._page(_("This machine"), report["verdict"])
+        page, box, footer, _heading = self._page(_("This machine"), report["verdict"])
         for sentence in report["sentences"]:
             label = Gtk.Label(label=sentence)
             label.set_wrap(True)
@@ -319,8 +341,8 @@ class Wizard(Gtk.ApplicationWindow):
         finish.add_css_class("suggested-action")
         finish.set_halign(Gtk.Align.END)
         finish.connect("clicked", self.on_finish)
-        box.append(finish)
-        return box
+        footer.append(finish)
+        return page
 
     def on_finish(self, _button):
         marker = Path.home() / ".config" / "zient" / "firstrun.done"

@@ -138,6 +138,14 @@ def stylesheet(document, mode="light"):
         "  background-color: @zient-content-tint;",
         "}",
         "",
+        # The foot of a setup page: the window's one action, on its own line,
+        # under a hairline. Without it the action floats in the middle of an
+        # empty window, which is what run 119's wizard frame shows.
+        ".zient-page-footer {",
+        "  border-top: 1px solid @zient-border;",
+        "  padding-top: %s;" % space["control-gap"],
+        "}",
+        "",
         # The card's action is the card itself. The word appears when the card is
         # pointed at, or reached with the keyboard, so twelve cards in a grid do
         # not read as twelve identical buttons.
@@ -721,6 +729,14 @@ def overrides(document, mode="light"):
         ".zient-content-pane {",
         "  background-image: none;",
         "  background-color: @zient-content-tint;",
+        "}",
+        "",
+        # The foot of a setup page: the window's one action, on its own line,
+        # under a hairline. Without it the action floats in the middle of an
+        # empty window, which is what run 119's wizard frame shows.
+        ".zient-page-footer {",
+        "  border-top: 1px solid @zient-border;",
+        "  padding-top: %s;" % space["control-gap"],
         "}",
         "",
         # The card's action is the card itself. The word appears when the card is
