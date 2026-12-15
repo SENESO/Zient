@@ -65,6 +65,20 @@ fi
 mkdir -p "$WORK/new/installer"
 [ -f "$WORK/status.md" ] && cp "$WORK/status.md" "$WORK/new/installer/status.md"
 
+# The last few runs' install evidence, before anything is thrown away.
+#
+# The orphan rebuild above is right for the current run's files: they are one
+# run's stages and the earlier run's copies are noise. It was wrong for failure
+# evidence. Run 87 failed at the install, published install.txt and its serial
+# log at 09:23, and by 09:59 the next run's build publish had wiped them - the
+# one thing worth reading about a failed install lasted 36 minutes. So the
+# install stage keeps a copy under installer/runs/<run>/, and the three newest
+# are carried across the rebuild. Three, not all of them: the branch stopped
+# growing for a reason, and a failure only has to survive the next run or two.
+if [ -d "$WORK/old/installer/runs" ]; then
+    cp -a "$WORK/old/installer/runs" "$WORK/new/installer/runs"
+fi
+
 # The run publishes stage by stage - build, then install, then alongside, then
 # update - and each stage has to see what the stage before it published. So the
 # files of THIS run are carried forward and the files of any earlier run are
@@ -116,6 +130,30 @@ for file in "$@"; do
     kept=$((kept + 1))
 done
 say "kept $kept file(s), dropped $(( $# - kept )) as repeats"
+
+# The install stage is the one whose files are worth keeping after this run's
+# branch is rebuilt: a failed install is diagnosed from its frames and its
+# serial log, and those are exactly what the next publish would delete.
+if [ "$STAGE" = install ]; then
+    run_dir="$WORK/new/installer/runs/$RUN"
+    mkdir -p "$run_dir"
+    while read -r seen_sum seen_name; do
+        cp "$WORK/new/installer/$seen_name" "$run_dir/$seen_name"
+    done < "$index"
+    {
+        printf 'run %s, %s\n' "$RUN" "$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+        printf 'head %s\n' "${GITHUB_SHA:-unknown}"
+        printf 'stage install\n'
+    } > "$run_dir/run.txt"
+    # Three newest, by run number: the run numbers only ever go up, so a numeric
+    # sort is the age order. The run being published is the largest, so it is
+    # never the one removed.
+    ls -1 "$WORK/new/installer/runs" | sort -n | head -n -3 | while read -r stale; do
+        rm -rf "$WORK/new/installer/runs/$stale"
+        say "dropped the evidence of run $stale; three runs are kept"
+    done
+    say "kept this run's install evidence under installer/runs/$RUN"
+fi
 
 {
     printf '\n### %s UTC  %s\n\n' "$(date -u +%H:%M:%S)" "$STAGE"
