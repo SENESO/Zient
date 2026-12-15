@@ -532,7 +532,9 @@ def run(argv=None, catalog_path=None, page=None):
                     box = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=12)
 
                     tile = Gtk.Image.new_from_icon_name(card["icon"])
-                    tile.set_pixel_size(44)
+                    # 40 rather than 44: at three columns the width is the scarce
+                    # thing, and four pixels of tile buy a word of subtitle.
+                    tile.set_pixel_size(40)
                     tile.set_valign(Gtk.Align.CENTER)
                     box.append(tile)
 

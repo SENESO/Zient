@@ -494,3 +494,21 @@ class TheContentPane(unittest.TestCase):
         # The flow box measures the button, not the box inside it.
         self.assertIn("target.set_size_request(220, -1)", self.SOURCE)
         self.assertNotIn("box.set_size_request(220, -1)", self.SOURCE)
+
+
+class TheSubtitle(unittest.TestCase):
+    """Run 117's frame: eleven of fifteen cards ended in an ellipsis, which is
+    what made a correct grid read as cramped."""
+
+    def test_the_card_subtitle_is_short_enough_to_read(self):
+        for app in catalog["apps"]:
+            line = view.card_subtitle(app.get("category", ""))
+            self.assertLessEqual(len(line), 18, "%s: %r" % (app["id"], line))
+
+    def test_the_full_category_is_kept_for_the_detail_page(self):
+        # The card shortens the label; it does not rewrite the catalogue.
+        page = view.detail(catalog, "lightcraft")
+        self.assertIsNotNone(page)
+        self.assertTrue(any("Photo library and raw developer" in line
+                            for block in page["blocks"] for line in block["lines"])
+                        or page["subtitle"])

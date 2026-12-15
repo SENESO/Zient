@@ -92,6 +92,31 @@ def section_rows(catalog):
     return rows
 
 
+# The card's one line is a subtitle, and at three columns a long category runs
+# out of room and ends in an ellipsis: run 117's frame has eleven of fifteen
+# cards cut that way, which is what makes the grid read as cramped. The card
+# says the short name of the thing; the detail page keeps the full category.
+SHORT_CATEGORY = {
+    "Vector illustration": "Vector graphics",
+    "Photo library and raw developer": "Photo library",
+    "Motion graphics and VFX": "Motion graphics",
+    "2D vector animation": "2D animation",
+    "Page layout and publishing": "Page layout",
+    "3D texture painting": "3D textures",
+    "Procedural materials": "Materials",
+    "Digital audio workstation": "Audio workstation",
+    "Word processing": "Writing",
+    "CAD and drafting": "CAD",
+    "Software exploration": "Software",
+    "Development tools": "Development",
+}
+
+
+def card_subtitle(category):
+    """The one line under a card's name, short enough not to be cut."""
+    return SHORT_CATEGORY.get(category, category)
+
+
 def cards(catalog, section=None, term=None):
     """One entry per app card, in the order a person should meet them."""
     import zientstore as store
@@ -111,7 +136,7 @@ def cards(catalog, section=None, term=None):
         out.append({
             "id": app["id"],
             "title": app["name"],
-            "subtitle": app.get("category", ""),
+            "subtitle": card_subtitle(app.get("category", "")),
             "summary": app.get("summary", ""),
             "status": status,
             # Our own icon for this app, drawn by tools/appicons-build.py and
