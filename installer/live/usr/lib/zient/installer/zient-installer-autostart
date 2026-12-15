@@ -127,11 +127,20 @@ log "starting the installer from $(command -v calamares)"
 # The environment is carried across so the window lands on the session that is
 # already on screen: XDG_RUNTIME_DIR and WAYLAND_DISPLAY for the compositor,
 # DISPLAY and XAUTHORITY for the XWayland fallback Qt is using here.
-# Its output goes to the log file and to this script's stdout, which the unit
-# sends to the console as well as to the journal, so a debug line is on ttyS0 as
-# Calamares writes it. The exit status comes back through a file rather than
-# through the pipeline: /bin/sh has no pipefail, and the status of tee is always
-# the status of a success.
-{ calamares --debug 2>&1; echo "calamares-exit:$?" > /tmp/zient-installer.rc; } | tee -a "$LOG"
+# The whole of its output goes to the log file. Only the lines worth reading go
+# to the console, because a serial port is slow and the guest's own UI waits for
+# it: run 98 streamed all of --debug to ttyS0 and the keyboard page froze with
+# its Next button disabled, 133 KB of log arriving at a port that could not
+# drain it. Filtered and line-buffered, the fault lines still arrive as they
+# happen and the window keeps drawing.
+#
+# The exit status comes back through a file rather than through the pipeline:
+# /bin/sh has no pipefail, and the status of the last stage is the status of a
+# success.
+{
+    { calamares --debug 2>&1; echo "calamares-exit:$?" > /tmp/zient-installer.rc; } \
+        | tee -a "$LOG" \
+        | grep --line-buffered -Ei 'error|fail|cannot|warning|unpackfs|rsync|no space|partition|mount|module|keyboard|locale'
+}
 rc=$(sed -n 's/^calamares-exit://p' /tmp/zient-installer.rc 2>/dev/null)
 log "calamares exited with status ${rc:-?}"
