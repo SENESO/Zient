@@ -43,9 +43,10 @@ image=$(ls -1t "$ROOT"/mkosi.output/*.raw 2>/dev/null | head -1 || true)
 [ -n "$image" ] || die "no image in mkosi.output; run tools/build-image.sh first"
 mkdir -p "$OUT_DIR"
 MON="$OUT_DIR/monitor.sock"
+QMP="$OUT_DIR/qmp.sock"
 CONSOLE="$OUT_DIR/console.log"
 CONSOLE_SOCK="$OUT_DIR/console.sock"
-rm -f "$MON" "$CONSOLE"
+rm -f "$MON" "$QMP" "$CONSOLE"
 
 SHARE="$OUT_DIR/share"
 rm -rf "$SHARE"
@@ -61,8 +62,8 @@ chmod 0777 "$SHARE"
 : > "$SHARE/trace.txt"; chmod 0666 "$SHARE/trace.txt"
 
 say "booting $image"
-"$HERE/run-vm.sh" --image "$image" --headless --monitor "$MON" --console "$CONSOLE" \
-    --console-socket "$CONSOLE_SOCK" --share "$SHARE" --capture \
+"$HERE/run-vm.sh" --image "$image" --headless --monitor "$MON" --qmp "$QMP" \
+    --console "$CONSOLE" --console-socket "$CONSOLE_SOCK" --share "$SHARE" --capture \
     --memory "$MEMORY" --cpus "$CPUS" --allow-tcg >"$OUT_DIR/vm.log" 2>&1 &
 VM_PID=$!
 
@@ -116,6 +117,98 @@ except Exception as error:
     print("no reply: %s" % error)
 client.close()
 PY
+}
+
+# The guest's pointing device is the vmmouse, and it is absolute: the monitor's
+# `mouse_move dx dy` sends a relative event, which an absolute device drops. In
+# run 183 the cursor sat on the same pixel in every frame - desktop, status
+# menu, app grid, dock - while the harness asked for the control centre, the
+# launcher and the dock in turn, so every click landed wherever the pointer
+# already was, and status-menu.png was a picture of a menu that never opened.
+# input-send-event addresses the absolute axes in 0..32767, which is the only
+# way to put this pointer somewhere on purpose.
+#
+# The move is not trusted until the position reads back. `info mice` names the
+# devices but not where the pointer is, so the position comes from QEMU's
+# control socket: query-mice reports the absolute device in the same units the
+# events use. A move that silently does nothing then fails before the click
+# instead of after it, which is the fault that hid here for a whole night.
+qmp() {  # json command, prints QEMU's reply
+    python3 - "$QMP" "$1" <<'PY' || true
+import json, socket, sys
+path, cmd = sys.argv[1], sys.argv[2]
+s = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
+s.connect(path)
+s.settimeout(5)
+f = s.makefile("rw")
+f.readline()
+reply = {}
+for request in ({"execute": "qmp_capabilities"}, json.loads(cmd)):
+    f.write(json.dumps(request) + "\n")
+    f.flush()
+    while True:
+        line = f.readline()
+        if not line:
+            break
+        reply = json.loads(line)
+        if "return" in reply or "error" in reply:
+            break
+print(json.dumps(reply))
+PY
+}
+
+pointer_at() {  # prints "x y" in pixels, or nothing
+    qmp '{"execute":"query-mice"}' | python3 -c '
+import json, sys
+try:
+    reply = json.load(sys.stdin)
+except Exception:
+    raise SystemExit(0)
+for mouse in reply.get("return", []):
+    if mouse.get("absolute"):
+        print("%d %d" % (round(mouse["x"] * 1279 / 32767), round(mouse["y"] * 799 / 32767)))
+        break
+'
+}
+
+pointer_move() {  # x y - sends the move, then proves the pointer arrived
+    px=$(( $1 * 32767 / 1279 ))
+    py=$(( $2 * 32767 / 799 ))
+    monitor_cmd "input-send-event {\"type\":\"abs\",\"data\":{\"axis\":\"x\",\"value\":$px}}"
+    monitor_cmd "input-send-event {\"type\":\"abs\",\"data\":{\"axis\":\"y\",\"value\":$py}}"
+    got=$(pointer_at)
+    say "pointer at ${got:-unreadable}, asked for $1 $2"
+    case $got in
+        *" "*)
+            gx=${got%% *}
+            gy=${got##* }
+            if [ "$gx" -ge $(( $1 - 2 )) ] && [ "$gx" -le $(( $1 + 2 )) ] \
+               && [ "$gy" -ge $(( $2 - 2 )) ] && [ "$gy" -le $(( $2 + 2 )) ]; then
+                return 0
+            fi
+            say "FAILED: the pointer is at $gx $gy, not at $1 $2, so no click is sent from here"
+            : > "$OUT_DIR/.pointer-failed"
+            return 1
+            ;;
+        *)
+            say "FAILED: the pointer position could not be read, so a move cannot be trusted and no click is sent"
+            : > "$OUT_DIR/.pointer-failed"
+            return 1
+            ;;
+    esac
+}
+
+pointer_click() {
+    monitor_cmd 'input-send-event {"type":"btn","data":{"down":true,"button":"left"}}'
+    monitor_cmd 'input-send-event {"type":"btn","data":{"down":false,"button":"left"}}'
+}
+
+# A click that leaves the screen unchanged is a failed click, not a menu that is
+# not wired: the two look identical in a photograph, and run 183 published the
+# second as if it were the first.
+click_changed() {  # before-hash file-after
+    after=$(sha256sum "$2" 2>/dev/null | cut -d' ' -f1 || true)
+    [ -n "$1" ] && [ -n "$after" ] && [ "$1" != "$after" ]
 }
 
 # The variables here are local and named apart from the loop's, because `name`
@@ -264,14 +357,20 @@ while [ "$SECONDS" -lt "$deadline" ]; do
                             say "control centre at ${coords:-unknown}"
                             say "pointing devices: $(monitor_cmd 'info mice' | tr '\n' ' ')"
                             if [ -n "${coords:-}" ]; then
-                                monitor_cmd "mouse_move ${coords}" >/dev/null
-                                monitor_cmd 'mouse_button 1' >/dev/null
-                                monitor_cmd 'mouse_button 0' >/dev/null
-                                sleep 2
-                                shot "status-menu.png" 1 1 || true
-                                monitor_cmd 'mouse_button 1' >/dev/null
-                                monitor_cmd 'mouse_button 0' >/dev/null
-                                sleep 1
+                                desktop_sum=$(sha256sum "$OUT_DIR/$kept" 2>/dev/null | cut -d' ' -f1 || true)
+                                if pointer_move $coords; then
+                                    pointer_click >/dev/null
+                                    sleep 2
+                                    shot "status-menu.png" 1 1 || true
+                                    if click_changed "$desktop_sum" "$OUT_DIR/status-menu.png"; then
+                                        say "the control centre opened: the frame after the click differs from the desktop"
+                                    else
+                                        say "FAILED: the control centre click left the screen unchanged, so the item is not wired"
+                                        : > "$OUT_DIR/.click-failed"
+                                    fi
+                                    pointer_click >/dev/null
+                                    sleep 1
+                                fi
                             fi
                             # The application grid, from the launcher's own
                             # click: the one picture that shows which icons the
@@ -279,21 +378,28 @@ while [ "$SECONDS" -lt "$deadline" ]; do
                             launcher=$(cat "$SHARE/dock-geometry.txt" 2>/dev/null || true)
                             say "launcher at ${launcher:-unknown}"
                             if [ -n "${launcher:-}" ]; then
-                                monitor_cmd "mouse_move ${launcher}" >/dev/null
-                                monitor_cmd 'mouse_button 1' >/dev/null
-                                monitor_cmd 'mouse_button 0' >/dev/null
-                                sleep 3
-                                shot "app-grid.png" 1 1 || true
-                                monitor_cmd 'sendkey esc' >/dev/null
-                                sleep 2
+                                before_grid=$(sha256sum "$OUT_DIR/status-menu.png" 2>/dev/null | cut -d' ' -f1 || true)
+                                if pointer_move $launcher; then
+                                    pointer_click >/dev/null
+                                    sleep 3
+                                    shot "app-grid.png" 1 1 || true
+                                    if click_changed "$before_grid" "$OUT_DIR/app-grid.png"; then
+                                        say "the launcher opened: the frame after the click differs"
+                                    else
+                                        say "FAILED: the launcher click left the screen unchanged"
+                                        : > "$OUT_DIR/.grid-failed"
+                                    fi
+                                    monitor_cmd 'sendkey esc' >/dev/null
+                                    sleep 2
+                                fi
                             fi
                             # The dock under the pointer, so the magnification
                             # the extension has had since run 101 is finally in
                             # a picture instead of in a claim.
-                            say "dock magnification: $(monitor_cmd 'mouse_move 640 745' | tr '\n' ' ')"
+                            say "dock magnification: $(pointer_move 640 745 | tr '\n' ' ')"
                             sleep 1
                             shot "dock-magnified.png" 1 1 || true
-                            monitor_cmd 'mouse_move 200 400' >/dev/null
+                            pointer_move 200 400 >/dev/null
                             sleep 1
                             : > "$SHARE/desktop-extra.done"
                             ;;
@@ -363,12 +469,25 @@ fi
 say "capture steps:"
 pairs=$(mktemp)
 incomplete=""
+if [ -f "$OUT_DIR/.pointer-failed" ]; then
+    incomplete="$incomplete pointer(never-reached-its-target)"
+fi
 for expected in 0-boot.png 1-firstrun.png 2-desktop.png 3-files.png 5-store.png \
                 8-blur-over-window.png status-menu.png app-grid.png dock-magnified.png \
                 9-final-frame.png; do
     if [ ! -s "$OUT_DIR/$expected" ]; then
         say "  $expected: MISSING"
         incomplete="$incomplete $expected"
+        continue
+    fi
+    if [ "$expected" = "status-menu.png" ] && [ -f "$OUT_DIR/.click-failed" ]; then
+        say "  status-menu.png: present, but the click before it changed nothing"
+        incomplete="$incomplete status-menu.png(click-changed-nothing)"
+        continue
+    fi
+    if [ "$expected" = "app-grid.png" ] && [ -f "$OUT_DIR/.grid-failed" ]; then
+        say "  app-grid.png: present, but the click before it changed nothing"
+        incomplete="$incomplete app-grid.png(click-changed-nothing)"
         continue
     fi
     digest=$(sha256sum "$OUT_DIR/$expected" 2>/dev/null | cut -c1-16 || true)
