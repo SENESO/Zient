@@ -144,7 +144,11 @@ class TheExtension(unittest.TestCase):
     def test_the_bar_is_translucent_and_the_name_is_bold(self):
         self.assertIn("#panel.zient-menubar", STYLESHEET)
         self.assertRegex(STYLESHEET, r"background-color:\s*rgba\(")
-        self.assertRegex(STYLESHEET, r"\.zient-appmenu-name\s*\{[^}]*font-weight:\s*600")
+        # The panel is named in the selector: the shell theme's own rule for a
+        # panel button's label is more specific than a bare class, and with a
+        # bare class every title on the bar came out at one weight (01:19 frame).
+        self.assertRegex(STYLESHEET,
+                         r"#panel\s+\.zient-appmenu-name\s*\{[^}]*font-weight:\s*700")
 
     def test_the_menus_come_from_the_window_actions(self):
         # Edit and View exist because the focused window publishes the actions

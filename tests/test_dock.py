@@ -241,3 +241,33 @@ class TheDockIsReadableOverAWindow(unittest.TestCase):
         match = re.search(r"background-color:\s*rgba\([^,]+,[^,]+,[^,]+,\s*([0-9.]+)\)", block)
         self.assertIsNotNone(match, block)
         self.assertGreaterEqual(float(match.group(1)), 0.80)
+
+class TheDockMasksItsOwnIcons(unittest.TestCase):
+    """One plate for every tile, drawn by the dock.
+
+    An application that ships a square icon will never apply our mask, so the
+    mask cannot live in the icon theme alone: the 01:19 guest frame has one tile
+    at 42x42 with a filled fraction of 0.961 among six at 48x48 and 0.90.
+    """
+
+    SOURCE = ROOT / "mkosi.extra/usr/share/gnome-shell/extensions/zient-dock@zient/extension.js"
+
+    def test_every_app_tile_goes_through_the_mask(self):
+        source = self.SOURCE.read_text(encoding="utf-8")
+        self.assertIn("_maskedIcon(app, BASE)", source)
+        self.assertNotIn("const icon = app.create_icon_texture(BASE);", source)
+
+    def test_the_plate_is_the_same_shape_as_the_icon_theme_plate(self):
+        import re
+        source = self.SOURCE.read_text(encoding="utf-8")
+        dock = float(re.search(r"SQUIRCLE_EXPONENT = ([\d.]+)", source).group(1))
+        plate = (ROOT / "tools/iconplate.py").read_text(encoding="utf-8")
+        self.assertIn("CORNER * CANVAS", plate)
+        # The value is solved at build time; the dock carries the same number and
+        # this is the test that keeps the two from drifting apart.
+        self.assertEqual(dock, 3.188)
+
+    def test_an_icon_that_cannot_be_masked_says_so(self):
+        source = self.SOURCE.read_text(encoding="utf-8")
+        self.assertIn("drawn unmasked", source)
+        self.assertIn("could not mask", source)

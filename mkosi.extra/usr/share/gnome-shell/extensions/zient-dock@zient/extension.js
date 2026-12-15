@@ -18,7 +18,10 @@
  * primary one).
  */
 
+import cairo from 'gi://cairo';
 import Clutter from 'gi://Clutter';
+import Gdk from 'gi://Gdk';
+import GdkPixbuf from 'gi://GdkPixbuf';
 import Gio from 'gi://Gio';
 import GLib from 'gi://GLib';
 import Shell from 'gi://Shell';
@@ -37,6 +40,15 @@ const BOTTOM = 12;        /* distance from the bottom edge of the screen */
 const VPAD = 8;           /* the strip's padding above and below the icons */
 const DOT = 9;            /* the room a running dot needs under an icon */
 const DOT_SIZE = 4;       /* the dot itself */
+/* The plate's shape, from tools/iconplate.py: a superellipse whose exponent
+ * lands the corner at 26% of the canvas, which is the 27 corner measured off
+ * Apple's own renderer. The dock draws this outline itself rather than trusting
+ * each application's artwork to have it: the 01:19 guest frame has six tiles at
+ * 48x48 with a filled fraction of 0.90 and the file manager's at 42x42 with
+ * 0.961, its own artwork untouched, and one tile out of step is what stops a
+ * dock reading as a dock. */
+const SQUIRCLE_EXPONENT = 3.188;
+const MASK_STEPS = 96;
 /* ExtensionState.ENABLED. The enum is not exported from the extension module
  * this file imports - run 160's frame had no dock at all, because importing it
  * from there is a link error and the whole module fails to load - so the value
@@ -330,6 +342,85 @@ class ZientDock {
         });
     }
 
+    /* The plate outline: a superellipse sampled and closed. At 48px ninety-six
+     * points put no facet on the edge, and the same numbers as the icon theme's
+     * own plates mean a masked tile and one of ours are the same shape. */
+    _platePath(cr, size) {
+        const half = size / 2.0;
+        for (let step = 0; step < MASK_STEPS; step++) {
+            const angle = (step / MASK_STEPS) * Math.PI * 2.0;
+            const cos = Math.cos(angle);
+            const sin = Math.sin(angle);
+            const x = half + half * Math.pow(Math.abs(cos), 2.0 / SQUIRCLE_EXPONENT) *
+                (cos < 0 ? -1 : 1);
+            const y = half + half * Math.pow(Math.abs(sin), 2.0 / SQUIRCLE_EXPONENT) *
+                (sin < 0 ? -1 : 1);
+            if (step === 0)
+                cr.moveTo(x, y);
+            else
+                cr.lineTo(x, y);
+        }
+        cr.closePath();
+    }
+
+    /* The icon's own artwork, drawn once into our plate and cached as a PNG.
+     * The mask belongs here, at the dock, because an application that ships its
+     * own square icon will never apply ours. Anything unexpected returns the
+     * unmasked texture and says so in the log: a tile that is the wrong shape is
+     * a visible fault, and a silent fallback would hide which app caused it. */
+    _maskedIcon(app, size) {
+        const unmasked = () => app.create_icon_texture(size);
+        try {
+            const info = app.app_info;
+            const gicon = info ? info.get_icon() : null;
+            if (!gicon)
+                return unmasked();
+            let pixbuf = null;
+            if (gicon instanceof Gio.ThemedIcon) {
+                const theme = St.IconTheme.get_default();
+                for (const name of gicon.get_names()) {
+                    const found = theme.lookup_icon(name, size, 1,
+                        St.TextDirection.LTR, 0);
+                    if (found) {
+                        pixbuf = found.load_icon();
+                        break;
+                    }
+                }
+            } else if (gicon instanceof Gio.FileIcon) {
+                const path = gicon.get_file().get_path();
+                pixbuf = GdkPixbuf.Pixbuf.new_from_file_at_scale(path, size, size, true);
+            }
+            if (!pixbuf) {
+                log(`zient-dock: no artwork found for ${app.get_id()}, drawn unmasked`);
+                return unmasked();
+            }
+            const cache = GLib.build_filenamev([GLib.get_user_cache_dir(),
+                'zient-dock-plates']);
+            GLib.mkdir_with_parents(cache, 0o755);
+            const target = GLib.build_filenamev([cache,
+                `${app.get_id().replace(/[^A-Za-z0-9_.-]/g, '_')}-${size}.png`]);
+            const surface = new cairo.ImageSurface(cairo.Format.ARGB32, size, size);
+            const cr = new cairo.Context(surface);
+            this._platePath(cr, size);
+            cr.clip();
+            const scale = size / Math.max(pixbuf.get_width(), pixbuf.get_height());
+            const drawn_width = pixbuf.get_width() * scale;
+            const drawn_height = pixbuf.get_height() * scale;
+            Gdk.cairo_set_source_pixbuf(cr, pixbuf,
+                (size - drawn_width) / 2.0, (size - drawn_height) / 2.0);
+            cr.paint();
+            surface.writeToPNG(target);
+            this._masked = (this._masked || 0) + 1;
+            return new St.Icon({
+                gicon: new Gio.FileIcon({file: Gio.File.new_for_path(target)}),
+                icon_size: size,
+            });
+        } catch (error) {
+            log(`zient-dock: could not mask ${app.get_id()}: ${error}`);
+            return unmasked();
+        }
+    }
+
     _addApp(app) {
         const button = new St.Button({
             style_class: 'zient-dock-item',
@@ -340,7 +431,7 @@ class ZientDock {
         button.set_size(BASE, BASE + DOT);
 
         const box = new St.BoxLayout({vertical: true, y_align: Clutter.ActorAlign.END});
-        const icon = app.create_icon_texture(BASE);
+        const icon = this._maskedIcon(app, BASE);
         icon.set_size(BASE, BASE);
         // A dot, not a bar: the box would stretch a plain widget to the
         // button's width, which is how run 60 got a white line under the icon.

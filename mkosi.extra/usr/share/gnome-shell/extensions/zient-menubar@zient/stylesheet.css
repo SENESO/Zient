@@ -33,9 +33,15 @@
   border-radius: 6px;
 }
 
-/* The name, at the weight macOS gives it in that corner. */
-.zient-appmenu-name {
-  font-weight: 600;
+/* The name, at the weight macOS gives it in that corner. The panel is named in
+   the selector for the same reason it is named above: the shell theme's own
+   rule for a panel button's label is more specific than a bare class, so a bare
+   .zient-appmenu-name lost and every title on the bar came out at one weight
+   (the 01:19 guest frame). 700 rather than 600 because the weight macOS uses
+   for the application's name is the bold face, and our UI font's semibold is
+   the same face as its regular at 13px. */
+#panel .zient-appmenu-name {
+  font-weight: 700;
   padding: 0 4px;
 }
 
@@ -80,7 +86,7 @@
 }
 
 /* The application's name is 13pt in the reference, not the shell's default. */
-.zient-appmenu-name {
+#panel .zient-appmenu-name {
   font-size: 13px;
 }
 
