@@ -70,11 +70,13 @@ done
 # for a name we all believed had been replaced; this prints the list mkosi
 # actually merges and stops by name when one has no candidate, or when the list
 # comes back empty and there is nothing to check.
+# Run through python3 because the file carries no executable bit in the tree:
+# run 172 stopped here on "Permission denied" before mkosi ever started.
 profile=$(printf '%s\n' "$ARGS" | sed -n 's/.*--profile=\([^ ]*\).*/\1/p' | head -1)
 if [ -n "$profile" ]; then
-    tools/package-list.py --profile "$profile" || exit 1
+    python3 tools/package-list.py --profile "$profile" || exit 1
 else
-    tools/package-list.py || exit 1
+    python3 tools/package-list.py || exit 1
 fi
 # shellcheck disable=SC2086
 mkosi build $ARGS
