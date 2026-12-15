@@ -237,6 +237,33 @@ def load_theme_above_everything(Gio, Gtk, Gdk):
     return False
 
 
+def app_icon_name(name, Gio, Gtk, widget):
+    """A program's own icon: the one its desktop file names, or the placeholder.
+
+    The desktop file is the package's own answer, so the icon cannot drift from
+    the one the package installed, and a real program is never shown wearing a
+    plate we drew. Our own applications answer the same way. A program that
+    ships no icon gets the neutral placeholder and is named in the trace, so the
+    gap is visible instead of silent.
+    """
+    candidates = []
+    info = Gio.DesktopAppInfo.new("%s.desktop" % name)
+    if info is not None:
+        icon = info.get_icon()
+        names = icon.get_names() if icon is not None and hasattr(icon, "get_names") else None
+        if names:
+            candidates.extend(names)
+        elif icon is not None and hasattr(icon, "to_string"):
+            candidates.append(icon.to_string())
+    candidates.append(name)
+    icons = Gtk.IconTheme.get_for_display(widget.get_display())
+    for candidate in candidates:
+        if candidate and icons.has_icon(candidate):
+            return candidate
+    _trace("icon missing %s placeholder" % name)
+    return storeview.FALLBACK_ICON
+
+
 def window_size(display, fallback=(1000, 680)):
     """The size the window should open at, in the room it actually has.
 
@@ -461,7 +488,8 @@ def run(argv=None, catalog_path=None, page=None):
                     return
                 while (child := detail_box.get_first_child()) is not None:
                     detail_box.remove(child)
-                icon = Gtk.Image.new_from_icon_name(page["id"])
+                icon = Gtk.Image.new_from_icon_name(
+                    app_icon_name(page.get("icon") or page["id"], Gio, Gtk, detail_box))
                 icon.set_pixel_size(64)
                 icon.set_halign(Gtk.Align.START)
                 detail_box.append(icon)
@@ -565,7 +593,8 @@ def run(argv=None, catalog_path=None, page=None):
             section_names = {row["id"]: row["name"] for row in storeview.section_rows(catalog)}
 
             def card_tile(card, size):
-                tile = Gtk.Image.new_from_icon_name(card["icon"])
+                tile = Gtk.Image.new_from_icon_name(
+                    app_icon_name(card["icon"], Gio, Gtk, detail_box))
                 tile.set_pixel_size(size)
                 tile.set_halign(Gtk.Align.START)
                 return tile

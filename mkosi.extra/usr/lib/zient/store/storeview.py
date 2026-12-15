@@ -139,11 +139,11 @@ def cards(catalog, section=None, term=None):
             "subtitle": card_subtitle(app.get("category", "")),
             "summary": app.get("summary", ""),
             "status": status,
-            # Our own icon for this app, drawn by tools/appicons-build.py and
-            # installed in the Zient icon theme under the app's id. Not the
-            # upstream icon: that is upstream's trademark, and a letter in a
-            # rounded square is not an icon either.
-            "icon": app["id"],
+            # Our own applications carry a plate we drew, under their id. A real
+            # program carries the icon its own package installed, which the
+            # window resolves through the program's desktop file: a store shows
+            # a program's own icon, not our artwork standing in for its logo.
+            "icon": app.get("icon") or app["id"],
             # The badge is upstream's own word for the app, and it is shown as
             # upstream's word, never as ours.
             "badge": app.get("upstream_badge", ""),

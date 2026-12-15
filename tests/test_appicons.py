@@ -1,18 +1,25 @@
-"""One icon per catalogue application, drawn to one set of rules.
+"""The icons we draw: our own applications, to one set of rules.
+
+Two rules, and the second one is newer than the first. A real program shows the
+icon its own package installed - the store resolves it through the program's
+desktop file - so we never draw a plate for it, because our artwork standing in
+for another product's logo is both wrong and the owner's call. What we do draw
+is our own set: the Craft suite and the system's nine applications.
 
 The design language fixes the geometry (docs/design-language.md 10) and forbids
 two things a card reaches for when it has no icon: a letter, and a plate with
-more than one hue. Both are checked here, together with the contrast rule that
-keeps a white glyph readable on the plate at dock size.
+more than one hue. Both are checked here, with the contrast rule that keeps a
+white glyph readable on the plate at dock size.
 """
 
+import importlib.util
 import json
+import pathlib
 import re
 import sys
 import unittest
-from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = pathlib.Path(__file__).resolve().parents[1]
 CATALOG = ROOT / "mkosi.extra/usr/share/zient/store/catalog.json"
 ICONS = ROOT / "mkosi.extra/usr/share/icons/Zient/scalable/apps"
 BUILD = ROOT / "tools/appicons-build.py"
@@ -20,6 +27,10 @@ sys.path.insert(0, str(ROOT / "tools"))
 
 import iconplate
 import phosphor_fill
+
+_spec = importlib.util.spec_from_file_location("appicons_build", BUILD)
+build = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(build)
 
 COLOUR = re.compile(r"#[0-9A-Fa-f]{6}")
 
@@ -42,35 +53,43 @@ def contrast(a, b="#FFFFFF"):
 class TheSet(unittest.TestCase):
     def setUp(self):
         self.document = json.loads(CATALOG.read_text(encoding="utf-8"))
-        self.apps = [app for app in self.document["apps"]]
+        self.ours = [app for app in self.document["apps"] if app["id"] in build.OURS]
 
-    def test_every_catalogue_app_has_an_icon(self):
-        missing = [app["id"] for app in self.apps
+    def test_every_app_we_own_has_an_icon(self):
+        missing = [app["id"] for app in self.ours
                    if not (ICONS / ("%s.svg" % app["id"])).is_file()]
-        self.assertEqual(missing, [], "apps with no icon of their own")
+        self.assertEqual(missing, [], "apps we own with no icon of their own")
+
+    def test_no_real_program_is_given_our_plate(self):
+        # A file named after a program's icon name shadows the icon that
+        # program installed, so a real program must have no file of ours.
+        shadowed = [app["id"] for app in self.document["apps"]
+                    if app["id"] not in build.OURS
+                    and (ICONS / ("%s.svg" % app["id"])).is_file()]
+        self.assertEqual(shadowed, [], "our artwork is standing in for another product")
 
     def test_every_icon_is_a_superellipse_on_the_same_canvas(self):
-        for app in self.apps:
+        for app in self.ours:
             body = (ICONS / ("%s.svg" % app["id"])).read_text(encoding="utf-8")
             self.assertIn('width="%d" height="%d"' % (iconplate.CANVAS, iconplate.CANVAS),
                           body, app["id"])
             # No rim: Apple's plates carry none, and a hairline inside the edge
             # read as a sticker at 128 px.
             self.assertNotIn("stroke=", body, app["id"])
-            # One plate, one gradient, one rim, one group of glyph strokes.
+            # One plate, one gradient, one group of glyph paths.
             self.assertEqual(body.count("<linearGradient"), 1, app["id"])
             plate = [c for c in COLOUR.findall(body) if c.upper() != "#FFFFFF"]
             self.assertEqual(len(plate), 2, "%s: not two colours" % app["id"])
 
     def test_no_icon_carries_a_letter(self):
         # The rule the card broke: an initial in a rounded square is not an icon.
-        for app in self.apps:
+        for app in self.ours:
             body = (ICONS / ("%s.svg" % app["id"])).read_text(encoding="utf-8")
             self.assertNotIn("<text", body, app["id"])
             self.assertNotIn("<tspan", body, app["id"])
 
     def test_the_white_glyph_is_readable_on_every_plate(self):
-        for app in self.apps:
+        for app in self.ours:
             body = (ICONS / ("%s.svg" % app["id"])).read_text(encoding="utf-8")
             for colour in COLOUR.findall(body):
                 if colour.upper() == "#FFFFFF":
@@ -80,10 +99,8 @@ class TheSet(unittest.TestCase):
                                         % (app["id"], colour))
 
     def test_no_two_apps_are_the_same_picture(self):
-        # Two plates with the same hue and the same glyph read as one app
-        # repeated, which is worse than a letter.
         seen = {}
-        for app in self.apps:
+        for app in self.ours:
             body = (ICONS / ("%s.svg" % app["id"])).read_text(encoding="utf-8")
             plate = tuple(c for c in COLOUR.findall(body) if c.upper() != "#FFFFFF")
             glyph = body.split('fill="#FFFFFF">')[1]
@@ -93,7 +110,7 @@ class TheSet(unittest.TestCase):
 
     def test_grey_is_kept_for_the_system_families(self):
         grey = {"#64748B", "#334155", "#78716C", "#44403C"}
-        for app in self.apps:
+        for app in self.ours:
             body = (ICONS / ("%s.svg" % app["id"])).read_text(encoding="utf-8")
             if grey & set(COLOUR.findall(body)):
                 self.assertIn(app["category"],
@@ -109,7 +126,6 @@ class TheSet(unittest.TestCase):
         # The corner is a measured number, not a preference: 26% of the canvas.
         self.assertIn("CORNER = 0.26", plate)
 
-
     def test_the_glyphs_are_phosphor_and_the_licence_ships_with_them(self):
         # MIT, so the notice costs nothing to keep and tells the next person
         # where the shapes came from and which version they are.
@@ -117,11 +133,16 @@ class TheSet(unittest.TestCase):
         self.assertTrue(phosphor_fill.VERSION)
         self.assertTrue((ROOT / "tools/phosphor/LICENSE").is_file())
         bodies = [entry[1] for entry in phosphor_fill.GLYPHS.values()]
-        for app in self.apps:
+        for app in self.ours:
             body = (ICONS / ("%s.svg" % app["id"])).read_text(encoding="utf-8")
             glyph = body.split('fill="#FFFFFF">')[1]
             self.assertTrue(any(glyph.startswith(b[:40]) for b in bodies),
                             "%s does not draw a vendored glyph" % app["id"])
+
+    def test_a_stale_plate_is_reported_rather_than_left(self):
+        # The generator owns the directory: a file it would no longer write is
+        # a shadow on a real program's icon, so --check must call it out.
+        self.assertEqual(build.prune(self.document, check=True), [])
 
 
 class TheCorner(unittest.TestCase):
@@ -142,7 +163,6 @@ class TheCorner(unittest.TestCase):
         self.assertGreater(outline.count("C"), 24)
 
     def test_the_spline_passes_through_the_superellipse(self):
-        import math
         for point in iconplate._samples(iconplate.CANVAS, iconplate.EXPONENT):
             x = abs(point[0] - iconplate.CANVAS / 2) / (iconplate.CANVAS / 2)
             y = abs(point[1] - iconplate.CANVAS / 2) / (iconplate.CANVAS / 2)

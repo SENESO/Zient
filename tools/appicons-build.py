@@ -10,6 +10,12 @@ weight, vendored into tools/phosphor_fill.py with the licence beside it in
 tools/phosphor/LICENSE. Fill rather than stroke: a thin stroke blown up onto a
 coloured plate reads as a hairline and disappears at dock size.
 
+Only our own applications are drawn here. A real program shows its own icon,
+taken from the package that installs it into the icon theme under its own name;
+the store asks for that name and the theme answers with the program's file. A
+plate drawn by us for VLC would be our artwork presented as VLC's logo, which is
+both wrong and the owner's call.
+
 Known gap: the set is drawn for 32 px and up. At 16 px the dense glyphs fill
 in - Steam's spokes and the Store's awning merge into a white block - and the
 fix is a separate, simpler drawing per icon at that size, the way Apple ships
@@ -52,6 +58,15 @@ PALETTE = {
     "cyan": ("#0891B2", "#0E7490"),
     "slate": ("#64748B", "#334155"),
     "stone": ("#78716C", "#44403C"),
+}
+
+# The applications whose icons are ours to draw. Everything else in the
+# catalogue is a real program with its own icon, and we do not shadow it.
+OURS = {
+    "photocraft", "vectorcraft", "filmcraft", "lightcraft", "pdfcraft",
+    "effectcraft", "anicraft", "designcraft", "figcraft", "texturecraft",
+    "materialcraft", "soundcraft", "wordcraft", "deckcraft", "cadcraft",
+    "gridcraft", "craft-anything",
 }
 
 # category -> hue. A category keeps one hue, so a grid sorted by kind reads as
@@ -210,6 +225,8 @@ def assign():
     assignment = {}
     taken = {}
     for app in document["apps"]:
+        if app["id"] not in OURS:
+            continue
         glyph = APP_GLYPHS.get(app["id"])
         if glyph is None:
             raise SystemExit("%s: no glyph chosen" % app["id"])
@@ -241,6 +258,24 @@ def apps():
     return [app for app in document["apps"] if app["id"] in assignment]
 
 
+def prune(document, check=False):
+    """Remove a plate drawn for a program that is not ours.
+
+    A file in the theme named after a real program's icon name shadows the icon
+    that program installed, so a stale plate is worse than no plate at all.
+    """
+    found = []
+    for app in document["apps"]:
+        if app["id"] in OURS:
+            continue
+        path = OUT / ("%s.svg" % app["id"])
+        if path.is_file():
+            found.append(path.name)
+            if not check:
+                path.unlink()
+    return found
+
+
 def main(argv):
     check = "--check" in argv
     preview = argv[argv.index("--preview") + 1] if "--preview" in argv else None
@@ -256,10 +291,13 @@ def main(argv):
             continue
         path.write_text(body, encoding="utf-8")
         written += 1
+    shadowing = prune(document, check)
     if check:
         for name in stale:
             print("stale: %s" % name)
-        return 1 if stale else 0
+        for name in shadowing:
+            print("shadows a real program's icon: %s" % name)
+        return 1 if stale or shadowing else 0
     print("wrote %d application icons" % written)
     if preview:
         render_preview(preview)
