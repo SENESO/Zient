@@ -275,10 +275,27 @@ class TheWindowBehaviour(unittest.TestCase):
     def test_it_refuses_to_shrink_below_its_minimum(self):
         self.assertIn("window.set_size_request(560, 360)", self.WINDOW)
 
+    def test_the_comparison_refuses_to_mix_themes(self):
+        script = (ROOT / "mkosi.extra/usr/lib/zient/capture/zient-compare").read_text(encoding="utf-8")
+        self.assertIn("--allow-theme-mismatch", script)
+        self.assertIn("so the picture would prove the colours differ", script)
+
+    def test_the_comparison_cuts_the_window_the_store_reported(self):
+        script = (ROOT / "mkosi.extra/usr/lib/zient/capture/zient-compare").read_text(encoding="utf-8")
+        self.assertIn("width (\\d+) height (\\d+)", script)
+        runner = (ROOT / "mkosi.extra/usr/lib/zient/capture/zient-capture-run").read_text(encoding="utf-8")
+        self.assertIn('--geometry "$SHARE/store-geometry.txt"', runner)
+        self.assertIn('geometry before "$name"', runner)
+        self.assertIn('geometry after "$name"', runner)
+
+    def test_the_window_writes_its_own_geometry(self):
+        self.assertIn("def _geometry_note(window, why)", self.WINDOW)
+        self.assertIn('"store-geometry.txt"', self.WINDOW)
+
     def test_every_behaviour_row_has_a_status_and_a_frame(self):
         rows = [line for line in self.SPEC.read_text(encoding="utf-8").splitlines()
                 if line.startswith("| ") and line.split("|")[1].strip().isdigit()]
-        self.assertGreaterEqual(len(rows), 8)
+        self.assertGreaterEqual(len(rows), 9)
         statuses = {"done", "built, unphotographed", "partial", "missing", "costly",
                     "unverified", "not possible"}
         for row in rows:

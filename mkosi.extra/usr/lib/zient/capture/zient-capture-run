@@ -50,8 +50,26 @@ stage() {
 
 # The shell's own screenshot API. No new dependency, and it writes where we
 # point it, which the monitor's screendump cannot do.
+# What the store says its own window is, at the moment of the picture. Printed
+# before and after every shot: a window that is resized between the two leaves
+# two different numbers in the log for the same frame, which is the only way a
+# resize between map and capture shows up at all. Wayland gives the application
+# no origin, so x and y are not here; the comparison finds them in the frame.
+geometry() {
+    when=$1
+    name=$2
+    if [ -f "$SHARE/store-geometry.txt" ]; then
+        printf '%s %s %s %s\n' "$(date -u +%H:%M:%S)" "$name" "$when" \
+            "$(tail -1 "$SHARE/store-geometry.txt")" >> "$SHARE/shot-geometry.txt" 2>/dev/null || true
+    else
+        printf '%s %s %s no geometry: the store has written none\n' \
+            "$(date -u +%H:%M:%S)" "$name" "$when" >> "$SHARE/shot-geometry.txt" 2>/dev/null || true
+    fi
+}
+
 shot() {
     name=$1
+    geometry before "$name"
     # One attempt. GNOME 50 answers this method with AccessDenied, so the retries
     # only cost half a minute per picture. The host photographs every stage from
     # the monitor instead, keyed on the stage lines; this stays as the record of
@@ -61,11 +79,13 @@ shot() {
             --object-path /org/gnome/Shell/Screenshot \
             --method org.gnome.Shell.Screenshot.Screenshot true false "$SHARE/$name" \
             >/dev/null 2>>"$SHARE/trace.txt" && [ -s "$SHARE/$name" ]; then
+            geometry after "$name"
             stage "shot $name"
             return 0
         fi
         sleep 3
     done
+    geometry after "$name"
     stage "MISSING $name"
     return 1
 }
@@ -376,11 +396,17 @@ echo "== store-drawn photographed after ${waited}s" >> "$SHARE/store-window.txt"
 stage "compare"
 compare_out="$SHARE/compare-store.png"
 if [ -s "$SHARE/5-store.png" ] && [ -x /usr/lib/zient/capture/zient-compare ]; then
+    # The window's own size, not a rectangle typed by hand: the crop is cut
+    # from what the store says its window is, and the origin is found in the
+    # frame by the sidebar's fill. Both halves are scaled to one width, and the
+    # theme is printed in each label, so a light reference never sits beside a
+    # dark frame.
     /usr/lib/zient/capture/zient-compare \
-        --frame "$SHARE/5-store.png" --crop 0,30,560,280 \
+        --frame "$SHARE/5-store.png" --geometry "$SHARE/store-geometry.txt" \
         --reference /usr/share/zient/reference/finder-window.png \
         --label "ours: the store window" \
         --reference-label "reference: macOS 27 Golden Gate Finder" \
+        --theme light --reference-theme light \
         --out "$compare_out" >> "$SHARE/compare.txt" 2>&1 \
         && stage "compare-store-done" \
         || { echo "== comparison failed" >> "$SHARE/compare.txt"; stage "MISSING compare-store.png"; }

@@ -472,6 +472,8 @@ list.navigation-sidebar > row, list.sidebar > row, list.zient-sidebar > row {
   padding: 12px 14px 4px 14px;
 }
 .zient-sidebar-header-row { background-color: transparent; }
+list.zient-sidebar > row image, list.navigation-sidebar > row image,
+list.sidebar > row image { color: @zient-accent; }
 .zient-sidebar-row {
   padding: 4px 8px;
   min-height: 24px;

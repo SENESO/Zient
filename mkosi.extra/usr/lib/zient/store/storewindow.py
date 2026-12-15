@@ -519,6 +519,27 @@ def _ready_marker(text="ready"):
         pass
 
 
+def _geometry_note(window, why):
+    """The window's own size, written where the capture can read it.
+
+    Wayland does not tell an application where its window is, so x and y are
+    not here; what is here is what the window believes its size is, at a time
+    stamp. The capture prints this line before and after every shot, and the
+    comparison derives the origin from the frame itself. Two different sizes
+    for the same window in one log is the resize fault showing its face; one
+    size that disagrees with the picture is the frame being something else.
+    """
+    share = os.environ.get("ZIENT_SHARE", "/run/zient-share")
+    try:
+        with open(os.path.join(share, "store-geometry.txt"), "a", encoding="utf-8") as fh:
+            fh.write("%s pid %d %s width %d height %d maximized %s scale %d\n" % (
+                time.strftime("%H:%M:%S"), os.getpid(), why,
+                window.get_width(), window.get_height(),
+                window.is_maximized(), window.get_scale_factor()))
+    except OSError:
+        pass
+
+
 def run(argv=None, catalog_path=None, page=None):
     try:
         import gi
@@ -1184,12 +1205,27 @@ def run(argv=None, catalog_path=None, page=None):
 
                 def drawn():
                     _trace("drawn %dx%d" % (window.get_width(), window.get_height()))
+                    _geometry_note(window, "drawn")
                     _ready_marker()
                     return False
 
                 # A frame or two after the map is when there is something to
                 # photograph; the capture's picture is taken after this marker.
                 GLib.timeout_add(1500, drawn)
+
+                # And keep noting it while the run lasts, but only when it
+                # changes: a window that is resized between the map and the
+                # shot has to leave two numbers in the log, not one.
+                last = [window.get_width(), window.get_height()]
+
+                def watch():
+                    size = [window.get_width(), window.get_height()]
+                    if size != last:
+                        last[:] = size
+                        _geometry_note(window, "resized")
+                    return True
+
+                GLib.timeout_add(1000, watch)
                 return False
 
             window.connect("map", on_map)

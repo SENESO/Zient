@@ -24,7 +24,22 @@ beats a description, and nothing is chosen silently.
 | 5 | The window refuses to go below its minimum size | our own choice, bounded by content: below 560x360 the toolbar loses the capsule or the search field | `set_size_request(560, 360)` | built, unphotographed | a frame after a drag inward that would go below the minimum, with the size printed |
 | 6 | The lights show their glyphs when the pointer is anywhere over the set | capture: hovering any traffic light in Golden Gate shows all three glyphs; WhiteSur's GTK theme does the same with a `:hover` on the container | `.zient-window-controls:hover .zient-light image` | built, unphotographed | one frame at rest and one with the pointer over the middle light, cropped 6x on the three |
 | 7 | An unfocused window has dimmed lights and a muted title | capture: Golden Gate's inactive Finder window draws grey lights and a grey title; HIG, Windows: the active window is distinguished from inactive ones | nothing: the lights keep their colours when the window loses focus | missing | two frames from one run: ours focused, then the same window after focus moves elsewhere |
+| 9 | Sidebar glyphs carry the accent colour, not the text colour | capture: every glyph in the Golden Gate Finder sidebar is blue (Downloads, Desktop, Applications), while the labels are near-black; HIG, Sidebars: a sidebar's icons identify the destination, and the selected row is marked by the capsule rather than by colouring the words | the glyphs were drawn in the text colour, white on grey in the rig render (his note on compare-rig-185); now `color: @zient-accent` on the sidebar's images, from the token so dark mode gets its own blue | built, unphotographed | a 4x crop of the sidebar, same crop as the reference's, both in the light theme |
 | 8 | The window's corner radius and the sidebar's clipped corner survive a resize | our measurement of the capture: the corner leaves the straight edge 13.75 below the window top | radius 14 on the body and the sidebar column; not yet photographed at the minimum size | built, unphotographed | a frame at the minimum size, 6x on the top-left corner |
+
+## The comparison is part of the picture
+
+A comparison only means something when both halves are the same surface. So the
+publish cuts our half from the window's own reported size, not from a rectangle
+typed into the script: the store writes its width and height to
+`store-geometry.txt`, the capture prints that line before and after every shot,
+and `zient-compare` finds the window's origin in the frame by the sidebar's own
+fill, cuts exactly the window, and scales both halves to one width. A light
+reference refuses a dark frame unless `--allow-theme-mismatch` says otherwise,
+because light against dark proves the colours differ and nothing else. The
+geometry line the comparison prints (`origin x,y window WxH`) is the only claim
+about position this window can make under Wayland, and a window that reaches
+past the frame says so in the label.
 
 ## What drives the input
 

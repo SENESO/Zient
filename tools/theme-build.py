@@ -582,6 +582,12 @@ def stylesheet(document, mode="light"):
         "  padding: 12px 14px 4px 14px;",
         "}",
         ".zient-sidebar-header-row { background-color: transparent; }",
+        # Finder's sidebar glyphs carry the accent colour, not the text colour:
+        # a white glyph on grey reads as a different desktop at a glance. The
+        # accent comes from the token, so dark mode gets its own blue and
+        # nothing here is a hardcoded #0A84FF.
+        "list.zient-sidebar > row image, list.navigation-sidebar > row image,",
+        "list.sidebar > row image { color: @zient-accent; }",
         ".zient-sidebar-row {",
         "  padding: 4px %s;" % space["control-gap"],
         "  min-height: 24px;",
