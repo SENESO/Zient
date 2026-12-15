@@ -273,7 +273,11 @@ stage "motion-done $(wc -c < "$SHARE/6-motion.webm" 2>/dev/null || echo 0) bytes
 stage "open-files"
 pkill -f '^nautilus' 2>/dev/null || true
 sleep 2
-nautilus --new-window "$HOME" >>"$SHARE/nautilus.txt" 2>&1 &
+# Software rendering for this launch. The VM has no working Vulkan driver
+# ("Unable to open device ... VK_ERROR_INCOMPATIBLE_DRIVER" in run 137's
+# log), and a GTK 4 window that cannot pick a renderer draws nothing.
+GSK_RENDERER=cairo LIBGL_ALWAYS_SOFTWARE=1 \
+    nautilus --new-window "$HOME" >>"$SHARE/nautilus.txt" 2>&1 &
 sleep 10
 stage "files-drawn"
 waited=0
@@ -298,7 +302,8 @@ for name in report.qxp photo.heic archive.7z sheet.parquet drawing.dwg \
 done
 pkill -f '^nautilus' 2>/dev/null || true
 sleep 2
-nautilus --new-window "$ODD" >>"$SHARE/nautilus.txt" 2>&1 &
+GSK_RENDERER=cairo LIBGL_ALWAYS_SOFTWARE=1 \
+    nautilus --new-window "$ODD" >>"$SHARE/nautilus.txt" 2>&1 &
 sleep 10
 stage "odd-drawn"
 waited=0
