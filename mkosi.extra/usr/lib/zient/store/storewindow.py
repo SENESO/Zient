@@ -124,7 +124,9 @@ def header_bar(Gtk, gap):
     # SearchEntry only exists from GTK 4.8, and 4.6 is what the rig and
     # Ubuntu's own apps may be built against.
     search = Gtk.Entry()
-    search.set_placeholder_text(_("Search, in Arabic or English"))
+    search.set_placeholder_text(_("Search"))
+    # The hint that does not fit in a small field lives in the tooltip.
+    search.set_tooltip_text(_("Search, in Arabic or English"))
     search.set_size_request(200, -1)
     search.add_css_class("zient-search")
     header.pack_end(search)
@@ -276,7 +278,11 @@ def window_size(display, fallback=(1000, 680)):
     # The dock is about 90 tall and the top bar 32: a window that stops 130
     # short of the screen has both clear of it. 190 short was a window with a
     # gap under it and a home page too tall to fit.
-    height = min(720, max(520, screen_h - 130))
+    # Centred in the screen, the window's bottom edge is about (screen - h) / 2 + 12
+    # from the bottom of the top bar; the dock's top is ~85 above the screen's
+    # bottom. 210 short leaves the bottom edge clear of the dock (run 133's 130
+    # put the window's last row under it).
+    height = min(720, max(520, screen_h - 210))
     return width, height
 
 
@@ -617,6 +623,8 @@ def run(argv=None, catalog_path=None, page=None):
                 button.add_css_class("zient-card")
                 if role == "hero":
                     button.add_css_class("zient-card-hero")
+                elif role == "side":
+                    button.add_css_class("zient-card-side")
                 button.set_child(box)
                 button.connect("clicked", lambda _b, app_id=card["id"]: show_detail(app_id))
                 return button
@@ -640,7 +648,7 @@ def run(argv=None, catalog_path=None, page=None):
                         side = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12)
                         side.set_size_request(300, -1)
                         for card in featured[1:3]:
-                            side.append(card_button(card, "small"))
+                            side.append(card_button(card, "side"))
                         shelf.append(side)
                         flow.append(shelf)
 

@@ -248,6 +248,24 @@ sleep 4
 wait $MOTION
 stage "motion-done $(wc -c < "$SHARE/6-motion.webm" 2>/dev/null || echo 0) bytes"
 
+# Before the smoke test: it locks the session, and the stages after a lock never
+# ran in run 133 (no fullscreen, no files).
+# The file manager, photographed the same way the store is. It is the other
+# window the design is judged on, and until now it only appeared by accident:
+# run 130's motion frame is Notes, with the file manager somewhere behind it.
+stage "open-files"
+pkill -f '^nautilus' 2>/dev/null || true
+sleep 2
+nautilus --new-window "$HOME" >>"$SHARE/nautilus.txt" 2>&1 &
+sleep 10
+stage "files-drawn"
+waited=0
+while [ "$waited" -lt 60 ] && [ ! -f "$SHARE/shot-files-drawn.done" ]; do
+    sleep 1
+    waited=$((waited + 1))
+done
+echo "== files-drawn photographed after ${waited}s" >> "$SHARE/capture-waits.txt" 2>/dev/null || true
+
 # The blur smoke test: the four states a compositor effect can break.
 stage "blur-smoke"
 gnome-extensions info blur-my-shell@aunetx 2>&1 | head -2 >> "$STAGE"
@@ -265,22 +283,6 @@ sleep 4
 shot 8-fullscreen.png
 activate io.zient.Store /io/zient/Store/window/1 fullscreen
 sleep 2
-
-# The file manager, photographed the same way the store is. It is the other
-# window the design is judged on, and until now it only appeared by accident:
-# run 130's motion frame is Notes, with the file manager somewhere behind it.
-stage "open-files"
-pkill -f '^nautilus' 2>/dev/null || true
-sleep 2
-nautilus --new-window "$HOME" >/dev/null 2>&1 &
-sleep 10
-stage "files-drawn"
-waited=0
-while [ "$waited" -lt 60 ] && [ ! -f "$SHARE/shot-files-drawn.done" ]; do
-    sleep 1
-    waited=$((waited + 1))
-done
-echo "== files-drawn photographed after ${waited}s" >> "$SHARE/capture-waits.txt" 2>/dev/null || true
 
 stage "journal"
 journalctl --user -b --no-pager 2>/dev/null \

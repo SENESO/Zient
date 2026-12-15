@@ -150,6 +150,14 @@ def stylesheet(document, mode="light"):
         "",
         # The featured card carries the weight the shelf cards do not: a larger
         # tile, a summary, and its action always visible rather than on hover.
+        # A fill, no border: the cards beside the featured panel sit on the same
+        # kind of surface at a lighter weight, so the three read as one block.
+        ".zient-card-side {",
+        "  background-color: alpha(@zient-card-hero-tint, 0.5);",
+        "}",
+        ".zient-card-side:hover {",
+        "  background-color: @zient-control-bg-hover;",
+        "}",
         ".zient-card-hero {",
         "  padding: %s;" % space["surface-pad"],
         "  background-color: @zient-card-hero-tint;",
@@ -798,6 +806,14 @@ def overrides(document, mode="light"):
         "",
         # The featured card carries the weight the shelf cards do not: a larger
         # tile, a summary, and its action always visible rather than on hover.
+        # A fill, no border: the cards beside the featured panel sit on the same
+        # kind of surface at a lighter weight, so the three read as one block.
+        ".zient-card-side {",
+        "  background-color: alpha(@zient-card-hero-tint, 0.5);",
+        "}",
+        ".zient-card-side:hover {",
+        "  background-color: @zient-control-bg-hover;",
+        "}",
         ".zient-card-hero {",
         "  padding: %s;" % space["surface-pad"],
         "  background-color: @zient-card-hero-tint;",

@@ -110,6 +110,12 @@ headerbar.zient-header {
   background-color: @zient-content-tint;
 }
 
+.zient-card-side {
+  background-color: alpha(@zient-card-hero-tint, 0.5);
+}
+.zient-card-side:hover {
+  background-color: @zient-control-bg-hover;
+}
 .zient-card-hero {
   padding: 16px;
   background-color: @zient-card-hero-tint;
