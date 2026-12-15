@@ -30,7 +30,7 @@
 @define-color zient-switch-knob #FFFFFF;
 @define-color zient-window-tint rgba(251,249,246,0.72);
 @define-color zient-card-tint rgba(255,255,255,0.92);
-@define-color zient-sidebar-tint rgba(240,237,231,0.82);
+@define-color zient-sidebar-tint #EDEDEC;
 @define-color zient-count-bg rgba(0,0,0,0.06);
 @define-color zient-content-tint rgba(251,249,246,0.94);
 @define-color zient-card-hero-tint rgba(255,255,255,0.96);
