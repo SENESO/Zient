@@ -140,8 +140,8 @@ before anyone plans around it.
 | Feature | Status | Base | Note |
 | --- | --- | --- | --- |
 | Command instead of Control | unverified | gschema overrides | Started: close Super-W, minimise Super-M, move Super-Return. Applications' own accelerators are not moved. |
-| Cmd-Q quits | missing | ours | Ours per application. |
-| Cmd-W closes | unverified | gschema overrides | Bound; not seen. |
+| Cmd-Q quits | unverified | ours | Set on the store's application; other applications still to do. |
+| Cmd-W closes | unverified | gschema overrides and the application | Bound in the shell and in the store; not seen. |
 | Cmd-Tab app switcher | missing | GNOME Shell's switcher, patched | Rebinding needs the switcher replaced. |
 | Cmd-Space opens search | missing | ours + Spotlight above | Ours. |
 | Cmd-comma opens preferences | missing | ours | Ours per application. |

@@ -332,6 +332,16 @@ class TheTranslation(unittest.TestCase):
             self.assertIn('msgid "%s"' % msgid, body, msgid)
 
 
+class CommandShortcuts(unittest.TestCase):
+    """Super is the Command key on a PC keyboard, and the window's two
+    shortcuts sit on it rather than on Control."""
+
+    def test_quit_and_close_are_on_super(self):
+        source = (STORE_DIR / "storewindow.py").read_text(encoding="utf-8")
+        self.assertIn('set_accels_for_action("app.quit", ["<Super>q"])', source)
+        self.assertIn('set_accels_for_action("window.close", ["<Super>w"])', source)
+
+
 if __name__ == "__main__":
     unittest.main()
 

@@ -1024,6 +1024,11 @@ def run(argv=None, catalog_path=None, page=None):
             import traceback as _tb
             _trace(_tb.format_exc().replace(chr(10), " | ")[:600])
 
+    # Command, not Control: Super is the Command key on a PC keyboard. These are
+    # the two every window has, and they are set on the application so they work
+    # wherever the focus is inside it.
+    app.set_accels_for_action("app.quit", ["<Super>q"])
+    app.set_accels_for_action("window.close", ["<Super>w"])
     app.connect("activate", on_activate)
     _trace("running the application")
     result = app.run(argv or [])
