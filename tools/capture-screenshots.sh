@@ -215,8 +215,14 @@ while [ "$SECONDS" -lt "$deadline" ]; do
                 # stage name, not a failure. Stripped above, so the desktop and
                 # first-run frames land under the names people look for instead
                 # of stage-MISSING_2-desktop.png.png.
+                # The stage names carry the file's extension: the guest writes
+                # "MISSING 2-desktop.png", so the name here is "2-desktop.png".
+                # These patterns were exact strings without the extension, so
+                # this arm never matched once - the desktop and first-run copies
+                # under the plain names never happened, and the click below
+                # never ran in two runs running.
                 case "$name" in
-                    1-firstrun|2-desktop|8-blur-over-window)
+                    1-firstrun*|2-desktop*|8-blur-over-window*)
                         if [ -s "$OUT_DIR/stage-$name.png" ]; then
                             cp "$OUT_DIR/stage-$name.png" "$OUT_DIR/$name.png"
                         fi
@@ -228,7 +234,8 @@ while [ "$SECONDS" -lt "$deadline" ]; do
                         # the monitor's, because the guest cannot move a Wayland
                         # pointer. A miss leaves a picture of the desktop and the
                         # log says what the monitor was asked to do.
-                        if [ "$name" = "2-desktop.png" ]; then
+                        case "$name" in
+                        2-desktop*)
                             coords=$(cat "$SHARE/status-geometry.txt" 2>/dev/null || true)
                             say "control centre at ${coords:-unknown}"
                             say "pointing devices: $(monitor_cmd 'info mice' | tr '\n' ' ')"
@@ -242,7 +249,8 @@ while [ "$SECONDS" -lt "$deadline" ]; do
                                 monitor_cmd 'mouse_button 0' >/dev/null
                                 sleep 1
                             fi
-                        fi
+                            ;;
+                        esac
                         ;;
                 esac
             done
