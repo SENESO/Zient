@@ -212,8 +212,10 @@ stage "store-drawn"
 # it sees the line, and run 127's store-drawn, blur-over-window and blur-window-up
 # frames are the same bytes: all three were taken after the maximize, so the
 # picture of the window was a picture of the maximized window. The state has to
-# stand still long enough to be seen.
-sleep 6
+# stand still long enough to be seen: the host works through its backlog of
+# stages at one to three seconds each, so six seconds was still not enough in
+# run 128, where all three frames were the same bytes again.
+sleep 12
 
 # The blur proof, without changing any setting: the dock floats over a window
 # that fills the screen, so whatever the window shows is what the dock has to

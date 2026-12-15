@@ -425,8 +425,8 @@ def run(argv=None, catalog_path=None, page=None):
             # gives the eye nowhere to land and reads as a list of files. This
             # is one thing put forward, then rows under headings.
             flow = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4)
-            flow.set_margin_top(10)
-            flow.set_margin_bottom(12)
+            flow.set_margin_top(8)
+            flow.set_margin_bottom(8)
             flow.set_margin_start(16)
             flow.set_margin_end(16)
             grid_scroll = Gtk.ScrolledWindow()
@@ -569,7 +569,7 @@ def run(argv=None, catalog_path=None, page=None):
                 lines under it, and both give the text the width of the card
                 rather than squeezing it beside the icon.
                 """
-                box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6)
+                box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4)
                 if role == "hero":
                     top = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=12)
                     top.append(card_tile(card, 64))
@@ -651,7 +651,7 @@ def run(argv=None, catalog_path=None, page=None):
                 for row_data in rows:
                     heading = Gtk.Label(label=row_data["name"], xalign=0)
                     heading.add_css_class("title-2")
-                    heading.set_margin_top(6)
+                    heading.set_margin_top(4)
                     heading.set_margin_bottom(0)
                     flow.append(heading)
                     # Four to a row, and a short row keeps the same tile
