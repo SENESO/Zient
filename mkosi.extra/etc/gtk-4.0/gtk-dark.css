@@ -405,6 +405,37 @@ list.zient-sidebar {
   background-image: none;
   background-color: @zient-sidebar-tint;
 }
+.zient-window-body {
+  background-color: @zient-surface;
+  border-radius: 14px;
+}
+.zient-sidebar-column {
+  background-color: @zient-sidebar-tint;
+  border-right: 1px solid @zient-border;
+  border-top-left-radius: 14px;
+}
+.zient-sidebar-column list.zient-sidebar,
+.zient-sidebar-column list.navigation-sidebar, .zient-sidebar-column scrolledwindow {
+  background-image: none;
+  background-color: transparent;
+}
+.zient-sidebar-top { background-color: transparent; }
+.zient-content-column {
+  background-color: @zient-surface;
+  border-top-right-radius: 14px;
+}
+.zient-content-column scrolledwindow, .zient-content-stack {
+  background-image: none;
+  background-color: transparent;
+}
+.zient-toolbar {
+  background-image: none;
+  background-color: transparent;
+  border: none;
+  box-shadow: none;
+}
+.zient-toolbar-button { min-width: 24px; min-height: 24px; padding: 0; }
+.zient-window-controls:hover .zient-light image { -gtk-icon-size: 7px; opacity: 1; }
 list.navigation-sidebar > row, list.sidebar > row, list.zient-sidebar > row {
   border-radius: 6px;
   margin: 4px 8px;

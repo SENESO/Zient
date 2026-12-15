@@ -185,6 +185,104 @@ def reserve_window_controls(header, title_widget, gap):
     header.connect("map", lambda *_args: GLib.idle_add(apply))
 
 
+def window_geometry(document):
+    """The window's shape, from the tokens, in window units.
+
+    Every number here is measured off the Golden Gate capture and recorded in
+    tokens.json with its measurement, so the window does not carry a second
+    copy of them and cannot drift from the stylesheet that styles it.
+    """
+    controls = document.get("window-controls") or {}
+    window = document.get("window") or {}
+    diameter = pixels(controls.get("diameter"), 14)
+    return {
+        "light-diameter": diameter,
+        "light-gap": pixels(controls.get("gap"), 9),
+        # The tokens give the light's centre; a box is placed by its edge, so
+        # half a diameter comes off each one.
+        "light-inset-start": max(0, pixels(controls.get("inset-start"), 26) - diameter // 2),
+        "light-inset-top": max(0, pixels(controls.get("inset-top"), 25) - diameter // 2),
+        "sidebar-width": pixels(window.get("sidebar-width"), 158),
+        "sidebar-top-inset": pixels(window.get("sidebar-top-inset"), 55),
+        "toolbar-height": pixels(window.get("toolbar-height"), 52),
+    }
+
+
+def light_controls(Gtk, window, document):
+    """The three lights, in the sidebar's top area.
+
+    Our own buttons rather than Gtk.WindowControls: the theme colours these by
+    class, so their size, gap and glyph are ours in every state, and the green
+    one zooms instead of maximising.
+    """
+    geometry = window_geometry(document)
+    diameter = geometry["light-diameter"]
+    box = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=geometry["light-gap"])
+    box.add_css_class("zient-window-controls")
+
+    def button(name, icon, action):
+        widget = Gtk.Button()
+        widget.add_css_class("zient-light")
+        widget.add_css_class("zient-light-%s" % name)
+        widget.set_size_request(diameter, diameter)
+        widget.set_valign(Gtk.Align.CENTER)
+        image = Gtk.Image.new_from_icon_name(icon)
+        widget.set_child(image)
+        widget.connect("clicked", lambda *_args: action())
+        box.append(widget)
+        return widget
+
+    button("close", "window-close-symbolic", window.close)
+    button("minimize", "window-minimize-symbolic", window.minimize)
+    button("maximize", "window-maximize-symbolic", lambda: zoom(window))
+    return box
+
+
+def content_toolbar(Gtk, document):
+    """The toolbar row at the top of the content column.
+
+    The reference puts its navigation and the window's name at the leading end
+    of the content, on the content's own surface, with the search field at the
+    trailing end. No strip behind them and no hairline under them.
+    """
+    geometry = window_geometry(document)
+    gap = control_gap(document)
+    toolbar = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=gap)
+    toolbar.add_css_class("zient-toolbar")
+    toolbar.set_size_request(-1, geometry["toolbar-height"])
+    toolbar.set_margin_start(12)
+    toolbar.set_margin_end(12)
+
+    back = Gtk.Button()
+    back.add_css_class("zient-toolbar-button")
+    back.set_icon_name("go-previous-symbolic")
+    back.set_tooltip_text(_("Back"))
+    back.set_valign(Gtk.Align.CENTER)
+    toolbar.append(back)
+
+    title = Gtk.Label()
+    title.add_css_class("zient-title")
+    title.set_xalign(0)
+    title.set_valign(Gtk.Align.CENTER)
+    toolbar.append(title)
+
+    # A Box has no pack_end; the spacer is what puts the search field at the
+    # trailing end. The rig caught this before the build did: a Gtk.Box
+    # attribute that only Gtk.HeaderBar has fails at the first frame.
+    spacer = Gtk.Box()
+    spacer.set_hexpand(True)
+    toolbar.append(spacer)
+
+    search = Gtk.Entry()
+    search.set_placeholder_text(_("Search"))
+    search.set_tooltip_text(_("Search, in Arabic or English"))
+    search.set_size_request(200, -1)
+    search.add_css_class("zient-search")
+    search.set_valign(Gtk.Align.CENTER)
+    toolbar.append(search)
+    return toolbar, title, search, back
+
+
 def header_bar(Gtk, gap):
     """The toolbar: window controls at the left, the window's name in the middle,
     the search field at the right.
@@ -536,24 +634,42 @@ def run(argv=None, catalog_path=None, page=None):
                 window.add_css_class("zient-dark")
 
             _trace("window created")
-            header, search, title = header_bar(Gtk, control_gap(tokens()))
-            _trace("header bar built")
-            window.set_titlebar(header)
-            # The green light zooms rather than maximises, and so does a
-            # double-click on the title bar.
-            wire_zoom(window, header, Gtk, Gio)
+            # No Gtk.HeaderBar. The reference window has no header strip at
+            # all: the sidebar runs to the window's top edge with the lights
+            # inside it, and the toolbar's controls float on the content. A
+            # headerbar is a widget above the content and cannot be made to
+            # look like that, so the window is built as two columns and the
+            # lights live in the first one.
+            document = tokens()
+            geometry = window_geometry(document)
 
-            def set_title(text):
-                """The window's name in the toolbar. Not window.set_title: the
-                capture script finds the window by the name it has now."""
-                title.set_text(text)
+            root = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=0)
+            root.add_css_class("zient-window-body")
+            window.set_child(root)
 
-            _trace("title set")
             split = Gtk.Paned.new(Gtk.Orientation.HORIZONTAL)
-            split.set_position(240)
-            window.set_child(split)
+            split.add_css_class("zient-split")
+            split.set_position(geometry["sidebar-width"])
+            root.append(split)
 
-            # --- sections ---------------------------------------------------
+            # --- the sidebar column, lights at its top ----------------------
+            sidebar_column = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=0)
+            sidebar_column.add_css_class("zient-sidebar-column")
+            split.set_start_child(sidebar_column)
+
+            top_area = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=0)
+            top_area.add_css_class("zient-sidebar-top")
+            top_area.set_margin_start(geometry["light-inset-start"])
+            top_area.set_margin_top(geometry["light-inset-top"])
+            # The first row starts at sidebar-top-inset below the window's top
+            # edge: the lights' row plus the empty space under it, measured off
+            # the reference rather than guessed.
+            top_area.set_margin_bottom(max(
+                0, geometry["sidebar-top-inset"]
+                - geometry["light-inset-top"] - geometry["light-diameter"]))
+            top_area.append(light_controls(Gtk, window, document))
+            sidebar_column.append(top_area)
+
             sidebar = Gtk.ListBox()
             sidebar.set_selection_mode(Gtk.SelectionMode.SINGLE)
             # Our own class as well as Adwaita's: the theme styles zient-sidebar, so
@@ -563,11 +679,46 @@ def run(argv=None, catalog_path=None, page=None):
             scroller = Gtk.ScrolledWindow()
             scroller.add_css_class("zient-sidebar-pane")
             scroller.set_child(sidebar)
-            split.set_start_child(scroller)
+            sidebar_column.append(scroller)
+
+            # --- the content column, toolbar first --------------------------
+            content_column = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=0)
+            content_column.add_css_class("zient-content-column")
+            split.set_end_child(content_column)
+
+            toolbar, title, search, back = content_toolbar(Gtk, document)
+            content_column.append(toolbar)
+
+            # The green light zooms rather than maximises, and so does a
+            # double-click on the toolbar.
+            wire_zoom(window, toolbar, Gtk, Gio)
+
+            def set_title(text):
+                """The window's name in the toolbar. Not window.set_title: the
+                capture script finds the window by the name it has now."""
+                title.set_text(text)
+
+            _trace("title set")
 
             # --- cards and detail -------------------------------------------
             stack = Gtk.Stack()
-            split.set_end_child(stack)
+            stack.add_css_class("zient-content-stack")
+            content_column.append(stack)
+
+            # Navigation the window actually has: a detail page is a place you
+            # can come back from, so the toolbar's back button is the way out
+            # of it and is insensitive when there is nowhere to go.
+            def go_back(*_args):
+                if stack.get_visible_child_name() == "detail":
+                    stack.set_visible_child_name("cards")
+
+            back.connect("clicked", go_back)
+
+            def sync_back(*_args):
+                back.set_sensitive(stack.get_visible_child_name() == "detail")
+
+            stack.connect("notify::visible-child-name", sync_back)
+            sync_back()
 
             # The home page is a shelf, not a grid. Run 120's store was eighteen
             # tiles of identical size and weight under no headings at all, which
@@ -948,7 +1099,7 @@ def run(argv=None, catalog_path=None, page=None):
             # room the screen has, and it still applies: a content taller than
             # that scrolls, as it has to.
             try:
-                head = header.measure(Gtk.Orientation.VERTICAL, width)[1]
+                head = toolbar.measure(Gtk.Orientation.VERTICAL, width)[1]
                 pane = split.get_position() or 240
                 body = flow.measure(Gtk.Orientation.VERTICAL, max(240, width - pane))[1]
                 height = int(min(height, max(420, head + body)))

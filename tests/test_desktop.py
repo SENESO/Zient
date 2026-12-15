@@ -215,3 +215,36 @@ class TheApplicationIds(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TheWindowShape(unittest.TestCase):
+    """The store window is two columns, not a header above a body.
+
+    Golden Gate's window has no header strip: the sidebar runs to the window's
+    top edge with the lights inside it, and the toolbar's controls float on the
+    content. A Gtk.HeaderBar is a widget above the content and cannot be made
+    to look like that, so this checks the structure rather than the styling.
+    """
+
+    WINDOW = (ROOT / "mkosi.extra/usr/lib/zient/store/storewindow.py").read_text(encoding="utf-8")
+
+    def test_there_is_no_header_bar_on_the_window(self):
+        self.assertNotIn("window.set_titlebar(", self.WINDOW)
+        self.assertIn('root.add_css_class("zient-window-body")', self.WINDOW)
+
+    def test_the_lights_are_in_the_sidebar_column(self):
+        self.assertIn("sidebar_column.append(top_area)", self.WINDOW)
+        self.assertIn("top_area.append(light_controls(", self.WINDOW)
+
+    def test_the_geometry_comes_from_the_tokens(self):
+        self.assertIn("geometry[\"light-inset-start\"]", self.WINDOW)
+        self.assertIn("geometry[\"sidebar-top-inset\"]", self.WINDOW)
+        tokens = json.loads((ROOT / "mkosi.extra/usr/share/zient/theme/tokens.json").read_text())
+        self.assertEqual(tokens["window-controls"]["inset-start"], "26px")
+        self.assertEqual(tokens["window-controls"]["inset-top"], "25px")
+        self.assertEqual(tokens["window"]["sidebar-top-inset"], "55px")
+
+    def test_the_content_has_a_toolbar_with_navigation(self):
+        self.assertIn("content_toolbar(Gtk, document)", self.WINDOW)
+        self.assertIn('back.set_icon_name("go-previous-symbolic")', self.WINDOW)
+        self.assertIn("stack.connect(\"notify::visible-child-name\", sync_back)", self.WINDOW)

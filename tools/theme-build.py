@@ -485,6 +485,55 @@ def stylesheet(document, mode="light"):
         "  background-image: none;",
         "  background-color: @zient-sidebar-tint;",
         "}",
+        # The window is two columns, not a header above a body. The sidebar
+        # runs to the window's top edge and carries the lights in its top
+        # area, so it rounds its own top-left corner with the window's radius:
+        # a child is not clipped by the frame it sits in.
+        # The body carries the window's own radius so the corner it paints is
+        # the window's corner. No overflow: hidden here - GTK has no such
+        # property and rejects the declaration, which is worse than nothing;
+        # the toolkit clips a window's content to its border-radius already,
+        # which the rig's 8x corner crop confirms.
+        ".zient-window-body {",
+        "  background-color: @zient-surface;",
+        "  border-radius: %s;" % radii["window"],
+        "}",
+        # overflow: hidden is what makes the radius real: GTK does not clip a
+        # child to its parent's border-radius, so without it the list's own
+        # square background paints over the rounded corner.
+        ".zient-sidebar-column {",
+        "  background-color: @zient-sidebar-tint;",
+        "  border-right: 1px solid @zient-border;",
+        "  border-top-left-radius: %s;" % radii["window"],
+        "}",
+        ".zient-sidebar-column list.zient-sidebar,",
+        ".zient-sidebar-column list.navigation-sidebar,"
+        " .zient-sidebar-column scrolledwindow {",
+        "  background-image: none;",
+        "  background-color: transparent;",
+        "}",
+        ".zient-sidebar-top { background-color: transparent; }",
+        ".zient-content-column {",
+        "  background-color: @zient-surface;",
+        "  border-top-right-radius: %s;" % radii["window"],
+        "}",
+        ".zient-content-column scrolledwindow, .zient-content-stack {",
+        "  background-image: none;",
+        "  background-color: transparent;",
+        "}",
+        # The toolbar's controls float on the content: no strip behind them and
+        # no hairline under them, which is what the reference shows.
+        ".zient-toolbar {",
+        "  background-image: none;",
+        "  background-color: transparent;",
+        "  border: none;",
+        "  box-shadow: none;",
+        "}",
+        ".zient-toolbar-button { min-width: 24px; min-height: 24px; padding: 0; }",
+        # Three lights are one control: the pointer anywhere on the cluster
+        # shows all three glyphs, as it does on the reference.
+        ".zient-window-controls:hover .zient-light image {"
+        " -gtk-icon-size: %s; opacity: 1; }" % document["window-controls"]["glyph-size"],
         "list.navigation-sidebar > row, list.sidebar > row, list.zient-sidebar > row {",
         "  border-radius: %s;" % radii["small"],
         "  margin: 4px 8px;",
@@ -935,6 +984,55 @@ def overrides(document, mode="light"):
         "  background-image: none;",
         "  background-color: @zient-sidebar-tint;",
         "}",
+        # The window is two columns, not a header above a body. The sidebar
+        # runs to the window's top edge and carries the lights in its top
+        # area, so it rounds its own top-left corner with the window's radius:
+        # a child is not clipped by the frame it sits in.
+        # The body carries the window's own radius so the corner it paints is
+        # the window's corner. No overflow: hidden here - GTK has no such
+        # property and rejects the declaration, which is worse than nothing;
+        # the toolkit clips a window's content to its border-radius already,
+        # which the rig's 8x corner crop confirms.
+        ".zient-window-body {",
+        "  background-color: @zient-surface;",
+        "  border-radius: %s;" % radii["window"],
+        "}",
+        # overflow: hidden is what makes the radius real: GTK does not clip a
+        # child to its parent's border-radius, so without it the list's own
+        # square background paints over the rounded corner.
+        ".zient-sidebar-column {",
+        "  background-color: @zient-sidebar-tint;",
+        "  border-right: 1px solid @zient-border;",
+        "  border-top-left-radius: %s;" % radii["window"],
+        "}",
+        ".zient-sidebar-column list.zient-sidebar,",
+        ".zient-sidebar-column list.navigation-sidebar,"
+        " .zient-sidebar-column scrolledwindow {",
+        "  background-image: none;",
+        "  background-color: transparent;",
+        "}",
+        ".zient-sidebar-top { background-color: transparent; }",
+        ".zient-content-column {",
+        "  background-color: @zient-surface;",
+        "  border-top-right-radius: %s;" % radii["window"],
+        "}",
+        ".zient-content-column scrolledwindow, .zient-content-stack {",
+        "  background-image: none;",
+        "  background-color: transparent;",
+        "}",
+        # The toolbar's controls float on the content: no strip behind them and
+        # no hairline under them, which is what the reference shows.
+        ".zient-toolbar {",
+        "  background-image: none;",
+        "  background-color: transparent;",
+        "  border: none;",
+        "  box-shadow: none;",
+        "}",
+        ".zient-toolbar-button { min-width: 24px; min-height: 24px; padding: 0; }",
+        # Three lights are one control: the pointer anywhere on the cluster
+        # shows all three glyphs, as it does on the reference.
+        ".zient-window-controls:hover .zient-light image {"
+        " -gtk-icon-size: %s; opacity: 1; }" % document["window-controls"]["glyph-size"],
         "list.zient-sidebar > row {",
         "  border-radius: %s;" % radii["small"],
         "  margin: 4px 8px;",
