@@ -306,7 +306,12 @@ def run(argv=None, catalog_path=None, page=None):
 
     catalog = store.load(catalog_path)
     _trace("catalog loaded")
-    app = Gtk.Application(application_id="io.zient.Store", flags=Gio.ApplicationFlags.NON_UNIQUE)
+    # One store per session, with a name on the session bus. Non-unique meant
+    # no well-known name, so the capture could not reach the window it already
+    # had ("The name io.zient.Store was not provided by any .service files"),
+    # and a second launch put a second store window on the screen instead of
+    # raising the first.
+    app = Gtk.Application(application_id="io.zient.Store")
     _trace("application created")
 
     def on_activate(application):

@@ -91,3 +91,23 @@ class TheCaptureSequence(unittest.TestCase):
         for path in (self.WIZARD_APP, self.WIZARD_AUTOSTART):
             text = path.read_text(encoding="utf-8")
             self.assertIn("StartupNotify=false", text, path.name)
+
+
+class WhatTheSequenceCalls(unittest.TestCase):
+    """Run 110's trace: both of the sequence's D-Bus calls were refused."""
+
+    RUN = (ROOT / "mkosi.extra/usr/lib/zient/capture/zient-capture-run").read_text(encoding="utf-8")
+    STORE = (ROOT / "mkosi.extra/usr/lib/zient/store/storewindow.py").read_text(encoding="utf-8")
+    WIZARD = (ROOT / "mkosi.extra/usr/lib/zient/firstrun/zient-firstrun").read_text(encoding="utf-8")
+
+    def test_the_store_owns_its_name_so_the_calls_reach_it(self):
+        # "The name io.zient.Store was not provided by any .service files" is
+        # what a non-unique application looks like from another process.
+        self.assertNotIn("NON_UNIQUE", self.STORE)
+        self.assertIn('Gtk.Application(application_id="io.zient.Store")', self.STORE)
+
+    def test_the_wizard_offers_a_quit_action(self):
+        # GTK's own quit action is only there when the application has a menu;
+        # run 110's trace says "Unknown action 'quit'".
+        self.assertIn('Gio.SimpleAction.new("quit", None)', self.WIZARD)
+        self.assertIn("self.add_action(quit_action)", self.WIZARD)

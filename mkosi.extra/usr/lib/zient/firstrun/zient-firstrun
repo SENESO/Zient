@@ -25,7 +25,7 @@ try:
 
     gi.require_version("Gtk", "4.0")
     gi.require_version("Adw", "1")
-    from gi.repository import Adw, Gdk, GLib, Gtk
+    from gi.repository import Adw, Gdk, Gio, GLib, Gtk
 except (ImportError, ValueError) as error:  # pragma: no cover - needs a desktop
     print(zientfirstrun._("the first-run wizard needs GTK4 and libadwaita: %s") % error, file=sys.stderr)
     sys.exit(2)
@@ -342,6 +342,13 @@ class WizardApplication(Gtk.Application):
 
     def do_startup(self):
         Gtk.Application.do_startup(self)
+        # A way to close the wizard that another program can call. GTK's own
+        # "quit" action is only there when the application has a menu, so the
+        # capture sequence's org.gtk.Actions.Activate quit was answered with
+        # "Unknown action" in run 110 and the wizard stayed on screen.
+        quit_action = Gio.SimpleAction.new("quit", None)
+        quit_action.connect("activate", lambda *_args: self.quit())
+        self.add_action(quit_action)
         # The hardware page is a libadwaita list; the window around it is not.
         Adw.init()
         # One file per process. Run 90 published an empty header-tree.txt even
