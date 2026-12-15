@@ -450,11 +450,18 @@ def stylesheet(document, mode="light"):
         "   itself has no background to set. */",
         "/* The chrome a real app is mostly made of. Adwaita draws each of these",
         "   with its own colours, and none of them is a button. */",
+        # No band. Golden Gate's window has no header strip: the sidebar runs
+        # to the window's top edge with the lights inside it, and the toolbar's
+        # controls float on the content with nothing behind them. Measured off
+        # ref-gg-27-Golden-Gate-Finder-Gallery.png: from the window's top edge
+        # down, the content is one colour with no boundary line until the first
+        # content row. So the headerbar is transparent and has no hairline
+        # rather than being painted a surface of its own.
         "headerbar, .titlebar {",
         "  background-image: none;",
-        "  background-color: @zient-surface;",
+        "  background-color: transparent;",
         "  color: @zient-text;",
-        "  border-bottom: 1px solid @zient-border;",
+        "  border-bottom: none;",
         "  box-shadow: none;",
         "}",
         "headerbar .title, headerbar label { color: @zient-text; }",

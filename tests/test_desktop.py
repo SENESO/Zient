@@ -144,9 +144,12 @@ class TheWindowControls(unittest.TestCase):
         # 49's photograph got three ellipses and a clipped green button.
         tokens = json.loads((ROOT / "mkosi.extra/usr/share/zient/theme/tokens.json").read_text())
         controls = tokens["window-controls"]
-        # Measured off a 2x macOS capture: 24 px = 12 pt. Three 12 pt circles
-        # with an 8 pt gap still cannot overlap into one lozenge.
-        self.assertEqual(controls["diameter"], "12px")
+        # Measured off the Golden Gate capture at 2x: the circles are 28
+        # physical pixels across with centres 46 apart, so 14 at 1x with a 9
+        # gap. The 12 here before was measured off Sonoma, and Golden Gate is
+        # not Sonoma.
+        self.assertEqual(controls["diameter"], "14px")
+        self.assertEqual(controls["gap"], "9px")
         self.assertTrue(controls["gap"].endswith("px"))
         self.assertTrue(controls["glyph-size"].endswith("px"))
         source = (ROOT / "tools/theme-build.py").read_text(encoding="utf-8")

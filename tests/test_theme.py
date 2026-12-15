@@ -107,11 +107,15 @@ class Tokens(unittest.TestCase):
             self.assertIn(group, self.document)
 
     def test_window_corners_follow_the_golden_gate_reference(self):
-        self.assertEqual(self.document["radii"]["window"], "16px")
-        self.assertIn("`16px`", DOC.read_text(encoding="utf-8"))
+        # Measured off the capture, not taken from a third-party figure: the
+        # corner leaves the straight edge 27.5 physical pixels below the window
+        # top, which is 13.75 at 1x. 16 was the published number and it is not
+        # what the picture shows.
+        self.assertEqual(self.document["radii"]["window"], "14px")
+        self.assertIn("`14px`", DOC.read_text(encoding="utf-8"))
         for name in ("gtk.css", "gtk-dark.css"):
             css = (ROOT / "mkosi.extra/etc/gtk-4.0" / name).read_text(encoding="utf-8")
-            self.assertRegex(css, r"\.zient-window \{[^}]*border-radius: 16px;")
+            self.assertRegex(css, r"\.zient-window \{[^}]*border-radius: 14px;")
 
     def test_the_ladder_goes_from_glass_to_opaque(self):
         ladder = self.document["ladder"]
@@ -199,7 +203,13 @@ class TheSpaceScale(unittest.TestCase):
             self.assertIn("padding: %s;" % pad, block, cls)
 
     def test_every_padding_used_is_on_the_space_scale(self):
-        steps = set("%dpx" % value for value in self.document["space"]["steps"])
+        # The scale governs spacing we choose. A value measured off the
+        # reference is not a choice: the window controls' 14px diameter and
+        # 9px gap come from the capture, so they are allowed through by name
+        # rather than quietly rounded onto a scale they do not belong to.
+        measured = {self.document["window-controls"][key]
+                    for key in ("diameter", "gap", "glyph-size")}
+        steps = set("%dpx" % value for value in self.document["space"]["steps"]) | measured
         for path in (ROOT / "mkosi.extra/etc/gtk-4.0/gtk.css",
                      ROOT / "mkosi.extra/etc/gtk-4.0/gtk-dark.css"):
             css = path.read_text(encoding="utf-8")

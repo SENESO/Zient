@@ -58,14 +58,14 @@
      against the border. The space scale is a token like everything else. */
   padding: 16px;
   background-color: @zient-material-tint;
-  border-radius: 16px;
+  border-radius: 14px;
   border: 1px solid @zient-border;
   box-shadow: inset 0 1px 0 @zient-inner-glow, 0 2px 6px rgba(0,0,0,0.08), 0 1px 2px rgba(0,0,0,0.06);
 }
 
 .zient-window {
   background-color: @zient-window-tint;
-  border-radius: 16px;
+  border-radius: 14px;
   border: 1px solid @zient-border-strong;
   box-shadow: 0 24px 64px rgba(0,0,0,0.28), 0 8px 20px rgba(0,0,0,0.12);
 }
@@ -385,9 +385,9 @@ checkbutton check:checked:checked, radiobutton radio:checked:checked {
    with its own colours, and none of them is a button. */
 headerbar, .titlebar {
   background-image: none;
-  background-color: @zient-surface;
+  background-color: transparent;
   color: @zient-text;
-  border-bottom: 1px solid @zient-border;
+  border-bottom: none;
   box-shadow: none;
 }
 headerbar .title, headerbar label { color: @zient-text; }
@@ -456,7 +456,7 @@ popover, popover.menu, menu, .menu, popover > contents {
   background-color: @zient-surface-raised;
   color: @zient-text;
   border: 1px solid @zient-border;
-  border-radius: 16px;
+  border-radius: 14px;
   box-shadow: 0 8px 24px rgba(0,0,0,0.16), 0 2px 6px rgba(0,0,0,0.08);
 }
 popover modelbutton:hover, popover row:hover {
@@ -527,7 +527,7 @@ scrollbar.overlay-indicator:not(.hovering):not(.dragging) slider {
 
 .zient-window-controls { margin: 0; padding: 0; }
 .zient-light {
-  min-width: 12px; min-height: 12px;
+  min-width: 14px; min-height: 14px;
   padding: 0;
   margin: 0;
   border-radius: 999px;
@@ -539,7 +539,7 @@ scrollbar.overlay-indicator:not(.hovering):not(.dragging) slider {
 .zient-light-minimize { background-color: @zient-window-control-minimize; }
 .zient-light-maximize { background-color: @zient-window-control-maximize; }
 .zient-light image { -gtk-icon-size: 0; opacity: 0; color: @zient-window-control-glyph; }
-.zient-light:hover image { -gtk-icon-size: 6px; opacity: 1; }
+.zient-light:hover image { -gtk-icon-size: 7px; opacity: 1; }
 
 @define-color zient-window-control-glyph #241C16;
 @define-color zient-window-control-close #FF625A;
@@ -547,9 +547,9 @@ scrollbar.overlay-indicator:not(.hovering):not(.dragging) slider {
 @define-color zient-window-control-maximize #48C95F;
 headerbar.zient-header windowcontrols { margin: 0; padding: 0; }
 headerbar.zient-header windowcontrols button:not(:disabled) {
-  min-width: 12px; min-height: 12px;
+  min-width: 14px; min-height: 14px;
   padding: 0;
-  margin: 0 8px 0 0;
+  margin: 0 9px 0 0;
   border-radius: 999px;
   color: @zient-window-control-glyph;
   background-image: none;
@@ -562,9 +562,9 @@ headerbar.zient-header windowcontrols button *,
 headerbar.zient-header windowcontrols button:backdrop image,
 headerbar.zient-header windowcontrols button:disabled image { -gtk-icon-size: 0; }
 headerbar.zient-header windowcontrols button, headerbar.zient-header windowcontrols button:backdrop, headerbar.zient-header windowcontrols button:disabled { background-image: none; }
-headerbar.zient-header windowcontrols button:hover image { -gtk-icon-size: 6px; }
+headerbar.zient-header windowcontrols button:hover image { -gtk-icon-size: 7px; }
 headerbar.zient-header windowcontrols:hover button image,
-headerbar.zient-header windowcontrols:hover button * { -gtk-icon-size: 6px; }
+headerbar.zient-header windowcontrols:hover button * { -gtk-icon-size: 7px; }
 headerbar.zient-header windowcontrols button.close:not(:disabled),
 headerbar.zient-header windowcontrols button.close:not(:disabled):hover,
 headerbar.zient-header windowcontrols button.close:not(:disabled):active {
