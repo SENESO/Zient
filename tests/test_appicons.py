@@ -263,5 +263,44 @@ class TheMaskerSaysWhatItDid(unittest.TestCase):
         self.assertIn("no file for:", text)
 
 
+class TheCatalogueScope(unittest.TestCase):
+    """Only the catalogue's apps get our plate.
+
+    Masking every icon in four themes took forty minutes in run 150, for
+    programs the store does not carry. The scope is the catalogue, and a
+    catalogue that cannot be read fails by name rather than falling back to
+    the whole tree.
+    """
+
+    MASKER = ROOT / "tools/mask-app-icons.py"
+
+    def run_masker(self, catalog, icons):
+        import subprocess, sys, tempfile
+        with tempfile.TemporaryDirectory() as out:
+            return subprocess.run(
+                [sys.executable, str(self.MASKER), "--icons", str(icons),
+                 "--pixmaps", str(icons), "--out", out,
+                 "--catalog", str(catalog), "--applications", str(icons)],
+                stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+
+    def test_a_missing_catalogue_fails_by_name(self):
+        import tempfile
+        with tempfile.TemporaryDirectory() as empty:
+            result = self.run_masker(pathlib.Path(empty) / "nope.json", empty)
+        self.assertEqual(result.returncode, 1, result.stdout)
+        self.assertIn("could not read the catalogue", result.stdout)
+
+    def test_the_catalogue_scopes_what_is_masked(self):
+        import json, tempfile
+        with tempfile.TemporaryDirectory() as work:
+            work = pathlib.Path(work)
+            catalog = work / "catalog.json"
+            catalog.write_text(json.dumps({"apps": [{"id": "nothing-here"}]}),
+                               encoding="utf-8")
+            result = self.run_masker(catalog, work)
+        self.assertIn("catalogue names 1 apps", result.stdout)
+        self.assertIn("0 resolved to an icon", result.stdout)
+
+
 if __name__ == "__main__":
     unittest.main()

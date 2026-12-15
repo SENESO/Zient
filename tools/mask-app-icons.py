@@ -20,7 +20,9 @@ Usage:
 """
 
 import argparse
+import json
 import pathlib
+import re
 import sys
 import time
 
@@ -268,6 +270,41 @@ def index_icons(directories):
     return {name: path for name, (area, path) in best.items()}, applications
 
 
+def icon_from_desktop(applications, desktop_id):
+    """The Icon= an installed desktop file names, or ""."""
+    name = desktop_id if desktop_id.endswith(".desktop") else desktop_id + ".desktop"
+    try:
+        text = (pathlib.Path(applications) / name).read_text(encoding="utf-8",
+                                                            errors="replace")
+    except OSError:
+        return ""
+    found = re.search(r"(?m)^Icon=(.*)$", text)
+    return found.group(1).strip() if found else ""
+
+
+def catalogue_icons(catalog, applications):
+    """What the store's catalogue asks for: (app id, candidate icon names).
+
+    The plate belongs to our own apps and to the programs we offer. Masking
+    every icon in four themes is both slower and a claim we are not making.
+    """
+    document = json.loads(pathlib.Path(catalog).read_text(encoding="utf-8"))
+    wanted = []
+    for entry in document.get("apps", []):
+        candidates = []
+        desktop = (entry.get("desktop") or "").strip()
+        if desktop:
+            icon = icon_from_desktop(applications, desktop)
+            if icon:
+                candidates.append(icon)
+            candidates.append(desktop[:-len(".desktop")]
+                              if desktop.endswith(".desktop") else desktop)
+        if entry.get("id"):
+            candidates.append(entry["id"])
+        wanted.append((entry.get("id") or desktop or "?", candidates))
+    return wanted
+
+
 def largest(name, index):
     """The largest file the theme ships for an icon name, or None."""
     return index.get(name)
@@ -278,6 +315,8 @@ def main(argv):
     parser.add_argument("--icons", default="/usr/share/icons")
     parser.add_argument("--pixmaps", default="/usr/share/pixmaps")
     parser.add_argument("--out", required=True)
+    parser.add_argument("--catalog", help="mask only the apps this catalogue names")
+    parser.add_argument("--applications", default="/usr/share/applications")
     parser.add_argument("--dry-run", action="store_true")
     parser.add_argument("names", nargs="*", help="icon names to mask; default is every app icon")
     options = parser.parse_args(argv)
@@ -288,7 +327,29 @@ def main(argv):
     index, applications = index_icons(directories)
     print("indexed %d icon names, %d of them applications"
           % (len(index), len(applications)), flush=True)
-    names = options.names or sorted(applications)
+    if options.catalog:
+        # No fallback to "mask everything" when the catalogue cannot be read: a
+        # broken catalogue must fail by name, not turn into a slow build.
+        try:
+            wanted = catalogue_icons(options.catalog, options.applications)
+        except (OSError, ValueError) as reason:
+            print("ERROR: could not read the catalogue %s: %s"
+                  % (options.catalog, reason))
+            return 1
+        names, unresolved = [], []
+        for app_id, candidates in wanted:
+            for candidate in candidates:
+                if candidate in index:
+                    names.append(candidate)
+                    break
+            else:
+                unresolved.append(app_id)
+        print("catalogue names %d apps: %d resolved to an icon, %d have none"
+              % (len(wanted), len(names), len(unresolved)), flush=True)
+        if unresolved:
+            print("  no icon for: %s" % ", ".join(unresolved[:20]), flush=True)
+    else:
+        names = options.names or sorted(applications)
     if not names:
         print("ERROR: no application icons under %s; nothing to mask"
               % ", ".join(str(directory) for directory in directories))

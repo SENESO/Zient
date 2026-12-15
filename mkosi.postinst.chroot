@@ -272,8 +272,13 @@ if [ -z "$R" ] && [ -d "$BUILD_TOOLS" ]; then
     say "installing the Colloid icon theme"
     sh "$BUILD_TOOLS/colloid/install.sh" /usr/share/icons
     say "masking the installed programs' icons onto our plate"
+    # Only the catalogue's own apps: our plate is for our apps and for the
+    # programs we offer, not for every icon in four themes. Masking the whole
+    # tree took forty minutes in run 150 for icons no one would ever see.
     python3 "$BUILD_TOOLS/mask-app-icons.py" \
         --icons /usr/share/icons --pixmaps /usr/share/pixmaps \
+        --catalog "$R/usr/share/zient/store/catalog.json" \
+        --applications "$R/usr/share/applications" \
         --out /usr/share/icons/Zient
     # The scripts are build tools, not part of the system: they leave nothing
     # behind, so a person looking at how the image was made does not find three
