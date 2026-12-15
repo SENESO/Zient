@@ -213,12 +213,30 @@ def content_toolbar(Gtk, document):
     toolbar.set_margin_start(12)
     toolbar.set_margin_end(12)
 
+    # The navigation capsule: back and forward together, quiet, the way the
+    # reference has it. A single filled button beside the title reads as the
+    # loudest thing in the window, which is what run 179's frame showed.
+    capsule = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=0)
+    capsule.add_css_class("zient-nav-capsule")
+    capsule.set_valign(Gtk.Align.CENTER)
+
     back = Gtk.Button()
     back.add_css_class("zient-toolbar-button")
+    back.add_css_class("zient-nav-back")
     back.set_icon_name("go-previous-symbolic")
     back.set_tooltip_text(_("Back"))
     back.set_valign(Gtk.Align.CENTER)
-    toolbar.append(back)
+    capsule.append(back)
+
+    forward = Gtk.Button()
+    forward.add_css_class("zient-toolbar-button")
+    forward.add_css_class("zient-nav-forward")
+    forward.set_icon_name("go-next-symbolic")
+    forward.set_tooltip_text(_("Forward"))
+    forward.set_valign(Gtk.Align.CENTER)
+    capsule.append(forward)
+
+    toolbar.append(capsule)
 
     title = Gtk.Label()
     title.add_css_class("zient-title")
@@ -240,7 +258,7 @@ def content_toolbar(Gtk, document):
     search.add_css_class("zient-search")
     search.set_valign(Gtk.Align.CENTER)
     toolbar.append(search)
-    return toolbar, title, search, back
+    return toolbar, title, search, back, forward
 
 
 def system_installed(catalog):
@@ -628,7 +646,7 @@ def run(argv=None, catalog_path=None, page=None):
             content_column.add_css_class("zient-content-column")
             split.set_end_child(content_column)
 
-            toolbar, title, search, back = content_toolbar(Gtk, document)
+            toolbar, title, search, back, forward = content_toolbar(Gtk, document)
             content_column.append(toolbar)
 
             # The green light zooms rather than maximises, and so does a
@@ -647,20 +665,46 @@ def run(argv=None, catalog_path=None, page=None):
             stack.add_css_class("zient-content-stack")
             content_column.append(stack)
 
-            # Navigation the window actually has: a detail page is a place you
-            # can come back from, so the toolbar's back button is the way out
-            # of it and is insensitive when there is nowhere to go.
-            def go_back(*_args):
-                if stack.get_visible_child_name() == "detail":
-                    stack.set_visible_child_name("cards")
+            # Navigation the window actually has: the pages it has shown, in
+            # order. Back and forward walk that list and are insensitive when
+            # there is nowhere to go, which is what the capsule's two buttons
+            # mean in the reference.
+            history = {"entries": [], "index": -1, "walking": False}
 
-            back.connect("clicked", go_back)
+            def sync_nav(*_args):
+                back.set_sensitive(history["index"] > 0)
+                forward.set_sensitive(history["index"] < len(history["entries"]) - 1)
 
-            def sync_back(*_args):
-                back.set_sensitive(stack.get_visible_child_name() == "detail")
+            def record(*_args):
+                if history["walking"]:
+                    return
+                name = stack.get_visible_child_name()
+                if not name:
+                    return
+                if history["index"] >= 0 and history["entries"][history["index"]] == name:
+                    return
+                del history["entries"][history["index"] + 1:]
+                history["entries"].append(name)
+                history["index"] = len(history["entries"]) - 1
+                sync_nav()
 
-            stack.connect("notify::visible-child-name", sync_back)
-            sync_back()
+            def walk(step):
+                target = history["index"] + step
+                if not 0 <= target < len(history["entries"]):
+                    return
+                history["index"] = target
+                history["walking"] = True
+                try:
+                    stack.set_visible_child_name(history["entries"][target])
+                finally:
+                    history["walking"] = False
+                sync_nav()
+
+            back.connect("clicked", lambda *_a: walk(-1))
+            forward.connect("clicked", lambda *_a: walk(1))
+            stack.connect("notify::visible-child-name", record)
+            record()
+            sync_nav()
 
             # The home page is a shelf, not a grid. Run 120's store was eighteen
             # tiles of identical size and weight under no headings at all, which

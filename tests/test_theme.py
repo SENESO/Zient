@@ -209,6 +209,10 @@ class TheSpaceScale(unittest.TestCase):
         # rather than quietly rounded onto a scale they do not belong to.
         measured = {self.document["window-controls"][key]
                     for key in ("diameter", "gap", "glyph-size")}
+        # A toolbar button's own hit area is a size, not a spacing step: 22 is
+        # the smallest that still takes a pointer comfortably.
+        # 1px is a hairline of inset inside a pill, not a spacing step either.
+        measured |= {"22px", "1px"}
         steps = set("%dpx" % value for value in self.document["space"]["steps"]) | measured
         for path in (ROOT / "mkosi.extra/etc/gtk-4.0/gtk.css",
                      ROOT / "mkosi.extra/etc/gtk-4.0/gtk-dark.css"):

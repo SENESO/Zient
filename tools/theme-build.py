@@ -544,7 +544,25 @@ def stylesheet(document, mode="light"):
         "  border: none;",
         "  box-shadow: none;",
         "}",
-        ".zient-toolbar-button { min-width: 24px; min-height: 24px; padding: 0; }",
+        # The navigation capsule: two quiet buttons in one pill, the way the
+        # reference has back and forward. A filled square beside the title is
+        # the loudest thing in the window (run 179's frame).
+        ".zient-nav-capsule {",
+        "  background-color: @zient-control-bg;",
+        "  border-radius: 999px;",
+        "  padding: 1px;",
+        "}",
+        ".zient-toolbar-button {",
+        "  min-width: 22px;",
+        "  min-height: 22px;",
+        "  padding: 0;",
+        "  background-image: none;",
+        "  background-color: transparent;",
+        "  border: none;",
+        "  box-shadow: none;",
+        "}",
+        ".zient-toolbar-button:hover { background-color: @zient-control-bg-hover; }",
+        ".zient-toolbar-button:disabled { opacity: 0.35; }",
         # Three lights are one control: the pointer anywhere on the cluster
         # shows all three glyphs, as it does on the reference.
         ".zient-window-controls:hover .zient-light image {"

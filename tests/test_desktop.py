@@ -257,4 +257,6 @@ class TheWindowShape(unittest.TestCase):
     def test_the_content_has_a_toolbar_with_navigation(self):
         self.assertIn("content_toolbar(Gtk, document)", self.WINDOW)
         self.assertIn('back.set_icon_name("go-previous-symbolic")', self.WINDOW)
-        self.assertIn("stack.connect(\"notify::visible-child-name\", sync_back)", self.WINDOW)
+        self.assertIn('forward.set_icon_name("go-next-symbolic")', self.WINDOW)
+        self.assertIn('capsule.add_css_class("zient-nav-capsule")', self.WINDOW)
+        self.assertIn('stack.connect("notify::visible-child-name", record)', self.WINDOW)
