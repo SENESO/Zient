@@ -350,6 +350,8 @@ def app_icon_name(card, Gio, Gtk, widget, apps=None):
     ships no icon gets the neutral placeholder and is named in the trace, so the
     gap is visible instead of silent.
     """
+    import storeview
+
     name = card.get("icon") or card["id"]
     candidates = []
     desktop_id = storeview.match_desktop(card, apps if apps is not None else installed_apps(Gio))

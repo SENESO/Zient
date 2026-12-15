@@ -635,3 +635,20 @@ class Zoom(unittest.TestCase):
         finally:
             window.work_area = original
         self.assertEqual(fake.size, (1280, 570))
+
+
+class ModuleImports(unittest.TestCase):
+    """A function that names storeview has to import it.
+
+    Run 137's frame was an empty store: app_icon_name called storeview.match_desktop
+    without the import the rest of the module does inside each function, and the
+    NameError aborted the card loop. No other test caught it, because none builds
+    a card through GTK.
+    """
+
+    def test_app_icon_name_imports_storeview(self):
+        source = (STORE_DIR / "storewindow.py").read_text(encoding="utf-8")
+        start = source.index("def app_icon_name(")
+        end = source.index("\ndef ", start + 1)
+        self.assertIn("import storeview", source[start:end])
+        self.assertIn("storeview.", source[start:end])
