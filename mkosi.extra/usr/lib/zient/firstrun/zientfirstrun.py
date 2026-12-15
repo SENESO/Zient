@@ -41,10 +41,10 @@ def window_control_colours(path=TOKENS_PATH):
         with open(path, encoding="utf-8") as fh:
             controls = json.load(fh)["window-controls"]
         colours = {action: controls[action] for action in WINDOW_CONTROL_FALLBACK}
-        diameter = int(str(controls.get("diameter", "14px")).replace("px", ""))
+        diameter = int(str(controls.get("diameter", "12px")).replace("px", ""))
         return colours, diameter
     except (OSError, ValueError, KeyError, TypeError):
-        return dict(WINDOW_CONTROL_FALLBACK), 14
+        return dict(WINDOW_CONTROL_FALLBACK), 12
 
 
 def window_control_css(action, path=TOKENS_PATH):

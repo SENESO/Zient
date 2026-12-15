@@ -10,6 +10,12 @@ weight, vendored into tools/phosphor_fill.py with the licence beside it in
 tools/phosphor/LICENSE. Fill rather than stroke: a thin stroke blown up onto a
 coloured plate reads as a hairline and disappears at dock size.
 
+Known gap: the set is drawn for 32 px and up. At 16 px the dense glyphs fill
+in - Steam's spokes and the Store's awning merge into a white block - and the
+fix is a separate, simpler drawing per icon at that size, the way Apple ships
+small variants. No Zient surface is 16 px today, so this is noted rather than
+done; if one appears, that is the work.
+
 What must not appear: a letter inside an application icon. The store's cards
 carried the application's initial in a rounded square for one run, which is the
 cheapest thing a card can show and is not an icon.

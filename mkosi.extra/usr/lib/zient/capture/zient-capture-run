@@ -21,6 +21,23 @@ STAGE="$SHARE/stage.txt"
 export XDG_RUNTIME_DIR=/run/user/1000
 export WAYLAND_DISPLAY=wayland-0
 export DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/1000/bus
+# A session type as well as a display. Run 134 launched the file manager with
+# the three variables above set and it refused anyway: "Failed to initialize
+# display server connection: Unsupported or missing session type ''". GTK reads
+# XDG_SESSION_TYPE and gives up when it is empty, so the running session's own
+# value is taken from gnome-shell's environment, and wayland is only the
+# fallback for when nothing readable is there.
+session_value() {
+    tr '\0' '\n' < "$1" 2>/dev/null | sed -n "s/^$2=//p" | head -1
+}
+for pid in $(pgrep -x gnome-shell 2>/dev/null) 1; do
+    value=$(session_value "/proc/$pid/environ" XDG_SESSION_TYPE)
+    if [ -n "${value:-}" ]; then
+        export XDG_SESSION_TYPE="$value"
+        break
+    fi
+done
+export XDG_SESSION_TYPE="${XDG_SESSION_TYPE:-wayland}"
 
 stage() {
     # The share only. Writing the same line to /dev/ttyS0 stopped run 90 dead

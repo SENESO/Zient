@@ -253,12 +253,12 @@ class TheWindowControlColours(unittest.TestCase):
         colours, diameter = fr.window_control_colours(self.TOKENS)
         for action in ("close", "minimize", "maximize"):
             self.assertEqual(colours[action], self.controls[action])
-        self.assertEqual(diameter, 14)
+        self.assertEqual(diameter, int(self.controls["diameter"].replace("px", "")))
 
     def test_a_missing_token_file_falls_back_to_the_reference_colours(self):
         colours, diameter = fr.window_control_colours(ROOT / "no-such-tokens.json")
         self.assertEqual(colours["close"], fr.WINDOW_CONTROL_FALLBACK["close"])
-        self.assertEqual(diameter, 14)
+        self.assertEqual(diameter, 12)
 
     def test_the_buttons_have_no_child_at_all(self):
         # The white square was a glyph drawn at full size; a button with no

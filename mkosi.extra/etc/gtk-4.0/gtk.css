@@ -527,7 +527,7 @@ scrollbar.overlay-indicator:not(.hovering):not(.dragging) slider {
 
 .zient-window-controls { margin: 0; padding: 0; }
 .zient-light {
-  min-width: 14px; min-height: 14px;
+  min-width: 12px; min-height: 12px;
   padding: 0;
   margin: 0;
   border-radius: 999px;
@@ -539,7 +539,7 @@ scrollbar.overlay-indicator:not(.hovering):not(.dragging) slider {
 .zient-light-minimize { background-color: @zient-window-control-minimize; }
 .zient-light-maximize { background-color: @zient-window-control-maximize; }
 .zient-light image { -gtk-icon-size: 0; opacity: 0; color: @zient-window-control-glyph; }
-.zient-light:hover image { -gtk-icon-size: 8px; opacity: 1; }
+.zient-light:hover image { -gtk-icon-size: 6px; opacity: 1; }
 
 @define-color zient-window-control-glyph #241C16;
 @define-color zient-window-control-close #FF625A;
@@ -547,7 +547,7 @@ scrollbar.overlay-indicator:not(.hovering):not(.dragging) slider {
 @define-color zient-window-control-maximize #48C95F;
 headerbar.zient-header windowcontrols { margin: 0; padding: 0; }
 headerbar.zient-header windowcontrols button:not(:disabled) {
-  min-width: 14px; min-height: 14px;
+  min-width: 12px; min-height: 12px;
   padding: 0;
   margin: 0 8px 0 0;
   border-radius: 999px;
@@ -562,7 +562,7 @@ headerbar.zient-header windowcontrols button *,
 headerbar.zient-header windowcontrols button:backdrop image,
 headerbar.zient-header windowcontrols button:disabled image { -gtk-icon-size: 0; }
 headerbar.zient-header windowcontrols button, headerbar.zient-header windowcontrols button:backdrop, headerbar.zient-header windowcontrols button:disabled { background-image: none; }
-headerbar.zient-header windowcontrols button:hover image { -gtk-icon-size: 8px; }
+headerbar.zient-header windowcontrols button:hover image { -gtk-icon-size: 6px; }
 headerbar.zient-header windowcontrols button.close:not(:disabled),
 headerbar.zient-header windowcontrols button.close:not(:disabled):hover,
 headerbar.zient-header windowcontrols button.close:not(:disabled):active {

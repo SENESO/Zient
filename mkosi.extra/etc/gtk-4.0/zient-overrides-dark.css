@@ -218,7 +218,7 @@ list.zient-sidebar > row:selected label { color: @zient-accent; }
 /* The wizard's own window controls: ordinary buttons, our colours. */
 .zient-window-controls { margin: 0; padding: 0; }
 .zient-light {
-  min-width: 14px; min-height: 14px;
+  min-width: 12px; min-height: 12px;
   padding: 0;
   margin: 0;
   border-radius: 999px;
@@ -230,5 +230,5 @@ list.zient-sidebar > row:selected label { color: @zient-accent; }
 .zient-light.zient-light-minimize { background-color: #F6BD43; }
 .zient-light.zient-light-maximize { background-color: #48C95F; }
 .zient-light image { -gtk-icon-size: 0; opacity: 0; color: #241C16; }
-.zient-light:hover image { -gtk-icon-size: 8px; opacity: 1; }
+.zient-light:hover image { -gtk-icon-size: 6px; opacity: 1; }
 
