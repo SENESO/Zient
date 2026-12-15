@@ -80,21 +80,36 @@ advance() {
     # again where the word has moved if it did not. A click into a field must not
     # do that, which is why it is a flag and not the default.
     if ! $VMCTL clicktext --qmp "$QMP" --text "$wanted" --clicks 3 --retry 24 --wait 5; then
-        # The button can be on screen and still unreadable: on the welcome page
-        # it is white text on our blue accent, and tesseract reads "Next" as
-        # "ert" once the button is enabled (run 52). Enter activates the default
-        # button on every page of this installer, so it is the way forward that
-        # does not depend on reading anything.
-        # Escape first: on the location page the region list can hold the
-        # focus, and Enter there opens the list instead of turning the page.
-        # Run 55's 4-disk.png is a photograph of exactly that mistake.
-        say "'$wanted' is not readable on screen; pressing Escape and Enter for $name"
+        # The button can be on screen and still unreadable: tesseract read it as
+        # "ert" in run 52 and could not read it at all in run 59.
+        #
+        # The button's own accelerator, not Enter. Every button in this
+        # installer has an underlined letter - Next is Alt+N - and an
+        # accelerator reaches the button whatever widget holds the focus.
+        # Enter does not: run 58 pressed Escape then Enter on the location page
+        # and Enter went into the region list that had the focus, opening it, so
+        # the walk sat there and 4-disk.png is that page with the list dropped
+        # down. Run 59 could not read the word "Next" at all, on any page, so
+        # this is the way forward that does not depend on reading anything.
+        before=$($VMCTL ocr --qmp "$QMP" 2>/dev/null | sort | md5sum)
+        say "'$wanted' is not readable on screen; pressing Escape and Alt+N for $name"
         $VMCTL key --qmp "$QMP" --keys esc >/dev/null 2>&1 || true
         sleep 1
-        $VMCTL key --qmp "$QMP" --keys ret || {
+        $VMCTL key --qmp "$QMP" --keys alt,n || {
             $VMCTL ocr --qmp "$QMP" > "$OUT/failed-$name.txt" 2>&1 || true
             die "could not reach $name; see $OUT/failed-$name.txt"
         }
+        sleep 3
+        after=$($VMCTL ocr --qmp "$QMP" 2>/dev/null | sort | md5sum)
+        if [ "$before" = "$after" ]; then
+            # Alt+N did not move it either. Enter is still worth one press on a
+            # page whose focus is not in a list.
+            say "Alt+N did not turn the page; pressing Enter as well"
+            $VMCTL key --qmp "$QMP" --keys ret || {
+                $VMCTL ocr --qmp "$QMP" > "$OUT/failed-$name.txt" 2>&1 || true
+                die "could not reach $name; see $OUT/failed-$name.txt"
+            }
+        fi
     fi
     sleep 3
     shot "$name"
