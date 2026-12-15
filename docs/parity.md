@@ -62,7 +62,7 @@ that would carry it. Nothing in this file is a promise about when.
 | --- | --- | --- |
 | A dock at the bottom of the screen | present | Seen in the frames. |
 | Running applications marked | present | Seen: the dot under running apps. |
-| Magnification on hover | not possible on GNOME | dash-to-dock has no magnification; needs a patched dock or our own extension. |
+| Magnification on hover | missing | dash-to-dock has no zoom. Plank does, and we are allowed to build our own dock: the note is the component, not an impossibility. |
 | Bounce on launch | missing | dash-to-dock animates a launch; macOS's bounce is not in it. |
 | Badges (unread counts) | missing | The application must set the count; the dock can draw it. |
 | Right-click menu per item | present | dash-to-dock's own menu. |
@@ -77,7 +77,7 @@ that would carry it. Nothing in this file is a promise about when.
 
 | Feature | Status | Note |
 | --- | --- | --- |
-| A file manager with a sidebar | unverified | Nautilus is in the image; no frame has shown it drawing yet. |
+| A file manager with a sidebar | missing | Nautilus is in the image and has never been photographed drawing a window. The same line appears under Core apps and says the same thing. |
 | Quick Look on Space | missing | Ours: bind Space to gnome-sushi, which is already in the image. |
 | Column view | missing | Nautilus dropped it; ours to build or to replace the file manager. |
 | Icon, list and gallery views | unverified | Nautilus has icon and list; not seen. |
@@ -170,24 +170,48 @@ that would carry it. Nothing in this file is a promise about when.
 
 ## Core apps
 
+A name and a plate in the icon set are not an application. Every line here is
+missing unless something has shown the application opening, and nothing has.
+
 | Feature | Status | Note |
 | --- | --- | --- |
-| Text editor | present | Zient Text Editor, in the icon set and the catalogue. |
-| Notes | present | Zient Notes, in the icon set and the catalogue. |
-| Preview (images, PDF, annotation) | present | Zient Preview, in the icon set and the catalogue. |
-| Screenshot tool | present | Zient Shot, in the icon set and the catalogue. |
-| File manager | present | Zient Files, in the icon set and the catalogue. |
-| Phone (calls and messages from the desktop) | present | Zient Phone, in the icon set and the catalogue. |
-| Terminal | unverified | GNOME Terminal is in the image; not seen. |
-| Mail, Calendar, Contacts | missing | Ours: Evolution is not in the image and does not look like macOS. |
-| Messages | missing | Ours; the Phone app carries SMS only. |
+| Text editor | missing | The Zient Text Editor plate and catalogue entry exist; no frame has shown it opening. |
+| Notes | missing | `zient-notes view` exists in the image; no frame has shown it drawing. |
+| Preview (images, PDF, annotation) | missing | The plate exists; no frame has shown it opening. |
+| Screenshot tool | missing | `zient-capture-run` photographs the desktop, but that is the capture path, not a screenshot application anyone can open. |
+| File manager | missing | `zient-files-gui` exists; no frame has shown it drawing a window. Same line as Finder above, and it says the same thing. |
+| Phone (calls and messages from the desktop) | missing | The plate exists; no frame has shown it. |
+| Terminal | unverified | GNOME Terminal is in the image; no frame has shown it. |
+| Web browser | unverified | Firefox is in the image from Mozilla's own repository. No frame has shown it, and it does not look like Safari. |
+| Mail, Calendar, Contacts | missing | Ours. Evolution is not in the image and does not look like macOS. |
+| Messages | missing | Ours; the Phone app would carry SMS only. |
 | Maps | missing | Ours. |
 | Music and TV | missing | Ours. |
 | Photos with a library | missing | Ours. |
 | Reminders | missing | Ours. |
 | Freeform (infinite canvas) | missing | Ours. |
 | Shortcuts app | missing | Ours. |
-| App Store with install and updates | present | Zient Store installs and updates; the mechanism is the product. |
+| Dictionary and thesaurus | missing | Ours; no dictionary data is in the image. |
+| Activity Monitor | missing | GNOME System Monitor is in the catalogue; nothing is installed by default and no frame has shown it. |
+| Disk Utility | missing | GNOME Disks is in the catalogue; same. |
+| Launchpad (a full-screen grid of every application) | missing | Ours: the store's Launcher plate exists, the grid does not. |
+| Force Quit | missing | Ours: a window that lists applications and kills one. |
+| App Store with install and updates | present | Zient Store installs and updates, and the frames show it. |
+
+## Trash, volumes and printing
+
+| Feature | Status | Note |
+| --- | --- | --- |
+| Trash as a place | missing | GNOME has a trash folder and a dock entry can point at it; a browsable Trash with Put Back is ours. |
+| Put Back | missing | Ours. |
+| Empty Trash | unverified | Nautilus has it; not seen. |
+| External volumes appear on the desktop | missing | Extension: Desktop Icons NG, or ours. |
+| Eject from the sidebar | unverified | Nautilus has it; not seen. |
+| Volume and brightness HUD | missing | GNOME shows a slider in the top bar; the macOS overlay is ours. |
+| Print dialogs | unverified | GTK's print dialog is the platform's, and it is not the macOS panel. |
+| Disk images (.dmg) | not possible on GNOME | Apple's format; 7z can open some, nothing mounts them as the Finder does. |
+| AirPlay and screen mirroring | not possible on GNOME | Apple's protocol; the alternative is Miracast, which GNOME supports. |
+| Sidecar (an iPad as a second display) | not possible on GNOME | Apple's protocol, closed. |
 
 ## Accounts and sync
 
@@ -211,12 +235,14 @@ The four cheapest and most visible first, then the rest:
 
 1. Green light and double-click zoom — one piece of work, two behaviours.
 2. Command instead of Control, as a scheme rather than a rebinding per app.
-3. Quick Look on Space in the file manager.
+3. Quick Look on Space in the file manager, which first needs the file manager
+   itself to open.
 4. Sheets as an emulation.
 
-Then: Spotlight, Dock magnification and badges, column view and tags, the
-Apple menu, Mission Control's per-app exposé, and the settings panes that are
-ours.
+Then, in the order they would be noticed: a browser that looks like it belongs,
+Spotlight, our own dock with magnification and badges, Launchpad and Force Quit,
+Trash as a place, column view and tags, the Apple menu, Mission Control's per-app
+exposé, and the settings panes that are ours.
 
 ## How a line moves
 
