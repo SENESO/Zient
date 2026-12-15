@@ -533,7 +533,7 @@ def run(argv=None, catalog_path=None, page=None):
                 box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6)
                 if role == "hero":
                     top = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=14)
-                    top.append(card_tile(card, 72))
+                    top.append(card_tile(card, 88))
                     text = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2)
                     text.set_valign(Gtk.Align.CENTER)
                     text.set_hexpand(True)
@@ -546,7 +546,7 @@ def run(argv=None, catalog_path=None, page=None):
                     top.append(text)
                     box.append(top)
                     summary = Gtk.Label(label=card["summary"], xalign=0, wrap=True)
-                    summary.set_lines(2)
+                    summary.set_lines(3)
                     summary.set_ellipsize(Pango.EllipsizeMode.END)
                     box.append(summary)
                     action = Gtk.Label(label=_("Details"), xalign=0)
@@ -584,7 +584,7 @@ def run(argv=None, catalog_path=None, page=None):
                         hero.set_hexpand(True)
                         shelf.append(hero)
                         side = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12)
-                        side.set_size_request(236, -1)
+                        side.set_size_request(300, -1)
                         for card in featured[1:3]:
                             side.append(card_button(card, "small"))
                         shelf.append(side)

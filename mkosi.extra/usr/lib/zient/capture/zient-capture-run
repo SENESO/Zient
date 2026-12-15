@@ -175,7 +175,10 @@ stage "open-store"
 if ! pgrep -f 'zient-store gui' >/dev/null 2>&1; then
     systemd-run --user --collect --unit=zient-capture-store zient-store gui >/dev/null 2>&1
 fi
-sleep 10
+# Long enough for the window to be built and mapped: run 122's store frame is an
+# empty desktop because the shot came before the window existed, and the same
+# window is there 25 seconds later in the blur frame of the same run.
+sleep 18
 # The store is the window the design is judged on, and the wizard was sitting on
 # top of it in run 107. Quit the wizard, raise the store, then photograph it.
 # Quit is not a method of org.freedesktop.Application: it is an action on the
@@ -185,7 +188,7 @@ timeout 10 gdbus call --session --dest io.zient.FirstRun --object-path /io/zient
 sleep 2
 timeout 10 gdbus call --session --dest io.zient.Store --object-path /io/zient/Store \
     --method org.freedesktop.Application.Activate '{}' 2>>"$SHARE/trace.txt" || true
-sleep 3
+sleep 8
 # Nothing else on the desktop for the store's picture. Run 112's frame has the
 # file manager's folder names sitting in the gaps between the cards: that is a
 # photograph of two windows, not of the store.
