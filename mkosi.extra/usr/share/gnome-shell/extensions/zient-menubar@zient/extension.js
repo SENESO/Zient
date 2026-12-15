@@ -63,6 +63,7 @@ export default class ZientMenubarExtension extends Extension {
         this._moveClockRight();
         this._addSearch();
         this._addStatusCluster();
+        this._hideQuickSettingsPill();
         this._addAppMenu();
         this._addApplicationMenus();
         this._orderRightBox();
@@ -91,6 +92,9 @@ export default class ZientMenubarExtension extends Extension {
         for (const item of this._cluster ?? [])
             item.destroy();
         this._cluster = null;
+
+        this._hiddenQuickSettings?.show();
+        this._hiddenQuickSettings = null;
 
         this._searchButton?.destroy();
         this._searchButton = null;
@@ -304,6 +308,21 @@ export default class ZientMenubarExtension extends Extension {
         const quickSettings = Main.panel.statusArea.quickSettings ?? null;
         if (quickSettings?.menu)
             quickSettings.menu.toggle();
+    }
+
+    /* GNOME's own three icons - do not disturb, volume, power - sit at the
+     * front of the right box, and run 160's frame showed them beside ours: the
+     * volume and the network twice, in two different shapes. The reference has
+     * one of each, so the pill goes. It is hidden rather than destroyed: its
+     * menu is the object our control centre opens, and that menu is the whole
+     * of the quick settings. */
+    _hideQuickSettingsPill() {
+        const container = Main.panel.statusArea.quickSettings?.container ?? null;
+        if (!container || !container.visible)
+            return;
+
+        container.hide();
+        this._hiddenQuickSettings = container;
     }
 
     /* The order the bar reads in, left to right, set once as one list: the

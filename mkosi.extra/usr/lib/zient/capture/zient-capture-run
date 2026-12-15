@@ -135,6 +135,11 @@ stage "session-runtime waited=${waited}s dir=$([ -d /run/user/1000 ] && echo yes
     printf 'schema-default=%s\n' "$(GSETTINGS_BACKEND=memory gsettings get org.gnome.shell enabled-extensions 2>&1)"
     printf 'local-db-ubuntu-dock=%s\n' "$(strings /etc/dconf/db/local 2>/dev/null | grep -c ubuntu-dock)"
     printf 'extension-dirs=%s\n' "$(ls -d /usr/share/gnome-shell/extensions/*/ /usr/share/ubuntu/shell/extensions/*/ 2>/dev/null | tr '\n' ' ')"
+    # An extension that fails to load leaves nothing on screen and no error in
+    # the enabled list. Run 160's frame had no dock at all and nothing said why:
+    # a named import that the shell does not export is a link error, so the
+    # whole module never ran. The shell says so in the journal, so it is here.
+    printf 'extension-errors=%s\n' "$(journalctl --user -b --no-pager 2>/dev/null | grep -iE 'JS ERROR|extension.*(error|failed|could not)' | tail -6 | tr '\n' ' ')"
 } > "$SHARE/session.txt" 2>&1
 stage "session facts"
 

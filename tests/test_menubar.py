@@ -138,6 +138,15 @@ class TheExtension(unittest.TestCase):
         self.assertIn("_orderRightBox()", SOURCE)
         self.assertIn("set_child_at_index(child, index)", SOURCE)
 
+    def test_gnomes_own_three_icons_are_not_beside_ours(self):
+        # Run 160's frame showed do-not-disturb, volume and power from GNOME's
+        # pill beside our volume, network and control centre: the volume and the
+        # network twice, in two shapes. The pill is hidden, and its menu - the
+        # object our control centre opens - is untouched.
+        self.assertIn("_hideQuickSettingsPill()", SOURCE)
+        self.assertIn("container.hide();", SOURCE)
+        self.assertIn("this._hiddenQuickSettings?.show();", SOURCE)
+
     def test_the_bar_is_translucent_and_the_name_is_bold(self):
         self.assertIn("#panel.zient-menubar", STYLESHEET)
         self.assertRegex(STYLESHEET, r"background-color:\s*rgba\(")

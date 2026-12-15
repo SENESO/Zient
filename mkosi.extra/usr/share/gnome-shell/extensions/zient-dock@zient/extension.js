@@ -25,7 +25,7 @@ import St from 'gi://St';
 
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 
-import {Extension, ExtensionState, gettext as _} from 'resource:///org/gnome/shell/extensions/extension.js';
+import {Extension, gettext as _} from 'resource:///org/gnome/shell/extensions/extension.js';
 
 import {magnified, stripWidth} from './magnify.js';
 
@@ -36,6 +36,11 @@ const BOTTOM = 12;        /* distance from the bottom edge of the screen */
 const VPAD = 8;           /* the strip's padding above and below the icons */
 const DOT = 9;            /* the room a running dot needs under an icon */
 const DOT_SIZE = 4;       /* the dot itself */
+/* ExtensionState.ENABLED. The enum is not exported from the extension module
+ * this file imports - run 160's frame had no dock at all, because importing it
+ * from there is a link error and the whole module fails to load - so the value
+ * is named here instead. */
+const EXTENSION_ENABLED = 1;
 const DURATION = 180;     /* the study's magnification time */
 const SHELL_SCHEMA = 'org.gnome.shell';
 
@@ -61,7 +66,7 @@ export default class ZientDockExtension extends Extension {
             const extension = manager?.lookup?.(uuid);
             if (!extension || !manager.disableExtension)
                 return;
-            if (extension.state !== ExtensionState.ENABLED)
+            if (extension.state !== EXTENSION_ENABLED)
                 return;
             manager.disableExtension(uuid);
             log(`zient-dock: unloaded ${uuid}; its dock is not on the stage`);

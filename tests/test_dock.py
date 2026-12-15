@@ -115,6 +115,12 @@ class TheExtension(unittest.TestCase):
         body = DCONF.read_text(encoding="utf-8")
         self.assertIn("disabled-extensions=['ubuntu-dock@ubuntu.com']", body)
         self.assertIn("disableExtension", SOURCE)
+        # Run 160's frame had no dock at all: ExtensionState is not exported by
+        # the extension module this file imports, and importing a name that is
+        # not there is a link error, so the module never loaded.
+        imported = [line for line in SOURCE.splitlines() if line.startswith("import {Extension")]
+        self.assertEqual(len(imported), 1)
+        self.assertNotIn("ExtensionState", imported[0])
 
     def test_launchpad_is_a_plate_at_the_icon_size(self):
         # A 55% symbolic glyph beside the plates read as an icon-shaped hole.
