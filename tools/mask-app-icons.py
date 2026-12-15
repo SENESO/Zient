@@ -22,6 +22,7 @@ Usage:
 import argparse
 import pathlib
 import sys
+import time
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 
@@ -294,6 +295,7 @@ def main(argv):
         return 1
 
     out = pathlib.Path(options.out)
+    started = time.time()
     written, skipped = 0, []
     for name in names:
         source = largest(name, index)
@@ -316,8 +318,18 @@ def main(argv):
         for size in SIZES:
             directory = out / str(size) / "apps"
             directory.mkdir(parents=True, exist_ok=True)
-            image.resize((size, size), 1).save(directory / ("%s.png" % name), optimize=True)
+            # compress_level=1, not optimize=True: optimize buys a few kilobytes
+            # an icon and costs the most of anything in this loop, and an icon
+            # theme does not need the smallest possible PNG.
+            image.resize((size, size), 1).save(directory / ("%s.png" % name),
+                                               compress_level=1)
         written += 1
+        # A counter as well as the per-icon line: the per-icon line says where it
+        # stopped, the counter says whether it is moving at all, and throughput
+        # can be worked out from the published tail without a live view.
+        if written % 50 == 0:
+            print("  %d/%d icons, %.1fs elapsed" % (written, len(names), time.time() - started),
+                  flush=True)
     # Say it in the build log, not just in a directory nobody reads: an icon
     # directory that resolves to nothing fails silently and shows Adwaita, and
     # the theme declaring its directories is not proof that anything is in them.
