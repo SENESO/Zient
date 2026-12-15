@@ -235,6 +235,32 @@ class TheBranding(unittest.TestCase):
         self.assertNotIn("#4C8DFF", qss)
         self.assertNotIn("#4C8DFF", (BRANDING / "branding.desc").read_text(encoding="utf-8"))
 
+    def test_the_qt_palette_is_the_theme_s_own_too(self):
+        # Calamares is Qt, so its frame and its dialogs are drawn from the
+        # palette Qt's GTK platform theme reads out of a GTK theme: this file is
+        # a second copy of the dark palette. Nothing watched it, so it kept the
+        # navy greys for a day after the tokens moved to neutral ones and the
+        # installer's dialog stayed a different grey from its own content.
+        #
+        # The colours come from the token file rather than being named here a
+        # third time. A colour that no dark-mode token defines is the drift.
+        import json
+        import re
+        tokens = json.loads((EXTRA / "usr/share/zient/theme/tokens.json").read_text(encoding="utf-8"))
+        dark = tokens["modes"]["dark"]
+        defined = {value.replace(" ", "").upper() for value in dark.values() if isinstance(value, str)}
+        theme = ROOT / "installer/live/usr/share/themes/Zient-Dark/gtk-3.0/gtk.css"
+        text = theme.read_text(encoding="utf-8")
+        found = re.findall(r"#[0-9A-Fa-f]{6}\b|rgba\([^)]*\)", text)
+        self.assertTrue(found, "the Qt palette defines no colours at all")
+        strangers = sorted({c for c in found if c.replace(" ", "").upper() not in defined})
+        self.assertEqual(strangers, [], "colours the Qt palette uses that no dark-mode token "
+                                        "defines, so the two have drifted: %s" % strangers)
+        # And the two that carry the look: the accent and the text.
+        upper = [c.upper() for c in found]
+        self.assertIn(dark["accent"].upper(), upper)
+        self.assertIn(dark["text"].upper(), upper)
+
     def test_the_product_name_and_version_are_ours(self):
         self.assertEqual(self.desc["productName"], "Zient")
         self.assertEqual(self.desc["shortVersion"], "26.04")
