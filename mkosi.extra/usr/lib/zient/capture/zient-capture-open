@@ -30,6 +30,18 @@ fi
 printf 'opener %s %s\n' "${1:-none}" "$(date -u +%H:%M:%S)" \
     >> /run/zient-share/opener.txt 2>/dev/null || true
 
+# Nothing opens over the installer. This entry fires 30 seconds after login,
+# which is the middle of the installer's own form: run 91's Users page has a
+# Files window's "No Home Directory" dialog sitting over it, the focus went to
+# the dialog, the two password boxes ended up with different text, and the
+# install never started. A capture is worth nothing if it breaks the thing it
+# came to photograph.
+if pgrep -x calamares >/dev/null 2>&1; then
+    printf 'opener %s skipped: the installer is running\n' "${1:-none}" \
+        >> /run/zient-share/opener.txt 2>/dev/null || true
+    exit 0
+fi
+
 # A capture has no business showing notification banners. Run 109's store frame
 # has a "Welcome to Zient is ready" banner sitting across the title bar, which
 # is the shell announcing the wizard, not anything the store did; in the
