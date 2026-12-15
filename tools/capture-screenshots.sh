@@ -151,14 +151,19 @@ shot 0-boot.png 1 0 || true
 # exist, whatever the share and the units did.
 wait_for_console 'user@1000.service' 420 || true
 say "taking the four timed frames"
+# Named as fallbacks, not as the frames they resemble. Run 123 published a
+# 5-store.png that was this timed frame, taken twenty-five seconds after login
+# and before the guest sequence had started, and it was an empty desktop: a
+# file with the right name and the wrong picture, which is worse than a missing
+# one. The real store frame is the guest's store-drawn stage below.
 sleep 15
-shot 1-firstrun.png 4 5 || true
+shot fallback-1-firstrun.png 4 5 || true
 sleep 10
-shot 5-store.png 4 5 || true
+shot fallback-5-store.png 4 5 || true
 sleep 10
-shot 7-blur.png 4 5 || true
+shot fallback-7-blur.png 4 5 || true
 sleep 10
-shot 9-last-frame.png 4 5 || true
+shot fallback-9-last-frame.png 4 5 || true
 
 STAGE="$SHARE/stage.txt"
 deadline=$((SECONDS + 300))
@@ -184,6 +189,13 @@ while [ "$SECONDS" -lt "$deadline" ]; do
                 [ -n "$name" ] || continue
                 say "stage: $name"
                 shot "stage-$name.png" 1 1 || true
+                # One stage is the picture the design is judged on, and it
+                # keeps the name people look for. The store waits for its own
+                # ready marker before saying this, so the frame is of a drawn
+                # window rather than of the second before one.
+                if [ "$name" = "store-drawn" ] && [ -s "$OUT_DIR/stage-$name.png" ]; then
+                    cp "$OUT_DIR/stage-$name.png" "$OUT_DIR/5-store.png"
+                fi
             done
             seen=$total
         fi

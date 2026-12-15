@@ -280,7 +280,11 @@ class TheBlurProof(unittest.TestCase):
         self.assertIn("system_wakeup", self.capture)
 
     def test_the_blur_photograph_is_a_window_over_the_desktop(self):
-        self.assertIn("7-blur.png", self.probe)
+        # The guest cannot take its own pictures: GNOME 50 refuses the shell's
+        # screenshot method. The host photographs the stages, so the blur proof
+        # is the window-up stage plus the guest's own attempt recorded beside it.
+        self.assertIn('stage "blur-window-up"', self.probe)
+        self.assertIn("8-blur-over-window.png", self.probe)
 
     def test_the_store_publishes_the_fullscreen_action_the_test_drives(self):
         self.assertIn('Gio.SimpleAction.new("fullscreen"', self.STORE.read_text(encoding="utf-8"))
@@ -327,6 +331,7 @@ class TheDumbPath(unittest.TestCase):
 
     def test_the_host_photographs_on_a_clock(self):
         capture = self.CAPTURE.read_text(encoding="utf-8")
-        for name in ("1-firstrun.png", "5-store.png", "7-blur.png", "9-last-frame.png"):
+        for name in ("fallback-1-firstrun.png", "fallback-5-store.png",
+                     "fallback-7-blur.png", "fallback-9-last-frame.png"):
             self.assertIn("shot %s" % name, capture)
         self.assertIn("--capture", capture)

@@ -253,9 +253,28 @@ class TheCapture(unittest.TestCase):
         self.assertIn('--share "$SHARE"', capture)
         self.assertIn("stage.txt", capture)
         sequence = (ROOT / "mkosi.extra/usr/lib/zient/capture/zient-capture-run").read_text(encoding="utf-8")
-        for shot in ("1-firstrun.png", "2-desktop.png", "5-store.png", "7-blur.png", "8-fullscreen.png"):
+        for shot in ("1-firstrun.png", "2-desktop.png", "8-fullscreen.png"):
             self.assertIn(shot, sequence)
         self.assertIn("org.gnome.Shell.Screenshot", sequence)
+
+    def test_the_store_is_photographed_when_it_says_it_is_drawn(self):
+        # Run 123 published an empty desktop as 5-store.png after an 18-second
+        # wait: the wait went on the process starting and the window arrived
+        # after the photograph. The store now writes a marker once the
+        # compositor has its first frame, and the capture waits for that.
+        capture = CAPTURE.read_text(encoding="utf-8")
+        sequence = (ROOT / "mkosi.extra/usr/lib/zient/capture/zient-capture-run").read_text(encoding="utf-8")
+        store = (ROOT / "mkosi.extra/usr/lib/zient/store/storewindow.py").read_text(encoding="utf-8")
+        self.assertIn("store-ready", store)
+        self.assertIn("store-ready", sequence)
+        self.assertNotIn("sleep 18", sequence)
+        self.assertIn('stage "store-drawn"', sequence)
+        # The stage frame takes the name people look for; the timed frames are
+        # named as the fallbacks they are.
+        self.assertIn('"$name" = "store-drawn"', capture)
+        self.assertIn("5-store.png", capture)
+        for fallback in ("fallback-1-firstrun.png", "fallback-5-store.png"):
+            self.assertIn(fallback, capture)
 
     def test_keys_reach_the_guest_through_the_monitor(self):
         body = KEYS.read_text(encoding="utf-8")

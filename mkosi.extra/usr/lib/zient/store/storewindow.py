@@ -10,6 +10,7 @@ import gettext
 import os
 import subprocess
 import sys
+import time
 from pathlib import Path
 
 _ = gettext.translation(
@@ -277,6 +278,24 @@ def _trace(message):
     try:
         with open(os.path.join(share, "store-trace.txt"), "a", encoding="utf-8") as fh:
             fh.write("%d %s\n" % (os.getpid(), message))
+    except OSError:
+        pass
+
+
+def _ready_marker(text="ready"):
+    """Tell the capture the window is on the screen, not merely asked to be.
+
+    "presented" is a request. Run 123's store frame was an empty desktop with
+    "window presented" in the trace, because the photograph came before the
+    compositor had drawn anything: an 18-second wait had been spent on the
+    process starting, not on the window arriving. The capture waits for this
+    file now, so the wait ends when the window does. Nothing in a normal
+    session has the capture share, so this is an instrument, not a feature.
+    """
+    share = os.environ.get("ZIENT_SHARE", "/run/zient-share")
+    try:
+        with open(os.path.join(share, "store-ready"), "w", encoding="utf-8") as fh:
+            fh.write("%s %s\n" % (time.strftime("%H:%M:%S"), text))
     except OSError:
         pass
 
@@ -558,6 +577,11 @@ def run(argv=None, catalog_path=None, page=None):
                     summary.set_lines(3)
                     summary.set_ellipsize(Pango.EllipsizeMode.END)
                     box.append(summary)
+                    # The card is as tall as the column beside it, and the
+                    # content is shorter: run 123's hero was a block of text at
+                    # the top of a mostly empty card. Centred, the space reads
+                    # as room around the app rather than as a hole under it.
+                    box.set_valign(Gtk.Align.CENTER)
                 else:
                     box.append(card_tile(card, 40))
                     name = Gtk.Label(label=card["title"], xalign=0)
@@ -739,6 +763,40 @@ def run(argv=None, catalog_path=None, page=None):
             # window, so the application is asked, through an environment
             # variable that nothing in a normal session sets.
             _trace("presenting the window")
+            intended_size = (width, height)
+
+            def on_map(_widget):
+                """The window is on the screen: say how big it really is.
+
+                A window that opens at the size it asked for and one the
+                compositor had to grow look the same in a photograph until
+                something measures them. Run 123's store filled the screen
+                while this code asked for 1080x610, and no frame could say
+                which of the two had happened.
+                """
+                _trace("mapped %dx%d asked %dx%d maximized=%s fullscreen=%s" % (
+                    window.get_width(), window.get_height(),
+                    intended_size[0], intended_size[1],
+                    window.is_maximized(), window.is_fullscreen()))
+                content = window.get_child()
+                try:
+                    min_w, nat_w, _a, _b = content.measure(Gtk.Orientation.HORIZONTAL, -1)
+                    min_h, nat_h, _c, _d = content.measure(Gtk.Orientation.VERTICAL, -1)
+                    _trace("content min %dx%d natural %dx%d" % (min_w, min_h, nat_w, nat_h))
+                except Exception as error:  # noqa: BLE001 - the trace is the point
+                    _trace("content measure failed: %r" % error)
+
+                def drawn():
+                    _trace("drawn %dx%d" % (window.get_width(), window.get_height()))
+                    _ready_marker()
+                    return False
+
+                # A frame or two after the map is when there is something to
+                # photograph; the capture's picture is taken after this marker.
+                GLib.timeout_add(1500, drawn)
+                return False
+
+            window.connect("map", on_map)
             window.present()
             # After present, not before: a maximize request on a window that has
             # not been mapped yet is dropped, which is why run 109's blur frame

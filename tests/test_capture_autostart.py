@@ -68,8 +68,11 @@ class TheCaptureSequence(unittest.TestCase):
     def test_only_one_store_window_is_opened(self):
         # The autostart entry already opens one; a second launch put two windows
         # on the screen, and run 109's frame shows the back one ghosting out
-        # from behind the front one.
-        self.assertIn("if ! pgrep -f 'zient-store gui'", self.RUN)
+        # from behind the front one. The sequence closes that window and starts
+        # exactly one of its own, which is the one it photographs: run 123 had
+        # two store processes in its trace, one of them from the autostart.
+        self.assertIn("pkill -f 'zient-store gui'", self.RUN)
+        self.assertEqual(1, self.RUN.count("systemd-run --user --collect --unit=zient-capture-store"))
 
     def test_the_blur_stage_reuses_that_window(self):
         self.assertNotIn("ZIENT_MAXIMIZE=1 zient-store gui", self.RUN)

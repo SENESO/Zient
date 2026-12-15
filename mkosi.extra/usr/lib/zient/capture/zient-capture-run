@@ -168,17 +168,23 @@ shot 2-desktop.png
 # The store, started here rather than by the session, and photographed once it
 # has drawn.
 stage "open-store"
-# One store, not two. The capture autostart entry already opens the store 20 s
-# after login on the dumb path; starting another here put two store windows on
-# the screen, and run 109's frame shows the second one's card grid ghosting out
-# from behind the front window.
-if ! pgrep -f 'zient-store gui' >/dev/null 2>&1; then
-    systemd-run --user --collect --unit=zient-capture-store zient-store gui >/dev/null 2>&1
-fi
-# Long enough for the window to be built and mapped: run 122's store frame is an
-# empty desktop because the shot came before the window existed, and the same
-# window is there 25 seconds later in the blur frame of the same run.
-sleep 18
+# A fresh instance, always: the stage above closes the autostart one, and the
+# window that gets photographed has to be one this run started.
+pkill -f 'zient-store gui' 2>/dev/null || true
+sleep 1
+rm -f "$SHARE/store-ready"
+systemd-run --user --collect --unit=zient-capture-store zient-store gui >/dev/null 2>&1
+# Wait for the store to say its window is drawn, not for a number of seconds.
+# Run 123's store frame is an empty desktop after an 18-second wait: the wait
+# went on the process starting, and the window arrived after the photograph.
+# The store writes store-ready once the compositor has its first frame, so this
+# ends when the window does and a slow guest costs seconds instead of a run.
+waited=0
+while [ "$waited" -lt 180 ] && [ ! -f "$SHARE/store-ready" ]; do
+    sleep 1
+    waited=$((waited + 1))
+done
+echo "== store-ready after ${waited}s" >> "$SHARE/store-window.txt" 2>/dev/null || true
 # The store is the window the design is judged on, and the wizard was sitting on
 # top of it in run 107. Quit the wizard, raise the store, then photograph it.
 # Quit is not a method of org.freedesktop.Application: it is an action on the
@@ -188,7 +194,7 @@ timeout 10 gdbus call --session --dest io.zient.FirstRun --object-path /io/zient
 sleep 2
 timeout 10 gdbus call --session --dest io.zient.Store --object-path /io/zient/Store \
     --method org.freedesktop.Application.Activate '{}' 2>>"$SHARE/trace.txt" || true
-sleep 8
+sleep 2
 # Nothing else on the desktop for the store's picture. Run 112's frame has the
 # file manager's folder names sitting in the gaps between the cards: that is a
 # photograph of two windows, not of the store.
@@ -197,9 +203,11 @@ pkill -f nautilus 2>/dev/null || true
 sleep 2
 pgrep -af zient-store >> "$SHARE/windows.txt" 2>>"$SHARE/trace.txt"
 { echo "== after-store"; windows; } >> "$SHARE/windows.txt" 2>>"$SHARE/trace.txt"
-shot 4-window.png
-shot 5-store.png
-shot 7-blur.png
+# The host photographs the stage a second or two after it sees the line, and it
+# keeps this frame under the store's own name as well: run 123 published a
+# 5-store.png that was the early fallback frame, taken before this sequence had
+# even started, and a blank file under the right name is worse than no file.
+stage "store-drawn"
 
 # The blur proof, without changing any setting: the dock floats over a window
 # that fills the screen, so whatever the window shows is what the dock has to
