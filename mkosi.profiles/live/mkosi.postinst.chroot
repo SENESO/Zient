@@ -129,6 +129,17 @@ else
     say "WARNING: zient-installer.service is missing; the installer would only start as the live account, which cannot see the disk"
 fi
 
+# The installer's own log, copied to the serial console as it is written, so a
+# failed install explains itself in the run's own log instead of costing another
+# run to guess at. Runs 75 and 77 left a dialog saying only "rsync failed with
+# error code 11"; the command and the file it choked on are in this log.
+if [ -f /etc/systemd/system/zient-calamares-log.service ]; then
+    systemctl enable zient-calamares-log.service >/dev/null
+    say "enabled zient-calamares-log.service"
+else
+    say "WARNING: zient-calamares-log.service is missing; a failed install will not say why"
+fi
+
 if [ -f /etc/systemd/system/zient-live-home.service ]; then
     systemctl enable zient-live-home.service >/dev/null
     say "enabled zient-live-home.service"
