@@ -1,0 +1,49 @@
+# The icons: the tile, the register, and who draws what
+
+Two problems that look like one. The silhouette is the dock's job: one mask, one
+corner, one inset, applied to every tile whatever the application drew. The
+artwork is a different problem, and a mask around a flat glyph gives a flat glyph
+in a squircle. A macOS dock reads as a dock because each tile is a lit object:
+a ground with a gradient, light from one side, a highlight where the light
+lands, and a shadow under the plate. Our dock currently carries Adwaita/Colloid
+flat glyphs, which is why the mask alone does not finish the job.
+
+Rows are `done` only when a guest frame shows them.
+
+## The tile
+
+| # | what | source | ours today | status | how it is photographed |
+| --- | --- | --- | --- | --- | --- |
+| 1 | One silhouette for every tile: the continuous-corner superellipse, 26% corner | measured: the corner radius is 26% of the canvas, solved from Apple's own renderer (tools/iconplate.py records the source and the two shapes that were rejected); the reference dock's tiles all share it | the dock masks each tile into that outline at draw time (d1cf/commit in the dock extension), cache per app and size | built, unphotographed | the dock at 4x with each tile's size and filled fraction printed beside it |
+| 2 | One size and one inset: every plate the same size in its box, with the same margin | measured on the 01:19 guest frame: six tiles at 48x48 with a filled fraction of 0.90, the file manager's at 42x42 and 0.961 before the mask | after the mask, every tile is drawn into a 48x48 plate; the artwork inside keeps its own aspect | built, unphotographed | the same 4x crop, measured again |
+| 3 | A shadow under each plate, so the tile sits on the dock rather than in it | the reference dock: every tile has a soft shadow under it, and the dock's own surface is behind that | nothing | missing | the dock at 4x, the pixels under a tile compared with the dock's surface |
+| 4 | The trash is a tile like the others, or it is deliberately not | unverified: the reference crops we hold do not include the trash, and a plate behind a bin glyph would be a guess | a bare white glyph, no plate | unverified | a frame of the dock's right end beside the reference's |
+
+## The register: what an icon is made of
+
+Every row here applies to each icon we draw. An icon that fails any of them is a
+flat glyph and does not ship.
+
+| # | what | source | ours today | status | how it is photographed |
+| --- | --- | --- | --- | --- | --- |
+| 5 | A ground with a gradient, not a single fill | the reference dock's tiles: each plate's ground runs from a lighter top to a darker bottom, which is what makes it read as a surface | our own 17 plates have a gradient ground (tools/iconplate.py); the flat glyphs the dock inherits do not | partial | one tile at 4x, the ground's top and bottom pixels printed |
+| 6 | One light direction, from above, shared by every icon | the reference: highlights sit on the upper edge of each tile's subject, shadows below it | our plates carry a vertical gradient but no drawn highlight | partial | a row of tiles at 4x, the highlight on each in the same place |
+| 7 | A highlight where the light lands, and a shadow where it does not | the reference: every subject inside a plate has a lit edge and a shadowed one | nothing on the inherited glyphs | missing | one tile at 8x |
+| 8 | No icon ships as a single flat fill of one colour | this spec's own rule, and the reason the dock still reads as another desktop | the inherited glyph set does exactly this | missing | the dock at 2x: a row of tiles, each with more than one tone in its subject |
+| 9 | Third-party artwork is never recoloured or redrawn; it is masked only | our own rule from the icon work: a program's own identity is not ours to change | the masker keeps a program's artwork and applies the plate only | done, unphotographed | a third-party tile at 4x beside its original file |
+
+## Who draws what
+
+**Ours to draw** (17): the applications we ship under our own names - the store,
+the file manager's own icon if we ship one, the launcher, the settings panels,
+the installer, and the rest of the catalogue in `tools/icons-build.py`.
+
+**Ours to mask, never to redraw** (everything else): Firefox, LibreOffice,
+Thunderbird, and any program a person installs. Its artwork is its identity.
+
+**Neither** (the gap this spec exists for): the system tiles that are currently
+Adwaita or Colloid glyphs - Files, Terminal, Text Editor, Camera, Phone, and the
+rest of the inherited set. They are not ours to draw and not a third party's
+artwork either: they are placeholders that came with the desktop, and they are
+what makes our dock look like a Linux dock. Replacing them is the work in
+`docs/icons-candidates.md`.
