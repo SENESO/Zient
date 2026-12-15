@@ -266,7 +266,9 @@ done
 BUILD_TOOLS=$R/usr/lib/zient/build-tools
 if [ -z "$R" ] && [ -d "$BUILD_TOOLS" ]; then
     say "resolving the store catalogue's desktop ids"
-    python3 "$BUILD_TOOLS/catalog-desktop-ids.py"
+    python3 "$BUILD_TOOLS/catalog-desktop-ids.py" \
+        --catalog "$R/usr/share/zient/store/catalog.json" \
+        --applications "$R/usr/share/applications"
     say "installing the Colloid icon theme"
     sh "$BUILD_TOOLS/colloid/install.sh" /usr/share/icons
     say "masking the installed programs' icons onto our plate"

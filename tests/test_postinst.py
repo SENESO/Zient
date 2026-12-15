@@ -18,11 +18,13 @@ image. It proves what they were asked to do, which is the part this repository
 decides.
 """
 
+import json
 import os
 import re
 import shutil
 import stat
 import subprocess
+import sys
 import tempfile
 import unittest
 from pathlib import Path
@@ -243,6 +245,101 @@ class TheBuildTimeTools(unittest.TestCase):
         for path in ("tools/catalog-desktop-ids.py", "tools/mask-app-icons.py",
                      "tools/iconplate.py", "tools/colloid/install.sh"):
             self.assertTrue((ROOT / path).is_file(), "%s is staged but not here" % path)
+
+
+class TheCataloguePath(unittest.TestCase):
+    """The catalogue is read from the path the image installs it at.
+
+    Run 142 stopped the build here: catalog-desktop-ids.py went looking for the
+    catalogue inside the staging tree (/usr/lib/zient/mkosi.extra/...) instead
+    of /usr/share/zient/store/catalog.json, where the image puts it. The
+    post-install script now names the path it has already checked, and this
+    runs the tool the way the image does - script in build-tools, catalogue at
+    its installed path - so a fallback that points at a staging tree fails here
+    rather than forty minutes into a build.
+    """
+
+    CATALOGUE = {"apps": [{"id": "vlc", "name": "VLC media player"}]}
+
+    def test_the_tool_reads_the_catalogue_from_its_installed_path(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            tools = root / "usr/lib/zient/build-tools"
+            tools.mkdir(parents=True)
+            shutil.copy2(ROOT / "tools/catalog-desktop-ids.py",
+                         tools / "catalog-desktop-ids.py")
+            catalogue = root / "usr/share/zient/store/catalog.json"
+            catalogue.parent.mkdir(parents=True)
+            catalogue.write_text(json.dumps(self.CATALOGUE), encoding="utf-8")
+            applications = root / "usr/share/applications"
+            applications.mkdir(parents=True)
+            (applications / "vlc.desktop").write_text(
+                "[Desktop Entry]\nName=VLC media player\nExec=/usr/bin/vlc\n",
+                encoding="utf-8")
+
+            result = subprocess.run(
+                [sys.executable, str(tools / "catalog-desktop-ids.py"),
+                 "--catalog", str(catalogue),
+                 "--applications", str(applications), "--check"],
+                stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+            self.assertEqual(result.returncode, 0, result.stdout)
+            self.assertIn(str(catalogue), result.stdout)
+
+    def _run_tool(self, apps, applications=None):
+        """The tool in a tree shaped like the image: script in build-tools."""
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            tools = root / "usr/lib/zient/build-tools"
+            tools.mkdir(parents=True)
+            shutil.copy2(ROOT / "tools/catalog-desktop-ids.py",
+                         tools / "catalog-desktop-ids.py")
+            catalogue = root / "usr/share/zient/store/catalog.json"
+            catalogue.parent.mkdir(parents=True)
+            catalogue.write_text(json.dumps({"apps": apps}), encoding="utf-8")
+            where = applications or (root / "usr/share/applications")
+            where.mkdir(parents=True, exist_ok=True)
+            # The image always has desktop files; a test that hands the tool an
+            # empty directory is testing the empty-directory guard, not a match.
+            if applications is None and not any(where.glob("*.desktop")):
+                (where / "org.gnome.Settings.desktop").write_text(
+                    "[Desktop Entry]\nName=Settings\nExec=/usr/bin/gnome-control-center\n",
+                    encoding="utf-8")
+            return subprocess.run(
+                [sys.executable, str(tools / "catalog-desktop-ids.py"),
+                 "--catalog", str(catalogue),
+                 "--applications", str(where), "--check"],
+                stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+
+    def test_a_program_the_image_does_not_ship_is_not_a_failure(self):
+        # The catalogue lists what the store can install; most of those packages
+        # are not in the image and their desktop files arrive with them. Failing
+        # on those entries stopped run 142's build.
+        result = self._run_tool([{"id": "no-such-program-zient", "name": "Not here"}])
+        self.assertEqual(result.returncode, 0, result.stdout)
+        self.assertIn("not installed in the image yet", result.stdout)
+
+    def test_an_installed_program_with_no_desktop_file_still_fails(self):
+        # The case the tool exists for: the program is here, so the store would
+        # show it, and there is no desktop file to take its name and icon from.
+        result = self._run_tool([{"id": "sh", "name": "Shell"}])
+        self.assertEqual(result.returncode, 1, result.stdout)
+        self.assertIn("no desktop file for 1 installed programs", result.stdout)
+
+    def test_an_empty_applications_directory_fails_loudly(self):
+        # Zero desktop files means the resolver is looking at the wrong root, or
+        # before the packages land. Resolving against nothing would pass every
+        # entry and ship a store with no names or icons at all.
+        with tempfile.TemporaryDirectory() as directory:
+            empty = Path(directory) / "applications"
+            empty.mkdir(parents=True)
+            result = self._run_tool([{"id": "sh", "name": "Shell"}], applications=empty)
+        self.assertEqual(result.returncode, 1, result.stdout)
+        self.assertIn("no desktop files", result.stdout)
+
+    def test_the_post_install_script_names_the_installed_path(self):
+        script = SCRIPT.read_text(encoding="utf-8")
+        self.assertIn('--catalog "$R/usr/share/zient/store/catalog.json"', script)
+        self.assertIn('--applications "$R/usr/share/applications"', script)
 
 
 if __name__ == "__main__":

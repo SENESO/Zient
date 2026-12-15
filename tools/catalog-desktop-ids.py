@@ -22,17 +22,24 @@ Usage:
 import argparse
 import collections
 import json
+import os
 import pathlib
 import re
+import shutil
 import sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-# The catalogue is in the repository before a build and in /usr/share after it.
-# The tool is copied into the image, so its own location says nothing about
-# where the catalogue is; the first of these that exists is the one to use.
+# The catalogue is in the repository before a build and at its installed path
+# in the image. The tool is copied into the image, so its own location says
+# nothing about where the catalogue is; the first of these that exists is the
+# one to use. The post-install script names the installed path explicitly,
+# because a build once stopped here looking for the catalogue in the staging
+# tree instead of the one the image ships.
+INSTALLED = pathlib.Path("/usr/share/zient/store/catalog.json")
 CATALOG_CANDIDATES = (
     ROOT / "mkosi.extra/usr/share/zient/store/catalog.json",
-    pathlib.Path("/usr/share/zient/store/catalog.json"),
+    pathlib.Path(os.environ["ZIENT_ROOT"]) / "usr/share/zient/store/catalog.json"
+    if os.environ.get("ZIENT_ROOT") else INSTALLED,
 )
 CATALOG = next((path for path in CATALOG_CANDIDATES if path.is_file()),
                CATALOG_CANDIDATES[0])
@@ -91,9 +98,19 @@ def main(argv):
     options = parser.parse_args(argv)
 
     path = pathlib.Path(options.catalog)
+    print("reading the catalogue from %s" % path)
     document = json.loads(path.read_text(encoding="utf-8"),
                           object_pairs_hook=collections.OrderedDict)
     candidates = installed(options.applications)
+    print("%d desktop files in %s" % (len(candidates), options.applications))
+    # An applications directory that reads as empty is never right: the image
+    # always has desktop files in it. Zero here means the resolver is looking at
+    # the wrong root, or running before the packages land, and every entry would
+    # then "resolve" to nothing - a green build with a broken store.
+    if not candidates:
+        print("ERROR: no desktop files in %s; refusing to resolve against nothing"
+              % options.applications)
+        return 1
 
     resolved, missing = 0, []
     for app in document["apps"]:
@@ -106,13 +123,23 @@ def main(argv):
         elif not app.get("no_icon"):
             missing.append(app["id"])
 
-    if missing:
-        print("no desktop file for %d entries: %s" % (len(missing), ", ".join(missing)))
+    # A catalogue lists programs the store can install, and most of them are
+    # not in the image: their packages arrive when the user asks for one, and
+    # the desktop file appears with them. Those entries are not a fault. Only a
+    # program that is here and still has no desktop file is one - that is the
+    # case that would put a placeholder in the store.
+    absent = [app_id for app_id in missing if not shutil.which(app_id)]
+    unresolved = [app_id for app_id in missing if shutil.which(app_id)]
+    if absent:
+        print("%d entries are not installed in the image yet" % len(absent))
+    if unresolved:
+        print("no desktop file for %d installed programs: %s"
+              % (len(unresolved), ", ".join(unresolved)))
         if not options.accept_missing:
             print("run with --accept-missing to record them as having no icon")
             return 1
         for app in document["apps"]:
-            if app["id"] in missing:
+            if app["id"] in unresolved:
                 app["no_icon"] = True
 
     if options.check:
