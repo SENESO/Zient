@@ -138,14 +138,26 @@ class TheExtension(unittest.TestCase):
         self.assertIn("_orderRightBox()", SOURCE)
         self.assertIn("set_child_at_index(child, index)", SOURCE)
 
-    def test_gnomes_own_three_icons_are_not_beside_ours(self):
+    def test_gnomes_own_three_icons_are_removed_not_ours_hidden(self):
         # Run 160's frame showed do-not-disturb, volume and power from GNOME's
-        # pill beside our volume, network and control centre: the volume and the
-        # network twice, in two shapes. The pill is hidden, and its menu - the
-        # object our control centre opens - is untouched.
-        self.assertIn("_hideQuickSettingsPill()", SOURCE)
-        self.assertIn("container.hide();", SOURCE)
-        self.assertIn("this._hiddenQuickSettings?.show();", SOURCE)
+        # own indicator box beside our volume, network and control centre: the
+        # volume and the network twice, in two shapes. Those three are separate
+        # actors, so they are taken off the bar by the names the shell gives
+        # them and put back on disable. Hiding the whole pill would leave a
+        # button nobody can see opening a menu nobody can check.
+        self.assertIn("_removeGnomeIndicators()", SOURCE)
+        for name in ("_doNotDisturb", "_volumeOutput", "_system"):
+            self.assertIn("'%s'" % name, SOURCE)
+        self.assertIn("indicators.remove_child(indicator);", SOURCE)
+        self.assertIn("insert_child_at_index(indicator, index)", SOURCE)
+        self.assertNotIn("container.hide();", SOURCE)
+
+    def test_the_control_centre_says_where_it_is(self):
+        # A frame of the desktop proves the bar draws. Only a frame of an open
+        # menu proves the button opens one, and the host can only click what it
+        # can locate: the button logs its position once the bar is allocated.
+        self.assertIn("control-centre at", SOURCE)
+        self.assertIn("get_transformed_position()", SOURCE)
 
     def test_the_bar_is_translucent_and_the_name_is_bold(self):
         self.assertIn("#panel.zient-menubar", STYLESHEET)

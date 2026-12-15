@@ -222,6 +222,28 @@ while [ "$SECONDS" -lt "$deadline" ]; do
                         fi
                         ;;
                 esac
+                # The control centre's own click. A frame of the desktop proves
+                # the bar draws; only a frame of an open menu proves the button
+                # opens one, and a menu that never opened looks exactly like a
+                # menu nobody clicked. The guest writes the button's position
+                # from the shell's journal; the click is the monitor's, because
+                # the guest cannot move a Wayland pointer. If the click misses,
+                # the frame is of the desktop and the log says so.
+                if [ "$name" = "status-geometry" ]; then
+                    coords=$(cat "$SHARE/status-geometry.txt" 2>/dev/null || true)
+                    say "control centre at ${coords:-unknown}"
+                    say "pointing devices: $(monitor_cmd 'info mice' | tr '\n' ' ')"
+                    if [ -n "${coords:-}" ]; then
+                        monitor_cmd "mouse_move ${coords}" >/dev/null
+                        monitor_cmd 'mouse_button 1' >/dev/null
+                        monitor_cmd 'mouse_button 0' >/dev/null
+                        sleep 2
+                        shot "status-menu.png" 1 1 || true
+                        monitor_cmd 'mouse_button 1' >/dev/null
+                        monitor_cmd 'mouse_button 0' >/dev/null
+                        sleep 1
+                    fi
+                fi
             done
             seen=$total
         fi

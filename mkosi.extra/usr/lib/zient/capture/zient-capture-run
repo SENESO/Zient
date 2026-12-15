@@ -140,6 +140,12 @@ stage "session-runtime waited=${waited}s dir=$([ -d /run/user/1000 ] && echo yes
     # a named import that the shell does not export is a link error, so the
     # whole module never ran. The shell says so in the journal, so it is here.
     printf 'extension-errors=%s\n' "$(journalctl --user -b --no-pager 2>/dev/null | grep -iE 'JS ERROR|extension.*(error|failed|could not)' | tail -6 | tr '\n' ' ')"
+    # An extension that is enabled but did not load looks exactly like one that
+    # loaded and drew nothing. Ours are named here with the state the shell
+    # reports, so "enabled" and "running" are two different facts in this file.
+    for uuid in zient-dock@zient zient-menubar@zient; do
+        printf '%s-state=%s\n' "$uuid" "$(gnome-extensions info "$uuid" 2>&1 | sed -n 's/^  State: //p')"
+    done
 } > "$SHARE/session.txt" 2>&1
 stage "session facts"
 
@@ -196,6 +202,22 @@ timeout 10 gdbus call --session --dest io.zient.FirstRun --object-path /io/zient
     --method org.gtk.Actions.Activate quit '[]' '{}' 2>>"$SHARE/trace.txt"
 sleep 4
 shot 2-desktop.png
+
+# The control centre's own click, so a frame can show the menu it opens. The
+# extension writes the button's position to the journal once the bar is laid
+# out; this hands the two numbers to the host, which does the clicking. The
+# guest cannot move a Wayland pointer, and a menu that never opened looks
+# exactly like a menu nobody clicked - which is why the picture is the proof.
+geometry=$(journalctl --user -b --no-pager 2>/dev/null \
+    | sed -n 's/.*zient-menubar: control-centre at \([0-9][0-9]*\),\([0-9][0-9]*\).*/\1 \2/p' | tail -1)
+printf '%s\n' "${geometry:-}" > "$SHARE/status-geometry.txt"
+stage "status-geometry"
+# The host clicks, photographs the open menu and clicks again to close it.
+for _ in $(seq 1 15); do
+    [ -f "$SHARE/shot-status-geometry.done" ] && break
+    sleep 1
+done
+sleep 1
 
 # The store, started here rather than by the session, and photographed once it
 # has drawn.

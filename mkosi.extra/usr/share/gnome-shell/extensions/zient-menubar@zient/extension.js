@@ -63,7 +63,7 @@ export default class ZientMenubarExtension extends Extension {
         this._moveClockRight();
         this._addSearch();
         this._addStatusCluster();
-        this._hideQuickSettingsPill();
+        this._removeGnomeIndicators();
         this._addAppMenu();
         this._addApplicationMenus();
         this._orderRightBox();
@@ -88,13 +88,17 @@ export default class ZientMenubarExtension extends Extension {
         }
         this._inputSettings = null;
         this._inputLabel = null;
+        this._controlItem = null;
+        this._loggedGeometry = false;
 
         for (const item of this._cluster ?? [])
             item.destroy();
         this._cluster = null;
 
-        this._hiddenQuickSettings?.show();
-        this._hiddenQuickSettings = null;
+        const indicators = Main.panel.statusArea.quickSettings?._indicators ?? null;
+        for (const [indicator, index] of this._removedIndicators ?? [])
+            indicators?.insert_child_at_index(indicator, index);
+        this._removedIndicators = null;
 
         this._searchButton?.destroy();
         this._searchButton = null;
@@ -237,7 +241,22 @@ export default class ZientMenubarExtension extends Extension {
         if (this._hasBattery())
             this._cluster.push(this._statusItem('zient-battery', 'battery-symbolic', () => this._openQuickSettings()));
 
-        this._cluster.push(this._statusItem('zient-control', 'preferences-system-symbolic', () => this._openQuickSettings()));
+        this._controlItem = this._statusItem('zient-control', 'preferences-system-symbolic', () => this._openQuickSettings());
+        this._cluster.push(this._controlItem);
+
+        /* Where the control centre ended up. A still frame of the desktop
+         * proves the bar draws; only a frame of an open menu proves the button
+         * opens one, and a menu that never opened looks exactly like a menu
+         * nobody clicked. The capture reads this line from the journal and
+         * clicks the button itself. */
+        this._controlItem.connect('notify::allocation', () => {
+            if (this._loggedGeometry || !this._controlItem.mapped)
+                return;
+            this._loggedGeometry = true;
+            const [x, y] = this._controlItem.get_transformed_position();
+            log(`zient-menubar: control-centre at ${Math.round(x)},${Math.round(y)} ` +
+                `size ${this._controlItem.width}x${this._controlItem.height}`);
+        });
     }
 
     /* A glyph when the content is an icon name, text when it is a name like
@@ -310,19 +329,32 @@ export default class ZientMenubarExtension extends Extension {
             quickSettings.menu.toggle();
     }
 
-    /* GNOME's own three icons - do not disturb, volume, power - sit at the
-     * front of the right box, and run 160's frame showed them beside ours: the
-     * volume and the network twice, in two different shapes. The reference has
-     * one of each, so the pill goes. It is hidden rather than destroyed: its
-     * menu is the object our control centre opens, and that menu is the whole
-     * of the quick settings. */
-    _hideQuickSettingsPill() {
-        const container = Main.panel.statusArea.quickSettings?.container ?? null;
-        if (!container || !container.visible)
+    /* GNOME's own three icons - do not disturb, volume and the power/battery
+     * indicator - are separate actors inside the quick settings button, and run
+     * 160's frame showed them beside ours: the volume and the network twice, in
+     * two different shapes. Hiding the whole pill would be the wrong fix - it
+     * leaves a button nobody can see opening a menu nobody can check - so the
+     * three are taken out of the bar by the names the shell gives them and put
+     * back when this is disabled. The quick settings menu is untouched: it is
+     * what our control centre opens, and it is still GNOME's own menu rather
+     * than a copy of ours. */
+    _removeGnomeIndicators() {
+        const quickSettings = Main.panel.statusArea.quickSettings ?? null;
+        const indicators = quickSettings?._indicators ?? null;
+        if (!indicators)
             return;
 
-        container.hide();
-        this._hiddenQuickSettings = container;
+        this._removedIndicators = [];
+        for (const name of ['_doNotDisturb', '_volumeOutput', '_system']) {
+            const indicator = quickSettings[name] ?? null;
+            if (!indicator || indicator.get_parent() !== indicators)
+                continue;
+
+            const index = indicators.get_children().indexOf(indicator);
+            indicators.remove_child(indicator);
+            this._removedIndicators.push([indicator, index]);
+            log(`zient-menubar: took GNOME's ${name} indicator off the bar`);
+        }
     }
 
     /* The order the bar reads in, left to right, set once as one list: the
