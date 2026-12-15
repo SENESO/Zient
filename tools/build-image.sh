@@ -48,18 +48,33 @@ getent hosts archive.ubuntu.com >/dev/null 2>&1 \
 cd "$(dirname "$0")/.."
 say "building in $(pwd) with mkosi $version, ${free_gb} GB free, ${mem_mb} MB memory"
 
+# Every script this build runs has to be there, and the ones it runs by their
+# own shebang have to carry the executable bit. A file committed through the web
+# editor lands mode 644: run 172 stopped on "Permission denied" without a line
+# naming the file or its mode, so this names both before mkosi reads anything.
+for script in tools/build-image.sh tools/capture-screenshots.sh \
+              iso/build-iso-chassis.sh; do
+    [ -f "$script" ] || die "$script does not exist, and the build runs it by its shebang"
+    [ -x "$script" ] \
+        || die "$script is mode $(stat -c '%a' "$script"), and the build runs it by its shebang; it needs its executable bit"
+done
+# These are run through python3, here and in the image's post-install, so only
+# their presence matters; a missing one is still a build that cannot finish.
+for script in tools/package-list.py tools/catalog-desktop-ids.py \
+              tools/mask-app-icons.py tools/iconplate.py; do
+    [ -f "$script" ] || die "$script does not exist, and the build runs it"
+done
+
 # What apt is about to be asked for, with each name resolved, printed before
 # mkosi starts. Run 144 died ten minutes in on "E: Unable to locate package"
 # for a name we all believed had been replaced; this prints the list mkosi
 # actually merges and stops by name when one has no candidate, or when the list
 # comes back empty and there is nothing to check.
-# Run through python3 because the file carries no executable bit in the tree:
-# run 172 stopped here on "Permission denied" before mkosi ever started.
 profile=$(printf '%s\n' "$ARGS" | sed -n 's/.*--profile=\([^ ]*\).*/\1/p' | head -1)
 if [ -n "$profile" ]; then
-    python3 tools/package-list.py --profile "$profile" || exit 1
+    tools/package-list.py --profile "$profile" || exit 1
 else
-    python3 tools/package-list.py || exit 1
+    tools/package-list.py || exit 1
 fi
 # shellcheck disable=SC2086
 mkosi build $ARGS
