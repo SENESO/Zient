@@ -229,8 +229,26 @@ while [ "$SECONDS" -lt "$deadline" ]; do
                 # never ran in two runs running.
                 case "$name" in
                     1-firstrun*|2-desktop*|8-blur-over-window*|3-files*)
+                        # The name already carries the extension the guest wrote
+                        # ("MISSING 2-desktop.png"), so the copy must not add a
+                        # second one. It did, and wrote 2-desktop.png.png: run
+                        # 182's publish listed 2-desktop.png as missing and the
+                        # frame people look for was never there - for every name
+                        # in this list, not only the desktop.
+                        case "$name" in
+                            *.png) kept="$name" ;;
+                            *)     kept="$name.png" ;;
+                        esac
                         if [ -s "$OUT_DIR/stage-$name.png" ]; then
-                            cp "$OUT_DIR/stage-$name.png" "$OUT_DIR/$name.png"
+                            cp "$OUT_DIR/stage-$name.png" "$OUT_DIR/$kept"
+                            say "kept $kept"
+                        else
+                            # Not a warning. A stage the guest announced and the
+                            # host did not photograph leaves the name people
+                            # look for missing, and the summary below fails the
+                            # run for it rather than leaving a green build with
+                            # no picture.
+                            say "FAILED: nothing at stage-$name.png, so $kept is missing"
                         fi
                         # The control centre's own click, taken from the desktop
                         # stage so it cannot be missed: a frame of the desktop
@@ -344,20 +362,34 @@ fi
 # caught the wrong state rather than a new one.
 say "capture steps:"
 pairs=$(mktemp)
+incomplete=""
 for expected in 0-boot.png 1-firstrun.png 2-desktop.png 3-files.png 5-store.png \
                 8-blur-over-window.png status-menu.png app-grid.png dock-magnified.png \
                 9-final-frame.png; do
-    if [ -s "$OUT_DIR/$expected" ]; then
-        digest=$(sha256sum "$OUT_DIR/$expected" | cut -c1-16)
-        say "  $expected: present, $(wc -c < "$OUT_DIR/$expected") bytes, $digest"
-        printf '%s %s\n' "$digest" "$expected" >> "$pairs"
-    else
+    if [ ! -s "$OUT_DIR/$expected" ]; then
         say "  $expected: MISSING"
+        incomplete="$incomplete $expected"
+        continue
     fi
+    digest=$(sha256sum "$OUT_DIR/$expected" 2>/dev/null | cut -c1-16 || true)
+    if [ -z "$digest" ]; then
+        say "  $expected: present, but its hash could not be read"
+        incomplete="$incomplete $expected(unreadable-hash)"
+        continue
+    fi
+    say "  $expected: present, $(wc -c < "$OUT_DIR/$expected") bytes, $digest"
+    printf '%s %s\n' "$digest" "$expected" >> "$pairs"
 done
 sort "$pairs" | awk 'NF == 2 { if ($1 == last) printf "  DUPLICATE: %s is the same picture as %s\n", $2, prev; last = $1; prev = $2 }' \
     | while IFS= read -r line; do say "$line"; done
 rm -f "$pairs"
+
+# A frame that is not there, or whose bytes cannot be hashed, is a failed
+# capture: it used to be a line in this summary and the run still went green,
+# which is how a build with no desktop frame looked healthy for two runs.
+if [ -n "$incomplete" ]; then
+    die "the capture is incomplete:$incomplete. A stage that was announced and not photographed is a failure, not a footnote."
+fi
 
 # The clip comes out of the share as a file. Eight frames are cut from it as
 # well: a video that will not decode still leaves a record of what moved.
