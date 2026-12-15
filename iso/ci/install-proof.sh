@@ -326,11 +326,30 @@ sleep 5
 shot 7-installing.png
 
 say "waiting for the install to finish (this is the long one)"
-$VMCTL wait-text --qmp "$QMP" --text "Done" --timeout 2400 --wait 15 || {
+# "Done" is on the Finish page whether the install worked or not - Calamares
+# leaves the same button there when it has failed - so the wait is for "Done"
+# with an eye on the error dialog. Run 75's 7-installing.png is that dialog
+# ("Installation Failed ... rsync failed with error code 127") and the driver
+# read "Done" straight through it and announced the install had finished.
+deadline=$(( $(date +%s) + 2400 ))
+finished=0
+while [ "$(date +%s)" -lt "$deadline" ]; do
+    if $VMCTL wait-text --qmp "$QMP" --text "Failed" --timeout 4 --wait 2 >/dev/null 2>&1; then
+        $VMCTL ocr --qmp "$QMP" > "$OUT/failed-install.txt" 2>&1 || true
+        shot 8-install-failed.png
+        die "the install failed; see 8-install-failed.png and failed-install.txt"
+    fi
+    if $VMCTL wait-text --qmp "$QMP" --text "Done" --timeout 4 --wait 2 >/dev/null 2>&1; then
+        finished=1
+        break
+    fi
+    sleep 8
+done
+if [ "$finished" != "1" ]; then
     $VMCTL ocr --qmp "$QMP" > "$OUT/failed-finished.txt" 2>&1 || true
     shot 8-never-finished.png
     die "the install never reached its last screen"
-}
+fi
 shot 8-finished.png
 
 say "finishing: the finished screen restarts the machine"
