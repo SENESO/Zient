@@ -189,6 +189,16 @@ while [ "$SECONDS" -lt "$deadline" ]; do
                 [ -n "$name" ] || continue
                 say "stage: $name"
                 shot "stage-$name.png" 1 1 || true
+                # The handshake. A stage the guest wants photographed in a
+                # particular state says so by waiting for this file, so the
+                # picture is of the state that was asked for rather than of
+                # whatever the screen showed when the host caught up. Runs 127
+                # and 128 both photographed the store after the maximize that
+                # came two stages later, and no delay is the right length for a
+                # backlog that changes length.
+                if [ -s "$OUT_DIR/stage-$name.png" ]; then
+                    : > "$SHARE/shot-$name.done"
+                fi
                 # One stage is the picture the design is judged on, and it
                 # keeps the name people look for. The store waits for its own
                 # ready marker before saying this, so the frame is of a drawn

@@ -268,6 +268,10 @@ class TheCapture(unittest.TestCase):
         self.assertIn("store-ready", store)
         self.assertIn("store-ready", sequence)
         self.assertNotIn("sleep 18", sequence)
+        # And a handshake, not a delay: the guest waits for the host to say the
+        # frame is saved before it moves on to the stage that maximizes.
+        self.assertIn("shot-store-drawn.done", sequence)
+        self.assertIn("shot-$name.done", capture)
         self.assertIn('stage "store-drawn"', sequence)
         # The stage frame takes the name people look for; the timed frames are
         # named as the fallbacks they are.
