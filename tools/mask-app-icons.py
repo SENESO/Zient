@@ -193,6 +193,18 @@ def render(source):
 
     import io
 
+    # rsvg-convert first: it is the renderer GTK itself draws SVG icons with, so
+    # the pixels we mask are the pixels the desktop shows. cairosvg is a
+    # different engine and differs on gradients, filters and clip paths - which
+    # is what this artwork uses, and what the fill colour we sample comes from.
+    converter = shutil.which("rsvg-convert")
+    if converter:
+        result = subprocess.run([converter, "-w", str(iconplate.CANVAS),
+                                 "-h", str(iconplate.CANVAS), str(source)],
+                                stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+        if result.returncode == 0 and result.stdout:
+            return Image.open(io.BytesIO(result.stdout)).convert("RGBA")
+
     try:
         import cairosvg
         png = cairosvg.svg2png(bytestring=source.read_bytes(),
@@ -202,15 +214,7 @@ def render(source):
     except ImportError:
         pass
 
-    converter = shutil.which("rsvg-convert")
-    if converter:
-        result = subprocess.run([converter, "-w", str(iconplate.CANVAS),
-                                 "-h", str(iconplate.CANVAS), str(source)],
-                                stdout=subprocess.PIPE, stderr=subprocess.PIPE)
-        if result.returncode == 0 and result.stdout:
-            return Image.open(io.BytesIO(result.stdout)).convert("RGBA")
-
-    raise Unrasterisable("%s needs cairosvg or rsvg-convert" % source.name)
+    raise Unrasterisable("%s needs rsvg-convert or cairosvg" % source.name)
 
 
 def largest(name, directories):
