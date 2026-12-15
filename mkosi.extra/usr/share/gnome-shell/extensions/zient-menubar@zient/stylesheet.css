@@ -51,7 +51,9 @@
   background-color: transparent;
   border: none;
   box-shadow: none;
-  padding: 0 5px;
+  /* The reference's gaps between status items are 22 to 27 points between the
+     glyph boxes; at a 13pt glyph that is about 10 of padding on each side. */
+  padding: 0 10px;
 }
 
 .zient-menubar-status-icon {
@@ -62,4 +64,28 @@
   font-size: 11px;
   font-weight: 600;
   color: rgba(255, 255, 255, 0.92);
+}
+
+/* The mark at the far left. Its left edge sits 21 from the screen's edge and
+   its right edge 22 from the application's name, which are the reference's two
+   measurements: 21.0 to the mark, 22.0 from it to the name. */
+#panel .zient-mark,
+#panel .zient-mark:hover,
+#panel .zient-mark:active,
+#panel .zient-mark:checked {
+  background-color: transparent;
+  border: none;
+  box-shadow: none;
+  padding: 0 22px 0 21px;
+}
+
+/* The application's name is 13pt in the reference, not the shell's default. */
+.zient-appmenu-name {
+  font-size: 13px;
+}
+
+/* The reference's gaps: 22 from the application's name to its first menu, and
+   22 between the menus themselves. Measured on the Golden Gate capture at 2x. */
+#panel .zient-menu {
+  padding: 0 11px;
 }

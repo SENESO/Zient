@@ -28,6 +28,7 @@ import St from 'gi://St';
 
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 import * as PanelMenu from 'resource:///org/gnome/shell/ui/panelMenu.js';
+import * as PopupMenu from 'resource:///org/gnome/shell/ui/popupMenu.js';
 
 import {Extension, gettext as _} from 'resource:///org/gnome/shell/extensions/extension.js';
 
@@ -61,12 +62,13 @@ export default class ZientMenubarExtension extends Extension {
         Main.panel.add_style_class_name('zient-menubar');
         this._hideWorkspacePill();
         this._moveClockRight();
-        this._addSearch();
         this._addStatusCluster();
         this._removeGnomeIndicators();
         this._addAppMenu();
         this._addApplicationMenus();
+        this._addMark();
         this._orderRightBox();
+        this._orderLeftBox();
 
         this._focusId = this._tracker.connect('notify::focus-app', () => this._sync());
         this._sync();
@@ -82,12 +84,6 @@ export default class ZientMenubarExtension extends Extension {
             menu.button.destroy();
         this._menus = null;
 
-        if (this._inputChangedId) {
-            this._inputSettings?.disconnect(this._inputChangedId);
-            this._inputChangedId = 0;
-        }
-        this._inputSettings = null;
-        this._inputLabel = null;
         this._controlItem = null;
         this._loggedGeometry = false;
 
@@ -100,8 +96,8 @@ export default class ZientMenubarExtension extends Extension {
             indicators?.insert_child_at_index(indicator, index);
         this._removedIndicators = null;
 
-        this._searchButton?.destroy();
-        this._searchButton = null;
+        this._mark?.destroy();
+        this._mark = null;
 
         this._appMenu?.destroy();
         this._appMenu = null;
@@ -173,33 +169,7 @@ export default class ZientMenubarExtension extends Extension {
         this._dateParent = null;
     }
 
-    /* Search sits at the right end of the bar, past the clock, as macOS puts
-     * Spotlight. It opens the shell's own search rather than a second search of
-     * our own, so what it finds is what the overview finds. */
-    _addSearch() {
-        this._searchButton = new PanelMenu.Button(0.0, _('Search'), false);
-        this._searchButton.add_style_class_name('zient-menubar-search');
-        this._searchButton.set_style('background-color: transparent; border: none; box-shadow: none;');
-        this._searchButton.add_child(new St.Icon({
-            icon_name: 'system-search-symbolic',
-            style_class: 'zient-menubar-search-icon',
-            icon_size: 16,
-        }));
-        this._searchButton.connect('button-press-event', () => {
-            this._openSearch();
-            return Clutter.EVENT_STOP;
-        });
-        Main.panel.addToStatusArea('zient-search', this._searchButton, 0, 'right');
-    }
 
-    _openSearch() {
-        try {
-            Main.overview.show(2);          // the overview's search mode
-        } catch (error) {
-            Main.overview.show();
-        }
-        Main.overview.searchEntry?.grab_key_focus?.();
-    }
 
     /* The right side of the bar, in the reference's order: the input source,
      * the volume, the network, the battery when the machine has one, and the
@@ -214,32 +184,15 @@ export default class ZientMenubarExtension extends Extension {
     _addStatusCluster() {
         this._cluster = [];
 
-        this._inputSettings = null;
-        try {
-            this._inputSettings = new Gio.Settings({schema_id: 'org.gnome.desktop.input-sources'});
-        } catch (error) {
-            logError(error, 'zient-menubar: reading the input sources');
-        }
-
-        const input = this._statusItem('zient-input', this._inputName(), () => this._nextInput());
-        this._inputLabel = input.first_child ?? null;
-        this._cluster.push(input);
-
-        if (this._inputSettings) {
-            this._inputChangedId = this._inputSettings.connect('changed', () => {
-                if (this._inputLabel)
-                    this._inputLabel.text = this._inputName();
-            });
-        }
-
-        for (const [role, icon] of [
-            ['zient-volume', 'audio-volume-high-symbolic'],
-            ['zient-wifi', 'network-wireless-symbolic'],
-        ])
-            this._cluster.push(this._statusItem(role, icon, () => this._openQuickSettings()));
-
+        /* The reference's set, measured on the Golden Gate capture: battery
+         * when the machine has one, then the network, then the control centre,
+         * then the clock. There is no volume item on a Mac - it lives inside
+         * Control Centre - and no input source unless more than one layout is
+         * enabled. Both were here and both are gone. */
         if (this._hasBattery())
             this._cluster.push(this._statusItem('zient-battery', 'battery-symbolic', () => this._openQuickSettings()));
+
+        this._cluster.push(this._statusItem('zient-wifi', 'network-wireless-symbolic', () => this._openQuickSettings()));
 
         this._controlItem = this._statusItem('zient-control', 'io.zient.ControlCentre-symbolic', () => this._openQuickSettings());
         this._cluster.push(this._controlItem);
@@ -276,7 +229,7 @@ export default class ZientMenubarExtension extends Extension {
             button.add_child(new St.Icon({
                 icon_name: content,
                 style_class: 'zient-menubar-status-icon',
-                icon_size: 16,
+                icon_size: 13,
             }));
         else
             button.add_child(new St.Label({
@@ -293,29 +246,7 @@ export default class ZientMenubarExtension extends Extension {
         return button;
     }
 
-    /* The input source's own short name, the way a Mac shows "EN" or a flag.
-     * The id is what the key holds: "us", "eg", "us+intl". */
-    _inputName() {
-        try {
-            const sources = this._inputSettings.get_value('sources').deep_unpack();
-            const id = sources[this._inputSettings.get_uint('current')]?.[1] ?? 'us';
-            return id.split(/[+_-]/)[0].slice(0, 3).toUpperCase();
-        } catch (error) {
-            return 'EN';
-        }
-    }
 
-    _nextInput() {
-        try {
-            const sources = this._inputSettings.get_value('sources').deep_unpack();
-            if (sources.length < 2)
-                return;
-            const next = (this._inputSettings.get_uint('current') + 1) % sources.length;
-            this._inputSettings.set_uint('current', next);
-        } catch (error) {
-            logError(error, 'zient-menubar: switching the input source');
-        }
-    }
 
     /* A battery item only where there is a battery. A desktop has none, and an
      * empty battery outline on a machine that cannot have one is a lie. */
@@ -374,7 +305,73 @@ export default class ZientMenubarExtension extends Extension {
             Main.panel.statusArea.quickSettings?.container,
             ...(this._cluster ?? []).map(item => item.container),
             this._dateMenu?.container,
-            this._searchButton?.container,
+        ].filter(child => child && child.get_parent() === box);
+
+        order.forEach((child, index) => box.set_child_at_index(child, index));
+    }
+
+    /* The mark at the far left, where a Mac has the Apple menu. Our Z at the
+     * reference's size and position - 12.5 by 15 points with its left edge 21
+     * from the screen's edge, measured on the Sonoma capture - and the same
+     * menu in the same order with our names: About This Computer, System
+     * Settings, Sleep, Restart, Shut Down.
+     *
+     * The icon is drawn at 24 and reads as 15: the SVG's own artwork fills ten
+     * of its sixteen units, so the box has to be larger than the mark for the
+     * mark to come out at the reference's height. */
+    _addMark() {
+        this._mark = new PanelMenu.Button(0.0, _('Zient'), false);
+        this._mark.add_style_class_name('zient-mark');
+        this._mark.set_style('background-color: transparent; border: none; box-shadow: none;');
+
+        const path = '/usr/share/pixmaps/zient-mark.svg';
+        const icon = new St.Icon({
+            style_class: 'zient-mark-icon',
+            icon_size: 24,
+        });
+        if (GLib.file_test(path, GLib.FileTest.EXISTS))
+            icon.gicon = Gio.FileIcon.new(Gio.File.new_for_path(path));
+        else
+            icon.icon_name = 'io.zient.Launchpad';
+        this._mark.add_child(icon);
+
+        this._mark.menu.addAction(_('About This Computer'),
+            () => this._run(['gnome-control-center', 'info-overview']));
+        this._mark.menu.addAction(_('System Settings'),
+            () => this._run(['gnome-control-center']));
+        this._mark.menu.addMenuItem(new PopupMenu.PopupSeparatorMenuItem());
+        this._mark.menu.addAction(_('Sleep'), () => this._run(['systemctl', 'suspend']));
+        this._mark.menu.addAction(_('Restart'),
+            () => this._run(['gnome-session-quit', '--reboot', '--no-prompt']));
+        this._mark.menu.addAction(_('Shut Down'),
+            () => this._run(['gnome-session-quit', '--power-off', '--no-prompt']));
+
+        Main.panel.addToStatusArea('zient-mark', this._mark, 0, 'left');
+    }
+
+    /* A command from a menu item. A failure is logged with the command that
+     * failed, because a menu item that does nothing and says nothing is the
+     * same fault as an extension that does not load. */
+    _run(argv) {
+        try {
+            Gio.Subprocess.new(argv, Gio.SubprocessFlags.STDOUT_SILENCE |
+                                     Gio.SubprocessFlags.STDERR_SILENCE);
+        } catch (error) {
+            logError(error, `zient-menubar: could not run ${argv.join(' ')}`);
+        }
+    }
+
+    /* The left side reads mark, application name, then the application's own
+     * menus, whatever order they were inserted in. */
+    _orderLeftBox() {
+        const box = Main.panel._leftBox;
+        if (!box)
+            return;
+
+        const order = [
+            this._mark?.container,
+            this._appMenu?.container,
+            ...(this._menus ?? []).map(menu => menu.button.container),
         ].filter(child => child && child.get_parent() === box);
 
         order.forEach((child, index) => box.set_child_at_index(child, index));

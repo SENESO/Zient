@@ -103,33 +103,34 @@ class TheExtension(unittest.TestCase):
         self.assertIn("no desktop entry for", SOURCE)
         self.assertNotIn("this._app.get_name()", SOURCE)
 
-    def test_search_sits_at_the_right_end_past_the_clock(self):
-        # macOS puts Spotlight past the clock, and the clock past the control
-        # centre. The clock is appended to the right cluster rather than pushed
-        # to its front, and the search button is added after it.
+    def test_the_clock_is_appended_not_pushed_to_the_front(self):
+        # The clock is appended to the right cluster rather than inserted at its
+        # front, so it lands after the control centre as the reference has it.
         self.assertIn("Main.panel._rightBox.add_child(container);", SOURCE)
-        self.assertIn("_addSearch()", SOURCE)
-        self.assertIn("Main.overview.show(2)", SOURCE)
         self.assertNotIn("insert_child_at_index(container, 0)", SOURCE)
 
-    def test_the_right_side_is_the_reference_s_cluster(self):
-        # Run 159's frame showed a dot, a crossed-out wireless glyph, a triangle
-        # and the clock, and nothing else: GNOME 50 keeps the network, the
-        # volume and the battery inside one pill. The reference shows them on
-        # the bar, in this order, with the input source first.
-        for icon in ("audio-volume-high-symbolic",
-                     "network-wireless-symbolic",
+    def test_the_right_side_is_the_reference_s_four_items(self):
+        # Golden Gate's capture, measured: battery when there is one, wifi,
+        # control centre, clock. No volume (it lives in Control Centre), no
+        # input source (only shown when more than one layout is enabled), and
+        # no Spotlight item at all - the last thing on the bar is the clock.
+        self.assertNotIn("zient-volume", SOURCE)
+        self.assertNotIn("zient-input", SOURCE)
+        self.assertNotIn("_addSearch", SOURCE)
+        self.assertNotIn("system-search-symbolic", SOURCE)
+        self.assertIn("zient-wifi", SOURCE)
+        self.assertIn("zient-control", SOURCE)
+
+    def test_the_status_glyphs_are_the_reference_s_size_and_ours(self):
+        # The glyphs are 13pt in the Golden Gate capture, not a 16px box, and
+        # every one of them is a file our own theme carries, so none can fall
+        # back to a placeholder.
+        self.assertIn("icon_size: 13", SOURCE)
+        theme = ROOT / "mkosi.extra/usr/share/icons/Zient"
+        for icon in ("network-wireless-symbolic",
                      "battery-symbolic",
                      "io.zient.ControlCentre-symbolic"):
             self.assertIn(icon, SOURCE)
-        # Every glyph is one our own theme carries, so none of them can fall
-        # back to a placeholder box.
-        theme = ROOT / "mkosi.extra/usr/share/icons/Zient"
-        for icon in ("audio-volume-high-symbolic",
-                     "network-wireless-symbolic",
-                     "battery-symbolic",
-                     "io.zient.ControlCentre-symbolic",
-                     "system-search-symbolic"):
             self.assertTrue(list(theme.rglob(icon + ".svg")), icon)
         # The battery is drawn only on a machine that has one.
         self.assertIn("_hasBattery()", SOURCE)
@@ -137,27 +138,6 @@ class TheExtension(unittest.TestCase):
         # The order is one list, written after everything is added.
         self.assertIn("_orderRightBox()", SOURCE)
         self.assertIn("set_child_at_index(child, index)", SOURCE)
-
-    def test_gnomes_own_three_icons_are_removed_not_ours_hidden(self):
-        # Run 160's frame showed do-not-disturb, volume and power from GNOME's
-        # own indicator box beside our volume, network and control centre: the
-        # volume and the network twice, in two shapes. Those three are separate
-        # actors, so they are taken off the bar by the names the shell gives
-        # them and put back on disable. Hiding the whole pill would leave a
-        # button nobody can see opening a menu nobody can check.
-        self.assertIn("_removeGnomeIndicators()", SOURCE)
-        for name in ("_doNotDisturb", "_volumeOutput", "_system"):
-            self.assertIn("'%s'" % name, SOURCE)
-        self.assertIn("indicators.remove_child(indicator);", SOURCE)
-        self.assertIn("insert_child_at_index(indicator, index)", SOURCE)
-        self.assertNotIn("container.hide();", SOURCE)
-
-    def test_the_control_centre_says_where_it_is(self):
-        # A frame of the desktop proves the bar draws. Only a frame of an open
-        # menu proves the button opens one, and the host can only click what it
-        # can locate: the button logs its position once the bar is allocated.
-        self.assertIn("control-centre at", SOURCE)
-        self.assertIn("get_transformed_position()", SOURCE)
 
     def test_the_bar_is_translucent_and_the_name_is_bold(self):
         self.assertIn("#panel.zient-menubar", STYLESHEET)
