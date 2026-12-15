@@ -203,11 +203,16 @@ def render(source):
                 "%s needs rsvg-convert, which is not on PATH: an SVG icon has to be "
                 "rasterised by the engine GTK draws with, so the image needs "
                 "librsvg2-bin (mkosi.conf.d/20-packages-desktop.conf)." % source.name)
-        done = subprocess.run(
-            [tool, "--keep-aspect-ratio",
-             "--width", str(iconplate.CANVAS), "--height", str(iconplate.CANVAS),
-             "--format", "png", str(source)],
-            stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+        command = [tool, "--keep-aspect-ratio",
+                   "--width", str(iconplate.CANVAS),
+                   "--height", str(iconplate.CANVAS),
+                   "--format", "png", str(source)]
+        try:
+            done = subprocess.run(command, stdout=subprocess.PIPE,
+                                  stderr=subprocess.PIPE, timeout=RENDER_TIMEOUT)
+        except subprocess.TimeoutExpired:
+            sys.exit("mask-app-icons: %s did not finish within %d seconds: %s"
+                     % (source, RENDER_TIMEOUT, " ".join(command)))
         if done.returncode != 0 or not done.stdout:
             raise Unrasterisable(
                 "rsvg-convert could not read %s: %s"
@@ -216,25 +221,42 @@ def render(source):
     return Image.open(source).convert("RGBA")
 
 
-def largest(name, directories):
-    """The largest file the theme ships for an icon name, or None."""
-    best, best_area = None, 0
+RENDER_TIMEOUT = 60          # seconds for one SVG; generous for an icon
+
+
+def index_icons(directories):
+    """One walk of the icon tree: name -> the largest file that carries it.
+
+    A walk per name is quadratic against a tree that three installed themes
+    make tens of thousands of files deep, and the icon stage is not the place to
+    find that out at run time. One walk, then every name is a dictionary lookup.
+    """
+    from PIL import Image
+
+    best = {}
     for directory in directories:
-        for path in pathlib.Path(directory).rglob("%s.*" % name):
-            if path.suffix.lower() not in (".png", ".svg", ".xpm"):
+        for path in pathlib.Path(directory).rglob("*"):
+            if not path.is_file():
                 continue
-            if path.suffix.lower() == ".svg":
+            suffix = path.suffix.lower()
+            if suffix not in (".png", ".svg", ".xpm"):
+                continue
+            if suffix == ".svg":
                 area = 10 ** 9          # a vector is the largest there is
             else:
                 try:
-                    from PIL import Image
                     with Image.open(path) as probe:
                         area = probe.width * probe.height
                 except Exception:
                     continue
-            if area > best_area:
-                best, best_area = path, area
-    return best
+            if area > best.get(path.stem, (0, None))[0]:
+                best[path.stem] = (area, path)
+    return {name: path for name, (area, path) in best.items()}
+
+
+def largest(name, index):
+    """The largest file the theme ships for an icon name, or None."""
+    return index.get(name)
 
 
 def main(argv):
@@ -247,23 +269,29 @@ def main(argv):
     options = parser.parse_args(argv)
 
     directories = [options.icons, options.pixmaps]
-    names = options.names or sorted({
+    print("indexing %s" % ", ".join(str(directory) for directory in directories),
+          flush=True)
+    index = index_icons(directories)
+    print("indexed %d icon names" % len(index), flush=True)
+    names = options.names or sorted(
         path.stem for directory in directories
-        for path in pathlib.Path(directory).rglob("*")
-        if path.is_file() and path.parent.name.startswith("apps")
-        and path.suffix.lower() in (".svg", ".png")
-    })
+        for path in pathlib.Path(directory).glob("*/apps/*")
+        if path.is_file() and path.suffix.lower() in (".svg", ".png")
+    )
 
     out = pathlib.Path(options.out)
     written, skipped = 0, []
     for name in names:
-        source = largest(name, directories)
+        source = largest(name, index)
         if source is None:
             skipped.append(name)
             continue
         if options.dry_run:
             print("%s <- %s" % (name, source))
             continue
+        # One line per icon, flushed. Run 148 sat in this stage for forty
+        # minutes and the log could not say which icon it was on.
+        print("masking %s from %s" % (name, source), flush=True)
         try:
             image = masked(render(source))
         except Unrasterisable as reason:
