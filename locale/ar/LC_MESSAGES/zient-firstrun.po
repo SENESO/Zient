@@ -84,3 +84,5 @@ msgstr "معالج أول تشغيل يحتاج GTK4 وlibadwaita: %s"
 
 msgid "unknown"
 msgstr "غير معروف"
+msgid "%d of %d"
+msgstr "%d من %d"

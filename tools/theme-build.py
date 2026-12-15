@@ -138,6 +138,12 @@ def stylesheet(document, mode="light"):
         "  background-color: @zient-content-tint;",
         "}",
         "",
+        # The step counter in a setup footer: present, quiet, and not a bar.
+        ".zient-step {",
+        "  color: @zient-text-faint;",
+        "  font-size: 9pt;",
+        "}",
+        "",
         # The foot of a setup page: the window's one action, on its own line,
         # under a hairline. Without it the action floats in the middle of an
         # empty window, which is what run 119's wizard frame shows.
@@ -729,6 +735,12 @@ def overrides(document, mode="light"):
         ".zient-content-pane {",
         "  background-image: none;",
         "  background-color: @zient-content-tint;",
+        "}",
+        "",
+        # The step counter in a setup footer: present, quiet, and not a bar.
+        ".zient-step {",
+        "  color: @zient-text-faint;",
+        "  font-size: 9pt;",
         "}",
         "",
         # The foot of a setup page: the window's one action, on its own line,

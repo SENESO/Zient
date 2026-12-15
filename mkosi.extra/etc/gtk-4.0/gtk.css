@@ -101,6 +101,11 @@ headerbar.zient-header {
   background-color: @zient-content-tint;
 }
 
+.zient-step {
+  color: @zient-text-faint;
+  font-size: 9pt;
+}
+
 .zient-page-footer {
   border-top: 1px solid @zient-border;
   padding-top: 8px;
