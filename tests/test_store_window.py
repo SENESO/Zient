@@ -446,28 +446,34 @@ class TheCardGrid(unittest.TestCase):
                 self.width, self.height = width, height
 
         class Monitor:
-            def __init__(self, geometry):
+            def __init__(self, geometry, scale=1.0):
                 self.geometry = geometry
+                self.scale = scale
 
             def get_geometry(self):
                 return self.geometry
 
+            def get_scale(self):
+                return self.scale
+
         class Monitors:
-            def __init__(self, geometry):
+            def __init__(self, geometry, scale=1.0):
                 self.geometry = geometry
+                self.scale = scale
 
             def get_n_items(self):
                 return 1
 
             def get_item(self, index):
-                return Monitor(self.geometry)
+                return Monitor(self.geometry, self.scale)
 
         class Display:
-            def __init__(self, width, height):
+            def __init__(self, width, height, scale=1.0):
                 self.geometry = Geometry(width, height)
+                self.scale = scale
 
             def get_monitors(self):
-                return Monitors(self.geometry)
+                return Monitors(self.geometry, self.scale)
 
         small = window.window_size(Display(1280, 800))
         large = window.window_size(Display(1920, 1200))
@@ -476,6 +482,12 @@ class TheCardGrid(unittest.TestCase):
         self.assertLess(small[1], 800)
         self.assertLess(small[0], 1280)
         self.assertGreater(large[1], small[1])
+        # A fractional scale means the geometry is the framebuffer and the
+        # window is measured in bigger units: run 125 asked for 1080, was told
+        # the screen was 1280, and filled it.
+        scaled = window.window_size(Display(1280, 800, 1.18))
+        self.assertLess(scaled[0], small[0])
+        self.assertLess(scaled[1], small[1])
         # A display that cannot be measured still gets a window, not a crash.
         self.assertEqual(window.window_size(None), (1000, 680))
 

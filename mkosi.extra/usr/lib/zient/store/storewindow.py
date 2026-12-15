@@ -252,11 +252,28 @@ def window_size(display, fallback=(1000, 680)):
     if not count:
         return fallback
     try:
-        geometry = monitors.get_item(0).get_geometry()
+        monitor = monitors.get_item(0)
+        geometry = monitor.get_geometry()
     except Exception:
         return fallback
-    width = min(1080, max(760, geometry.width - 200))
-    height = min(720, max(520, geometry.height - 190))
+    scale = 1.0
+    get_scale = getattr(monitor, "get_scale", None)
+    if callable(get_scale):
+        try:
+            scale = float(get_scale() or 1.0)
+        except Exception:
+            scale = 1.0
+    # The screen in the units the window is measured in. A guest at a
+    # fractional scale reports its framebuffer as the monitor geometry and
+    # draws at a larger scale: run 125 asked for a 1080-wide window, was told
+    # the screen was 1280 wide, and the window filled it, which is only
+    # arithmetic if 1080 of the window's units are 1268 of the screen's.
+    screen_w = geometry.width / scale if scale > 1.0 else geometry.width
+    screen_h = geometry.height / scale if scale > 1.0 else geometry.height
+    _trace("screen %dx%d scale %.2f -> %dx%d" % (
+        geometry.width, geometry.height, scale, screen_w, screen_h))
+    width = min(1080, max(760, screen_w - 200))
+    height = min(720, max(520, screen_h - 190))
     return width, height
 
 
