@@ -24,7 +24,8 @@ before anyone plans around it.
 
 | Feature | Status | Base | Note |
 | --- | --- | --- | --- |
-| Close, minimise, zoom buttons at the left | present | GTK window controls, restyled | Three 12 pt circles, seen in every store frame. |
+| Close, minimise, zoom buttons at the left, GTK windows | present | GTK window controls, restyled | Three 12 pt circles, seen in every store frame; `button-layout` is set in the schema override and asserted in tests/test_desktop.py. |
+| Close, minimise, zoom buttons at the left, Qt windows | missing | installer service environment | Qt draws its own title bar on Wayland and puts the controls at the right, ignoring `button-layout`; run 101's installer frame shows both its window and its dialog that way. Fix: `QT_QPA_PLATFORM=xcb` so mutter draws the frame. |
 | Red closes the window | present | GTK | Seen. |
 | Yellow minimises | present | GTK | Seen. |
 | Green zooms to the window's best size | unverified | ours, no base | Built: the button is repointed at our own zoom action. No frame yet. |
@@ -49,6 +50,7 @@ before anyone plans around it.
 | --- | --- | --- | --- |
 | An application menu in the top bar | present | GNOME Shell app menu | Seen: Store, File, Window. |
 | Menus change with the focused app | unverified | GNOME Shell | Not seen with two apps open. |
+| The application's name comes from its desktop entry, not its id | unverified | ours: zient-menubar extension | Run 101 showed `io.calamares.calamares` where Installer belongs: the shell had no entry matched to the window, so `Shell.App.get_name()` returned the id. The bar now resolves the entry by application id, then StartupWMClass, then executable, and logs when nothing matches. No frame yet. |
 | Menu bar extras: clock, status icons | present | GNOME Shell | Seen, top right. |
 | Control Centre | unverified | GNOME quick settings | Not seen in a frame. |
 | Menu bar search (Help menu field) | missing | ours, no base | Ours. |
@@ -56,6 +58,8 @@ before anyone plans around it.
 | Services submenu | not possible on GNOME | none | No service registry to enumerate. |
 | Menu items with their keyboard equivalents | unverified | GTK | GTK shows accelerators; not checked under the Command scheme. |
 | Auto-hide the menu bar | missing | Just Perfection extension | unsure: the extension is the likely base. |
+| Dialog buttons carry no stray icon | missing | Qt platform theme icon lookup | Run 101's Close button has a broken glyph before its label. That dialog is Qt's, drawn with `QT_QPA_PLATFORMTHEME=gtk3`, so this is the platform theme failing to resolve the button's standard icon from our icon theme - not our GTK stylesheet. |
+| Selection and keyboard focus look different | missing | Qt palette (Calamares), GTK theme elsewhere | Run 101's sidebar shows Install filled and Finish boxed at once. Both are Qt's: the fill is the palette's Highlight, the box is its focus rect, and the two are drawn in the same colour. One row is selected; focus must not look like selection. |
 
 ## Dock
 

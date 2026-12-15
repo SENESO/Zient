@@ -93,6 +93,17 @@ class TheExtension(unittest.TestCase):
         self.assertIn("notify::focus-app", SOURCE)
         self.assertIn("addToStatusArea(ROLE, this._appMenu, 0, 'left')", SOURCE)
 
+    def test_the_name_comes_from_the_desktop_entry_not_the_id(self):
+        # Shell.App.get_name() returns the id when the shell could not match the
+        # window to an installed entry, and run 101 showed exactly that:
+        # "io.calamares.calamares" where "Installer" belongs. The bar resolves
+        # the entry itself rather than showing whatever the tracker handed it.
+        self.assertIn("_displayName()", SOURCE)
+        self.assertIn("Gio.DesktopAppInfo.new", SOURCE)
+        self.assertIn("get_startup_wm_class", SOURCE)
+        self.assertIn("no desktop entry for", SOURCE)
+        self.assertNotIn("this._app.get_name()", SOURCE)
+
     def test_the_bar_is_translucent_and_the_name_is_bold(self):
         self.assertIn("#panel.zient-menubar", STYLESHEET)
         self.assertRegex(STYLESHEET, r"background-color:\s*rgba\(")

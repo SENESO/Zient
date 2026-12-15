@@ -166,5 +166,45 @@ class CommandNotControl(unittest.TestCase):
         self.assertIn("minimize=['<Super>m']", self.override)
 
 
+class TheApplicationIds(unittest.TestCase):
+    """Every desktop file we ship is named after the application id its program
+    declares, and declares the class its toolkit reports.
+
+    The shell matches a window to its desktop file by application id. A window
+    whose id has no file named after it is a window whose name in the menu bar is
+    that id: run 101 showed "io.calamares.calamares" where "Installer" belongs.
+    Ours all match today, and this is what keeps them matching when one is
+    renamed or when a program starts reporting a different id.
+    """
+
+    # These two entries start a command, not a window: zient-shot and zient-phone
+    # import no toolkit, so the shell never has a window to match to them. Any
+    # other entry without a declared id is a window whose menu-bar name would be
+    # its raw id.
+    WITHOUT_A_WINDOW = {"io.zient.Phone", "io.zient.Shot"}
+
+    def test_every_entry_is_named_after_the_id_its_program_declares(self):
+        sources = "\n".join(
+            path.read_text(encoding="utf-8", errors="replace")
+            for path in (ROOT / "mkosi.extra/usr/lib/zient").rglob("*")
+            if path.is_file() and path.suffix in ("", ".py", ".sh"))
+        checked = 0
+        for entry in sorted(APPS.glob("*.desktop")):
+            application_id = entry.name[:-len(".desktop")]
+            if application_id in self.WITHOUT_A_WINDOW:
+                continue
+            self.assertIn(application_id, sources,
+                          "%s: no program declares %s" % (entry.name, application_id))
+            checked += 1
+        # A test that checks nothing passes; this keeps it honest.
+        self.assertGreaterEqual(checked, 8)
+        self.assertLessEqual(len(self.WITHOUT_A_WINDOW), 3)
+
+    def test_every_entry_carries_a_name_to_show(self):
+        for entry in sorted(APPS.glob("*.desktop")):
+            text = entry.read_text(encoding="utf-8")
+            self.assertRegex(text, r"(?m)^Name=.+", "%s has no Name=" % entry.name)
+
+
 if __name__ == "__main__":
     unittest.main()

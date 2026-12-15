@@ -277,6 +277,68 @@ export default class ZientMenubarExtension extends Extension {
         return this._tracker?.focus_window ?? null;
     }
 
+    /* The name the bar shows for the focused application.
+     *
+     * Shell.App.get_name() is the desktop entry's Name, but only when the shell
+     * matched the window to an installed entry. A toolkit that reports an
+     * application id with no matching file leaves a window-backed app whose
+     * name is that id, and the raw id in the bar - io.calamares.calamares - is
+     * that fallback showing. So when the name is the id, resolve the entry the
+     * way the desktop does: by the application id, then by StartupWMClass, then
+     * by the executable. Every third-party window goes through this, not one.
+     */
+    _displayName() {
+        const app = this._app;
+        if (!app)
+            return _('Zient');
+
+        const name = app.get_name();
+        const id = app.get_id() ?? '';
+        if (name && name !== id && name !== `${id}.desktop`)
+            return name;
+
+        const window = this._window();
+        const entry = this._desktopEntry(window, id);
+        if (entry)
+            return entry.get_name();
+
+        // Nothing matched: say so, with the ids involved, because a build log
+        // is the only place anyone will see this before a person does.
+        console.warn(`zient-menubar: no desktop entry for ` +
+                     `app id "${id}" or class "${window?.get_wm_class() ?? ''}"`);
+        return name || id || _('Zient');
+    }
+
+    _desktopEntry(window, id) {
+        const candidates = [];
+        if (id)
+            candidates.push(id);
+        const applicationId = window?.get_gtk_application_id?.();
+        if (applicationId)
+            candidates.push(applicationId);
+        for (const candidate of candidates) {
+            const info = Gio.DesktopAppInfo.new(`${candidate}.desktop`);
+            if (info)
+                return info;
+        }
+
+        // StartupWMClass is the entry's own statement of the class its toolkit
+        // reports, which is how an entry named one thing serves a window that
+        // calls itself another.
+        const wmClass = window?.get_wm_class?.()?.toLowerCase() ?? '';
+        if (!wmClass)
+            return null;
+        for (const info of Gio.AppInfo.get_all()) {
+            if (!(info instanceof Gio.DesktopAppInfo))
+                continue;
+            if ((info.get_startup_wm_class() ?? '').toLowerCase() === wmClass)
+                return info;
+            if ((info.get_executable() ?? '').toLowerCase() === wmClass)
+                return info;
+        }
+        return null;
+    }
+
     _toggleMaximize() {
         const window = this._window();
         if (!window)
@@ -302,7 +364,7 @@ export default class ZientMenubarExtension extends Extension {
     _sync() {
         this._app = this._tracker?.focus_app ?? null;
 
-        const name = this._app ? this._app.get_name() : 'Zient';
+        const name = this._displayName();
         this._appLabel?.set_text(name);
         this._appMenu?.set_accessible_name(name);
 
