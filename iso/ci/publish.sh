@@ -9,6 +9,16 @@
 # means one of them regularly loses the race and a green run publishes nothing.
 # Separate branches cannot collide.
 #
+# The branch is rebuilt, not added to. Every publish used to be a commit on top
+# of the last one, and nothing was ever removed, so the branch kept every run's
+# frames forever and grew to 101 MB of a 207 MB repository - most of it pictures
+# taken seconds apart with identical bytes. Each publish now builds one orphan
+# commit holding only this run's files and force-pushes it, so the branch is
+# always one commit and never grows a run's history.
+#
+# status.md is the exception: it is the record a person reads across runs, so it
+# is carried forward from the branch before the rebuild and appended to.
+#
 # Everything this writes goes under installer/.
 set -eu
 
@@ -24,7 +34,7 @@ BRANCH=${BRANCH:-ci-results-installer}
 
 WORK=$(mktemp -d)
 trap 'rm -rf "$WORK"' EXIT INT TERM
-URL="https://x-access-token:${TOKEN}@github.com/${REPOSITORY}.git"
+URL=${PUBLISH_URL:-https://x-access-token:${TOKEN}@github.com/${REPOSITORY}.git}
 
 say() { printf 'publish: %s\n' "$*"; }
 
@@ -43,48 +53,98 @@ quiet() {
     return "$rc"
 }
 
-if ! quiet git clone --depth 1 --branch "$BRANCH" "$URL" "$WORK/branch" >/dev/null; then
-    say "no $BRANCH branch yet; creating it"
-    quiet git clone --depth 1 "$URL" "$WORK/branch" || exit 1
-    git -C "$WORK/branch" checkout --orphan "$BRANCH"
-    git -C "$WORK/branch" rm -rf . >/dev/null 2>&1 || true
+# The last run's status.md, before anything is thrown away.
+if quiet git clone --depth 1 --branch "$BRANCH" "$URL" "$WORK/old" >/dev/null; then
+    if [ -f "$WORK/old/installer/status.md" ]; then
+        cp "$WORK/old/installer/status.md" "$WORK/status.md"
+    fi
+else
+    say "no $BRANCH branch yet; starting one"
 fi
 
-mkdir -p "$WORK/branch/installer"
+mkdir -p "$WORK/new/installer"
+[ -f "$WORK/status.md" ] && cp "$WORK/status.md" "$WORK/new/installer/status.md"
+
+# The run publishes stage by stage - build, then install, then alongside, then
+# update - and each stage has to see what the stage before it published. So the
+# files of THIS run are carried forward and the files of any earlier run are
+# not. The run number is in the status.md entry each publish appends.
+previous_run=$(sed -n 's/^ *run \([0-9][0-9]*\),.*/\1/p' "$WORK/status.md" 2>/dev/null | tail -1)
+if [ "${previous_run:-none}" = "$RUN" ]; then
+    for old_file in "$WORK"/old/installer/*; do
+        [ -f "$old_file" ] || continue
+        case $(basename "$old_file") in
+            status.md) continue ;;
+        esac
+        cp "$old_file" "$WORK/new/installer/"
+    done
+    say "carrying forward this run's earlier stage"
+fi
+
+# One copy of each distinct picture. A name with a time in it is the proof
+# waiting for something to happen, and when such a frame has the same bytes as a
+# frame already kept, it is dropped. When two names carry the same bytes, the
+# one without a time in it is the one that stays.
+timestamped() { printf '%s' "$1" | grep -Eq -- '-[0-9]{6}\.[a-z]+$'; }
+
+index="$WORK/index"
+: > "$index"
+kept=0
 for file in "$@"; do
     [ -f "$file" ] || continue
-    cp "$file" "$WORK/branch/installer/"
+    base=$(basename "$file")
+    sum=$(sha256sum "$file" | cut -d' ' -f1)
+    duplicate=0
+    while read -r seen_sum seen_name; do
+        [ "$seen_sum" = "$sum" ] || continue
+        if timestamped "$seen_name" && ! timestamped "$base"; then
+            # The copy kept so far is the timed one and this one is the stable
+            # name for the same picture: drop the timed name instead.
+            rm -f "$WORK/new/installer/$seen_name"
+            grep -v " $seen_name\$" "$index" > "$index.tmp" || true
+            mv "$index.tmp" "$index"
+            continue
+        fi
+        duplicate=1
+    done < "$index"
+    if [ "$duplicate" = "1" ]; then
+        say "same bytes as a frame already published, not kept: $base"
+        continue
+    fi
+    cp "$file" "$WORK/new/installer/$base"
+    printf '%s %s\n' "$sum" "$base" >> "$index"
+    kept=$((kept + 1))
 done
+say "kept $kept file(s), dropped $(( $# - kept )) as repeats"
 
 {
     printf '\n### %s UTC  %s\n\n' "$(date -u +%H:%M:%S)" "$STAGE"
     printf '     run %s, %s\n' "$RUN" "$(date -u +%Y-%m-%d)"
-    for file in "$@"; do
-        [ -f "$file" ] || continue
-        printf '     %-40s %s\n' "$(basename "$file")" "$(wc -c < "$file") bytes"
-    done
-} >> "$WORK/branch/installer/status.md"
+    while read -r seen_sum seen_name; do
+        printf '     %-40s %s\n' "$seen_name" "$(wc -c < "$WORK/new/installer/$seen_name") bytes"
+    done < "$index"
+    if [ "$kept" -lt "$#" ]; then
+        printf '     (%d file(s) dropped: identical to one already kept)\n' "$(( $# - kept ))"
+    fi
+} >> "$WORK/new/installer/status.md"
 
-git -C "$WORK/branch" add installer
-git -C "$WORK/branch" -c user.name=zient-ci -c user.email=ci@zient.invalid \
-    commit -q -m "installer run $RUN: $STAGE" || { say "nothing changed"; exit 0; }
+git -C "$WORK/new" init -q
+git -C "$WORK/new" checkout -q --orphan "$BRANCH"
+git -C "$WORK/new" add installer
+git -C "$WORK/new" -c user.name=zient-ci -c user.email=ci@zient.invalid \
+    commit -q -m "installer run $RUN: $STAGE"
+say "one commit, $(du -sh "$WORK/new/installer" | cut -f1) under installer/"
 
-# Push first, rebase only if that fails. On the very first publish the branch
-# does not exist yet, and pulling a branch that is not there fails - which, with
-# the pull first, meant the push never ran and every run died at its first
-# publish.
+# Forced: this branch is this workflow's own, and the commit above is the whole
+# of what it should contain. A push that loses a race with itself is retried
+# after a rebase that has nothing to rebase onto, so it simply tries again.
 attempt=1
 while [ "$attempt" -le 6 ]; do
-    if quiet git -C "$WORK/branch" push origin "$BRANCH" >/dev/null; then
+    if quiet git -C "$WORK/new" push --force "$URL" "$BRANCH" >/dev/null; then
         say "published $STAGE to $BRANCH/installer"
         exit 0
     fi
-    say "push attempt $attempt failed; rebasing onto the branch and trying again"
-    quiet git -C "$WORK/branch" pull --rebase --autostash origin "$BRANCH" >/dev/null 2>&1 || true
-    if quiet git -C "$WORK/branch" push origin "$BRANCH" >/dev/null; then
-        say "published $STAGE to $BRANCH/installer"
-        exit 0
-    fi
+    say "push attempt $attempt failed; trying again"
     sleep 5
     attempt=$((attempt + 1))
 done
