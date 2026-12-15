@@ -28,6 +28,18 @@ OUT=$ROOT/screenshots
 # 1100; Next is the middle of the three.
 NEXT_X=${NEXT_X:-1017}
 NEXT_Y=${NEXT_Y:-669}
+
+# The Users page's fields, in the same frame's pixels. The name box is directly
+# under "What is your name?", the password box under "Password" and the second
+# one under "Repeat Password". Clicking a field where it is beats clicking its
+# label and hoping the label is the right one and the offset the right length:
+# run 64 typed the name at the fifth offset it tried, and run 65 at none of them.
+NAME_X=${NAME_X:-415}
+NAME_Y=${NAME_Y:-213}
+PASS_X=${PASS_X:-378}
+PASS_Y=${PASS_Y:-388}
+REPEAT_X=${REPEAT_X:-550}
+REPEAT_Y=${REPEAT_Y:-388}
 DISK=""
 MEMORY=4096
 CPUS=2
@@ -164,6 +176,44 @@ fill_secret() {
     die "could not find the field for '$label'"
 }
 
+fill_at() {
+    label=$1
+    x=$2
+    y=$3
+    text=$4
+    $VMCTL click --qmp "$QMP" --x "$x" --y "$y" >/dev/null 2>&1 || true
+    sleep 1
+    $VMCTL key --qmp "$QMP" --keys ctrl,a >/dev/null 2>&1 || true
+    $VMCTL type --qmp "$QMP" --text "$text"
+    sleep 1
+    screen=$($VMCTL ocr --qmp "$QMP" 2>/dev/null)
+    landed=1
+    for word in $text; do
+        printf '%s\n' "$screen" | grep -qi -- "$word" || landed=0
+    done
+    if [ "$landed" = "1" ]; then
+        say "typed '$text' into the $label field at $x,$y"
+        return 0
+    fi
+    say "the $label field at $x,$y did not take '$text'"
+    return 1
+}
+
+fill_secret_at() {
+    label=$1
+    x=$2
+    y=$3
+    text=$4
+    # Dots, so nothing can be read back. The position is the only evidence.
+    $VMCTL click --qmp "$QMP" --x "$x" --y "$y" >/dev/null 2>&1 || true
+    sleep 1
+    $VMCTL key --qmp "$QMP" --keys ctrl,a >/dev/null 2>&1 || true
+    $VMCTL type --qmp "$QMP" --text "$text"
+    sleep 1
+    say "typed the password into the $label field at $x,$y"
+    return 0
+}
+
 cleanup() {
     if [ -S "$QMP" ]; then
         $VMCTL quit --qmp "$QMP" >/dev/null 2>&1 || true
@@ -226,12 +276,12 @@ say "account"
 # could not recognise is the Users page, with every question on it but no
 # "Repeat").
 advance 5-account.png "computer?"
-fill "your" "$FULLNAME"
-fill_secret "Password" "$PASSWORD"
+fill_at "name" "$NAME_X" "$NAME_Y" "$FULLNAME" || fill "your" "$FULLNAME"
+fill_secret_at "password" "$PASS_X" "$PASS_Y" "$PASSWORD" || fill_secret "Password" "$PASSWORD"
 # The second box is labelled "Repeat Password", not "Confirm". Run 64 filled the
 # name and the first password and then died looking for a field called Confirm,
 # which this page has never had.
-fill_secret "Repeat" "$PASSWORD"
+fill_secret_at "repeat" "$REPEAT_X" "$REPEAT_Y" "$PASSWORD" || fill_secret "Repeat" "$PASSWORD"
 shot 5-account-filled.png
 advance 6-summary.png ""
 
