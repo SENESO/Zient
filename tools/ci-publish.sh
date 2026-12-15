@@ -54,6 +54,10 @@ if [ "$FINAL" -eq 1 ]; then
         [ -e "$shot" ] && cp "$shot" "$repo/"
     done
     [ -f mkosi-build.log ] && tail -200 mkosi-build.log > "$repo/build-tail.txt"
+    # What is inside the tree repart refused to fit, measured where it exists.
+    # Without it a run that dies at repart tells us the size and nothing about
+    # what the size is, which is the question that decides what to cut.
+    [ -f ci-facts/rootfs-du.txt ] && cp ci-facts/rootfs-du.txt "$repo/rootfs-du.txt"
     [ -f screenshots/vm.log ] && tail -200 screenshots/vm.log > "$repo/vm-tail.txt"
     [ -f screenshots/console.log ] && tail -200 screenshots/console.log > "$repo/console-tail.txt"
     # The capture script's own account of where it got to. Without it a run
