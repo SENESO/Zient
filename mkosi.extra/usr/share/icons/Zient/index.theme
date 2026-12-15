@@ -2,7 +2,7 @@
 Name=Zient
 Comment=Zient's own icons
 Inherits=Colloid-Dark,Papirus-Dark,Adwaita,hicolor
-Directories=scalable/actions,scalable/apps,scalable/categories,scalable/mimetypes,scalable/places,scalable/status
+Directories=scalable/actions,scalable/apps,scalable/categories,scalable/mimetypes,scalable/places,scalable/status,512/apps,256/apps,128/apps,64/apps,48/apps,32/apps
 
 [scalable/actions]
 Size=16
@@ -12,11 +12,11 @@ Type=Scalable
 Context=Actions
 
 [scalable/apps]
-Size=48
+Size=16
 MinSize=16
 MaxSize=512
 Type=Scalable
-Context=Applications
+Context=Apps
 
 [scalable/categories]
 Size=16
@@ -87,3 +87,4 @@ MinSize=32
 MaxSize=32
 Type=Fixed
 Context=Applications
+

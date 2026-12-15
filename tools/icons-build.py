@@ -19,6 +19,8 @@ import phosphor_fill  # noqa: E402
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 OUT = ROOT / "mkosi.extra/usr/share/icons/Zient"
 GRID = 16
+# The sizes mask-app-icons.py writes the masked third-party icons at.
+MASKED_SIZES = (512, 256, 128, 64, 48, 32)
 STROKE = 1.5
 
 # name -> (category, body). Coordinates are on a 16x16 grid with 0.5 offsets so
@@ -251,7 +253,13 @@ def build():
             written.append(str(target.relative_to(ROOT)))
     index = OUT / "index.theme"
     index.parent.mkdir(parents=True, exist_ok=True)
-    categories = sorted({category for category, _ in ICONS.values()})
+    # scalable/apps holds the plate icons. They are not generated from the table
+    # above, but the directory still has to be declared: an undeclared directory
+    # is invisible to icon lookup and the fallback is silent, which is why run
+    # 101's dock showed Adwaita for every one of our own applications. The size
+    # directories are where mask-app-icons.py writes the masked third-party
+    # icons, so they are declared for the same reason.
+    categories = sorted({category for category, _ in ICONS.values()} | {"apps"})
     index_text = (
         "[Icon Theme]\n"
         "Name=Zient\n"
@@ -264,10 +272,15 @@ def build():
         # because it redraws Apple's icons and the GPL covers the author's work,
         # not Apple's trade dress.
         "Inherits=Colloid-Dark,Papirus-Dark,Adwaita,hicolor\n"
-        "Directories=%s\n\n" % ",".join("scalable/" + c for c in categories)
+        "Directories=%s\n\n" % ",".join(
+            ["scalable/" + c for c in categories]
+            + ["%d/apps" % size for size in MASKED_SIZES])
     ) + "".join(
         "[scalable/%s]\nSize=16\nMinSize=16\nMaxSize=512\nType=Scalable\nContext=%s\n\n"
         % (c, c.capitalize()) for c in categories
+    ) + "".join(
+        "[%d/apps]\nSize=%d\nMinSize=%d\nMaxSize=%d\nType=Fixed\nContext=Applications\n\n"
+        % (size, size, size, size) for size in MASKED_SIZES
     )
     if not index.exists() or index.read_text(encoding="utf-8") != index_text:
         index.write_text(index_text, encoding="utf-8")
