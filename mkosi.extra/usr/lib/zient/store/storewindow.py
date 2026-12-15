@@ -634,11 +634,20 @@ def run(argv=None, catalog_path=None, page=None):
                     heading.set_margin_top(10)
                     heading.set_margin_bottom(0)
                     flow.append(heading)
-                    line = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=12)
-                    line.set_homogeneous(True)
-                    for card in row_data["cards"]:
-                        line.append(card_button(card, "small"))
-                    flow.append(line)
+                    # Four to a row, and a short row keeps the same tile
+                    # width: a homogeneous box of five cards squeezes all five
+                    # and a box of two stretches both, which is the same shelf
+                    # with tiles that change size from section to section.
+                    cards = row_data["cards"]
+                    for start in range(0, len(cards), 4):
+                        line = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=12)
+                        line.set_homogeneous(True)
+                        chunk = cards[start:start + 4]
+                        for card in chunk:
+                            line.append(card_button(card, "small"))
+                        for _ in range(4 - len(chunk)):
+                            line.append(Gtk.Box())
+                        flow.append(line)
 
             def on_search(entry):
                 state["term"] = entry.get_text()
