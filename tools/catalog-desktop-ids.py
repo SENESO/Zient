@@ -27,7 +27,15 @@ import re
 import sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-CATALOG = ROOT / "mkosi.extra/usr/share/zient/store/catalog.json"
+# The catalogue is in the repository before a build and in /usr/share after it.
+# The tool is copied into the image, so its own location says nothing about
+# where the catalogue is; the first of these that exists is the one to use.
+CATALOG_CANDIDATES = (
+    ROOT / "mkosi.extra/usr/share/zient/store/catalog.json",
+    pathlib.Path("/usr/share/zient/store/catalog.json"),
+)
+CATALOG = next((path for path in CATALOG_CANDIDATES if path.is_file()),
+               CATALOG_CANDIDATES[0])
 APPLICATIONS = pathlib.Path("/usr/share/applications")
 
 # A program with no desktop file at all: a command-line tool, a library, a
@@ -63,6 +71,14 @@ def match(entry, candidates):
     for desktop_id, _, executable in candidates:
         if executable.casefold() == wanted_id:
             return desktop_id
+    # A desktop file whose name starts with the entry's ("LibreOffice" for
+    # libreoffice-startcenter, "VLC media player" for vlc). Shortest wins, so
+    # the suite's own launcher beats "LibreOffice Calc".
+    if wanted:
+        prefixed = [(display_name, desktop_id) for desktop_id, display_name, _ in candidates
+                    if display_name.strip().casefold().startswith(wanted)]
+        if prefixed:
+            return sorted(prefixed, key=lambda pair: len(pair[0]))[0][1]
     return None
 
 

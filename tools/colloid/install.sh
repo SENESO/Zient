@@ -17,7 +17,18 @@ WORK=$(mktemp -d)
 trap 'rm -rf "$WORK"' EXIT
 
 echo "colloid: fetching ${VERSION}"
-curl -fsSL -o "$WORK/colloid.tar.gz" "$URL"
+# Whatever the build sandbox has. mkosi's sandbox is minimal, so none of these
+# can be assumed to be there.
+if command -v curl >/dev/null 2>&1; then
+    curl -fsSL -o "$WORK/colloid.tar.gz" "$URL"
+elif command -v wget >/dev/null 2>&1; then
+    wget -q -O "$WORK/colloid.tar.gz" "$URL"
+else
+    python3 - "$URL" "$WORK/colloid.tar.gz" <<'PYTHON'
+import sys, urllib.request
+urllib.request.urlretrieve(sys.argv[1], sys.argv[2])
+PYTHON
+fi
 echo "${SHA256}  $WORK/colloid.tar.gz" | sha256sum -c - >/dev/null
 
 tar xzf "$WORK/colloid.tar.gz" -C "$WORK"
