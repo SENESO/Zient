@@ -58,8 +58,7 @@ before anyone plans around it.
 | Services submenu | not possible on GNOME | none | No service registry to enumerate. |
 | Menu items with their keyboard equivalents | unverified | GTK | GTK shows accelerators; not checked under the Command scheme. |
 | Auto-hide the menu bar | missing | Just Perfection extension | unsure: the extension is the likely base. |
-| Dialog buttons carry no stray icon | missing | Qt platform theme icon lookup | Run 101's Close button has a broken glyph before its label. That dialog is Qt's, drawn with `QT_QPA_PLATFORMTHEME=gtk3`, so this is the platform theme failing to resolve the button's standard icon from our icon theme - not our GTK stylesheet. |
-| Selection and keyboard focus look different | missing | Qt palette (Calamares), GTK theme elsewhere | Run 101's sidebar shows Install filled and Finish boxed at once. Both are Qt's: the fill is the palette's Highlight, the box is its focus rect, and the two are drawn in the same colour. One row is selected; focus must not look like selection. |
+| Dialog buttons carry no stray icon | missing | Qt platform theme icon lookup | Run 101's Close button has a glyph before its label. The cause is `QT_QPA_PLATFORMTHEME=gtk3` - the same setting that gives Calamares our dark palette also hands Qt a standard-button icon. Zeroing the icon size in the installer's stylesheet fixes it, proved by a 2x render with the real stylesheet loaded. Not our GTK stylesheet. |
 
 ## Dock
 

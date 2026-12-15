@@ -27,7 +27,6 @@ DOC = ROOT / "docs/menubar.md"
 # Every extension gnome-shell-ubuntu-extensions ships in resolute (13 December
 # 2026). enabled-extensions is one list, so ours has to sit beside them.
 UBUNTU_BUNDLE = [
-    "ubuntu-dock@ubuntu.com",
     "ding@rastersoft.com",
     "ubuntu-appindicators@ubuntu.com",
     "tiling-assistant@ubuntu.com",

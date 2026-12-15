@@ -80,20 +80,29 @@ class TheExtension(unittest.TestCase):
                                         capture_output=True, text=True)
                 self.assertEqual(result.returncode, 0, "%s: %s" % (name, result.stderr[-600:]))
 
-    def test_it_is_enabled_and_leaves_ubuntu_dock_enabled_underneath(self):
+    def test_it_is_the_only_dock_enabled(self):
+        # Run 101's frame showed two strips, one inside the other: Ubuntu's Dash
+        # to Dock and ours, both enabled. Ours used to hide theirs at startup
+        # through dash-to-dock's manualhide key, which only works when the key
+        # exists and the setting lands before the dash draws. One dock.
         value = dict(line.split("=", 1) for line in
                      DCONF.read_text(encoding="utf-8").splitlines()
                      if line.startswith("enabled-extensions"))["enabled-extensions"]
         enabled = [part.strip().strip("'") for part in value.strip("[]").split(",")]
         self.assertIn(UUID, enabled)
-        self.assertIn("ubuntu-dock@ubuntu.com", enabled, "the fallback would be gone")
+        self.assertNotIn("ubuntu-dock@ubuntu.com", enabled)
+        self.assertNotIn("manualhide", SOURCE)
 
-    def test_the_fallback_hides_ubuntu_dock_only_after_ours_exists(self):
-        # The order in enable() is the fallback: build, add, then hide.
-        enable = SOURCE[SOURCE.index("    enable()"):SOURCE.index("    disable()")]
-        self.assertLess(enable.index("this._dock.add()"), enable.index("this._hideUbuntuDock()"))
-        self.assertIn("manualhide", SOURCE)
-        self.assertIn("this._ubuntuWasHidden", SOURCE, "the old value has to come back")
+    def test_the_running_dot_fits_inside_the_strip(self):
+        # The dot lives under the icon inside the button; a button as tall as the
+        # icon alone pushes it out through the strip's bottom edge (run 101).
+        self.assertIn("button.set_size(BASE, BASE + DOT)", SOURCE)
+        self.assertIn("const height = biggest + DOT + 2 * VPAD;", SOURCE)
+
+    def test_launchpad_is_a_plate_at_the_icon_size(self):
+        # A 55% symbolic glyph beside the plates read as an icon-shaped hole.
+        self.assertIn("icon_name: 'io.zient.Launchpad'", SOURCE)
+        self.assertNotIn("view-grid-symbolic", SOURCE)
 
     def test_the_launcher_is_real_not_a_placeholder(self):
         # The launcher opens the shell's own application grid, so it shows the

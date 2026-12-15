@@ -1,18 +1,17 @@
 /* The dock: the strip along the bottom of the screen.
  *
- * Ubuntu Dock draws ours today, and it is a good dock that cannot be made to
- * look like this one: it has no magnification at all, and it does not mask
- * other applications' icons into squircles. So this is a dock of our own, with
- * the numbers from docs/macos-study.md 5.4: 48px icons, a 1.4x peak, a cosine
- * falloff over three neighbours, the icon under the pointer staying under the
- * pointer while the strip grows around it, and a launcher at the left end.
+ * Ubuntu Dock is a good dock that cannot be made to look like this one: it has
+ * no magnification at all, and it does not mask other applications' icons into
+ * squircles. So this is a dock of our own, with the numbers from
+ * docs/macos-study.md 5.4: 48px icons, a 1.4x peak, a cosine falloff over three
+ * neighbours, the icon under the pointer staying under the pointer while the
+ * strip grows around it, and a launcher at the left end.
  *
- * The fallback matters more than the feature. Ubuntu Dock stays enabled and
- * installed; this extension only asks it to hide (its own `manualhide` setting)
- * after our strip has been built and added, and asks it to come back when this
- * extension is disabled. If this file throws before that point, nothing has
- * been hidden and the session still has a dock. If it throws later, the
- * handlers are guarded so the strip stays where it is.
+ * It is the only dock. Ubuntu Dock used to stay enabled underneath, hidden at
+ * startup through a dash-to-dock setting of its own, and run 101's frame showed the
+ * result: two strips, one inside the other, because a fallback that depends on
+ * another extension's key is a second dock whenever that key does not land. The
+ * extension is not in enabled-extensions at all now.
  *
  * What it does not do yet, and the doc says so: dragging icons to reorder them,
  * window previews on hover, and multiple monitors (the strip lives on the
@@ -38,45 +37,19 @@ const VPAD = 8;           /* the strip's padding above and below the icons */
 const DOT = 9;            /* the room a running dot needs under an icon */
 const DOT_SIZE = 4;       /* the dot itself */
 const DURATION = 180;     /* the study's magnification time */
-const UBUNTU_DOCK = 'ubuntu-dock@ubuntu.com';
 const SHELL_SCHEMA = 'org.gnome.shell';
 
 export default class ZientDockExtension extends Extension {
     enable() {
         this._dock = new ZientDock();
         this._dock.add();
-        this._hideUbuntuDock();
     }
 
     disable() {
-        this._showUbuntuDock();
         this._dock?.destroy();
         this._dock = null;
     }
 
-    /* The fallback, in two steps: read the current value, then set it. Both are
-     * wrapped, because a machine without Dash to Dock installed has no such
-     * schema and that is not an error for us. */
-    _hideUbuntuDock() {
-        try {
-            this._ubuntu = new Gio.Settings({schema_id: 'org.gnome.shell.extensions.dash-to-dock'});
-            this._ubuntuWasHidden = this._ubuntu.get_boolean('manualhide');
-            this._ubuntu.set_boolean('manualhide', true);
-        } catch (error) {
-            this._ubuntu = null;
-            log(`zient-dock: could not hide Ubuntu Dock: ${error}`);
-        }
-    }
-
-    _showUbuntuDock() {
-        try {
-            if (this._ubuntu)
-                this._ubuntu.set_boolean('manualhide', this._ubuntuWasHidden ?? false);
-        } catch (error) {
-            log(`zient-dock: could not restore Ubuntu Dock: ${error}`);
-        }
-        this._ubuntu = null;
-    }
 }
 
 class ZientDock {
@@ -203,11 +176,17 @@ class ZientDock {
             y_align: Clutter.ActorAlign.END,
         });
         button.set_accessible_name(_('Launchpad'));
-        button.set_size(BASE, BASE);
+        // The button is as tall as an icon plus the running dot's room, so the
+        // dot sits inside the strip instead of hanging out of its bottom edge.
+        button.set_size(BASE, BASE + DOT);
+        // Launchpad is an application like any other in the dock, so it carries
+        // our plate at the icon size: a 55% symbolic glyph read as an icon-shaped
+        // hole beside the plates (run 101's frame).
         const icon = new St.Icon({
-            icon_name: 'view-grid-symbolic',
-            icon_size: Math.round(BASE * 0.55),
+            icon_name: 'io.zient.Launchpad',
+            icon_size: BASE,
         });
+        icon.set_size(BASE, BASE);
         button.set_child(icon);
         button.connect('clicked', () => this._openLaunchpad());
         this._container.add_child(button);
@@ -221,7 +200,7 @@ class ZientDock {
             y_align: Clutter.ActorAlign.END,
         });
         button.set_accessible_name(app.get_name());
-        button.set_size(BASE, BASE);
+        button.set_size(BASE, BASE + DOT);
 
         const box = new St.BoxLayout({vertical: true, y_align: Clutter.ActorAlign.END});
         const icon = app.create_icon_texture(BASE);

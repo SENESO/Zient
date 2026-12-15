@@ -9,11 +9,18 @@
 # tests/test_menubar.py checks the menu bar's uuid the same way.
 # tools/preflight.py cannot see the package, so the check is on the list itself.
 #
+# ubuntu-dock@ubuntu.com is the one entry deliberately left out. It is Ubuntu's
+# Dash to Dock, and it draws a dock of its own; with it enabled beside ours, run
+# 101's frame showed two strips, one inside the other. Our dock used to hide it
+# at startup with dash-to-dock's manualhide key, which is a fallback that only
+# works when the key exists and the setting lands before the dash draws. One
+# dock, ours, and no setting to get wrong.
+#
 # A user who turns blur off in Tweaks writes their own dconf value, which beats
 # this default. Nothing here is locked.
 
 [org/gnome/shell]
-enabled-extensions=['ubuntu-dock@ubuntu.com', 'ding@rastersoft.com', 'ubuntu-appindicators@ubuntu.com', 'tiling-assistant@ubuntu.com', 'snapd-prompting@canonical.com', 'snapd-search-provider@canonical.com', 'blur-my-shell@aunetx', 'zient-menubar@zient', 'zient-dock@zient']
+enabled-extensions=['ding@rastersoft.com', 'ubuntu-appindicators@ubuntu.com', 'tiling-assistant@ubuntu.com', 'snapd-prompting@canonical.com', 'snapd-search-provider@canonical.com', 'blur-my-shell@aunetx', 'zient-menubar@zient', 'zient-dock@zient']
 
 # Upstream defaults that we keep, stated here so they are visible rather than
 # inherited: blur switches itself off on battery saver (v77 added the switch

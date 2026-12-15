@@ -33,7 +33,6 @@ EXT = EXT_ROOT / UUID
 # list on 13 December 2026. enabled-extensions is one list, so our default has to
 # repeat them or they stop being enabled.
 UBUNTU_BUNDLE = [
-    "ubuntu-dock@ubuntu.com",
     "ding@rastersoft.com",
     "ubuntu-appindicators@ubuntu.com",
     "tiling-assistant@ubuntu.com",

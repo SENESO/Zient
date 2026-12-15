@@ -274,7 +274,7 @@ if [ -z "$R" ] && [ -d "$BUILD_TOOLS" ]; then
     say "masking the installed programs' icons onto our plate"
     python3 "$BUILD_TOOLS/mask-app-icons.py" \
         --icons /usr/share/icons --pixmaps /usr/share/pixmaps \
-        --out /usr/share/icons/Zient/apps
+        --out /usr/share/icons/Zient
     # The scripts are build tools, not part of the system: they leave nothing
     # behind, so a person looking at how the image was made does not find three
     # scripts in it that do nothing at runtime.
