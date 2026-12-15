@@ -149,6 +149,10 @@ stage "raise-wizard"
 # this stage: run 118's wizard frame is the store. Close the store first, so the
 # wizard is what the camera sees; the open-store stage starts it again.
 pkill -f 'zient-store gui' 2>/dev/null || true
+# The file manager's autostart entry fires at 30 seconds and its window sat
+# behind the wizard in run 120's frame. The wizard's picture is of the wizard.
+nautilus --quit >/dev/null 2>&1 || true
+pkill -f nautilus 2>/dev/null || true
 sleep 2
 timeout 10 gdbus call --session --dest io.zient.FirstRun --object-path /io/zient/FirstRun \
     --method org.freedesktop.Application.Activate '{}' >/dev/null 2>&1
