@@ -1,0 +1,30 @@
+# Put the installer's own log on the serial console.
+#
+# Calamares writes why it did what it did to /root/.cache/calamares/session.log,
+# inside the live session, where nothing on the build side can read it. When the
+# install failed in runs 75 and 77 the frame said only "rsync failed with error
+# code 11" - the rsync command, its arguments and the file it choked on are in
+# that log and nowhere else.
+#
+# The serial console is already captured: the proof boots the guest with its
+# serial port to a file and publishes it, and the doctor's own report arrives
+# the same way. This copies the installer's log there as it is written, so a
+# failed install explains itself instead of costing another run to guess at.
+#
+# The live medium only. It follows a file that exists only while the installer
+# is open, and it stops when the medium does.
+[Unit]
+Description=Put the installer's own log on the serial console
+After=zient-installer.service
+Wants=zient-installer.service
+ConditionPathExists=/cdrom/casper/filesystem.squashfs
+
+[Service]
+Type=simple
+# -F: the file is created when Calamares starts, which is after this unit does.
+ExecStart=/bin/sh -c 'exec tail -n +1 -F /root/.cache/calamares/session.log > /dev/ttyS0'
+Restart=always
+RestartSec=2
+
+[Install]
+WantedBy=multi-user.target
