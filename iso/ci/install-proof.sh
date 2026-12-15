@@ -136,21 +136,39 @@ advance() {
 # is not on screen to read. Instead the offset that worked for the name field is
 # remembered and reused, because the fields are laid out the same way.
 FIELD_DX=""
+FIELD_DY=""
 
 fill() {
     label=$1
     text=$2
-    for dx in 220 120 320 40; do
-        $VMCTL clicktext --qmp "$QMP" --text "$label" --dx "$dx" --retry 3 --wait 2 >/dev/null 2>&1 || continue
+    # The field is directly below its label, not to the right of it: run 61
+    # clicked the word "name" and then 220, 120, 320 and 40 pixels to its right,
+    # which is the row of the next question, and the only reason anything was
+    # typed at all is that the login field caught it. The offsets are pairs now,
+    # and the first one is straight below.
+    for offset in "0 0" "0 24" "0 44" "120 24" "220 0"; do
+        dx=${offset%% *}
+        dy=${offset##* }
+        $VMCTL clicktext --qmp "$QMP" --text "$label" --dx "$dx" --dy "$dy" --retry 3 --wait 2 >/dev/null 2>&1 || continue
         $VMCTL key --qmp "$QMP" --keys ctrl,a >/dev/null 2>&1 || true
         $VMCTL type --qmp "$QMP" --text "$text"
         sleep 1
-        if $VMCTL ocr --qmp "$QMP" 2>/dev/null | grep -qi -- "$text"; then
-            say "typed '$text' into '$label' (offset $dx)"
+        # Checked word by word. The whole string never appears as one line of OCR
+        # output - run 61 typed "Zient User" correctly and read it back as
+        # "{Zient" and "User" on two lines, so the field looked empty and the
+        # walk died with the name sitting in it.
+        screen=$($VMCTL ocr --qmp "$QMP" 2>/dev/null)
+        landed=1
+        for word in $text; do
+            printf '%s\n' "$screen" | grep -qi -- "$word" || landed=0
+        done
+        if [ "$landed" = "1" ]; then
+            say "typed '$text' into '$label' (offset $dx,$dy)"
             FIELD_DX=$dx
+            FIELD_DY=$dy
             return 0
         fi
-        say "offset $dx did not land in the field for '$label'; trying the next"
+        say "offset $dx,$dy did not land in the field for '$label'; trying the next"
     done
     $VMCTL ocr --qmp "$QMP" > "$OUT/failed-field-$label.txt" 2>&1 || true
     die "could not type into '$label'"
@@ -159,14 +177,16 @@ fill() {
 fill_secret() {
     label=$1
     text=$2
-    # The offset that worked for the visible field, then the others in case this
-    # form puts the password boxes somewhere else.
-    for dx in ${FIELD_DX:-220} 220 120 320 40; do
-        $VMCTL clicktext --qmp "$QMP" --text "$label" --dx "$dx" --retry 3 --wait 2 >/dev/null 2>&1 || continue
+    # A password field draws dots, so what was typed cannot be read back. The
+    # offset that worked for the visible field is tried first.
+    for offset in "${FIELD_DX:-0} ${FIELD_DY:-24}" "0 24" "0 0" "120 24"; do
+        dx=${offset%% *}
+        dy=${offset##* }
+        $VMCTL clicktext --qmp "$QMP" --text "$label" --dx "$dx" --dy "$dy" --retry 3 --wait 2 >/dev/null 2>&1 || continue
         $VMCTL key --qmp "$QMP" --keys ctrl,a >/dev/null 2>&1 || true
         $VMCTL type --qmp "$QMP" --text "$text"
         sleep 1
-        say "typed the password into '$label' (offset $dx)"
+        say "typed the password into '$label' (offset $dx,$dy)"
         return 0
     done
     $VMCTL ocr --qmp "$QMP" > "$OUT/failed-field-$label.txt" 2>&1 || true
@@ -230,7 +250,7 @@ say "account"
 # into it - which is what run 57's "could not type into 'name'" was, on a run
 # that had not even left the welcome page.
 advance "Next" 5-account.png
-fill "name" "$FULLNAME"
+fill "Full" "$FULLNAME"
 fill_secret "Password" "$PASSWORD"
 fill_secret "Confirm" "$PASSWORD"
 shot 5-account-filled.png
