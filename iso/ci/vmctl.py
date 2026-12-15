@@ -217,7 +217,10 @@ def click_at(qmp, x, y, width, height, button="left"):
     qmp.command("input-send-event", events=[{"type": "btn", "data": {"down": True, "button": button}}])
     time.sleep(0.12)
     qmp.command("input-send-event", events=[{"type": "btn", "data": {"down": False, "button": button}}])
-    time.sleep(0.15)
+    # Long enough for the toolkit to have seen the release on the button before
+    # the pointer leaves it. Qt takes a press and a release on different widgets
+    # as a drag, not a click, so parking too early silently swallows the press.
+    time.sleep(0.5)
     # Park the pointer in the corner. A button under the pointer is drawn in its
     # hover state, and the next step reads the screen with tesseract: run 58 got
     # to the location page, left the pointer on Next, and could not read "Next"
