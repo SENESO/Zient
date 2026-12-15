@@ -10,7 +10,12 @@
 # the rest of the session. The stylesheet in the Calamares branding sets the
 # same palette for the widgets Qt does draw itself.
 #
+# The theme named here is ours (installer/live/usr/share/themes/Zient-Dark): it
+# carries the same colours the wizard and the store use, so the palette Qt reads
+# for the installer's frame and dialogs is the palette the rest of the medium
+# draws with, not Adwaita's greys.
+#
 # The live medium only. An installed Zient keeps its own desktop settings.
 [org/gnome/desktop/interface]
 color-scheme='prefer-dark'
-gtk-theme='Adwaita-dark'
+gtk-theme='Zient-Dark'
