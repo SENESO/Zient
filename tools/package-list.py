@@ -17,6 +17,14 @@ something untrue. Each name is then resolved against the archive indexes for the
 suites and components mkosi says it will use, and printed with its version and
 where it comes from.
 
+Two things in that summary are not package names. The summary is a table of
+sections, and the sections after the image's own - the initrd's packages among
+them - are not this image's list, so the scan stops at the next section header.
+And a line carrying regex metacharacters is a removal pattern, which mkosi
+applies to the installed set and apt never sees: run 176 read four of the
+initrd's libtss2 patterns as names and stopped the build for four packages that
+were never going to be installed. Patterns are counted and printed, not resolved.
+
 Exit status is 1 if any name has no candidate, or if an index could not be
 fetched - in that case the build must not go on, because the whole point is that
 an unresolvable name is visible before apt spends ten minutes on it.
@@ -65,7 +73,7 @@ def field(text, name):
 
 
 def packages(text):
-    """The merged Packages block, in the order mkosi prints it."""
+    """The merged Packages block: the names, and the removal patterns beside them."""
     lines = text.splitlines()
     start = None
     for i, line in enumerate(lines):
@@ -76,12 +84,23 @@ def packages(text):
         die("mkosi summary has no Packages block, so the list cannot be read")
     first = lines[start].split("Packages:", 1)[1].strip()
     names = [first] if first else []
+    patterns = []
     for line in lines[start + 1:]:
-        if re.match(r"^\s{12,}\S", line) and not re.match(r"^\s+(Build Packages|Kernel Modules|Remove Packages):", line):
-            names.append(line.strip())
-        elif line.strip():
+        if not line.strip():
+            continue
+        # A new section. Its values are indented like the packages above it, so
+        # only the header tells them apart, and reading past it is how the
+        # initrd's removal patterns became names the image never asks for.
+        if re.match(r"^\s+[A-Z][A-Za-z ()/.-]*:", line):
             break
-    return names
+        if not re.match(r"^\s{12,}\S", line):
+            break
+        name = line.strip()
+        if re.search(r"[\^$\[\]()?*|\\]", name):
+            patterns.append(name)
+        else:
+            names.append(name)
+    return names, patterns
 
 
 def repositories(text):
@@ -148,7 +167,10 @@ def main():
     args = ap.parse_args()
 
     text = open(args.summary_file, encoding="utf-8").read() if args.summary_file else summary(args.profile)
-    names = packages(text)
+    names, patterns = packages(text)
+    if patterns:
+        say("%d removal pattern(s) in the block, which apt never sees: %s"
+            % (len(patterns), " ".join(patterns)))
     uniq = []
     for n in names:
         if n not in uniq:
@@ -156,7 +178,8 @@ def main():
 
     if not uniq:
         die("the merged package list is empty: mkosi read the configuration and asked "
-            "apt for nothing, so there is no list to check and no image to build")
+            "apt for nothing, so there is no list to check and no image to build%s"
+            % (" (the block held %d removal pattern(s) and no names)" % len(patterns) if patterns else ""))
 
     release = field(text, "Release")
     mirror = field(text, "Mirror")
