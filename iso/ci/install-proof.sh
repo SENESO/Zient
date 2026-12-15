@@ -76,7 +76,10 @@ shot() {
 advance() {
     wanted=$1
     name=$2
-    if ! $VMCTL clicktext --qmp "$QMP" --text "$wanted" --retry 24 --wait 5; then
+    # --clicks 3 asks vmctl to check that the page actually turned, and to press
+    # again where the word has moved if it did not. A click into a field must not
+    # do that, which is why it is a flag and not the default.
+    if ! $VMCTL clicktext --qmp "$QMP" --text "$wanted" --clicks 3 --retry 24 --wait 5; then
         # The button can be on screen and still unreadable: on the welcome page
         # it is white text on our blue accent, and tesseract reads "Next" as
         # "ert" once the button is enabled (run 52). Enter activates the default
