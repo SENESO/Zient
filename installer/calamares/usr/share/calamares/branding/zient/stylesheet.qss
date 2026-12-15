@@ -6,20 +6,20 @@
    GTK tokens, and a test fails if these drift from them. */
 
 QWidget {
-    color: #F2F4F8;
-    background-color: #0B0E17;
+    color: #F2F2F2;
+    background-color: #1E1E1E;
 }
 
 QPushButton {
-    background-color: #1B2334;
-    border: 1px solid #2B3550;
+    background-color: #2A2A2C;
+    border: 1px solid #3A3A3C;
     border-radius: 6px;
     padding: 8px 18px;
-    color: #F2F4F8;
+    color: #F2F2F2;
 }
 
 QPushButton:hover {
-    background-color: #232D45;
+    background-color: #343436;
 }
 
 /* The hovered default button needs its own rule. Without it, :hover repaints
@@ -28,38 +28,32 @@ QPushButton:hover {
  * leaves the pointer after every click. Run 57 published a photograph of a
  * Next button with no visible word on it. */
 QPushButton:default:hover {
-    background-color: #8FAEFF;
-    color: #0B0E17;
+    background-color: #3399FF;
+    color: #FFFFFF;
 }
 
-/* The default button: the accent, with dark text on it.
- *
- * Not white on the accent. White on #6E9BFF is about 2.4:1, and it is also the
- * one colour pair the proof driver cannot read: runs 52 and 54 had a healthy
- * installer on screen and tesseract read the enabled Next button as "ert".
- * Dark on the accent is about 7:1 - it reads for a person and for the driver,
- * and the accent stays the accent. */
+/* The default button: the accent, with white text on it, as macOS has it. */
 QPushButton:default {
-    background-color: #6E9BFF;
-    border-color: #6E9BFF;
-    color: #0B0E17;
+    background-color: #0A84FF;
+    border-color: #0A84FF;
+    color: #FFFFFF;
 }
 
 /* Focus must not repaint the button differently: the proof driver reads the
  * screen, and a button that changes under the pointer is a button it can lose. */
 QPushButton:focus {
-    border: 1px solid #4C79E8;
+    border: 1px solid #0A68C8;
 }
 
 QProgressBar {
-    border: 1px solid #2B3550;
+    border: 1px solid #3A3A3C;
     border-radius: 4px;
-    background: #151A26;
+    background: #232325;
     text-align: center;
 }
 
 QProgressBar::chunk {
-    background-color: #6E9BFF;
+    background-color: #0A84FF;
 }
 
 /* Dialogs.
@@ -74,20 +68,20 @@ QProgressBar::chunk {
  * from the session's GTK theme through qt6-gtk-platformtheme; see
  * installer/live/etc/dconf/db/local.d/40-zient-live-look. */
 QDialog, QMessageBox {
-    background-color: #0B0E17;
-    color: #F2F4F8;
+    background-color: #1E1E1E;
+    color: #F2F2F2;
 }
 
 QDialog QLabel, QMessageBox QLabel {
     background: transparent;
-    color: #F2F4F8;
+    color: #F2F2F2;
 }
 
 QDialog QTextEdit, QMessageBox QTextEdit {
-    background-color: #151A26;
-    border: 1px solid #2B3550;
+    background-color: #232325;
+    border: 1px solid #3A3A3C;
     border-radius: 6px;
-    color: #F2F4F8;
+    color: #F2F2F2;
 }
 
 QDialog QPushButton, QMessageBox QPushButton {

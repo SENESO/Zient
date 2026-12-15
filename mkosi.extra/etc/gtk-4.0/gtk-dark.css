@@ -5,41 +5,41 @@
  */
 
 /* dark mode, generated from tokens.json */
-@define-color zient-surface #0B0E17;
-@define-color zient-surface-raised #161B26;
-@define-color zient-surface-sunken #070910;
+@define-color zient-surface #1E1E1E;
+@define-color zient-surface-raised #2A2A2C;
+@define-color zient-surface-sunken #161617;
 @define-color zient-material-tint rgba(0,0,0,0.68);
 @define-color zient-rim rgba(255,255,255,0.14);
 @define-color zient-inner-glow rgba(255,255,255,0.06);
-@define-color zient-text #F2F4F8;
-@define-color zient-text-dim #A6AEBC;
-@define-color zient-text-faint #6E7686;
-@define-color zient-border rgba(255,255,255,0.08);
-@define-color zient-border-strong rgba(255,255,255,0.16);
-@define-color zient-accent #6E9BFF;
-@define-color zient-accent-dim #4A78D6;
-@define-color zient-on-accent #0B0E17;
+@define-color zient-text #F2F2F2;
+@define-color zient-text-dim #A8A8AD;
+@define-color zient-text-faint #6E6E73;
+@define-color zient-border rgba(255,255,255,0.10);
+@define-color zient-border-strong rgba(255,255,255,0.18);
+@define-color zient-accent #0A84FF;
+@define-color zient-accent-dim #0A68C8;
+@define-color zient-on-accent #FFFFFF;
 @define-color zient-danger #FF8A8A;
 @define-color zient-warning #E0A030;
 @define-color zient-success #4CC38A;
 @define-color zient-scrollbar-slider rgba(255,255,255,0.45);
 @define-color zient-scrollbar-slider-hover rgba(255,255,255,0.60);
 @define-color zient-scrollbar-slider-active rgba(255,255,255,0.75);
-@define-color zient-accent-hover #86ADFF;
-@define-color zient-accent-active #9CBCFF;
+@define-color zient-accent-hover #3399FF;
+@define-color zient-accent-active #5AAEFF;
 @define-color zient-danger-hover #FFA3A3;
 @define-color zient-danger-active #FFBDBD;
-@define-color zient-control-bg #161B26;
-@define-color zient-control-bg-hover #1D2432;
-@define-color zient-control-bg-active #232B3C;
-@define-color zient-switch-off #333A4A;
-@define-color zient-switch-knob #F2F4F8;
-@define-color zient-window-tint rgba(11,14,23,0.72);
-@define-color zient-card-tint rgba(22,27,38,0.92);
-@define-color zient-sidebar-tint rgba(26,32,45,0.72);
+@define-color zient-control-bg #2A2A2C;
+@define-color zient-control-bg-hover #343436;
+@define-color zient-control-bg-active #3C3C3E;
+@define-color zient-switch-off #3A3A3C;
+@define-color zient-switch-knob #F2F2F2;
+@define-color zient-window-tint rgba(30,30,30,0.72);
+@define-color zient-card-tint rgba(42,42,44,0.92);
+@define-color zient-sidebar-tint rgba(40,40,42,0.72);
 @define-color zient-count-bg rgba(255,255,255,0.08);
-@define-color zient-content-tint rgba(11,14,23,0.94);
-@define-color zient-card-hero-tint rgba(30,37,52,0.96);
+@define-color zient-content-tint rgba(30,30,30,0.94);
+@define-color zient-card-hero-tint rgba(50,50,53,0.96);
 
 /* One family, one scale. Nothing else is a text style. */
 * { font-family: Inter, "Inter Variable", "Inter Display", "IBM Plex Sans Arabic", "Noto Sans Arabic", sans-serif; }
