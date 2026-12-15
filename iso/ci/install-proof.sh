@@ -84,6 +84,26 @@ shot() {
     name=$1
     $VMCTL shot --qmp "$QMP" --out "$OUT/$name" --retry 3 --wait 3 || \
         say "WARNING: $name did not draw"
+    # A frame with a time in its name is the proof waiting for something, and a
+    # wait takes one every half minute: most of them are the same picture as the
+    # one before, byte for byte. When this one is, the file is removed and the
+    # earlier name is what gets published - a run's worth of identical waiting
+    # frames is most of what made the results branch 101 MB.
+    case $name in
+        *-[0-9][0-9][0-9][0-9][0-9][0-9].png)
+            [ -f "$OUT/$name" ] || return 0
+            sum=$(sha256sum "$OUT/$name" | cut -d' ' -f1)
+            for earlier in "$OUT"/"$(printf '%s' "$name" | sed 's/-[0-9]\{6\}\.png$//')"-[0-9]*.png; do
+                [ -f "$earlier" ] || continue
+                [ "$earlier" = "$OUT/$name" ] && continue
+                if [ "$(sha256sum "$earlier" | cut -d' ' -f1)" = "$sum" ]; then
+                    say "$name is the same frame as $(basename "$earlier"); not keeping it"
+                    rm -f "$OUT/$name"
+                    return 0
+                fi
+            done
+            ;;
+    esac
     # Photographed here, published with the rest of the stage. Publishing every
     # photo as it is taken put a push on the results branch every thirty
     # seconds, and a run that shares that branch with another workflow spends
