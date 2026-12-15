@@ -122,6 +122,20 @@ class TheExtension(unittest.TestCase):
         self.assertEqual(len(imported), 1)
         self.assertNotIn("ExtensionState", imported[0])
 
+    def test_the_trash_sits_behind_a_divider_with_both_states(self):
+        # Run 161's frame had no trash at all: the one in run 159 belonged to
+        # Ubuntu's dock, which sat behind ours. Ours draws its own, behind a
+        # divider, and says whether it is empty - a full trash that looks empty
+        # is a lie about the only thing this item is for.
+        self.assertIn("_addTrash()", SOURCE)
+        self.assertIn("zient-dock-divider", SOURCE)
+        self.assertIn("'user-trash-symbolic'", SOURCE)
+        self.assertIn("'user-trash-full-symbolic'", SOURCE)
+        self.assertIn("trash:///", SOURCE)
+        icons = ROOT / "mkosi.extra/usr/share/icons/Zient"
+        for name in ("user-trash-symbolic", "user-trash-full-symbolic"):
+            self.assertTrue(list(icons.rglob(name + ".svg")), name)
+
     def test_launchpad_is_a_plate_at_the_icon_size(self):
         # A 55% symbolic glyph beside the plates read as an icon-shaped hole.
         self.assertIn("icon_name: 'io.zient.Launchpad'", SOURCE)

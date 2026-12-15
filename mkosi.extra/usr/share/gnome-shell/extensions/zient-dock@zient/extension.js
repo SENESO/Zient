@@ -20,6 +20,7 @@
 
 import Clutter from 'gi://Clutter';
 import Gio from 'gi://Gio';
+import GLib from 'gi://GLib';
 import Shell from 'gi://Shell';
 import St from 'gi://St';
 
@@ -126,6 +127,18 @@ class ZientDock {
         this._place();
 
         this._monitorsId = Main.layoutManager.connect('monitors-changed', () => this._place());
+
+        /* The trash's own state, watched rather than polled: an item that only
+         * tells the truth when the dock is rebuilt is an item that lies most of
+         * the time. */
+        try {
+            const files = Gio.File.new_for_path(GLib.build_filenamev(
+                [GLib.get_home_dir(), '.local', 'share', 'Trash', 'files']));
+            this._trashMonitor = files.monitor_directory(Gio.FileMonitorFlags.NONE, null);
+            this._trashMonitorId = this._trashMonitor.connect('changed', () => this._syncTrash());
+        } catch (error) {
+            log(`zient-dock: could not watch the trash: ${error}`);
+        }
         this._overviewShowingId = Main.overview.connect('showing', () => this._container.hide());
         this._overviewHiddenId = Main.overview.connect('hidden', () => this._container.show());
     }
@@ -178,6 +191,10 @@ class ZientDock {
             item.button.destroy();
         this._items = [];
 
+        this._trash?.button.destroy();
+        this._trash?.divider.destroy();
+        this._trash = null;
+
         this._addLaunchpad();
 
         const seen = new Set();
@@ -195,8 +212,84 @@ class ZientDock {
             }
         }
 
+        this._addTrash();
         this._sync();
         this._place();
+    }
+
+    /* The trash, behind a divider, at the right end - the way the reference has
+     * it. Run 161's frame is what showed it missing: the trash in run 159's
+     * frame belonged to Ubuntu's dock, which sat behind ours, so removing that
+     * dock took the only trash on screen with it.
+     *
+     * It is not in _items, so it does not magnify: the strip's magnification
+     * model is a row of equal icons, and a divider inside that row would shift
+     * every icon after it. It sits after them in the box and moves with the
+     * strip, which is what the reference does too.
+     *
+     * Two states, because a full trash that looks empty is a lie about the one
+     * thing this item exists to say. */
+    _addTrash() {
+        const divider = new St.Widget({
+            style_class: 'zient-dock-divider',
+            width: 1,
+            height: Math.round(BASE * 0.6),
+            y_align: Clutter.ActorAlign.CENTER,
+            margin_left: 8,
+            margin_right: 8,
+        });
+        this._container.add_child(divider);
+
+        const button = new St.Button({
+            style_class: 'zient-dock-item zient-dock-trash',
+            can_focus: true,
+            y_align: Clutter.ActorAlign.END,
+        });
+        button.set_accessible_name(_('Trash'));
+        button.set_size(BASE, BASE + DOT);
+
+        const icon = new St.Icon({
+            icon_name: 'user-trash-symbolic',
+            icon_size: BASE,
+        });
+        icon.set_size(BASE, BASE);
+        button.set_child(icon);
+        button.connect('clicked', () => this._openTrash());
+
+        this._container.add_child(button);
+        this._trash = {divider, button, icon};
+        this._syncTrash();
+    }
+
+    _trashIsEmpty() {
+        try {
+            const enumerator = Gio.File.new_for_uri('trash:///').enumerate_children(
+                'standard::name', Gio.FileQueryInfoFlags.NONE, null);
+            const any = enumerator.next_file(null) !== null;
+            enumerator.close(null);
+            return !any;
+        } catch (error) {
+            /* No trash service, or a trash that cannot be read: the empty icon
+             * is the honest one, because nothing is known to be in there. */
+            return true;
+        }
+    }
+
+    _syncTrash() {
+        if (!this._trash)
+            return;
+
+        this._trash.icon.icon_name = this._trashIsEmpty()
+            ? 'user-trash-symbolic'
+            : 'user-trash-full-symbolic';
+    }
+
+    _openTrash() {
+        try {
+            Gio.AppInfo.launch_default_for_uri('trash:///', null);
+        } catch (error) {
+            log(`zient-dock: could not open the trash: ${error}`);
+        }
     }
 
     _addLaunchpad() {
@@ -314,7 +407,9 @@ class ZientDock {
         if (!monitor || !this._container)
             return;
 
-        const width = stripWidth(this._items.length, BASE, GAP, PAD);
+        /* The box's own width, not a count of items: the divider and the trash
+         * are children of it and are part of what has to be centred. */
+        const [, width] = this._container.get_preferred_width(-1);
         this._restX = Math.round(monitor.x + (monitor.width - width) / 2);
         this._layout(this._items.map(() => BASE), 0);
     }

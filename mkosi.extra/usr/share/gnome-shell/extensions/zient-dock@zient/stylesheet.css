@@ -39,3 +39,10 @@
   margin-top: 5px;
   background-color: rgba(255, 255, 255, 0.85);
 }
+
+/* The divider between the applications and the trash. A hairline, the way the
+   reference draws it: enough to separate, not enough to read as another icon. */
+.zient-dock-divider {
+  background-color: rgba(255, 255, 255, 0.22);
+  border-radius: 1px;
+}

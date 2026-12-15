@@ -241,7 +241,7 @@ export default class ZientMenubarExtension extends Extension {
         if (this._hasBattery())
             this._cluster.push(this._statusItem('zient-battery', 'battery-symbolic', () => this._openQuickSettings()));
 
-        this._controlItem = this._statusItem('zient-control', 'preferences-system-symbolic', () => this._openQuickSettings());
+        this._controlItem = this._statusItem('zient-control', 'io.zient.ControlCentre-symbolic', () => this._openQuickSettings());
         this._cluster.push(this._controlItem);
 
         /* Where the control centre ended up. A still frame of the desktop

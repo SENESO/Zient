@@ -120,7 +120,7 @@ class TheExtension(unittest.TestCase):
         for icon in ("audio-volume-high-symbolic",
                      "network-wireless-symbolic",
                      "battery-symbolic",
-                     "preferences-system-symbolic"):
+                     "io.zient.ControlCentre-symbolic"):
             self.assertIn(icon, SOURCE)
         # Every glyph is one our own theme carries, so none of them can fall
         # back to a placeholder box.
@@ -128,7 +128,7 @@ class TheExtension(unittest.TestCase):
         for icon in ("audio-volume-high-symbolic",
                      "network-wireless-symbolic",
                      "battery-symbolic",
-                     "preferences-system-symbolic",
+                     "io.zient.ControlCentre-symbolic",
                      "system-search-symbolic"):
             self.assertTrue(list(theme.rglob(icon + ".svg")), icon)
         # The battery is drawn only on a machine that has one.
