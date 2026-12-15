@@ -51,7 +51,26 @@ USERNAME="zientuser"
 PASSWORD="zient-installer-proof-42"
 
 say() { printf '\n=== %s  %s\n' "$(date -u +%H:%M:%S)" "$*"; }
-die() { printf '\n!!! %s\n' "$*" >&2; exit 1; }
+DIED=""
+die() { DIED=1; printf '\n!!! %s\n' "$*" >&2; exit 1; }
+
+# A proof that dies without saying why is worse than one that fails loudly. Run
+# 99 ended one step after the passwords were accepted, with nothing in its own
+# log: the script runs under set -eu, and a command substitution that comes back
+# non-zero inside an assignment ends the shell before any message is printed. So
+# every substitution that can fail carries its own fallback, and this trap is
+# the backstop for the one that will be written next.
+#
+# The trap cannot name the line - POSIX sh does not put it in $LINENO - so the
+# log is what a person reads: the last say() before this line is the step that
+# was running. It is called from cleanup(), which is already on EXIT, because a
+# second trap on the same signal replaces the first.
+explain_exit() {
+    rc=$1
+    if [ "$rc" -ne 0 ] && [ -z "$DIED" ]; then
+        say "the proof stopped with status $rc without saying why; the step above is where it was"
+    fi
+}
 
 while [ $# -gt 0 ]; do
     case $1 in
@@ -92,7 +111,7 @@ shot() {
     case $name in
         *-[0-9][0-9][0-9][0-9][0-9][0-9].png)
             [ -f "$OUT/$name" ] || return 0
-            sum=$(sha256sum "$OUT/$name" | cut -d' ' -f1)
+            sum=$(sha256sum "$OUT/$name" 2>/dev/null | cut -d' ' -f1 || true)
             for earlier in "$OUT"/"$(printf '%s' "$name" | sed 's/-[0-9]\{6\}\.png$//')"-[0-9]*.png; do
                 [ -f "$earlier" ] || continue
                 [ "$earlier" = "$OUT/$name" ] && continue
@@ -137,7 +156,7 @@ advance() {
     # the word itself is the part tesseract cannot be relied on to read.
     tries=0
     while [ "$tries" -lt 8 ]; do
-        screen=$($VMCTL ocr --qmp "$QMP" 2>/dev/null)
+        screen=$($VMCTL ocr --qmp "$QMP" 2>/dev/null || true)
         if printf '%s\n' "$screen" | grep -qi -- "$marker" \
            && { [ -z "$gone" ] || ! printf '%s\n' "$screen" | grep -qi -- "$gone"; }; then
             say "on the $name page (saw '$marker'${gone:+, and '$gone' is gone})"
@@ -174,7 +193,7 @@ fill() {
         # output - run 61 typed "Zient User" correctly and read it back as
         # "{Zient" and "User" on two lines, so the field looked empty and the
         # walk died with the name sitting in it.
-        screen=$($VMCTL ocr --qmp "$QMP" 2>/dev/null)
+        screen=$($VMCTL ocr --qmp "$QMP" 2>/dev/null || true)
         landed=1
         for word in $text; do
             printf '%s\n' "$screen" | grep -qi -- "$word" || landed=0
@@ -220,7 +239,7 @@ fill_at() {
     $VMCTL key --qmp "$QMP" --keys ctrl,a >/dev/null 2>&1 || true
     $VMCTL type --qmp "$QMP" --text "$text"
     sleep 1
-    screen=$($VMCTL ocr --qmp "$QMP" 2>/dev/null)
+    screen=$($VMCTL ocr --qmp "$QMP" 2>/dev/null || true)
     landed=1
     for word in $text; do
         printf '%s\n' "$screen" | grep -qi -- "$word" || landed=0
@@ -249,9 +268,11 @@ fill_secret_at() {
 }
 
 cleanup() {
+    rc=$?
     if [ -S "$QMP" ]; then
         $VMCTL quit --qmp "$QMP" >/dev/null 2>&1 || true
     fi
+    explain_exit "$rc"
 }
 trap cleanup EXIT INT TERM
 
@@ -331,7 +352,7 @@ fill_password_pair() {
         clear_field
         type_in_chunks "$PASSWORD"
         sleep 1
-        screen=$($VMCTL ocr --qmp "$QMP" 2>/dev/null)
+        screen=$($VMCTL ocr --qmp "$QMP" 2>/dev/null || true)
         if printf '%s\n' "$screen" | grep -qi 'do not match'; then
             say "attempt $attempt: the page says the two boxes do not match; clearing both and typing again"
             $VMCTL key --qmp "$QMP" --keys shift,tab >/dev/null 2>&1 || true
