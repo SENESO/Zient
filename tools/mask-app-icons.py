@@ -30,6 +30,15 @@ import iconplate  # noqa: E402
 SIZES = (512, 256, 128, 64, 48, 32)
 
 
+class Unrasterisable(Exception):
+    """An SVG with no renderer installed to draw it.
+
+    Raised rather than exited: the build has to stop with the package named, and
+    a function that calls sys.exit() cannot be held by a test, which is how a
+    guard turns into something nobody checks.
+    """
+
+
 def mask(size, samples=720):
     """The plate's alpha, as an L image: white inside the shape, black outside."""
     from PIL import Image, ImageDraw
@@ -190,17 +199,19 @@ def render(source):
 
         tool = shutil.which("rsvg-convert")
         if tool is None:
-            sys.exit("mask-app-icons: rsvg-convert is not on PATH, so an SVG icon "
-                     "cannot be rasterised the way GTK will draw it. The image needs "
-                     "librsvg2-bin (mkosi.conf.d/20-packages-desktop.conf).")
+            raise Unrasterisable(
+                "%s needs rsvg-convert, which is not on PATH: an SVG icon has to be "
+                "rasterised by the engine GTK draws with, so the image needs "
+                "librsvg2-bin (mkosi.conf.d/20-packages-desktop.conf)." % source.name)
         done = subprocess.run(
             [tool, "--keep-aspect-ratio",
              "--width", str(iconplate.CANVAS), "--height", str(iconplate.CANVAS),
              "--format", "png", str(source)],
             stdout=subprocess.PIPE, stderr=subprocess.PIPE)
         if done.returncode != 0 or not done.stdout:
-            sys.exit("mask-app-icons: rsvg-convert could not read %s: %s"
-                     % (source, done.stderr.decode("utf-8", "replace").strip()))
+            raise Unrasterisable(
+                "rsvg-convert could not read %s: %s"
+                % (source, done.stderr.decode("utf-8", "replace").strip()))
         return Image.open(io.BytesIO(done.stdout)).convert("RGBA")
     return Image.open(source).convert("RGBA")
 
@@ -253,7 +264,13 @@ def main(argv):
         if options.dry_run:
             print("%s <- %s" % (name, source))
             continue
-        image = masked(render(source))
+        try:
+            image = masked(render(source))
+        except Unrasterisable as reason:
+            # The build log has to say which package is missing, by name, or the
+            # next person sees a traceback and guesses.
+            print("ERROR: %s" % reason, file=sys.stderr)
+            return 1
         for size in SIZES:
             directory = out / str(size) / "apps"
             directory.mkdir(parents=True, exist_ok=True)
