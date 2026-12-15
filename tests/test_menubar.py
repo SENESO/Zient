@@ -112,6 +112,32 @@ class TheExtension(unittest.TestCase):
         self.assertIn("Main.overview.show(2)", SOURCE)
         self.assertNotIn("insert_child_at_index(container, 0)", SOURCE)
 
+    def test_the_right_side_is_the_reference_s_cluster(self):
+        # Run 159's frame showed a dot, a crossed-out wireless glyph, a triangle
+        # and the clock, and nothing else: GNOME 50 keeps the network, the
+        # volume and the battery inside one pill. The reference shows them on
+        # the bar, in this order, with the input source first.
+        for icon in ("audio-volume-high-symbolic",
+                     "network-wireless-symbolic",
+                     "battery-symbolic",
+                     "preferences-system-symbolic"):
+            self.assertIn(icon, SOURCE)
+        # Every glyph is one our own theme carries, so none of them can fall
+        # back to a placeholder box.
+        theme = ROOT / "mkosi.extra/usr/share/icons/Zient"
+        for icon in ("audio-volume-high-symbolic",
+                     "network-wireless-symbolic",
+                     "battery-symbolic",
+                     "preferences-system-symbolic",
+                     "system-search-symbolic"):
+            self.assertTrue(list(theme.rglob(icon + ".svg")), icon)
+        # The battery is drawn only on a machine that has one.
+        self.assertIn("_hasBattery()", SOURCE)
+        self.assertIn("/sys/class/power_supply/", SOURCE)
+        # The order is one list, written after everything is added.
+        self.assertIn("_orderRightBox()", SOURCE)
+        self.assertIn("set_child_at_index(child, index)", SOURCE)
+
     def test_the_bar_is_translucent_and_the_name_is_bold(self):
         self.assertIn("#panel.zient-menubar", STYLESHEET)
         self.assertRegex(STYLESHEET, r"background-color:\s*rgba\(")

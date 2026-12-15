@@ -51,8 +51,9 @@ before anyone plans around it.
 | An application menu in the top bar | present | GNOME Shell app menu | Seen: Store, File, Window. |
 | Menus change with the focused app | unverified | GNOME Shell | Not seen with two apps open. |
 | The application's name comes from its desktop entry, not its id | unverified | ours: zient-menubar extension | Run 101 showed `io.calamares.calamares` where Installer belongs: the shell had no entry matched to the window, so `Shell.App.get_name()` returned the id. The bar now resolves the entry by application id, then StartupWMClass, then executable, and logs when nothing matches. No frame yet. |
-| Menu bar extras: clock, status icons | present | GNOME Shell | Seen, top right. |
-| The status cluster, in macOS's order | unverified | GNOME quick settings + ours | Control centre (GNOME's quick settings), then the clock, then search. The clock is appended to the right cluster rather than pushed to its front, and search is a button of ours that opens the shell's own search. No frame since. |
+| Menu bar extras: clock, status icons | present | GNOME Shell | Seen, top right. Run 159's frame showed a white dot, a crossed-out wireless glyph, a small triangle and the clock: GNOME's own four, not the reference's. |
+| The status cluster, in macOS's order | unverified | ours: zient-menubar extension | Input source, volume, network, battery when the machine has one, control centre, clock, search. Each item is a button of ours carrying a glyph from our own icon theme, and the ones that open a menu open the shell's quick settings. Built after run 159; no frame since. |
+| The clock reads Tue Dec 15 5:24 PM | unverified | dconf: clock-format | Run 159's frame read "Tue Dec 15 17:24": 24-hour time. The key is now 12h with the weekday and the date on and seconds off, which GNOME draws as "Tue Dec 15 5:24 PM". No frame since. |
 | Search at the right end | unverified | ours: zient-menubar extension | A magnifier past the clock, opening the overview in search mode. Not in a frame yet. |
 | Control Centre | unverified | GNOME quick settings | Not seen in a frame. |
 | Menu bar search (Help menu field) | missing | ours, no base | Ours. |
@@ -67,7 +68,7 @@ before anyone plans around it.
 | Feature | Status | Base | Note |
 | --- | --- | --- | --- |
 | A dock at the bottom of the screen | present | ours: zient-dock@zient | Seen. Run 101 showed two strips, one inside the other - Ubuntu Dock was enabled beside ours and hidden at startup through its own setting. Only ours is enabled now. |
-| One dock, not two | present | ours | ubuntu-dock@ubuntu.com is out of enabled-extensions; tests/test_dock.py fails if it comes back. |
+| One dock, not two | unverified | ours | Run 159's frame showed Ubuntu's strip behind ours again, and its session.txt showed ubuntu-dock@ubuntu.com enabled at runtime although 10-zient-blur leaves it out of enabled-extensions. It is now in disabled-extensions, which the shell honours over an enabled entry, and zient-dock unloads it through the extension manager at enable as a second line. tests/test_dock.py fails if either goes away. No frame since. |
 | Running applications marked | present | ours | The dot under the icon. Run 101 showed it half outside the strip's bottom edge; the button is now as tall as the icon plus the dot's room. |
 | Every icon the same size, from one chain | unverified | ours + the Zient icon theme | Run 101 showed a 55% symbolic glyph for Launchpad and an Adwaita fallback for our own apps: index.theme never declared scalable/apps, so none of our icons resolved. Both fixed; no frame since. |
 | Magnification on hover | unverified | ours: magnify.js | Built from study 5.4 - 48 px, 1.4x peak, cosine falloff over three neighbours. No frame has shown the pointer over it. |

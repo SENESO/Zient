@@ -25,7 +25,7 @@ import St from 'gi://St';
 
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 
-import {Extension, gettext as _} from 'resource:///org/gnome/shell/extensions/extension.js';
+import {Extension, ExtensionState, gettext as _} from 'resource:///org/gnome/shell/extensions/extension.js';
 
 import {magnified, stripWidth} from './magnify.js';
 
@@ -43,6 +43,31 @@ export default class ZientDockExtension extends Extension {
     enable() {
         this._dock = new ZientDock();
         this._dock.add();
+        this._unloadUbuntuDock();
+    }
+
+    /* Ubuntu's Dash to Dock draws a dock of its own, and run 159's frame showed
+     * both at once: a second, lighter strip behind ours with the tops of its
+     * icons over the front one. /etc/dconf/db/local.d/10-zient-blur disables it
+     * by uuid, and this says the same thing to the running shell, for the case
+     * where something on the image writes the uuid back into enabled-extensions
+     * after that file was read. disableExtension unloads the extension, so its
+     * actors leave the stage: what goes is the panel, not a setting that hides
+     * one. */
+    _unloadUbuntuDock() {
+        const uuid = 'ubuntu-dock@ubuntu.com';
+        try {
+            const manager = Main.extensionManager;
+            const extension = manager?.lookup?.(uuid);
+            if (!extension || !manager.disableExtension)
+                return;
+            if (extension.state !== ExtensionState.ENABLED)
+                return;
+            manager.disableExtension(uuid);
+            log(`zient-dock: unloaded ${uuid}; its dock is not on the stage`);
+        } catch (error) {
+            logError(error, `zient-dock: unloading ${uuid}`);
+        }
     }
 
     disable() {
@@ -260,15 +285,20 @@ class ZientDock {
 
     /* At rest the strip is centred on the primary monitor and sits BOTTOM px
      * above its bottom edge. When it magnifies it grows upward from that same
-     * bottom edge, so the strip's bottom never moves. */
+     * bottom edge, so the strip's bottom never moves.
+     *
+     * The height is the strip's own preferred height, not a number worked out
+     * here. Working it out by hand (biggest + DOT + 2 * VPAD) counted the
+     * stylesheet's vertical padding once inside the size and again in the
+     * placement, and run 159's frame showed the result: the strip's bottom edge
+     * sat 5px above the screen edge instead of the 12 BOTTOM asks for. Asking
+     * the box how tall it is cannot drift from what it draws. */
     _layout(widths, offset) {
         const monitor = this._monitor();
         if (!monitor || !this._container)
             return;
 
-        const biggest = widths.length ? Math.max(...widths) : BASE;
-        const height = biggest + DOT + 2 * VPAD;
-        this._container.set_height(height);
+        const [, height] = this._container.get_preferred_height(-1);
         this._container.set_position(
             Math.round(this._restX + offset),
             Math.round(monitor.y + monitor.height - BOTTOM - height));

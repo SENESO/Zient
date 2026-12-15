@@ -38,3 +38,28 @@
   font-weight: 600;
   padding: 0 4px;
 }
+
+/* Status items: a glyph on the bar with no pill behind it, and text for the
+   input source, which the reference shows as letters rather than a picture.
+   The theme paints every panel button as a filled shape; that shape is what
+   made the corner read as a broken button, so it is removed here and kept only
+   for the moment the pointer is on the item. */
+#panel .zient-menubar-status,
+#panel .zient-menubar-status:hover,
+#panel .zient-menubar-status:active,
+#panel .zient-menubar-status:checked {
+  background-color: transparent;
+  border: none;
+  box-shadow: none;
+  padding: 0 5px;
+}
+
+.zient-menubar-status-icon {
+  color: rgba(255, 255, 255, 0.92);
+}
+
+.zient-menubar-status-label {
+  font-size: 11px;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.92);
+}

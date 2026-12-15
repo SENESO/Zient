@@ -97,7 +97,24 @@ class TheExtension(unittest.TestCase):
         # The dot lives under the icon inside the button; a button as tall as the
         # icon alone pushes it out through the strip's bottom edge (run 101).
         self.assertIn("button.set_size(BASE, BASE + DOT)", SOURCE)
-        self.assertIn("const height = biggest + DOT + 2 * VPAD;", SOURCE)
+
+    def test_the_strip_sits_the_bottom_margin_above_the_edge(self):
+        # Working the height out by hand counted the stylesheet's vertical
+        # padding once in the size and again in the placement, and run 159's
+        # frame showed the strip's bottom 5px above the screen edge instead of
+        # the 12 BOTTOM asks for. The height has to come from the box.
+        self.assertIn("get_preferred_height(-1)", SOURCE)
+        self.assertIn("monitor.y + monitor.height - BOTTOM - height", SOURCE)
+        self.assertNotIn("set_height(height)", SOURCE)
+
+    def test_ubuntus_dock_is_disabled_not_merely_absent_from_the_list(self):
+        # Run 159's session.txt showed ubuntu-dock@ubuntu.com enabled at runtime
+        # although 10-zient-blur leaves it out of enabled-extensions, and the
+        # frame showed its strip behind ours. disabled-extensions is the shell's
+        # own switch and it wins over an enabled entry.
+        body = DCONF.read_text(encoding="utf-8")
+        self.assertIn("disabled-extensions=['ubuntu-dock@ubuntu.com']", body)
+        self.assertIn("disableExtension", SOURCE)
 
     def test_launchpad_is_a_plate_at_the_icon_size(self):
         # A 55% symbolic glyph beside the plates read as an icon-shaped hole.

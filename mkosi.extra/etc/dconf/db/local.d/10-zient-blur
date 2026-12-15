@@ -22,6 +22,16 @@
 [org/gnome/shell]
 enabled-extensions=['ding@rastersoft.com', 'ubuntu-appindicators@ubuntu.com', 'tiling-assistant@ubuntu.com', 'snapd-prompting@canonical.com', 'snapd-search-provider@canonical.com', 'blur-my-shell@aunetx', 'zient-menubar@zient', 'zient-dock@zient']
 
+# Leaving it out of the list above is not enough. Run 159's session.txt showed
+# ubuntu-dock@ubuntu.com enabled at runtime anyway, and its frame showed the
+# result: a second, lighter strip behind ours with the tops of its own icons
+# over the front one. Something on the image puts Ubuntu's bundle back into the
+# list at first login, and this key is the shell's own switch for it: an
+# extension in disabled-extensions is unloaded even when it is also enabled, so
+# the dock is not there rather than hidden. tests/test_dock.py fails if this
+# line goes away.
+disabled-extensions=['ubuntu-dock@ubuntu.com']
+
 # Upstream defaults that we keep, stated here so they are visible rather than
 # inherited: blur switches itself off on battery saver (v77 added the switch
 # because the cost is real), and the panel and popup blurs are on upstream too.

@@ -101,11 +101,15 @@ class TheDesktopIcons(unittest.TestCase):
 
 
 class TheClock(unittest.TestCase):
-    def test_it_shows_a_weekday_and_a_date_in_24_hours(self):
+    def test_it_reads_tue_dec_15_5_24_pm(self):
+        # The reference's clock is not a 24-hour one: run 159's frame read
+        # "Tue Dec 15 17:24" and the design says "Tue Dec 15 5:24 PM". GNOME
+        # draws exactly that from 12-hour time with the weekday and the date on.
         values = sections(DESKTOP)["org/gnome/desktop/interface"]
         self.assertEqual(values["clock-show-weekday"], "true")
         self.assertEqual(values["clock-show-date"], "true")
-        self.assertEqual(values["clock-format"], "'24h'")
+        self.assertEqual(values["clock-show-seconds"], "false")
+        self.assertEqual(values["clock-format"], "'12h'")
 
     def test_plain_gtk4_apps_get_the_dark_stylesheet(self):
         # color-scheme is libadwaita's; a plain GTK4 window reads this key.

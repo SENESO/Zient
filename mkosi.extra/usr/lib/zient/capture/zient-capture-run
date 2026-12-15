@@ -125,6 +125,16 @@ stage "session-runtime waited=${waited}s dir=$([ -d /run/user/1000 ] && echo yes
     printf 'extensions-enabled=%s\n' "$(gnome-extensions list --enabled 2>&1 | tr '\n' ' ')"
     printf 'blur-info=%s\n' "$(gnome-extensions info blur-my-shell@aunetx 2>&1 | tr '\n' ' ')"
     printf 'blur-apps=%s\n' "$(gsettings get org.gnome.shell.extensions.blur-my-shell.applications enable-all 2>&1)"
+    # Run 159's frame showed two docks, and the enabled list above names only
+    # one of them. These lines say which list the session is actually reading:
+    # the effective values, the schema's own default (the memory backend reads
+    # nothing else), and whether our local database reached the image at all.
+    printf 'dconf-enabled=%s\n' "$(dconf read /org/gnome/shell/enabled-extensions 2>&1)"
+    printf 'dconf-disabled=%s\n' "$(dconf read /org/gnome/shell/disabled-extensions 2>&1)"
+    printf 'dconf-local=%s\n' "$(ls -l /etc/dconf/db/ 2>&1 | tr '\n' ' ')"
+    printf 'schema-default=%s\n' "$(GSETTINGS_BACKEND=memory gsettings get org.gnome.shell enabled-extensions 2>&1)"
+    printf 'local-db-ubuntu-dock=%s\n' "$(strings /etc/dconf/db/local 2>/dev/null | grep -c ubuntu-dock)"
+    printf 'extension-dirs=%s\n' "$(ls -d /usr/share/gnome-shell/extensions/*/ /usr/share/ubuntu/shell/extensions/*/ 2>/dev/null | tr '\n' ' ')"
 } > "$SHARE/session.txt" 2>&1
 stage "session facts"
 

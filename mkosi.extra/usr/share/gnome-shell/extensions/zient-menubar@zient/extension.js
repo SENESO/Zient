@@ -62,8 +62,10 @@ export default class ZientMenubarExtension extends Extension {
         this._hideWorkspacePill();
         this._moveClockRight();
         this._addSearch();
+        this._addStatusCluster();
         this._addAppMenu();
         this._addApplicationMenus();
+        this._orderRightBox();
 
         this._focusId = this._tracker.connect('notify::focus-app', () => this._sync());
         this._sync();
@@ -78,6 +80,17 @@ export default class ZientMenubarExtension extends Extension {
         for (const menu of this._menus ?? [])
             menu.button.destroy();
         this._menus = null;
+
+        if (this._inputChangedId) {
+            this._inputSettings?.disconnect(this._inputChangedId);
+            this._inputChangedId = 0;
+        }
+        this._inputSettings = null;
+        this._inputLabel = null;
+
+        for (const item of this._cluster ?? [])
+            item.destroy();
+        this._cluster = null;
 
         this._searchButton?.destroy();
         this._searchButton = null;
@@ -178,6 +191,138 @@ export default class ZientMenubarExtension extends Extension {
             Main.overview.show();
         }
         Main.overview.searchEntry?.grab_key_focus?.();
+    }
+
+    /* The right side of the bar, in the reference's order: the input source,
+     * the volume, the network, the battery when the machine has one, and the
+     * control centre. GNOME 50 keeps all of that inside one pill with a menu,
+     * which is why run 159's frame showed a dot, a crossed-out wireless glyph
+     * and a triangle where a Mac shows five items.
+     *
+     * Each item is a plain button carrying a symbolic glyph from our own icon
+     * theme, and each one opens the shell's quick settings rather than a menu
+     * of our own: the state behind them stays the shell's, and nothing here
+     * copies a switch that already exists. */
+    _addStatusCluster() {
+        this._cluster = [];
+
+        this._inputSettings = null;
+        try {
+            this._inputSettings = new Gio.Settings({schema_id: 'org.gnome.desktop.input-sources'});
+        } catch (error) {
+            logError(error, 'zient-menubar: reading the input sources');
+        }
+
+        const input = this._statusItem('zient-input', this._inputName(), () => this._nextInput());
+        this._inputLabel = input.first_child ?? null;
+        this._cluster.push(input);
+
+        if (this._inputSettings) {
+            this._inputChangedId = this._inputSettings.connect('changed', () => {
+                if (this._inputLabel)
+                    this._inputLabel.text = this._inputName();
+            });
+        }
+
+        for (const [role, icon] of [
+            ['zient-volume', 'audio-volume-high-symbolic'],
+            ['zient-wifi', 'network-wireless-symbolic'],
+        ])
+            this._cluster.push(this._statusItem(role, icon, () => this._openQuickSettings()));
+
+        if (this._hasBattery())
+            this._cluster.push(this._statusItem('zient-battery', 'battery-symbolic', () => this._openQuickSettings()));
+
+        this._cluster.push(this._statusItem('zient-control', 'preferences-system-symbolic', () => this._openQuickSettings()));
+    }
+
+    /* A glyph when the content is an icon name, text when it is a name like
+     * "EN". Both are drawn on the bar itself, with no pill behind them, and the
+     * press is ours: an item with an empty menu of its own would open a blank
+     * box, so the menu is not created at all. */
+    _statusItem(role, content, onPress) {
+        const button = new PanelMenu.Button(0.0, role, true);
+        button.add_style_class_name('zient-menubar-status');
+        button.set_style('background-color: transparent; border: none; box-shadow: none;');
+
+        if (content.includes('-symbolic'))
+            button.add_child(new St.Icon({
+                icon_name: content,
+                style_class: 'zient-menubar-status-icon',
+                icon_size: 16,
+            }));
+        else
+            button.add_child(new St.Label({
+                text: content,
+                style_class: 'zient-menubar-status-label',
+                y_align: Clutter.ActorAlign.CENTER,
+            }));
+
+        button.connect('button-press-event', () => {
+            onPress();
+            return Clutter.EVENT_STOP;
+        });
+        Main.panel.addToStatusArea(role, button, 0, 'right');
+        return button;
+    }
+
+    /* The input source's own short name, the way a Mac shows "EN" or a flag.
+     * The id is what the key holds: "us", "eg", "us+intl". */
+    _inputName() {
+        try {
+            const sources = this._inputSettings.get_value('sources').deep_unpack();
+            const id = sources[this._inputSettings.get_uint('current')]?.[1] ?? 'us';
+            return id.split(/[+_-]/)[0].slice(0, 3).toUpperCase();
+        } catch (error) {
+            return 'EN';
+        }
+    }
+
+    _nextInput() {
+        try {
+            const sources = this._inputSettings.get_value('sources').deep_unpack();
+            if (sources.length < 2)
+                return;
+            const next = (this._inputSettings.get_uint('current') + 1) % sources.length;
+            this._inputSettings.set_uint('current', next);
+        } catch (error) {
+            logError(error, 'zient-menubar: switching the input source');
+        }
+    }
+
+    /* A battery item only where there is a battery. A desktop has none, and an
+     * empty battery outline on a machine that cannot have one is a lie. */
+    _hasBattery() {
+        for (const name of ['BAT0', 'BAT1', 'BAT2']) {
+            if (GLib.file_test(`/sys/class/power_supply/${name}`, GLib.FileTest.EXISTS))
+                return true;
+        }
+        return false;
+    }
+
+    _openQuickSettings() {
+        const quickSettings = Main.panel.statusArea.quickSettings ?? null;
+        if (quickSettings?.menu)
+            quickSettings.menu.toggle();
+    }
+
+    /* The order the bar reads in, left to right, set once as one list: the
+     * quick settings pill stays where GNOME put it, then our cluster, then the
+     * clock, then search. addToStatusArea inserts at an index, so an order that
+     * matters is written here rather than depended on from each insert. */
+    _orderRightBox() {
+        const box = Main.panel._rightBox;
+        if (!box)
+            return;
+
+        const order = [
+            Main.panel.statusArea.quickSettings?.container,
+            ...(this._cluster ?? []).map(item => item.container),
+            this._dateMenu?.container,
+            this._searchButton?.container,
+        ].filter(child => child && child.get_parent() === box);
+
+        order.forEach((child, index) => box.set_child_at_index(child, index));
     }
 
     _addAppMenu() {

@@ -24,13 +24,16 @@ favorite-apps=['org.gnome.Nautilus.desktop', 'io.zient.Store.desktop', 'io.zient
 show-home=false
 show-trash=false
 
-# The clock reads like the reference: weekday, date, 24-hour time, and no
-# seconds. 99_zient.gschema.override sets the same keys, and this file repeats
-# them because dconf's local database is what a running session actually reads.
+# The clock reads like the reference: "Tue Dec 15 5:24 PM". Weekday, date,
+# 12-hour time with the meridiem, no seconds. It was 24-hour, which is what run
+# 159's frame showed - "Tue Dec 15 17:24" - and the reference is not a 24-hour
+# clock. Nothing else here sets these keys: the gschema override does not carry
+# a clock section, whatever an older comment in this file said.
 [org/gnome/desktop/interface]
 clock-show-date=true
 clock-show-weekday=true
-clock-format='24h'
+clock-show-seconds=false
+clock-format='12h'
 # A plain GTK4 application picks its dark stylesheet from this key, not from
 # color-scheme: that one is libadwaita's. Run 49 photographed the store in the
 # light theme inside a dark session for exactly this reason.
