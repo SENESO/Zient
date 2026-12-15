@@ -125,7 +125,7 @@ def header_bar(Gtk, gap):
     # Ubuntu's own apps may be built against.
     search = Gtk.Entry()
     search.set_placeholder_text(_("Search, in Arabic or English"))
-    search.set_size_request(240, -1)
+    search.set_size_request(200, -1)
     search.add_css_class("zient-search")
     header.pack_end(search)
 
@@ -627,8 +627,11 @@ def run(argv=None, catalog_path=None, page=None):
                     flow.remove(child)
 
                 featured = []
-                if not state["section"] and not state["term"]:
+                featured_ids = set()
+                home = not state["section"] and not state["term"]
+                if home:
                     featured = storeview.featured(catalog)
+                    featured_ids = {card["id"] for card in featured}
                     if featured:
                         shelf = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=12)
                         hero = card_button(featured[0], "hero")
@@ -641,42 +644,27 @@ def run(argv=None, catalog_path=None, page=None):
                         shelf.append(side)
                         flow.append(shelf)
 
-                # Three sections on the home page, the rest behind the sidebar:
-                # a page that ends on a row boundary instead of cutting one.
-                home = not state["section"] and not state["term"]
-                rows = storeview.home_sections(
-                    catalog, state["section"], state["term"],
-                    limit=3 if home else None,
-                    exclude=[card["id"] for card in featured])
-                for row_data in rows:
-                    heading = Gtk.Label(label=row_data["name"], xalign=0)
-                    heading.add_css_class("title-2")
-                    # Room above a heading, not just below it. With ten the
-                    # Office heading landed exactly on the window's bottom edge
-                    # in run 130, so the last thing on screen was a heading with
-                    # its cards below the fold. Twenty-two puts the fold in the
-                    # gap above the next heading instead, where it belongs.
-                    heading.set_margin_top(22)
-                    heading.set_margin_bottom(0)
-                    flow.append(heading)
-                    # Four to a row, and a short row keeps the same tile
-                    # width: a homogeneous box of five cards squeezes all five
-                    # and a box of two stretches both, which is the same shelf
-                    # with tiles that change size from section to section.
-                    cards = row_data["cards"]
-                    for start in range(0, len(cards), 4):
-                        line = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=12)
-                        line.set_homogeneous(True)
-                        chunk = cards[start:start + 4]
-                        for card in chunk:
-                            line.append(card_button(card, "small"))
-                        # Not "_": that name is gettext in this module, and a
-                        # loop variable called "_" makes every _() in refresh a
-                        # local reference, which is the UnboundLocalError that
-                        # emptied run 126's store window.
-                        for filler in range(4 - len(chunk)):
-                            line.append(Gtk.Box())
-                        flow.append(line)
+                # The apps, and no category headings. The sidebar is the
+                # navigation: a page that repeated the sidebar's own names as
+                # headings put the same list on screen twice, which is what the
+                # parent saw and what macOS never does. Choosing a category in
+                # the sidebar shows that category alone, and the toolbar carries
+                # the name of the view.
+                entries = storeview.cards(catalog, state["section"], state["term"])
+                entries = [card for card in entries if card["id"] not in featured_ids]
+                for start in range(0, len(entries), 4):
+                    line = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=12)
+                    line.set_homogeneous(True)
+                    chunk = entries[start:start + 4]
+                    for card in chunk:
+                        line.append(card_button(card, "small"))
+                    # Not "_": that name is gettext in this module, and a loop
+                    # variable called "_" makes every _() in refresh a local
+                    # reference, which is the UnboundLocalError that emptied
+                    # run 126's store window.
+                    for filler in range(4 - len(chunk)):
+                        line.append(Gtk.Box())
+                    flow.append(line)
 
             def on_search(entry):
                 state["term"] = entry.get_text()

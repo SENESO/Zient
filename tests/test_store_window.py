@@ -544,19 +544,20 @@ class TheHomeShelf(unittest.TestCase):
         for card in featured:
             self.assertTrue(card["title"])
 
-    def test_the_home_is_rows_under_headings(self):
-        rows = view.home_sections(catalog)
-        self.assertGreaterEqual(len(rows), 3)
-        for row in rows:
-            self.assertTrue(row["name"])
-            self.assertLessEqual(len(row["cards"]), 4)
+    def test_the_home_is_the_apps_without_category_headings(self):
+        # The sidebar is the navigation. Repeating its names as headings put the
+        # same list on the screen twice, which is what the parent saw; the home
+        # page is the featured area and then the apps.
+        source = (STORE_DIR / "storewindow.py").read_text(encoding="utf-8")
+        self.assertNotIn("home_sections", source)
+        # The page is cards and nothing between them; the only title-2 left is
+        # the heading of the Installed and Updates pages.
+        self.assertEqual(2, source.count('add_css_class("title-2")'))
 
-    def test_a_section_choice_is_one_row(self):
-        rows = view.home_sections(catalog, section="graphics")
-        self.assertEqual(len(rows), 1)
-        self.assertTrue(all(card["section"] == "graphics" for card in rows[0]["cards"]))
+    def test_a_section_choice_is_that_section(self):
+        cards = view.cards(catalog, "graphics")
+        self.assertTrue(cards)
+        self.assertTrue(all(card["section"] == "graphics" for card in cards))
 
-    def test_a_search_is_one_row_called_results(self):
-        rows = view.home_sections(catalog, term="craft")
-        self.assertEqual(len(rows), 1)
-        self.assertEqual(rows[0]["name"], "Results")
+    def test_a_search_finds_apps(self):
+        self.assertTrue(view.cards(catalog, None, "craft"))

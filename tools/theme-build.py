@@ -113,26 +113,36 @@ def stylesheet(document, mode="light"):
         "",
         ".zient-card {",
         "  padding: %s;" % space["surface-pad"],
-        # The card is the click target, so it is a button: the theme's button
-        # gradient and its own hover fill would otherwise show through ours.
+        # A card is not a box. macOS puts an icon, a name and one line straight
+        # on the background, and a bordered, shadowed rectangle around each of
+        # them is the thing that made this read as a web page rather than as a
+        # store. The fill is for the pointer only.
         "  background-image: none;",
-        "  background-color: @zient-card-tint;",
+        "  background-color: transparent;",
         "  border-radius: %s;" % radii["card"],
-        "  border: 1px solid @zient-border;",
-        "  box-shadow: inset 0 1px 0 @zient-inner-glow, %s;" % elevation["e16"],
+        "  border: none;",
+        "  box-shadow: none;",
         "  transition: transform %s %s, box-shadow %s %s;"
         % (duration["fast"], easing["enter"], duration["fast"], easing["enter"]),
         "}",
         "",
         ".zient-card:hover {",
-        "  transform: translateY(-2px);",
-        "  box-shadow: %s;" % elevation["e128"],
+        "  background-color: @zient-control-bg-hover;",
         "}",
         "",
         # The window is glass; what sits on it is not. A translucent window over
         # another application's text puts that text in the gaps between the
         # cards, which is what run 112's frame shows. The sidebar stays vibrant,
         # the content pane does not.
+        ".zient-search {",
+        "  min-height: 28px;",
+        "  padding: 4px 8px;",
+        "  border-radius: 8px;",
+        "  background-image: none;",
+        "  background-color: @zient-control-bg;",
+        "  border: 1px solid @zient-border;",
+        "}",
+        "",
         ".zient-content-pane {",
         "  background-image: none;",
         "  background-color: @zient-content-tint;",
@@ -143,6 +153,7 @@ def stylesheet(document, mode="light"):
         ".zient-card-hero {",
         "  padding: %s;" % space["surface-pad"],
         "  background-color: @zient-card-hero-tint;",
+        "  border-radius: %s;" % radii["card"],
         "}",
         ".zient-card-hero .zient-card-action {",
         "  opacity: 1;",
@@ -150,7 +161,7 @@ def stylesheet(document, mode="light"):
         "  font-weight: 600;",
         "}",
         ".zient-card-hero:hover {",
-        "  box-shadow: %s;" % elevation["e128"],
+        "  background-color: @zient-card-hero-tint;",
         "}",
         "",
         # A popup button: the current choice as a field with a chevron, the way
@@ -480,7 +491,9 @@ def stylesheet(document, mode="light"):
         "list.navigation-sidebar > row:selected, list.sidebar > row:selected,",
         "list.zient-sidebar > row:selected {",
         "  background-image: none;",
-        "  background-color: @zient-surface-raised;",
+        # macOS tints the selected row with the accent and keeps it inset from
+        # the pane's edges. A grey bar across the full width is a Windows list.
+        "  background-color: alpha(@zient-accent, 0.22);",
         "  color: @zient-accent;",
         "  box-shadow: inset %s 0 0 @zient-accent, %s;"
         % ("%dpx" % space["unit"], elevation["e1"]),
