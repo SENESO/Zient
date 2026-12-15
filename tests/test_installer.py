@@ -261,6 +261,32 @@ class TheBranding(unittest.TestCase):
         self.assertIn(dark["accent"].upper(), upper)
         self.assertIn(dark["text"].upper(), upper)
 
+    def test_the_layout_names_a_root_partition_calamares_will_create(self):
+        # Run 101's install created the 300MiB EFI partition and no root
+        # partition at all, so unpackfs had nothing to unpack onto and rsync
+        # filled the tmpfs instead. The default layout was supposed to give a
+        # root at 100%, and Calamares skips a partition whose computed size
+        # comes out zero without logging anything
+        # (PartitionLayout.cpp: "if (sectors == 0) { continue; }"). So the
+        # layout is written out here, and this test holds it to the rules that
+        # file enforces: "name" and "size" are mandatory, and a percentage entry
+        # needs a fixed minSize so the arithmetic cannot come out zero.
+        config = load_yaml(MODULES / "partition.conf")
+        layout = config.get("partitionLayout")
+        self.assertTrue(layout, "partition.conf must name its own layout")
+        for entry in layout:
+            self.assertIn("name", entry)
+            self.assertIn("size", entry)
+            if str(entry["size"]).endswith("%"):
+                self.assertIn("minSize", entry,
+                              "a percentage entry without minSize is the one Calamares can skip silently")
+        roots = [entry for entry in layout if entry.get("mountPoint") == "/"]
+        self.assertEqual(len(roots), 1, "exactly one partition must be the root")
+        self.assertEqual(roots[0]["filesystem"], "btrfs")
+        # The EFI partition is not in the layout: doAutopartition creates it
+        # before the layout is applied. Listing it here would create two.
+        self.assertEqual([entry for entry in layout if entry.get("mountPoint") == "/efi"], [])
+
     def test_the_product_name_and_version_are_ours(self):
         self.assertEqual(self.desc["productName"], "Zient")
         self.assertEqual(self.desc["shortVersion"], "26.04")
