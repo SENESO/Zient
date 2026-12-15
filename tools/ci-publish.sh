@@ -54,6 +54,24 @@ if [ "$FINAL" -eq 1 ]; then
     expected=$(sed -n 's/^zient: *\([^:]*\.png\): present,.*/\1/p' screenshots/capture.log 2>/dev/null || true)
     found=$(ls -1 screenshots/*.png 2>/dev/null | wc -l)
     found_names=$(ls -1 screenshots/*.png 2>/dev/null | sed 's|.*/||' | tr '\n' ' ')
+    # A frame with no bytes, or one whose hash cannot be read, is not a picture.
+    # Publishing it would replace a good frame from an earlier run with a file
+    # that only has the right name.
+    unreadable=""
+    for shot in screenshots/*.png; do
+        [ -e "$shot" ] || continue
+        if [ ! -s "$shot" ]; then
+            unreadable="$unreadable $(basename "$shot")(empty)"
+            continue
+        fi
+        sha256sum "$shot" >/dev/null 2>&1 || unreadable="$unreadable $(basename "$shot")(unreadable-hash)"
+    done
+    if [ -n "$unreadable" ]; then
+        say "these frames are empty or cannot be hashed:$unreadable"
+        say "the previous publish is left as it was"
+        printf '::error title=zient-ci::frames that cannot be read, so nothing was published:%s\n' "$unreadable"
+        exit 1
+    fi
     absent=""
     for name in $expected; do
         [ -f "screenshots/$name" ] || absent="$absent $name"
@@ -71,8 +89,8 @@ if [ "$FINAL" -eq 1 ]; then
         # now would destroy the last good run's pictures to say that this one
         # had none. Leave it alone and say why.
         say "no frames were captured in this run, so the previous publish is left as it was"
-        printf '::notice title=zient-ci::no frames captured; %s still holds the previous run\n' "$BRANCH"
-        exit 0
+        printf '::error title=zient-ci::no frames captured, so %s still holds the previous run - this run has nothing to show for itself\n' "$BRANCH"
+        exit 1
     fi
 
     # The branch only ever holds this run's pictures: a shot renamed between
