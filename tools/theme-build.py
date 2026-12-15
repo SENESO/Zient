@@ -138,6 +138,29 @@ def stylesheet(document, mode="light"):
         "  background-color: @zient-content-tint;",
         "}",
         "",
+        # A popup button: the current choice as a field with a chevron, the way
+        # a Mac draws a menu, rather than a combo with a caret inside the field.
+        ".zient-popup-button {",
+        "  background-image: none;",
+        "  background-color: @zient-control-bg;",
+        "  border: 1px solid @zient-border-strong;",
+        "  border-radius: %s;" % radii["button"],
+        "  padding: %s %s;" % (space["control-gap"], space["surface-pad"]),
+        "}",
+        ".zient-popup-button:hover { background-color: @zient-control-bg-hover; }",
+        ".zient-popup-list row { padding: 4px 8px; border-radius: 8px; }",
+        "",
+        # Back sits beside the page's action and is insensitive on the first
+        # page, so the action does not move between pages.
+        ".zient-back {",
+        "  background-image: none;",
+        "  background-color: transparent;",
+        "  border: 1px solid @zient-border-strong;",
+        "  border-radius: %s;" % radii["button"],
+        "  padding: 4px %s;" % space["surface-pad"],
+        "}",
+        ".zient-back:hover { background-color: @zient-control-bg-hover; }",
+        "",
         # The step counter in a setup footer: present, quiet, and not a bar.
         ".zient-step {",
         "  color: @zient-text-faint;",
@@ -736,6 +759,29 @@ def overrides(document, mode="light"):
         "  background-image: none;",
         "  background-color: @zient-content-tint;",
         "}",
+        "",
+        # A popup button: the current choice as a field with a chevron, the way
+        # a Mac draws a menu, rather than a combo with a caret inside the field.
+        ".zient-popup-button {",
+        "  background-image: none;",
+        "  background-color: @zient-control-bg;",
+        "  border: 1px solid @zient-border-strong;",
+        "  border-radius: %s;" % radii["button"],
+        "  padding: %s %s;" % (space["control-gap"], space["surface-pad"]),
+        "}",
+        ".zient-popup-button:hover { background-color: @zient-control-bg-hover; }",
+        ".zient-popup-list row { padding: 4px 8px; border-radius: 8px; }",
+        "",
+        # Back sits beside the page's action and is insensitive on the first
+        # page, so the action does not move between pages.
+        ".zient-back {",
+        "  background-image: none;",
+        "  background-color: transparent;",
+        "  border: 1px solid @zient-border-strong;",
+        "  border-radius: %s;" % radii["button"],
+        "  padding: 4px %s;" % space["surface-pad"],
+        "}",
+        ".zient-back:hover { background-color: @zient-control-bg-hover; }",
         "",
         # The step counter in a setup footer: present, quiet, and not a bar.
         ".zient-step {",

@@ -90,6 +90,25 @@ headerbar.zient-header .title, headerbar.zient-header label { color: @zient-text
   background-color: @zient-content-tint;
 }
 
+.zient-popup-button {
+  background-image: none;
+  background-color: @zient-control-bg;
+  border: 1px solid @zient-border-strong;
+  border-radius: 8px;
+  padding: 8px 16px;
+}
+.zient-popup-button:hover { background-color: @zient-control-bg-hover; }
+.zient-popup-list row { padding: 4px 8px; border-radius: 8px; }
+
+.zient-back {
+  background-image: none;
+  background-color: transparent;
+  border: 1px solid @zient-border-strong;
+  border-radius: 8px;
+  padding: 4px 16px;
+}
+.zient-back:hover { background-color: @zient-control-bg-hover; }
+
 .zient-step {
   color: @zient-text-faint;
   font-size: 9pt;

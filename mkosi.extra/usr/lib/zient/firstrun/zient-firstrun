@@ -272,6 +272,16 @@ class Wizard(Gtk.ApplicationWindow):
             counter.set_hexpand(True)
             counter.set_valign(Gtk.Align.CENTER)
             footer.append(counter)
+        # Back is always there and only insensitive on the first page, so the
+        # action beside it keeps the same place from page to page.
+        back = Gtk.Button(label=_("Back"))
+        back.add_css_class("zient-back")
+        back.set_sensitive(bool(step and step > 1))
+        if step and step > 1:
+            previous = {2: "language", 3: "network"}.get(step)
+            if previous:
+                back.connect("clicked", lambda _b: self.stack.set_visible_child_name(previous))
+        footer.append(back)
         footer.set_margin_top(12)
         footer.set_margin_bottom(20)
         footer.set_margin_start(32)
@@ -299,14 +309,46 @@ class Wizard(Gtk.ApplicationWindow):
             _("Choose your language"), _("You can change this later in Settings."), step=1)
         languages = zientfirstrun.languages()
         self.language_codes = [code for code, _name in languages]
-        dropdown = Gtk.DropDown.new_from_strings([name for _code, name in languages])
         # Pre-selected from the region, never applied from it: the list opens
         # on the likely answer and the person changes it if it is wrong.
         suggested = zientfirstrun.suggested_language()
-        if suggested in self.language_codes:
-            dropdown.set_selected(self.language_codes.index(suggested))
-        box.append(dropdown)
-        self.language_dropdown = dropdown
+        self.language_selected = (
+            self.language_codes.index(suggested) if suggested in self.language_codes else 0)
+
+        # A popup button, not a combo box. macOS draws the current choice as a
+        # button with a chevron that opens a list; run 119's frame has a combo
+        # with a caret inside the field, which reads as a form control.
+        popup = Gtk.MenuButton()
+        popup.add_css_class("zient-popup-button")
+        popup.set_hexpand(True)
+        try:
+            popup.set_always_show_arrow(True)
+        except AttributeError:  # GTK older than 4.4
+            pass
+        current = Gtk.Label(label=languages[self.language_selected][1], xalign=0)
+        current.set_hexpand(True)
+        popup.set_child(current)
+
+        popover = Gtk.Popover()
+        choices = Gtk.ListBox()
+        choices.add_css_class("zient-popup-list")
+        choices.set_selection_mode(Gtk.SelectionMode.SINGLE)
+
+        def choose(row):
+            self.language_selected = row.zient_index
+            current.set_text(languages[row.zient_index][1])
+            popover.popdown()
+
+        for index, (_code, name) in enumerate(languages):
+            row = Gtk.ListBoxRow()
+            row.zient_index = index
+            row.set_child(Gtk.Label(label=name, xalign=0))
+            choices.append(row)
+        choices.connect("row-activated", lambda _list, row: choose(row))
+        popover.set_child(choices)
+        popup.set_popover(popover)
+        box.append(popup)
+        self.language_popup = popup
         footer.append(self._next_button(_("Continue"), "network"))
         return page
 
@@ -365,7 +407,7 @@ class Wizard(Gtk.ApplicationWindow):
         marker = Path.home() / ".config" / "zient" / "firstrun.done"
         marker.parent.mkdir(parents=True, exist_ok=True)
         marker.write_text("ok\n", encoding="utf-8")
-        index = self.language_dropdown.get_selected()
+        index = getattr(self, "language_selected", 0)
         code = self.language_codes[index] if index < len(self.language_codes) else "en"
         try:
             Path("/etc/locale.conf").write_text(zientfirstrun.apply_language(code), encoding="utf-8")
