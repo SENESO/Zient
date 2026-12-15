@@ -28,10 +28,11 @@ def rows():
 
 
 class TheSpec(unittest.TestCase):
-    def test_it_has_the_eleven_lines(self):
-        self.assertEqual(len(rows()), 11)
+    def test_it_has_the_twelve_lines(self):
+        # 6a sits between 6 and 7 and is counted here by its numeric prefix.
+        self.assertEqual(len(rows()), 12)
         numbers = [int(row.split("|")[1].strip()) for row in rows()]
-        self.assertEqual(numbers, list(range(1, 12)))
+        self.assertEqual(numbers, list(range(1, 13)))
 
     def test_every_line_has_a_status_from_the_vocabulary(self):
         for row in rows():
