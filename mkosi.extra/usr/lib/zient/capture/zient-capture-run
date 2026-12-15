@@ -336,8 +336,16 @@ pgrep -af zient-store >> "$SHARE/windows.txt" 2>>"$SHARE/trace.txt"
 # The store counts its own window controls once the window is mapped, and says
 # so in its trace. Two sets of lights is what a removed headerbar leaves behind
 # (run 179), and a picture is a slow way to find that out.
+# GetWindows is denied to us by the shell (AccessDenied on GNOME 50), so the
+# window list cannot be the test - run 182 refused a perfectly good store frame
+# because of it. What can be read: the store's own ready marker, whether its
+# process is alive, and its own count of the window controls.
 controls=$(grep -c 'WINDOW-CONTROLS-WRONG' "$SHARE/store-trace.txt" 2>/dev/null || true)
-if windows | grep -q 'io.zient.Store' && [ "${controls:-0}" -eq 0 ]; then
+store_ready=no
+[ -f "$SHARE/store-ready" ] && store_ready=yes
+store_alive=no
+pgrep -f 'zient-store gui' >/dev/null 2>&1 && store_alive=yes
+if [ "$store_ready" = yes ] && [ "$store_alive" = yes ] && [ "${controls:-0}" -eq 0 ]; then
     stage "store-drawn"
 else
     [ "${controls:-0}" -ne 0 ] && \
