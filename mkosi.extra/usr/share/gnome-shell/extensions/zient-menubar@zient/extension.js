@@ -61,6 +61,7 @@ export default class ZientMenubarExtension extends Extension {
         Main.panel.add_style_class_name('zient-menubar');
         this._hideWorkspacePill();
         this._moveClockRight();
+        this._addSearch();
         this._addAppMenu();
         this._addApplicationMenus();
 
@@ -77,6 +78,9 @@ export default class ZientMenubarExtension extends Extension {
         for (const menu of this._menus ?? [])
             menu.button.destroy();
         this._menus = null;
+
+        this._searchButton?.destroy();
+        this._searchButton = null;
 
         this._appMenu?.destroy();
         this._appMenu = null;
@@ -129,7 +133,10 @@ export default class ZientMenubarExtension extends Extension {
             : -1;
 
         this._dateParent?.remove_child(container);
-        Main.panel._rightBox.insert_child_at_index(container, 0);
+        // The end, not the front: the quick settings pill is the control
+        // centre, and macOS puts the clock to its right, with search and the
+        // notification list beyond it.
+        Main.panel._rightBox.add_child(container);
     }
 
     _restoreClock() {
@@ -143,6 +150,34 @@ export default class ZientMenubarExtension extends Extension {
 
         this._dateMenu = null;
         this._dateParent = null;
+    }
+
+    /* Search sits at the right end of the bar, past the clock, as macOS puts
+     * Spotlight. It opens the shell's own search rather than a second search of
+     * our own, so what it finds is what the overview finds. */
+    _addSearch() {
+        this._searchButton = new PanelMenu.Button(0.0, _('Search'), false);
+        this._searchButton.add_style_class_name('zient-menubar-search');
+        this._searchButton.set_style('background-color: transparent; border: none; box-shadow: none;');
+        this._searchButton.add_child(new St.Icon({
+            icon_name: 'system-search-symbolic',
+            style_class: 'zient-menubar-search-icon',
+            icon_size: 16,
+        }));
+        this._searchButton.connect('button-press-event', () => {
+            this._openSearch();
+            return Clutter.EVENT_STOP;
+        });
+        Main.panel.addToStatusArea('zient-search', this._searchButton, 0, 'right');
+    }
+
+    _openSearch() {
+        try {
+            Main.overview.show(2);          // the overview's search mode
+        } catch (error) {
+            Main.overview.show();
+        }
+        Main.overview.searchEntry?.grab_key_focus?.();
     }
 
     _addAppMenu() {

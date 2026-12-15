@@ -103,6 +103,15 @@ class TheExtension(unittest.TestCase):
         self.assertIn("no desktop entry for", SOURCE)
         self.assertNotIn("this._app.get_name()", SOURCE)
 
+    def test_search_sits_at_the_right_end_past_the_clock(self):
+        # macOS puts Spotlight past the clock, and the clock past the control
+        # centre. The clock is appended to the right cluster rather than pushed
+        # to its front, and the search button is added after it.
+        self.assertIn("Main.panel._rightBox.add_child(container);", SOURCE)
+        self.assertIn("_addSearch()", SOURCE)
+        self.assertIn("Main.overview.show(2)", SOURCE)
+        self.assertNotIn("insert_child_at_index(container, 0)", SOURCE)
+
     def test_the_bar_is_translucent_and_the_name_is_bold(self):
         self.assertIn("#panel.zient-menubar", STYLESHEET)
         self.assertRegex(STYLESHEET, r"background-color:\s*rgba\(")

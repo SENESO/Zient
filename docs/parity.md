@@ -52,6 +52,8 @@ before anyone plans around it.
 | Menus change with the focused app | unverified | GNOME Shell | Not seen with two apps open. |
 | The application's name comes from its desktop entry, not its id | unverified | ours: zient-menubar extension | Run 101 showed `io.calamares.calamares` where Installer belongs: the shell had no entry matched to the window, so `Shell.App.get_name()` returned the id. The bar now resolves the entry by application id, then StartupWMClass, then executable, and logs when nothing matches. No frame yet. |
 | Menu bar extras: clock, status icons | present | GNOME Shell | Seen, top right. |
+| The status cluster, in macOS's order | unverified | GNOME quick settings + ours | Control centre (GNOME's quick settings), then the clock, then search. The clock is appended to the right cluster rather than pushed to its front, and search is a button of ours that opens the shell's own search. No frame since. |
+| Search at the right end | unverified | ours: zient-menubar extension | A magnifier past the clock, opening the overview in search mode. Not in a frame yet. |
 | Control Centre | unverified | GNOME quick settings | Not seen in a frame. |
 | Menu bar search (Help menu field) | missing | ours, no base | Ours. |
 | Apple menu (About, Settings, Sleep, Restart, Shut Down, Log Out) | missing | a small shell extension | The items exist in GNOME; the menu does not. |
@@ -64,9 +66,11 @@ before anyone plans around it.
 
 | Feature | Status | Base | Note |
 | --- | --- | --- | --- |
-| A dock at the bottom of the screen | present | dash-to-dock | Seen. |
-| Running applications marked | present | dash-to-dock | Seen: the dot under running apps. |
-| Magnification on hover | missing | Plank, or our own dock | dash-to-dock has no zoom; Plank does. |
+| A dock at the bottom of the screen | present | ours: zient-dock@zient | Seen. Run 101 showed two strips, one inside the other - Ubuntu Dock was enabled beside ours and hidden at startup through its own setting. Only ours is enabled now. |
+| One dock, not two | present | ours | ubuntu-dock@ubuntu.com is out of enabled-extensions; tests/test_dock.py fails if it comes back. |
+| Running applications marked | present | ours | The dot under the icon. Run 101 showed it half outside the strip's bottom edge; the button is now as tall as the icon plus the dot's room. |
+| Every icon the same size, from one chain | unverified | ours + the Zient icon theme | Run 101 showed a 55% symbolic glyph for Launchpad and an Adwaita fallback for our own apps: index.theme never declared scalable/apps, so none of our icons resolved. Both fixed; no frame since. |
+| Magnification on hover | unverified | ours: magnify.js | Built from study 5.4 - 48 px, 1.4x peak, cosine falloff over three neighbours. No frame has shown the pointer over it. |
 | Bounce on launch | missing | ours on dash-to-dock | dash-to-dock animates a launch; the bounce is not in it. |
 | Badges (unread counts) | missing | dash-to-dock + the Unity launcher API | The application sets the count; the dock draws it. |
 | Right-click menu per item | unverified | dash-to-dock | Has one; no frame has shown it open. |
