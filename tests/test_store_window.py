@@ -412,7 +412,9 @@ class TheCardGrid(unittest.TestCase):
         self.assertIn("def card_button(card, role=", self.SOURCE)
         self.assertIn('button.add_css_class("zient-card")', self.SOURCE)
         self.assertIn("button.set_child(box)", self.SOURCE)
-        self.assertNotIn('Gtk.Button(label=_("Details"))', self.SOURCE)
+        # The one Details button is the hero's; a shelf card has none.
+        self.assertEqual(self.SOURCE.count('Gtk.Button(label=_("Details"))'), 1)
+        self.assertIn('details.add_css_class("suggested-action")', self.SOURCE)
 
     def test_the_action_shows_on_hover_and_on_keyboard_focus(self):
         for name in ("zient-overrides-dark.css", "zient-overrides-light.css"):

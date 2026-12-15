@@ -544,14 +544,20 @@ def run(argv=None, catalog_path=None, page=None):
                     sub.add_css_class("dim-label")
                     text.append(sub)
                     top.append(text)
+                    # The hero's action is a button in its top row, at the
+                    # trailing end, in the same weight class as the wizard's
+                    # Continue: a link at the foot of the card read as a link.
+                    details = Gtk.Button(label=_("Details"))
+                    details.add_css_class("suggested-action")
+                    details.set_valign(Gtk.Align.CENTER)
+                    details.connect(
+                        "clicked", lambda _b, app_id=card["id"]: show_detail(app_id))
+                    top.append(details)
                     box.append(top)
                     summary = Gtk.Label(label=card["summary"], xalign=0, wrap=True)
                     summary.set_lines(3)
                     summary.set_ellipsize(Pango.EllipsizeMode.END)
                     box.append(summary)
-                    action = Gtk.Label(label=_("Details"), xalign=0)
-                    action.add_css_class("zient-card-action")
-                    box.append(action)
                 else:
                     box.append(card_tile(card, 40))
                     name = Gtk.Label(label=card["title"], xalign=0)
@@ -576,6 +582,7 @@ def run(argv=None, catalog_path=None, page=None):
                 while (child := flow.get_first_child()) is not None:
                     flow.remove(child)
 
+                featured = []
                 if not state["section"] and not state["term"]:
                     featured = storeview.featured(catalog)
                     if featured:
@@ -590,7 +597,14 @@ def run(argv=None, catalog_path=None, page=None):
                         shelf.append(side)
                         flow.append(shelf)
 
-                for row_data in storeview.home_sections(catalog, state["section"], state["term"]):
+                # Three sections on the home page, the rest behind the sidebar:
+                # a page that ends on a row boundary instead of cutting one.
+                home = not state["section"] and not state["term"]
+                rows = storeview.home_sections(
+                    catalog, state["section"], state["term"],
+                    limit=3 if home else None,
+                    exclude=[card["id"] for card in featured])
+                for row_data in rows:
                     heading = Gtk.Label(label=row_data["name"], xalign=0)
                     heading.add_css_class("title-2")
                     heading.set_margin_top(16)

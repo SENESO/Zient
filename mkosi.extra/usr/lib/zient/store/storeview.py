@@ -157,19 +157,37 @@ def cards(catalog, section=None, term=None):
 # The store's home is not a list of everything: it is a shelf with one thing
 # put forward and rows under headings. These are the apps the home page leads
 # with, chosen for what a new machine should show first.
-FEATURED_IDS = ("lightcraft", "designcraft", "soundcraft")
+FEATURED_IDS = ("designcraft", "soundcraft", "filmcraft")
 
 
 def featured(catalog):
-    """The cards the home page puts forward, in order."""
+    """The cards the home page puts forward, in order.
+
+    The first one is never taken from the first section: the hero sits directly
+    above that section's row, and an app that appears in both is the same thing
+    offered twice on one screen (run 122's frame has LightCraft as the hero and
+    again as the first card of Graphics).
+    """
+    import zientstore as store
+
     by_id = {app["id"]: app for app in catalog["apps"]}
-    chosen = [by_id[app_id] for app_id in FEATURED_IDS if app_id in by_id]
+    sections = store.sections(catalog)
+    first = sections[0]["id"] if sections else None
+    chosen = []
+    for app_id in FEATURED_IDS:
+        app = by_id.get(app_id)
+        if app is None or app.get("section") == first:
+            continue
+        chosen.append(app)
+        if len(chosen) == 3:
+            break
     if not chosen:
         chosen = list(catalog["apps"])[:3]
-    return [card for card in cards(catalog) if card["id"] in {a["id"] for a in chosen}]
+    wanted = {app["id"] for app in chosen}
+    return [card for card in cards(catalog) if card["id"] in wanted]
 
 
-def home_sections(catalog, section=None, term=None, per_section=4):
+def home_sections(catalog, section=None, term=None, per_section=4, limit=None, exclude=()):
     """Rows of cards under headings: what a store shows instead of a flat grid.
 
     With a search term there is one row and it is called Results. With a
@@ -185,9 +203,12 @@ def home_sections(catalog, section=None, term=None, per_section=4):
     for entry in store.sections(catalog):
         if section and entry["id"] != section:
             continue
-        found = cards(catalog, entry["id"])[:per_section]
+        found = [card for card in cards(catalog, entry["id"]) if card["id"] not in set(exclude)]
+        found = found[:per_section]
         if found:
             rows.append({"id": entry["id"], "name": entry["title"], "cards": found})
+        if limit and len(rows) >= limit:
+            break
     return rows
 
 
