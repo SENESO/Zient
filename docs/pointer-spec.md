@@ -1,9 +1,13 @@
 # The pointer: the contract
 
 Every pointer behaviour a Mac has that we have been asked for, one row each.
-The list the owner gave had twenty items; this file has twenty-one, because
-click-through is the one he did not name and it belongs here. A row says what
-it is, whether we have it, who owns it, and the frame that will prove it.
+This is a living file and not a finished list: it starts with the behaviours
+the owner named and grows every time one is found, because a behaviour fixed in
+passing is a behaviour nobody can check later. The count is deliberately not
+stated here - the test checks the shape of each row, not how many there are.
+
+A row says what it is, whether we have it, who owns it, and the frame that will
+prove it.
 
 Statuses are the same vocabulary as docs/menubar-spec.md: `done` needs a frame,
 `built, unphotographed` means the code is in and no picture exists yet,
@@ -75,3 +79,21 @@ shell-level grab would also swallow Space while renaming a file or typing in a
 search field - which is the kind of fragile thing this project has already paid
 for twice. It stays `unverified` until someone presses Space in a real session
 and photographs the result.
+
+## More of the pointer, added as they were found
+
+| # | what | status | who | how it is photographed |
+| --- | --- | --- | --- | --- |
+| 22 | Resize a window from any edge or corner, the cursor changing on each | done by the platform, unphotographed | Mutter and GTK | a frame with the resize cursor on a corner |
+| 23 | Scrollbars that appear while scrolling and fade instead of sitting there | partial | GTK's overlay scrolling plus our theme | two frames, one mid-scroll with the bar, one after it faded |
+| 24 | The green button means full screen, with Tile Left and Tile Right beside it, and no window snapping anywhere | missing | ours, plus a Mutter setting | a frame of the green button's menu, and a frame showing a dragged window does not snap |
+| 25 | Cmd-Tab between applications, Cmd-backtick between one application's windows | missing | blocked on the Cmd keymap decision | two frames, the switcher open for each |
+| 26 | Mission Control, Spaces, and the gestures between them | done by the platform, unphotographed | GNOME's overview and Mutter | a frame of the overview and one of the workspace switcher |
+| 27 | Force Quit: a list of running applications with one that has stopped responding | missing | ours, no base | a frame of the dialog with an application listed |
+| 28 | Drag and drop between two applications | done by the platform, unphotographed | GTK's drag and drop | a frame mid-drag between two windows |
+| 29 | Double-click selects a word, triple-click selects a line, the caret behaving as it does on a Mac | done by the platform, unphotographed | GTK's text widgets | a frame with a word selected and the caret visible |
+| 30 | Rubber-band selection in the file manager | done by the application, unphotographed | GNOME Files | a frame with a selection rectangle over icons |
+| 31 | Tooltip delay, and menus that open with an animation rather than appearing | partial | GTK and GNOME's own menus | a frame with a tooltip up, and a clip of a menu opening |
+| 32 | Right-click on the desktop itself | done by the extension, unphotographed | ding | a frame of the desktop's own context menu |
+| 33 | The dock's right-click menu, its autohide, and the animation that brings it back | missing | ours | a frame of the dock's menu, and a clip of it returning |
+| 34 | An inactive window's buttons go grey and its title dims | partial | the GTK theme's backdrop state | two frames, the same window focused and not |
