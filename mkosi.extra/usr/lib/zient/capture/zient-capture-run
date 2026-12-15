@@ -145,6 +145,11 @@ stage "windows-at-login"
 # The first-run wizard owns the first session. Nothing is closed to photograph
 # it; it is simply what is on screen.
 stage "raise-wizard"
+# The store's own autostart entry fires 20 seconds after login, which can beat
+# this stage: run 118's wizard frame is the store. Close the store first, so the
+# wizard is what the camera sees; the open-store stage starts it again.
+pkill -f 'zient-store gui' 2>/dev/null || true
+sleep 2
 timeout 10 gdbus call --session --dest io.zient.FirstRun --object-path /io/zient/FirstRun \
     --method org.freedesktop.Application.Activate '{}' >/dev/null 2>&1
 sleep 3
