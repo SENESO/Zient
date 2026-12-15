@@ -337,6 +337,28 @@ if ! ls "$OUT_DIR"/*.png >/dev/null 2>&1; then
     say "WARNING: no photographs came out of the guest"
 fi
 
+# Every step, and whether its picture exists - and whether it is a picture at
+# all. A step that never ran leaves no error anywhere: it leaves an absence, and
+# three runs of "the step never ran" cost a day because the absence was read as
+# a success. Two names with one digest are one photograph, which means a step
+# caught the wrong state rather than a new one.
+say "capture steps:"
+pairs=$(mktemp)
+for expected in 0-boot.png 1-firstrun.png 2-desktop.png 3-files.png 5-store.png \
+                8-blur-over-window.png status-menu.png app-grid.png dock-magnified.png \
+                9-final-frame.png; do
+    if [ -s "$OUT_DIR/$expected" ]; then
+        digest=$(sha256sum "$OUT_DIR/$expected" | cut -c1-16)
+        say "  $expected: present, $(wc -c < "$OUT_DIR/$expected") bytes, $digest"
+        printf '%s %s\n' "$digest" "$expected" >> "$pairs"
+    else
+        say "  $expected: MISSING"
+    fi
+done
+sort "$pairs" | awk 'NF == 2 { if ($1 == last) printf "  DUPLICATE: %s is the same picture as %s\n", $2, prev; last = $1; prev = $2 }' \
+    | while IFS= read -r line; do say "$line"; done
+rm -f "$pairs"
+
 # The clip comes out of the share as a file. Eight frames are cut from it as
 # well: a video that will not decode still leaves a record of what moved.
 if [ -s "$OUT_DIR/6-motion.webm" ]; then
