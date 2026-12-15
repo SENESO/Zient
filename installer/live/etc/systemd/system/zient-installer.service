@@ -38,8 +38,13 @@ ExecStart=/usr/lib/zient/installer/zient-installer-autostart
 # The installer is the long part of the boot, and a oneshot unit that times out
 # would kill the window in front of the person using it.
 TimeoutStartSec=0
-StandardOutput=journal
-StandardError=journal
+# The console as well as the journal, because the console is the one channel
+# that reaches the host when the window is up and the install is stuck. Run 91's
+# serial log carried the kernel, systemd and the doctor, and not one line of
+# Calamares: its debug output went to a file inside the guest, and the unit sent
+# this script's stdout to the journal only.
+StandardOutput=journal+console
+StandardError=journal+console
 
 [Install]
 WantedBy=multi-user.target
