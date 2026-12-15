@@ -58,25 +58,38 @@ class TheSet(unittest.TestCase):
 
 
 class TheTheme(unittest.TestCase):
-    def test_the_theme_inherits_white_sur_then_adwaita(self):
-        # What we drew wins; what we did not draw comes from WhiteSur, and
-        # Adwaita is the last resort rather than the second one.
+    def test_the_theme_inherits_colloid_then_papirus(self):
+        # What we drew wins; what we did not draw comes from Colloid, then from
+        # Papirus, and Adwaita is the last resort rather than the second one.
+        # WhiteSur's icon theme is deliberately absent: it redraws Apple's icons
+        # and its GPL covers the author's work, not Apple's trade dress.
         index = (THEME / "index.theme").read_text(encoding="utf-8")
-        self.assertIn("Inherits=WhiteSur-dark,Adwaita,hicolor", index)
+        self.assertIn("Inherits=Colloid-Dark,Papirus-Dark,Adwaita,hicolor", index)
+        self.assertNotIn("WhiteSur", index)
 
     def test_every_category_directory_is_declared(self):
         index = (THEME / "index.theme").read_text(encoding="utf-8")
         for category in {c for c, _ in icons_build.ICONS.values()}:
             self.assertIn("[scalable/%s]" % category, index)
 
-    def test_the_desktop_uses_our_theme_which_inherits_white_sur(self):
-        # Selecting WhiteSur's theme directly dropped our applications' icons
-        # and filled the dock with one generic diamond (run 79). Ours wins,
-        # theirs fills the gaps.
+    def test_the_desktop_uses_our_theme_which_inherits_colloid(self):
+        # Selecting a parent theme directly dropped our applications' icons and
+        # filled the dock with one generic diamond (run 79). Ours wins, Colloid
+        # fills the gaps, Papirus catches what Colloid misses.
         override = OVERRIDE.read_text(encoding="utf-8")
         self.assertIn("icon-theme='Zient'", override)
         index = (ROOT / "mkosi.extra/usr/share/icons/Zient/index.theme").read_text(encoding="utf-8")
-        self.assertIn("Inherits=WhiteSur-dark,Adwaita,hicolor", index)
+        self.assertIn("Inherits=Colloid-Dark,Papirus-Dark,Adwaita,hicolor", index)
+        # The theme it inherits is fetched at build time, pinned by version and
+        # checksum: vendoring it cost 52 MB of repository for a theme that is
+        # not packaged in Ubuntu.
+        provenance = (ROOT / "tools/colloid/README.md").read_text(encoding="utf-8")
+        self.assertIn("SHA-256", provenance)
+        self.assertIn("2026-08-10", provenance)
+        self.assertTrue((ROOT / "tools/colloid/install.sh").is_file())
+        self.assertTrue((ROOT / "tools/colloid/LICENSE").is_file())
+        self.assertTrue((ROOT / "mkosi.conf.d/20-packages-desktop.conf").read_text(
+            encoding="utf-8").count("papirus-icon-theme") == 1)
 
     def test_the_generator_is_idempotent(self):
         """Running it twice must not rewrite files; drift means someone edited output."""

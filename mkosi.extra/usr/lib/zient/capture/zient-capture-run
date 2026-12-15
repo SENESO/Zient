@@ -283,6 +283,31 @@ while [ "$waited" -lt 60 ] && [ ! -f "$SHARE/shot-files-drawn.done" ]; do
 done
 echo "== files-drawn photographed after ${waited}s" >> "$SHARE/capture-waits.txt" 2>/dev/null || true
 
+# A folder full of file types nobody thought about, and a couple of programs
+# nobody thought about. The icon chain is Zient -> Colloid -> Papirus ->
+# hicolor, and the thing that can go wrong silently is a blank box where a mime
+# type should be: no error, no log line, just a grey rectangle in the picture.
+# This stage is the test for that, and it costs one folder and one window.
+stage "odd-types"
+ODD="$HOME/Odd files"
+mkdir -p "$ODD"
+for name in report.qxp photo.heic archive.7z sheet.parquet drawing.dwg \
+            track.flac book.epub model.stl font.woff2 calendar.ics \
+            bundle.tar.zst notes.md data.hdf5 scan.tiff map.osm; do
+    [ -f "$ODD/$name" ] || printf 'zient\n' > "$ODD/$name"
+done
+pkill -f '^nautilus' 2>/dev/null || true
+sleep 2
+nautilus --new-window "$ODD" >>"$SHARE/nautilus.txt" 2>&1 &
+sleep 10
+stage "odd-drawn"
+waited=0
+while [ "$waited" -lt 60 ] && [ ! -f "$SHARE/shot-odd-drawn.done" ]; do
+    sleep 1
+    waited=$((waited + 1))
+done
+echo "== odd-drawn photographed after ${waited}s" >> "$SHARE/capture-waits.txt" 2>/dev/null || true
+
 # The blur smoke test: the four states a compositor effect can break.
 stage "blur-smoke"
 gnome-extensions info blur-my-shell@aunetx 2>&1 | head -2 >> "$STAGE"

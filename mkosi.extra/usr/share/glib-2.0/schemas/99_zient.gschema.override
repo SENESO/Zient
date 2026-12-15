@@ -19,11 +19,12 @@ primary-color='#0B0E17'
 # usr/share/zient/vendor/whitesur/PROVENANCE.md), with our colour tokens and our
 # own surfaces appended to it.
 #
-# The icon and cursor themes are ours by name and WhiteSur's by inheritance:
-# Zient inherits WhiteSur-dark, so an icon we drew is used and an icon we did
-# not draw falls through to WhiteSur's. Selecting WhiteSur's theme directly
-# instead dropped our applications' icons and filled the dock with one generic
-# diamond - the picture in run 79.
+# The icon theme is ours by name: Zient inherits Colloid-Dark, which inherits
+# Papirus-Dark, which inherits hicolor. An icon we drew is used first, a real
+# program's own icon comes from its package, and anything else resolves to a
+# drawn icon rather than a blank box. Neither Colloid nor Papirus is derived
+# from Apple's artwork; WhiteSur's icon theme is deliberately not used, because
+# it redraws Apple's icons.
 gtk-theme='WhiteSur-Dark'
 icon-theme='Zient'
 cursor-theme='Zient'

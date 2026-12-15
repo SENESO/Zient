@@ -256,9 +256,14 @@ def build():
         "[Icon Theme]\n"
         "Name=Zient\n"
         "Comment=Zient's own icons\n"
-        # Our icons win, WhiteSur fills the gaps: the theme this one inherits
-        # carries the application and folder icons we do not draw.
-        "Inherits=WhiteSur-dark,Adwaita,hicolor\n"
+        # Our icons win, Colloid fills the gaps: the theme this one inherits
+        # carries the folders, mime types and generic symbols we do not draw.
+        # Colloid is GPL-3.0 and vendored in tools/colloid; Papirus is GPL-3.0
+        # and comes from the archive, so the chain ends in a complete set rather
+        # than a blank box. WhiteSur's icon theme is deliberately not used,
+        # because it redraws Apple's icons and the GPL covers the author's work,
+        # not Apple's trade dress.
+        "Inherits=Colloid-Dark,Papirus-Dark,Adwaita,hicolor\n"
         "Directories=%s\n\n" % ",".join("scalable/" + c for c in categories)
     ) + "".join(
         "[scalable/%s]\nSize=16\nMinSize=16\nMaxSize=512\nType=Scalable\nContext=%s\n\n"
