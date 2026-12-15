@@ -177,6 +177,11 @@ sleep 2
 timeout 10 gdbus call --session --dest io.zient.Store --object-path /io/zient/Store \
     --method org.freedesktop.Application.Activate '{}' 2>>"$SHARE/trace.txt" || true
 sleep 3
+# Nothing else on the desktop for the store's picture. Run 112's frame has the
+# file manager's folder names sitting in the gaps between the cards: that is a
+# photograph of two windows, not of the store.
+pkill -f nautilus 2>/dev/null || true
+sleep 2
 pgrep -af zient-store >> "$SHARE/windows.txt" 2>>"$SHARE/trace.txt"
 { echo "== after-store"; windows; } >> "$SHARE/windows.txt" 2>>"$SHARE/trace.txt"
 shot 4-window.png

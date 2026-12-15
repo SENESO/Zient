@@ -125,6 +125,15 @@ def stylesheet(document, mode="light"):
         "  box-shadow: %s;" % elevation["e128"],
         "}",
         "",
+        # The window is glass; what sits on it is not. A translucent window over
+        # another application's text puts that text in the gaps between the
+        # cards, which is what run 112's frame shows. The sidebar stays vibrant,
+        # the content pane does not.
+        ".zient-content-pane {",
+        "  background-image: none;",
+        "  background-color: @zient-content-tint;",
+        "}",
+        "",
         # The card's action is the card itself. The word appears when the card is
         # pointed at, or reached with the keyboard, so twelve cards in a grid do
         # not read as twelve identical buttons.
@@ -695,6 +704,15 @@ def overrides(document, mode="light"):
         "}",
         ".zient-card:hover {",
         "  box-shadow: %s;" % elevation["e128"],
+        "}",
+        "",
+        # The window is glass; what sits on it is not. A translucent window over
+        # another application's text puts that text in the gaps between the
+        # cards, which is what run 112's frame shows. The sidebar stays vibrant,
+        # the content pane does not.
+        ".zient-content-pane {",
+        "  background-image: none;",
+        "  background-color: @zient-content-tint;",
         "}",
         "",
         # The card's action is the card itself. The word appears when the card is

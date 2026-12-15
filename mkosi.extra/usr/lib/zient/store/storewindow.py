@@ -377,6 +377,7 @@ def run(argv=None, catalog_path=None, page=None):
             flow.set_row_spacing(12)
             flow.set_column_spacing(12)
             grid_scroll = Gtk.ScrolledWindow()
+            grid_scroll.add_css_class("zient-content-pane")
             grid_scroll.set_child(flow)
             stack.add_named(grid_scroll, "cards")
 
@@ -386,6 +387,7 @@ def run(argv=None, catalog_path=None, page=None):
             detail_box.set_margin_start(18)
             detail_box.set_margin_end(18)
             detail_scroll = Gtk.ScrolledWindow()
+            detail_scroll.add_css_class("zient-content-pane")
             detail_scroll.set_child(detail_box)
             stack.add_named(detail_scroll, "detail")
 
@@ -459,6 +461,7 @@ def run(argv=None, catalog_path=None, page=None):
             extra.set_margin_start(18)
             extra.set_margin_end(18)
             extra_scroll = Gtk.ScrolledWindow()
+            extra_scroll.add_css_class("zient-content-pane")
             extra_scroll.set_child(extra)
             stack.add_named(extra_scroll, "extra")
 
@@ -510,11 +513,6 @@ def run(argv=None, catalog_path=None, page=None):
                     # which made the store read as a table rather than as a shelf. The
                     # card is the button now, and the word appears on hover.
                     box = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=12)
-                    # 220 rather than 260: with the card's own padding, three
-                    # columns fit in the window the store opens at, so twelve apps
-                    # are four rows and the last row is not under the window's
-                    # bottom edge, which is what run 111's frame shows.
-                    box.set_size_request(220, -1)
 
                     tile = Gtk.Image.new_from_icon_name(card["icon"])
                     tile.set_pixel_size(44)
@@ -540,6 +538,11 @@ def run(argv=None, catalog_path=None, page=None):
                     box.append(action)
 
                     target = Gtk.Button()
+                    # The width goes on the button, because the button is what the
+                    # flow box measures: the request used to sit on the box inside
+                    # it, and the button's own padding pushed three columns over
+                    # the pane's width, so the grid stayed at two.
+                    target.set_size_request(220, -1)
                     target.add_css_class("zient-card")
                     target.set_valign(Gtk.Align.CENTER)
                     target.set_child(box)

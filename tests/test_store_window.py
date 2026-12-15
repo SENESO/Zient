@@ -476,3 +476,21 @@ class TheCardGrid(unittest.TestCase):
 
     def test_the_blur_stage_asks_the_window_to_fill_the_screen(self):
         self.assertIn('Gio.SimpleAction.new("maximize", None)', self.SOURCE)
+
+
+class TheContentPane(unittest.TestCase):
+    """Run 112's frame: the file manager's folder names sat in the gaps between
+    the cards, because the whole window was glass."""
+
+    SOURCE = (STORE_DIR / "storewindow.py").read_text(encoding="utf-8")
+
+    def test_the_cards_sit_on_an_opaque_surface(self):
+        self.assertEqual(self.SOURCE.count('add_css_class("zient-content-pane")'), 3)
+        for name in ("zient-overrides-dark.css", "zient-overrides-light.css"):
+            css = (ROOT / "mkosi.extra/etc/gtk-4.0" / name).read_text(encoding="utf-8")
+            self.assertIn(".zient-content-pane {", css, name)
+
+    def test_the_card_width_is_asked_for_on_the_button(self):
+        # The flow box measures the button, not the box inside it.
+        self.assertIn("target.set_size_request(220, -1)", self.SOURCE)
+        self.assertNotIn("box.set_size_request(220, -1)", self.SOURCE)

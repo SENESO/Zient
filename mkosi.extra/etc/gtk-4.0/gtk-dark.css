@@ -38,6 +38,7 @@
 @define-color zient-card-tint rgba(22,27,38,0.92);
 @define-color zient-sidebar-tint rgba(26,32,45,0.72);
 @define-color zient-count-bg rgba(255,255,255,0.08);
+@define-color zient-content-tint rgba(11,14,23,0.94);
 
 /* One family, one scale. Nothing else is a text style. */
 * { font-family: Inter, "Inter Variable", "Inter Display", "IBM Plex Sans Arabic", "Noto Sans Arabic", sans-serif; }
@@ -93,6 +94,11 @@ headerbar.zient-header {
 .zient-card:hover {
   transform: translateY(-2px);
   box-shadow: 0 24px 64px rgba(0,0,0,0.28), 0 8px 20px rgba(0,0,0,0.12);
+}
+
+.zient-content-pane {
+  background-image: none;
+  background-color: @zient-content-tint;
 }
 
 .zient-card-action {

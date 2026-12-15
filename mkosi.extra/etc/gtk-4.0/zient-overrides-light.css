@@ -32,6 +32,7 @@
 @define-color zient-card-tint rgba(255,255,255,0.92);
 @define-color zient-sidebar-tint rgba(240,237,231,0.82);
 @define-color zient-count-bg rgba(0,0,0,0.06);
+@define-color zient-content-tint rgba(251,249,246,0.94);
 @define-color zient-window-control-glyph #241C16;
 @define-color zient-window-control-close #FF625A;
 @define-color zient-window-control-minimize #F6BD43;
@@ -82,6 +83,11 @@ headerbar.zient-header .title, headerbar.zient-header label { color: @zient-text
 }
 .zient-card:hover {
   box-shadow: 0 24px 64px rgba(0,0,0,0.28), 0 8px 20px rgba(0,0,0,0.12);
+}
+
+.zient-content-pane {
+  background-image: none;
+  background-color: @zient-content-tint;
 }
 
 .zient-card-action {
