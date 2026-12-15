@@ -217,6 +217,17 @@ def load_theme_above_everything(Gio, Gtk, Gdk):
         provider.load_from_path(str(path))
         Gtk.StyleContext.add_provider_for_display(
             display, provider, Gtk.STYLE_PROVIDER_PRIORITY_USER)
+        # Our own rules as well, at the same priority and after the theme: the
+        # theme's own scrolledwindow rule was outranking .zient-content-pane at
+        # theme priority, which is why run 114's grid still showed the window
+        # behind it.
+        overrides = Path("/etc/gtk-4.0/zient-overrides-%s.css" % ("dark" if wants_dark(scheme) else "light"))
+        if overrides.exists():
+            ours = Gtk.CssProvider()
+            ours.load_from_path(str(overrides))
+            Gtk.StyleContext.add_provider_for_display(
+                display, ours, Gtk.STYLE_PROVIDER_PRIORITY_USER)
+            print("ZIENT-THEME %s at user priority" % overrides, file=sys.stderr)
         print("ZIENT-THEME %s at user priority" % path, file=sys.stderr)
         return True
     print("ZIENT-THEME no stylesheet for %r %r" % (name, variant), file=sys.stderr)
@@ -370,12 +381,17 @@ def run(argv=None, catalog_path=None, page=None):
             stack = Gtk.Stack()
             split.set_end_child(stack)
 
-            flow = Gtk.FlowBox()
-            flow.set_selection_mode(Gtk.SelectionMode.NONE)
-            flow.set_max_children_per_line(4)
-            flow.set_min_children_per_line(2)
+            # A grid with three columns, not a flow box. The flow box decides how
+            # many fit from the width it measures, and in run 112 and run 114 it
+            # measured two in a pane that holds three, whatever the card asked
+            # for; the shelf is three wide by design, so it is three wide here.
+            flow = Gtk.Grid()
+            flow.set_column_homogeneous(True)
             flow.set_row_spacing(12)
             flow.set_column_spacing(12)
+            flow.set_margin_top(4)
+            flow.set_margin_bottom(4)
+            flow.zient_columns = 3
             grid_scroll = Gtk.ScrolledWindow()
             grid_scroll.add_css_class("zient-content-pane")
             grid_scroll.set_child(flow)
@@ -506,6 +522,7 @@ def run(argv=None, catalog_path=None, page=None):
                 set_title(section_names.get(state["section"], _("All apps")))
                 while (child := flow.get_first_child()) is not None:
                     flow.remove(child)
+                placed = 0
                 for card in storeview.cards(catalog, state["section"], state["term"] or None):
                     # A macOS App Store card is one click target: the tile, the name
                     # and the action belong to the same thing. Run 109's frame had a
@@ -548,7 +565,9 @@ def run(argv=None, catalog_path=None, page=None):
                     target.set_child(box)
                     target.set_tooltip_text(_("Open the details for %s") % card["title"])
                     target.connect("clicked", lambda _b, app_id=card["id"]: show_detail(app_id))
-                    flow.append(target)
+                    flow.attach(target, placed % flow.zient_columns,
+                                placed // flow.zient_columns, 1, 1)
+                    placed += 1
 
             def on_search(entry):
                 state["term"] = entry.get_text()
