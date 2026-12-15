@@ -118,12 +118,18 @@ client.close()
 PY
 }
 
+# The variables here are local and named apart from the loop's, because `name`
+# in the loop is the stage's name and this function was overwriting it: after
+# the picture was taken, `name` held "stage-2-desktop.png.png", so every check
+# that compared it against a stage - the copy under the plain name, the store's
+# copy, and the control centre's click - quietly stopped matching. Three runs
+# of "the step never ran" came from this one line.
 shot() {
-    name=$1
-    retry=${2:-6}
-    wait=${3:-10}
-    "$HERE/vm-screenshot.sh" --wait "$wait" --retry "$retry" "$MON" "$OUT_DIR/$name" || {
-        say "WARNING: $name never drew; keeping the last frame and moving on"
+    local shot_name=$1
+    local shot_retry=${2:-6}
+    local shot_wait=${3:-10}
+    "$HERE/vm-screenshot.sh" --wait "$shot_wait" --retry "$shot_retry" "$MON" "$OUT_DIR/$shot_name" || {
+        say "WARNING: $shot_name never drew; keeping the last frame and moving on"
         return 1
     }
 }
