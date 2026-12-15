@@ -57,7 +57,31 @@ def background(artwork):
     if not counts:
         return (0x1E, 0x1E, 0x1E, 255)
     key = max(counts, key=counts.get)
-    return (key[0] * 16 + 8, key[1] * 16 + 8, key[2] * 16 + 8, 255)
+    return darkened((key[0] * 16 + 8, key[1] * 16 + 8, key[2] * 16 + 8))
+
+
+# The guard. A logo whose dominant colour is near-white - a white envelope, a
+# white page - would otherwise become a white plate on a dark desktop, with a
+# white glyph lost inside it. A colour that cannot hold a white mark is scaled
+# towards black until it can: 3:1 against white, the same rule our own plates
+# are tested against.
+CONTRAST_FLOOR = 0.30
+
+
+def _luminance(colour):
+    def channel(value):
+        value = value / 255.0
+        return value / 12.92 if value <= 0.03928 else ((value + 0.055) / 1.055) ** 2.4
+
+    return 0.2126 * channel(colour[0]) + 0.7152 * channel(colour[1]) + 0.0722 * channel(colour[2])
+
+
+def darkened(colour, floor=CONTRAST_FLOOR):
+    """Scale a colour towards black until white stays readable on it."""
+    red, green, blue = colour
+    while _luminance((red, green, blue)) > floor and max(red, green, blue) > 0:
+        red, green, blue = int(red * 0.85), int(green * 0.85), int(blue * 0.85)
+    return (red, green, blue, 255)
 
 
 def plate(artwork, size=iconplate.CANVAS):
