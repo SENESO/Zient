@@ -79,7 +79,7 @@ before anyone plans around it.
 | Feature | Status | Base | Note |
 | --- | --- | --- | --- |
 | A file manager with a sidebar | missing | Nautilus | In the image; never photographed drawing a window. |
-| Quick Look on Space | missing | gnome-sushi | Already in the image; the work is the Space binding and the window's shape. |
+| Quick Look on Space | unverified | gnome-sushi | Nautilus calls gnome-sushi when Space is pressed, so the package is now in the image and the behaviour is the file manager opening. No frame has shown it. |
 | Column view | missing | ours, no base | Nautilus dropped it. Dolphin has one; porting it is a project. |
 | Icon, list and gallery views | unverified | Nautilus | Icon and list exist; not seen. |
 | Tags | missing | ours over Nautilus xattrs | Ours. |
