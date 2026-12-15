@@ -404,9 +404,9 @@ def run(argv=None, catalog_path=None, page=None):
             # tiles of identical size and weight under no headings at all, which
             # gives the eye nowhere to land and reads as a list of files. This
             # is one thing put forward, then rows under headings.
-            flow = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8)
-            flow.set_margin_top(12)
-            flow.set_margin_bottom(24)
+            flow = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6)
+            flow.set_margin_top(10)
+            flow.set_margin_bottom(12)
             flow.set_margin_start(16)
             flow.set_margin_end(16)
             grid_scroll = Gtk.ScrolledWindow()
@@ -551,8 +551,8 @@ def run(argv=None, catalog_path=None, page=None):
                 """
                 box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6)
                 if role == "hero":
-                    top = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=14)
-                    top.append(card_tile(card, 88))
+                    top = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=12)
+                    top.append(card_tile(card, 72))
                     text = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2)
                     text.set_valign(Gtk.Align.CENTER)
                     text.set_hexpand(True)
@@ -574,7 +574,7 @@ def run(argv=None, catalog_path=None, page=None):
                     top.append(details)
                     box.append(top)
                     summary = Gtk.Label(label=card["summary"], xalign=0, wrap=True)
-                    summary.set_lines(3)
+                    summary.set_lines(2)
                     summary.set_ellipsize(Pango.EllipsizeMode.END)
                     box.append(summary)
                     # The card is as tall as the column beside it, and the
@@ -583,7 +583,7 @@ def run(argv=None, catalog_path=None, page=None):
                     # as room around the app rather than as a hole under it.
                     box.set_valign(Gtk.Align.CENTER)
                 else:
-                    box.append(card_tile(card, 40))
+                    box.append(card_tile(card, 32))
                     name = Gtk.Label(label=card["title"], xalign=0)
                     name.add_css_class("heading")
                     name.set_ellipsize(Pango.EllipsizeMode.END)
@@ -631,8 +631,8 @@ def run(argv=None, catalog_path=None, page=None):
                 for row_data in rows:
                     heading = Gtk.Label(label=row_data["name"], xalign=0)
                     heading.add_css_class("title-2")
-                    heading.set_margin_top(16)
-                    heading.set_margin_bottom(2)
+                    heading.set_margin_top(10)
+                    heading.set_margin_bottom(0)
                     flow.append(heading)
                     line = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=12)
                     line.set_homogeneous(True)
@@ -762,6 +762,23 @@ def run(argv=None, catalog_path=None, page=None):
             # Wayland gives no way to move or resize another application's
             # window, so the application is asked, through an environment
             # variable that nothing in a normal session sets.
+            # The window is as tall as its content, so the home page ends on a
+            # row boundary instead of cutting one at the bottom edge, and the
+            # dock stays clear of the window. A fixed height was what put the
+            # last row under the window's edge in run 124. The ceiling is the
+            # room the screen has, and it still applies: a content taller than
+            # that scrolls, as it has to.
+            try:
+                head = header.measure(Gtk.Orientation.VERTICAL, width)[1]
+                pane = split.get_position() or 240
+                body = flow.measure(Gtk.Orientation.VERTICAL, max(240, width - pane))[1]
+                height = int(min(height, max(420, head + body)))
+                _trace("content height %d (head %d body %d) -> window %dx%d" % (
+                    head + body, head, body, width, height))
+            except Exception as error:  # noqa: BLE001 - the trace is the point
+                _trace("content height failed: %r" % error)
+            window.set_default_size(width, height)
+
             _trace("presenting the window")
             intended_size = (width, height)
 
