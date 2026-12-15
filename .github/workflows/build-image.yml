@@ -264,7 +264,37 @@ jobs:
           # measured a minute ago: asking for exactly what exists fails the
           # build when a single gigabyte moves in between, which is what run 36
           # died of. The measurement above stays published as a fact.
-          sudo tools/build-image.sh 2>&1 | tee mkosi-build.log
+          # mkosi deletes its workspace when the build ends, so the tree that
+          # repart refused to fit does not exist by the time the always()
+          # publish step runs - the first attempt at this measured nothing for
+          # exactly that reason. So the build runs in the background and the
+          # tree is sampled while it is alive; the last sample before the build
+          # died is the measurement. Each sample is one short-lived sudo, so
+          # nothing is left running when the loop ends.
+          sample_tree() {
+            sudo sh -c 'for w in /var/tmp/mkosi-workspace-* /root/.cache/mkosi/mkosi-workspace-*; do
+                [ -d "$w/root" ] || continue
+                { printf "workspace %s\n" "$w"
+                  du -x -m -d1 "$w/root" 2>/dev/null | sort -rn | head -20
+                  printf "\nvar/cache/apt/archives and var/lib/apt/lists\n"
+                  du -x -m -s "$w/root/var/cache/apt/archives" "$w/root/var/lib/apt/lists" 2>/dev/null
+                } > ci-facts/rootfs-du.txt.sample
+                mv ci-facts/rootfs-du.txt.sample ci-facts/rootfs-du.txt
+            done' || true
+          }
+          ( sudo tools/build-image.sh 2>&1 | tee mkosi-build.log; echo "$?" > ci-facts/build-exit.txt ) &
+          build_pid=$!
+          while kill -0 "$build_pid" 2>/dev/null; do
+            sample_tree
+            sleep 20
+          done
+          wait "$build_pid" || true
+          sample_tree
+          build_code=$(cat ci-facts/build-exit.txt 2>/dev/null || echo 1)
+          if [ "$build_code" != 0 ]; then
+            printf '::error::build-image.sh exited %s; the tree it built was sampled while it ran\n' "$build_code"
+            exit "$build_code"
+          fi
           mark "done: build"
           ls -l mkosi.output/ > ci-facts/image.txt 2>&1 || printf 'mkosi.output is empty\n' > ci-facts/image.txt
 
