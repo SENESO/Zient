@@ -395,14 +395,21 @@ echo "== store-drawn photographed after ${waited}s" >> "$SHARE/store-window.txt"
 # which is how a band that should not exist survived three frames.
 stage "compare"
 compare_out="$SHARE/compare-store.png"
-if [ -s "$SHARE/5-store.png" ] && [ -x /usr/lib/zient/capture/zient-compare ]; then
+# The host's fallback path publishes the same frame under a prefixed name when
+# the guest could not take it itself. The comparison keys on the frame, not on
+# who took it: run 195's publish had fallback-5-store.png and no 5-store.png, so
+# the comparison skipped in silence and the run had a frame and no proof beside
+# it. Whichever name holds the frame is the one compared.
+store_frame="$SHARE/5-store.png"
+[ -s "$store_frame" ] || store_frame="$SHARE/fallback-5-store.png"
+if [ -s "$store_frame" ] && [ -x /usr/lib/zient/capture/zient-compare ]; then
     # The window's own size, not a rectangle typed by hand: the crop is cut
     # from what the store says its window is, and the origin is found in the
     # frame by the sidebar's fill. Both halves are scaled to one width, and the
     # theme is printed in each label, so a light reference never sits beside a
     # dark frame.
     /usr/lib/zient/capture/zient-compare \
-        --frame "$SHARE/5-store.png" --geometry "$SHARE/store-geometry.txt" \
+        --frame "$store_frame" --geometry "$SHARE/store-geometry.txt" \
         --reference /usr/share/zient/reference/finder-window.png \
         --label "ours: the store window" \
         --reference-label "reference: macOS 27 Golden Gate Finder" \
@@ -411,8 +418,13 @@ if [ -s "$SHARE/5-store.png" ] && [ -x /usr/lib/zient/capture/zient-compare ]; t
         && stage "compare-store-done" \
         || { echo "== comparison failed" >> "$SHARE/compare.txt"; stage "MISSING compare-store.png"; }
 else
-    echo "== no store frame to compare" >> "$SHARE/compare.txt"
+    # Neither name holds a frame. The comparison is mandatory, so this is a
+    # failure rather than a skip: a run whose store frame never arrived must not
+    # report itself green with nothing beside it to look at.
+    echo "== no store frame under 5-store.png or fallback-5-store.png, so there" \
+        "is nothing to compare" >> "$SHARE/compare.txt"
     stage "MISSING compare-store.png"
+    compare_failed=yes
 fi
 
 # The blur proof, without changing any setting: the dock floats over a window
@@ -519,3 +531,9 @@ systemctl suspend 2>&1 >> "$STAGE"
 stage "resumed $(uptime 2>&1)"
 
 stage "done"
+# A comparison that could not be made fails the capture, so the job goes red
+# with the reason instead of publishing a frame with no proof beside it.
+if [ "${compare_failed:-no}" = yes ]; then
+    echo "zient: the comparison could not be made (see compare.txt)" >&2
+    exit 1
+fi

@@ -275,6 +275,12 @@ class TheWindowBehaviour(unittest.TestCase):
     def test_it_refuses_to_shrink_below_its_minimum(self):
         self.assertIn("window.set_size_request(560, 360)", self.WINDOW)
 
+    def test_the_comparison_finds_the_fallback_frame_and_fails_without_one(self):
+        runner = (ROOT / "mkosi.extra/usr/lib/zient/capture/zient-capture-run").read_text(encoding="utf-8")
+        self.assertIn('fallback-5-store.png', runner)
+        self.assertIn('compare_failed=yes', runner)
+        self.assertIn('if [ "${compare_failed:-no}" = yes ]', runner)
+
     def test_the_comparison_refuses_to_mix_themes(self):
         script = (ROOT / "mkosi.extra/usr/lib/zient/capture/zient-compare").read_text(encoding="utf-8")
         self.assertIn("--allow-theme-mismatch", script)
