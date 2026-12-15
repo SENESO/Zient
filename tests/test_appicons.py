@@ -232,6 +232,31 @@ class TheMaskerSaysWhatItDid(unittest.TestCase):
         self.assertEqual(result.returncode, 1, result.stdout)
         self.assertIn("nothing was masked", result.stdout)
 
+    def test_a_missing_renderer_stops_with_the_package_named(self):
+        """No rsvg-convert means no icon, and the log says which package.
+
+        The masker draws SVG through librsvg because that is what GTK draws
+        with, so a missing renderer is a stop, not a fallback to another
+        engine. It used to call sys.exit() from inside render(), which made the
+        path impossible to test; it raises now, and main() turns that into the
+        message and the exit status checked here.
+        """
+        import os
+        import subprocess
+        import tempfile
+
+        with tempfile.TemporaryDirectory() as icons, tempfile.TemporaryDirectory() as out:
+            (pathlib.Path(icons) / "probe.svg").write_text(
+                '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16">'
+                '<rect width="16" height="16" fill="#0a84ff"/></svg>', encoding="utf-8")
+            result = subprocess.run(
+                [sys.executable, str(self.MASKER), "--icons", icons, "--pixmaps", icons,
+                 "--out", out, "probe"],
+                stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True,
+                env=dict(os.environ, PATH=""))
+        self.assertEqual(result.returncode, 1, result.stdout)
+        self.assertIn("librsvg2-bin", result.stdout)
+
     def test_the_count_is_printed(self):
         text = self.MASKER.read_text(encoding="utf-8")
         self.assertIn("masked %d icons into %s", text)
