@@ -495,8 +495,8 @@ def stylesheet(document, mode="light"):
         # the pane's edges. A grey bar across the full width is a Windows list.
         "  background-color: alpha(@zient-accent, 0.22);",
         "  color: @zient-accent;",
-        "  box-shadow: inset %s 0 0 @zient-accent, %s;"
-        % ("%dpx" % space["unit"], elevation["e1"]),
+        # No accent stripe: macOS marks the row with the tinted capsule alone.
+        "  box-shadow: none;",
         "}",
         "list.boxed-list {",
         "  background-image: none;",

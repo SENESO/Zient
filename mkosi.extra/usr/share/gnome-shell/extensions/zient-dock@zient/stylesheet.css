@@ -10,7 +10,7 @@
    it is dimmed to a suggestion rather than a word. */
 .zient-dock {
   background-color: rgba(18, 22, 31, 0.84);
-  border: 1px solid rgba(255, 255, 255, 0.12);
+  border: none;
   border-radius: 22px;
   padding: 8px 12px;
   box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45);
