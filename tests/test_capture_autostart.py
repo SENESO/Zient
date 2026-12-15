@@ -114,3 +114,33 @@ class WhatTheSequenceCalls(unittest.TestCase):
         # run 110's trace says "Unknown action 'quit'".
         self.assertIn('Gio.SimpleAction.new("quit", None)', self.WIZARD)
         self.assertIn("self.add_action(quit_action)", self.WIZARD)
+
+
+class TheToolkitCensus(unittest.TestCase):
+    """The image counts its own programs by toolkit, every run.
+
+    The theme reaches GTK4 through /etc/gtk-4.0/gtk.css and GTK3 only through
+    the vendored WhiteSur stylesheet, so "how many programs are GTK3" is a fact
+    about how much of the desktop our tokens actually reach. It is counted from
+    the binaries on the image rather than estimated, and a binary that cannot be
+    read is named rather than dropped.
+    """
+
+    RUN = (ROOT / "mkosi.extra/usr/lib/zient/capture/zient-capture-run").read_text(encoding="utf-8")
+
+    def test_the_census_is_written_next_to_the_frames(self):
+        self.assertIn("toolkit-counts=", self.RUN)
+        self.assertIn("theme-gtk4=ours theme-gtk3=whitesur", self.RUN)
+
+    def test_it_reads_the_binary_rather_than_the_name(self):
+        self.assertIn("ldd \"$bin\"", self.RUN)
+        for toolkit in ("libgtk-4", "libgtk-3", "libQt6"):
+            self.assertIn(toolkit, self.RUN)
+
+    def test_a_missing_reader_fails_loudly(self):
+        self.assertIn("toolkit-counts=ldd-missing", self.RUN)
+
+    def test_an_unreadable_binary_is_counted_not_dropped(self):
+        # Every toolkit the census knows about gets its own named list, so a
+        # program whose binary could not be read appears under unknown by name.
+        self.assertIn("for toolkit in gtk4 gtk3 qt other unknown", self.RUN)

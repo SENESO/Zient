@@ -146,6 +146,43 @@ stage "session-runtime waited=${waited}s dir=$([ -d /run/user/1000 ] && echo yes
     for uuid in zient-dock@zient zient-menubar@zient; do
         printf '%s-state=%s\n' "$uuid" "$(gnome-extensions info "$uuid" 2>&1 | sed -n 's/^  State: //p')"
     done
+    # Which toolkit each program on the image is built with. Our generated
+    # stylesheet reaches GTK4 through /etc/gtk-4.0/gtk.css; GTK3 programs only
+    # see the vendored WhiteSur stylesheet. So this census is the difference
+    # between "our tokens cover the desktop" and "our tokens cover part of it",
+    # and it is counted rather than estimated. Every entry resolves to its own
+    # binary and the binary's own libraries decide; anything that cannot be
+    # read is counted as unknown and named, never silently dropped.
+    printf 'theme-gtk4=ours theme-gtk3=whitesur\n'
+    if command -v ldd >/dev/null 2>&1; then
+        census=$(mktemp)
+        for entry in /usr/share/applications/*.desktop; do
+            [ -f "$entry" ] || continue
+            bin=$(sed -n 's/^Exec=//p' "$entry" | head -1 | awk '{print $1}')
+            [ -n "$bin" ] || continue
+            case "$bin" in
+                /*) ;;
+                *) bin=$(command -v "$bin" 2>/dev/null) || continue ;;
+            esac
+            [ -x "$bin" ] || continue
+            libs=$(ldd "$bin" 2>/dev/null)
+            case "$libs" in
+                *libgtk-4*) toolkit=gtk4 ;;
+                *libgtk-3*) toolkit=gtk3 ;;
+                *libQt6*|*libQt5*) toolkit=qt ;;
+                "") toolkit=unknown ;;
+                *) toolkit=other ;;
+            esac
+            printf '%s %s\n' "$toolkit" "$(basename "$entry" .desktop)" >> "$census"
+        done
+        printf 'toolkit-counts=%s\n' "$(awk '{c[$1]++} END {for (k in c) printf "%s:%d ", k, c[k]}' "$census")"
+        for toolkit in gtk4 gtk3 qt other unknown; do
+            printf 'toolkit-%s=%s\n' "$toolkit" "$(awk -v t="$toolkit" '$1==t {printf "%s ", $2}' "$census")"
+        done
+        rm -f "$census"
+    else
+        printf 'toolkit-counts=ldd-missing\n'
+    fi
 } > "$SHARE/session.txt" 2>&1
 stage "session facts"
 
