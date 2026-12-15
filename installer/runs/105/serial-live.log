@@ -1,0 +1,1358 @@
+[2J[001;001H[=3h[2J[001;001H[2J[001;001H[8;042;160t[2J[001;001H[2J[001;001H[8;056;240t[2J[001;001HBdsDxe: loading Boot0002 "UEFI QEMU DVD-ROM QM00001 " from PciRoot(0x0)/Pci(0x1F,0x2)/Sata(0x0,0xFFFF,0x0)
+BdsDxe: starting Boot0002 "UEFI QEMU DVD-ROM QM00001 " from PciRoot(0x0)/Pci(0x1F,0x2)/Sata(0x0,0xFFFF,0x0)
+[0m[30m[40m[2J[001;001H[0m[37m[40m[002;070HGNU GRUB  version 2.14
+
+[004;002H┌────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┐[005;002H│[005;159H│[006;002H│[006;159H│[007;002H│[007;159H│[008;002H│[008;159H│[009;002H│[009;159H│[010;002H│[010;159H│[011;002H│[011;159H│[012;002H│[012;159H│[013;002H│[013;159H│[014;002H│[014;159H│[015;002H│[015;159H│[016;002H│[016;159H│[017;002H│[017;159H│[018;002H│[018;159H│[019;002H│[019;159H│[020;002H│[020;159H│[021;002H│[021;159H│[022;002H│[022;159H│[023;002H│[023;159H│[024;002H│[024;159H│[025;002H│[025;159H│[026;002H│[026;159H│[027;002H│[027;159H│[028;002H│[028;159H│[029;002H│[029;159H│[030;002H│[030;159H│[031;002H│[031;159H│[032;002H│[032;159H│[033;002H│[033;159H│[034;002H│[034;159H│[035;002H│[035;159H│[036;002H└────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┘[037;002H[038;002H     Use the ▲ and ▼ keys to select which entry is highlighted.                                                                                          
+      Press enter to boot the selected OS, `e' to edit the commands before booting or `c' for a command-line.                                             [005;160H [0m[30m[47m[005;003H*Install Zient OS                                                                                                                                           [0m[37m[40m[005;158H[006;003H Install Zient OS (safe graphics)                                                                                                                           [006;158H[007;003H Zient OS, to a shell                                                                                                                                       [007;158H[008;003H                                                                                                                                                            [008;158H[009;003H                                                                                                                                                            [009;158H[010;003H                                                                                                                                                            [010;158H[011;003H                                                                                                                                                            [011;158H[012;003H                                                                                                                                                            [012;158H[013;003H                                                                                                                                                            [013;158H[014;003H                                                                                                                                                            [014;158H[015;003H                                                                                                                                                            [015;158H[016;003H                                                                                                                                                            [016;158H[017;003H                                                                                                                                                            [017;158H[018;003H                                                                                                                                                            [018;158H[019;003H                                                                                                                                                            [019;158H[020;003H                                                                                                                                                            [020;158H[021;003H                                                                                                                                                            [021;158H[022;003H                                                                                                                                                            [022;158H[023;003H                                                                                                                                                            [023;158H[024;003H                                                                                                                                                            [024;158H[025;003H                                                                                                                                                            [025;158H[026;003H                                                                                                                                                            [026;158H[027;003H                                                                                                                                                            [027;158H[028;003H                                                                                                                                                            [028;158H[029;003H                                                                                                                                                            [029;158H[030;003H                                                                                                                                                            [030;158H[031;003H                                                                                                                                                            [031;158H[032;003H                                                                                                                                                            [032;158H[033;003H                                                                                                                                                            [033;158H[034;003H                                                                                                                                                            [034;158H[035;003H                                                                                                                                                            [035;158H[035;160H [005;158H[040;001H   The highlighted entry will be executed automatically in 10s.                                                                                                [005;158H[040;001H   The highlighted entry will be executed automatically in 9s.                                                                                                 [005;158H[040;001H   The highlighted entry will be executed automatically in 8s.                                                                                                 [005;158H[040;001H   The highlighted entry will be executed automatically in 7s.                                                                                                 [005;158H[040;001H   The highlighted entry will be executed automatically in 6s.                                                                                                 [005;158H[040;001H   The highlighted entry will be executed automatically in 5s.                                                                                                 [005;158H[040;001H   The highlighted entry will be executed automatically in 4s.                                                                                                 [005;158H[040;001H   The highlighted entry will be executed automatically in 3s.                                                                                                 [005;158H[040;001H   The highlighted entry will be executed automatically in 2s.                                                                                                 [005;158H[040;001H   The highlighted entry will be executed automatically in 1s.                                                                                                 [005;158H[040;001H   The highlighted entry will be executed automatically in 0s.                                                                                                 [005;158H[0m[30m[40m[2J[001;001H[0m[37m[40m[    0.000000] Linux version 7.0.0-30-generic (buildd@lcy02-amd64-048) (x86_64-linux-gnu-gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0, GNU ld (GNU Binutils for Ubuntu) 2.46) #30-Ubuntu SMP PREEMPT_DYNAMIC Fri Jul 31 18:22:54 UTC 2026 (Ubuntu 7.0.0-30.30-generic 7.0.12)
+[    0.000000] Command line: BOOT_IMAGE=/casper/vmlinuz boot=casper console=tty0 console=ttyS0,115200n8 plymouth.enable=0 ---
+[    0.000000] KERNEL supported cpus:
+[    0.000000]   Intel GenuineIntel
+[    0.000000]   AMD AuthenticAMD
+[    0.000000]   Hygon HygonGenuine
+[    0.000000]   Centaur CentaurHauls
+[    0.000000]   zhaoxin   Shanghai  
+[    0.000000] BIOS-provided physical RAM map:
+[    0.000000] BIOS-e820: [mem 0x0000000000000000-0x000000000002ffff]  System RAM
+[    0.000000] BIOS-e820: [mem 0x0000000000030000-0x000000000004ffff]  device reserved
+[    0.000000] BIOS-e820: [mem 0x0000000000050000-0x000000000009dfff]  System RAM
+[    0.000000] BIOS-e820: [mem 0x000000000009e000-0x000000000009ffff]  device reserved
+[    0.000000] BIOS-e820: [gap 0x00000000000a0000-0x00000000000fffff]
+[    0.000000] BIOS-e820: [mem 0x0000000000100000-0x00000000007fffff]  System RAM
+[    0.000000] BIOS-e820: [mem 0x0000000000800000-0x0000000000805fff]  ACPI NVS
+[    0.000000] BIOS-e820: [mem 0x0000000000806000-0x0000000000806fff]  System RAM
+[    0.000000] BIOS-e820: [mem 0x0000000000807000-0x0000000000807fff]  ACPI NVS
+[    0.000000] BIOS-e820: [mem 0x0000000000808000-0x000000000080afff]  System RAM
+[    0.000000] BIOS-e820: [mem 0x000000000080b000-0x000000000080bfff]  ACPI NVS
+[    0.000000] BIOS-e820: [mem 0x000000000080c000-0x0000000000813fff]  System RAM
+[    0.000000] BIOS-e820: [mem 0x0000000000814000-0x0000000001a0ffff]  ACPI NVS
+[    0.000000] BIOS-e820: [mem 0x0000000001a10000-0x000000007b8ecfff]  System RAM
+[    0.000000] BIOS-e820: [mem 0x000000007b8ed000-0x000000007bb6cfff]  device reserved
+[    0.000000] BIOS-e820: [mem 0x000000007bb6d000-0x000000007bb7efff]  ACPI data
+[    0.000000] BIOS-e820: [mem 0x000000007bb7f000-0x000000007bbfefff]  ACPI NVS
+[    0.000000] BIOS-e820: [mem 0x000000007bbff000-0x000000007bf6ffff]  System RAM
+[    0.000000] BIOS-e820: [mem 0x000000007bf70000-0x000000007bffffff]  ACPI NVS
+[    0.000000] BIOS-e820: [mem 0x000000007c000000-0x000000007fffffff]  device reserved
+[    0.000000] BIOS-e820: [gap 0x0000000080000000-0x00000000dfffffff]
+[    0.000000] BIOS-e820: [mem 0x00000000e0000000-0x00000000efffffff]  device reserved
+[    0.000000] BIOS-e820: [gap 0x00000000f0000000-0x00000000feffbfff]
+[    0.000000] BIOS-e820: [mem 0x00000000feffc000-0x00000000feffffff]  device reserved
+[    0.000000] BIOS-e820: [gap 0x00000000ff000000-0x00000000ffffffff]
+[    0.000000] BIOS-e820: [mem 0x0000000100000000-0x000000017fffffff]  System RAM
+[    0.000000] NX (Execute Disable) protection: active
+[    0.000000] APIC: Static calls initialized
+[    0.000000] efi: EFI v2.7 by Ubuntu distribution of EDK II
+[    0.000000] efi: SMBIOS=0x7b9d2000 ACPI=0x7bb7e000 ACPI 2.0=0x7bb7e014 MEMATTR=0x7a085018 MOKvar=0x7b97f000 INITRD=0x7a089298 RNG=0x7bb73018 
+[    0.000000] random: crng init done
+[    0.000000] SMBIOS 2.8 present.
+[    0.000000] DMI: QEMU Standard PC (Q35 + ICH9, 2009), BIOS 2025.11-3ubuntu7.4 10/08/2026
+[    0.000000] DMI: Memory slots populated: 1/1
+[    0.000000] secureboot: Secure boot disabled
+[    0.000000] Hypervisor detected: KVM
+[    0.000000] last_pfn = 0x7bf70 max_arch_pfn = 0x10000000000
+[    0.000000] kvm-clock: Using msrs 4b564d01 and 4b564d00
+[    0.000001] kvm-clock: using sched offset of 14534757638 cycles
+[    0.000003] clocksource: kvm-clock: mask: 0xffffffffffffffff max_cycles: 0x1cd42e4dffb, max_idle_ns: 881590591483 ns
+[    0.000007] tsc: Detected 2300.000 MHz processor
+[    0.000378] last_pfn = 0x180000 max_arch_pfn = 0x10000000000
+[    0.000554] MTRR map: 4 entries (2 fixed + 2 variable; max 18), built from 8 variable MTRRs
+[    0.000562] x86/PAT: Configuration [0-7]: WB  WC  UC- UC  WB  WP  UC- WT  
+[    0.000775] last_pfn = 0x7bf70 max_arch_pfn = 0x10000000000
+[    0.007809] Using GB pages for direct mapping
+[    0.008106] secureboot: Secure boot disabled
+[    0.008107] RAMDISK: [mem 0x6f342000-0x74df3fff]
+[    0.008930] ACPI: Early table checksum verification disabled
+[    0.008934] ACPI: RSDP 0x000000007BB7E014 000024 (v02 BOCHS )
+[    0.008939] ACPI: XSDT 0x000000007BB7D0E8 000054 (v01 BOCHS  BXPC     00000001      01000013)
+[    0.008944] ACPI: FACP 0x000000007BB79000 0000F4 (v03 BOCHS  BXPC     00000001 BXPC 00000001)
+[    0.008950] ACPI: DSDT 0x000000007BB7A000 002207 (v01 BOCHS  BXPC     00000001 BXPC 00000001)
+[    0.008952] ACPI: FACS 0x000000007BBCD000 000040
+[    0.008955] ACPI: APIC 0x000000007BB78000 000080 (v03 BOCHS  BXPC     00000001 BXPC 00000001)
+[    0.008957] ACPI: HPET 0x000000007BB77000 000038 (v01 BOCHS  BXPC     00000001 BXPC 00000001)
+[    0.008959] ACPI: MCFG 0x000000007BB76000 00003C (v01 BOCHS  BXPC     00000001 BXPC 00000001)
+[    0.008962] ACPI: WAET 0x000000007BB75000 000028 (v01 BOCHS  BXPC     00000001 BXPC 00000001)
+[    0.008964] ACPI: BGRT 0x000000007BB74000 000038 (v01 INTEL  EDK2     00000002      01000013)
+[    0.008966] ACPI: Reserving FACP table memory at [mem 0x7bb79000-0x7bb790f3]
+[    0.008967] ACPI: Reserving DSDT table memory at [mem 0x7bb7a000-0x7bb7c206]
+[    0.008968] ACPI: Reserving FACS table memory at [mem 0x7bbcd000-0x7bbcd03f]
+[    0.008968] ACPI: Reserving APIC table memory at [mem 0x7bb78000-0x7bb7807f]
+[    0.008969] ACPI: Reserving HPET table memory at [mem 0x7bb77000-0x7bb77037]
+[    0.008970] ACPI: Reserving MCFG table memory at [mem 0x7bb76000-0x7bb7603b]
+[    0.008970] ACPI: Reserving WAET table memory at [mem 0x7bb75000-0x7bb75027]
+[    0.008971] ACPI: Reserving BGRT table memory at [mem 0x7bb74000-0x7bb74037]
+[    0.010012] No NUMA configuration found
+[    0.010013] Faking a node at [mem 0x0000000000000000-0x000000017fffffff]
+[    0.010025] NODE_DATA(0) allocated [mem 0x17ffd5280-0x17fffffff]
+[    0.012027] ACPI: PM-Timer IO Port: 0x608
+[    0.012064] ACPI: LAPIC_NMI (acpi_id[0xff] dfl dfl lint[0x1])
+[    0.012149] IOAPIC[0]: apic_id 0, version 17, address 0xfec00000, GSI 0-23
+[    0.012153] ACPI: INT_SRC_OVR (bus 0 bus_irq 0 global_irq 2 dfl dfl)
+[    0.012155] ACPI: INT_SRC_OVR (bus 0 bus_irq 5 global_irq 5 high level)
+[    0.012156] ACPI: INT_SRC_OVR (bus 0 bus_irq 9 global_irq 9 high level)
+[    0.012157] ACPI: INT_SRC_OVR (bus 0 bus_irq 10 global_irq 10 high level)
+[    0.012158] ACPI: INT_SRC_OVR (bus 0 bus_irq 11 global_irq 11 high level)
+[    0.012161] ACPI: Using ACPI (MADT) for SMP configuration information
+[    0.012163] ACPI: HPET id: 0x8086a201 base: 0xfed00000
+[    0.012186] TSC deadline timer available
+[    0.012189] CPU topo: Max. logical packages:   1
+[    0.012190] CPU topo: Max. logical nodes:      1
+[    0.012191] CPU topo: Num. nodes per package:  1
+[    0.012193] CPU topo: Max. logical dies:       1
+[    0.012193] CPU topo: Max. dies per package:   1
+[    0.012196] CPU topo: Max. threads per core:   1
+[    0.012197] CPU topo: Num. cores per package:     2
+[    0.012197] CPU topo: Num. threads per package:   2
+[    0.012198] CPU topo: Allowing 2 present CPUs plus 0 hotplug CPUs
+[    0.012233] kvm-guest: APIC: eoi() replaced with kvm_guest_apic_eoi_write()
+[    0.012269] kvm-guest: KVM setup pv remote TLB flush
+[    0.012286] kvm-guest: setup PV sched yield
+[    0.012300] PM: hibernation: Registered nosave memory: [mem 0x00000000-0x00000fff]
+[    0.012302] PM: hibernation: Registered nosave memory: [mem 0x00030000-0x0004ffff]
+[    0.012303] PM: hibernation: Registered nosave memory: [mem 0x0009e000-0x000fffff]
+[    0.012305] PM: hibernation: Registered nosave memory: [mem 0x00800000-0x00805fff]
+[    0.012306] PM: hibernation: Registered nosave memory: [mem 0x00807000-0x00807fff]
+[    0.012307] PM: hibernation: Registered nosave memory: [mem 0x0080b000-0x0080bfff]
+[    0.012308] PM: hibernation: Registered nosave memory: [mem 0x00814000-0x01a0ffff]
+[    0.012310] PM: hibernation: Registered nosave memory: [mem 0x7a091000-0x7a099fff]
+[    0.012311] PM: hibernation: Registered nosave memory: [mem 0x7b8ed000-0x7bbfefff]
+[    0.012313] PM: hibernation: Registered nosave memory: [mem 0x7bf70000-0xffffffff]
+[    0.012314] [gap 0x80000000-0xdfffffff] available for PCI devices
+[    0.012316] Booting paravirtualized kernel on KVM
+[    0.012318] clocksource: refined-jiffies: mask: 0xffffffff max_cycles: 0xffffffff, max_idle_ns: 1910969940391419 ns
+[    0.012416] Zone ranges:
+[    0.012417]   DMA      [mem 0x0000000000001000-0x0000000000ffffff]
+[    0.012418]   DMA32    [mem 0x0000000001000000-0x00000000ffffffff]
+[    0.012420]   Normal   [mem 0x0000000100000000-0x000000017fffffff]
+[    0.012421]   Device   empty
+[    0.012422] Movable zone start for each node
+[    0.012424] Early memory node ranges
+[    0.012425]   node   0: [mem 0x0000000000001000-0x000000000002ffff]
+[    0.012426]   node   0: [mem 0x0000000000050000-0x000000000009dfff]
+[    0.012427]   node   0: [mem 0x0000000000100000-0x00000000007fffff]
+[    0.012427]   node   0: [mem 0x0000000000806000-0x0000000000806fff]
+[    0.012428]   node   0: [mem 0x0000000000808000-0x000000000080afff]
+[    0.012428]   node   0: [mem 0x000000000080c000-0x0000000000813fff]
+[    0.012429]   node   0: [mem 0x0000000001a10000-0x000000007b8ecfff]
+[    0.012430]   node   0: [mem 0x000000007bbff000-0x000000007bf6ffff]
+[    0.012431]   node   0: [mem 0x0000000100000000-0x000000017fffffff]
+[    0.012432] Initmem setup node 0 [mem 0x0000000000001000-0x000000017fffffff]
+[    0.012890] On node 0, zone DMA: 1 pages in unavailable ranges
+[    0.012893] On node 0, zone DMA: 32 pages in unavailable ranges
+[    0.012907] On node 0, zone DMA: 98 pages in unavailable ranges
+[    0.012908] On node 0, zone DMA: 6 pages in unavailable ranges
+[    0.012909] On node 0, zone DMA: 1 pages in unavailable ranges
+[    0.012909] On node 0, zone DMA: 1 pages in unavailable ranges
+[    0.038852] On node 0, zone DMA32: 4604 pages in unavailable ranges
+[    0.039067] On node 0, zone DMA32: 786 pages in unavailable ranges
+[    0.052829] On node 0, zone Normal: 16528 pages in unavailable ranges
+[    0.052853] setup_percpu: NR_CPUS:8192 nr_cpumask_bits:2 nr_cpu_ids:2 nr_node_ids:1
+[    0.053236] percpu: Embedded 85 pages/cpu s225280 r8192 d114688 u1048576
+[    0.053340] kvm-guest: PV spinlocks enabled
+[    0.053342] PV qspinlock hash table entries: 256 (order: 0, 4096 bytes, linear)
+[    0.053346] Kernel command line: BOOT_IMAGE=/casper/vmlinuz boot=casper console=tty0 console=ttyS0,115200n8 plymouth.enable=0 ---
+[    0.053424] Unknown kernel command line parameters "--- boot=casper", will be passed to user space.
+[    0.053434] printk: log buffer data + meta data: 262144 + 1114112 = 1376256 bytes
+[    0.058252] Dentry cache hash table entries: 524288 (order: 10, 4194304 bytes, linear)
+[    0.058842] Inode-cache hash table entries: 262144 (order: 9, 2097152 bytes, linear)
+[    0.058970] software IO TLB: area num 2.
+[    0.122383] Fallback order for Node 0: 0 
+[    0.122394] Built 1 zonelists, mobility grouping on.  Total pages: 1026519
+[    0.122396] Policy zone: Normal
+[    0.122412] mem auto-init: stack:all(zero), heap alloc:on, heap free:off
+[    0.132697] SLUB: HWalign=64, Order=0-3, MinObjects=0, CPUs=2, Nodes=1
+[    0.148356] ftrace: allocating 63941 entries in 252 pages
+[    0.148359] ftrace: allocated 252 pages with 6 groups
+[    0.150471] Dynamic Preempt: lazy
+[    0.151751] rcu: Preemptible hierarchical RCU implementation.
+[    0.151753] rcu: 	RCU restricting CPUs from NR_CPUS=8192 to nr_cpu_ids=2.
+[    0.151755] 	Trampoline variant of Tasks RCU enabled.
+[    0.151756] 	Rude variant of Tasks RCU enabled.
+[    0.151756] 	Tracing variant of Tasks RCU enabled.
+[    0.151757] rcu: RCU calculated value of scheduler-enlistment delay is 100 jiffies.
+[    0.151758] rcu: Adjusting geometry for rcu_fanout_leaf=16, nr_cpu_ids=2
+[    0.151771] RCU Tasks: Setting shift to 1 and lim to 1 rcu_task_cb_adjust=1 rcu_task_cpu_ids=2.
+[    0.151773] RCU Tasks Rude: Setting shift to 1 and lim to 1 rcu_task_cb_adjust=1 rcu_task_cpu_ids=2.
+[    0.156680] NR_IRQS: 524544, nr_irqs: 440, preallocated irqs: 16
+[    0.156977] rcu: srcu_init: Setting srcu_struct sizes based on contention.
+[    0.157096] Console: colour dummy device 80x25
+[    0.157099] printk: legacy console [tty0] enabled
+[    0.157428] printk: legacy console [ttyS0] enabled
+[    0.453567] ACPI: Core revision 20251212
+[    0.455017] clocksource: hpet: mask: 0xffffffff max_cycles: 0xffffffff, max_idle_ns: 19112604467 ns
+[    0.457750] APIC: Switch to symmetric I/O mode setup
+[    0.459881] x2apic enabled
+[    0.461408] APIC: Switched APIC routing to: physical x2apic
+[    0.462992] kvm-guest: APIC: send_IPI_mask() replaced with kvm_send_ipi_mask()
+[    0.464981] kvm-guest: APIC: send_IPI_mask_allbutself() replaced with kvm_send_ipi_mask_allbutself()
+[    0.467469] kvm-guest: setup PV IPIs
+[    0.471635] ..TIMER: vector=0x30 apic1=0 pin1=2 apic2=-1 pin2=-1
+[    0.473355] clocksource: tsc-early: mask: 0xffffffffffffffff max_cycles: 0x212735223b2, max_idle_ns: 440795277976 ns
+[    0.476230] Calibrating delay loop (skipped) preset value.. 4600.00 BogoMIPS (lpj=2300000)
+[    0.478796] x86/cpu: User Mode Instruction Prevention (UMIP) activated
+[    0.479593] Last level iTLB entries: 4KB 0, 2MB 0, 4MB 0
+[    0.480228] Last level dTLB entries: 4KB 0, 2MB 0, 4MB 0, 1GB 0
+[    0.481250] mitigations: Enabled attack vectors: user_kernel, user_user, guest_host, guest_guest, SMT mitigations: auto
+[    0.482229] Speculative Store Bypass: Vulnerable
+[    0.483229] Spectre V2 : Mitigation: Retpolines
+[    0.484228] RETBleed: Vulnerable
+[    0.485227] ITS: Mitigation: Aligned branch/return thunks
+[    0.486228] TAA: Vulnerable: Clear CPU buffers attempted, no microcode
+[    0.487228] Spectre V1 : Mitigation: usercopy/swapgs barriers and __user pointer sanitization
+[    0.488229] Spectre V2 : Spectre v2 / SpectreRSB: Filling RSB on context switch and VMEXIT
+[    0.489230] active return thunk: its_return_thunk
+[    0.490323] x86/fpu: Supporting XSAVE feature 0x001: 'x87 floating point registers'
+[    0.491228] x86/fpu: Supporting XSAVE feature 0x002: 'SSE registers'
+[    0.492228] x86/fpu: Supporting XSAVE feature 0x004: 'AVX registers'
+[    0.493228] x86/fpu: Supporting XSAVE feature 0x020: 'AVX-512 opmask'
+[    0.494228] x86/fpu: Supporting XSAVE feature 0x040: 'AVX-512 Hi256'
+[    0.495228] x86/fpu: Supporting XSAVE feature 0x080: 'AVX-512 ZMM_Hi256'
+[    0.496228] x86/fpu: xstate_offset[2]:  576, xstate_sizes[2]:  256
+[    0.497228] x86/fpu: xstate_offset[5]:  832, xstate_sizes[5]:   64
+[    0.499228] x86/fpu: xstate_offset[6]:  896, xstate_sizes[6]:  512
+[    0.500228] x86/fpu: xstate_offset[7]: 1408, xstate_sizes[7]: 1024
+[    0.501228] x86/fpu: Enabled xstate features 0xe7, context size is 2432 bytes, using 'compacted' format.
+[    0.534737] Freeing SMP alternatives memory: 56K
+[    0.535233] pid_max: default: 32768 minimum: 301
+[    0.536424] landlock: Up and running.
+[    0.537229] Yama: becoming mindful.
+[    0.540443] AppArmor: AppArmor initialized
+[    0.541229] AppArmor: AppArmor secmark mediation reserved: ready to be enabled
+[    0.542348] Mount-cache hash table entries: 8192 (order: 4, 65536 bytes, linear)
+[    0.543234] Mountpoint-cache hash table entries: 8192 (order: 4, 65536 bytes, linear)
+[    0.544322] VFS: Finished mounting rootfs on nullfs
+[    0.545641] smpboot: CPU0: Intel INTEL(R) XEON(R) PLATINUM 8573C (family: 0x6, model: 0xcf, stepping: 0x2)
+[    0.546441] Performance Events: unsupported CPU family 6 model 207 no PMU driver, software events only.
+[    0.547325] signal: max sigframe size: 3632
+[    0.548264] rcu: Hierarchical SRCU implementation.
+[    0.549235] rcu: 	Max phase no-delay instances is 400.
+[    0.550284] Timer migration: 1 hierarchy levels; 8 children per group; 1 crossnode level
+[    0.557841] NMI watchdog: Perf NMI watchdog permanently disabled
+[    0.558306] smp: Bringing up secondary CPUs ...
+[    0.559426] smpboot: x86: Booting SMP configuration:
+[    0.560234] .... node  #0, CPUs:      #1
+[    0.562280] smp: Brought up 1 node, 2 CPUs
+[    0.564234] smpboot: Total of 2 processors activated (9200.00 BogoMIPS)
+[    0.565713] Memory: 2753752K/4106076K available (23799K kernel code, 4952K rwdata, 16764K rodata, 5292K init, 5856K bss, 1344640K reserved, 0K cma-reserved)
+[    0.566501] devtmpfs: initialized
+[    0.567304] x86/mm: Memory block size: 128MB
+[    0.568682] ACPI: PM: Registering ACPI NVS region [mem 0x00800000-0x00805fff] (24576 bytes)
+[    0.571249] ACPI: PM: Registering ACPI NVS region [mem 0x00807000-0x00807fff] (4096 bytes)
+[    0.573236] ACPI: PM: Registering ACPI NVS region [mem 0x0080b000-0x0080bfff] (4096 bytes)
+[    0.575236] ACPI: PM: Registering ACPI NVS region [mem 0x00814000-0x01a0ffff] (18857984 bytes)
+[    0.577369] ACPI: PM: Registering ACPI NVS region [mem 0x7bb7f000-0x7bbfefff] (524288 bytes)
+[    0.580241] ACPI: PM: Registering ACPI NVS region [mem 0x7bf70000-0x7bffffff] (589824 bytes)
+[    0.583347] clocksource: jiffies: mask: 0xffffffff max_cycles: 0xffffffff, max_idle_ns: 1911260446275000 ns
+[    0.584252] posixtimers hash table entries: 1024 (order: 2, 16384 bytes, linear)
+[    0.585241] futex hash table entries: 512 (32768 bytes on 1 NUMA nodes, total 32 KiB, linear).
+[    0.586711] PM: RTC time: 14:25:59, date: 2026-12-15
+[    0.588659] NET: Registered PF_NETLINK/PF_ROUTE protocol family
+[    0.589430] DMA: preallocated 512 KiB GFP_KERNEL pool for atomic allocations
+[    0.591179] DMA: preallocated 512 KiB GFP_KERNEL|GFP_DMA pool for atomic allocations
+[    0.591299] DMA: preallocated 512 KiB GFP_KERNEL|GFP_DMA32 pool for atomic allocations
+[    0.592256] audit: initializing netlink subsys (disabled)
+[    0.593276] audit: type=2000 audit(1797344760.092:1): state=initialized audit_enabled=0 res=1
+[    0.593518] thermal_sys: Registered thermal governor 'fair_share'
+[    0.594146] thermal_sys: Registered thermal governor 'bang_bang'
+[    0.595236] thermal_sys: Registered thermal governor 'step_wise'
+[    0.597237] thermal_sys: Registered thermal governor 'user_space'
+[    0.599235] thermal_sys: Registered thermal governor 'power_allocator'
+[    0.600263] cpuidle: using governor ladder
+[    0.603247] cpuidle: using governor menu
+[    0.605467] efi: Freeing EFI boot services memory: 27696K
+[    0.607239] acpiphp: ACPI Hot Plug PCI Controller Driver version: 0.5
+[    0.609547] PCI: ECAM [mem 0xe0000000-0xefffffff] (base 0xe0000000) for domain 0000 [bus 00-ff]
+[    0.612255] PCI: Using configuration type 1 for base access
+[    0.613358] kprobes: kprobe jump-optimization is enabled. All kprobes are optimized if possible.
+[    0.620279] HugeTLB: registered 1.00 GiB page size, pre-allocated 0 pages
+[    0.622237] HugeTLB: 16380 KiB vmemmap can be freed for a 1.00 GiB page
+[    0.626266] HugeTLB: registered 2.00 MiB page size, pre-allocated 0 pages
+[    0.628236] HugeTLB: 28 KiB vmemmap can be freed for a 2.00 MiB page
+[    0.639614] fbcon: Taking over console
+[    0.641265] ACPI: Added _OSI(Module Device)
+[    0.641266] ACPI: Added _OSI(Processor Device)
+[    0.641267] ACPI: Added _OSI(Processor Aggregator Device)
+[    0.647730] ACPI: 1 ACPI AML tables successfully acquired and loaded
+[    0.652244] ACPI: \_SB_: platform _OSC: OS support mask [006e7eff]
+[    0.653446] ACPI: Interpreter enabled
+[    0.655252] ACPI: PM: (supports S0 S3 S4 S5)
+[    0.656235] ACPI: Using IOAPIC for interrupt routing
+[    0.657349] PCI: Using host bridge windows from ACPI; if necessary, use "pci=nocrs" and report a bug
+[    0.660235] PCI: Ignoring E820 reservations for host bridge windows
+[    0.662346] ACPI: Enabled 2 GPEs in block 00 to 3F
+[    0.665711] ACPI: PCI Root Bridge [PCI0] (domain 0000 [bus 00-ff])
+[    0.667247] acpi PNP0A08:00: _OSC: OS supports [ExtendedConfig ASPM ClockPM Segments MSI EDR HPX-Type3]
+[    0.670286] acpi PNP0A08:00: _OSC: platform does not support [PCIeHotplug LTR DPC]
+[    0.672290] acpi PNP0A08:00: _OSC: OS now controls [SHPCHotplug PME AER PCIeCapability]
+[    0.676667] PCI host bridge to bus 0000:00
+[    0.677238] pci_bus 0000:00: root bus resource [io  0x0000-0x0cf7 window]
+[    0.679234] pci_bus 0000:00: root bus resource [io  0x0d00-0xffff window]
+[    0.681233] pci_bus 0000:00: root bus resource [mem 0x000a0000-0x000bffff window]
+[    0.683234] pci_bus 0000:00: root bus resource [mem 0x80000000-0xdfffffff window]
+[    0.685234] pci_bus 0000:00: root bus resource [mem 0xf0000000-0xfebfffff window]
+[    0.687234] pci_bus 0000:00: root bus resource [mem 0x380000000000-0x3807ffffffff window]
+[    0.690235] pci_bus 0000:00: root bus resource [bus 00-ff]
+[    0.691364] pci 0000:00:00.0: [8086:29c0] type 00 class 0x060000 conventional PCI endpoint
+[    0.695561] pci 0000:00:01.0: [1234:1111] type 00 class 0x030000 conventional PCI endpoint
+[    0.700281] pci 0000:00:01.0: BAR 0 [mem 0x80000000-0x80ffffff pref]
+[    0.702277] pci 0000:00:01.0: BAR 2 [mem 0x81083000-0x81083fff]
+[    0.704316] pci 0000:00:01.0: ROM [mem 0xffff0000-0xffffffff pref]
+[    0.705387] pci 0000:00:01.0: Video device with shadowed ROM at [mem 0x000c0000-0x000dffff]
+[    0.708891] pci 0000:00:02.0: [1b36:000d] type 00 class 0x0c0330 PCIe Root Complex Integrated Endpoint
+[    0.712655] pci 0000:00:02.0: BAR 0 [mem 0x380000008000-0x38000000bfff 64bit]
+[    0.714459] pci 0000:00:02.0: enabling Extended Tags
+[    0.717869] pci 0000:00:03.0: [1af4:1000] type 00 class 0x020000 conventional PCI endpoint
+[    0.722257] pci 0000:00:03.0: BAR 0 [io  0x60e0-0x60ff]
+[    0.724256] pci 0000:00:03.0: BAR 1 [mem 0x81082000-0x81082fff]
+[    0.725316] pci 0000:00:03.0: BAR 4 [mem 0x380000000000-0x380000003fff 64bit pref]
+[    0.728269] pci 0000:00:03.0: ROM [mem 0xfff80000-0xffffffff pref]
+[    0.731156] pci 0000:00:04.0: [1af4:1001] type 00 class 0x010000 conventional PCI endpoint
+[    0.736270] pci 0000:00:04.0: BAR 0 [io  0x6000-0x607f]
+[    0.737256] pci 0000:00:04.0: BAR 1 [mem 0x81081000-0x81081fff]
+[    0.739315] pci 0000:00:04.0: BAR 4 [mem 0x380000004000-0x380000007fff 64bit pref]
+[    0.781176] pci 0000:00:1f.0: [8086:2918] type 00 class 0x060100 conventional PCI endpoint
+[    0.784288] pci 0000:00:1f.0: quirk: [io  0x0600-0x067f] claimed by ICH6 ACPI/GPIO/TCO
+[    0.786894] pci 0000:00:1f.2: [8086:2922] type 00 class 0x010601 conventional PCI endpoint
+[    0.791320] pci 0000:00:1f.2: BAR 4 [io  0x60c0-0x60df]
+[    0.793256] pci 0000:00:1f.2: BAR 5 [mem 0x81080000-0x81080fff]
+[    0.796186] pci 0000:00:1f.3: [8086:2930] type 00 class 0x0c0500 conventional PCI endpoint
+[    0.799646] pci 0000:00:1f.3: BAR 4 [io  0x6080-0x60bf]
+[    0.805389] ACPI: PCI: Interrupt link LNKA configured for IRQ 10
+[    0.806382] ACPI: PCI: Interrupt link LNKB configured for IRQ 10
+[    0.808353] ACPI: PCI: Interrupt link LNKC configured for IRQ 11
+[    0.810355] ACPI: PCI: Interrupt link LNKD configured for IRQ 11
+[    0.812376] ACPI: PCI: Interrupt link LNKE configured for IRQ 10
+[    0.814351] ACPI: PCI: Interrupt link LNKF configured for IRQ 10
+[    0.816351] ACPI: PCI: Interrupt link LNKG configured for IRQ 11
+[    0.817352] ACPI: PCI: Interrupt link LNKH configured for IRQ 11
+[    0.819287] ACPI: PCI: Interrupt link GSIA configured for IRQ 16
+[    0.821243] ACPI: PCI: Interrupt link GSIB configured for IRQ 17
+[    0.823243] ACPI: PCI: Interrupt link GSIC configured for IRQ 18
+[    0.824241] ACPI: PCI: Interrupt link GSID configured for IRQ 19
+[    0.826241] ACPI: PCI: Interrupt link GSIE configured for IRQ 20
+[    0.827252] ACPI: PCI: Interrupt link GSIF configured for IRQ 21
+[    0.829241] ACPI: PCI: Interrupt link GSIG configured for IRQ 22
+[    0.831240] ACPI: PCI: Interrupt link GSIH configured for IRQ 23
+[    0.833312] iommu: Default domain type: Translated
+[    0.834235] iommu: DMA domain TLB invalidation policy: lazy mode
+[    0.835495] SCSI subsystem initialized
+[    0.836317] ACPI: bus type USB registered
+[    0.837225] usbcore: registered new interface driver usbfs
+[    0.838252] usbcore: registered new interface driver hub
+[    0.840238] usbcore: registered new device driver usb
+[    0.841257] pps_core: LinuxPPS API ver. 1 registered
+[    0.843233] pps_core: Software ver. 5.3.6 - Copyright 2005-2007 Rodolfo Giometti <giometti@linux.it>
+[    0.845235] PTP clock support registered
+[    0.846311] EDAC MC: Ver: 3.0.0
+[    0.849248] efivars: Registered efivars operations
+[    0.850603] NetLabel: Initializing
+[    0.851236] NetLabel:  domain hash size = 128
+[    0.852233] NetLabel:  protocols = UNLABELED CIPSOv4 CALIPSO
+[    0.854247] NetLabel:  unlabeled traffic allowed by default
+[    0.855269] mctp: management component transport protocol core
+[    0.857239] NET: Registered PF_MCTP protocol family
+[    0.858242] PCI: Using ACPI for IRQ routing
+[    1.394185] e820: register RAM buffer resource [mem 0x0009e000-0x0009ffff]
+[    1.396249] e820: register RAM buffer resource [mem 0x00807000-0x008fffff]
+[    1.398233] e820: register RAM buffer resource [mem 0x0080b000-0x008fffff]
+[    1.400233] e820: register RAM buffer resource [mem 0x00814000-0x008fffff]
+[    1.402233] e820: register RAM buffer resource [mem 0x7a091000-0x7bffffff]
+[    1.404233] e820: register RAM buffer resource [mem 0x7b8ed000-0x7bffffff]
+[    1.406233] e820: register RAM buffer resource [mem 0x7bf70000-0x7bffffff]
+[    1.408292] pci 0000:00:01.0: vgaarb: setting as boot VGA device
+[    1.409225] pci 0000:00:01.0: vgaarb: bridge control possible
+[    1.409225] pci 0000:00:01.0: vgaarb: VGA device added: decodes=io+mem,owns=io+mem,locks=none
+[    1.414235] vgaarb: loaded
+[    1.415355] hpet0: at MMIO 0xfed00000, IRQs 2, 8, 0
+[    1.416238] hpet0: 3 comparators, 64-bit 100.000000 MHz counter
+[    1.430741] clocksource: Switched to clocksource kvm-clock
+[    1.432259] VFS: Disk quotas dquot_6.6.0
+[    1.433392] VFS: Dquot-cache hash table entries: 512 (order 0, 4096 bytes)
+[    1.435881] AppArmor: AppArmor Filesystem Enabled
+[    1.437201] acpi PNP0C01:00: Reserved [mem 0xe0000000-0xefffffff]
+[    1.438728] pnp: PnP ACPI init
+[    1.439980] pnp: PnP ACPI: found 5 devices
+[    1.448836] clocksource: acpi_pm: mask: 0xffffff max_cycles: 0xffffff, max_idle_ns: 2085701024 ns
+[    1.451453] NET: Registered PF_INET protocol family
+[    1.454384] IP idents hash table entries: 65536 (order: 7, 524288 bytes, linear)
+[    1.476872] tcp_listen_portaddr_hash hash table entries: 2048 (order: 3, 32768 bytes, linear)
+[    1.479497] Table-perturb hash table entries: 65536 (order: 6, 262144 bytes, linear)
+[    1.482204] TCP established hash table entries: 32768 (order: 6, 262144 bytes, linear)
+[    1.485125] TCP bind hash table entries: 32768 (order: 8, 1048576 bytes, linear)
+[    1.487741] TCP: Hash tables configured (established 32768 bind 32768)
+[    1.489649] MPTCP token hash table entries: 4096 (order: 5, 98304 bytes, linear)
+[    1.491916] UDP hash table entries: 2048 (order: 5, 131072 bytes, linear)
+[    1.493993] UDP-Lite hash table entries: 2048 (order: 5, 131072 bytes, linear)
+[    1.496076] NET: Registered PF_UNIX/PF_LOCAL protocol family
+[    1.497688] NET: Registered PF_XDP protocol family
+[    1.499045] pci 0000:00:03.0: ROM [mem 0xfff80000-0xffffffff pref]: can't claim; no compatible bridge window
+[    1.501792] pci 0000:00:03.0: ROM [mem 0x81000000-0x8107ffff pref]: assigned
+[    1.503733] pci_bus 0000:00: resource 4 [io  0x0000-0x0cf7 window]
+[    1.505407] pci_bus 0000:00: resource 5 [io  0x0d00-0xffff window]
+[    1.507171] pci_bus 0000:00: resource 6 [mem 0x000a0000-0x000bffff window]
+[    1.511414] pci_bus 0000:00: resource 7 [mem 0x80000000-0xdfffffff window]
+[    1.513861] pci_bus 0000:00: resource 8 [mem 0xf0000000-0xfebfffff window]
+[    1.516916] pci_bus 0000:00: resource 9 [mem 0x380000000000-0x3807ffffffff window]
+[    1.519739] ACPI: \_SB_.GSIG: Enabled at IRQ 22
+[    1.522437] PCI: CLS 0 bytes, default 64
+[    1.523938] PCI-DMA: Using software bounce buffering for IO (SWIOTLB)
+[    1.524092] Trying to unpack rootfs image as initramfs...
+[    1.526033] software IO TLB: mapped [mem 0x000000006b342000-0x000000006f342000] (64MB)
+[    1.526118] clocksource: tsc: mask: 0xffffffffffffffff max_cycles: 0x212735223b2, max_idle_ns: 440795277976 ns
+[    1.537734] Initialise system trusted keyrings
+[    1.539888] Key type blacklist registered
+[    1.543023] workingset: timestamp_bits=36 max_order=20 bucket_order=0
+[    1.545297] squashfs: version 4.0 (2009/01/31) Phillip Lougher
+[    1.546932] fuse: init (API version 7.45)
+[    1.548271] integrity: Platform Keyring initialized
+[    1.549846] integrity: Machine keyring initialized
+[    1.559530] Key type asymmetric registered
+[    1.560591] Asymmetric key parser 'x509' registered
+[    1.561894] Block layer SCSI generic (bsg) driver version 0.4 loaded (major 242)
+[    1.564330] io scheduler mq-deadline registered
+[    1.568965] ledtrig-cpu: registered to indicate activity on CPUs
+[    1.570668] input: Power Button as /devices/platform/LNXPWRBN:00/input/input0
+[    1.572457] ACPI: button: Power Button [PWRF]
+[    1.575654] ACPI: \_SB_.GSIH: Enabled at IRQ 23
+[    1.579272] ACPI: \_SB_.GSIE: Enabled at IRQ 20
+[    1.582896] Serial: 8250/16550 driver, 32 ports, IRQ sharing enabled
+[    1.611291] 00:03: ttyS0 at I/O 0x3f8 (irq = 4, base_baud = 115200) is a 16550A
+[    1.616048] Linux agpgart interface v0.103
+[    1.619584] loop: module loaded
+[    1.620875] virtio_blk virtio1: 2/0/0 default/read/poll queues
+[    1.624354] virtio_blk virtio1: [vda] 62914560 512-byte logical blocks (32.2 GB/30.0 GiB)
+[    1.628105] ACPI: bus type drm_connector registered
+[    1.630031] tun: Universal TUN/TAP device driver, 1.6
+[    1.633853] PPP generic driver version 2.4.2
+[    1.636085] xhci_hcd 0000:00:02.0: xHCI Host Controller
+[    1.637670] xhci_hcd 0000:00:02.0: new USB bus registered, assigned bus number 1
+[    1.640346] xhci_hcd 0000:00:02.0: hcc params 0x00087001 hci version 0x100 quirks 0x0000000000000010
+[    1.644299] xhci_hcd 0000:00:02.0: xHCI Host Controller
+[    1.645761] xhci_hcd 0000:00:02.0: new USB bus registered, assigned bus number 2
+[    1.648827] xhci_hcd 0000:00:02.0: Host supports USB 3.0 SuperSpeed
+[    1.651677] usb usb1: New USB device found, idVendor=1d6b, idProduct=0002, bcdDevice= 7.00
+[    1.654869] usb usb1: New USB device strings: Mfr=3, Product=2, SerialNumber=1
+[    1.657768] usb usb1: Product: xHCI Host Controller
+[    1.659585] usb usb1: Manufacturer: Linux 7.0.0-30-generic xhci-hcd
+[    1.661348] usb usb1: SerialNumber: 0000:00:02.0
+[    1.662852] hub 1-0:1.0: USB hub found
+[    1.664135] hub 1-0:1.0: 4 ports detected
+[    1.665608] usb usb2: We don't know the algorithms for LPM for this host, disabling LPM.
+[    1.667840] usb usb2: New USB device found, idVendor=1d6b, idProduct=0003, bcdDevice= 7.00
+[    1.670180] usb usb2: New USB device strings: Mfr=3, Product=2, SerialNumber=1
+[    1.672160] usb usb2: Product: xHCI Host Controller
+[    1.673498] usb usb2: Manufacturer: Linux 7.0.0-30-generic xhci-hcd
+[    1.675327] usb usb2: SerialNumber: 0000:00:02.0
+[    1.676798] hub 2-0:1.0: USB hub found
+[    1.677952] hub 2-0:1.0: 4 ports detected
+[    1.679514] i8042: PNP: PS/2 Controller [PNP0303:KBD,PNP0f13:MOU] at 0x60,0x64 irq 1,12
+[    1.683417] serio: i8042 KBD port at 0x60,0x64 irq 1
+[    1.684914] serio: i8042 AUX port at 0x60,0x64 irq 12
+[    1.686507] mousedev: PS/2 mouse device common for all mice
+[    1.688208] rtc_cmos 00:04: RTC can wake from S4
+[    1.690997] rtc_cmos 00:04: registered as rtc0
+[    1.692518] rtc_cmos 00:04: setting system clock to 2026-12-15T14:26:00 UTC (1797344760)
+[    1.695002] rtc_cmos 00:04: alarms up to one day, y3k, 242 bytes nvram
+[    1.697020] input: AT Translated Set 2 keyboard as /devices/platform/i8042/serio0/input/input1
+[    1.699818] i2c_dev: i2c /dev entries driver
+[    1.701079] device-mapper: core: CONFIG_IMA_DISABLE_HTABLE is disabled. Duplicate IMA measurements will not be recorded in the IMA log.
+[    1.704475] device-mapper: uevent: version 1.0.3
+[    1.705820] device-mapper: ioctl: 4.50.0-ioctl (2025-04-28) initialised: dm-devel@lists.linux.dev
+[    1.708355] intel_pstate: CPU model not supported
+[    1.709891] simple-framebuffer simple-framebuffer.0: [drm] Registered 1 planes with drm panic
+[    1.714530] [drm] Initialized simpledrm 1.0.0 for simple-framebuffer.0 on minor 0
+[    1.731331] Console: switching to colour frame buffer device 160x50
+[    1.734436] simple-framebuffer simple-framebuffer.0: [drm] fb0: simpledrmdrmfb frame buffer device
+[    1.737225] drop_monitor: Initializing network drop monitor service
+[    1.739098] NET: Registered PF_INET6 protocol family
+[    1.741595] Segment Routing with IPv6
+[    1.742715] In-situ OAM (IOAM) with IPv6
+[    1.743931] NET: Registered PF_PACKET protocol family
+[    1.746272] Key type dns_resolver registered
+[    1.750090] IPI shorthand broadcast: enabled
+[    1.754260] sched_clock: Marking stable (1444006970, 310233622)->(1828837879, -74597287)
+[    1.757193] registered taskstats version 1
+[    1.761490] Loading compiled-in X.509 certificates
+[    1.763639] Loaded X.509 cert 'Build time autogenerated kernel key: 95e77db4b9be914d2003459bdb9ea78076958bbb'
+[    1.766928] Loaded X.509 cert 'Canonical Ltd. Live Patch Signing 2025 Kmod: d541cef61dc7e793b7eb7e899970a2eef0b5dc8c'
+[    1.770409] Loaded X.509 cert 'Canonical Ltd. Live Patch Signing: 14df34d1a87cf37625abec039ef2bf521249b969'
+[    1.773713] Loaded X.509 cert 'Canonical Ltd. Kernel Module Signing 2025 Kmod: 4627603d2357a2a3f81006370894c221175893e9'
+[    1.777278] Loaded X.509 cert 'Canonical Ltd. Kernel Module Signing: 88f752e560a1e0737e31163a466ad7b70a850c19'
+[    1.780152] blacklist: Loading compiled-in revocation X.509 certificates
+[    1.782098] Loaded X.509 cert 'Canonical Ltd. Secure Boot Signing: 61482aa2830d0ab2ad5af10b7250da9033ddcef0'
+[    1.785111] Loaded X.509 cert 'Canonical Ltd. Secure Boot Signing (2017): 242ade75ac4a15e50d50c84b0d45ff3eae707a03'
+[    1.788203] Loaded X.509 cert 'Canonical Ltd. Secure Boot Signing (ESM 2018): 365188c1d374d6b07c3c8f240f8ef722433d6a8b'
+[    1.791279] Loaded X.509 cert 'Canonical Ltd. Secure Boot Signing (2019): c0746fd6c5da3ae827864651ad66ae47fe24b3e8'
+[    1.794367] Loaded X.509 cert 'Canonical Ltd. Secure Boot Signing (2021 v1): a8d54bbb3825cfb94fa13c9f8a594a195c107b8d'
+[    1.797561] Loaded X.509 cert 'Canonical Ltd. Secure Boot Signing (2021 v2): 4cf046892d6fd3c9a5b03f98d845f90851dc6a8c'
+[    1.801014] Loaded X.509 cert 'Canonical Ltd. Secure Boot Signing (2021 v3): 100437bb6de6e469b581e61cd66bce3ef4ed53af'
+[    1.804130] Loaded X.509 cert 'Canonical Ltd. Secure Boot Signing (Ubuntu Core 2019): c1d57b8f6b743f23ee41f4f7ee292f06eecadfb9'
+[    1.815459] Demotion targets for Node 0: null
+[    1.818326] Key type .fscrypt registered
+[    1.819694] Key type fscrypt-provisioning registered
+[    1.822108] Key type big_key registered
+[    1.885985] Freeing initrd memory: 92872K
+[    1.906896] Key type encrypted registered
+[    1.909095] AppArmor: AppArmor sha256 policy hashing enabled
+[    1.910909] ima: No TPM chip found, activating TPM-bypass!
+[    1.911263] usb 1-1: new high-speed USB device number 2 using xhci_hcd
+[    1.912943] Loading compiled-in module X.509 certificates
+[    1.917862] Loaded X.509 cert 'Build time autogenerated kernel key: 95e77db4b9be914d2003459bdb9ea78076958bbb'
+[    1.920827] ima: Allocated hash algorithm: sha256
+[    1.922887] ima: No architecture policies found
+[    1.924856] evm: Initialising EVM extended attributes:
+[    1.926570] evm: security.selinux
+[    1.928037] evm: security.SMACK64
+[    1.929611] evm: security.SMACK64EXEC
+[    1.930861] evm: security.SMACK64TRANSMUTE
+[    1.932552] evm: security.SMACK64MMAP
+[    1.933750] evm: security.apparmor
+[    1.935230] evm: security.ima
+[    1.936674] evm: security.capability
+[    1.937860] evm: HMAC attrs: 0x1
+[    1.940905] PM:   Magic number: 6:25:435
+[    1.942967] RAS: Correctable Errors collector initialized.
+[    1.945004] clk: Disabling unused clocks
+[    1.946798] PM: genpd: Disabling unused power domains
+[    1.956963] Freeing unused decrypted memory: 2028K
+[    1.959398] Freeing unused kernel image (initmem) memory: 5292K
+[    1.960591] Write protecting the kernel read-only data: 43008k
+[    1.962532] Freeing unused kernel image (text/rodata gap) memory: 776K
+[    1.964623] Freeing unused kernel image (rodata/data gap) memory: 1668K
+[    2.015212] x86/mm: Checked W+X mappings: passed, no W+X pages found.
+[    2.016632] Run /init as init process
+Loading, please wait...
+[    2.041320] usb 1-1: New USB device found, idVendor=0627, idProduct=0001, bcdDevice= 0.00
+[    2.042965] usb 1-1: New USB device strings: Mfr=1, Product=3, SerialNumber=10
+Starting systemd[    2.044481] usb 1-1: Product: QEMU USB Tablet
+-udevd version 2[    2.045484] usb 1-1: Manufacturer: QEMU
+59.5-0ubuntu3.4[    2.046448] usb 1-1: SerialNumber: 28754-0000:00:02.0-1
+
+[    2.060287] hid: raw HID events driver (C) Jiri Kosina
+[    2.065745] usbcore: registered new interface driver usbhid
+[    2.066929] usbhid: USB HID core driver
+[    2.071432] input: QEMU QEMU USB Tablet as /devices/pci0000:00/0000:00:02.0/usb1/1-1/1-1:1.0/0003:0627:0001.0001/input/input3
+[    2.076307] hid-generic 0003:0627:0001.0001: input,hidraw0: USB HID v0.01 Mouse [QEMU QEMU USB Tablet] on usb-0000:00:02.0-1/input0
+[    2.148366] ACPI: \_SB_.GSIA: Enabled at IRQ 16
+[    2.152284] ahci 0000:00:1f.2: AHCI vers 0001.0000, 32 command slots, 1.5 Gbps, SATA mode
+[    2.154410] ahci 0000:00:1f.2: 6/6 ports implemented (port mask 0x3f)
+[    2.155830] ahci 0000:00:1f.2: flags: 64bit ncq only 
+[    2.156730] virtio_net virtio0 enp0s3: renamed from eth0
+[    2.164375] input: VirtualPS/2 VMware VMMouse as /devices/platform/i8042/serio1/input/input5
+[    2.166850] input: VirtualPS/2 VMware VMMouse as /devices/platform/i8042/serio1/input/input4
+[    2.168672] Console: switching to colour dummy device 80x25
+[    2.172206] bochs-drm 0000:00:01.0: vgaarb: deactivate vga console
+[    2.173618] [drm] Found bochs VGA, ID 0xb0c5.
+[    2.174625] [drm] Framebuffer size 16384 kB @ 0x80000000, mmio @ 0x81083000.
+[    2.176339] bochs-drm 0000:00:01.0: [drm] Registered 1 planes with drm panic
+[    2.179453] scsi host0: ahci
+[    2.180339] [drm] Initialized bochs-drm 1.0.0 for 0000:00:01.0 on minor 0
+[    2.180436] scsi host1: ahci
+[    2.182132] scsi host2: ahci
+[    2.187046] scsi host3: ahci
+[    2.191208] fbcon: bochs-drmdrmfb (fb0) is primary device
+[    2.194848] scsi host4: ahci
+[    2.203007] scsi host5: ahci
+[    2.203115] ata1: SATA max UDMA/133 abar m4096@0x81080000 port 0x81080100 irq 33 lpm-pol 1
+[    2.203144] ata2: SATA max UDMA/133 abar m4096@0x81080000 port 0x81080180 irq 33 lpm-pol 1
+[    2.203158] ata3: SATA max UDMA/133 abar m4096@0x81080000 port 0x81080200 irq 33 lpm-pol 1
+[    2.203171] ata4: SATA max UDMA/133 abar m4096@0x81080000 port 0x81080280 irq 33 lpm-pol 1
+[    2.203184] ata5: SATA max UDMA/133 abar m4096@0x81080000 port 0x81080300 irq 33 lpm-pol 1
+[    2.203197] ata6: SATA max UDMA/133 abar m4096@0x81080000 port 0x81080380 irq 33 lpm-pol 1
+[    2.222097] Console: switching to colour frame buffer device 160x50
+[    2.247631] bochs-drm 0000:00:01.0: [drm] fb0: bochs-drmdrmfb frame buffer device
+[    2.512947] ata3: SATA link down (SStatus 0 SControl 300)
+[    2.514338] ata4: SATA link down (SStatus 0 SControl 300)
+[    2.515752] ata1: SATA link up 1.5 Gbps (SStatus 113 SControl 300)
+[    2.517010] ata1.00: ATAPI: QEMU DVD-ROM, 2.5+, max UDMA/100
+[    2.518014] ata1.00: applying bridge limits
+[    2.519093] ata2: SATA link down (SStatus 0 SControl 300)
+[    2.520402] ata5: SATA link down (SStatus 0 SControl 300)
+[    2.521491] ata1.00: configured for UDMA/100
+[    2.522602] ata6: SATA link down (SStatus 0 SControl 300)
+[    2.524020] scsi 0:0:0:0: CD-ROM            QEMU     QEMU DVD-ROM     2.5+ PQ: 0 ANSI: 5
+[    2.540872] sr 0:0:0:0: [sr0] scsi3-mmc drive: 4x/4x cd/rw xa/form2 tray
+[    2.564488] cdrom: Uniform CD-ROM driver Revision: 3.20
+[    2.580641] sr 0:0:0:0: Attached scsi generic sg0 type 5
+Begin: Loading essential drivers ... done.
+Begin: Running /scripts/init-premount ... done.
+Begin: Mounting root file system ... Begin: Running /scripts/nfs-top ... done.
+Begin: Running /scripts/nfs-premount ... done.
+[    2.812409] loop0: detected capacity change from 0 to 6263264
+[    2.824037] overlayfs: null uuid in non-single lower fs '/', falling back to xino=off,index=off,nfs_export=off.
+[    2.915308] evm: overlay not supported
+Begin: Running /scripts/casper-premount ... done.
+done.
+touch: /root/var/crash/crash.init: No such file or directory
+rm: can't remove '/root/var/crash/crash.init': No such file or directory
+done.
+Begin: Creating debconf-communicate fifo mechanism ... done.
+Begin: Running /scripts/casper-bottom ... Begin: Moving mount points... ... done.
+Begin: Configuring fstab... ... done.
+Begin: Setting up swap... ... done.
+Begin: Setting up locales... ... done.
+Begin: Setting up automatic login... ... done.
+Begin: Setting hostname... ... done.
+Begin: Setting up console keyboard... ... done.
+Begin: Applying desktop settings... ... done.
+Begin: Regenerating SSL certificate... ... hostname: Name or service not known
+make-ssl-cert: Could not get FQDN, using '(none)'.
+make-ssl-cert: You may want to fix your /etc/hosts and/or DNS setup and run
+make-ssl-cert: 'make-ssl-cert generate-default-snakeoil --force-overwrite'
+make-ssl-cert: again.
+done.
+Begin: Loading preseed file... ... done.
+Begin: Adding live session user... ... passwd: password changed.
+done.
+Begin: Setting up init... ... done.
+Begin: Configuring accessibility options... ... done.
+Begin: Disabling update-notifier... ... ln: /root/usr/lib/update-notifier/apt-check: No such file or directory
+ln: /root/usr/lib/ubuntu-release-upgrader/check-new-release: No such file or directory
+ln: /root/usr/lib/ubuntu-release-upgrader/check-new-release-gtk: No such file or directory
+done.
+Begin: Enabling detection of crashes... ... grep: /root/etc/default/apport: No such file or directory
+done.
+Begin: Disabling unnecessary KDE services... ... done.
+Begin: Disabling the lock screen for LXQt (LP: #2000787)... ... done.
+Begin: Disabling unnecessary Plasma services and setting up desktop... ... done.
+Begin: Generating APT cache for cdrom ... Reading package lists...
+done.
+Begin: Possibly disabling update-initramfs (useless on a live CD)... ... done.
+Begin: Grant administrative PolicyKit privileges to default user... ... done.
+Begin: Configuring jackd2... ... done.
+Begin: Disabling gnome-initial-setup... ... chown: warning: '.' should be ':': 'zient.zient'
+done.
+Begin: Disabling security unattended-upgrades... ... grep: /root/etc/apt/apt.conf.d/50unattended-upgrades: No such file or directory
+done.
+Begin: Disabling snap refresh... ... done.
+Begin: Overriding 71-nvidia.rules... ... done.
+Begin: Configuring pollinate... ... Begin: Disabling ibus-mozc auto setup... ... chown: warning: '.' should be ':': 'zient.zient'
+done.
+Begin: Set up the installer log directory for adm users... ... done.
+Begin: Tweaks for the desktop image... ... done.
+done.
+Begin: Running /scripts/nfs-bottom ... done.
+Begin: Running /scripts/init-bottom ... done.
+P+q6E616D65\[    4.319889] systemd[1]: Inserted module 'autofs4'
+[    4.325688] NET: Registered PF_VSOCK protocol family
+[6n[32766;32766H[6n[!p]104\[0m[?7h[1G[0J[    4.716841] systemd[1]: systemd 259.9-0ubuntu0.1 running in system mode (+PAM +AUDIT +SELINUX +APPARMOR +IMA +IPE +SMACK +SECCOMP +GCRYPT -GNUTLS +OPENSSL +ACL +BLKID +CURL +ELFUTILS +FIDO2 +IDN2 -IDN +KMOD +LIBCRYPTSETUP +LIBCRYPTSETUP_PLUGINS +LIBFDISK +PCRE2 +PWQUALITY +P11KIT +QRENCODE +TPM2 +BZIP2 +LZ4 +XZ +ZLIB +ZSTD +BPF_FRAMEWORK +BTF -XKBCOMMON -UTMP +SYSVINIT +LIBARCHIVE)
+[    4.722971] systemd[1]: Detected virtualization kvm.
+[    4.724045] systemd[1]: Detected architecture x86-64.
+[    4.725880] systemd[1]: Detected first boot.
+
+[0;1;39mWelcome to [0m[1mZient 26.04 LTS[0m[0;1;39m![0m
+
+[    4.732953] systemd[1]: Initializing machine ID from D-Bus machine ID.
+[    4.734530] systemd[1]: Hostname set to <zient>.
+]3008;start=6180c102b0b8490da644e608cb455e96;user=root;hostname=zient;machineid=19a197c12aa748de46be99076b214d3d;bootid=529830992a2a478e841b98bbd44a7d03;pid=1;pidfdid=1;comm=systemd;type=boot\[    4.782907] systemd[1]: bpf-restrict-fs: BPF LSM hook not enabled in the kernel, BPF LSM not supported.
+[    4.919631] systemd-gpt-auto-generator[453]: EFI loader partition unknown, not processing /.
+[    4.925410] systemd-gpt-auto-generator[453]: (The boot loader did not set EFI variable LoaderDevicePartUUID.)
+[    4.949732] systemd[1]: Applying preset policy.
+[    5.083692] systemd[1]: Failed to preset all unit: Unit /run/systemd/generator/tmp.mount is transient or generated
+[    5.085883] systemd[1]: Failed to preset all unit: Unit /run/systemd/generator/-.mount is transient or generated
+[    5.087818] systemd[1]: Failed to preset all unit: Unit /usr/lib/systemd/system/alsa-utils.service is masked
+[    5.090426] systemd[1]: Failed to preset all unit: Unit /usr/lib/systemd/system/cryptdisks-early.service is masked
+[    5.092368] systemd[1]: Failed to preset all unit: Unit /usr/lib/systemd/system/cryptdisks.service is masked
+[    5.094152] systemd[1]: Failed to preset all unit: Unit /usr/lib/systemd/system/hwclock.service is masked
+[    5.095875] systemd[1]: Failed to preset all unit: Unit /usr/lib/systemd/system/sudo.service is masked
+[    5.097563] systemd[1]: Failed to preset all unit: Unit /usr/lib/systemd/system/x11-common.service is masked
+[    5.099399] systemd[1]: Failed to preset all unit: Unit /usr/lib/systemd/system/cdrom.mount is masked
+[    5.101057] systemd[1]: Failed to preset all unit: Unit /run/systemd/generator.late/netplan-ovs-cleanup.service is transient or generated
+[    5.103286] systemd[1]: Created symlink '/etc/systemd/system/snapd.service.wants/snapd.hold.service' → '/run/systemd/system/snapd.hold.service'.
+[    5.105565] systemd[1]: Unit /run/systemd/system/snapd.hold.service is added as a dependency to a non-existent unit snapd.service.
+[    5.107638] systemd[1]: Unit /usr/lib/systemd/system/alsa-utils.service is masked, ignoring.
+[    5.109211] systemd[1]: Unit /usr/lib/systemd/system/cryptdisks-early.service is masked, ignoring.
+[    5.110867] systemd[1]: Unit /usr/lib/systemd/system/cryptdisks.service is masked, ignoring.
+[    5.112461] systemd[1]: Unit /usr/lib/systemd/system/gpu-manager.service is added as a dependency to a non-existent unit oem-config.service.
+[    5.114805] systemd[1]: Unit /usr/lib/systemd/system/hwclock.service is masked, ignoring.
+[    5.117134] systemd[1]: Unit /usr/lib/systemd/system/sudo.service is masked, ignoring.
+[    5.118693] systemd[1]: Unit /usr/lib/systemd/system/x11-common.service is masked, ignoring.
+[    5.120289] systemd[1]: Unit /usr/lib/systemd/system/cdrom.mount is masked, ignoring.
+[    5.179220] systemd[1]: Queued start job for default target graphical.target.
+[    5.188645] systemd[1]: Created slice system-cups.slice - CUPS Slice.
+[[0;32m  OK  [0m] Created slice [0;1;39msystem-cups.slice[0m - CUPS Slice.
+[    5.191930] systemd[1]: Created slice system-modprobe.slice - Slice /system/modprobe.
+[[0;32m  OK  [0m] Created slice [0;1;39msystem-modprobe.slice[0m - Slice /system/modprobe.
+[    5.195574] systemd[1]: Created slice system-serial\x2dgetty.slice - Slice /system/serial-getty.
+[[0;32m  OK  [0m] Created slice [0;1;39msystem-serial\x2dget…slice[0m - Slice /system/serial-getty.
+[    5.199522] systemd[1]: Created slice user.slice - User and Session Slice.
+[[0;32m  OK  [0m] Created slice [0;1;39muser.slice[0m - User and Session Slice.
+[    5.202473] systemd[1]: Started systemd-ask-password-wall.path - Forward Password Requests to Wall Directory Watch.
+[[0;32m  OK  [0m] Started [0;1;39msystemd-ask-password-wall.…[0md Requests to Wall Directory Watch.
+[    5.206501] systemd[1]: Set up automount proc-sys-fs-binfmt_misc.automount - Arbitrary Executable File Formats File System Automount Point.
+[[0;32m  OK  [0m] Set up automount [0;1;39mproc-sys-fs-binfm…[0mormats File System Automount Point.
+[    5.210911] systemd[1]: Expecting device dev-ttyS0.device - /dev/ttyS0...
+         Expecting device [0;1;39mdev-ttyS0.device[0m - /dev/ttyS0...
+[    5.213868] systemd[1]: Reached target imports.target - Image Downloads.
+[[0;32m  OK  [0m] Reached target [0;1;39mimports.target[0m - Image Downloads.
+[    5.216786] systemd[1]: Reached target remote-fs.target - Remote File Systems.
+[[0;32m  OK  [0m] Reached target [0;1;39mremote-fs.target[0m - Remote File Systems.
+[    5.220132] systemd[1]: Reached target slices.target - Slice Units.
+[[0;32m  OK  [0m] Reached target [0;1;39mslices.target[0m - Slice Units.
+[    5.222801] systemd[1]: Reached target swap.target - Swaps.
+[[0;32m  OK  [0m] Reached target [0;1;39mswap.target[0m - Swaps.
+[    5.225312] systemd[1]: Reached target time-set.target - System Time Set.
+[[0;32m  OK  [0m] Reached target [0;1;39mtime-set.target[0m - System Time Set.
+[    5.229004] systemd[1]: Listening on systemd-ask-password.socket - Query the User Interactively for a Password.
+[[0;32m  OK  [0m] Listening on [0;1;39msystemd-ask-password.…[0m User Interactively for a Password.
+[    5.233369] systemd[1]: Listening on systemd-creds.socket - Credential Encryption/Decryption.
+[[0;32m  OK  [0m] Listening on [0;1;39msystemd-creds.socket[0m - Credential Encryption/Decryption.
+[    5.237657] systemd[1]: Listening on systemd-factory-reset.socket - Factory Reset Management.
+[[0;32m  OK  [0m] Listening on [0;1;39msystemd-factory-reset.socket[0m - Factory Reset Management.
+[    5.243014] systemd[1]: Listening on systemd-journald-audit.socket - Journal Audit Socket.
+[[0;32m  OK  [0m] Listening on [0;1;39msystemd-journald-audit.socket[0m - Journal Audit Socket.
+[    5.247467] systemd[1]: Listening on systemd-journald-dev-log.socket - Journal Socket (/dev/log).
+[[0;32m  OK  [0m] Listening on [0;1;39msystemd-journald-dev-…socket[0m - Journal Socket (/dev/log).
+[    5.251737] systemd[1]: Listening on systemd-journald.socket - Journal Sockets.
+[[0;32m  OK  [0m] Listening on [0;1;39msystemd-journald.socket[0m - Journal Sockets.
+[    5.255902] systemd[1]: Listening on systemd-mute-console.socket - Console Output Muting Service Socket.
+[[0;32m  OK  [0m] Listening on [0;1;39msystemd-mute-console.…[0mnsole Output Muting Service Socket.
+[    5.260027] systemd[1]: Listening on systemd-networkd-varlink.socket - Network Management Varlink Socket.
+[[0;32m  OK  [0m] Listening on [0;1;39msystemd-networkd-varl…[0m Network Management Varlink Socket.
+[    5.265926] systemd[1]: Listening on systemd-networkd.socket - Network Management Netlink Socket.
+[[0;32m  OK  [0m] Listening on [0;1;39msystemd-networkd.sock…[0m Network Management Netlink Socket.
+[    5.272861] systemd[1]: systemd-pcrextend.socket - TPM PCR Measurements skipped, unmet condition check ConditionSecurity=measured-uki
+[    5.275734] systemd[1]: systemd-pcrlock.socket - Make TPM PCR Policy skipped, unmet condition check ConditionSecurity=measured-uki
+[    5.278744] systemd[1]: Listening on systemd-udevd-control.socket - udev Control Socket.
+[[0;32m  OK  [0m] Listening on [0;1;39msystemd-udevd-control.socket[0m - udev Control Socket.
+[    5.282829] systemd[1]: Listening on systemd-udevd-kernel.socket - udev Kernel Socket.
+[[0;32m  OK  [0m] Listening on [0;1;39msystemd-udevd-kernel.socket[0m - udev Kernel Socket.
+[    5.286907] systemd[1]: Listening on systemd-udevd-varlink.socket - udev Varlink Socket.
+[[0;32m  OK  [0m] Listening on [0;1;39msystemd-udevd-varlink.socket[0m - udev Varlink Socket.
+[    5.293480] systemd[1]: Mounting dev-hugepages.mount - Huge Pages File System...
+         Mounting [0;1;39mdev-hugepages.mount[0m - Huge Pages File System...
+[    5.299301] systemd[1]: Mounting dev-mqueue.mount - POSIX Message Queue File System...
+         Mounting [0;1;39mdev-mqueue.mount[0m - POSIX Message Queue File System...
+[    5.304960] systemd[1]: Mounting sys-kernel-debug.mount - Kernel Debug File System...
+         Mounting [0;1;39msys-kernel-debug.mount[0m - Kernel Debug File System...
+[    5.310305] systemd[1]: Mounting sys-kernel-tracing.mount - Kernel Trace File System...
+         Mounting [0;1;39msys-kernel-tracing.mount[0m - Kernel Trace File System...
+[    5.319943] systemd[1]: Starting systemd-journald.service - Journal Service...
+         Starting [0;1;39msystemd-journald.service[0m - Journal Service...
+[    5.328935] systemd[1]: Starting keyboard-setup.service - Set the console keyboard layout...
+         Starting [0;1;39mkeyboard-setup.service[0m - Set the console keyboard layout...
+[    5.344061] systemd[1]: Starting kmod-static-nodes.service - Create List of Static Device Nodes...
+         Starting [0;1;39mkmod-static-nodes.service[0m…eate List of Static Device Nodes...
+[    5.347719] systemd[1]: modprobe@configfs.service - Load Kernel Module configfs skipped, unmet condition check ConditionKernelModuleLoaded=!configfs
+[    5.350827] systemd[1]: Mounting sys-kernel-config.mount - Kernel Configuration File System...
+         Mounting [0;1;39msys-kernel-config.mount[0m - Kernel Configuration File System...
+[    5.359412] systemd[1]: modprobe@drm.service - Load Kernel Module drm skipped, unmet condition check ConditionKernelModuleLoaded=!drm
+[    5.365345] systemd[1]: Starting modprobe@efi_pstore.service - Load Kernel Module efi_pstore...
+         Starting [0;1;39mmodprobe@efi_pstore.servi…[0m - Load Kernel Module efi_pstore...
+[    5.370394] systemd[1]: modprobe@fuse.service - Load Kernel Module fuse skipped, unmet condition check ConditionKernelModuleLoaded=!fuse
+[    5.374983] systemd-journald[467]: Collecting audit messages is enabled.
+[    5.375308] systemd[1]: Mounting sys-fs-fuse-connections.mount - FUSE Control File System...
+         Mounting [0;1;39msys-fs-fuse-connections.mount[0m - FUSE Control File System...
+[    5.387770] systemd[1]: netplan-ovs-cleanup.service - OpenVSwitch configuration for cleanup skipped, unmet condition check ConditionFileIsExecutable=/usr/bin/ovs-vsctl
+[    5.392336] systemd[1]: systemd-hibernate-clear.service - Clear Stale Hibernate Storage Info skipped, unmet condition check ConditionPathExists=/sys/firmware/efi/efivars/HibernateLocation-8cf2644b-4b0b-428f-9387-6d876050dc67
+[    5.396319] pstore: Using crash dump compression: deflate
+[    5.412864] systemd[1]: Starting systemd-modules-load.service - Load Kernel Modules...
+[    5.414955] pstore: Registered efi_pstore as persistent store backend
+         Starting [0;1;39msystemd-modules-load.service[0m - Load Kernel Modules...
+[    5.429315] systemd[1]: Starting systemd-network-generator.service - Generate Network Units from Kernel Command Line...
+         Starting [0;1;39msystemd-network-generator…[0mk Units from Kernel Command Line...
+[    5.434938] systemd[1]: systemd-pcrmachine.service - TPM PCR Machine ID Measurement skipped, unmet condition check ConditionSecurity=measured-uki
+[    5.438349] systemd[1]: Starting systemd-remount-fs.service - Remount Root and Kernel File Systems...
+         Starting [0;1;39msystemd-remount-fs.servic…[0munt Root and Kernel File Systems...
+[    5.442166] systemd[1]: systemd-tpm2-setup-early.service - Early TPM SRK Setup skipped, unmet condition check ConditionSecurity=measured-uki
+[    5.444649] systemd[1]: systemd-pcrnvdone.service - TPM PCR NvPCR Initialization Separator skipped, unmet condition check ConditionPathExists=/etc/initrd-release
+[    5.447792] systemd[1]: systemd-pcrproduct.service - TPM NvPCR Product ID Measurement skipped, unmet condition check ConditionSecurity=measured-uki
+[    5.454432] systemd[1]: Starting systemd-udev-load-credentials.service - Load udev Rules from Credentials...
+         Starting [0;1;39msystemd-udev-load-credent…[0mLoad udev Rules from Credentials...
+[    5.465301] systemd[1]: Starting systemd-udev-trigger.service - Coldplug All udev Devices...
+[    5.465601] lp: driver loaded but no devices found
+[    5.466656] ppdev: user-space parallel port driver
+         Starting [0;1;39msystemd-udev-trigger.service[0m - Coldplug All udev Devices...
+[    5.479019] systemd[1]: Started systemd-journald.service - Journal Service.
+[[0;32m  OK  [0m] Started [0;1;39msystemd-journald.service[0m - Journal Service.
+[[0;32m  OK  [0m] Mounted [0;1;39mdev-hugepages.mount[0m - Huge Pages File System.
+[    5.484285] audit: type=1130 audit(1797344764.289:2): pid=1 uid=0 auid=4294967295 ses=4294967295 subj=unconfined msg='unit=systemd-journald comm="systemd" exe="/usr/lib/systemd/systemd" hostname=? addr=? terminal=? res=success'
+[[0;32m  OK  [0m] Mounted [0;1;39mdev-mqueue.mount[0m - POSIX Message Queue File System.
+[[0;32m  OK  [0m] Mounted [0;1;39msys-kernel-debug.mount[0m - Kernel Debug File System.
+[[0;32m  OK  [0m] Mounted [0;1;39msys-kernel-tracing.mount[0m - Kernel Trace File System.
+[[0;32m  OK  [0m] Finished [0;1;39mkeyboard-setup.service[0m - Set the console keyboard layout.
+[    5.496275] audit: type=1130 audit(1797344764.303:3): pid=1 uid=0 auid=4294967295 ses=4294967295 subj=unconfined msg='unit=keyboard-setup comm="systemd" exe="/usr/lib/systemd/systemd" hostname=? addr=? terminal=? res=success'
+[[0;32m  OK  [0m] Finished [0;1;39mkmod-static-nodes.service[0m…Create List of Static Device Nodes.
+[    5.502271] audit: type=1130 audit(1797344764.309:4): pid=1 uid=0 auid=4294967295 ses=4294967295 subj=unconfined msg='unit=kmod-static-nodes comm="systemd" exe="/usr/lib/systemd/systemd" hostname=? addr=? terminal=? res=success'
+[[0;32m  OK  [0m] Mounted [0;1;39msys-kernel-config.mount[0m - Kernel Configuration File System.
+[[0;32m  OK  [0m] Finished [0;1;39mmodprobe@efi_pstore.service[0m - Load Kernel Module efi_pstore.
+[[0;32m  OK  [0m] Mounted [0;[    5.511259] audit: type=1130 audit(1797344764.317:5): pid=1 uid=0 auid=4294967295 ses=4294967295 subj=unconfined msg='unit=modprobe@efi_pstore comm="systemd" exe="/usr/lib/systemd/systemd" hostname=? addr=? terminal=? res=success'
+1;39msys-fs-fuse-connections.mount[0m - FUSE Co[    5.514841] audit: type=1131 audit(1797344764.317:6): pid=1 uid=0 auid=4294967295 ses=4294967295 subj=unconfined msg='unit=modprobe@efi_pstore comm="systemd" exe="/usr/lib/systemd/systemd" hostname=? addr=? terminal=? res=success'
+ntrol File System.
+[[0;32m  OK  [0m] Finished [0;1;39msystemd-modules-load.service[0m - Load Kernel Modules.
+[[0;32m  OK  [0m] Finished [0;1;39msystemd-network-generator…[0mork Units from Kernel Command Line.
+[[0;32m  OK  [0m] Finished [0;1;39msystemd-remount-fs.servic…[0mmount Root and Kernel File Systems.
+[    5.526005] audit: type=1130 audit(1797344764.327:7): pid=1 uid=0 auid=4294967295 ses=4294967295 subj=unconfined msg='unit=systemd-modules-load comm="systemd" exe="/usr/lib/systemd/systemd" hostname=? addr=? terminal=? res=success'
+[    5.529756] audit: type=1130 audit(1797344764.330:8): pid=1 uid=0 auid=4294967295 ses=4294967295 subj=unconfined msg='unit=systemd-network-generator comm="systemd" exe="/usr/lib/systemd/systemd" hostname=? addr=? terminal=? res=success'
+[    5.533491] audit: type=1130 audit(1797344764.333:9): pid=1 uid=0 auid=4294967295 ses=4294967295 subj=unconfined msg='unit=systemd-remount-fs comm="systemd" exe="/usr/lib/systemd/systemd" hostname=? addr=? terminal=? res=success'
+[[0;32m  OK  [0m] Finished [0;1;39msystemd-udev-load-credent…[0m- Load udev Rules from Credentials.
+[    5.542258] audit: type=1130 audit(1797344764.348:10): pid=1 uid=0 auid=4294967295 ses=4294967295 subj=unconfined msg='unit=systemd-udev-load-credentials comm="systemd" exe="/usr/lib/systemd/systemd" hostname=? addr=? terminal=? res=success'
+         Starting [0;1;39msystemd-journal-flush.ser…[0msh Journal to Persistent Storage...
+         Starting [0;1;39msystemd-random-seed.service[0m - Load/Save OS Random Seed...
+         Starting [0;1;39msystemd-sysctl.service[0m - Apply Kernel Variables...
+[    5.585693] systemd-journald[467]: Received client request to flush runtime journal.
+         Starting [0;1;39msystemd-tmpfiles-setup-de…[0m Device Nodes in /dev gracefully...
+[[0;32m  OK  [0m] Finished [0;1;39msystemd-random-seed.service[0m - Load/Save OS Random Seed.
+[    5.605114] audit: type=1130 audit(1797344764.410:11): pid=1 uid=0 auid=4294967295 ses=4294967295 subj=unconfined msg='unit=systemd-random-seed comm="systemd" exe="/usr/lib/systemd/systemd" hostname=? addr=? terminal=? res=success'
+[[0;32m  OK  [0m] Finished [0;1;39msystemd-journal-flush.ser…[0mlush Journal to Persistent Storage.
+[    5.612313] audit: type=1130 audit(1797344764.418:12): pid=1 uid=0 auid=4294967295 ses=4294967295 subj=unconfined msg='unit=systemd-journal-flush comm="systemd" exe="/usr/lib/systemd/systemd" hostname=? addr=? terminal=? res=success'
+[[0;32m  OK  [0m] Finished [0;1;39msystemd-udev-trigger.service[0m - Coldplug All udev Devices.
+[    5.622858] audit: type=1130 audit(1797344764.430:13): pid=1 uid=0 auid=4294967295 ses=4294967295 subj=unconfined msg='unit=systemd-udev-trigger comm="systemd" exe="/usr/lib/systemd/systemd" hostname=? addr=? terminal=? res=success'
+[[0;32m  OK  [0m] Finished [0;1;39msystemd-sysctl.service[0m - Apply Kernel Variables.
+[[0;32m  OK  [0m] Finished [0;1;39msystemd-tmpfiles-setup-de…[0mic Device Nodes in /dev gracefully.
+         Starting [0;1;39msystemd-sysusers.service[0m - Create System Users...
+[[0;32m  OK  [0m] Finished [0;1;39msystemd-sysusers.service[0m - Create System Users.
+         Starting [0;1;39msystemd-tmpfiles-setup-de…[0meate Static Device Nodes in /dev...
+[[0;32m  OK  [0m] Finished [0;1;39msystemd-tmpfiles-setup-de…[0mCreate Static Device Nodes in /dev.
+[[0;32m  OK  [0m] Reached target [0;1;39mlocal-fs-pre.target[0m…Preparation for Local File Systems.
+         Starting [0;1;39msystemd-udevd.service[0m - R…ager for Device Events and Files...
+[[0;32m  OK  [0m] Started [0;1;39msystemd-udevd.service[0m - Ru…anager for Device Events and Files.
+[[0;32m  OK  [0m] Started [0;1;39msystemd-ask-password-conso…[0mequests to Console Directory Watch.
+[[0;32m  OK  [0m] Found device [0;1;39mdev-ttyS0.device[0m - /dev/ttyS0.
+[[0;32m  OK  [0m] Listening on [0;1;39msystemd-rfkill.socket[0m…ll Switch Status /dev/rfkill Watch.
+         Mounting [0;1;39mtmp.mount[0m - /tmp...
+[[0;32m  OK  [0m] Mounted [0;1;39mtmp.mount[0m - /tmp.
+[[0;32m  OK  [0m] Reached target [0;1;39mlocal-fs.target[0m - Local File Systems.
+[[0;32m  OK  [0m] Listening on [0;1;39msystemd-sysext.socket[0m… System Extension Image Management.
+         Starting [0;1;39mconsole-setup.service[0m - Set console font and keymap...
+         Starting [0;1;39mfinalrd.service[0m - Create …time dir for shutdown pivot root...
+         Starting [0;1;39mnetplan-configure.service[0m - Netplan Backend Configuration...
+         Starting [0;1;39mplymouth-read-write.servi…[0mymouth To Write Out Runtime Data...
+         Starting [0;1;39msystemd-binfmt.service[0m - Set Up Additional Binary Formats...
+         Starting [0;1;39msystemd-tmpfiles-setup.se…[0mate System Files and Directories...
+         Starting [0;1;39mzient-bootguard.service[0m -…k if the last one never finished...
+         Starting [0;1;39mzient-capture-share.servi…[0mre the host offered with -virtfs...
+[[0;32m  OK  [0m] Finished [0;1;39mfinalrd.service[0m - Create …untime dir for shutdown pivot root.
+CAPTURE-SHARE start
+[[0;32m  OK  [0m] Finished [0;1;39mplymouth-read-write.servi…[0mPlymouth To Write Out Runtime Data.
+[[0;32m  OK  [0m] Finished [0;1;39msystemd-tmpfiles-setup.se…[0mreate System Files and Directories.
+         Mounting [0;1;39mproc-sys-fs-binfmt_misc.m…[0mcutable File Formats File System...
+         Starting [0;1;39mldconfig.service[0m - Rebuild Dynamic Linker Cache...
+         Starting [0;1;39msystemd-firstboot.service[0m - Initial Setup...
+[!p]104\[0m[?7h[1G[0J[6n[32766;32766H[6n         Starting [0;1;39msystemd-journal-catalog-u…ervice[0m - Rebuild Journal Catalog...
+[[0;32m  OK  [0m] Mounted [0;1;39mproc-sys-fs-binfmt_misc.mo…[0mxecutable File Formats File System.
+[[0;32m  OK  [0m] Finished [0;1;39mnetplan-configure.service[0m - Netplan Backend Configuration.
+[[0;32m  OK  [0m] Reached target [0;1;39mnetwork-pre.target[0m - Preparation for Network.
+[[0;32m  OK  [0m] Listening on [0;1;39msystemd-networkd-reso…[0mork Management Resolve Hook Socket.
+         Starting [0;1;39msystemd-networkd.service[0m - Network Management...
+[[0;32m  OK  [0m] Finished [0;1;39msystemd-binfmt.service[0m - Set Up Additional Binary Formats.
+CAPTURE-SHARE loaded 9p
+[[0;32m  OK  [0m] Finished [0;1;39msystemd-journal-catalog-u….service[0m - Rebuild Journal Catalog.
+CAPTURE-SHARE loaded 9pnet_virtio
+[    6.723536] 9pnet_virtio: no channels available for device zientshare
+CAPTURE-SHARE mount failed: mount: /run/zient-share: special device zientshare does not exist.        dmesg(1) may have more information after failed mount system call. 
+CAPTURE-SHARE devices: virtio0 virtio1 
+[[0;32m  OK  [0m] Finished [0;1;39mzient-capture-share.servi…[0mhare the host offered with -virtfs.
+[[0;32m  OK  [0m] Started [0;1;39msystemd-networkd.service[0m - Network Management.
+[!p]104\[0m[?7h[1G[0J[6n[32766;32766H[6n         Starting [0;1;39msystemd-networkd-persiste…[0mtent Storage in systemd-networkd...
+         Starting [0;1;39msystemd-networkd-wait-onl…[0m - Wait for Network to be Online...
+[[0;32m  OK  [0m] Finished [0;1;39msystemd-networkd-persiste…[0mistent Storage in systemd-networkd.
+[[0;32m  OK  [0m] Finished [0;1;39mzient-bootguard.service[0m -…ack if the last one never finished.
+]3008;start=129bf2bc52c0441a9e89e7813a45e8e7;user=root;hostname=zient;machineid=19a197c12aa748de46be99076b214d3d;bootid=529830992a2a478e841b98bbd44a7d03;pid=612;pidfdid=4399;comm=(systemd-firstboot);servicename=systemd-firstboot.service;invocationid=1e79da3e280f4393ac1211e4df114c88;type=service\[[0;32m  OK  [0m] Finished [0;1;39msystemd-firstboot.service[0m - Initial Setup.
+[[0;32m  OK  [0m] Reached target [0;1;39mfirst-boot-complete.target[0m - First Boot Complete.
+         Starting [0;1;39msystemd-machine-id-commit…[0mave Transient machine-id to Disk...
+[[0;32m  OK  [0m] Finished [0;1;39mconsole-setup.service[0m - Set console font and keymap.
+[[0;32m  OK  [0m] Finished [0;1;39msystemd-machine-id-commit…[0m Save Transient machine-id to Disk.
+[[0;32m  OK  [0m] Finished [0;1;39mldconfig.service[0m - Rebuild Dynamic Linker Cache.
+         Starting [0;1;39msystemd-update-done.service[0m - Update is Completed...
+[[0;32m  OK  [0m] Finished [0;1;39msystemd-update-done.service[0m - Update is Completed.
+[[0;32m  OK  [0m] Reached target [0;1;39msysinit.target[0m - System Initialization.
+[[0;32m  OK  [0m] Started [0;1;39mcups.path[0m - CUPS Scheduler.
+[[0;32m  OK  [0m] Started [0;1;39msystemd-tmpfiles-clean.tim…[0my Cleanup of Temporary Directories.
+[[0;32m  OK  [0m] Started [0;1;39mzient-firstboot-retry.time…[0mackage installs until they succeed.
+[[0;32m  OK  [0m] Started [0;1;39mzient-installer-doctor.tim…[0mstaller doctor a minute after boot.
+[[0;32m  OK  [0m] Reached target [0;1;39mboot-complete.target[0m - Boot Completion Check.
+[[0;32m  OK  [0m] Reached target [0;1;39mpaths.target[0m - Path Units.
+[[0;32m  OK  [0m] Listening on [0;1;39mavahi-daemon.socket[0m -…DNS/DNS-SD Stack Activation Socket.
+[[0;32m  OK  [0m] Listening on [0;1;39mcups.socket[0m - CUPS Scheduler.
+[[0;32m  OK  [0m] Listening on [0;1;39mdbus.socket[0m - D-Bus System Message Bus Socket.
+[[0;32m  OK  [0m] Listening on [0;1;39mpolkit-agent-helper.s…[0mAuthorization Manager Agent Helper.
+[[0;32m  OK  [0m] Listening on [0;1;39msystemd-hostnamed.socket[0m - Hostname Service Socket.
+[[0;32m  OK  [0m] Listening on [0;1;39msystemd-logind-varlin…[0mer Login Management Varlink Socket.
+[[0;32m  OK  [0m] Listening on [0;1;39muuidd.socket[0m - UUID daemon activation socket.
+[[0;32m  OK  [0m] Reached target [0;1;39msockets.target[0m - Socket Units.
+[[0;32m  OK  [0m] Reached target [0;1;39mbasic.target[0m - Basic System.
+         Starting [0;1;39maccounts-daemon.service[0m - Accounts Service...
+         Starting [0;1;39mavahi-daemon.service[0m - Avahi mDNS/DNS-SD Stack...
+         Starting [0;1;39mchrony.service[0m - chrony, an NTP client/server...
+         Starting [0;1;39mdbus.service[0m - D-Bus System Message Bus...
+         Starting [0;1;39me2scrub_reap.service[0m - Re…ne ext4 Metadata Check Snapshots...
+         Starting [0;1;39mgpu-manager.service[0m - Det…and deal with any system changes...
+         Starting [0;1;39msystemd-logind.service[0m - User Login Management...
+         Starting [0;1;39mudisks2.service[0m - Disk Manager...
+         Starting [0;1;39mupower.service[0m - Daemon for power management...
+         Starting [0;1;39mzient-live-home.service[0m -…ve the live account its own home...
+[[0;32m  OK  [0m] Finished [0;1;39me2scrub_reap.service[0m - Re…line ext4 Metadata Check Snapshots.
+[[0;32m  OK  [0m] Started [0;1;39mdbus.service[0m - D-Bus System Message Bus.
+         Starting [0;1;39mNetworkManager.service[0m - Network Manager...
+         Starting [0;1;39mwpa_supplicant.service[0m - WPA supplicant...
+[[0;32m  OK  [0m] Started [0;1;39msystemd-logind.service[0m - User Login Management.
+[[0;32m  OK  [0m] Started [0;1;39mavahi-daemon.service[0m - Avahi mDNS/DNS-SD Stack.
+         Starting [0;1;39mpolkit.service[0m - Authorization Manager...
+[[0;32m  OK  [0m] Started [0;1;39mwpa_supplicant.service[0m - WPA supplicant.
+[[0;32m  OK  [0m] Started [0;1;39mchrony.service[0m - chrony, an NTP client/server.
+         Starting [0;1;39mchrony-wait.service[0m - Wai…rony to synchronize system clock...
+         Starting [0;1;39msystemd-hostnamed.service[0m - Hostname Service...
+[[0;32m  OK  [0m] Finished [0;1;39mzient-live-home.service[0m - Give the live account its own home.
+[[0;32m  OK  [0m] Started [0;1;39msystemd-hostnamed.service[0m - Hostname Service.
+[[0;32m  OK  [0m] Started [0;1;39mpolkit.service[0m - Authorization Manager.
+         Starting [0;1;39mNetworkManager-dispatcher…[0manager Script Dispatcher Service...
+[[0;32m  OK  [0m] Started [0;1;39maccounts-daemon.service[0m - Accounts Service.
+[[0;32m  OK  [0m] Started [0;1;39mNetworkManager.service[0m - Network Manager.
+[[0;32m  OK  [0m] Reached target [0;1;39mnetwork.target[0m - Network.
+         Starting [0;1;39mNetworkManager-wait-onlin…ce[0m - Network Manager Wait Online...
+         Starting [0;1;39mcups.service[0m - CUPS Scheduler...
+         Starting [0;1;39msystemd-user-sessions.service[0m - Permit User Sessions...
+         Starting [0;1;39mzient-firstboot.service[0m - Zient first-boot hardware setup...
+[[0;32m  OK  [0m] Finished [0;1;39mgpu-manager.service[0m - Det…s and deal with any system changes.
+[[0;32m  OK  [0m] Finished [0;1;39mNetworkManager-wait-onlin…vice[0m - Network Manager Wait Online.
+[[0;32m  OK  [0m] Finished [0;1;39msystemd-user-sessions.service[0m - Permit User Sessions.
+[[0;32m  OK  [0m] Started [0;1;39mcups.service[0m - CUPS Scheduler.
+[[0;32m  OK  [0m] Started [0;1;39mNetworkManager-dispatcher.…[0m Manager Script Dispatcher Service.
+[[0;32m  OK  [0m] Started [0;1;39mupower.service[0m - Daemon for power management.
+[[0;32m  OK  [0m] Started [0;1;39mudisks2.service[0m - Disk Manager.
+[[0;32m  OK  [0m] Reached target [0;1;39mprinter.target[0m - Printer Support.
+         Starting [0;1;39mgdm.service[0m - GNOME Display Manager...
+         Starting [0;1;39mplymouth-quit-wait.servic…[0md until boot process finishes up...
+         Starting [0;1;39mzient-capture-run.service[0m…rite its pictures into the share...
+[[0;32m  OK  [0m] Finished [0;1;39mplymouth-quit-wait.servic…[0mold until boot process finishes up.
+[[0;32m  OK  [0m] Started [0;1;39mserial-getty@ttyS0.service[0m - Serial Getty on ttyS0.
+[[0;32m  OK  [0m] Reached target [0;1;39mgetty.target[0m - Login Prompts.
+         Starting [0;1;39msetvtrgb.service[0m - Set console scheme...
+[[0;32m  OK  [0m] Finished [0;1;39msetvtrgb.service[0m - Set console scheme.
+[[0;32m  OK  [0m] Created slice [0;1;39msystem-getty.slice[0m - Slice /system/getty.
+[[0;32m  OK  [0m] Finished [0;1;39mzient-capture-run.service[0m… write its pictures into the share.
+[[0;32m  OK  [0m] Started [0;1;39mgdm.service[0m - GNOME Display Manager.
+         Starting [0;1;39mzient-installer.service[0m -…t's installer on the live medium...
+[[0;32m  OK  [0m] Created slice [0;1;39muser-1000.slice[0m - User Slice of UID 1000.
+         Starting [0;1;39muser-runtime-dir@1000.ser…[0mRuntime Directory /run/user/1000...
+[[0;32m  OK  [0m] Finished [0;1;39muser-runtime-dir@1000.ser…[0mr Runtime Directory /run/user/1000.
+         Starting [0;1;39muser@1000.service[0m - User Manager for UID 1000...
+[[0;32m  OK  [0m] Started [0;1;39muser@1000.service[0m - User Manager for UID 1000.
+[[0;32m  OK  [0m] Started [0;1;39msession-1.scope[0m - Session 1 of User zient.
+         Starting [0;1;39mcolord.service[0m - Manage, …tall and Generate Color Profiles...
+[[0;32m  OK  [0m] Started [0;1;39mcolord.service[0m - Manage, Install and Generate Color Profiles.
+         Starting [0;1;39msystemd-localed.service[0m - Locale Service...
+[[0;32m  OK  [0m] Started [0;1;39msystemd-localed.service[0m - Locale Service.
+[   13.469175] zient-installer-autostart[1190]: qt.qpa.theme.gnome: dbus connection failed. Last error:  QDBusError("org.freedesktop.DBus.Error.NoReply", "Did not receive a reply. Possible causes include: the remote application did not send a reply, the message bus security policy blocked the reply, the reply timeout expired, or the network connection was broken.")
+[!p]104\[0m[?7h[1G[0J[6n[32766;32766H[6n[!p]104\[0m[?7h[1G[0J[6n[32766;32766H[6n[   15.003397] zient-installer-autostart[1190]: qt.qpa.theme.gnome: dbus connection failed. Last error:  QDBusError("org.freedesktop.DBus.Error.NoReply", "Did not receive a reply. Possible causes include: the remote application did not send a reply, the message bus security policy blocked the reply, the reply timeout expired, or the network connection was broken.")
+[   15.043416] zient-installer-autostart[1190]: 14:26:14 [6]: bool Calamares::initQmlModulesDir()
+[   15.045530] zient-installer-autostart[1190]:     WARNING: Branding module-setting *windowExpanding* interpreted as "normal"
+[   15.047879] zient-installer-autostart[1190]:     WARNING: Branding module-setting *windowPlacement* interpreted as "free"
+[   15.050206] zient-installer-autostart[1190]:     WARNING: Branding setting for sidebar is missing, using "widget" "left"
+[   15.055538] zient-installer-autostart[1190]:     WARNING: Branding setting for navigation is missing, using "widget" "bottom"
+[   15.059099] zient-installer-autostart[1190]:     .. STARTUP: initModuleManager: module init started
+[   15.079566] zient-installer-autostart[1190]: 14:26:14 [6]: void Calamares::ModuleManager::doInit()
+[   15.095293] zient-installer-autostart[1190]:     Found 62 modules
+[   15.099206] zient-installer-autostart[1190]:     STARTUP: initModuleManager: all modules init done
+]3008;start=ab0b21f1c71641d884e054f381c016d4;user=root;hostname=zient;machineid=19a197c12aa748de46be99076b214d3d;bootid=529830992a2a478e841b98bbd44a7d03;pid=976;pidfdid=4533;comm=(agetty);servicename=serial-getty@ttyS0.service;invocationid=c1a653b0060c46f385fdcaacee48fda6;type=service\P+q6E616D65\[   15.156090] zient-installer-autostart[1190]:     STARTUP: CalamaresWindow created; loadModules started
+[   15.174144] zient-installer-autostart[1190]:     Trying to match locale "en_US"
+[   15.174246] zient-installer-autostart[1190]:     Trying to match locale QLocale::system()/* English, Latin, United States */
+[   15.174482] zient-installer-autostart[1190]: 14:26:14 [6]: void Config::setLocaleIndex(int)
+[   15.174713] zient-installer-autostart[1190]:     Index 14 Selected locale "en"
+[   15.188320] zient-installer-autostart[1190]:     WARNING: GeneralRequirements entry 'required' is incomplete.
+[   15.192502] zient-installer-autostart[1190]:     WARNING: GeneralRequirements configuration map:
+[   15.324687] zient-installer-autostart[1190]: 14:26:14 [6]: virtual void Calamares::ViewModule::loadSelf()
+[   15.324818] zient-installer-autostart[1190]:     ViewModule "welcome@welcome" loading complete.
+[   15.349039] zient-installer-autostart[1190]: 14:26:14 [6]: QStringList loadLocales(const QString&)
+[   15.349159] zient-installer-autostart[1190]:     Loading locales from "/usr/share/i18n/SUPPORTED"
+[   15.350759] zient-installer-autostart[1190]: 14:26:14 [6]: virtual void Calamares::ViewModule::loadSelf()
+[   15.350815] zient-installer-autostart[1190]:     ViewModule "locale@locale" loading complete.
+[   15.359340] zient-installer-autostart[1190]: 14:26:14 [6]: KeyboardModelsModel::KeyboardModelsModel(QObject*)
+[   15.359431] zient-installer-autostart[1190]:     Loaded 183 keyboard models
+[   15.377962] zient-installer-autostart[1190]: 14:26:14 [6]: KeyboardGroupsSwitchersModel::KeyboardGroupsSwitchersModel(QObject*)
+[   15.378072] zient-installer-autostart[1190]:     Loaded 45 keyboard groups
+[   15.379054] zient-installer-autostart[1190]: 14:26:14 [6]: KeyboardPage::KeyboardPage(Config*, QWidget*)
+[   15.379292] zient-installer-autostart[1190]: 14:26:14 [6]: KeyboardPage::KeyboardPage(Config*, QWidget*)
+[   15.746173] zient-installer-autostart[1190]: 14:26:14 [6]: virtual void Calamares::ViewModule::loadSelf()
+[   15.746304] zient-installer-autostart[1190]:     ViewModule "keyboard@keyboard" loading complete.
+[   15.761159] zient-installer-autostart[1190]: 14:26:14 [6]: Calamares::Partition::InternalManager::InternalManager()
+[   15.765117] zient-installer-autostart[1190]:     WARNING: Partition-module setting *luksGeneration* not found or invalid. Defaulting to luks1.
+[   15.765215] zient-installer-autostart[1190]: 14:26:14 [2]: virtual void PartitionViewStep::setConfigurationMap(const QVariantMap&)
+[   15.765452] zient-installer-autostart[1190]:     WARNING: Partition-module setting *defaultPartitionTableType* is unset, will use gpt for efi or msdos for bios
+[   15.765688] zient-installer-autostart[1190]: 14:26:14 [6]: virtual void Calamares::ViewModule::loadSelf()
+[   15.765920] zient-installer-autostart[1190]:     ViewModule "partition@partition" loading complete.
+[   15.783123] zient-installer-autostart[1190]: 14:26:14 [6]: virtual void Calamares::ViewModule::loadSelf()
+[   15.783227] zient-installer-autostart[1190]:     ViewModule "users@users" loading complete.
+[   15.788103] zient-installer-autostart[1190]: 14:26:14 [6]: virtual void Calamares::ViewModule::loadSelf()
+[   15.788192] zient-installer-autostart[1190]:     ViewModule "summary@summary" loading complete.
+[   15.788779] zient-installer-autostart[1190]: 14:26:14 [6]: void Calamares::ModuleManager::loadModules()
+[   15.788905] zient-installer-autostart[1190]:     Module "partition@partition" already loaded.
+[   15.956142] zient-installer-autostart[1190]: 14:26:15 [6]: virtual void Calamares::CppJobModule::loadSelf()
+[   15.956265] zient-installer-autostart[1190]:     CppJobModule "machineid@machineid" loading complete.
+[   15.956503] zient-installer-autostart[1190]: 14:26:15 [6]: void Calamares::ModuleManager::loadModules()
+[   15.956734] zient-installer-autostart[1190]:     Module "locale@locale" already loaded.
+[   15.958066] zient-installer-autostart[1190]: 14:26:15 [6]: void Calamares::ModuleManager::loadModules()
+[   15.958237] zient-installer-autostart[1190]:     Module "keyboard@keyboard" already loaded.
+[   15.958454] zient-installer-autostart[1190]: 14:26:15 [6]: void Calamares::ModuleManager::loadModules()
+[   15.958685] zient-installer-autostart[1190]:     Module "users@users" already loaded.
+[   15.989090] zient-installer-autostart[1190]: 14:26:15 [2]: void Calamares::Module::loadConfigurationFile(const QString&)
+[   15.995842] zient-installer-autostart[1190]:     WARNING: Found empty module configuration "/etc/calamares/modules/initramfs.conf"
+[   15.998348] zient-installer-autostart[1190]: 14:26:15 [6]: virtual void Calamares::CppJobModule::loadSelf()
+[   16.000417] zient-installer-autostart[1190]:     CppJobModule "initramfs@initramfs" loading complete.
+[   16.003201] zient-installer-autostart[1190]: 14:26:15 [6]: virtual void Calamares::CppJobModule::loadSelf()
+[   16.007426] zient-installer-autostart[1190]:     CppJobModule "shellprocess@cleanup" loading complete.
+[   16.012244] zient-installer-autostart[1190]: 14:26:15 [6]: virtual void Calamares::CppJobModule::loadSelf()
+[   16.014647] zient-installer-autostart[1190]:     CppJobModule "umount@umount" loading complete.
+[   16.019850] zient-installer-autostart[1190]: 14:26:15 [6]: virtual void Calamares::ViewModule::loadSelf()
+[   16.024585] zient-installer-autostart[1190]:     ViewModule "finished@finished" loading complete.
+[   16.111866] zient-installer-autostart[1190]: 14:26:15 [6]: DEBUG (Qt): smartctl initialization failed for  "/dev/vda" :  No such file or directory
+[   16.115336] zient-installer-autostart[1190]: 14:26:15 [6]: DEBUG (Qt): error during smart output parsing for  "/dev/vda" :  No such file or directory
+[   16.128487] zient-installer-autostart[1190]: 14:26:15 [2]: WARNING (Qt): unknown file system type  ""  on  "/dev/vda"
+[   16.145054] zient-installer-autostart[1190]: 14:26:15 [6]: void PartitionCoreModule::doInit()
+
+Zient 26.04 LTS zient ttyS0
+zient login: [   16.932973] zient-installer-autostart[1190]: 14:26:16 [2]: WARNING (Qt): beginResetModel called on BootLoaderModel(0x6196d5fa2c40) without calling endResetModel first
+[   16.933146] zient-installer-autostart[1190]: 14:26:16 [2]: WARNING (Qt): endResetModel called on BootLoaderModel(0x6196d5fa2c40) without calling beginResetModel first
+[   16.941316] zient-installer-autostart[1190]: 14:26:16 [2]: void PartitionCoreModule::scanForEfiSystemPartitions()
+[   16.944236] zient-installer-autostart[1190]:     WARNING: system is EFI but no EFI system partitions found.
+[   18.908583] zient-installer-autostart[1190]: Cannot open display ":0"
+[   18.924707] zient-installer-autostart[1190]: 14:26:18 [2]: void applyLocale1(const BasicLayoutInfo&, AdditionalLayoutInfo&)
+[   18.924849] zient-installer-autostart[1190]:     WARNING: Could not set keyboard config through org.freedesktop.locale1.X11Keyboard. QDBusError("org.freedesktop.DBus.Error.AccessDenied", "Rejected send message, 5 matched rules; type=\"method_call\", sender=\":1.70\" (uid=0 pid=1191 comm=\"calamares --debug\" label=\"unconfined\") interface=\"org.freedesktop.locale1\" member=\"SetX11Keyboard\" error name=\"(unset)\" requested_reply=\"0\" destination=\"org.freedesktop.locale1\" (uid=0 pid=1361 comm=\"/usr/lib/systemd/systemd-localed\" label=\"unconfined\")")
+[   18.925038] zient-installer-autostart[1190]:     STARTUP: loadModules for all modules done
+[   18.925069] zient-installer-autostart[1190]: 14:26:18 [6]: void Calamares::ModuleManager::checkRequirements()
+[   18.925090] zient-installer-autostart[1190]:     Checking module requirements ..
+[   19.032157] zient-installer-autostart[1190]:     WARNING: Invalid osprober count, labels and buttons not updated.
+[   19.038112] zient-installer-autostart[1190]:     Updating partitioning state widgets.
+[   19.041287] zient-installer-autostart[1190]:     No partitions available for replace-action.
+[   19.042604] zient-installer-autostart[1190]:     No partitions available for resize-action.
+[   19.046869] zient-installer-autostart[1190]:     WARNING: System is EFI but there's no EFI system partition, DISABLING alongside and replace features.
+[   19.046940] zient-installer-autostart[1190]: 14:26:18 [6]: PartitionTable* CreatePartitionTableJob::createTable()
+[   19.047609] zient-installer-autostart[1190]:     CreatePartitionTableJob::createTable trying to make table for device "/dev/vda"
+[   19.047891] zient-installer-autostart[1190]: 14:26:18 [2]: WARNING (Qt): beginResetModel called on BootLoaderModel(0x6196d5fa2c40) without calling endResetModel first
+[   19.048500] zient-installer-autostart[1190]: 14:26:18 [2]: WARNING (Qt): endResetModel called on BootLoaderModel(0x6196d5fa2c40) without calling beginResetModel first
+[   19.072371] zient-installer-autostart[1190]: 14:26:18 [6]: void Calamares::RequirementsChecker::addCheckedRequirements(Calamares::Module*)
+[   19.072489] zient-installer-autostart[1190]:     Got 1 requirement results from "partition"
+[   19.081646] zient-installer-autostart[1190]: 14:26:18 [2]: void PartitionCoreModule::scanForEfiSystemPartitions()
+[   19.081754] zient-installer-autostart[1190]:     WARNING: system is EFI but no EFI system partitions found.
+[   19.082531] zient-installer-autostart[1190]: 14:26:18 [2]: WARNING (Qt): beginResetModel called on BootLoaderModel(0x6196d5fa2c40) without calling endResetModel first
+[   19.082768] zient-installer-autostart[1190]: 14:26:18 [2]: WARNING (Qt): endResetModel called on BootLoaderModel(0x6196d5fa2c40) without calling beginResetModel first
+[   19.119524] zient-installer-autostart[1190]: 14:26:18 [6]: void PartitionCoreModule::scanForEfiSystemPartitions()
+[   19.119641] zient-installer-autostart[1190]:     system is EFI and new EFI system partition has been found.
+[   19.119938] zient-installer-autostart[1190]: 14:26:18 [2]: WARNING (Qt): beginResetModel called on BootLoaderModel(0x6196d5fa2c40) without calling endResetModel first
+[   19.128191] zient-installer-autostart[1190]: 14:26:18 [2]: WARNING (Qt): endResetModel called on BootLoaderModel(0x6196d5fa2c40) without calling beginResetModel first
+[   19.143710] zient-installer-autostart[1190]: 14:26:18 [6]: void Calamares::RequirementsChecker::addCheckedRequirements(Calamares::Module*)
+[   19.171309] zient-installer-autostart[1190]:     .. requirement 0 "partitions" satisfied? true mandatory? true
+[   19.269111] zient-installer-autostart[1190]: 14:26:18 [6]: void PartitionCoreModule::dumpQueue() const
+[   19.269361] zient-installer-autostart[1190]:     .. - CreatePartitionTableJob
+[   19.269487] zient-installer-autostart[1190]:     .. - CreatePartitionJob
+[   19.269718] zient-installer-autostart[1190]:     .. - CreatePartitionJob
+[   19.269983] zient-installer-autostart[1190]:     Updating partitioning preview widgets.
+[   19.280656] zient-installer-autostart[1190]:     HTTP error QNetworkReply::HostNotFoundError on request for QUrl("https://geoip.ubuntu.com/lookup")
+[   26.582435] zient-installer-autostart[1190]: 14:26:25 [6]: static LocaleConfiguration LocaleConfiguration::fromLanguageAndLocation(const QString&, const QStringList&, const QString&)
+[   26.582577] zient-installer-autostart[1190]:     Mapping "en" in "EG" to locale.
+[   26.653135] zient-installer-autostart[1190]: 16:26:25 [6]: static LocaleConfiguration LocaleConfiguration::fromLanguageAndLocation(const QString&, const QStringList&, const QString&)
+[   26.653241] zient-installer-autostart[1190]:     Mapping "en" in "EG" to locale.
+[   26.664096] zient-installer-autostart[1190]: 16:26:25 [6]: static LocaleConfiguration LocaleConfiguration::fromLanguageAndLocation(const QString&, const QStringList&, const QString&)
+[   26.667247] zient-installer-autostart[1190]:     Mapping "en" in "EG" to locale.
+[   35.639544] zient-installer-autostart[1190]: 16:26:34 [6]: void Config::guessLocaleKeyboardLayout()
+[   35.643202] zient-installer-autostart[1190]:     Got locale language "en_US.UTF-8"
+[   35.645411] zient-installer-autostart[1190]:     .. looking for locale part "US"
+[   35.649279] zient-installer-autostart[1190]: 16:26:34 [6]: void guessLayout(const QStringList&, KeyboardLayoutModel*, KeyboardVariantsModel*)
+zient-doctor: the installer is running
+
+===== calamares' own log, while it runs =====
+== /home/zient/.cache/calamares/session.log
+2026-12-15 - 14:26:14 [6]:     ViewModule "keyboard@keyboard" loading complete. 
+2026-12-15 - 14:26:14 [6]: Calamares::Partition::InternalManager::InternalManager()
+2026-12-15 - 14:26:14 [6]:     KPMCore backend starting .. 
+2026-12-15 - 14:26:14 [6]: DEBUG (Qt): Loaded backend plugin:  "pmsfdiskbackendplugin"
+2026-12-15 - 14:26:14 [6]:     .. Backend @0x6196d5fa5dc0 "pmsfdiskbackendplugin" "1" 
+2026-12-15 - 14:26:14 [2]: void Config::fillConfigurationFSTypes(const QVariantMap&)
+2026-12-15 - 14:26:14 [2]:     WARNING: Partition-module setting *luksGeneration* not found or invalid. Defaulting to luks1. 
+2026-12-15 - 14:26:14 [2]: virtual void PartitionViewStep::setConfigurationMap(const QVariantMap&)
+2026-12-15 - 14:26:14 [2]:     WARNING: Partition-module setting *defaultPartitionTableType* is unset, will use gpt for efi or msdos for bios 
+2026-12-15 - 14:26:14 [6]: virtual void Calamares::ViewModule::loadSelf()
+2026-12-15 - 14:26:14 [6]:     ViewModule "partition@partition" loading complete. 
+2026-12-15 - 14:26:14 [6]:     .. libpwquality setting "minlen=8" 
+2026-12-15 - 14:26:14 [6]:     .. minLength set to 8 
+2026-12-15 - 14:26:14 [6]: virtual void Calamares::ViewModule::loadSelf()
+2026-12-15 - 14:26:14 [6]:     ViewModule "users@users" loading complete. 
+2026-12-15 - 14:26:14 [6]: virtual void Calamares::ViewModule::loadSelf()
+2026-12-15 - 14:26:14 [6]:     ViewModule "summary@summary" loading complete. 
+2026-12-15 - 14:26:14 [6]: void Calamares::ModuleManager::loadModules()
+2026-12-15 - 14:26:14 [6]:     Module "partition@partition" already loaded. 
+2026-12-15 - 14:26:15 [6]: virtual void Calamares::CppJobModule::loadSelf()
+2026-12-15 - 14:26:15 [6]:     CppJobModule "machineid@machineid" loading complete. 
+2026-12-15 - 14:26:15 [6]: void Calamares::ModuleManager::loadModules()
+2026-12-15 - 14:26:15 [6]:     Module "locale@locale" already loaded. 
+2026-12-15 - 14:26:15 [6]: void Calamares::ModuleManager::loadModules()
+2026-12-15 - 14:26:15 [6]:     Module "keyboard@keyboard" already loaded. 
+2026-12-15 - 14:26:15 [6]: void Calamares::ModuleManager::loadModules()
+2026-12-15 - 14:26:15 [6]:     Module "users@users" already loaded. 
+2026-12-15 - 14:26:15 [2]: void Calamares::Module::loadConfigurationFile(const QString&)
+2026-12-15 - 14:26:15 [2]:     WARNING: Found empty module configuration "/etc/calamares/modules/initramfs.conf" 
+2026-12-15 - 14:26:15 [6]: virtual void Calamares::CppJobModule::loadSelf()
+2026-12-15 - 14:26:15 [6]:     CppJobModule "initramfs@initramfs" loading complete. 
+2026-12-15 - 14:26:15 [6]: virtual void Calamares::CppJobModule::loadSelf()
+2026-12-15 - 14:26:15 [6]:     CppJobModule "shellprocess@cleanup" loading complete. 
+2026-12-15 - 14:26:15 [6]: virtual void Calamares::CppJobModule::loadSelf()
+2026-12-15 - 14:26:15 [6]:     CppJobModule "umount@umount" loading complete. 
+2026-12-15 - 14:26:15 [6]: virtual void Calamares::ViewModule::loadSelf()
+2026-12-15 - 14:26:15 [6]:     ViewModule "finished@finished" loading complete. 
+2026-12-15 - 14:26:15 [6]:     .. Loaded QRC translation "kb_" "en" 
+2026-12-15 - 14:26:15 [6]: DEBUG (Qt): smartctl initialization failed for  "/dev/vda" :  No such file or directory
+2026-12-15 - 14:26:15 [6]: DEBUG (Qt): error during smart output parsing for  "/dev/vda" :  No such file or directory
+2026-12-15 - 14:26:15 [2]: WARNING (Qt): unknown file system type  ""  on  "/dev/vda"
+2026-12-15 - 14:26:15 [6]: QList<Device*> PartUtils::getDevices(DeviceType)
+2026-12-15 - 14:26:15 [6]:     Removing unsuitable devices: 1 candidates. 
+2026-12-15 - 14:26:15 [6]:     .. Running QList("blkid", "/dev/vda") 
+2026-12-15 - 14:26:15 [6]:     .. Target cmd: QList("blkid", "/dev/vda") Exit code: 2 (no output) 
+2026-12-15 - 14:26:15 [6]:     .. there are 1 devices left. 
+2026-12-15 - 14:26:15 [6]: void PartitionCoreModule::doInit()
+2026-12-15 - 14:26:15 [6]:     LIST OF DETECTED DEVICES: 
+2026-12-15 - 14:26:15 [6]:     .. node	capacity	name	prettyName 
+2026-12-15 - 14:26:15 [6]:     .. "/dev/vda" 32212254720 DevName$8e4064be DevNamePretty$a2a3fad8 
+2026-12-15 - 14:26:15 [6]:     .. 1 devices detected. 
+2026-12-15 - 14:26:16 [6]: OsproberEntryList PartUtils::runOsprober(DeviceModel*)
+2026-12-15 - 14:26:16 [6]:     os-prober gave no output. 
+2026-12-15 - 14:26:16 [2]: WARNING (Qt): beginResetModel called on BootLoaderModel(0x6196d5fa2c40) without calling endResetModel first
+2026-12-15 - 14:26:16 [2]: WARNING (Qt): endResetModel called on BootLoaderModel(0x6196d5fa2c40) without calling beginResetModel first
+2026-12-15 - 14:26:16 [2]: void PartitionCoreModule::scanForEfiSystemPartitions()
+2026-12-15 - 14:26:16 [2]:     WARNING: system is EFI but no EFI system partitions found. 
+2026-12-15 - 14:26:18 [6]: void applyXkb(const BasicLayoutInfo&, AdditionalLayoutInfo&)
+2026-12-15 - 14:26:18 [6]:     xkbmap selection changed to:  "us" - "" 
+2026-12-15 - 14:26:18 [2]: void applyLocale1(const BasicLayoutInfo&, AdditionalLayoutInfo&)
+2026-12-15 - 14:26:18 [2]:     WARNING: Could not set keyboard config through org.freedesktop.locale1.X11Keyboard. QDBusError("org.freedesktop.DBus.Error.AccessDenied", "Rejected send message, 5 matched rules; type=\"method_call\", sender=\":1.70\" (uid=0 pid=1191 comm=\"calamares --debug\" label=\"unconfined\") interface=\"org.freedesktop.locale1\" member=\"SetX11Keyboard\" error name=\"(unset)\" requested_reply=\"0\" destination=\"org.freedesktop.locale1\" (uid=0 pid=1361 comm=\"/usr/lib/systemd/systemd-localed\" label=\"unconfined\")") 
+2026-12-15 - 14:26:18 [6]: void CalamaresApplication::initViewSteps()
+2026-12-15 - 14:26:18 [6]:     STARTUP: loadModules for all modules done 
+2026-12-15 - 14:26:18 [6]: void Calamares::ModuleManager::checkRequirements()
+2026-12-15 - 14:26:18 [6]:     Checking module requirements .. 
+2026-12-15 - 14:26:18 [6]: void CalamaresApplication::initViewSteps()
+2026-12-15 - 14:26:18 [6]:     STARTUP: Window now visible and ProgressTreeView populated 
+2026-12-15 - 14:26:18 [6]:     .. 8 view steps loaded. 
+2026-12-15 - 14:26:18 [2]: void ChoicePage::updateActionDescriptionsTr()
+2026-12-15 - 14:26:18 [2]:     WARNING: Invalid osprober count, labels and buttons not updated. 
+2026-12-15 - 14:26:18 [6]: void ChoicePage::updateDeviceStatePreview()
+2026-12-15 - 14:26:18 [6]:     Updating partitioning state widgets. 
+2026-12-15 - 14:26:18 [6]: void ChoicePage::setupActions()
+2026-12-15 - 14:26:18 [6]:     Setting up actions for "/dev/vda" with 0 entries. 
+2026-12-15 - 14:26:18 [6]: void ChoicePage::updateActionDescriptionsTr()
+2026-12-15 - 14:26:18 [6]:     Setting texts for 0 osprober entries 
+2026-12-15 - 14:26:18 [6]: void ChoicePage::setupActions()
+2026-12-15 - 14:26:18 [6]:     No partitions available for replace-action. 
+2026-12-15 - 14:26:18 [6]: void ChoicePage::setupActions()
+2026-12-15 - 14:26:18 [6]:     No partitions available for resize-action. 
+2026-12-15 - 14:26:18 [2]: void ChoicePage::setupActions()
+2026-12-15 - 14:26:18 [2]:     WARNING: System is EFI but there's no EFI system partition, DISABLING alongside and replace features. 
+2026-12-15 - 14:26:18 [6]: void ChoicePage::continueApplyDeviceChoice()
+2026-12-15 - 14:26:18 [6]:     Previous device -1 new device 0 
+2026-12-15 - 14:26:18 [6]: void ChoicePage::applyActionChoice(InstallChoice)
+2026-12-15 - 14:26:18 [6]:     InstallChoice Config::Erase "erase" 
+2026-12-15 - 14:26:18 [6]: PartitionTable* CreatePartitionTableJob::createTable()
+2026-12-15 - 14:26:18 [6]:     CreatePartitionTableJob::createTable trying to make table for device "/dev/vda" 
+2026-12-15 - 14:26:18 [2]: WARNING (Qt): beginResetModel called on BootLoaderModel(0x6196d5fa2c40) without calling endResetModel first
+2026-12-15 - 14:26:18 [2]: WARNING (Qt): endResetModel called on BootLoaderModel(0x6196d5fa2c40) without calling beginResetModel first
+2026-12-15 - 14:26:18 [6]: void Calamares::RequirementsChecker::addCheckedRequirements(Calamares::Module*)
+2026-12-15 - 14:26:18 [6]:     Got 1 requirement results from "partition" 
+2026-12-15 - 14:26:18 [2]: void PartitionCoreModule::scanForEfiSystemPartitions()
+2026-12-15 - 14:26:18 [2]:     WARNING: system is EFI but no EFI system partitions found. 
+2026-12-15 - 14:26:18 [2]: WARNING (Qt): beginResetModel called on BootLoaderModel(0x6196d5fa2c40) without calling endResetModel first
+2026-12-15 - 14:26:18 [2]: WARNING (Qt): endResetModel called on BootLoaderModel(0x6196d5fa2c40) without calling beginResetModel first
+2026-12-15 - 14:26:18 [6]: void PartitionCoreModule::scanForEfiSystemPartitions()
+2026-12-15 - 14:26:18 [6]:     system is EFI and new EFI system partition has been found. 
+2026-12-15 - 14:26:18 [2]: WARNING (Qt): beginResetModel called on BootLoaderModel(0x6196d5fa2c40) without calling endResetModel first
+2026-12-15 - 14:26:18 [2]: WARNING (Qt): endResetModel called on BootLoaderModel(0x6196d5fa2c40) without calling beginResetModel first
+2026-12-15 - 14:26:18 [6]: Calamares::RequirementsList GeneralRequirements::checkRequirements()
+2026-12-15 - 14:26:18 [6]:     GeneralRequirements output: 
+     storage :   21474836480 
+     enoughStorage :   true 
+     RAM :   3221225472 
+     enoughRam :   true 
+     hasPower :   unchecked 
+     hasInternet :   unchecked 
+     isRoot :   unchecked 
+2026-12-15 - 14:26:18 [6]: void Calamares::RequirementsChecker::addCheckedRequirements(Calamares::Module*)
+2026-12-15 - 14:26:18 [6]:     Got 2 requirement results from "welcome" 
+2026-12-15 - 14:26:18 [6]: void Calamares::RequirementsChecker::finished()
+2026-12-15 - 14:26:18 [6]:     All requirements have been checked. 
+2026-12-15 - 14:26:18 [6]: void Calamares::RequirementsModel::describe() const
+2026-12-15 - 14:26:18 [6]:     Requirements model has 3 items 
+2026-12-15 - 14:26:18 [6]:     .. requirement 0 "partitions" satisfied? true mandatory? true 
+2026-12-15 - 14:26:18 [6]:     .. requirement 1 "storage" satisfied? true mandatory? false 
+2026-12-15 - 14:26:18 [6]:     .. requirement 2 "ram" satisfied? true mandatory? false 
+2026-12-15 - 14:26:18 [6]: void PartitionCoreModule::dumpQueue() const
+2026-12-15 - 14:26:18 [6]:     # Queue: 
+2026-12-15 - 14:26:18 [6]:     .. ## Device: "/dev/vda" 
+2026-12-15 - 14:26:18 [6]:     .. - CreatePartitionTableJob 
+2026-12-15 - 14:26:18 [6]:     .. - CreatePartitionJob 
+2026-12-15 - 14:26:18 [6]:     .. - SetPartFlagsJob 
+2026-12-15 - 14:26:18 [6]:     .. - CreatePartitionJob 
+2026-12-15 - 14:26:18 [6]: void ChoicePage::updateActionChoicePreview(InstallChoice)
+2026-12-15 - 14:26:18 [6]:     Updating partitioning preview widgets. 
+2026-12-15 - 14:26:18 [6]: QPair<Calamares::Network::RequestStatus, QNetworkReply*> synchronousRun(QNetworkAccessManager*, const QUrl&, const Calamares::Network::RequestOptions&)
+2026-12-15 - 14:26:18 [6]:     HTTP error QNetworkReply::HostNotFoundError on request for QUrl("https://geoip.ubuntu.com/lookup") 
+2026-12-15 - 14:26:25 [6]: static LocaleConfiguration LocaleConfiguration::fromLanguageAndLocation(const QString&, const QStringList&, const QString&)
+2026-12-15 - 14:26:25 [6]:     Mapping "en" in "EG" to locale. 
+2026-12-15 - 14:26:25 [6]:     .. Got best match for "en" as "en_CA.UTF-8" 
+2026-12-15 - 14:26:25 [6]:     .. Got best match for "en_EG" as "en_BW.UTF-8" 
+2026-12-15 - 14:26:25 [6]:     .. Got best match for "en_US" as "en_US.UTF-8" 
+2026-12-15 - 16:26:25 [6]: static LocaleConfiguration LocaleConfiguration::fromLanguageAndLocation(const QString&, const QStringList&, const QString&)
+2026-12-15 - 16:26:25 [6]:     Mapping "en" in "EG" to locale. 
+2026-12-15 - 16:26:25 [6]:     .. Got best match for "en" as "en_CA.UTF-8" 
+2026-12-15 - 16:26:25 [6]:     .. Got best match for "en_EG" as "en_BW.UTF-8" 
+2026-12-15 - 16:26:25 [6]:     .. Got best match for "en_US" as "en_US.UTF-8" 
+2026-12-15 - 16:26:25 [6]: static LocaleConfiguration LocaleConfiguration::fromLanguageAndLocation(const QString&, const QStringList&, const QString&)
+2026-12-15 - 16:26:25 [6]:     Mapping "en" in "EG" to locale. 
+2026-12-15 - 16:26:25 [6]:     .. Got best match for "en" as "en_CA.UTF-8" 
+2026-12-15 - 16:26:25 [6]:     .. Got best match for "en_EG" as "en_BW.UTF-8" 
+2026-12-15 - 16:26:25 [6]:     .. Got best match for "en_US" as "en_US.UTF-8" 
+2026-12-15 - 16:26:34 [6]: void Config::guessLocaleKeyboardLayout()
+2026-12-15 - 16:26:34 [6]:     Got locale language "en_US.UTF-8" 
+2026-12-15 - 16:26:34 [6]:     .. looking for locale part "US" 
+2026-12-15 - 16:26:34 [6]:     .. matched "us" 
+2026-12-15 - 16:26:34 [6]: void guessLayout(const QStringList&, KeyboardLayoutModel*, KeyboardVariantsModel*)
+2026-12-15 - 16:26:34 [6]:     Next level: "en" 
+
+===== the installer launcher's log, while it runs =====
+14:26:14 [6]: DEBUG (Qt): Loaded backend plugin:  "pmsfdiskbackendplugin"
+    .. Backend @0x6196d5fa5dc0 "pmsfdiskbackendplugin" "1" 
+14:26:14 [2]: void Config::fillConfigurationFSTypes(const QVariantMap&)
+    WARNING: Partition-module setting *luksGeneration* not found or invalid. Defaulting to luks1. 
+14:26:14 [2]: virtual void PartitionViewStep::setConfigurationMap(const QVariantMap&)
+    WARNING: Partition-module setting *defaultPartitionTableType* is unset, will use gpt for efi or msdos for bios 
+14:26:14 [6]: virtual void Calamares::ViewModule::loadSelf()
+    ViewModule "partition@partition" loading complete. 
+    .. libpwquality setting "minlen=8" 
+    .. minLength set to 8 
+14:26:14 [6]: virtual void Calamares::ViewModule::loadSelf()
+    ViewModule "users@users" loading complete. 
+14:26:14 [6]: virtual void Calamares::ViewModule::loadSelf()
+    ViewModule "summary@summary" loading complete. 
+14:26:14 [6]: void Calamares::ModuleManager::loadModules()
+    Module "partition@partition" already loaded. 
+14:26:15 [6]: virtual void Calamares::CppJobModule::loadSelf()
+    CppJobModule "machineid@machineid" loading complete. 
+14:26:15 [6]: void Calamares::ModuleManager::loadModules()
+    Module "locale@locale" already loaded. 
+14:26:15 [6]: void Calamares::ModuleManager::loadModules()
+    Module "keyboard@keyboard" already loaded. 
+14:26:15 [6]: void Calamares::ModuleManager::loadModules()
+    Module "users@users" already loaded. 
+14:26:15 [2]: void Calamares::Module::loadConfigurationFile(const QString&)
+    WARNING: Found empty module configuration "/etc/calamares/modules/initramfs.conf" 
+14:26:15 [6]: virtual void Calamares::CppJobModule::loadSelf()
+    CppJobModule "initramfs@initramfs" loading complete. 
+14:26:15 [6]: virtual void Calamares::CppJobModule::loadSelf()
+    CppJobModule "shellprocess@cleanup" loading complete. 
+14:26:15 [6]: virtual void Calamares::CppJobModule::loadSelf()
+    CppJobModule "umount@umount" loading complete. 
+14:26:15 [6]: virtual void Calamares::ViewModule::loadSelf()
+    ViewModule "finished@finished" loading complete. 
+    .. Loaded QRC translation "kb_" "en" 
+14:26:15 [6]: DEBUG (Qt): smartctl initialization failed for  "/dev/vda" :  No such file or directory
+14:26:15 [6]: DEBUG (Qt): error during smart output parsing for  "/dev/vda" :  No such file or directory
+14:26:15 [2]: WARNING (Qt): unknown file system type  ""  on  "/dev/vda"
+14:26:15 [6]: QList<Device*> PartUtils::getDevices(DeviceType)
+    Removing unsuitable devices: 1 candidates. 
+    .. Running QList("blkid", "/dev/vda") 
+    .. Target cmd: QList("blkid", "/dev/vda") Exit code: 2 (no output) 
+    .. there are 1 devices left. 
+14:26:15 [6]: void PartitionCoreModule::doInit()
+    LIST OF DETECTED DEVICES: 
+    .. node	capacity	name	prettyName 
+    .. "/dev/vda" 32212254720 DevName$8e4064be DevNamePretty$a2a3fad8 
+    .. 1 devices detected. 
+14:26:16 [6]: OsproberEntryList PartUtils::runOsprober(DeviceModel*)
+    os-prober gave no output. 
+14:26:16 [2]: WARNING (Qt): beginResetModel called on BootLoaderModel(0x6196d5fa2c40) without calling endResetModel first
+14:26:16 [2]: WARNING (Qt): endResetModel called on BootLoaderModel(0x6196d5fa2c40) without calling beginResetModel first
+14:26:16 [2]: void PartitionCoreModule::scanForEfiSystemPartitions()
+    WARNING: system is EFI but no EFI system partitions found. 
+Authorization required, but no authorization protocol specified
+
+Cannot open display ":0"
+14:26:18 [6]: void applyXkb(const BasicLayoutInfo&, AdditionalLayoutInfo&)
+    xkbmap selection changed to:  "us" - "" 
+14:26:18 [2]: void applyLocale1(const BasicLayoutInfo&, AdditionalLayoutInfo&)
+    WARNING: Could not set keyboard config through org.freedesktop.locale1.X11Keyboard. QDBusError("org.freedesktop.DBus.Error.AccessDenied", "Rejected send message, 5 matched rules; type=\"method_call\", sender=\":1.70\" (uid=0 pid=1191 comm=\"calamares --debug\" label=\"unconfined\") interface=\"org.freedesktop.locale1\" member=\"SetX11Keyboard\" error name=\"(unset)\" requested_reply=\"0\" destination=\"org.freedesktop.locale1\" (uid=0 pid=1361 comm=\"/usr/lib/systemd/systemd-localed\" label=\"unconfined\")") 
+14:26:18 [6]: void CalamaresApplication::initViewSteps()
+    STARTUP: loadModules for all modules done 
+14:26:18 [6]: void Calamares::ModuleManager::checkRequirements()
+    Checking module requirements .. 
+14:26:18 [6]: void CalamaresApplication::initViewSteps()
+    STARTUP: Window now visible and ProgressTreeView populated 
+    .. 8 view steps loaded. 
+14:26:18 [2]: void ChoicePage::updateActionDescriptionsTr()
+    WARNING: Invalid osprober count, labels and buttons not updated. 
+14:26:18 [6]: void ChoicePage::updateDeviceStatePreview()
+    Updating partitioning state widgets. 
+14:26:18 [6]: void ChoicePage::setupActions()
+    Setting up actions for "/dev/vda" with 0 entries. 
+14:26:18 [6]: void ChoicePage::updateActionDescriptionsTr()
+    Setting texts for 0 osprober entries 
+14:26:18 [6]: void ChoicePage::setupActions()
+    No partitions available for replace-action. 
+14:26:18 [6]: void ChoicePage::setupActions()
+    No partitions available for resize-action. 
+14:26:18 [2]: void ChoicePage::setupActions()
+    WARNING: System is EFI but there's no EFI system partition, DISABLING alongside and replace features. 
+14:26:18 [6]: void ChoicePage::continueApplyDeviceChoice()
+    Previous device -1 new device 0 
+14:26:18 [6]: void ChoicePage::applyActionChoice(InstallChoice)
+    InstallChoice Config::Erase "erase" 
+14:26:18 [6]: PartitionTable* CreatePartitionTableJob::createTable()
+    CreatePartitionTableJob::createTable trying to make table for device "/dev/vda" 
+14:26:18 [2]: WARNING (Qt): beginResetModel called on BootLoaderModel(0x6196d5fa2c40) without calling endResetModel first
+14:26:18 [2]: WARNING (Qt): endResetModel called on BootLoaderModel(0x6196d5fa2c40) without calling beginResetModel first
+14:26:18 [6]: void Calamares::RequirementsChecker::addCheckedRequirements(Calamares::Module*)
+    Got 1 requirement results from "partition" 
+14:26:18 [2]: void PartitionCoreModule::scanForEfiSystemPartitions()
+    WARNING: system is EFI but no EFI system partitions found. 
+14:26:18 [2]: WARNING (Qt): beginResetModel called on BootLoaderModel(0x6196d5fa2c40) without calling endResetModel first
+14:26:18 [2]: WARNING (Qt): endResetModel called on BootLoaderModel(0x6196d5fa2c40) without calling beginResetModel first
+14:26:18 [6]: void PartitionCoreModule::scanForEfiSystemPartitions()
+    system is EFI and new EFI system partition has been found. 
+14:26:18 [2]: WARNING (Qt): beginResetModel called on BootLoaderModel(0x6196d5fa2c40) without calling endResetModel first
+14:26:18 [2]: WARNING (Qt): endResetModel called on BootLoaderModel(0x6196d5fa2c40) without calling beginResetModel first
+14:26:18 [6]: Calamares::RequirementsList GeneralRequirements::checkRequirements()
+    GeneralRequirements output: 
+     storage :   21474836480 
+     enoughStorage :   true 
+     RAM :   3221225472 
+     enoughRam :   true 
+     hasPower :   unchecked 
+     hasInternet :   unchecked 
+     isRoot :   unchecked 
+14:26:18 [6]: void Calamares::RequirementsChecker::addCheckedRequirements(Calamares::Module*)
+    Got 2 requirement results from "welcome" 
+14:26:18 [6]: void Calamares::RequirementsChecker::finished()
+    All requirements have been checked. 
+14:26:18 [6]: void Calamares::RequirementsModel::describe() const
+    Requirements model has 3 items 
+    .. requirement 0 "partitions" satisfied? true mandatory? true 
+    .. requirement 1 "storage" satisfied? true mandatory? false 
+    .. requirement 2 "ram" satisfied? true mandatory? false 
+14:26:18 [6]: void PartitionCoreModule::dumpQueue() const
+    # Queue: 
+    .. ## Device: "/dev/vda" 
+    .. - CreatePartitionTableJob 
+    .. - CreatePartitionJob 
+    .. - SetPartFlagsJob 
+    .. - CreatePartitionJob 
+14:26:18 [6]: void ChoicePage::updateActionChoicePreview(InstallChoice)
+    Updating partitioning preview widgets. 
+14:26:18 [6]: QPair<Calamares::Network::RequestStatus, QNetworkReply*> synchronousRun(QNetworkAccessManager*, const QUrl&, const Calamares::Network::RequestOptions&)
+    HTTP error QNetworkReply::HostNotFoundError on request for QUrl("https://geoip.ubuntu.com/lookup") 
+14:26:25 [6]: static LocaleConfiguration LocaleConfiguration::fromLanguageAndLocation(const QString&, const QStringList&, const QString&)
+    Mapping "en" in "EG" to locale. 
+    .. Got best match for "en" as "en_CA.UTF-8" 
+    .. Got best match for "en_EG" as "en_BW.UTF-8" 
+    .. Got best match for "en_US" as "en_US.UTF-8" 
+16:26:25 [6]: static LocaleConfiguration LocaleConfiguration::fromLanguageAndLocation(const QString&, const QStringList&, const QString&)
+    Mapping "en" in "EG" to locale. 
+    .. Got best match for "en" as "en_CA.UTF-8" 
+    .. Got best match for "en_EG" as "en_BW.UTF-8" 
+    .. Got best match for "en_US" as "en_US.UTF-8" 
+16:26:25 [6]: static LocaleConfiguration LocaleConfiguration::fromLanguageAndLocation(const QString&, const QStringList&, const QString&)
+    Mapping "en" in "EG" to locale. 
+    .. Got best match for "en" as "en_CA.UTF-8" 
+    .. Got best match for "en_EG" as "en_BW.UTF-8" 
+    .. Got best match for "en_US" as "en_US.UTF-8" 
+16:26:34 [6]: void Config::guessLocaleKeyboardLayout()
+    Got locale language "en_US.UTF-8" 
+    .. looking for locale part "US" 
+    .. matched "us" 
+16:26:34 [6]: void guessLayout(const QStringList&, KeyboardLayoutModel*, KeyboardVariantsModel*)
+    Next level: "en" 
+
+===== windows on screen =====
+zient-doctor: end of the report

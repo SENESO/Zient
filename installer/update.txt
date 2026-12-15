@@ -1,0 +1,2 @@
+
+!!! no disk at mkosi.output/installed.img

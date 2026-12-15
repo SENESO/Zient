@@ -1,0 +1,71 @@
+
+=== 14:25:45  starting the guest from the ISO
+guest started, pid 66932, qmp /home/runner/work/Zient/Zient/screenshots/qmp.sock
+frame 1280x800, 1 distinct colours (attempt 1)
+frame 1280x800, 2 distinct colours (attempt 2)
+frame 1280x800, 2 distinct colours (attempt 3)
+/home/runner/work/Zient/Zient/screenshots/0-boot.png
+
+=== 14:26:11  WARNING: 0-boot.png did not draw
+
+=== 14:26:11  waiting for the installer to draw (live boot, then the session)
+saw 'Welcome' after 13s
+frame 1280x800, 432 distinct colours (attempt 1)
+/home/runner/work/Zient/Zient/screenshots/1-welcome.png
+
+=== 14:26:25  language and location
+
+=== 14:26:32  on the 2-locale.png page (saw 'Zone')
+frame 1280x800, 647 distinct colours (attempt 1)
+/home/runner/work/Zient/Zient/screenshots/2-locale.png
+
+=== 14:26:34  keyboard
+
+=== 14:26:41  on the 3-keyboard.png page (saw 'model')
+frame 1280x800, 442 distinct colours (attempt 1)
+/home/runner/work/Zient/Zient/screenshots/3-keyboard.png
+
+=== 14:26:43  disk: erase and install, already selected
+
+=== 14:26:51  on the 4-disk.png page (saw 'Erase')
+frame 1280x800, 449 distinct colours (attempt 1)
+/home/runner/work/Zient/Zient/screenshots/4-disk.png
+
+=== 14:26:53  account
+
+=== 14:27:07  on the 5-account.png page (saw 'computer?')
+frame 1280x800, 381 distinct colours (attempt 1)
+/home/runner/work/Zient/Zient/screenshots/5-account.png
+typed 10 characters
+
+=== 14:27:14  typed 'Zient User' into the name field at 415,213
+typed 6 characters
+typed 6 characters
+typed 6 characters
+typed 6 characters
+typed 6 characters
+typed 6 characters
+typed 6 characters
+typed 6 characters
+
+=== 14:27:22  the page accepts the password in both boxes (attempt 1)
+
+=== 14:27:22  the autologin box could not be measured; leaving it alone and carrying on
+frame 1280x800, 382 distinct colours (attempt 1)
+/home/runner/work/Zient/Zient/screenshots/5-account-filled.png
+
+=== 14:27:23  on the 6-summary.png page (saw 'Summary', and 'What is your name?' is gone)
+frame 1280x800, 382 distinct colours (attempt 1)
+/home/runner/work/Zient/Zient/screenshots/6-summary.png
+
+=== 14:27:25  summary: install
+frame 1280x800, 425 distinct colours (attempt 1)
+/home/runner/work/Zient/Zient/screenshots/7-confirm.png
+frame 1280x800, 425 distinct colours (attempt 1)
+/home/runner/work/Zient/Zient/screenshots/7-installing.png
+
+=== 14:27:35  waiting for the install to finish (this is the long one)
+frame 1280x800, 382 distinct colours (attempt 1)
+/home/runner/work/Zient/Zient/screenshots/8-never-finished.png
+
+!!! the install never reached its last screen

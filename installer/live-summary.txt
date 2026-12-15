@@ -1,0 +1,296 @@
+IMAGE: main
+
+    CONFIG:
+                           Profiles: live
+                       Dependencies: none
+                    Minimum Version: 26
+                  Configure Scripts: none
+                   Pass Environment: none
+
+    DISTRIBUTION:
+                       Distribution: ubuntu
+                            Release: resolute
+                       Architecture: x86-64
+                             Mirror: http://archive.ubuntu.com/ubuntu
+                           Snapshot: none
+               Local Mirror (build): none
+           Repo Signature/Key check: yes
+              Fetch Repository Keys: no
+                       Repositories: restricted
+                                     universe
+                                     multiverse
+
+    OUTPUT:
+                      Output Format: directory
+                   Manifest Formats: (none)
+                             Output: zient-live
+                        Output Size: none
+                        Compression: none
+                  Compression Level: 3
+                   Output Directory: /home/runner/work/Zient/Zient/mkosi.output
+                        Output Mode: default
+                           Image ID: zient
+                      Image Version: 26.04.20261215
+                    Split Artifacts: uki
+                                     kernel
+                                     initrd
+                 Repart Directories: /home/runner/work/Zient/Zient/mkosi.repart
+                        Sector Size: default
+                            Overlay: no
+                               Seed: 4ae80825-129d-4146-b2f2-2561b544cf33
+                          El Torito: auto
+                   El Torito System: none
+                   El Torito Volume: none
+                El Torito Publisher: none
+                      Clean Scripts: none
+
+    CONTENT:
+                           Packages: 7zip
+                                     apparmor
+                                     avahi-daemon
+                                     btrfs-progs
+                                     ca-certificates
+                                     cabextract
+                                     calamares
+                                     calamares-settings-ubuntu-common
+                                     casper
+                                     colord
+                                     console-setup
+                                     cracklib-runtime
+                                     cups
+                                     cups-filters
+                                     curl
+                                     dconf-cli
+                                     dkms
+                                     dosfstools
+                                     e2fsprogs
+                                     efibootmgr
+                                     ffmpeg
+                                     firefox
+                                     flatpak
+                                     fonts-ibm-plex
+                                     fonts-inter
+                                     fonts-noto-color-emoji
+                                     fonts-noto-core
+                                     fprintd
+                                     fwupd
+                                     gnome-backgrounds
+                                     gnome-color-manager
+                                     gnome-keyring
+                                     gnome-screenshot
+                                     gnome-shell-ubuntu-extensions
+                                     gnome-sushi
+                                     gnome-terminal
+                                     gnome-themes-extra
+                                     grim
+                                     grub-efi-amd64-bin
+                                     grub-efi-amd64-signed
+                                     grub-pc-bin
+                                     initramfs-tools
+                                     intel-media-va-driver
+                                     kdeconnect
+                                     keyboard-configuration
+                                     language-pack-ar
+                                     language-pack-gnome-ar
+                                     libfprint-2-2
+                                     libgl1-mesa-dri
+                                     libnotify-bin
+                                     librsvg2-bin
+                                     libva2
+                                     libxcb-cursor0
+                                     linux-firmware
+                                     linux-generic
+                                     linux-headers-generic
+                                     linux-modules-7.0.0-30-generic
+                                     locales
+                                     loupe
+                                     mesa-vulkan-drivers
+                                     msitools
+                                     mtools
+                                     network-manager
+                                     os-prober
+                                     papirus-icon-theme
+                                     parted
+                                     pkexec
+                                     plymouth
+                                     plymouth-label
+                                     plymouth-themes
+                                     polkitd
+                                     poppler-utils
+                                     power-profiles-daemon
+                                     printer-driver-gutenprint
+                                     python3
+                                     python3-jsonschema
+                                     python3-pil
+                                     python3-pypdf
+                                     qml-module-qtquick-controls2
+                                     qml-module-qtquick-layouts
+                                     qml-module-qtquick2
+                                     qt6-gtk-platformtheme
+                                     qt6-wayland
+                                     rsync
+                                     sbsigntool
+                                     shim-signed
+                                     slurp
+                                     squashfs-tools
+                                     sudo
+                                     system-config-printer
+                                     tesseract-ocr
+                                     tesseract-ocr-ara
+                                     tesseract-ocr-eng
+                                     tpm2-tools
+                                     ubuntu-desktop-minimal
+                                     ubuntu-drivers-common
+                                     ubuntu-minimal
+                                     ubuntu-wallpapers
+                                     unzip
+                                     vulkan-tools
+                                     wget
+                                     wine-binfmt
+                                     wine64
+                                     winetricks
+                                     wl-clipboard
+                                     wpasupplicant
+                                     xdg-desktop-portal-gnome
+                                     xorriso
+                                     xz-utils
+                                     zenity
+                                     zstd
+                     Build Packages: none
+                  Volatile Packages: none
+                Package Directories: none
+       Volatile Package Directories: none
+                 With Documentation: yes
+
+                         Base Trees: none
+                     Skeleton Trees: none
+                        Extra Trees: /home/runner/work/Zient/Zient/mkosi.extra
+                                     /home/runner/work/Zient/Zient/tools/catalog-desktop-ids.py:/usr/lib/zient/build-tools/catalog-desktop-ids.py
+                                     /home/runner/work/Zient/Zient/tools/mask-app-icons.py:/usr/lib/zient/build-tools/mask-app-icons.py
+                                     /home/runner/work/Zient/Zient/tools/iconplate.py:/usr/lib/zient/build-tools/iconplate.py
+                                     /home/runner/work/Zient/Zient/tools/colloid:/usr/lib/zient/build-tools/colloid
+                                     /home/runner/work/Zient/Zient/installer/calamares:/
+                                     /home/runner/work/Zient/Zient/installer/live:/
+                                     /home/runner/work/Zient/Zient/repo/units:/
+
+                    Remove Packages: ubuntu-pro-client
+                                     ubuntu-pro-client-l10n
+                                     ubuntu-advantage-tools
+                                     ubuntu-report
+                       Remove Files: none
+     Clean Package Manager Metadata: auto
+                  Source Date Epoch: none
+
+                       Sync Scripts: none
+                    Prepare Scripts: none
+                      Build Scripts: none
+                Postinstall Scripts: /home/runner/work/Zient/Zient/mkosi.postinst.chroot
+                                     /home/runner/work/Zient/Zient/mkosi.profiles/live/mkosi.postinst.chroot
+                   Finalize Scripts: none
+                 Postoutput Scripts: none
+
+                           Bootable: disabled
+                         Bootloader: grub-signed
+                    BIOS Bootloader: grub
+                    Shim Bootloader: signed
+              Unified Kernel Images: none
+        Unified Kernel Image Format: None
+      Unified Kernel Image Profiles: none
+                            Initrds: none
+                    Initrd Profiles: plymouth
+                    Initrd Packages: none
+           Initrd Volatile Packages: none
+                        Devicetrees: none
+                             Splash: none
+                Kernel Command Line: quiet
+                                     splash
+                                     loglevel=3
+                                     console=ttyS0,115200
+                                     console=tty0
+                     Kernel Modules: none
+        Kernel Modules Include Host: no
+                     Firmware Files: none
+              Kernel Modules Initrd: yes
+              Kernel Initrd Modules: none
+ Kernel Modules Initrd Include Host: no
+
+                             Locale: en_US.UTF-8
+                    Locale Messages: default
+                             Keymap: us
+                           Timezone: default
+                           Hostname: zient
+                      Root Password: (default)
+                         Root Shell: default
+                         Machine ID: none
+
+                          Autologin: no
+                        Make Initrd: no
+                                SSH: auto
+                    SELinux Relabel: auto
+
+    BUILD CONFIGURATION:
+                         Tools Tree: None
+            Tools Tree Certificates: yes
+
+          Use the Foreign UID Range: no
+         Number of Delegated Ranges: 3
+
+                 Extra Search Paths: none
+                        Incremental: no
+             Use Only Package Cache: auto
+                      Sandbox Trees: /home/runner/work/Zient/Zient/mkosi.sandbox
+                Workspace Directory: /var/tmp
+                    Cache Directory: none
+                          Cache Key: &d~&r~&a~&I
+            Package Cache Directory: default
+                    Build Directory: none
+                          Build Key: &d~&r~&a
+                     Use Subvolumes: auto
+                     Repart Offline: yes
+                       Save History: no
+                      Build Sources: /home/runner/work/Zient/Zient
+            Build Sources Ephemeral: no
+                 Script Environment: none
+                  Environment Files: none
+         Run Tests in Build Scripts: yes
+               Scripts With Network: yes
+
+                          Proxy URL: none
+             Proxy Peer Certificate: /etc/ssl/certs/ca-certificates.crt
+           Proxy Client Certificate: none
+                   Proxy Client Key: none
+
+    Automatically set +x on scripts: no
+
+    HOST CONFIGURATION:
+                    NSpawn Settings: none
+                          Ephemeral: False
+                        Credentials: 
+          Extra Kernel Command Line: none
+                      Runtime Trees: none
+                       Runtime Size: none
+                    Runtime Network: user
+              Runtime Build Sources: False
+                          Bind User: no
+                    SSH Signing Key: none
+                    SSH Certificate: none
+                            Machine: Zient
+                    Forward Journal: none
+       Register guest with machined: auto
+                Storage Target Mode: auto
+
+            Virtual Machine Monitor: qemu
+                            Console: native
+                          CPU Cores: 1
+                                RAM: 2.0G
+                             MaxMem: none
+                                KVM: auto
+                                CXL: False
+                              VSock: auto
+                VSock Connection ID: auto
+                                TPM: auto
+                          Disk Type: virtio-blk
+                           Firmware: auto
+                 Firmware Variables: none
+                              Linux: none
+               QEMU Extra Arguments: none

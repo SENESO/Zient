@@ -1,0 +1,309 @@
+zient-doctor: the installer is running
+
+===== calamares' own log, while it runs =====
+== /home/zient/.cache/calamares/session.log
+2026-12-15 - 14:26:14 [6]:     ViewModule "keyboard@keyboard" loading complete. 
+2026-12-15 - 14:26:14 [6]: Calamares::Partition::InternalManager::InternalManager()
+2026-12-15 - 14:26:14 [6]:     KPMCore backend starting .. 
+2026-12-15 - 14:26:14 [6]: DEBUG (Qt): Loaded backend plugin:  "pmsfdiskbackendplugin"
+2026-12-15 - 14:26:14 [6]:     .. Backend @0x6196d5fa5dc0 "pmsfdiskbackendplugin" "1" 
+2026-12-15 - 14:26:14 [2]: void Config::fillConfigurationFSTypes(const QVariantMap&)
+2026-12-15 - 14:26:14 [2]:     WARNING: Partition-module setting *luksGeneration* not found or invalid. Defaulting to luks1. 
+2026-12-15 - 14:26:14 [2]: virtual void PartitionViewStep::setConfigurationMap(const QVariantMap&)
+2026-12-15 - 14:26:14 [2]:     WARNING: Partition-module setting *defaultPartitionTableType* is unset, will use gpt for efi or msdos for bios 
+2026-12-15 - 14:26:14 [6]: virtual void Calamares::ViewModule::loadSelf()
+2026-12-15 - 14:26:14 [6]:     ViewModule "partition@partition" loading complete. 
+2026-12-15 - 14:26:14 [6]:     .. libpwquality setting "minlen=8" 
+2026-12-15 - 14:26:14 [6]:     .. minLength set to 8 
+2026-12-15 - 14:26:14 [6]: virtual void Calamares::ViewModule::loadSelf()
+2026-12-15 - 14:26:14 [6]:     ViewModule "users@users" loading complete. 
+2026-12-15 - 14:26:14 [6]: virtual void Calamares::ViewModule::loadSelf()
+2026-12-15 - 14:26:14 [6]:     ViewModule "summary@summary" loading complete. 
+2026-12-15 - 14:26:14 [6]: void Calamares::ModuleManager::loadModules()
+2026-12-15 - 14:26:14 [6]:     Module "partition@partition" already loaded. 
+2026-12-15 - 14:26:15 [6]: virtual void Calamares::CppJobModule::loadSelf()
+2026-12-15 - 14:26:15 [6]:     CppJobModule "machineid@machineid" loading complete. 
+2026-12-15 - 14:26:15 [6]: void Calamares::ModuleManager::loadModules()
+2026-12-15 - 14:26:15 [6]:     Module "locale@locale" already loaded. 
+2026-12-15 - 14:26:15 [6]: void Calamares::ModuleManager::loadModules()
+2026-12-15 - 14:26:15 [6]:     Module "keyboard@keyboard" already loaded. 
+2026-12-15 - 14:26:15 [6]: void Calamares::ModuleManager::loadModules()
+2026-12-15 - 14:26:15 [6]:     Module "users@users" already loaded. 
+2026-12-15 - 14:26:15 [2]: void Calamares::Module::loadConfigurationFile(const QString&)
+2026-12-15 - 14:26:15 [2]:     WARNING: Found empty module configuration "/etc/calamares/modules/initramfs.conf" 
+2026-12-15 - 14:26:15 [6]: virtual void Calamares::CppJobModule::loadSelf()
+2026-12-15 - 14:26:15 [6]:     CppJobModule "initramfs@initramfs" loading complete. 
+2026-12-15 - 14:26:15 [6]: virtual void Calamares::CppJobModule::loadSelf()
+2026-12-15 - 14:26:15 [6]:     CppJobModule "shellprocess@cleanup" loading complete. 
+2026-12-15 - 14:26:15 [6]: virtual void Calamares::CppJobModule::loadSelf()
+2026-12-15 - 14:26:15 [6]:     CppJobModule "umount@umount" loading complete. 
+2026-12-15 - 14:26:15 [6]: virtual void Calamares::ViewModule::loadSelf()
+2026-12-15 - 14:26:15 [6]:     ViewModule "finished@finished" loading complete. 
+2026-12-15 - 14:26:15 [6]:     .. Loaded QRC translation "kb_" "en" 
+2026-12-15 - 14:26:15 [6]: DEBUG (Qt): smartctl initialization failed for  "/dev/vda" :  No such file or directory
+2026-12-15 - 14:26:15 [6]: DEBUG (Qt): error during smart output parsing for  "/dev/vda" :  No such file or directory
+2026-12-15 - 14:26:15 [2]: WARNING (Qt): unknown file system type  ""  on  "/dev/vda"
+2026-12-15 - 14:26:15 [6]: QList<Device*> PartUtils::getDevices(DeviceType)
+2026-12-15 - 14:26:15 [6]:     Removing unsuitable devices: 1 candidates. 
+2026-12-15 - 14:26:15 [6]:     .. Running QList("blkid", "/dev/vda") 
+2026-12-15 - 14:26:15 [6]:     .. Target cmd: QList("blkid", "/dev/vda") Exit code: 2 (no output) 
+2026-12-15 - 14:26:15 [6]:     .. there are 1 devices left. 
+2026-12-15 - 14:26:15 [6]: void PartitionCoreModule::doInit()
+2026-12-15 - 14:26:15 [6]:     LIST OF DETECTED DEVICES: 
+2026-12-15 - 14:26:15 [6]:     .. node	capacity	name	prettyName 
+2026-12-15 - 14:26:15 [6]:     .. "/dev/vda" 32212254720 DevName$8e4064be DevNamePretty$a2a3fad8 
+2026-12-15 - 14:26:15 [6]:     .. 1 devices detected. 
+2026-12-15 - 14:26:16 [6]: OsproberEntryList PartUtils::runOsprober(DeviceModel*)
+2026-12-15 - 14:26:16 [6]:     os-prober gave no output. 
+2026-12-15 - 14:26:16 [2]: WARNING (Qt): beginResetModel called on BootLoaderModel(0x6196d5fa2c40) without calling endResetModel first
+2026-12-15 - 14:26:16 [2]: WARNING (Qt): endResetModel called on BootLoaderModel(0x6196d5fa2c40) without calling beginResetModel first
+2026-12-15 - 14:26:16 [2]: void PartitionCoreModule::scanForEfiSystemPartitions()
+2026-12-15 - 14:26:16 [2]:     WARNING: system is EFI but no EFI system partitions found. 
+2026-12-15 - 14:26:18 [6]: void applyXkb(const BasicLayoutInfo&, AdditionalLayoutInfo&)
+2026-12-15 - 14:26:18 [6]:     xkbmap selection changed to:  "us" - "" 
+2026-12-15 - 14:26:18 [2]: void applyLocale1(const BasicLayoutInfo&, AdditionalLayoutInfo&)
+2026-12-15 - 14:26:18 [2]:     WARNING: Could not set keyboard config through org.freedesktop.locale1.X11Keyboard. QDBusError("org.freedesktop.DBus.Error.AccessDenied", "Rejected send message, 5 matched rules; type=\"method_call\", sender=\":1.70\" (uid=0 pid=1191 comm=\"calamares --debug\" label=\"unconfined\") interface=\"org.freedesktop.locale1\" member=\"SetX11Keyboard\" error name=\"(unset)\" requested_reply=\"0\" destination=\"org.freedesktop.locale1\" (uid=0 pid=1361 comm=\"/usr/lib/systemd/systemd-localed\" label=\"unconfined\")") 
+2026-12-15 - 14:26:18 [6]: void CalamaresApplication::initViewSteps()
+2026-12-15 - 14:26:18 [6]:     STARTUP: loadModules for all modules done 
+2026-12-15 - 14:26:18 [6]: void Calamares::ModuleManager::checkRequirements()
+2026-12-15 - 14:26:18 [6]:     Checking module requirements .. 
+2026-12-15 - 14:26:18 [6]: void CalamaresApplication::initViewSteps()
+2026-12-15 - 14:26:18 [6]:     STARTUP: Window now visible and ProgressTreeView populated 
+2026-12-15 - 14:26:18 [6]:     .. 8 view steps loaded. 
+2026-12-15 - 14:26:18 [2]: void ChoicePage::updateActionDescriptionsTr()
+2026-12-15 - 14:26:18 [2]:     WARNING: Invalid osprober count, labels and buttons not updated. 
+2026-12-15 - 14:26:18 [6]: void ChoicePage::updateDeviceStatePreview()
+2026-12-15 - 14:26:18 [6]:     Updating partitioning state widgets. 
+2026-12-15 - 14:26:18 [6]: void ChoicePage::setupActions()
+2026-12-15 - 14:26:18 [6]:     Setting up actions for "/dev/vda" with 0 entries. 
+2026-12-15 - 14:26:18 [6]: void ChoicePage::updateActionDescriptionsTr()
+2026-12-15 - 14:26:18 [6]:     Setting texts for 0 osprober entries 
+2026-12-15 - 14:26:18 [6]: void ChoicePage::setupActions()
+2026-12-15 - 14:26:18 [6]:     No partitions available for replace-action. 
+2026-12-15 - 14:26:18 [6]: void ChoicePage::setupActions()
+2026-12-15 - 14:26:18 [6]:     No partitions available for resize-action. 
+2026-12-15 - 14:26:18 [2]: void ChoicePage::setupActions()
+2026-12-15 - 14:26:18 [2]:     WARNING: System is EFI but there's no EFI system partition, DISABLING alongside and replace features. 
+2026-12-15 - 14:26:18 [6]: void ChoicePage::continueApplyDeviceChoice()
+2026-12-15 - 14:26:18 [6]:     Previous device -1 new device 0 
+2026-12-15 - 14:26:18 [6]: void ChoicePage::applyActionChoice(InstallChoice)
+2026-12-15 - 14:26:18 [6]:     InstallChoice Config::Erase "erase" 
+2026-12-15 - 14:26:18 [6]: PartitionTable* CreatePartitionTableJob::createTable()
+2026-12-15 - 14:26:18 [6]:     CreatePartitionTableJob::createTable trying to make table for device "/dev/vda" 
+2026-12-15 - 14:26:18 [2]: WARNING (Qt): beginResetModel called on BootLoaderModel(0x6196d5fa2c40) without calling endResetModel first
+2026-12-15 - 14:26:18 [2]: WARNING (Qt): endResetModel called on BootLoaderModel(0x6196d5fa2c40) without calling beginResetModel first
+2026-12-15 - 14:26:18 [6]: void Calamares::RequirementsChecker::addCheckedRequirements(Calamares::Module*)
+2026-12-15 - 14:26:18 [6]:     Got 1 requirement results from "partition" 
+2026-12-15 - 14:26:18 [2]: void PartitionCoreModule::scanForEfiSystemPartitions()
+2026-12-15 - 14:26:18 [2]:     WARNING: system is EFI but no EFI system partitions found. 
+2026-12-15 - 14:26:18 [2]: WARNING (Qt): beginResetModel called on BootLoaderModel(0x6196d5fa2c40) without calling endResetModel first
+2026-12-15 - 14:26:18 [2]: WARNING (Qt): endResetModel called on BootLoaderModel(0x6196d5fa2c40) without calling beginResetModel first
+2026-12-15 - 14:26:18 [6]: void PartitionCoreModule::scanForEfiSystemPartitions()
+2026-12-15 - 14:26:18 [6]:     system is EFI and new EFI system partition has been found. 
+2026-12-15 - 14:26:18 [2]: WARNING (Qt): beginResetModel called on BootLoaderModel(0x6196d5fa2c40) without calling endResetModel first
+2026-12-15 - 14:26:18 [2]: WARNING (Qt): endResetModel called on BootLoaderModel(0x6196d5fa2c40) without calling beginResetModel first
+2026-12-15 - 14:26:18 [6]: Calamares::RequirementsList GeneralRequirements::checkRequirements()
+2026-12-15 - 14:26:18 [6]:     GeneralRequirements output: 
+     storage :   21474836480 
+     enoughStorage :   true 
+     RAM :   3221225472 
+     enoughRam :   true 
+     hasPower :   unchecked 
+     hasInternet :   unchecked 
+     isRoot :   unchecked 
+2026-12-15 - 14:26:18 [6]: void Calamares::RequirementsChecker::addCheckedRequirements(Calamares::Module*)
+2026-12-15 - 14:26:18 [6]:     Got 2 requirement results from "welcome" 
+2026-12-15 - 14:26:18 [6]: void Calamares::RequirementsChecker::finished()
+2026-12-15 - 14:26:18 [6]:     All requirements have been checked. 
+2026-12-15 - 14:26:18 [6]: void Calamares::RequirementsModel::describe() const
+2026-12-15 - 14:26:18 [6]:     Requirements model has 3 items 
+2026-12-15 - 14:26:18 [6]:     .. requirement 0 "partitions" satisfied? true mandatory? true 
+2026-12-15 - 14:26:18 [6]:     .. requirement 1 "storage" satisfied? true mandatory? false 
+2026-12-15 - 14:26:18 [6]:     .. requirement 2 "ram" satisfied? true mandatory? false 
+2026-12-15 - 14:26:18 [6]: void PartitionCoreModule::dumpQueue() const
+2026-12-15 - 14:26:18 [6]:     # Queue: 
+2026-12-15 - 14:26:18 [6]:     .. ## Device: "/dev/vda" 
+2026-12-15 - 14:26:18 [6]:     .. - CreatePartitionTableJob 
+2026-12-15 - 14:26:18 [6]:     .. - CreatePartitionJob 
+2026-12-15 - 14:26:18 [6]:     .. - SetPartFlagsJob 
+2026-12-15 - 14:26:18 [6]:     .. - CreatePartitionJob 
+2026-12-15 - 14:26:18 [6]: void ChoicePage::updateActionChoicePreview(InstallChoice)
+2026-12-15 - 14:26:18 [6]:     Updating partitioning preview widgets. 
+2026-12-15 - 14:26:18 [6]: QPair<Calamares::Network::RequestStatus, QNetworkReply*> synchronousRun(QNetworkAccessManager*, const QUrl&, const Calamares::Network::RequestOptions&)
+2026-12-15 - 14:26:18 [6]:     HTTP error QNetworkReply::HostNotFoundError on request for QUrl("https://geoip.ubuntu.com/lookup") 
+2026-12-15 - 14:26:25 [6]: static LocaleConfiguration LocaleConfiguration::fromLanguageAndLocation(const QString&, const QStringList&, const QString&)
+2026-12-15 - 14:26:25 [6]:     Mapping "en" in "EG" to locale. 
+2026-12-15 - 14:26:25 [6]:     .. Got best match for "en" as "en_CA.UTF-8" 
+2026-12-15 - 14:26:25 [6]:     .. Got best match for "en_EG" as "en_BW.UTF-8" 
+2026-12-15 - 14:26:25 [6]:     .. Got best match for "en_US" as "en_US.UTF-8" 
+2026-12-15 - 16:26:25 [6]: static LocaleConfiguration LocaleConfiguration::fromLanguageAndLocation(const QString&, const QStringList&, const QString&)
+2026-12-15 - 16:26:25 [6]:     Mapping "en" in "EG" to locale. 
+2026-12-15 - 16:26:25 [6]:     .. Got best match for "en" as "en_CA.UTF-8" 
+2026-12-15 - 16:26:25 [6]:     .. Got best match for "en_EG" as "en_BW.UTF-8" 
+2026-12-15 - 16:26:25 [6]:     .. Got best match for "en_US" as "en_US.UTF-8" 
+2026-12-15 - 16:26:25 [6]: static LocaleConfiguration LocaleConfiguration::fromLanguageAndLocation(const QString&, const QStringList&, const QString&)
+2026-12-15 - 16:26:25 [6]:     Mapping "en" in "EG" to locale. 
+2026-12-15 - 16:26:25 [6]:     .. Got best match for "en" as "en_CA.UTF-8" 
+2026-12-15 - 16:26:25 [6]:     .. Got best match for "en_EG" as "en_BW.UTF-8" 
+2026-12-15 - 16:26:25 [6]:     .. Got best match for "en_US" as "en_US.UTF-8" 
+2026-12-15 - 16:26:34 [6]: void Config::guessLocaleKeyboardLayout()
+2026-12-15 - 16:26:34 [6]:     Got locale language "en_US.UTF-8" 
+2026-12-15 - 16:26:34 [6]:     .. looking for locale part "US" 
+2026-12-15 - 16:26:34 [6]:     .. matched "us" 
+2026-12-15 - 16:26:34 [6]: void guessLayout(const QStringList&, KeyboardLayoutModel*, KeyboardVariantsModel*)
+2026-12-15 - 16:26:34 [6]:     Next level: "en" 
+
+===== the installer launcher's log, while it runs =====
+14:26:14 [6]: DEBUG (Qt): Loaded backend plugin:  "pmsfdiskbackendplugin"
+    .. Backend @0x6196d5fa5dc0 "pmsfdiskbackendplugin" "1" 
+14:26:14 [2]: void Config::fillConfigurationFSTypes(const QVariantMap&)
+    WARNING: Partition-module setting *luksGeneration* not found or invalid. Defaulting to luks1. 
+14:26:14 [2]: virtual void PartitionViewStep::setConfigurationMap(const QVariantMap&)
+    WARNING: Partition-module setting *defaultPartitionTableType* is unset, will use gpt for efi or msdos for bios 
+14:26:14 [6]: virtual void Calamares::ViewModule::loadSelf()
+    ViewModule "partition@partition" loading complete. 
+    .. libpwquality setting "minlen=8" 
+    .. minLength set to 8 
+14:26:14 [6]: virtual void Calamares::ViewModule::loadSelf()
+    ViewModule "users@users" loading complete. 
+14:26:14 [6]: virtual void Calamares::ViewModule::loadSelf()
+    ViewModule "summary@summary" loading complete. 
+14:26:14 [6]: void Calamares::ModuleManager::loadModules()
+    Module "partition@partition" already loaded. 
+14:26:15 [6]: virtual void Calamares::CppJobModule::loadSelf()
+    CppJobModule "machineid@machineid" loading complete. 
+14:26:15 [6]: void Calamares::ModuleManager::loadModules()
+    Module "locale@locale" already loaded. 
+14:26:15 [6]: void Calamares::ModuleManager::loadModules()
+    Module "keyboard@keyboard" already loaded. 
+14:26:15 [6]: void Calamares::ModuleManager::loadModules()
+    Module "users@users" already loaded. 
+14:26:15 [2]: void Calamares::Module::loadConfigurationFile(const QString&)
+    WARNING: Found empty module configuration "/etc/calamares/modules/initramfs.conf" 
+14:26:15 [6]: virtual void Calamares::CppJobModule::loadSelf()
+    CppJobModule "initramfs@initramfs" loading complete. 
+14:26:15 [6]: virtual void Calamares::CppJobModule::loadSelf()
+    CppJobModule "shellprocess@cleanup" loading complete. 
+14:26:15 [6]: virtual void Calamares::CppJobModule::loadSelf()
+    CppJobModule "umount@umount" loading complete. 
+14:26:15 [6]: virtual void Calamares::ViewModule::loadSelf()
+    ViewModule "finished@finished" loading complete. 
+    .. Loaded QRC translation "kb_" "en" 
+14:26:15 [6]: DEBUG (Qt): smartctl initialization failed for  "/dev/vda" :  No such file or directory
+14:26:15 [6]: DEBUG (Qt): error during smart output parsing for  "/dev/vda" :  No such file or directory
+14:26:15 [2]: WARNING (Qt): unknown file system type  ""  on  "/dev/vda"
+14:26:15 [6]: QList<Device*> PartUtils::getDevices(DeviceType)
+    Removing unsuitable devices: 1 candidates. 
+    .. Running QList("blkid", "/dev/vda") 
+    .. Target cmd: QList("blkid", "/dev/vda") Exit code: 2 (no output) 
+    .. there are 1 devices left. 
+14:26:15 [6]: void PartitionCoreModule::doInit()
+    LIST OF DETECTED DEVICES: 
+    .. node	capacity	name	prettyName 
+    .. "/dev/vda" 32212254720 DevName$8e4064be DevNamePretty$a2a3fad8 
+    .. 1 devices detected. 
+14:26:16 [6]: OsproberEntryList PartUtils::runOsprober(DeviceModel*)
+    os-prober gave no output. 
+14:26:16 [2]: WARNING (Qt): beginResetModel called on BootLoaderModel(0x6196d5fa2c40) without calling endResetModel first
+14:26:16 [2]: WARNING (Qt): endResetModel called on BootLoaderModel(0x6196d5fa2c40) without calling beginResetModel first
+14:26:16 [2]: void PartitionCoreModule::scanForEfiSystemPartitions()
+    WARNING: system is EFI but no EFI system partitions found. 
+Authorization required, but no authorization protocol specified
+
+Cannot open display ":0"
+14:26:18 [6]: void applyXkb(const BasicLayoutInfo&, AdditionalLayoutInfo&)
+    xkbmap selection changed to:  "us" - "" 
+14:26:18 [2]: void applyLocale1(const BasicLayoutInfo&, AdditionalLayoutInfo&)
+    WARNING: Could not set keyboard config through org.freedesktop.locale1.X11Keyboard. QDBusError("org.freedesktop.DBus.Error.AccessDenied", "Rejected send message, 5 matched rules; type=\"method_call\", sender=\":1.70\" (uid=0 pid=1191 comm=\"calamares --debug\" label=\"unconfined\") interface=\"org.freedesktop.locale1\" member=\"SetX11Keyboard\" error name=\"(unset)\" requested_reply=\"0\" destination=\"org.freedesktop.locale1\" (uid=0 pid=1361 comm=\"/usr/lib/systemd/systemd-localed\" label=\"unconfined\")") 
+14:26:18 [6]: void CalamaresApplication::initViewSteps()
+    STARTUP: loadModules for all modules done 
+14:26:18 [6]: void Calamares::ModuleManager::checkRequirements()
+    Checking module requirements .. 
+14:26:18 [6]: void CalamaresApplication::initViewSteps()
+    STARTUP: Window now visible and ProgressTreeView populated 
+    .. 8 view steps loaded. 
+14:26:18 [2]: void ChoicePage::updateActionDescriptionsTr()
+    WARNING: Invalid osprober count, labels and buttons not updated. 
+14:26:18 [6]: void ChoicePage::updateDeviceStatePreview()
+    Updating partitioning state widgets. 
+14:26:18 [6]: void ChoicePage::setupActions()
+    Setting up actions for "/dev/vda" with 0 entries. 
+14:26:18 [6]: void ChoicePage::updateActionDescriptionsTr()
+    Setting texts for 0 osprober entries 
+14:26:18 [6]: void ChoicePage::setupActions()
+    No partitions available for replace-action. 
+14:26:18 [6]: void ChoicePage::setupActions()
+    No partitions available for resize-action. 
+14:26:18 [2]: void ChoicePage::setupActions()
+    WARNING: System is EFI but there's no EFI system partition, DISABLING alongside and replace features. 
+14:26:18 [6]: void ChoicePage::continueApplyDeviceChoice()
+    Previous device -1 new device 0 
+14:26:18 [6]: void ChoicePage::applyActionChoice(InstallChoice)
+    InstallChoice Config::Erase "erase" 
+14:26:18 [6]: PartitionTable* CreatePartitionTableJob::createTable()
+    CreatePartitionTableJob::createTable trying to make table for device "/dev/vda" 
+14:26:18 [2]: WARNING (Qt): beginResetModel called on BootLoaderModel(0x6196d5fa2c40) without calling endResetModel first
+14:26:18 [2]: WARNING (Qt): endResetModel called on BootLoaderModel(0x6196d5fa2c40) without calling beginResetModel first
+14:26:18 [6]: void Calamares::RequirementsChecker::addCheckedRequirements(Calamares::Module*)
+    Got 1 requirement results from "partition" 
+14:26:18 [2]: void PartitionCoreModule::scanForEfiSystemPartitions()
+    WARNING: system is EFI but no EFI system partitions found. 
+14:26:18 [2]: WARNING (Qt): beginResetModel called on BootLoaderModel(0x6196d5fa2c40) without calling endResetModel first
+14:26:18 [2]: WARNING (Qt): endResetModel called on BootLoaderModel(0x6196d5fa2c40) without calling beginResetModel first
+14:26:18 [6]: void PartitionCoreModule::scanForEfiSystemPartitions()
+    system is EFI and new EFI system partition has been found. 
+14:26:18 [2]: WARNING (Qt): beginResetModel called on BootLoaderModel(0x6196d5fa2c40) without calling endResetModel first
+14:26:18 [2]: WARNING (Qt): endResetModel called on BootLoaderModel(0x6196d5fa2c40) without calling beginResetModel first
+14:26:18 [6]: Calamares::RequirementsList GeneralRequirements::checkRequirements()
+    GeneralRequirements output: 
+     storage :   21474836480 
+     enoughStorage :   true 
+     RAM :   3221225472 
+     enoughRam :   true 
+     hasPower :   unchecked 
+     hasInternet :   unchecked 
+     isRoot :   unchecked 
+14:26:18 [6]: void Calamares::RequirementsChecker::addCheckedRequirements(Calamares::Module*)
+    Got 2 requirement results from "welcome" 
+14:26:18 [6]: void Calamares::RequirementsChecker::finished()
+    All requirements have been checked. 
+14:26:18 [6]: void Calamares::RequirementsModel::describe() const
+    Requirements model has 3 items 
+    .. requirement 0 "partitions" satisfied? true mandatory? true 
+    .. requirement 1 "storage" satisfied? true mandatory? false 
+    .. requirement 2 "ram" satisfied? true mandatory? false 
+14:26:18 [6]: void PartitionCoreModule::dumpQueue() const
+    # Queue: 
+    .. ## Device: "/dev/vda" 
+    .. - CreatePartitionTableJob 
+    .. - CreatePartitionJob 
+    .. - SetPartFlagsJob 
+    .. - CreatePartitionJob 
+14:26:18 [6]: void ChoicePage::updateActionChoicePreview(InstallChoice)
+    Updating partitioning preview widgets. 
+14:26:18 [6]: QPair<Calamares::Network::RequestStatus, QNetworkReply*> synchronousRun(QNetworkAccessManager*, const QUrl&, const Calamares::Network::RequestOptions&)
+    HTTP error QNetworkReply::HostNotFoundError on request for QUrl("https://geoip.ubuntu.com/lookup") 
+14:26:25 [6]: static LocaleConfiguration LocaleConfiguration::fromLanguageAndLocation(const QString&, const QStringList&, const QString&)
+    Mapping "en" in "EG" to locale. 
+    .. Got best match for "en" as "en_CA.UTF-8" 
+    .. Got best match for "en_EG" as "en_BW.UTF-8" 
+    .. Got best match for "en_US" as "en_US.UTF-8" 
+16:26:25 [6]: static LocaleConfiguration LocaleConfiguration::fromLanguageAndLocation(const QString&, const QStringList&, const QString&)
+    Mapping "en" in "EG" to locale. 
+    .. Got best match for "en" as "en_CA.UTF-8" 
+    .. Got best match for "en_EG" as "en_BW.UTF-8" 
+    .. Got best match for "en_US" as "en_US.UTF-8" 
+16:26:25 [6]: static LocaleConfiguration LocaleConfiguration::fromLanguageAndLocation(const QString&, const QStringList&, const QString&)
+    Mapping "en" in "EG" to locale. 
+    .. Got best match for "en" as "en_CA.UTF-8" 
+    .. Got best match for "en_EG" as "en_BW.UTF-8" 
+    .. Got best match for "en_US" as "en_US.UTF-8" 
+16:26:34 [6]: void Config::guessLocaleKeyboardLayout()
+    Got locale language "en_US.UTF-8" 
+    .. looking for locale part "US" 
+    .. matched "us" 
+16:26:34 [6]: void guessLayout(const QStringList&, KeyboardLayoutModel*, KeyboardVariantsModel*)
+    Next level: "en" 
+
+===== windows on screen =====
+zient-doctor: end of the report

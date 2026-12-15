@@ -1,0 +1,2 @@
+/home/runner/work/Zient/Zient/iso/build-iso-chassis.sh: 87: /home/runner/work/Zient/Zient/tools/package-list.py: Permission denied
+zient-chassis: the live tree's package list names something the archive does not have, or is empty
