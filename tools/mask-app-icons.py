@@ -21,8 +21,6 @@ Usage:
 
 import argparse
 import pathlib
-import shutil
-import subprocess
 import sys
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
@@ -30,10 +28,6 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import iconplate  # noqa: E402
 
 SIZES = (512, 256, 128, 64, 48, 32)
-
-
-class Unrasterisable(Exception):
-    """An SVG with no rasteriser installed to draw it."""
 
 
 def mask(size, samples=720):
@@ -178,43 +172,37 @@ def masked(artwork, size=iconplate.CANVAS):
 
 
 def render(source):
-    """One icon file as an RGBA image, rasterising an SVG if that is what it is.
+    """One icon file as an RGBA image: SVG through librsvg, anything else as is.
 
-    The image this runs in has no Python SVG binding unless the package list
-    gives it one, and run 147 stopped here: ModuleNotFoundError: cairosvg, in
-    the middle of the icon stage. So try the Python binding, then the command
-    line rasteriser, and if neither is there say so by name instead of dying
-    with an import traceback.
+    librsvg, through rsvg-convert, and not a Python rasteriser: it is the engine
+    GTK itself uses to draw an SVG icon, so the edge the plate's colour is
+    sampled from is the edge the desktop will show. cairosvg was tried and
+    removed for that reason - it differs from librsvg on gradients and filters,
+    which is what most of these icons are made of, so the plate would carry a
+    colour that is not the colour on screen. The package is librsvg2-bin.
     """
     from PIL import Image
 
-    if source.suffix.lower() != ".svg":
-        return Image.open(source).convert("RGBA")
+    if source.suffix.lower() == ".svg":
+        import io
+        import shutil
+        import subprocess
 
-    import io
-
-    # rsvg-convert first: it is the renderer GTK itself draws SVG icons with, so
-    # the pixels we mask are the pixels the desktop shows. cairosvg is a
-    # different engine and differs on gradients, filters and clip paths - which
-    # is what this artwork uses, and what the fill colour we sample comes from.
-    converter = shutil.which("rsvg-convert")
-    if converter:
-        result = subprocess.run([converter, "-w", str(iconplate.CANVAS),
-                                 "-h", str(iconplate.CANVAS), str(source)],
-                                stdout=subprocess.PIPE, stderr=subprocess.PIPE)
-        if result.returncode == 0 and result.stdout:
-            return Image.open(io.BytesIO(result.stdout)).convert("RGBA")
-
-    try:
-        import cairosvg
-        png = cairosvg.svg2png(bytestring=source.read_bytes(),
-                               output_width=iconplate.CANVAS,
-                               output_height=iconplate.CANVAS)
-        return Image.open(io.BytesIO(png)).convert("RGBA")
-    except ImportError:
-        pass
-
-    raise Unrasterisable("%s needs rsvg-convert or cairosvg" % source.name)
+        tool = shutil.which("rsvg-convert")
+        if tool is None:
+            sys.exit("mask-app-icons: rsvg-convert is not on PATH, so an SVG icon "
+                     "cannot be rasterised the way GTK will draw it. The image needs "
+                     "librsvg2-bin (mkosi.conf.d/20-packages-desktop.conf).")
+        done = subprocess.run(
+            [tool, "--keep-aspect-ratio",
+             "--width", str(iconplate.CANVAS), "--height", str(iconplate.CANVAS),
+             "--format", "png", str(source)],
+            stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+        if done.returncode != 0 or not done.stdout:
+            sys.exit("mask-app-icons: rsvg-convert could not read %s: %s"
+                     % (source, done.stderr.decode("utf-8", "replace").strip()))
+        return Image.open(io.BytesIO(done.stdout)).convert("RGBA")
+    return Image.open(source).convert("RGBA")
 
 
 def largest(name, directories):
@@ -256,7 +244,7 @@ def main(argv):
     })
 
     out = pathlib.Path(options.out)
-    written, skipped, unrasterised = 0, [], []
+    written, skipped = 0, []
     for name in names:
         source = largest(name, directories)
         if source is None:
@@ -265,11 +253,7 @@ def main(argv):
         if options.dry_run:
             print("%s <- %s" % (name, source))
             continue
-        try:
-            image = masked(render(source))
-        except Unrasterisable as reason:
-            unrasterised.append(str(reason))
-            continue
+        image = masked(render(source))
         for size in SIZES:
             directory = out / str(size) / "apps"
             directory.mkdir(parents=True, exist_ok=True)
@@ -282,10 +266,6 @@ def main(argv):
           % (written, out, len(skipped)))
     if skipped:
         print("  no file for: %s" % ", ".join(skipped[:20]))
-    if unrasterised:
-        print("ERROR: %d icons could not be drawn: %s"
-              % (len(unrasterised), "; ".join(unrasterised[:5])))
-        return 1
     if written == 0:
         print("ERROR: nothing was masked, so every program would fall back to "
               "Adwaita; refusing to finish quietly")
