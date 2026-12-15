@@ -233,6 +233,10 @@ sleep 2
 
 # Collect what the guest wrote.
 for produced in "$SHARE"/*.png "$SHARE"/*.webm "$SHARE"/*.log; do
+    # An empty file is not a picture. The guest's own screenshot attempt leaves a
+    # zero-byte file when GNOME refuses it, and run 125's collection copied that
+    # over the store frame the host had already saved under the same name.
+    [ -s "$produced" ] || continue
     [ -f "$produced" ] || continue
     mv "$produced" "$OUT_DIR/"
 done
