@@ -140,7 +140,7 @@ log "starting the installer from $(command -v calamares)"
 {
     { calamares --debug 2>&1; echo "calamares-exit:$?" > /tmp/zient-installer.rc; } \
         | tee -a "$LOG" \
-        | grep --line-buffered -Ei 'error|fail|cannot|warning|unpackfs|rsync|no space|partition|mount|module|keyboard|locale'
+        | grep --line-buffered -Ei 'error|fail|cannot|warning|unpackfs|rsync|no space|partition|mount|module|keyboard|locale|users|createuser|setpassword|autologin|hostname'
 }
 rc=$(sed -n 's/^calamares-exit://p' /tmp/zient-installer.rc 2>/dev/null)
 log "calamares exited with status ${rc:-?}"
