@@ -80,6 +80,12 @@ done
 
 [ "$(id -u)" -eq 0 ] || die "run this as root: mksquashfs has to keep the image's ownership"
 [ -d "$ROOTFS" ] || die "no live filesystem at $ROOTFS (run: mkosi --profile=live build)"
+
+# The package list the live tree was built from, with every name resolved, before
+# anything else is written: a name the archive does not have is a message here
+# instead of "E: Unable to locate package" ten minutes into the image build.
+"$ROOT/tools/package-list.py" --profile live \
+    || die "the live tree's package list names something the archive does not have, or is empty"
 for tool in mksquashfs xorriso curl sha256sum; do
     command -v "$tool" >/dev/null 2>&1 || die "$tool is not installed"
 done
@@ -138,7 +144,14 @@ xorriso -indev "$CHASSIS" -find /casper/filesystem.squashfs -exec report_lba -- 
 # modules in our tree have to be the ones for that kernel - otherwise the
 # session boots and cannot load a driver. The versions are printed and compared
 # here rather than discovered from a black screen later.
-xorriso -osirrox on -indev "$CHASSIS" -extract /casper/vmlinuz "$WORK/chassis-vmlinuz" 2>/dev/null || true
+# The extract used to end in `|| true` and the whole comparison below sat inside
+# `if [ -f ... ]`, so an extract that failed skipped the check and the build
+# passed. That is the same fault as the grep that printed "chassis kernel:
+# unknown" for a day: a check that cannot read its input must stop the build.
+xorriso -osirrox on -indev "$CHASSIS" -extract /casper/vmlinuz "$WORK/chassis-vmlinuz" 2>/dev/null \
+    || die "cannot extract /casper/vmlinuz from $CHASSIS, so the kernel the medium boots cannot be read and the module check would compare nothing"
+[ -f "$WORK/chassis-vmlinuz" ] \
+    || die "xorriso reported success but $WORK/chassis-vmlinuz is not there; the module check would compare nothing"
 if [ -f "$WORK/chassis-vmlinuz" ]; then
     # `file` reads the version out of the kernel's own boot header. The grep
     # below reads the same string out of the compressed image, and on the pinned
