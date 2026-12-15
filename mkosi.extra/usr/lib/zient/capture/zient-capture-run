@@ -201,23 +201,16 @@ stage "quit-wizard"
 timeout 10 gdbus call --session --dest io.zient.FirstRun --object-path /io/zient/FirstRun \
     --method org.gtk.Actions.Activate quit '[]' '{}' 2>>"$SHARE/trace.txt"
 sleep 4
-shot 2-desktop.png
-
 # The control centre's own click, so a frame can show the menu it opens. The
-# extension writes the button's position to the journal once the bar is laid
-# out; this hands the two numbers to the host, which does the clicking. The
-# guest cannot move a Wayland pointer, and a menu that never opened looks
-# exactly like a menu nobody clicked - which is why the picture is the proof.
+# extension writes the button's centre to the journal once the bar is laid out;
+# this hands the two numbers to the host, which does the clicking as part of the
+# desktop frame. The guest cannot move a Wayland pointer, and a menu that never
+# opened looks exactly like a menu nobody clicked - so the picture is the proof,
+# and it is written here, before the frame that would otherwise hide it.
 geometry=$(journalctl --user -b --no-pager 2>/dev/null \
     | sed -n 's/.*zient-menubar: control-centre at \([0-9][0-9]*\),\([0-9][0-9]*\).*/\1 \2/p' | tail -1)
 printf '%s\n' "${geometry:-}" > "$SHARE/status-geometry.txt"
-stage "status-geometry"
-# The host clicks, photographs the open menu and clicks again to close it.
-for _ in $(seq 1 15); do
-    [ -f "$SHARE/shot-status-geometry.done" ] && break
-    sleep 1
-done
-sleep 1
+shot 2-desktop.png
 
 # The store, started here rather than by the session, and photographed once it
 # has drawn.

@@ -254,7 +254,11 @@ export default class ZientMenubarExtension extends Extension {
                 return;
             this._loggedGeometry = true;
             const [x, y] = this._controlItem.get_transformed_position();
-            log(`zient-menubar: control-centre at ${Math.round(x)},${Math.round(y)} ` +
+            /* The centre, not the corner: a panel button's top edge is the top
+             * of the screen, and a click on y=0 lands on the screen's edge. */
+            const centreX = Math.round(x + this._controlItem.width / 2);
+            const centreY = Math.round(y + this._controlItem.height / 2);
+            log(`zient-menubar: control-centre at ${centreX},${centreY} ` +
                 `size ${this._controlItem.width}x${this._controlItem.height}`);
         });
     }
