@@ -46,9 +46,11 @@ SECTION_ICONS = {
     "development": ("utilities-terminal-symbolic", "text-x-script-symbolic",
                     "applications-development-symbolic"),
     "games": ("applications-games-symbolic", "input-gaming-symbolic"),
-    # A wrench and a screwdriver crossed read as a smudge at 16px; the gear is
-    # one shape and is unmistakable.
-    "utilities": ("preferences-system-symbolic", "applications-utilities-symbolic"),
+    # A wrench and a screwdriver crossed read as a smudge at 16px (run 112), and
+    # preferences-system-symbolic draws as three specks in this icon theme (run
+    # 114). A toolbox is one solid shape.
+    "utilities": ("applications-accessories-symbolic", "emblem-system-symbolic",
+                  "preferences-system-symbolic", "applications-utilities-symbolic"),
     "education": ("accessories-dictionary-symbolic", "x-office-presentation-symbolic"),
 }
 
