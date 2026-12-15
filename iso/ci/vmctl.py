@@ -217,6 +217,13 @@ def click_at(qmp, x, y, width, height, button="left"):
     qmp.command("input-send-event", events=[{"type": "btn", "data": {"down": True, "button": button}}])
     time.sleep(0.12)
     qmp.command("input-send-event", events=[{"type": "btn", "data": {"down": False, "button": button}}])
+    time.sleep(0.15)
+    # Park the pointer in the corner. A button under the pointer is drawn in its
+    # hover state, and the next step reads the screen with tesseract: run 58 got
+    # to the location page, left the pointer on Next, and could not read "Next"
+    # for the next two minutes because the hovered label had gone dark on dark.
+    # Parking it means no step ever reads a hovered button.
+    move(qmp, 2, 2, width, height)
 
 
 CHARS = {
@@ -383,6 +390,16 @@ def do_clicktext(qmp, args):
             print("attempt %d: no %r on screen yet (%d words read)" % (attempt, args.text, len(words)))
             time.sleep(args.wait)
             continue
+        if args.clicks < 2:
+            # One press, no check: this is a click into a field, and a field
+            # does not change the page's words. Only a page-turning press asks
+            # for more than one.
+            x, y = hit["x"] + args.dx, hit["y"] + args.dy
+            print("found %r at %d,%d (conf %.0f); clicking %d,%d"
+                  % (hit["text"], hit["x"], hit["y"], hit["confidence"], x, y))
+            click_at(qmp, x, y, width, height)
+            time.sleep(args.settle)
+            return 0
         before = screen_words(words)
         for press in range(1, args.clicks + 1):
             x, y = hit["x"] + args.dx, hit["y"] + args.dy
@@ -485,7 +502,10 @@ def main(argv=None):
     p_ct.add_argument("--retry", type=int, default=12)
     p_ct.add_argument("--wait", type=int, default=5)
     p_ct.add_argument("--settle", type=float, default=1.5)
-    p_ct.add_argument("--clicks", type=int, default=3)
+    # --clicks 1 is one press and no check, for a click into a field: a field
+    # does not change what is on screen. --clicks N turns the page, and presses
+    # again where the word has moved if the page did not turn.
+    p_ct.add_argument("--clicks", type=int, default=1)
 
     p_type = sub.add_parser("type", help="type a string")
     p_type.add_argument("--qmp", required=True)
