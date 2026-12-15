@@ -317,6 +317,16 @@ def run(argv=None, catalog_path=None, page=None):
     def on_activate(application):
         try:
             _trace("activate")
+            # One window per application. A second launch forwards "activate"
+            # to this process, and building a fresh window each time is what put
+            # two store windows on screen in run 111: one maximized behind the
+            # other. The backdrop is not an ApplicationWindow, so it is not the
+            # window this returns.
+            for open_window in application.get_windows():
+                if isinstance(open_window, Gtk.ApplicationWindow):
+                    open_window.present()
+                    _trace("already open, raised it")
+                    return
             window = Gtk.ApplicationWindow(application=application)
             window.set_title(_("Store"))
             window.add_css_class("zient-window")
@@ -500,7 +510,11 @@ def run(argv=None, catalog_path=None, page=None):
                     # which made the store read as a table rather than as a shelf. The
                     # card is the button now, and the word appears on hover.
                     box = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=12)
-                    box.set_size_request(260, -1)
+                    # 220 rather than 260: with the card's own padding, three
+                    # columns fit in the window the store opens at, so twelve apps
+                    # are four rows and the last row is not under the window's
+                    # bottom edge, which is what run 111's frame shows.
+                    box.set_size_request(220, -1)
 
                     tile = Gtk.Image.new_from_icon_name(card["icon"])
                     tile.set_pixel_size(44)
