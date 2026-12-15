@@ -72,6 +72,24 @@ class TheTheme(unittest.TestCase):
         for category in {c for c, _ in icons_build.ICONS.values()}:
             self.assertIn("[scalable/%s]" % category, index)
 
+    def test_every_directory_the_theme_has_is_declared(self):
+        # A directory that exists but is not in Directories is invisible to icon
+        # lookup, and the fallback is silent: our own apps resolved to Adwaita in
+        # run 101 because scalable/apps was never declared, and the change that
+        # declared it was lost in a rebase without a single test noticing.
+        index = (THEME / "index.theme").read_text(encoding="utf-8")
+        declared = index.split("Directories=", 1)[1].splitlines()[0].split(",")
+        for path in sorted(THEME.iterdir()):
+            if path.name == "scalable" and path.is_dir():
+                for category in sorted(path.iterdir()):
+                    if category.is_dir():
+                        self.assertIn("scalable/%s" % category.name, declared,
+                                      "scalable/%s is not in Directories" % category.name)
+        # The masker writes into <out>/<size>/apps, so those have to be declared
+        # too or the masked third-party icons resolve to nothing.
+        for size in (512, 256, 128, 64, 48, 32):
+            self.assertIn("%d/apps" % size, declared)
+
     def test_the_desktop_uses_our_theme_which_inherits_colloid(self):
         # Selecting a parent theme directly dropped our applications' icons and
         # filled the dock with one generic diamond (run 79). Ours wins, Colloid
