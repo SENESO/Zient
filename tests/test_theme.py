@@ -192,11 +192,13 @@ class TheSpaceScale(unittest.TestCase):
 
     def test_the_material_classes_carry_their_own_padding(self):
         # A surface with a fill, a border and no padding puts its text on the border.
-        pad = self.document["space"]["surface-pad"]
-        for cls in (".zient-glass {", ".zient-card {"):
+        # A card is tighter than a generic surface: three rows of them under a
+        # hero is what made the store page 806 tall in a window with 610 for it.
+        for cls, token in ((".zient-glass {", "surface-pad"),
+                           (".zient-card {", "card-pad")):
             block = self.css[self.css.index(cls):]
             block = block[:block.index("}")]
-            self.assertIn("padding: %s;" % pad, block, cls)
+            self.assertIn("padding: %s;" % self.document["space"][token], block, cls)
 
     def test_every_padding_used_is_on_the_space_scale(self):
         steps = set("%dpx" % value for value in self.document["space"]["steps"])

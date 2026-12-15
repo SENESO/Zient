@@ -112,7 +112,10 @@ def stylesheet(document, mode="light"):
         "}",
         "",
         ".zient-card {",
-        "  padding: %s;" % space["surface-pad"],
+        # Tighter than a generic surface: a store page carries three rows of
+        # cards under a hero, and 16px of padding on each of them is what made
+        # the page 806 tall in a window that had 610 for it.
+        "  padding: %s;" % space["card-pad"],
         # The card is the click target, so it is a button: the theme's button
         # gradient and its own hover fill would otherwise show through ours.
         "  background-image: none;",
@@ -141,7 +144,7 @@ def stylesheet(document, mode="light"):
         # The featured card carries the weight the shelf cards do not: a larger
         # tile, a summary, and its action always visible rather than on hover.
         ".zient-card-hero {",
-        "  padding: %s;" % space["surface-pad"],
+        "  padding: %s;" % space["card-pad"],
         "  background-color: @zient-card-hero-tint;",
         "}",
         ".zient-card-hero .zient-card-action {",

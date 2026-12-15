@@ -83,7 +83,7 @@ headerbar.zient-header {
 }
 
 .zient-card {
-  padding: 16px;
+  padding: 12px;
   background-image: none;
   background-color: @zient-card-tint;
   border-radius: 10px;
@@ -103,7 +103,7 @@ headerbar.zient-header {
 }
 
 .zient-card-hero {
-  padding: 16px;
+  padding: 12px;
   background-color: @zient-card-hero-tint;
 }
 .zient-card-hero .zient-card-action {

@@ -603,7 +603,7 @@ def run(argv=None, catalog_path=None, page=None):
                     # as room around the app rather than as a hole under it.
                     box.set_valign(Gtk.Align.CENTER)
                 else:
-                    box.append(card_tile(card, 32))
+                    box.append(card_tile(card, 24))
                     name = Gtk.Label(label=card["title"], xalign=0)
                     name.add_css_class("heading")
                     name.set_ellipsize(Pango.EllipsizeMode.END)
