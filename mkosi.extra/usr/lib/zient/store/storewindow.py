@@ -662,7 +662,11 @@ def run(argv=None, catalog_path=None, page=None):
                         chunk = cards[start:start + 4]
                         for card in chunk:
                             line.append(card_button(card, "small"))
-                        for _ in range(4 - len(chunk)):
+                        # Not "_": that name is gettext in this module, and a
+                        # loop variable called "_" makes every _() in refresh a
+                        # local reference, which is the UnboundLocalError that
+                        # emptied run 126's store window.
+                        for filler in range(4 - len(chunk)):
                             line.append(Gtk.Box())
                         flow.append(line)
 
