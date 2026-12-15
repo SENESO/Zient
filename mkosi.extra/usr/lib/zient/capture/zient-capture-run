@@ -266,6 +266,22 @@ shot 8-fullscreen.png
 activate io.zient.Store /io/zient/Store/window/1 fullscreen
 sleep 2
 
+# The file manager, photographed the same way the store is. It is the other
+# window the design is judged on, and until now it only appeared by accident:
+# run 130's motion frame is Notes, with the file manager somewhere behind it.
+stage "open-files"
+pkill -f '^nautilus' 2>/dev/null || true
+sleep 2
+nautilus --new-window "$HOME" >/dev/null 2>&1 &
+sleep 10
+stage "files-drawn"
+waited=0
+while [ "$waited" -lt 60 ] && [ ! -f "$SHARE/shot-files-drawn.done" ]; do
+    sleep 1
+    waited=$((waited + 1))
+done
+echo "== files-drawn photographed after ${waited}s" >> "$SHARE/capture-waits.txt" 2>/dev/null || true
+
 stage "journal"
 journalctl --user -b --no-pager 2>/dev/null \
     | grep -iE 'blur|JS ERROR|zient-|ZIENT-' | tail -40 >> "$STAGE"

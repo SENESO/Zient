@@ -272,6 +272,9 @@ class TheCapture(unittest.TestCase):
         # frame is saved before it moves on to the stage that maximizes.
         self.assertIn("shot-store-drawn.done", sequence)
         self.assertIn("shot-$name.done", capture)
+        # The file manager gets its own stage and the same handshake.
+        self.assertIn('stage "files-drawn"', sequence)
+        self.assertIn("shot-files-drawn.done", sequence)
         self.assertIn('stage "store-drawn"', sequence)
         # The stage frame takes the name people look for; the timed frames are
         # named as the fallbacks they are.
