@@ -61,3 +61,35 @@ QProgressBar {
 QProgressBar::chunk {
     background-color: #6E9BFF;
 }
+
+/* Dialogs.
+ *
+ * The failure dialog in run 75 was white with black text in the middle of a
+ * dark window. It is a QMessageBox, and the QWidget rule above does not reach
+ * the frame it draws, so it is styled here by name: that dialog is the one a
+ * person reads when the install has gone wrong, and it was the first thing the
+ * user noticed about the installer.
+ *
+ * The dialog's title bar is not drawn by this stylesheet at all. That comes
+ * from the session's GTK theme through qt6-gtk-platformtheme; see
+ * installer/live/etc/dconf/db/local.d/40-zient-live-look. */
+QDialog, QMessageBox {
+    background-color: #0B0E17;
+    color: #F2F4F8;
+}
+
+QDialog QLabel, QMessageBox QLabel {
+    background: transparent;
+    color: #F2F4F8;
+}
+
+QDialog QTextEdit, QMessageBox QTextEdit {
+    background-color: #151A26;
+    border: 1px solid #2B3550;
+    border-radius: 6px;
+    color: #F2F4F8;
+}
+
+QDialog QPushButton, QMessageBox QPushButton {
+    min-width: 88px;
+}
