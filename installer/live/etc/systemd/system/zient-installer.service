@@ -27,6 +27,12 @@ Environment=WAYLAND_DISPLAY=wayland-0
 Environment=DISPLAY=:0
 Environment=XAUTHORITY=/run/user/1000/gdm/Xauthority
 Environment=XDG_SESSION_TYPE=wayland
+# Qt reads the session's GTK theme, so the installer's window frame and its
+# dialogs are dark like the rest of the medium instead of Adwaita's light grey.
+# Without this the theme named in installer/live/etc/dconf/db/local.d reaches
+# GTK windows only, and Calamares keeps its own light palette - run 75's failure
+# dialog was white in a dark window.
+Environment=QT_QPA_PLATFORMTHEME=gtk3
 Environment=DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/1000/bus
 ExecStart=/usr/lib/zient/installer/zient-installer-autostart
 # The installer is the long part of the boot, and a oneshot unit that times out
