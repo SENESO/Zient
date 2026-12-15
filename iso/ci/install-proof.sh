@@ -307,6 +307,12 @@ fill_at "name" "$NAME_X" "$NAME_Y" "$FULLNAME" || fill "your" "$FULLNAME"
 #
 # Tab walks the form in its own order - login name, computer name, password,
 # repeat password - whatever is enabled and wherever the boxes are drawn.
+# Wait for the page to have set the login name itself before walking on. The
+# password boxes are disabled until it has, and a fixed delay is a guess: the
+# name is typed, the page derives the login name from it, and only then is the
+# rest of the form usable. "zientu" is what it derives from "Zient User".
+$VMCTL wait-text --qmp "$QMP" --text "zientu" --timeout 30 --wait 2 >/dev/null 2>&1 || \
+    say "the login name has not appeared yet; walking on anyway"
 $VMCTL key --qmp "$QMP" --keys tab >/dev/null 2>&1 || true
 $VMCTL key --qmp "$QMP" --keys tab >/dev/null 2>&1 || true
 $VMCTL key --qmp "$QMP" --keys tab >/dev/null 2>&1 || true
