@@ -320,7 +320,10 @@ class Wizard(Gtk.ApplicationWindow):
         # with a caret inside the field, which reads as a form control.
         popup = Gtk.MenuButton()
         popup.add_css_class("zient-popup-button")
-        popup.set_hexpand(True)
+        # A popup button is as wide as its longest choice, not as wide as the
+        # page: a field that spans the window reads as a form.
+        popup.set_halign(Gtk.Align.START)
+        popup.set_size_request(320, -1)
         try:
             popup.set_always_show_arrow(True)
         except AttributeError:  # GTK older than 4.4
