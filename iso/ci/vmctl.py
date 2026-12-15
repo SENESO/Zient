@@ -358,6 +358,36 @@ def do_shot(qmp, args):
     return 1
 
 
+def do_probe(qmp, args):
+    """Measure a rectangle of the screen: how many colours, and how bright.
+
+    A ticked checkbox and an empty one are the same two colours of text to
+    tesseract and different pixels to a camera: the tick is a light glyph in a
+    dark square. This is what lets a step assert a control's state instead of
+    assuming it.
+    """
+    ppm = "/tmp/vmctl-probe.ppm"
+    width, height, pixels, _ = grab(qmp, ppm)
+    Path(ppm).unlink(missing_ok=True)
+    left, top = max(0, args.x), max(0, args.y)
+    right, bottom = min(width, left + args.w), min(height, top + args.h)
+    seen, brightest, total, count = set(), 0, 0, 0
+    for y in range(top, bottom):
+        row = y * width * 3
+        for x in range(left, right):
+            i = row + x * 3
+            pixel = pixels[i:i + 3]
+            seen.add(pixel)
+            brightest = max(brightest, max(pixel))
+            total += max(pixel)
+            count += 1
+    if not count:
+        print("the rectangle is off the screen: the frame is %dx%d" % (width, height))
+        return 1
+    print("colours=%d brightest=%d mean=%.1f" % (len(seen), brightest, total / float(count)))
+    return 0
+
+
 def do_ocr(qmp, args):
     ppm = "/tmp/vmctl-ocr.ppm"
     width, height, pixels, colours = grab(qmp, ppm)
@@ -487,6 +517,13 @@ def main(argv=None):
     p_shot.add_argument("--wait", type=int, default=5)
     p_shot.add_argument("--min-colours", type=int, default=24)
 
+    p_probe = sub.add_parser("probe", help="measure a rectangle of the screen")
+    p_probe.add_argument("--qmp", required=True)
+    p_probe.add_argument("--x", type=int, required=True)
+    p_probe.add_argument("--y", type=int, required=True)
+    p_probe.add_argument("--w", type=int, default=16)
+    p_probe.add_argument("--h", type=int, default=16)
+
     p_ocr = sub.add_parser("ocr", help="read every word on screen")
     p_ocr.add_argument("--qmp", required=True)
     p_ocr.add_argument("--psm", default="11")
@@ -546,6 +583,8 @@ def main(argv=None):
             return do_shot(qmp, args)
         if args.command == "ocr":
             return do_ocr(qmp, args)
+        if args.command == "probe":
+            return do_probe(qmp, args)
         if args.command == "clicktext":
             return do_clicktext(qmp, args)
         if args.command == "wait-text":
