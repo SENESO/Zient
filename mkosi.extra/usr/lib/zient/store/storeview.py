@@ -57,6 +57,29 @@ SECTION_ICONS = {
 FALLBACK_ICON = "application-x-executable-symbolic"
 
 
+def match_desktop(entry, candidates):
+    """The desktop file that belongs to a catalogue entry, or None.
+
+    candidates are (desktop_id, display_name, executable) triples from the
+    installed applications. The entry's own desktop id wins when it has one; a
+    real program otherwise matches by the name its desktop file shows, then by
+    the executable the catalogue names, so an entry whose id is not its desktop
+    id still finds the icon its package installed instead of a placeholder.
+    """
+    if entry.get("desktop_id"):
+        return entry["desktop_id"]
+    wanted = (entry.get("desktop_name") or entry.get("title") or "").strip().casefold()
+    if wanted:
+        for desktop_id, display_name, _ in candidates:
+            if (display_name or "").strip().casefold() == wanted:
+                return desktop_id
+    wanted_id = (entry.get("id") or "").strip().casefold()
+    for desktop_id, _, executable in candidates:
+        if (executable or "").strip().casefold() == wanted_id:
+            return desktop_id
+    return None
+
+
 def pick_icon(candidates, has_icon):
     """The first symbol the theme has, or the generic one, and which it was."""
     for name in candidates:
@@ -144,6 +167,12 @@ def cards(catalog, section=None, term=None):
             # window resolves through the program's desktop file: a store shows
             # a program's own icon, not our artwork standing in for its logo.
             "icon": app.get("icon") or app["id"],
+            # The name a desktop file would carry for this entry, so a real
+            # program can be matched to the icon its package installed even when
+            # the catalogue id is not the desktop id (vscode is code.desktop,
+            # LibreOffice is libreoffice-startcenter.desktop).
+            "desktop_name": app.get("desktop_name") or app["name"],
+            "desktop_id": app.get("desktop") or "",
             # The badge is upstream's own word for the app, and it is shown as
             # upstream's word, never as ours.
             "badge": app.get("upstream_badge", ""),

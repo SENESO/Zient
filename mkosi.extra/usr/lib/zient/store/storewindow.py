@@ -237,7 +237,30 @@ def load_theme_above_everything(Gio, Gtk, Gdk):
     return False
 
 
-def app_icon_name(name, Gio, Gtk, widget):
+_INSTALLED = []
+
+
+def installed_apps(Gio):
+    """Every installed application as (desktop id, display name, executable).
+
+    Read once: the list does not change while the store is open, and walking it
+    for every card would cost more than the card.
+    """
+    if _INSTALLED:
+        return _INSTALLED
+    found = []
+    for info in Gio.AppInfo.get_all():
+        try:
+            desktop_id = info.get_id() or ""
+            executable = info.get_executable() or ""
+            found.append((desktop_id, info.get_display_name() or "", executable))
+        except Exception:
+            continue
+    _INSTALLED.extend(found)
+    return found
+
+
+def app_icon_name(card, Gio, Gtk, widget, apps=None):
     """A program's own icon: the one its desktop file names, or the placeholder.
 
     The desktop file is the package's own answer, so the icon cannot drift from
@@ -246,7 +269,11 @@ def app_icon_name(name, Gio, Gtk, widget):
     ships no icon gets the neutral placeholder and is named in the trace, so the
     gap is visible instead of silent.
     """
+    name = card.get("icon") or card["id"]
     candidates = []
+    desktop_id = storeview.match_desktop(card, apps if apps is not None else installed_apps(Gio))
+    if desktop_id:
+        candidates.append(desktop_id)
     info = Gio.DesktopAppInfo.new("%s.desktop" % name)
     if info is not None:
         icon = info.get_icon()
@@ -489,7 +516,7 @@ def run(argv=None, catalog_path=None, page=None):
                 while (child := detail_box.get_first_child()) is not None:
                     detail_box.remove(child)
                 icon = Gtk.Image.new_from_icon_name(
-                    app_icon_name(page.get("icon") or page["id"], Gio, Gtk, detail_box))
+                    app_icon_name(page, Gio, Gtk, detail_box))
                 icon.set_pixel_size(64)
                 icon.set_halign(Gtk.Align.START)
                 detail_box.append(icon)
@@ -594,7 +621,7 @@ def run(argv=None, catalog_path=None, page=None):
 
             def card_tile(card, size):
                 tile = Gtk.Image.new_from_icon_name(
-                    app_icon_name(card["icon"], Gio, Gtk, detail_box))
+                    app_icon_name(card, Gio, Gtk, detail_box))
                 tile.set_pixel_size(size)
                 tile.set_halign(Gtk.Align.START)
                 return tile

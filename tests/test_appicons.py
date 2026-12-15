@@ -169,5 +169,43 @@ class TheCorner(unittest.TestCase):
             self.assertAlmostEqual(x ** iconplate.EXPONENT + y ** iconplate.EXPONENT, 1.0, places=6)
 
 
+class MatchingARealProgram(unittest.TestCase):
+    """A real program is found by the name its own desktop file shows.
+
+    The catalogue id is not always the desktop id: vscode is code.desktop and
+    LibreOffice is libreoffice-startcenter.desktop. Matching on the display name
+    the desktop file carries, then on the executable, is what keeps a real
+    program from being handed a placeholder it does not deserve.
+    """
+
+    def setUp(self):
+        sys.path.insert(0, str(ROOT / "mkosi.extra/usr/lib/zient/store"))
+        import storeview
+        self.storeview = storeview
+        self.installed = [
+            ("vlc.desktop", "VLC media player", "vlc"),
+            ("code.desktop", "Visual Studio Code", "code"),
+            ("libreoffice-startcenter.desktop", "LibreOffice", "libreoffice"),
+            ("com.obsproject.Studio.desktop", "OBS Studio", "obs"),
+        ]
+
+    def test_a_name_match_wins_over_the_id(self):
+        entry = {"id": "vscode", "title": "Visual Studio Code"}
+        self.assertEqual(self.storeview.match_desktop(entry, self.installed), "code.desktop")
+
+    def test_an_exe_match_is_the_second_route(self):
+        entry = {"id": "obs", "title": "OBS Studio"}
+        self.assertEqual(self.storeview.match_desktop(entry, self.installed),
+                         "com.obsproject.Studio.desktop")
+
+    def test_a_recorded_desktop_id_is_used_as_it_stands(self):
+        entry = {"id": "vlc", "title": "VLC", "desktop_id": "vlc.desktop"}
+        self.assertEqual(self.storeview.match_desktop(entry, self.installed), "vlc.desktop")
+
+    def test_a_program_with_nothing_installed_matches_nothing(self):
+        entry = {"id": "podman", "title": "Podman"}
+        self.assertIsNone(self.storeview.match_desktop(entry, self.installed))
+
+
 if __name__ == "__main__":
     unittest.main()
