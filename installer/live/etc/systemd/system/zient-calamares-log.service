@@ -1,18 +1,24 @@
-# Put the installer's own log on the serial console.
+# Put the installer's own log on the serial console - the lines that matter.
 #
 # Calamares writes why it did what it did to /root/.cache/calamares/session.log,
 # inside the live session, where nothing on the build side can read it. When the
 # install failed in runs 75 and 77 the frame said only "rsync failed with error
-# code 11" - the rsync command, its arguments and the file it choked on are in
+# code 11"; the rsync command, its arguments and the file it choked on are in
 # that log and nowhere else.
 #
-# The serial console is already captured: the proof boots the guest with its
-# serial port to a file and publishes it, and the doctor's own report arrives
-# the same way. This copies the installer's log there as it is written, so a
-# failed install explains itself instead of costing another run to guess at.
+# Only the lines that name a fault are copied: the rsync and unpack commands, and
+# anything saying error, failed, warning or cannot. The whole log as it is
+# written was tried first and is the wrong shape - a serial line is slow, and
+# streaming every line of a running install to it stalls the install itself,
+# which looks exactly like the fault we were trying to diagnose. Run 87 spent
+# forty minutes in the install step that way.
 #
-# The live medium only. It follows a file that exists only while the installer
-# is open, and it stops when the medium does.
+# The serial console is already captured: the proof boots the guest with its
+# serial port to a file and publishes it, and the doctor's own report arrives the
+# same way.
+#
+# The live medium only. It follows a file that exists only while the installer is
+# open, and it stops when the medium does.
 [Unit]
 Description=Put the installer's own log on the serial console
 After=zient-installer.service
@@ -22,7 +28,9 @@ ConditionPathExists=/cdrom/casper/filesystem.squashfs
 [Service]
 Type=simple
 # -F: the file is created when Calamares starts, which is after this unit does.
-ExecStart=/bin/sh -c 'exec tail -n +1 -F /root/.cache/calamares/session.log > /dev/ttyS0'
+# --line-buffered: without it grep holds a block of lines back and the last lines
+# before a hang never arrive.
+ExecStart=/bin/sh -c 'exec tail -n +1 -F /root/.cache/calamares/session.log | grep --line-buffered -Ei "rsync|unpackfs|error|failed|failure|warning|cannot|no space" > /dev/ttyS0'
 Restart=always
 RestartSec=2
 
