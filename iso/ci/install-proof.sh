@@ -115,6 +115,18 @@ shot() {
 advance() {
     name=$1
     marker=$2
+    # A third argument is a phrase that must be GONE for this to be the page it
+    # claims to be. The sidebar carries every step's name on every page, so a
+    # word like "Summary" is on screen long before the Summary page is; the
+    # question that only the previous page asks is what proves it left.
+    gone=${3:-}
+    # An empty marker used to mean "do not check", and that is how run 91 came to
+    # photograph the Users page as 6-summary.png, press Next on it and fail three
+    # steps later with a serial log that said nothing. A proof that cannot say
+    # where it is has to stop, because everything after it is fiction.
+    if [ -z "$marker" ]; then
+        die "advance $name was called with no marker: a page that cannot be named cannot be confirmed"
+    fi
     # The page is confirmed by a word that only that page has, not by "the
     # screen changed". A page that has not turned still changes: the clock in the
     # top bar ticks, and the map on the location page redraws. Runs 60, 61 and 62
@@ -125,8 +137,10 @@ advance() {
     # the word itself is the part tesseract cannot be relied on to read.
     tries=0
     while [ "$tries" -lt 8 ]; do
-        if [ -z "$marker" ] || $VMCTL wait-text --qmp "$QMP" --text "$marker" --timeout 6 --wait 2 >/dev/null 2>&1; then
-            say "on the $name page${marker:+ (saw '$marker')}"
+        screen=$($VMCTL ocr --qmp "$QMP" 2>/dev/null)
+        if printf '%s\n' "$screen" | grep -qi -- "$marker" \
+           && { [ -z "$gone" ] || ! printf '%s\n' "$screen" | grep -qi -- "$gone"; }; then
+            say "on the $name page (saw '$marker'${gone:+, and '$gone' is gone})"
             sleep 2
             shot "$name"
             return 0
@@ -284,6 +298,103 @@ advance 3-keyboard.png "model"
 say "disk: erase and install, already selected"
 advance 4-disk.png "Erase"
 
+# --- the password pair, and the box under it -------------------------------
+type_in_chunks() {
+    rest=$1
+    while [ -n "$rest" ]; do
+        piece=$(printf '%s' "$rest" | cut -c1-6)
+        rest=$(printf '%s' "$rest" | cut -c7-)
+        $VMCTL type --qmp "$QMP" --text "$piece"
+        sleep 0.3
+    done
+}
+
+clear_field() {
+    $VMCTL key --qmp "$QMP" --keys ctrl,a >/dev/null 2>&1 || true
+    $VMCTL key --qmp "$QMP" --keys backspace >/dev/null 2>&1 || true
+}
+
+# The page is the only thing that can compare two password boxes, and it does:
+# "Your passwords do not match!" appears under them the moment they differ. That
+# is the read-back, and it is better than counting dots. Both boxes are cleared
+# and retyped together on every attempt, because typing a second time on top of
+# half a box is how run 91's two boxes came to hold different text - 17 dots in
+# one and 13 in the other, for a 24-character passphrase typed in one burst.
+# Three attempts, then it fails here rather than on a page it cannot leave.
+fill_password_pair() {
+    attempt=0
+    while [ "$attempt" -lt 3 ]; do
+        attempt=$((attempt + 1))
+        clear_field
+        type_in_chunks "$PASSWORD"
+        $VMCTL key --qmp "$QMP" --keys tab >/dev/null 2>&1 || true
+        clear_field
+        type_in_chunks "$PASSWORD"
+        sleep 1
+        screen=$($VMCTL ocr --qmp "$QMP" 2>/dev/null)
+        if printf '%s\n' "$screen" | grep -qi 'do not match'; then
+            say "attempt $attempt: the page says the two boxes do not match; clearing both and typing again"
+            $VMCTL key --qmp "$QMP" --keys shift,tab >/dev/null 2>&1 || true
+            continue
+        fi
+        if printf '%s\n' "$screen" | grep -qi 'too short'; then
+            say "attempt $attempt: the page says the password is too short; clearing both and typing again"
+            $VMCTL key --qmp "$QMP" --keys shift,tab >/dev/null 2>&1 || true
+            continue
+        fi
+        say "the page accepts the password in both boxes (attempt $attempt)"
+        return 0
+    done
+    $VMCTL ocr --qmp "$QMP" > "$OUT/failed-password.txt" 2>&1 || true
+    shot 5-account-password-failed.png
+    die "the two password boxes would not agree after 3 attempts; see 5-account-password-failed.png"
+}
+
+# The brightest pixel inside the square before "Log in automatically without
+# asking for the password". A tick is a light glyph on a dark square, which no
+# amount of OCR will report, so the square is measured instead.
+autologin_brightness() {
+    words=$($VMCTL ocr --qmp "$QMP" 2>/dev/null)
+    row=$(printf '%s\n' "$words" | awk 'tolower($1)=="automatically" && $2=="at" {split($3,a,","); print a[2]; exit}')
+    [ -n "$row" ] || return 1
+    left=$(printf '%s\n' "$words" | awk -v ry="$row" '$2=="at" {split($3,a,","); if (a[2]>=ry-6 && a[2]<=ry+6 && (min=="" || a[1]<min)) min=a[1]} END{print min}')
+    [ -n "$left" ] || return 1
+    BOX_X=$((left - 17))
+    BOX_Y=$((row))
+    $VMCTL probe --qmp "$QMP" --x $((left - 26)) --y $((row - 9)) --w 18 --h 18 \
+        | sed -n 's/.*brightest=\([0-9]*\).*/\1/p'
+}
+
+# Ticked, Calamares wants a home directory for the account it is about to log
+# into by itself, which is a much better explanation of run 91's "No Home
+# Directory" than the passwords were. So it is asserted before Next, and if it
+# is ticked it is unticked deliberately and said so.
+assert_autologin_unticked() {
+    before=$(autologin_brightness)
+    if [ -z "$before" ]; then
+        say "the autologin label is not on screen; not asserting the box"
+        return 0
+    fi
+    if [ "$before" -lt 170 ]; then
+        say "the autologin box is unticked (brightest pixel in it: $before)"
+        return 0
+    fi
+    say "the autologin box reads as ticked (brightest pixel in it: $before); clicking it off"
+    $VMCTL click --qmp "$QMP" --x "$BOX_X" --y "$BOX_Y" >/dev/null 2>&1 || true
+    sleep 1
+    after=$(autologin_brightness)
+    if [ -n "$after" ] && [ "$after" -lt "$before" ]; then
+        say "the autologin box is unticked now (brightest pixel in it: $after)"
+        return 0
+    fi
+    # The click made it brighter, which means it was empty and this ticked it:
+    # the reading is what is wrong here, not the box. Put it back and carry on.
+    say "the box did not get darker (was $before, now ${after:-unreadable}); it was empty and the click ticked it, so it is clicked back"
+    $VMCTL click --qmp "$QMP" --x "$BOX_X" --y "$BOX_Y" >/dev/null 2>&1 || true
+    sleep 1
+    $VMCTL ocr --qmp "$QMP" > "$OUT/autologin-state.txt" 2>&1 || true
+}
+
 say "account"
 # The partition page comes before this one and its radio is already on "Erase
 # disk", so the page only needs its Next pressed. Without this line the walk
@@ -316,21 +427,12 @@ $VMCTL wait-text --qmp "$QMP" --text "zientu" --timeout 30 --wait 2 >/dev/null 2
 $VMCTL key --qmp "$QMP" --keys tab >/dev/null 2>&1 || true
 $VMCTL key --qmp "$QMP" --keys tab >/dev/null 2>&1 || true
 $VMCTL key --qmp "$QMP" --keys tab >/dev/null 2>&1 || true
-$VMCTL type --qmp "$QMP" --text "$PASSWORD"
-say "typed the password into the third field after the name"
-$VMCTL key --qmp "$QMP" --keys tab >/dev/null 2>&1 || true
-$VMCTL type --qmp "$QMP" --text "$PASSWORD"
-say "typed the password again into the field after it"
-# The page says "Password is too short" while a password box is empty or short.
-# If it still says so, the typing did not land and the walk should say that here
-# rather than fail three steps later on a Summary page that cannot be left.
-if $VMCTL ocr --qmp "$QMP" 2>/dev/null | grep -qi 'too short'; then
-    $VMCTL ocr --qmp "$QMP" > "$OUT/failed-password.txt" 2>&1 || true
-    shot 5-account-password-failed.png
-    die "the password did not reach its box; see 5-account-password-failed.png"
-fi
+fill_password_pair
+assert_autologin_unticked
 shot 5-account-filled.png
-advance 6-summary.png ""
+# The Summary page is named by a word the sidebar also carries, so it is only
+# the Summary page when the Users page's own question is gone with it.
+advance 6-summary.png "Summary" "What is your name?"
 
 # --- 3. the install --------------------------------------------------------
 say "summary: install"
