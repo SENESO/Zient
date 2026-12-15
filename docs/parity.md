@@ -65,7 +65,7 @@ that would carry it. Nothing in this file is a promise about when.
 | Magnification on hover | missing | dash-to-dock has no zoom. Plank does, and we are allowed to build our own dock: the note is the component, not an impossibility. |
 | Bounce on launch | missing | dash-to-dock animates a launch; macOS's bounce is not in it. |
 | Badges (unread counts) | missing | The application must set the count; the dock can draw it. |
-| Right-click menu per item | present | dash-to-dock's own menu. |
+| Right-click menu per item | unverified | dash-to-dock has one; no frame has shown it open. |
 | Minimise into the dock | missing | Windows go to the overview's window list instead. |
 | Stacks and folders in the dock | missing | Ours: a dock item that expands into a grid. |
 | Trash in the dock | unverified | dash-to-dock can show it; not seen. |
@@ -158,7 +158,7 @@ that would carry it. Nothing in this file is a promise about when.
 | Notification banners | unverified | GNOME shell draws them; not seen. |
 | Notification Centre | unverified | GNOME has a calendar and message tray; not seen. |
 | Do Not Disturb | unverified | GNOME quick settings; not seen. |
-| Scrollbars that fade when idle | present | GTK overlay scrollbars; the theme sets only their thickness. |
+| Scrollbars that fade when idle | unverified | GTK's overlay scrollbars do this; the theme sets only their thickness, and no frame has caught one fading. |
 | Sheets rather than floating dialogs | missing | See Window management. |
 | Sound and display brightness keys | unverified | GNOME handles them; not exercised. |
 | Screenshots (full screen, window, area) | unverified | gnome-screenshot is in the image; the store's own capture path is separate. |
@@ -196,7 +196,7 @@ missing unless something has shown the application opening, and nothing has.
 | Disk Utility | missing | GNOME Disks is in the catalogue; same. |
 | Launchpad (a full-screen grid of every application) | missing | Ours: the store's Launcher plate exists, the grid does not. |
 | Force Quit | missing | Ours: a window that lists applications and kills one. |
-| App Store with install and updates | present | Zient Store installs and updates, and the frames show it. |
+| App Store with install and updates | present | The store's window is in every frame, and the install and uninstall mechanism was exercised in the runs that built it. |
 
 ## Trash, volumes and printing
 
