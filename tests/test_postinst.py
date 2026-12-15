@@ -215,5 +215,35 @@ class FakeRoot(unittest.TestCase):
         self.assertNotIn("WARNING", again.stdout)
 
 
+class TheBuildTimeTools(unittest.TestCase):
+    """The three scripts that need installed packages are staged and then run.
+
+    They cannot run on the build host - catalog-desktop-ids.py reads the
+    installed desktop files, colloid/install.sh writes into the image's icon
+    directory, mask-app-icons.py reads the packages' icons - so they are staged
+    into the image by mkosi.conf and run by the post-install script. A staging
+    entry without a call, or a call without its staging, is a build that fails
+    in the middle of a forty-minute run.
+    """
+
+    def test_every_script_is_staged_into_the_image(self):
+        conf = (ROOT / "mkosi.conf").read_text(encoding="utf-8")
+        for name in ("catalog-desktop-ids.py", "mask-app-icons.py",
+                     "iconplate.py", "colloid"):
+            self.assertIn(name, conf, "%s is not staged into the image" % name)
+
+    def test_the_post_install_script_runs_all_three(self):
+        script = SCRIPT.read_text(encoding="utf-8")
+        self.assertIn("catalog-desktop-ids.py", script)
+        self.assertIn("colloid/install.sh", script)
+        self.assertIn("mask-app-icons.py", script)
+        self.assertIn('rm -rf "$BUILD_TOOLS"', script)
+
+    def test_the_scripts_it_calls_exist(self):
+        for path in ("tools/catalog-desktop-ids.py", "tools/mask-app-icons.py",
+                     "tools/iconplate.py", "tools/colloid/install.sh"):
+            self.assertTrue((ROOT / path).is_file(), "%s is staged but not here" % path)
+
+
 if __name__ == "__main__":
     unittest.main()
