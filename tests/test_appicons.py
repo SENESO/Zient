@@ -8,6 +8,7 @@ keeps a white glyph readable on the plate at dock size.
 
 import json
 import re
+import sys
 import unittest
 from pathlib import Path
 
@@ -15,6 +16,10 @@ ROOT = Path(__file__).resolve().parents[1]
 CATALOG = ROOT / "mkosi.extra/usr/share/zient/store/catalog.json"
 ICONS = ROOT / "mkosi.extra/usr/share/icons/Zient/scalable/apps"
 BUILD = ROOT / "tools/appicons-build.py"
+sys.path.insert(0, str(ROOT / "tools"))
+
+import iconplate
+import phosphor_fill
 
 COLOUR = re.compile(r"#[0-9A-Fa-f]{6}")
 
@@ -47,9 +52,10 @@ class TheSet(unittest.TestCase):
     def test_every_icon_is_a_superellipse_on_the_same_canvas(self):
         for app in self.apps:
             body = (ICONS / ("%s.svg" % app["id"])).read_text(encoding="utf-8")
-            self.assertIn('width="512" height="512"', body, app["id"])
-            self.assertIn('stroke-opacity="0.18"', body, app["id"])
-            self.assertIn('stroke-width="2"', body, app["id"])
+            self.assertIn('width="%d" height="%d"' % (iconplate.CANVAS, iconplate.CANVAS),
+                          body, app["id"])
+            self.assertIn('stroke-opacity="%s"' % iconplate.RIM_OPACITY, body, app["id"])
+            self.assertIn('stroke-width="%s"' % iconplate.RIM_WIDTH, body, app["id"])
             # One plate, one gradient, one rim, one group of glyph strokes.
             self.assertEqual(body.count("<linearGradient"), 1, app["id"])
             plate = [c for c in COLOUR.findall(body) if c.upper() != "#FFFFFF"]
@@ -79,7 +85,7 @@ class TheSet(unittest.TestCase):
         for app in self.apps:
             body = (ICONS / ("%s.svg" % app["id"])).read_text(encoding="utf-8")
             plate = tuple(c for c in COLOUR.findall(body) if c.upper() != "#FFFFFF")
-            glyph = body.split("stroke-linejoin=\"round\">")[1]
+            glyph = body.split('fill="#FFFFFF">')[1]
             key = (plate, glyph)
             self.assertNotIn(key, seen, "%s and %s are the same picture" % (seen.get(key), app["id"]))
             seen[key] = app["id"]
@@ -96,8 +102,24 @@ class TheSet(unittest.TestCase):
     def test_the_generator_is_the_only_source(self):
         # The SVGs are checked in; a hand edit and a table that disagree is how
         # a set stops being a set.
-        self.assertIn("superellipse", BUILD.read_text(encoding="utf-8"))
-        self.assertIn("EXPONENT = 4", BUILD.read_text(encoding="utf-8"))
+        self.assertIn("iconplate", BUILD.read_text(encoding="utf-8"))
+        plate = (ROOT / "tools/iconplate.py").read_text(encoding="utf-8")
+        self.assertIn("superellipse", plate)
+        # The corner is a measured number, not a preference: 26% of the canvas.
+        self.assertIn("CORNER = 0.26", plate)
+
+    def test_the_glyphs_are_phosphor_and_the_licence_ships_with_them(self):
+        # MIT, so the notice costs nothing to keep and tells the next person
+        # where the shapes came from and which version they are.
+        self.assertEqual(phosphor_fill.LICENCE, "MIT")
+        self.assertTrue(phosphor_fill.VERSION)
+        self.assertTrue((ROOT / "tools/phosphor/LICENSE").is_file())
+        bodies = [entry[1] for entry in phosphor_fill.GLYPHS.values()]
+        for app in self.apps:
+            body = (ICONS / ("%s.svg" % app["id"])).read_text(encoding="utf-8")
+            glyph = body.split('fill="#FFFFFF">')[1]
+            self.assertTrue(any(glyph.startswith(b[:40]) for b in bodies),
+                            "%s does not draw a vendored glyph" % app["id"])
 
 
 if __name__ == "__main__":

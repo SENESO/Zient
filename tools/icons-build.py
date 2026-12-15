@@ -11,6 +11,11 @@ Usage: tools/icons-build.py [--check]
 import pathlib
 import sys
 
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+
+import iconplate  # noqa: E402
+import phosphor_fill  # noqa: E402
+
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 OUT = ROOT / "mkosi.extra/usr/share/icons/Zient"
 GRID = 16
@@ -58,80 +63,40 @@ ICONS = {
 # The app-icon system. One geometry for every icon, so the set reads as one
 # family next to the symbolic set. The numbers are the rules; docs/design-language.md
 # states them and tests/test_icons.py enforces them.
-APP_CANVAS = 512          # the SVG canvas, transparent around the mark
-APP_MARK = 432            # the mark itself, centred: room for the dock's shadow
-APP_MARGIN = (APP_CANVAS - APP_MARK) / 2
-APP_EXPONENT = 5.0        # superellipse; a circular-corner rectangle reads cheaper
-APP_GLYPH = 0.60          # glyph box as a fraction of the mark
-APP_GLYPH_SCALE = (APP_MARK * APP_GLYPH) / GRID
-APP_RIM = 2.0             # inner light rim, in canvas units
-APP_LOGO_BACK = 0.50      # the mark's back plane: white at half strength
-APP_GLOBAL_LIGHT = "0.10"  # top of the gradient is 10% lighter than the base
+# The plate is shared with the catalogue's icons (tools/iconplate.py): a 1024
+# canvas, a 26% continuous corner, the glyph at 55% of it. These nine are the
+# system's own applications, so their glyphs come from the same Phosphor fill
+# set as the store's; only the hue is ours.
+APP_LOGO_BACK = 0.50                     # the mark's back plane: white at half strength
+APP_LOGO_BOX = (3.0, 3.0, 13.0, 13.0)    # the letter's ink on its 16 grid
 
-# name -> (glyph body on the 16 grid, light hue, dark hue). Every hue is dark
-# enough that a white glyph stays above 3:1 contrast at every size; the test
-# measures it rather than trusting the choice.
+# name -> (Phosphor fill glyph, light hue, dark hue). Every hue is dark enough
+# that a white glyph stays above 3:1 contrast at every size; the test measures
+# it rather than trusting the choice.
 APPS = {
-    "io.zient.Notes": ("notes", "#B98230", "#AD681C"),
-    "io.zient.Files": ("files", "#4A90D9", "#2F6DB5"),
-    "io.zient.Launcher": ("launcher", "#5A6068", "#3C4147"),
-    "io.zient.Store": ("store", "#6C63C7", "#4B43A0"),
-    "io.zient.Preview": ("preview", "#319C92", "#1D776E"),
-    "io.zient.Shot": ("shot", "#E0688A", "#BE4A6C"),
+    "io.zient.Notes": ("notebook", "#B98230", "#AD681C"),
+    "io.zient.Files": ("folder", "#4A90D9", "#2F6DB5"),
+    "io.zient.Launcher": ("dots-nine", "#5A6068", "#3C4147"),
+    "io.zient.Store": ("storefront", "#6C63C7", "#4B43A0"),
+    "io.zient.Preview": ("file-image", "#319C92", "#1D776E"),
+    "io.zient.Shot": ("camera", "#E0688A", "#BE4A6C"),
     "io.zient.Phone": ("phone", "#45A168", "#2B7E4D"),
-    "io.zient.Backup": ("backup", "#6E7F95", "#4C5B6E"),
-    "io.zient.Update": ("update", "#D47346", "#B6542B"),
+    "io.zient.Backup": ("cloud-arrow-up", "#6E7F95", "#4C5B6E"),
+    "io.zient.Update": ("arrows-clockwise", "#D47346", "#B6542B"),
 }
 
-# Glyphs that only the app icons use. Same grid and stroke as the symbolic set.
-APP_GLYPHS = {
-    "notes": '<path d="M4 2.5 H9.5 L12 5 V13.5 H4 Z"/><path d="M9.5 2.5 V5 H12"/><path d="M6 7 H10"/><path d="M6 9.5 H10"/><path d="M6 12 H8.5"/>',
-    "files": ICONS["folder-symbolic"][1],
-    "launcher": ICONS["view-grid-symbolic"][1],
-    "store": '<path d="M3.5 5.5 H12.5 L13.5 13.5 H2.5 Z"/><path d="M6 5.5 V4 A2 2 0 0 1 10 4 V5.5"/>',
-    "preview": '<rect x="2.5" y="3.5" width="11" height="9" rx="1.5"/><circle cx="6.6" cy="6.4" r="1.0"/><path d="M5.5 9.4 L8 6.9 L10.5 9.4"/>',
-    "shot": '<rect x="2" y="5" width="12" height="8" rx="2"/><circle cx="8" cy="9" r="2.4"/><path d="M6 5 L6.8 3 H9.2 L10 5"/>',
-    "phone": '<path d="M4 3.5 H6 L7 6 L5.6 7 A6 6 0 0 0 9 10.4 L10 9 L12.5 10 V12 A1 1 0 0 1 11.5 13 A9.5 9.5 0 0 1 3 4.5 A1 1 0 0 1 4 3.5 Z"/>',
-    "backup": '<path d="M8 12.5 V4"/><path d="M5 7 L8 4 L11 7"/><path d="M2.5 13.5 H13.5"/>',
-    "update": '<path d="M8 3 V11.5"/><path d="M5 8.5 L8 11.5 L11 8.5"/><path d="M2.5 13.5 H13.5"/>',
-}
-
-
-def squircle(size, exponent=APP_EXPONENT, steps=128):
-    """A superellipse path. Continuous corners, no straight run into the curve."""
-    import math
-    half = size / 2
-    points = []
-    for step in range(steps):
-        angle = 2 * math.pi * step / steps
-        cos, sin = math.cos(angle), math.sin(angle)
-        x = half + half * (abs(cos) ** (2.0 / exponent)) * (1 if cos >= 0 else -1)
-        y = half + half * (abs(sin) ** (2.0 / exponent)) * (1 if sin >= 0 else -1)
-        points.append("%.2f,%.2f" % (x, y))
-    return "M" + " L".join(points) + " Z"
+# The glyph names, for tools/phosphor-vendor.py, which vendors every name the
+# two generators ask for. The mark is not Phosphor: it is our own letter.
+APP_PHOSPHOR = {name: glyph for name, (glyph, _, _) in APPS.items()}
 
 
 def render_app(name, glyph, light, dark):
-    import hashlib
-    gradient = "g" + hashlib.sha1(name.encode()).hexdigest()[:8]
-    offset = APP_MARGIN
-    return (
-        '<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">'
-        '<defs><linearGradient id="%s" x1="0" y1="0" x2="0" y2="1">'
-        '<stop offset="0" stop-color="%s"/><stop offset="1" stop-color="%s"/>'
-        '</linearGradient></defs>'
-        '<g transform="translate(%s,%s)">'
-        '<path d="%s" fill="url(#%s)"/>'
-        '<path d="%s" fill="none" stroke="#FFFFFF" stroke-opacity="0.18" stroke-width="%s"/>'
-        '<g transform="translate(%s,%s) scale(%s)" fill="none" stroke="#FFFFFF" '
-        'stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">%s</g>'
-        '</g></svg>\n'
-    ) % (gradient, light, dark,
-         offset, offset,
-         squircle(APP_MARK), gradient,
-         squircle(APP_MARK), APP_RIM,
-         (APP_MARK - APP_MARK * APP_GLYPH) / 2, (APP_MARK - APP_MARK * APP_GLYPH) / 2,
-         APP_GLYPH_SCALE, APP_GLYPHS[glyph])
+    if glyph == "logo":
+        return iconplate.render(light, dark, LOGO, APP_LOGO_BOX, name,
+                                "plate-%s" % name.replace(".", "-"))
+    bbox, body = phosphor_fill.GLYPHS[glyph]
+    return iconplate.render(light, dark, body, bbox, name,
+                            "plate-%s" % name.replace(".", "-"))
 
 
 def build_apps():
@@ -156,7 +121,7 @@ def build_apps():
 LOGO = ('<path d="M3 3 H13 V6 H3 Z" fill="#FFFFFF" stroke="none"/>'
         '<path d="M13 6 L9.5 6 L3 10 L6.5 10 Z" fill="#FFFFFF" fill-opacity="%s" stroke="none"/>'
         '<path d="M3 10 H13 V13 H3 Z" fill="#FFFFFF" stroke="none"/>') % APP_LOGO_BACK
-APP_GLYPHS["logo"] = LOGO
+APP_GLYPHS = {"logo": LOGO}
 
 
 def build_logo():

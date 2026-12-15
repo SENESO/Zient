@@ -13,6 +13,7 @@ left behind by the old artwork.
 
 import importlib.util
 import struct
+import sys
 import unittest
 import zlib
 from pathlib import Path
@@ -20,6 +21,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 EXTRA = ROOT / "mkosi.extra"
 
+sys.path.insert(0, str(ROOT / "tools"))
 _spec = importlib.util.spec_from_file_location("icons_build", ROOT / "tools/icons-build.py")
 icons_build = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(icons_build)
@@ -133,7 +135,8 @@ class TheMasters(unittest.TestCase):
 
     def test_the_bare_mark_has_no_tile(self):
         bare = (ROOT / "branding/logo/zient-mark.svg").read_text(encoding="utf-8")
-        self.assertNotIn(icons_build.squircle(icons_build.APP_MARK), bare)
+        import iconplate
+        self.assertNotIn(iconplate.squircle(iconplate.CANVAS), bare)
         self.assertNotIn("linearGradient", bare)
         self.assertIn('viewBox="0 0 16 16"', bare)
 

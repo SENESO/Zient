@@ -13,6 +13,9 @@ spec = importlib.util.spec_from_file_location("icons_build", ROOT / "tools/icons
 icons_build = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(icons_build)
 
+import iconplate
+import phosphor_fill
+
 THEME = ROOT / "mkosi.extra/usr/share/icons/Zient"
 OVERRIDE = ROOT / "mkosi.extra/usr/share/glib-2.0/schemas/99_zient.gschema.override"
 
@@ -113,36 +116,40 @@ class TheAppIcons(unittest.TestCase):
                 self.assertTrue((self.APPS_DIR / (name + ".svg")).is_file(), name)
 
     def test_every_app_icon_is_on_the_shared_canvas(self):
+        canvas = iconplate.CANVAS
         for name in icons_build.APPS:
             text = (self.APPS_DIR / (name + ".svg")).read_text(encoding="utf-8")
-            self.assertIn('width="512" height="512" viewBox="0 0 512 512"', text, name)
+            self.assertIn('width="%d" height="%d" viewBox="0 0 %d %d"'
+                          % (canvas, canvas, canvas, canvas), text, name)
 
     def test_the_mark_is_a_superellipse_not_a_rounded_rectangle(self):
+        mark = iconplate.squircle(iconplate.CANVAS)
         for name in icons_build.APPS:
             text = (self.APPS_DIR / (name + ".svg")).read_text(encoding="utf-8")
-            mark = icons_build.squircle(icons_build.APP_MARK)
             self.assertIn(mark, text, name)
-            # The mark itself is the first thing drawn: nothing rectangular in it.
-            self.assertNotIn("<rect", text.split("<g transform=\"translate(")[2].split(">")[0], name)
-            self.assertLess(text.index(mark), text.find("<rect") if "<rect" in text else len(text), name)
+            # The plate is the first thing drawn: nothing rectangular before it.
+            self.assertLess(text.index(mark),
+                            text.find("<rect") if "<rect" in text else len(text), name)
 
     def test_every_app_icon_has_exactly_two_gradient_stops(self):
         for name in icons_build.APPS:
             text = (self.APPS_DIR / (name + ".svg")).read_text(encoding="utf-8")
             self.assertEqual(text.count("<stop"), 2, name)
 
-    def test_the_glyph_uses_the_same_stroke_ratio_as_the_symbolic_set(self):
-        for name in icons_build.APPS:
+    def test_the_glyph_comes_from_the_vendored_phosphor_set(self):
+        # One set for the whole system: the store's icons and these draw the
+        # same glyphs, from tools/phosphor_fill.py, at the same size.
+        for name, (glyph, _, _) in icons_build.APPS.items():
             text = (self.APPS_DIR / (name + ".svg")).read_text(encoding="utf-8")
-            self.assertIn('stroke-width="1.5"', text, name)
-            self.assertIn("scale(%s)" % icons_build.APP_GLYPH_SCALE, text, name)
+            self.assertIn(phosphor_fill.GLYPHS[glyph][1], text, name)
+            self.assertIn("scale(%.6f)" % iconplate.place(phosphor_fill.GLYPHS[glyph][0])[0], text, name)
 
     def test_nothing_but_white_is_drawn_on_the_mark(self):
         for name in icons_build.APPS:
             text = (self.APPS_DIR / (name + ".svg")).read_text(encoding="utf-8")
-            glyph = text.split('stroke="#FFFFFF"')[1]
-            self.assertNotIn("stroke=\"#", glyph, name)
-            self.assertNotIn("fill=\"#", glyph, name)
+            glyph = text.split("<g transform=", 1)[1]
+            self.assertNotIn('stroke="#', glyph, name)
+            self.assertNotIn('fill="#', glyph.replace('fill="#FFFFFF"', "", 1), name)
 
     def test_a_white_glyph_stays_readable_on_every_hue(self):
         def luminance(colour):
@@ -176,8 +183,9 @@ class TheDistroMark(unittest.TestCase):
 
     def test_the_mark_is_built_on_the_app_icon_geometry(self):
         text = self.mark()
-        self.assertIn(icons_build.squircle(icons_build.APP_MARK), text)
-        self.assertIn(icons_build.squircle(icons_build.APP_MARK), text.replace(icons_build.squircle(icons_build.APP_MARK), "", 1))
+        mark = iconplate.squircle(iconplate.CANVAS)
+        self.assertIn(mark, text)
+        self.assertIn(mark, text.replace(mark, "", 1))
 
     def test_the_mark_is_a_filled_form_not_a_stroke_drawing(self):
         # A stroke drawing dies at 32 pixels: the thin line turns to mush before
