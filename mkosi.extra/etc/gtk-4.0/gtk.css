@@ -563,6 +563,8 @@ headerbar.zient-header windowcontrols button:backdrop image,
 headerbar.zient-header windowcontrols button:disabled image { -gtk-icon-size: 0; }
 headerbar.zient-header windowcontrols button, headerbar.zient-header windowcontrols button:backdrop, headerbar.zient-header windowcontrols button:disabled { background-image: none; }
 headerbar.zient-header windowcontrols button:hover image { -gtk-icon-size: 6px; }
+headerbar.zient-header windowcontrols:hover button image,
+headerbar.zient-header windowcontrols:hover button * { -gtk-icon-size: 6px; }
 headerbar.zient-header windowcontrols button.close:not(:disabled),
 headerbar.zient-header windowcontrols button.close:not(:disabled):hover,
 headerbar.zient-header windowcontrols button.close:not(:disabled):active {

@@ -675,6 +675,14 @@ def stylesheet(document, mode="light"):
         f"{selector}:disabled image {{ -gtk-icon-size: 0; }}",
         f"{selector}, {selector}:backdrop, {selector}:disabled {{ background-image: none; }}",
         f"{selector}:hover image {{ -gtk-icon-size: {controls['glyph-size']}; }}",
+        # The three lights are one control, not three: macOS shows all three
+        # glyphs when the pointer is anywhere over the cluster, so the cross
+        # appears while the pointer is still on its way to it. The per-button
+        # rule above stays as the fallback for a toolkit that does not set
+        # :hover on the ancestors of the widget under the pointer.
+        f"headerbar.zient-header windowcontrols:hover button image,",
+        f"headerbar.zient-header windowcontrols:hover button * "
+        f"{{ -gtk-icon-size: {controls['glyph-size']}; }}",
     ]
     for action in ("close", "minimize", "maximize"):
         lines += [
