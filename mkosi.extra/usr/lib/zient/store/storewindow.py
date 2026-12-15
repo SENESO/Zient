@@ -281,8 +281,11 @@ def window_size(display, fallback=(1000, 680)):
     # Centred in the screen, the window's bottom edge is about (screen - h) / 2 + 12
     # from the bottom of the top bar; the dock's top is ~85 above the screen's
     # bottom. 210 short leaves the bottom edge clear of the dock (run 133's 130
-    # put the window's last row under it).
-    height = min(720, max(520, screen_h - 210))
+    # put the window's last row under it), but 210 measured 10 px of clearance in
+    # run 135: window bottom y=706 against a dock material starting at y=716.
+    # 10 is the number that breaks when a font metric or a wallpaper changes, so
+    # the window is 230 short and the gap is about 30.
+    height = min(720, max(520, screen_h - 230))
     return width, height
 
 
