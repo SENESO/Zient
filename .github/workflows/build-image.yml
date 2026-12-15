@@ -270,7 +270,27 @@ jobs:
 
       - name: Publish status (build)
         if: always()
-        run: tools/ci-publish.sh build
+        run: |
+          # What is in the tree repart would not fit, measured where it exists:
+          # the rootfs mkosi builds, before repart writes a disk from it. This
+          # runs in the always() path on purpose. A build that dies at repart
+          # has to say what the thing that did not fit was made of, or the only
+          # number we get is the one that failed.
+          {
+            printf 'du of the rootfs mkosi built: top level, MiB, largest first\n'
+            du -x -m -d1 mkosi.output/zient 2>/dev/null | sort -rn | head -20 \
+              || printf 'no tree at mkosi.output/zient: mkosi did not get that far\n'
+            printf '\nsecond level of the largest directory above\n'
+            largest=$(du -x -m -d1 mkosi.output/zient 2>/dev/null | sort -rn \
+              | awk '$2 != "mkosi.output/zient" {print $2; exit}')
+            if [ -n "${largest:-}" ]; then
+              du -x -m -d1 "$largest" 2>/dev/null | sort -rn | head -20
+            else
+              printf 'nothing to break down\n'
+            fi
+          } > ci-facts/rootfs-du.txt 2>&1 || true
+          cat ci-facts/rootfs-du.txt
+          tools/ci-publish.sh build
 
       - name: Boot headless and take the four screenshots
         if: ${{ github.event_name != 'workflow_dispatch' || inputs.capture }}
