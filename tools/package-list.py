@@ -23,7 +23,9 @@ them - are not this image's list, so the scan stops at the next section header.
 And a line carrying regex metacharacters is a removal pattern, which mkosi
 applies to the installed set and apt never sees: run 176 read four of the
 initrd's libtss2 patterns as names and stopped the build for four packages that
-were never going to be installed. Patterns are counted and printed, not resolved.
+were never going to be installed. The first of those patterns sits on the header
+line itself, so the test has to cover the first value as well as the rest.
+Patterns are counted and printed, not resolved.
 
 Exit status is 1 if any name has no candidate, or if an index could not be
 fetched - in that case the build must not go on, because the whole point is that
@@ -41,6 +43,16 @@ import urllib.error
 import urllib.request
 
 COMPONENTS = ("main", "restricted", "universe", "multiverse")
+
+# A removal pattern is a regex mkosi applies to the installed set; apt never
+# sees one. They arrive in the same Packages list as the names, and the first
+# one arrives on the header line itself, which is how run 177 still stopped on
+# ^libtss2-esys-[0-9.]+-0(t64)?$ after the continuation lines were handled.
+PATTERN = re.compile(r"[\^$\[\]()?*|\\]")
+
+
+def is_removal_pattern(name):
+    return bool(PATTERN.search(name))
 
 
 def say(msg):
@@ -83,8 +95,13 @@ def packages(text):
     if start is None:
         die("mkosi summary has no Packages block, so the list cannot be read")
     first = lines[start].split("Packages:", 1)[1].strip()
-    names = [first] if first else []
+    names = []
     patterns = []
+    if first:
+        if is_removal_pattern(first):
+            patterns.append(first)
+        else:
+            names.append(first)
     for line in lines[start + 1:]:
         if not line.strip():
             continue
@@ -96,7 +113,7 @@ def packages(text):
         if not re.match(r"^\s{12,}\S", line):
             break
         name = line.strip()
-        if re.search(r"[\^$\[\]()?*|\\]", name):
+        if is_removal_pattern(name):
             patterns.append(name)
         else:
             names.append(name)
