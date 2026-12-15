@@ -245,4 +245,39 @@ for f in /usr/lib/zient/blur-toggle \
     [ -e "$R$f" ] || say "WARNING: missing $f"
 done
 
+# --- the store's icons and its catalogue -----------------------------------
+# The three scripts mkosi.conf stages into /usr/lib/zient/build-tools, run here
+# because this is the only point in the build where the packages are installed
+# and there is something to read:
+#
+#   catalog-desktop-ids.py  resolves every catalogue entry to the desktop file
+#                           its package installed, so the store does not guess
+#                           at runtime, and fails the build on an entry it
+#                           cannot resolve instead of shipping a placeholder.
+#   colloid/install.sh      fetches the pinned Colloid icon theme, checks it
+#                           against the recorded hash and installs it.
+#   mask-app-icons.py       masks each real program's own icon to our squircle,
+#                           into the Zient theme's apps directory. Mask only:
+#                           it never recolours, redraws or upscales.
+#
+# Skipped when ZIENT_ROOT is set. That is a test running against a directory on
+# a machine with no image, no packages and no network, and running them there
+# would prove nothing about the image while failing for the wrong reason.
+BUILD_TOOLS=$R/usr/lib/zient/build-tools
+if [ -z "$R" ] && [ -d "$BUILD_TOOLS" ]; then
+    say "resolving the store catalogue's desktop ids"
+    python3 "$BUILD_TOOLS/catalog-desktop-ids.py"
+    say "installing the Colloid icon theme"
+    sh "$BUILD_TOOLS/colloid/install.sh" /usr/share/icons
+    say "masking the installed programs' icons onto our plate"
+    python3 "$BUILD_TOOLS/mask-app-icons.py" \
+        --icons /usr/share/icons --pixmaps /usr/share/pixmaps \
+        --out /usr/share/icons/Zient/apps
+    # The scripts are build tools, not part of the system: they leave nothing
+    # behind, so a person looking at how the image was made does not find three
+    # scripts in it that do nothing at runtime.
+    rm -rf "$BUILD_TOOLS"
+    say "removed the build tools from the image"
+fi
+
 say "post-install finished"
