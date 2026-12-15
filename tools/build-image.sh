@@ -47,6 +47,18 @@ getent hosts archive.ubuntu.com >/dev/null 2>&1 \
 
 cd "$(dirname "$0")/.."
 say "building in $(pwd) with mkosi $version, ${free_gb} GB free, ${mem_mb} MB memory"
+
+# What apt is about to be asked for, with each name resolved, printed before
+# mkosi starts. Run 144 died ten minutes in on "E: Unable to locate package"
+# for a name we all believed had been replaced; this prints the list mkosi
+# actually merges and stops by name when one has no candidate, or when the list
+# comes back empty and there is nothing to check.
+profile=$(printf '%s\n' "$ARGS" | sed -n 's/.*--profile=\([^ ]*\).*/\1/p' | head -1)
+if [ -n "$profile" ]; then
+    tools/package-list.py --profile "$profile" || exit 1
+else
+    tools/package-list.py || exit 1
+fi
 # shellcheck disable=SC2086
 mkosi build $ARGS
 
