@@ -131,11 +131,16 @@ PY
 # "unknown command: 'input-send-event'", so no absolute event was ever
 # delivered. The events go over the control socket now.
 #
-# The move is not trusted until the position reads back. `info mice` names the
-# devices but not where the pointer is, so the position comes from QEMU's
-# control socket: query-mice reports the absolute device in the same units the
-# events use. A move that silently does nothing then fails before the click
-# instead of after it, which is the fault that hid here for a whole night.
+# The move is not trusted until it is proved, and QEMU cannot say where the
+# pointer is: query-mice reports each device's name, index, current and absolute
+# (qapi/ui.json, MouseInfo) and no position at all. Run 191 is what that costs -
+# every event was accepted, {"return": {}} each time, and the read-back could
+# read nothing, so the guard refused every click and no menu ever opened.
+#
+# The proof comes from the screen instead: a frame before the move, a frame
+# after it, and the cursor's own pixels are the difference. A move that did
+# nothing leaves the two frames identical; a move that landed puts changed
+# pixels exactly where the click is about to be sent.
 qmp() {  # json command, prints QEMU's reply
     python3 - "$QMP" "$1" <<'PY' || true
 import json, socket, sys
@@ -160,43 +165,131 @@ print(json.dumps(reply))
 PY
 }
 
-pointer_at() {  # prints "x y" in pixels, or nothing
-    qmp '{"execute":"query-mice"}' | python3 -c '
-import json, sys
+grab_ppm() {  # path - one raw frame, waiting for the file to stop growing
+    rm -f "$1"
+    python3 - "$MON" "$1" <<'PY' || true
+import os, socket, sys, time
+sock_path, target = sys.argv[1], sys.argv[2]
+client = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
+client.connect(sock_path)
+client.settimeout(5)
+time.sleep(0.2)
 try:
-    reply = json.load(sys.stdin)
+    client.recv(65536)
 except Exception:
-    raise SystemExit(0)
-for mouse in reply.get("return", []):
-    # x and y are optional in the schema: QEMU only fills them in once an
-    # absolute event has been accepted, so a missing pair means the move did
-    # not land rather than a broken reply.
-    if mouse.get("absolute") and "x" in mouse and "y" in mouse:
-        print("%d %d" % (round(mouse["x"] * 1279 / 32767), round(mouse["y"] * 799 / 32767)))
+    pass
+client.sendall(("screendump %s\n" % target).encode())
+size = -1
+for _ in range(50):
+    time.sleep(0.2)
+    try:
+        now = os.path.getsize(target)
+    except OSError:
+        continue
+    if now == size and now > 0:
         break
-'
+    size = now
+client.close()
+PY
+    [ -s "$1" ]
 }
 
-pointer_move() {  # x y - sends the move over QMP, then proves the pointer arrived
+pointer_moved_to() {  # before.ppm after.ppm x y - prints "x y" where the cursor is now
+    python3 - "$1" "$2" "$3" "$4" <<'PY'
+import sys
+
+
+def read_ppm(path):
+    with open(path, "rb") as handle:
+        data = handle.read()
+    if not data.startswith(b"P6"):
+        raise SystemExit(0)
+    index, parts = 2, []
+    while len(parts) < 3:
+        while data[index:index + 1].isspace():
+            index += 1
+        if data[index:index + 1] == b"#":
+            while data[index:index + 1] != b"\n":
+                index += 1
+            continue
+        start = index
+        while not data[index:index + 1].isspace():
+            index += 1
+        parts.append(int(data[start:index]))
+    index += 1
+    width, height, _ = parts
+    return width, height, data[index:index + width * height * 3]
+
+
+width, height, before = read_ppm(sys.argv[1])
+width_after, height_after, after = read_ppm(sys.argv[2])
+if not before or not after or (width, height) != (width_after, height_after):
+    raise SystemExit(0)
+want = (int(sys.argv[3]), int(sys.argv[4]))
+stride = width * 3
+changed = []
+for y in range(height):
+    row = y * stride
+    if before[row:row + stride] == after[row:row + stride]:
+        continue
+    for x in range(width):
+        pixel = row + x * 3
+        if (abs(before[pixel] - after[pixel])
+                + abs(before[pixel + 1] - after[pixel + 1])
+                + abs(before[pixel + 2] - after[pixel + 2])) > 60:
+            changed.append((x, y))
+if not changed:
+    print("nothing")
+    raise SystemExit(0)
+# The cursor is the change nearest the place the click is about to land, and its
+# tip is the point the absolute event addressed, so the nearest changed pixel to
+# that point is where the pointer is.
+best = min(changed, key=lambda p: max(abs(p[0] - want[0]), abs(p[1] - want[1])))
+print("%d %d" % best)
+PY
+}
+
+pointer_move() {  # x y - sends the move over QMP, then proves it from the frame
     px=$(( $1 * 32767 / 1279 ))
     py=$(( $2 * 32767 / 799 ))
+    if ! grab_ppm "$OUT_DIR/.pointer-before.ppm"; then
+        say "FAILED: no frame before the move, so a move cannot be proved and no click is sent"
+        : > "$OUT_DIR/.pointer-failed"
+        return 1
+    fi
     say "pointer event: $(qmp "{\"execute\":\"input-send-event\",\"arguments\":{\"events\":[{\"type\":\"abs\",\"data\":{\"axis\":\"x\",\"value\":$px}},{\"type\":\"abs\",\"data\":{\"axis\":\"y\",\"value\":$py}}]}}" | cut -c1-160)"
-    got=$(pointer_at)
+    sleep 0.3
+    if ! grab_ppm "$OUT_DIR/.pointer-after.ppm"; then
+        say "FAILED: no frame after the move, so a move cannot be proved and no click is sent"
+        : > "$OUT_DIR/.pointer-failed"
+        return 1
+    fi
+    got=$(pointer_moved_to "$OUT_DIR/.pointer-before.ppm" "$OUT_DIR/.pointer-after.ppm" "$1" "$2")
     say "pointer at ${got:-unreadable}, asked for $1 $2"
+    # Three pixels at 1280x800 is about a cursor's own tip. The hot spot sits a
+    # little inside the arrowhead, so a move that reports two pixels off is the
+    # cursor being drawn from a slightly different origin than the one I assumed,
+    # and failing that would have us chasing a phantom. Ten pixels off is the aim
+    # being wrong, and that is a real fault: it fails here, before the click.
     case $got in
+        nothing)
+            say "FAILED: the frame did not change, so the pointer never moved and no click is sent"
+            : > "$OUT_DIR/.pointer-failed"
+            return 1
+            ;;
         *" "*)
             gx=${got%% *}
             gy=${got##* }
-            if [ "$gx" -ge $(( $1 - 2 )) ] && [ "$gx" -le $(( $1 + 2 )) ] \
-               && [ "$gy" -ge $(( $2 - 2 )) ] && [ "$gy" -le $(( $2 + 2 )) ]; then
+            if [ "$gx" -ge $(( $1 - 3 )) ] && [ "$gx" -le $(( $1 + 3 )) ] \
+               && [ "$gy" -ge $(( $2 - 3 )) ] && [ "$gy" -le $(( $2 + 3 )) ]; then
                 return 0
             fi
-            say "FAILED: the pointer is at $gx $gy, not at $1 $2, so no click is sent from here"
+            say "FAILED: the cursor is at $gx $gy, not at $1 $2, so no click is sent from here"
             : > "$OUT_DIR/.pointer-failed"
             return 1
             ;;
         *)
-            say "FAILED: the pointer position could not be read, so a move cannot be trusted and no click is sent"
+            say "FAILED: the frames could not be compared, so a move cannot be trusted and no click is sent"
             : > "$OUT_DIR/.pointer-failed"
             return 1
             ;;
