@@ -39,8 +39,10 @@ class TheChecklist(unittest.TestCase):
     def test_every_row_has_a_status_and_a_frame(self):
         for row in rows():
             cells = [cell.strip() for cell in row.split("|")]
-            self.assertIn(cells[3], STATUSES, "row %s: %r" % (cells[1], cells[3]))
-            self.assertTrue(cells[4], "row %s names no frame" % cells[1])
+            self.assertIn(cells[5], STATUSES, "row %s: %r" % (cells[1], cells[5]))
+            self.assertTrue(cells[6], "row %s names no frame" % cells[1])
+            self.assertTrue(cells[3], "row %s cites no source" % cells[1])
+            self.assertTrue(cells[4], "row %s says nothing about ours today" % cells[1])
 
     def test_it_says_what_exists_today(self):
         text = SPEC.read_text(encoding="utf-8")

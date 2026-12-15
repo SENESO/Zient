@@ -13,20 +13,20 @@ when an extension was listed as enabled and its module had never loaded.
 carry it, with the reason, and the closest honest thing named next to it. The photograph column says which
 frame proves the line, because a line without one is a claim.
 
-| # | what | status | who | how it is photographed |
-| --- | --- | --- | --- | --- |
-| 1 | Our mark at the far left: 12 by 15 points, its left edge 21 from the screen's edge | built, unphotographed | ours: zient-menubar | `2-desktop.png`, left end of the bar |
-| 2 | The mark's menu: About This Computer, System Settings, Sleep, Restart, Shut Down, in that order, 22 from the mark to the application's name | built, unphotographed | ours | the bar's menu open, clicked the way the control centre is |
-| 3 | The focused application's name, from its desktop entry, 13pt, bold | done | ours | two frames, two applications focused |
-| 4 | The application's own menus: File, Edit, View, Go, Window, Help, changing with the application | partial | ours, from what the window publishes | one frame per application, showing a different menu set |
-| 5 | Menus switch on hover while one is open, without a click | missing | ours | a frame mid-hover with the second menu open |
-| 6 | Right side is battery, wifi, control centre, clock, and nothing else | built, unphotographed | ours | `2-desktop.png`, right end of the bar |
-| 6a | Battery is absent on a machine without one, and that is correct: the live VM shows three items, not four | measured | ours | `2-desktop.png` on a VM with no battery; the row exists so nobody later "fixes" the missing item |
-| 7 | An overflow arrow that collects items that do not fit, chosen by width and not by the user | missing | ours, no base | a frame with the bar full and the arrow visible |
-| 8 | Cmd-drag to rearrange the status items | missing | ours, our own items only | two frames, before and after a drag |
-| 9 | The clock opens notifications and the calendar when clicked | built by GNOME, unphotographed | GNOME's date menu | a frame with the clock's menu open |
-| 10 | The wallpaper runs through the bar: in 27 the bar has no material of its own | missing | ours | `2-desktop.png` over a photographic wallpaper, with no fill on the bar |
-| 11 | Translucency is a setting between Clear and Tinted, not a fixed value | missing | ours, our own setting | two frames, the same wallpaper at both ends of the setting |
+| # | what | source | ours today | status | how it is photographed |
+| --- | --- | --- | --- | --- | --- |
+| 1 | Our mark at the far left: 12 by 15 points, its left edge 21 from the screen's edge | measured off the Golden Gate capture: the mark occupies 12x15 logical points with its left edge 21 from the screen's edge | ours: zient-menubar draws our own Z mark, never Apple's | built, unphotographed | `2-desktop.png`, left end of the bar |
+| 2 | The mark's menu: About This Computer, System Settings, Sleep, Restart, Shut Down, in that order, 22 from the mark to the application's name | HIG, The menu bar, for the menu's role; the item order is ours until a capture of the reference's open menu exists (our library has the bar closed) | ours, from our own list; the order is our choice and is recorded as such | built, unphotographed | the bar's menu open, clicked the way the control centre is |
+| 3 | The focused application's name, from its desktop entry, 13pt, bold | measured off the capture: the application name's cap height against the bar's 24-point height; HIG, The menu bar, on the name being the application's | ours: the name comes from the desktop entry (app id, then StartupWMClass, then executable), 13pt bold | done | two frames, two applications focused |
+| 4 | The application's own menus: File, Edit, View, Go, Window, Help, changing with the application | HIG, The menu bar: the bar carries the focused application's own menus | ours, from what the window publishes; applications that publish nothing fall back to a default set | partial | one frame per application, showing a different menu set |
+| 5 | Menus switch on hover while one is open, without a click | HIG, The menu bar: menus switch as the pointer moves while one is open; WhiteSur's GTK menubar and GNOME's own menubar do the same | ours: nothing yet; a click is required today | missing | a frame mid-hover with the second menu open |
+| 6 | Right side is battery, wifi, control centre, clock, and nothing else | measured off the capture's right end: battery, wifi, control centre, clock, and nothing else | ours: network, control centre and clock, after volume, input and search were removed | built, unphotographed | `2-desktop.png`, right end of the bar |
+| 6a | Battery is absent on a machine without one, and that is correct: the live VM shows three items, not four | measured: the live VM has no battery, and three items is the correct reading of the capture | ours: three items on a machine without a battery, which is the point of the row | measured | `2-desktop.png` on a VM with no battery; the row exists so nobody later "fixes" the missing item |
+| 7 | An overflow arrow that collects items that do not fit, chosen by width and not by the user | HIG, The menu bar: extras that do not fit move into an overflow that the system decides, not the user | ours: nothing; the bar is fixed-width today | missing | a frame with the bar full and the arrow visible |
+| 8 | Cmd-drag to rearrange the status items | HIG, The menu bar: menu bar extras can be rearranged by dragging with the Command key held | ours: nothing; only our own items could be rearranged, and they are not | missing | two frames, before and after a drag |
+| 9 | The clock opens notifications and the calendar when clicked | HIG, Notification Center: the clock opens notifications and the calendar | GNOME's date menu, which is already what a click on the clock opens | built by GNOME, unphotographed | a frame with the clock's menu open |
+| 10 | The wallpaper runs through the bar: in 27 the bar has no material of its own | measured off the capture: the bar's pixels are the wallpaper's pixels, unshifted, so the bar has no material of its own in 27 | ours: nothing; the bar still paints a translucent fill | missing | `2-desktop.png` over a photographic wallpaper, with no fill on the bar |
+| 11 | Translucency is a setting between Clear and Tinted, not a fixed value | Apple's macOS resources for 27 describe the window and menu bar tint as a setting with a Clear end and a Tinted end; not measured | ours, our own setting; nothing built | missing | two frames, the same wallpaper at both ends of the setting |
 
 ## What each line costs, and what the platform will not do
 

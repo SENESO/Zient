@@ -45,13 +45,14 @@ class TheSpec(unittest.TestCase):
     def test_every_row_has_a_status_from_the_vocabulary(self):
         for row in rows():
             cells = [cell.strip() for cell in row.split("|")]
-            self.assertIn(cells[3], STATUSES, "row %s: %r" % (cells[1], cells[3]))
+            self.assertIn(cells[5], STATUSES, "row %s: %r" % (cells[1], cells[5]))
 
     def test_every_row_names_an_owner_and_a_frame(self):
         for row in rows():
             cells = [cell.strip() for cell in row.split("|")]
-            self.assertTrue(cells[4], "row %s names no owner" % cells[1])
-            self.assertTrue(cells[5], "row %s names no frame" % cells[1])
+            self.assertTrue(cells[6], "row %s names no frame" % cells[1])
+            self.assertTrue(cells[3], "row %s cites no source" % cells[1])
+            self.assertTrue(cells[4], "row %s says nothing about ours today" % cells[1])
 
     def test_the_not_possible_rows_explain_themselves(self):
         text = SPEC.read_text(encoding="utf-8")
