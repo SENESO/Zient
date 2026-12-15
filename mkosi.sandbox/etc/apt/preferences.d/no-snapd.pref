@@ -1,0 +1,15 @@
+# snapd is never installed, whatever apt would otherwise decide.
+#
+# docs/decisions.md (decision 9) says snapd is deliberately absent from this
+# image, and mkosi.conf.d/20-packages-desktop.conf says the same. It was
+# arriving anyway: ubuntu-desktop-minimal Recommends it, apt installs
+# Recommends by default, and nothing in the build looked at the resolved set,
+# so the image carried it for as long as that Recommends has existed. 84 MiB of
+# a package the product says is not there.
+#
+# Pinned rather than added to RemovePackages: a removal hides the next
+# Recommends that brings it back, while a pin makes apt refuse it and fails the
+# build if something ever Depends on it.
+Package: snapd
+Pin: version *
+Pin-Priority: -1
