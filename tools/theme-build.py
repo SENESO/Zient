@@ -573,6 +573,15 @@ def stylesheet(document, mode="light"):
         "}",
         # The symbol and the label sit inside the row's own pill, so the row
         # needs its own padding rather than the window's.
+        # Group headings: quiet, small, and not selectable, the way a Finder
+        # sidebar separates Favorites from Locations.
+        ".zient-sidebar-header {",
+        "  font-size: 11px;",
+        "  font-weight: 600;",
+        "  color: @zient-dim-text;",
+        "  padding: 12px 14px 4px 14px;",
+        "}",
+        ".zient-sidebar-header-row { background-color: transparent; }",
         ".zient-sidebar-row {",
         "  padding: 4px %s;" % space["control-gap"],
         "  min-height: 24px;",
@@ -586,12 +595,15 @@ def stylesheet(document, mode="light"):
         # the leading edge: the row reads as current without competing with the
         # one button on the page that is meant to be pressed.
         "list.navigation-sidebar > row:selected, list.sidebar > row:selected,",
-        "list.zient-sidebar > row:selected {",
+        "list.zient-sidebar > row:selected, list.zient-sidebar > row:selected:hover {",
         "  background-image: none;",
-        # macOS tints the selected row with the accent and keeps it inset from
-        # the pane's edges. A grey bar across the full width is a Windows list.
-        "  background-color: alpha(@zient-accent, 0.22);",
-        "  color: @zient-accent;",
+        # macOS selects a sidebar row with a soft grey capsule, inset from the
+        # pane's edges; the colour in a Finder sidebar is in the icon, never in
+        # the row. A saturated accent bar across the full width reads as a
+        # highlighted table row from another desktop (run 183's frame).
+        "  background-color: @zient-sidebar-selection;",
+        "  color: @zient-text;",
+        "  border-radius: %s;" % radii["small"],
         # No accent stripe: macOS marks the row with the tinted capsule alone.
         "  box-shadow: none;",
         "}",
@@ -609,10 +621,14 @@ def stylesheet(document, mode="light"):
         "/* A row's background comes from the row, its text from the label, so",
         "   colouring the row alone leaves dark text on the accent in dark mode. */",
         "*:selected label, row:selected label, list > row:selected label,",
-        "list.navigation-sidebar > row:selected label, list.boxed-list > row:selected label,",
-        "list.zient-sidebar > row:selected label {",
+        "list.navigation-sidebar > row:selected label, list.boxed-list > row:selected label {",
         "  color: @zient-accent;",
         "}",
+        # Our sidebar rows keep the normal text colour when selected: the grey
+        # capsule is the selection, and the colour in a Finder sidebar is in the
+        # icon, not the words. Written after the generic rule so it wins.
+        "list.zient-sidebar > row:selected label,",
+        "list.navigation-sidebar > row:selected label { color: @zient-text; }",
         "selection label { color: @zient-on-accent; }",
         "*:disabled { opacity: 0.5; }",
         "tooltip, tooltip.background {",

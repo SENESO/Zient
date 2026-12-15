@@ -345,7 +345,9 @@ store_ready=no
 [ -f "$SHARE/store-ready" ] && store_ready=yes
 store_alive=no
 pgrep -f 'zient-store gui' >/dev/null 2>&1 && store_alive=yes
+store_frame=no
 if [ "$store_ready" = yes ] && [ "$store_alive" = yes ] && [ "${controls:-0}" -eq 0 ]; then
+    store_frame=yes
     stage "store-drawn"
 else
     [ "${controls:-0}" -ne 0 ] && \
@@ -361,12 +363,31 @@ fi
 # length. So the guest waits for the host to say it has saved this frame, and
 # only then moves on to the stage that maximizes the window.
 waited=0
-while [ "$waited" -lt 60 ] && windows | grep -q 'io.zient.Store' \
+while [ "$waited" -lt 60 ] && [ "$store_frame" = yes ] \
         && [ ! -f "$SHARE/shot-store-drawn.done" ]; do
     sleep 1
     waited=$((waited + 1))
 done
 echo "== store-drawn photographed after ${waited}s" >> "$SHARE/store-window.txt" 2>/dev/null || true
+
+# Ours beside the reference, produced by every run that has a frame. A lone
+# screenshot asks a reader to remember the reference and work out what changed,
+# which is how a band that should not exist survived three frames.
+stage "compare"
+compare_out="$SHARE/compare-store.png"
+if [ -s "$SHARE/5-store.png" ] && [ -x /usr/lib/zient/capture/zient-compare ]; then
+    /usr/lib/zient/capture/zient-compare \
+        --frame "$SHARE/5-store.png" --crop 0,30,560,280 \
+        --reference /usr/share/zient/reference/finder-window.png \
+        --label "ours: the store window" \
+        --reference-label "reference: macOS 27 Golden Gate Finder" \
+        --out "$compare_out" >> "$SHARE/compare.txt" 2>&1 \
+        && stage "compare-store-done" \
+        || { echo "== comparison failed" >> "$SHARE/compare.txt"; stage "MISSING compare-store.png"; }
+else
+    echo "== no store frame to compare" >> "$SHARE/compare.txt"
+    stage "MISSING compare-store.png"
+fi
 
 # The blur proof, without changing any setting: the dock floats over a window
 # that fills the screen, so whatever the window shows is what the dock has to

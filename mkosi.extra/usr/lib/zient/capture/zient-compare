@@ -1,0 +1,81 @@
+#!/usr/bin/env python3
+"""Ours beside the reference, at the same scale, as a picture.
+
+Every run that produces a frame produces its comparison too: a lone screenshot
+asks a reader to remember what the reference looked like and to work out what
+changed, and that is how a band that should not exist survived three frames.
+
+    zient-compare --frame ours.png --crop 0,30,560,280 \
+                  --reference /usr/share/zient/reference/finder-window.png \
+                  --label "ours: the store window" --out compare-store.png
+
+The reference crops are kept in the image rather than cut per run, so two runs
+a week apart are directly comparable: same crop, same scale, same labels.
+"""
+
+import argparse
+import sys
+
+try:
+    from PIL import Image, ImageDraw
+except ImportError:  # pragma: no cover - the image carries python3-pil
+    print("zient-compare: python3-pil is not installed, so no comparison can be "
+          "made and this run is not green", file=sys.stderr)
+    sys.exit(2)
+
+
+def crop(spec):
+    try:
+        left, top, width, height = (int(value) for value in spec.split(","))
+    except (AttributeError, ValueError):
+        raise SystemExit("zient-compare: --crop is left,top,width,height")
+    return left, top, width, height
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--frame", required=True)
+    parser.add_argument("--crop", required=True)
+    parser.add_argument("--reference", required=True)
+    parser.add_argument("--label", default="ours")
+    parser.add_argument("--reference-label", default="reference")
+    parser.add_argument("--out", required=True)
+    parser.add_argument("--scale", type=int, default=1)
+    args = parser.parse_args(argv)
+
+    try:
+        ours = Image.open(args.frame).convert("RGB")
+    except OSError as error:
+        raise SystemExit("zient-compare: cannot read %s: %s" % (args.frame, error))
+    try:
+        reference = Image.open(args.reference).convert("RGB")
+    except OSError as error:
+        raise SystemExit("zient-compare: cannot read %s: %s" % (args.reference, error))
+
+    ours = ours.crop(crop(args.crop))
+    # One size for both halves: the reference decides it, so a frame at another
+    # resolution is compared at the same scale rather than at its own.
+    if ours.size != reference.size:
+        ours = ours.resize(reference.size, Image.LANCZOS)
+
+    if args.scale > 1:
+        size = (reference.size[0] * args.scale, reference.size[1] * args.scale)
+        ours = ours.resize(size, Image.NEAREST)
+        reference = reference.resize(size, Image.NEAREST)
+
+    band = 18
+    sheet = Image.new("RGB", (reference.size[0], reference.size[1] * 2 + band * 2), (24, 24, 24))
+    sheet.paste(reference, (0, band))
+    sheet.paste(ours, (0, reference.size[1] + band * 2))
+    draw = ImageDraw.Draw(sheet)
+    draw.text((4, 4), args.reference_label, fill=(235, 235, 235))
+    draw.text((4, reference.size[1] + band + 4), args.label, fill=(235, 235, 235))
+    draw.line((0, reference.size[1] + band, reference.size[0], reference.size[1] + band),
+              fill=(90, 90, 90))
+    sheet.save(args.out)
+    print("zient-compare: wrote %s (%dx%d)" % (args.out, sheet.size[0], sheet.size[1]))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -243,7 +243,7 @@ class TheWindowShape(unittest.TestCase):
         self.assertIn("WINDOW-CONTROLS-WRONG", sequence)
 
     def test_the_lights_are_in_the_sidebar_column(self):
-        self.assertIn("sidebar_column.append(top_area)", self.WINDOW)
+        self.assertIn("top_handle.set_child(top_area)", self.WINDOW)
         self.assertIn("top_area.append(light_controls(", self.WINDOW)
 
     def test_the_geometry_comes_from_the_tokens(self):
@@ -260,3 +260,30 @@ class TheWindowShape(unittest.TestCase):
         self.assertIn('forward.set_icon_name("go-next-symbolic")', self.WINDOW)
         self.assertIn('capsule.add_css_class("zient-nav-capsule")', self.WINDOW)
         self.assertIn('stack.connect("notify::visible-child-name", record)', self.WINDOW)
+
+
+class TheWindowBehaviour(unittest.TestCase):
+    """The behaviour half of the window, and the frames that must prove it."""
+
+    WINDOW = (ROOT / "mkosi.extra/usr/lib/zient/store/storewindow.py").read_text(encoding="utf-8")
+    SPEC = ROOT / "docs/window-spec.md"
+
+    def test_the_window_can_be_dragged_without_a_toolkit_titlebar(self):
+        self.assertIn("Gtk.WindowHandle()", self.WINDOW)
+        self.assertIn("toolbar_handle.set_child(toolbar)", self.WINDOW)
+
+    def test_it_refuses_to_shrink_below_its_minimum(self):
+        self.assertIn("window.set_size_request(560, 360)", self.WINDOW)
+
+    def test_every_behaviour_row_has_a_status_and_a_frame(self):
+        rows = [line for line in self.SPEC.read_text(encoding="utf-8").splitlines()
+                if line.startswith("| ") and line.split("|")[1].strip().isdigit()]
+        self.assertGreaterEqual(len(rows), 8)
+        statuses = {"done", "built, unphotographed", "partial", "missing", "costly",
+                    "unverified", "not possible"}
+        for row in rows:
+            cells = [cell.strip() for cell in row.split("|")]
+            self.assertIn(cells[5], statuses, row)
+            self.assertTrue(cells[3], "row %s cites no source" % cells[1])
+            self.assertTrue(cells[4], "row %s says nothing about ours today" % cells[1])
+            self.assertTrue(cells[6], "row %s names no frame" % cells[1])

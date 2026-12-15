@@ -40,6 +40,7 @@
 @define-color zient-count-bg rgba(255,255,255,0.08);
 @define-color zient-content-tint rgba(30,30,30,0.94);
 @define-color zient-card-hero-tint rgba(50,50,53,0.96);
+@define-color zient-sidebar-selection #3A3A3C;
 
 /* One family, one scale. Nothing else is a text style. */
 * { font-family: Inter, "Inter Variable", "Inter Display", "IBM Plex Sans Arabic", "Noto Sans Arabic", sans-serif; }
@@ -464,6 +465,13 @@ list.navigation-sidebar > row, list.sidebar > row, list.zient-sidebar > row {
   border-radius: 6px;
   margin: 4px 8px;
 }
+.zient-sidebar-header {
+  font-size: 11px;
+  font-weight: 600;
+  color: @zient-dim-text;
+  padding: 12px 14px 4px 14px;
+}
+.zient-sidebar-header-row { background-color: transparent; }
 .zient-sidebar-row {
   padding: 4px 8px;
   min-height: 24px;
@@ -473,10 +481,11 @@ list.zient-sidebar > row:hover, list.boxed-list > row:hover {
   background-color: @zient-control-bg-hover;
 }
 list.navigation-sidebar > row:selected, list.sidebar > row:selected,
-list.zient-sidebar > row:selected {
+list.zient-sidebar > row:selected, list.zient-sidebar > row:selected:hover {
   background-image: none;
-  background-color: alpha(@zient-accent, 0.22);
-  color: @zient-accent;
+  background-color: @zient-sidebar-selection;
+  color: @zient-text;
+  border-radius: 6px;
   box-shadow: none;
 }
 list.boxed-list {
@@ -493,10 +502,11 @@ list.boxed-list > row:selected {
 /* A row's background comes from the row, its text from the label, so
    colouring the row alone leaves dark text on the accent in dark mode. */
 *:selected label, row:selected label, list > row:selected label,
-list.navigation-sidebar > row:selected label, list.boxed-list > row:selected label,
-list.zient-sidebar > row:selected label {
+list.navigation-sidebar > row:selected label, list.boxed-list > row:selected label {
   color: @zient-accent;
 }
+list.zient-sidebar > row:selected label,
+list.navigation-sidebar > row:selected label { color: @zient-text; }
 selection label { color: @zient-on-accent; }
 *:disabled { opacity: 0.5; }
 tooltip, tooltip.background {

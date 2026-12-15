@@ -34,6 +34,7 @@
 @define-color zient-count-bg rgba(0,0,0,0.06);
 @define-color zient-content-tint rgba(251,249,246,0.94);
 @define-color zient-card-hero-tint rgba(255,255,255,0.96);
+@define-color zient-sidebar-selection #DCDCDB;
 @define-color zient-window-control-glyph #241C16;
 @define-color zient-window-control-close #FF625A;
 @define-color zient-window-control-minimize #F6BD43;

@@ -585,6 +585,10 @@ def run(argv=None, catalog_path=None, page=None):
             # the last row of cards.
             width, height = window_size(window.get_display())
             window.set_default_size(width, height)
+            # The smallest the window may be dragged to: below this the toolbar
+            # loses either the capsule or the search field and the sidebar
+            # cannot show a name.
+            window.set_size_request(560, 360)
             if os.environ.get("ZIENT_MODE") == "dark":
                 window.add_css_class("zient-dark")
 
@@ -628,7 +632,9 @@ def run(argv=None, catalog_path=None, page=None):
                 0, geometry["sidebar-top-inset"]
                 - geometry["light-inset-top"] - geometry["light-diameter"]))
             top_area.append(light_controls(Gtk, window, document))
-            sidebar_column.append(top_area)
+            top_handle = Gtk.WindowHandle()
+            top_handle.set_child(top_area)
+            sidebar_column.append(top_handle)
 
             sidebar = Gtk.ListBox()
             sidebar.set_selection_mode(Gtk.SelectionMode.SINGLE)
@@ -656,7 +662,13 @@ def run(argv=None, catalog_path=None, page=None):
             split.set_end_child(content_column)
 
             toolbar, title, search, back, forward = content_toolbar(Gtk, document)
-            content_column.append(toolbar)
+            # A window with no titlebar of the toolkit's own has nothing to
+            # drag it by. A WindowHandle makes the toolbar and the sidebar's top
+            # area the places a drag moves the window, which is where a Mac's
+            # titlebar is; the buttons inside them keep their own clicks.
+            toolbar_handle = Gtk.WindowHandle()
+            toolbar_handle.set_child(toolbar)
+            content_column.append(toolbar_handle)
 
             # The green light zooms rather than maximises, and so does a
             # double-click on the toolbar.
@@ -1005,12 +1017,29 @@ def run(argv=None, catalog_path=None, page=None):
             all_row.section = None
             sidebar.append(all_row)
 
+            def sidebar_header(text):
+                """A group heading in the sidebar: a label, not a row.
+
+                macOS separates the sidebar into named groups, and a flat list
+                of eleven rows reads as a menu rather than a set of places.
+                """
+                row = Gtk.ListBoxRow()
+                row.set_selectable(False)
+                row.set_activatable(False)
+                row.add_css_class("zient-sidebar-header-row")
+                label = Gtk.Label(label=text, xalign=0)
+                label.add_css_class("zient-sidebar-header")
+                row.set_child(label)
+                return row
+
+            sidebar.append(sidebar_header(_("Store")))
             installed_row = sidebar_row(_("Installed"), storeview.SECTION_ICONS["installed"])
             updates_row = sidebar_row(_("Updates"), storeview.SECTION_ICONS["updates"])
             for row, handler in ((installed_row, show_installed), (updates_row, show_updates)):
                 row.section = None
                 sidebar.append(row)
                 row.handler = handler
+            sidebar.append(sidebar_header(_("Categories")))
             for row_data in storeview.section_rows(catalog):
                 # No counts: a list of categories with numbers beside them reads
                 # as Settings. A store's sidebar is a set of places to go.
