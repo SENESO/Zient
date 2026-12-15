@@ -184,6 +184,13 @@ jobs:
       # --- stage 1: install ---------------------------------------------------
       - name: Install a machine from the ISO
         if: ${{ always() && (env.STAGE == 'all' || env.STAGE == 'install') }}
+        # A bounded wall clock. The walk itself takes about five minutes and the
+        # install about ten; run 87 sat in this step for forty with nothing
+        # published, and the job's own 350-minute timeout would have let it sit
+        # for six hours. When this trips the step fails, the publish step after it
+        # still runs because it is "always()", and the serial log goes to the
+        # branch with whatever the guest had said by then.
+        timeout-minutes: 25
         run: |
           set -eu
           # A proof that fails must fail the run. The proof is piped into tee, so
