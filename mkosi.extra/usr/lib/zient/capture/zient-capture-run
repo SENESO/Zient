@@ -180,6 +180,7 @@ sleep 3
 # Nothing else on the desktop for the store's picture. Run 112's frame has the
 # file manager's folder names sitting in the gaps between the cards: that is a
 # photograph of two windows, not of the store.
+nautilus --quit >/dev/null 2>&1 || true
 pkill -f nautilus 2>/dev/null || true
 sleep 2
 pgrep -af zient-store >> "$SHARE/windows.txt" 2>>"$SHARE/trace.txt"

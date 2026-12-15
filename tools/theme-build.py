@@ -101,7 +101,11 @@ def stylesheet(document, mode="light"):
         "",
         "headerbar.zient-header {",
         "  background-image: none;",
-        "  background-color: transparent;",
+        # Not glass. The content pane is a surface now, and a toolbar that is
+        # still see-through puts the window behind it in the same frame: run
+        # 116's photograph has the file manager's own toolbar showing through
+        # the store's.
+        "  background-color: @zient-content-tint;",
         "  border-bottom: 1px solid @zient-border;",
         "  box-shadow: none;",
         "  padding: %s %s;" % (space["control-gap"], space["surface-pad"]),
@@ -685,7 +689,11 @@ def overrides(document, mode="light"):
         "",
         "headerbar.zient-header {",
         "  background-image: none;",
-        "  background-color: transparent;",
+        # Not glass. The content pane is a surface now, and a toolbar that is
+        # still see-through puts the window behind it in the same frame: run
+        # 116's photograph has the file manager's own toolbar showing through
+        # the store's.
+        "  background-color: @zient-content-tint;",
         "  border-bottom: 1px solid @zient-border;",
         "  box-shadow: none;",
         "  padding: %s %s;" % (space["control-gap"], space["surface-pad"]),

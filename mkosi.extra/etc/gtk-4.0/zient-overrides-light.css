@@ -66,7 +66,7 @@
 
 headerbar.zient-header {
   background-image: none;
-  background-color: transparent;
+  background-color: @zient-content-tint;
   border-bottom: 1px solid @zient-border;
   box-shadow: none;
   padding: 8px 16px;

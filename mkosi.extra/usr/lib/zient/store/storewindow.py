@@ -641,6 +641,16 @@ def run(argv=None, catalog_path=None, page=None):
             refresh()
             sidebar.select_row(all_row)
             sidebar.connect("row-selected", on_section)
+            # The first card is focusable, so the toolkit gives it the focus and
+            # the window opens with an accent ring and the word Details on the
+            # first app: it reads as a pre-selected item nobody selected (run
+            # 116's frame). The sidebar owns the focus instead, which is where a
+            # store's attention actually is.
+            def focus_sidebar():
+                sidebar.grab_focus()
+                return False
+
+            GLib.idle_add(focus_sidebar)
 
             # The window's own view actions. The menu bar reads them over D-Bus
             # (org.gtk.Actions) and offers exactly these, so a View menu exists
