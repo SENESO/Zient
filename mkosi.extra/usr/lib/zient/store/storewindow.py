@@ -651,7 +651,12 @@ def run(argv=None, catalog_path=None, page=None):
                 for row_data in rows:
                     heading = Gtk.Label(label=row_data["name"], xalign=0)
                     heading.add_css_class("title-2")
-                    heading.set_margin_top(10)
+                    # Room above a heading, not just below it. With ten the
+                    # Office heading landed exactly on the window's bottom edge
+                    # in run 130, so the last thing on screen was a heading with
+                    # its cards below the fold. Twenty-two puts the fold in the
+                    # gap above the next heading instead, where it belongs.
+                    heading.set_margin_top(22)
                     heading.set_margin_bottom(0)
                     flow.append(heading)
                     # Four to a row, and a short row keeps the same tile
