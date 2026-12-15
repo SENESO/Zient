@@ -1,248 +1,246 @@
 # macOS parity
 
 Every macOS behaviour and feature we can name, one line each, with where Zient
-stands. This is the list we work down; a line marked impossible is worth more
-than a gap.
+stands and what each missing line will be built on. This is the list we work
+down; a line marked impossible is worth more than a gap.
 
 **Status**
 
 - **present** — it works in Zient today, and a capture frame or a test shows it.
-- **unverified** — the component exists in GNOME or in the image, but no frame or
+- **unverified** — built, or the component exists in the image, but no frame or
   test has shown it working here yet. It is not counted as present.
 - **missing** — ours to build.
 - **not possible on GNOME** — there is no way to build it on this stack, and the
-  reason is given. A GNOME extension or component that would provide it is named
-  where one exists.
+  reason is given.
 
-Where a line says "extension", the name is the GNOME Shell extension or package
-that would carry it. Nothing in this file is a promise about when.
+**Base** — the package, extension or project the line is built on, or
+"ours, no base" where there is nothing to start from. A line with no base is
+where the real cost sits. "unsure" means the base is a guess and needs checking
+before anyone plans around it.
 
 ---
 
 ## Window management
 
-| Feature | Status | Note |
-| --- | --- | --- |
-| Close, minimise, zoom buttons at the left | present | Three 12 pt circles, seen in every store frame. |
-| Red closes the window | present | GTK's own control. |
-| Yellow minimises | present | GTK's own control. |
-| Green zooms to the window's best size | unverified | Built: the button is repointed at our own zoom action, which grows to the content's natural size clamped to the work area. No frame has shown it yet. |
-| Green in full-screen mode | missing | macOS toggles full screen from the same control. |
-| Double-click the title bar zooms | unverified | Built: a double-click gesture on the header calls the same zoom. No frame has shown it yet. |
-| Drag the title bar to move | present | GTK default. |
-| Drag any window edge to resize | present | GTK default. |
-| Option-drag a window edge resizes from the centre | missing | Ours. |
-| Window tabs (merge windows into one tabbed window) | missing | Ours; GTK has no tabbed window container. |
-| Window tiling by dragging to an edge | missing | Extension: Tiling Assistant (`gnome-shell-extension-tiling-assistant`). |
-| Stage Manager | missing | Ours; no GNOME equivalent to build on. |
-| Hot corners | unverified | GNOME has them; not seen in a frame. |
-| Sheets: a dialog attached under the title bar | missing | Emulable: modal child, undecorated, sized to its parent, moved with it, parent dimmed. |
-| Dialogs block only their own window | missing | Emulable with the same mechanism. |
-| Restore the last window state on reopen | missing | Ours. |
-| Close the last window without quitting the app | missing | Ours: GNOME quits on last window close. |
-| Per-window toolbars that collapse | missing | Ours. |
+| Feature | Status | Base | Note |
+| --- | --- | --- | --- |
+| Close, minimise, zoom buttons at the left | present | GTK window controls, restyled | Three 12 pt circles, seen in every store frame. |
+| Red closes the window | present | GTK | Seen. |
+| Yellow minimises | present | GTK | Seen. |
+| Green zooms to the window's best size | unverified | ours, no base | Built: the button is repointed at our own zoom action. No frame yet. |
+| Green in full-screen mode | missing | GTK full-screen | Ours to wire to the same control. |
+| Double-click the title bar zooms | unverified | ours, no base | Built: a double-click gesture on the header. No frame yet. |
+| Drag the title bar to move | present | GTK | Seen. |
+| Drag any window edge to resize | present | GTK | Seen. |
+| Option-drag a window edge resizes from the centre | missing | ours, no base | GTK has no such mode. |
+| Window tabs | missing | ours, no base | GTK 4 has no tabbed window container. |
+| Window tiling by dragging to an edge | missing | Tiling Assistant extension | Already the shape we want; needs its look matched to ours. |
+| Stage Manager | missing | ours, no base | No GNOME component to start from. |
+| Hot corners | unverified | GNOME Settings | GNOME has them; not seen. |
+| Sheets: a dialog attached under the title bar | missing | GTK transient windows | Modal child, undecorated, sized to its parent, moved with it, parent dimmed. |
+| Dialogs block only their own window | missing | GTK transient windows | Same mechanism as a sheet. |
+| Restore the last window state on reopen | missing | ours, no base | Ours. |
+| Close the last window without quitting the app | missing | Gtk.Application hold | GTK quits by default; the hold is the base. |
+| Per-window toolbars that collapse | missing | ours, no base | Ours. |
 
 ## Menu bar
 
-| Feature | Status | Note |
-| --- | --- | --- |
-| An application menu in the top bar | present | Seen in the store frame: Store, File, Window. |
-| Menus change with the focused app | unverified | GNOME's app menu does this; not seen with two apps. |
-| Menu bar extras: clock, status icons | present | Seen in the frames, top right. |
-| Control Centre | unverified | GNOME quick settings; not seen in a frame. |
-| Menu bar search (Help menu field) | missing | Ours. |
-| Apple menu (About, Settings, Sleep, Restart, Shut Down, Log Out) | missing | Ours: a top-left menu with the same items. |
-| Services submenu | not possible on GNOME | No service registry to enumerate; the alternative is a static menu. |
-| Menu items with keyboard equivalents shown | unverified | GTK shows accelerators; not checked here. |
-| Auto-hide the menu bar | missing | Ours. |
+| Feature | Status | Base | Note |
+| --- | --- | --- | --- |
+| An application menu in the top bar | present | GNOME Shell app menu | Seen: Store, File, Window. |
+| Menus change with the focused app | unverified | GNOME Shell | Not seen with two apps open. |
+| Menu bar extras: clock, status icons | present | GNOME Shell | Seen, top right. |
+| Control Centre | unverified | GNOME quick settings | Not seen in a frame. |
+| Menu bar search (Help menu field) | missing | ours, no base | Ours. |
+| Apple menu (About, Settings, Sleep, Restart, Shut Down, Log Out) | missing | a small shell extension | The items exist in GNOME; the menu does not. |
+| Services submenu | not possible on GNOME | none | No service registry to enumerate. |
+| Menu items with their keyboard equivalents | unverified | GTK | GTK shows accelerators; not checked under the Command scheme. |
+| Auto-hide the menu bar | missing | Just Perfection extension | unsure: the extension is the likely base. |
 
 ## Dock
 
-| Feature | Status | Note |
-| --- | --- | --- |
-| A dock at the bottom of the screen | present | Seen in the frames. |
-| Running applications marked | present | Seen: the dot under running apps. |
-| Magnification on hover | missing | dash-to-dock has no zoom. Plank does, and we are allowed to build our own dock: the note is the component, not an impossibility. |
-| Bounce on launch | missing | dash-to-dock animates a launch; macOS's bounce is not in it. |
-| Badges (unread counts) | missing | The application must set the count; the dock can draw it. |
-| Right-click menu per item | unverified | dash-to-dock has one; no frame has shown it open. |
-| Minimise into the dock | missing | Windows go to the overview's window list instead. |
-| Stacks and folders in the dock | missing | Ours: a dock item that expands into a grid. |
-| Trash in the dock | unverified | dash-to-dock can show it; not seen. |
-| Separators between groups | unverified | dash-to-dock supports them; not configured. |
-| Dock size and position settings | unverified | Schema keys exist; not exercised. |
-| Auto-hide the dock | unverified | dash-to-dock supports it; not configured. |
+| Feature | Status | Base | Note |
+| --- | --- | --- | --- |
+| A dock at the bottom of the screen | present | dash-to-dock | Seen. |
+| Running applications marked | present | dash-to-dock | Seen: the dot under running apps. |
+| Magnification on hover | missing | Plank, or our own dock | dash-to-dock has no zoom; Plank does. |
+| Bounce on launch | missing | ours on dash-to-dock | dash-to-dock animates a launch; the bounce is not in it. |
+| Badges (unread counts) | missing | dash-to-dock + the Unity launcher API | The application sets the count; the dock draws it. |
+| Right-click menu per item | unverified | dash-to-dock | Has one; no frame has shown it open. |
+| Minimise into the dock | missing | ours, no base | Windows go to the overview instead. |
+| Stacks and folders in the dock | missing | ours, no base | A dock item that expands into a grid. |
+| Trash in the dock | unverified | dash-to-dock | Supported; not configured. |
+| Separators between groups | unverified | dash-to-dock | Supported; not configured. |
+| Dock size and position settings | unverified | dash-to-dock schema | Not exercised. |
+| Auto-hide the dock | unverified | dash-to-dock schema | Not configured. |
 
 ## Finder
 
-| Feature | Status | Note |
-| --- | --- | --- |
-| A file manager with a sidebar | missing | Nautilus is in the image and has never been photographed drawing a window. The same line appears under Core apps and says the same thing. |
-| Quick Look on Space | missing | Ours: bind Space to gnome-sushi, which is already in the image. |
-| Column view | missing | Nautilus dropped it; ours to build or to replace the file manager. |
-| Icon, list and gallery views | unverified | Nautilus has icon and list; not seen. |
-| Tags | missing | Ours: xattrs plus a sidebar section. |
-| Cmd-Delete deletes at once | missing | Ours: keybinding plus confirmation. |
-| Cmd-Duplicate | missing | Ours. |
-| Cmd-I Get Info | missing | Ours: a properties panel in our own style. |
-| Rename in place | unverified | Nautilus has it; not seen. |
-| Path bar and breadcrumbs | unverified | Nautilus has a path bar; not seen. |
-| Go to Folder (Cmd-Shift-G) | unverified | Nautilus has it; not seen. |
-| Connect to Server (Cmd-K) | unverified | Nautilus has it; not seen. |
-| AirDrop | not possible on GNOME | Needs Apple's protocol; the alternative is Warpinator or LocalSend. |
-| Finder search with filters | unverified | Nautilus search exists; not seen. |
-| Show hidden files (Cmd-Shift-.) | unverified | Nautilus has it; not seen. |
-| Batch rename | unverified | Nautilus has it; not seen. |
-| Folders on the desktop | missing | Extension: Desktop Icons NG (`gnome-shell-extension-desktop-icons-ng`). |
+| Feature | Status | Base | Note |
+| --- | --- | --- | --- |
+| A file manager with a sidebar | missing | Nautilus | In the image; never photographed drawing a window. |
+| Quick Look on Space | missing | gnome-sushi | Already in the image; the work is the Space binding and the window's shape. |
+| Column view | missing | ours, no base | Nautilus dropped it. Dolphin has one; porting it is a project. |
+| Icon, list and gallery views | unverified | Nautilus | Icon and list exist; not seen. |
+| Tags | missing | ours over Nautilus xattrs | Ours. |
+| Cmd-Delete deletes at once | missing | ours | Keybinding plus confirmation. |
+| Cmd-Duplicate | missing | ours | Ours. |
+| Cmd-I Get Info | missing | ours | A properties panel in our style. |
+| Rename in place | unverified | Nautilus | Exists; not seen. |
+| Path bar and breadcrumbs | unverified | Nautilus | Exists; not seen. |
+| Go to Folder (Cmd-Shift-G) | unverified | Nautilus | Exists; not seen. |
+| Connect to Server (Cmd-K) | unverified | Nautilus + gvfs | Exists; not seen. |
+| AirDrop | not possible on GNOME | Warpinator or LocalSend | Apple's protocol is closed; one of those is the replacement. |
+| Search with filters | unverified | Nautilus + Tracker | Exists; not seen. |
+| Show hidden files | unverified | Nautilus | Exists; not seen. |
+| Batch rename | unverified | Nautilus | Exists; not seen. |
+| Folders on the desktop | missing | Desktop Icons NG extension | The extension is the base. |
 
 ## Spotlight
 
-| Feature | Status | Note |
-| --- | --- | --- |
-| Search from a keyboard shortcut | missing | Ours: Super-Space opens a search window. |
-| Search apps, files, settings, actions in one place | missing | Ours. |
-| Live results as you type | missing | Ours. |
-| Calculator and unit conversion in the field | missing | Ours. |
-| Quick actions from the result (open, reveal, copy path) | missing | Ours. |
-| Search the web from the field | missing | Ours. |
-| Index that keeps up with file changes | unverified | Tracker is in the image; not exercised. |
+| Feature | Status | Base | Note |
+| --- | --- | --- | --- |
+| Search from a keyboard shortcut | missing | ours + GNOME Shell search providers | Super-Space opens a window of ours. |
+| Apps, files, settings and actions in one place | missing | GNOME Shell search providers | The providers already exist; the window does not. |
+| Live results as you type | missing | GNOME Shell search providers | Same base. |
+| Calculator and unit conversion in the field | missing | GNOME Calculator's GCalc library | unsure: the library is the likely base. |
+| Quick actions on a result | missing | ours | Open, reveal, copy path. |
+| Web search from the field | missing | GNOME Shell's web search provider | Base exists. |
+| An index that keeps up with changes | unverified | Tracker | In the image; not exercised. |
 
 ## Mission Control and Spaces
 
-| Feature | Status | Note |
-| --- | --- | --- |
-| Overview of every window | unverified | GNOME's Overview exists; not seen in a frame. |
-| Multiple desktops with a switcher | unverified | GNOME workspaces exist; not configured. |
-| Drag a window to another desktop in the overview | unverified | GNOME supports it; not seen. |
-| App Exposé (all windows of one app) | missing | Ours; GNOME has no per-app exposé. |
-| Show Desktop | unverified | GNOME has it; no shortcut bound. |
-| Spaces ordered as a strip rather than a vertical list | missing | Ours: a shell patch or an extension. |
+| Feature | Status | Base | Note |
+| --- | --- | --- | --- |
+| Overview of every window | unverified | GNOME Overview | Exists; not seen in a frame. |
+| Multiple desktops with a switcher | unverified | GNOME workspaces | Exists; not configured. |
+| Drag a window to another desktop in the overview | unverified | GNOME Overview | Supported; not seen. |
+| App Exposé (all windows of one app) | missing | ours, no base | No GNOME equivalent. |
+| Show Desktop | unverified | GNOME | No shortcut bound. |
+| Spaces ordered as a strip | missing | ours, no base | A shell patch or an extension. |
 
 ## System Settings
 
-| Feature | Status | Note |
-| --- | --- | --- |
-| A settings application | unverified | GNOME Settings is in the image; not seen in a frame. |
-| Settings search | unverified | GNOME Settings has it; not seen. |
-| Appearance: light and dark | unverified | The schema override sets dark; the switch is not exercised. |
-| Accent colour choice | missing | Ours: our tokens, not Adwaita's accents. |
-| Wallpaper and screen saver | unverified | GNOME handles wallpaper; screen saver does not exist. |
-| Screen saver with a lock after idle | missing | GNOME has a blank screen, not a screen saver. |
-| Displays, sound, network, Bluetooth, printers | unverified | GNOME panels exist; not seen. |
-| Users and groups | unverified | GNOME panel exists; not seen. |
-| Login items | missing | Ours. |
-| Extensions management | unverified | Extension Manager is in the catalogue; not installed by default. |
-| Time Machine-style backups | missing | Ours: a settings pane over restic or borg. |
+| Feature | Status | Base | Note |
+| --- | --- | --- | --- |
+| A settings application | unverified | GNOME Settings | In the image; not seen. |
+| Settings search | unverified | GNOME Settings | Exists; not seen. |
+| Appearance: light and dark | unverified | GNOME + our tokens | The schema sets dark; the switch is not exercised. |
+| Accent colour choice | missing | ours | Our tokens, not Adwaita's accents. |
+| Wallpaper | unverified | GNOME | Exists; not seen. |
+| Screen saver with a lock after idle | missing | ours, no base | GNOME blanks the screen; there is no screen saver to reshape. |
+| Displays, sound, network, Bluetooth, printers | unverified | GNOME Settings | Exist; not seen. |
+| Users and groups | unverified | GNOME Settings | Exists; not seen. |
+| Login items | missing | ours | gnome-session has the data; the pane is ours. |
+| Extensions management | unverified | Extension Manager | In the catalogue, not installed by default. |
+| Time Machine-style backups | missing | restic or borg + our pane | The engine exists; the pane and the schedule are ours. |
 
 ## Keyboard and text
 
-| Feature | Status | Note |
-| --- | --- | --- |
-| Command instead of Control for shortcuts | missing | Ours: rebind the scheme to Super and ship it as the default. |
-| Cmd-Q quits, Cmd-W closes | missing | Ours. |
-| Cmd-Tab app switcher | missing | Alt-Tab today; rebinding needs the switcher replaced. |
-| Cmd-Space opens search | missing | Ours, with Spotlight above. |
-| Cmd-comma opens preferences | missing | Ours. |
-| Cmd-arrow to the line's ends, Option-arrow by word | missing | Ours: GTK text bindings. |
-| Cmd-Z, Cmd-Shift-Z undo and redo | unverified | GTK default bindings are Control-based; the Command scheme must carry them. |
-| Emacs-style text keys (Ctrl-A, Ctrl-E, Ctrl-K) | unverified | GTK supports them; not checked under the new scheme. |
-| Hold a key for accented characters | missing | Ours. |
-| Dictation | missing | Ours; no offline dictation in the image. |
-| Text replacements and autocorrect | missing | Ours. |
-| Full keyboard access to every control | unverified | GNOME has it; not exercised. |
+| Feature | Status | Base | Note |
+| --- | --- | --- | --- |
+| Command instead of Control | unverified | gschema overrides | Started: close Super-W, minimise Super-M, move Super-Return. Applications' own accelerators are not moved. |
+| Cmd-Q quits | missing | ours | Ours per application. |
+| Cmd-W closes | unverified | gschema overrides | Bound; not seen. |
+| Cmd-Tab app switcher | missing | GNOME Shell's switcher, patched | Rebinding needs the switcher replaced. |
+| Cmd-Space opens search | missing | ours + Spotlight above | Ours. |
+| Cmd-comma opens preferences | missing | ours | Ours per application. |
+| Cmd-arrow to the line's ends, Option-arrow by word | missing | GTK text bindings | GTK can carry it; the scheme must be set. |
+| Cmd-Z, Cmd-Shift-Z undo and redo | unverified | GTK | Default bindings are Control-based; the scheme must carry them. |
+| Emacs-style text keys | unverified | GTK | Supported; not checked under the new scheme. |
+| Hold a key for accented characters | missing | ours, no base | GTK has no compose-on-hold. |
+| Dictation | missing | whisper.cpp + our UI | No offline dictation in the image; whisper is the base. |
+| Text replacements and autocorrect | missing | ours | Ours. |
+| Full keyboard access to every control | unverified | GNOME | Exists; not exercised. |
 
 ## Notifications and system
 
-| Feature | Status | Note |
-| --- | --- | --- |
-| Notification banners | unverified | GNOME shell draws them; not seen. |
-| Notification Centre | unverified | GNOME has a calendar and message tray; not seen. |
-| Do Not Disturb | unverified | GNOME quick settings; not seen. |
-| Scrollbars that fade when idle | unverified | GTK's overlay scrollbars do this; the theme sets only their thickness, and no frame has caught one fading. |
-| Sheets rather than floating dialogs | missing | See Window management. |
-| Sound and display brightness keys | unverified | GNOME handles them; not exercised. |
-| Screenshots (full screen, window, area) | unverified | gnome-screenshot is in the image; the store's own capture path is separate. |
-| Screen recording | unverified | GNOME 50 has it; not exercised. |
-| Lock screen | unverified | GDM lock exists; not seen. |
-| Fast user switching | unverified | GNOME has it; not seen. |
-| Handoff and Continuity | not possible on GNOME | Apple's protocols, closed. |
-| Universal Clipboard | not possible on GNOME | Same; the alternative is a clipboard sync service of our own. |
+| Feature | Status | Base | Note |
+| --- | --- | --- | --- |
+| Notification banners | unverified | GNOME Shell | Exists; not seen. |
+| Notification Centre | unverified | GNOME Shell message tray | Exists; not seen. |
+| Do Not Disturb | unverified | GNOME quick settings | Exists; not seen. |
+| Scrollbars that fade when idle | unverified | GTK overlay scrollbars | The theme sets only their thickness; no frame has caught one fading. |
+| Sound and brightness keys | unverified | GNOME | Exist; not exercised. |
+| Screenshots (full screen, window, area) | unverified | gnome-screenshot | In the image; the store's capture path is separate. |
+| Screen recording | unverified | GNOME 50 | Built in; not exercised. |
+| Lock screen | unverified | GDM | Exists; not seen. |
+| Fast user switching | unverified | GDM | Exists; not seen. |
+| Handoff and Continuity | not possible on GNOME | none | Apple's protocols, closed. |
+| Universal Clipboard | not possible on GNOME | none | Same; a clipboard sync service of our own would be the replacement. |
 
 ## Core apps
 
 A name and a plate in the icon set are not an application. Every line here is
-missing unless something has shown the application opening, and nothing has.
+missing unless something has shown the application opening.
 
-| Feature | Status | Note |
-| --- | --- | --- |
-| Text editor | missing | The Zient Text Editor plate and catalogue entry exist; no frame has shown it opening. |
-| Notes | missing | `zient-notes view` exists in the image; no frame has shown it drawing. |
-| Preview (images, PDF, annotation) | missing | The plate exists; no frame has shown it opening. |
-| Screenshot tool | missing | `zient-capture-run` photographs the desktop, but that is the capture path, not a screenshot application anyone can open. |
-| File manager | missing | `zient-files-gui` exists; no frame has shown it drawing a window. Same line as Finder above, and it says the same thing. |
-| Phone (calls and messages from the desktop) | missing | The plate exists; no frame has shown it. |
-| Terminal | unverified | GNOME Terminal is in the image; no frame has shown it. |
-| Web browser | unverified | Firefox is in the image from Mozilla's own repository. No frame has shown it, and it does not look like Safari. |
-| Mail, Calendar, Contacts | missing | Ours. Evolution is not in the image and does not look like macOS. |
-| Messages | missing | Ours; the Phone app would carry SMS only. |
-| Maps | missing | Ours. |
-| Music and TV | missing | Ours. |
-| Photos with a library | missing | Ours. |
-| Reminders | missing | Ours. |
-| Freeform (infinite canvas) | missing | Ours. |
-| Shortcuts app | missing | Ours. |
-| Dictionary and thesaurus | missing | Ours; no dictionary data is in the image. |
-| Activity Monitor | missing | GNOME System Monitor is in the catalogue; nothing is installed by default and no frame has shown it. |
-| Disk Utility | missing | GNOME Disks is in the catalogue; same. |
-| Launchpad (a full-screen grid of every application) | missing | Ours: the store's Launcher plate exists, the grid does not. |
-| Force Quit | missing | Ours: a window that lists applications and kills one. |
-| App Store with install and updates | present | The store's window is in every frame, and the install and uninstall mechanism was exercised in the runs that built it. |
+| Feature | Status | Base | Note |
+| --- | --- | --- | --- |
+| Text editor | missing | GNOME Text Editor | The plate and the catalogue entry exist; no frame has shown it opening. |
+| Notes | missing | gnote, reshaped | `zient-notes view` exists; no frame has shown it drawing. |
+| Preview (images, PDF, annotation) | missing | Loupe and Papers | The plate exists; no frame has shown it opening. |
+| Screenshot tool | missing | gnome-screenshot | `zient-capture-run` photographs the desktop, but that is not an application anyone can open. |
+| File manager | missing | Nautilus | `zient-files-gui` exists; no frame has shown it drawing a window. |
+| Phone (calls and messages) | missing | ModemManager + our UI | The plate exists; no frame has shown it. |
+| Terminal | unverified | GNOME Terminal (VTE) | In the image; not seen. |
+| Web browser | unverified | GNOME Web (Epiphany) | Firefox is in the image today and is the wrong base: GNOME Web is WebKit, the same engine family as Safari, so a Safari-shaped shell is a reshaping job. No frame has shown either. |
+| Mail, Calendar, Contacts | missing | Evolution Data Server + our UI | EDS is the data layer; the windows are ours. |
+| Messages | missing | ours, no base | SMS through the Phone app; no desktop messaging base exists here. |
+| Maps | missing | GNOME Maps | Base exists. |
+| Music and TV | missing | Amberol or Lollypop, reshaped | unsure: either is a base, neither is chosen. |
+| Photos with a library | missing | Loupe + our library layer | Base viewer exists; the library is ours. |
+| Reminders | missing | ours, no base | Ours. |
+| Freeform (infinite canvas) | missing | ours, no base | Ours. |
+| Shortcuts app | missing | ours, no base | Ours. |
+| Dictionary and thesaurus | missing | WordNet data + our window | No dictionary data is in the image. |
+| Activity Monitor | missing | GNOME System Monitor | In the catalogue; not installed and not seen. |
+| Disk Utility | missing | GNOME Disks | In the catalogue; same. |
+| Launchpad (a full-screen grid of every application) | missing | an app-grid extension, reshaped | unsure: several exist; none chosen. |
+| Force Quit | missing | GNOME Shell's force-quit mode | The mechanism exists in the shell; the window is ours. |
+| App Store with install and updates | present | ours | The window is in every frame and the install mechanism was exercised. |
 
 ## Trash, volumes and printing
 
-| Feature | Status | Note |
-| --- | --- | --- |
-| Trash as a place | missing | GNOME has a trash folder and a dock entry can point at it; a browsable Trash with Put Back is ours. |
-| Put Back | missing | Ours. |
-| Empty Trash | unverified | Nautilus has it; not seen. |
-| External volumes appear on the desktop | missing | Extension: Desktop Icons NG, or ours. |
-| Eject from the sidebar | unverified | Nautilus has it; not seen. |
-| Volume and brightness HUD | missing | GNOME shows a slider in the top bar; the macOS overlay is ours. |
-| Print dialogs | unverified | GTK's print dialog is the platform's, and it is not the macOS panel. |
-| Disk images (.dmg) | not possible on GNOME | Apple's format; 7z can open some, nothing mounts them as the Finder does. |
-| AirPlay and screen mirroring | not possible on GNOME | Apple's protocol; the alternative is Miracast, which GNOME supports. |
-| Sidecar (an iPad as a second display) | not possible on GNOME | Apple's protocol, closed. |
+| Feature | Status | Base | Note |
+| --- | --- | --- | --- |
+| Trash as a place | missing | Nautilus's trash:/// | A browsable Trash with Put Back is ours. |
+| Put Back | missing | ours | Ours. |
+| Empty Trash | unverified | Nautilus | Exists; not seen. |
+| External volumes on the desktop | missing | Desktop Icons NG | The extension is the base. |
+| Eject from the sidebar | unverified | Nautilus + gvfs | Exists; not seen. |
+| Volume and brightness HUD | missing | GNOME's on-screen display, patched | The mechanism exists; the overlay is ours. |
+| Print dialogs | unverified | GTK print dialog | GTK's dialog is the platform's, and it is not the macOS panel. |
+| Disk images (.dmg) | not possible on GNOME | 7z, partially | Nothing mounts them as the Finder does. |
+| AirPlay and screen mirroring | not possible on GNOME | Miracast through GNOME | Apple's protocol is closed; Miracast is what the stack has. |
+| Sidecar (an iPad as a second display) | not possible on GNOME | none | Apple's protocol, closed. |
 
 ## Accounts and sync
 
-| Feature | Status | Note |
-| --- | --- | --- |
-| iCloud Drive and Desktop sync | not possible on GNOME | Apple's service, closed. The alternative is our own sync or a third party's. |
-| iCloud Photos | not possible on GNOME | Same. |
-| Sign in with Apple | not possible on GNOME | Same. |
-| Keychain | missing | Ours: GNOME Keyring is in the image; the front end and the sync story are ours. |
-| Two-factor codes from the system | missing | Ours: an authenticator in the Passwords app. |
-| Passkeys | missing | Ours: needs a platform authenticator in the image. |
-| Account sign-in for Google, Microsoft, Exchange | unverified | GNOME Online Accounts is in the image; not exercised. |
-| Backup of the whole system | missing | Ours: a settings pane over restic or borg. |
-| Migration Assistant | missing | Ours: import from a Mac or a Windows machine. |
+| Feature | Status | Base | Note |
+| --- | --- | --- | --- |
+| iCloud Drive and Desktop sync | not possible on GNOME | none | Apple's service, closed. |
+| iCloud Photos | not possible on GNOME | none | Same. |
+| Sign in with Apple | not possible on GNOME | none | Same. |
+| Keychain | missing | GNOME Keyring | The store exists; the front end and the sync story are ours. |
+| Two-factor codes from the system | missing | gnome-authenticator or OTPClient | Either is a base. |
+| Passkeys | missing | libfido2 + our UI | unsure: the library is in the image, the platform authenticator is not. |
+| Google, Microsoft, Exchange sign-in | unverified | GNOME Online Accounts | In the image; not exercised. |
+| Backup of the whole system | missing | restic or borg | Engine exists; pane and schedule are ours. |
+| Migration Assistant | missing | ours, no base | Import from a Mac or a Windows machine. |
 
 ---
 
 ## The build order
 
-The four cheapest and most visible first, then the rest:
-
-1. Green light and double-click zoom — one piece of work, two behaviours.
+1. Green light and double-click zoom — built, waiting on a frame.
 2. Command instead of Control, as a scheme rather than a rebinding per app.
-3. Quick Look on Space in the file manager, which first needs the file manager
-   itself to open.
+3. Quick Look on Space, which first needs the file manager to open.
 4. Sheets as an emulation.
 
-Then, in the order they would be noticed: a browser that looks like it belongs,
-Spotlight, our own dock with magnification and badges, Launchpad and Force Quit,
-Trash as a place, column view and tags, the Apple menu, Mission Control's per-app
-exposé, and the settings panes that are ours.
+Then, in the order they would be noticed: a browser shaped like Safari over
+GNOME Web, Spotlight, our own dock with magnification and badges, Launchpad and
+Force Quit, Trash as a place, column view and tags, the Apple menu, Mission
+Control's per-app exposé, and the settings panes that are ours.
 
 ## How a line moves
 
