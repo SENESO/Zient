@@ -140,15 +140,23 @@ xorriso -indev "$CHASSIS" -find /casper/filesystem.squashfs -exec report_lba -- 
 # here rather than discovered from a black screen later.
 xorriso -osirrox on -indev "$CHASSIS" -extract /casper/vmlinuz "$WORK/chassis-vmlinuz" 2>/dev/null || true
 if [ -f "$WORK/chassis-vmlinuz" ]; then
-    cver=$(grep -a -o 'Linux version [^ ]*' "$WORK/chassis-vmlinuz" | head -1 | sed 's/^Linux version //')
+    # `file` reads the version out of the kernel's own boot header. The grep
+    # below reads the same string out of the compressed image, and on the pinned
+    # chassis it finds nothing, so every run printed "chassis kernel: unknown"
+    # and this check compared nothing at all. The medium then booted a kernel
+    # whose modules were not in our filesystem: the live session could not load
+    # nls_iso8859-1 to mount a vfat EFI partition, or 9p for the capture share,
+    # and both looked like unrelated faults for a day. A version that cannot be
+    # read is now a failed build, not a warning nobody sees.
+    cver=$(file -b "$WORK/chassis-vmlinuz" 2>/dev/null | sed -n 's/.*version \([^ ]*\).*/\1/p')
+    [ -n "$cver" ] || cver=$(grep -a -o 'Linux version [^ ]*' "$WORK/chassis-vmlinuz" | head -1 | sed 's/^Linux version //')
     say "chassis kernel: ${cver:-unknown}"
-    if [ -n "$cver" ]; then
-        if [ -d "$ROOTFS/lib/modules/$cver" ]; then
-            say "the tree carries modules for $cver"
-        else
-            say "WARNING: the tree has no /lib/modules/$cver, so the live session runs on what the chassis initrd loads"
-            ls -1 "$ROOTFS/lib/modules" 2>/dev/null | sed 's/^/zient-chassis:   tree has /' || true
-        fi
+    say "modules in the tree: $(ls -1 "$ROOTFS/lib/modules" 2>/dev/null | tr '\n' ' ')"
+    [ -n "$cver" ] || die "cannot read the chassis kernel's version, so the tree's modules cannot be checked against it"
+    if [ -d "$ROOTFS/lib/modules/$cver" ]; then
+        say "the tree carries modules for $cver"
+    else
+        die "the tree has no /lib/modules/$cver: the medium would boot the chassis kernel and could not load a single module from our filesystem. Add linux-modules-$cver to mkosi.conf.d/10-packages-base.conf."
     fi
 fi
 
