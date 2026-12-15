@@ -188,7 +188,7 @@ while [ "$SECONDS" -lt "$deadline" ]; do
             tail -n "+$((seen + 1))" "$STAGE" | grep -E '^[0-9]{2}:[0-9]{2}:[0-9]{2} ' \
               | while IFS= read -r line; do
                 name=$(printf '%s\n' "$line" | awk '{ $1 = ""; sub(/^ /, ""); print }' \
-                       | tr ' /:' '___' | cut -c1-40)
+                       | sed 's/^MISSING //' | tr ' /:' '___' | cut -c1-40)
                 [ -n "$name" ] || continue
                 say "stage: $name"
                 shot "stage-$name.png" 1 1 || true
@@ -209,6 +209,19 @@ while [ "$SECONDS" -lt "$deadline" ]; do
                 if [ "$name" = "store-drawn" ] && [ -s "$OUT_DIR/stage-$name.png" ]; then
                     cp "$OUT_DIR/stage-$name.png" "$OUT_DIR/5-store.png"
                 fi
+                # The guest cannot photograph itself - GNOME 50 refuses its
+                # screenshot call with AccessDenied - so every picture here is
+                # the host's, and the guest's "MISSING <file>" marker is the
+                # stage name, not a failure. Stripped above, so the desktop and
+                # first-run frames land under the names people look for instead
+                # of stage-MISSING_2-desktop.png.png.
+                case "$name" in
+                    1-firstrun|2-desktop|8-blur-over-window)
+                        if [ -s "$OUT_DIR/stage-$name.png" ]; then
+                            cp "$OUT_DIR/stage-$name.png" "$OUT_DIR/$name.png"
+                        fi
+                        ;;
+                esac
             done
             seen=$total
         fi
