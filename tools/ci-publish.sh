@@ -9,8 +9,17 @@
 #   tools/ci-publish.sh disk        append what the stage measured
 #   tools/ci-publish.sh --final     add the screenshots and the log tail
 #
-# Nothing here is allowed to fail the job: a run that cannot publish still has
-# its artifact, and the log says why the push failed.
+# Three cases, and they are not the same thing:
+#
+#   nothing to show      no frames, or a frame whose bytes or hash cannot be
+#                        read: the job FAILS, the last good artefacts stay on
+#                        the branch, and the message names what was wrong.
+#   nothing new          the artefacts are identical to what the branch already
+#                        holds, so there is nothing to push: reported once, and
+#                        the job succeeds. A quiet run is not a broken one.
+#   refused              auth, a protected branch, a non-fast-forward: the job
+#                        FAILS and the remote's own words are printed. A run
+#                        that did not publish did not succeed.
 set -eu
 
 TOKEN=${TOKEN:-}
@@ -22,8 +31,9 @@ BLOCKED="${RUNNER_TEMP:-/tmp}/ci-push-blocked"
 say() { printf 'zient: %s\n' "$*"; }
 warn() { printf '::warning::%s\n' "$*"; }
 
-[ -n "$TOKEN" ] || { warn "no token in the environment, skipping the ci-results push"; exit 0; }
-[ -n "$REPOSITORY" ] || { warn "no repository in the environment, skipping the ci-results push"; exit 0; }
+# No token is the auth case: nothing can be published, so nothing succeeded.
+[ -n "$TOKEN" ] || { printf '::error title=zient-ci::no token in the environment, so nothing can be published\n'; exit 1; }
+[ -n "$REPOSITORY" ] || { printf '::error title=zient-ci::no repository in the environment, so nothing can be published\n'; exit 1; }
 if [ -e "$BLOCKED" ]; then
     say "a push to $BRANCH was refused earlier in this run, not trying again"
     exit 0
@@ -162,7 +172,9 @@ git -C "$repo" checkout -q --orphan "publish-${RUN:-run}" 2>/dev/null \
     || git -C "$repo" checkout -q --orphan "publish-$$"
 git -C "$repo" add -A
 if ! git -C "$repo" commit -q -m "run ${RUN:-unknown}: $STAGE" 2>/dev/null; then
-    say "nothing changed to publish for $STAGE"
+    # Nothing new: the tree this run would publish is the tree the branch already
+    # holds. That is a no-op, not a failure - a quiet run is not a broken one.
+    say "nothing new to publish for $STAGE: the branch already holds these artefacts"
     exit 0
 fi
 
@@ -179,7 +191,7 @@ while [ "$attempt" -le 4 ]; do
     fi
     say "push to $BRANCH failed ($attempt): $(tr '\n' ' ' < "$work/push.err" | cut -c1-200)"
     attempt=$((attempt + 1))
-    sleep $((attempt * 2))
+    sleep "${PUSH_RETRY_SLEEP:-$((attempt * 2))}"
 done
 
 if [ "$pushed" = yes ]; then
@@ -207,4 +219,5 @@ else
     say "-----------------------"
     printf '::error title=zient-ci::pushing %s failed for another reason, see ci-push-failure.txt\n' "$BRANCH"
 fi
-exit 0
+# The run did not publish, so it did not succeed.
+exit 1
