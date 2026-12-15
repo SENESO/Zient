@@ -151,5 +151,20 @@ class TheWindowControls(unittest.TestCase):
         self.assertIn(":hover image", source)
 
 
+class CommandNotControl(unittest.TestCase):
+    """The platform's shortcuts sit on Command, which on a PC keyboard is Super."""
+
+    def setUp(self):
+        self.override = (ROOT / "mkosi.extra/usr/share/glib-2.0/schemas/"
+                         "99_zient.gschema.override").read_text(encoding="utf-8")
+
+    def test_close_is_super_w(self):
+        self.assertIn("[org.gnome.desktop.wm.keybindings]", self.override)
+        self.assertIn("close=['<Super>w']", self.override)
+
+    def test_minimise_is_super_m(self):
+        self.assertIn("minimize=['<Super>m']", self.override)
+
+
 if __name__ == "__main__":
     unittest.main()

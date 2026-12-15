@@ -44,3 +44,16 @@ button-layout='close,minimize,maximize:'
 
 [org.gnome.desktop.sound]
 theme-name='freedesktop'
+
+# Command, not Control. macOS puts the platform's shortcuts on the Command key,
+# which on a PC keyboard is Super. The bindings below are the ones a person uses
+# without thinking about them; the rest of the system's Control bindings are
+# left alone where Super would collide with a shell binding (Super-Tab is the
+# shell's own switcher binding, Super-L locks the screen, Super-D shows the
+# desktop, and Super-arrow tiles a window - all four are kept as the shell has
+# them and the macOS equivalents are built in our own applications).
+[org.gnome.desktop.wm.keybindings]
+close=['<Super>w']
+minimize=['<Super>m']
+maximize=['<Super>Control>f']
+begin-move=['<Super>Return']
