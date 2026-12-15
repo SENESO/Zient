@@ -1,0 +1,29 @@
+/* Zient's colours, as a GTK theme, for the one window that is not GTK.
+ *
+ * Calamares is Qt. Its window frame and its dialogs are drawn from the palette
+ * Qt's GTK platform theme reads out of the session's GTK theme, so naming
+ * Adwaita-dark got the installer dark but in Adwaita's greys: the failure dialog
+ * came out a lighter grey in a window whose content is #0B0E17, and the user
+ * noticed before he noticed the fix.
+ *
+ * These are the dark mode's colours from /usr/share/zient/theme/tokens.json,
+ * the same ones the wizard, the store and the Calamares stylesheet use. Only
+ * the colours are defined here: the widget shapes stay Adwaita's, because this
+ * theme exists to hand a palette to Qt, not to restyle the desktop.
+ */
+@define-color theme_bg_color #0B0E17;
+@define-color theme_fg_color #F2F4F8;
+@define-color theme_base_color #151A26;
+@define-color theme_text_color #F2F4F8;
+@define-color theme_selected_bg_color #6E9BFF;
+@define-color theme_selected_fg_color #0B0E17;
+@define-color theme_unfocused_bg_color #0B0E17;
+@define-color theme_unfocused_fg_color #8A93A6;
+@define-color theme_unfocused_base_color #151A26;
+@define-color insensitive_bg_color #151A26;
+@define-color insensitive_fg_color #8A93A6;
+@define-color borders #2B3550;
+@define-color unfocused_borders #232D45;
+@define-color warning_color #E8B04B;
+@define-color error_color #E86B6B;
+@define-color success_color #6FCF97;
