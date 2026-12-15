@@ -48,7 +48,7 @@ CPUS=2
 # it, so the two must not collide.
 FULLNAME="Zient User"
 USERNAME="zientuser"
-PASSWORD="zient2026"
+PASSWORD="zient-installer-proof-42"
 
 say() { printf '\n=== %s  %s\n' "$(date -u +%H:%M:%S)" "$*"; }
 die() { printf '\n!!! %s\n' "$*" >&2; exit 1; }
@@ -287,14 +287,15 @@ advance 6-summary.png ""
 
 # --- 3. the install --------------------------------------------------------
 say "summary: install"
-$VMCTL clicktext --qmp "$QMP" --text "Install" --retry 24 --wait 5 \
-    || die "could not find the Install button on the summary"
+# By position, not by the word. "Install" is also the name of the step in the
+# sidebar on every page, and that is the one tesseract is most confident about:
+# run 67 clicked it at 218,488, which is the sidebar, and nothing happened.
+$VMCTL click --qmp "$QMP" --x "$NEXT_X" --y "$NEXT_Y" >/dev/null 2>&1 || true
 sleep 3
 shot 7-confirm.png
-# Calamares asks once more before it writes. The dialog's own button says
-# "Install" too, so the same click finds it; if there is no dialog the click
-# lands on the progress page and does nothing.
-$VMCTL clicktext --qmp "$QMP" --text "Install" --retry 3 --wait 3 >/dev/null 2>&1 || true
+# Calamares asks once more before it writes, and the dialog's own button is the
+# default one, so Enter takes it.
+$VMCTL key --qmp "$QMP" --keys ret >/dev/null 2>&1 || true
 sleep 5
 shot 7-installing.png
 
