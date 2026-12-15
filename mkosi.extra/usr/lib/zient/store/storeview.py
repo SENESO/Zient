@@ -104,7 +104,7 @@ SHORT_CATEGORY = {
     "Page layout and publishing": "Page layout",
     "3D texture painting": "3D textures",
     "Procedural materials": "Materials",
-    "Digital audio workstation": "Audio workstation",
+    "Digital audio workstation": "Audio",
     "Word processing": "Writing",
     "CAD and drafting": "CAD",
     "Software exploration": "Software",
