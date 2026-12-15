@@ -46,6 +46,35 @@ fi
 repo=$work/repo
 
 if [ "$FINAL" -eq 1 ]; then
+    # Two faults cost an evening of frames, and both were silent successes:
+    # a publish that wrote "final: 0 screenshots" while its own capture log
+    # listed the window as present, and a run that died before capture
+    # replacing the last good publish with an empty one. Both are refusals
+    # now, with the names, rather than a line nobody reads.
+    expected=$(sed -n 's/^zient: *\([^:]*\.png\): present,.*/\1/p' screenshots/capture.log 2>/dev/null || true)
+    found=$(ls -1 screenshots/*.png 2>/dev/null | wc -l)
+    found_names=$(ls -1 screenshots/*.png 2>/dev/null | sed 's|.*/||' | tr '\n' ' ')
+    absent=""
+    for name in $expected; do
+        [ -f "screenshots/$name" ] || absent="$absent $name"
+    done
+    if [ -n "$absent" ]; then
+        say "the capture log names these frames as present and the publish does not have them:$absent"
+        say "publish has: ${found_names:-nothing}"
+        printf 'expected by the capture log: %s\npublish has: %s\n' "$expected" "${found_names:-nothing}" \
+            > ci-push-failure.txt 2>/dev/null || true
+        printf '::error title=zient-ci::the capture log and the publish disagree about:%s\n' "$absent"
+        exit 1
+    fi
+    if [ "$found" -eq 0 ] && [ -z "$expected" ]; then
+        # Nothing was captured. The branch is one commit by design, so pushing
+        # now would destroy the last good run's pictures to say that this one
+        # had none. Leave it alone and say why.
+        say "no frames were captured in this run, so the previous publish is left as it was"
+        printf '::notice title=zient-ci::no frames captured; %s still holds the previous run\n' "$BRANCH"
+        exit 0
+    fi
+
     # The branch only ever holds this run's pictures: a shot renamed between
     # runs would otherwise sit there for ever next to the new ones, and a
     # reader cannot tell which of the two is the current picture.

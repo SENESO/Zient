@@ -186,8 +186,13 @@ class TheWorkflow(unittest.TestCase):
         self.assertIn("403", body)
         self.assertIn("ci-push-blocked", body)
         self.assertIn("::warning::", body)
-        # Every exit path is a success, so publishing can never break a run.
-        self.assertNotIn("exit 1", body)
+        # A push that cannot happen is still a success: the run has its
+        # artifact and the log says why. The one failure left is the publish
+        # contradicting its own capture log, which is the silent success that
+        # cost an evening of frames; that path is the only exit 1.
+        self.assertEqual(1, body.count("exit 1"), "an unexpected failure path in the publish")
+        refusal = body[:body.index("exit 1")]
+        self.assertIn("the capture log and the publish disagree", refusal)
 
     def test_the_branch_stays_small(self):
         body = PUBLISH.read_text(encoding="utf-8")
