@@ -333,9 +333,15 @@ pgrep -af zient-store >> "$SHARE/windows.txt" 2>>"$SHARE/trace.txt"
     echo "== windows before the store frame"
     windows
 } >> "$SHARE/windows.txt" 2>>"$SHARE/trace.txt"
-if windows | grep -q 'io.zient.Store'; then
+# The store counts its own window controls once the window is mapped, and says
+# so in its trace. Two sets of lights is what a removed headerbar leaves behind
+# (run 179), and a picture is a slow way to find that out.
+controls=$(grep -c 'WINDOW-CONTROLS-WRONG' "$SHARE/store-trace.txt" 2>/dev/null || true)
+if windows | grep -q 'io.zient.Store' && [ "${controls:-0}" -eq 0 ]; then
     stage "store-drawn"
 else
+    [ "${controls:-0}" -ne 0 ] && \
+        echo "== the store reported WINDOW-CONTROLS-WRONG, not claiming its frame" >> "$SHARE/store-window.txt"
     echo "== store window is not mapped, so no store frame is claimed" >> "$SHARE/store-window.txt"
     stage "MISSING 5-store.png"
 fi

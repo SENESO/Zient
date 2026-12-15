@@ -383,6 +383,15 @@ checkbutton check:checked:checked, radiobutton radio:checked:checked {
    itself has no background to set. */
 /* The chrome a real app is mostly made of. Adwaita draws each of these
    with its own colours, and none of them is a button. */
+window.zient-window titlebar {
+  min-height: 0;
+  padding: 0;
+  margin: 0;
+  background-image: none;
+  background-color: transparent;
+  border: none;
+  box-shadow: none;
+}
 headerbar, .titlebar {
   background-image: none;
   background-color: transparent;

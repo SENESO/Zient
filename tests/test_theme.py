@@ -258,15 +258,20 @@ class TheStylesheet(unittest.TestCase):
             self.assertEqual(dock.getint("dash-max-icon-size"), document["dock"]["base-icon-size"])
 
     def test_store_traffic_lights_are_scoped_and_generated(self):
+        # The store draws its own lights now, in the sidebar, so the colours come
+        # from the same tokens and the classes are ours rather than a headerbar's.
         document = json.loads(TOKENS.read_text(encoding="utf-8"))
         controls = document["window-controls"]
         for css in (self.CSS, self.CSS_DARK):
             text = css.read_text(encoding="utf-8")
             for action in ("close", "minimize", "maximize"):
                 self.assertIn(f"@define-color zient-window-control-{action} {controls[action]};", text)
-                self.assertIn(f"headerbar.zient-header windowcontrols button.{action}:not(:disabled)", text)
+                self.assertIn(f".zient-light-{action} {{ background-color: "
+                              f"@zient-window-control-{action}; }}", text)
         window = ROOT / "mkosi.extra/usr/lib/zient/store/storewindow.py"
-        self.assertIn('header.set_decoration_layout("close,minimize,maximize:")', window.read_text())
+        text = window.read_text()
+        self.assertIn('widget.add_css_class("zient-light")', text)
+        self.assertIn('"zient-light-%s" % name', text)
 
     def test_each_file_defines_every_token_of_its_own_mode(self):
         document = json.loads(TOKENS.read_text(encoding="utf-8"))

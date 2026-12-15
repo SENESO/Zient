@@ -229,8 +229,18 @@ class TheWindowShape(unittest.TestCase):
     WINDOW = (ROOT / "mkosi.extra/usr/lib/zient/store/storewindow.py").read_text(encoding="utf-8")
 
     def test_there_is_no_header_bar_on_the_window(self):
-        self.assertNotIn("window.set_titlebar(", self.WINDOW)
+        # No Gtk.HeaderBar, and no titlebar widget of our own: the titlebar is
+        # set to an empty box so the toolkit adds none, which is what put a
+        # second set of lights above ours in run 179.
+        self.assertNotIn("Gtk.HeaderBar()", self.WINDOW)
+        self.assertIn("window.set_titlebar(Gtk.Box())", self.WINDOW)
         self.assertIn('root.add_css_class("zient-window-body")', self.WINDOW)
+
+    def test_the_window_counts_its_own_controls(self):
+        # And says so, so the capture can refuse a frame with two sets.
+        self.assertIn("WINDOW-CONTROLS-WRONG", self.WINDOW)
+        sequence = (ROOT / "mkosi.extra/usr/lib/zient/capture/zient-capture-run").read_text(encoding="utf-8")
+        self.assertIn("WINDOW-CONTROLS-WRONG", sequence)
 
     def test_the_lights_are_in_the_sidebar_column(self):
         self.assertIn("sidebar_column.append(top_area)", self.WINDOW)

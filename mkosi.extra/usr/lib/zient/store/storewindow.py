@@ -111,15 +111,6 @@ def wire_zoom(window, header, Gtk, Gio):
     action.connect("activate", lambda *_args: zoom(window))
     window.add_action(action)
 
-    controls = window_controls(header)
-    if controls is not None:
-        child = controls.get_first_child()
-        while child is not None:
-            name = child.get_action_name() or ""
-            if name.endswith(".maximize"):
-                child.set_action_name("win.zoom")
-            child = child.get_next_sibling()
-
     gesture = Gtk.GestureClick()
     gesture.set_button(1)
 
@@ -152,37 +143,6 @@ def window_controls(header):
         if candidate.get_first_child() is not None:
             return candidate
     return None
-
-
-def reserve_window_controls(header, title_widget, gap):
-    """Keep the toolbar's first item out from under the traffic lights.
-
-    Measured from the realised widgets, not from a number copied out of a
-    stylesheet: what the lights are worth depends on the toolkit and the theme
-    both, and a build that already leaves room gets a margin of zero.
-    """
-    from gi.repository import GLib
-
-    def apply():
-        import storeview
-
-        controls = window_controls(header)
-        if controls is None:
-            return False
-        have_controls, box = controls.compute_bounds(header)
-        have_title, title = title_widget.compute_bounds(header)
-        if not (have_controls and have_title):
-            return False
-        needed = storeview.toolbar_start(
-            box.get_x(), box.get_width(), title.get_x(), gap, header.get_width())
-        if needed:
-            title_widget.set_margin_start(title_widget.get_margin_start() + needed)
-        # What the reservation decided, on the header itself: the tests can then
-        # tell "it measured and nothing was needed" from "it never ran".
-        header.zient_toolbar_reserved = needed
-        return False
-
-    header.connect("map", lambda *_args: GLib.idle_add(apply))
 
 
 def window_geometry(document):
@@ -281,39 +241,6 @@ def content_toolbar(Gtk, document):
     search.set_valign(Gtk.Align.CENTER)
     toolbar.append(search)
     return toolbar, title, search, back
-
-
-def header_bar(Gtk, gap):
-    """The toolbar: window controls at the left, the window's name in the middle,
-    the search field at the right.
-
-    macOS keeps a window's name in the toolbar, centred, with the search field
-    as a toolbar item at the trailing end. The bar is not a search field with no
-    name on it, which is what the store had.
-    """
-    header = Gtk.HeaderBar()
-    header.add_css_class("zient-header")
-    header.set_decoration_layout("close,minimize,maximize:")
-
-    title = Gtk.Label()
-    title.add_css_class("zient-title")
-    header.set_title_widget(title)
-
-    # Gtk.Entry rather than Gtk.SearchEntry: the placeholder setter on
-    # SearchEntry only exists from GTK 4.8, and 4.6 is what the rig and
-    # Ubuntu's own apps may be built against.
-    search = Gtk.Entry()
-    search.set_placeholder_text(_("Search"))
-    # The hint that does not fit in a small field lives in the tooltip.
-    search.set_tooltip_text(_("Search, in Arabic or English"))
-    search.set_size_request(200, -1)
-    search.add_css_class("zient-search")
-    header.pack_end(search)
-
-    # The name is the centred widget, so it is the one the window controls can
-    # be drawn over; the search field sits at the trailing end and cannot be.
-    reserve_window_controls(header, title, gap)
-    return header, search, title
 
 
 def system_installed(catalog):
@@ -455,7 +382,17 @@ def app_icon_name(card, Gio, Gtk, widget, apps=None):
     desktop_id = storeview.match_desktop(card, apps if apps is not None else installed_apps(Gio))
     if desktop_id:
         candidates.append(desktop_id)
-    info = Gio.DesktopAppInfo.new("%s.desktop" % name)
+    try:
+        info = Gio.DesktopAppInfo.new("%s.desktop" % name)
+    except TypeError:
+        # PyGObject turns a NULL constructor into TypeError, and
+        # Gio.DesktopAppInfo.new returns NULL when the desktop file is not on
+        # this machine. An application that is in the catalogue and not
+        # installed is normal, so this is a card with the placeholder icon, not
+        # a store that dies: run 179's window showed one row because the
+        # featured card's desktop file was absent and the exception escaped
+        # into refresh().
+        info = None
     if info is not None:
         icon = info.get_icon()
         names = icon.get_names() if icon is not None and hasattr(icon, "get_names") else None
@@ -642,6 +579,11 @@ def run(argv=None, catalog_path=None, page=None):
             # lights live in the first one.
             document = tokens()
             geometry = window_geometry(document)
+
+            # An empty titlebar, so the toolkit draws no strip of its own. A
+            # window with no titlebar widget gets GTK's default one, which is
+            # what put a second set of traffic lights above ours in run 179.
+            window.set_titlebar(Gtk.Box())
 
             root = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=0)
             root.add_css_class("zient-window-body")
@@ -1133,6 +1075,29 @@ def run(argv=None, catalog_path=None, page=None):
                 except Exception as error:  # noqa: BLE001 - the trace is the point
                     _trace("content measure failed: %r" % error)
 
+                # Exactly one set of window controls and no strip of the
+                # toolkit's own. Run 179's frame had two sets of lights because
+                # the headerbar was removed without telling GTK, and a picture
+                # caught it only because someone looked. This counts them, and
+                # the capture refuses the store's frame when the count is wrong.
+                lights = []
+                toolkits = []
+                def walk(widget):
+                    if isinstance(widget, Gtk.Button) and widget.has_css_class("zient-light"):
+                        lights.append(widget)
+                    if widget.get_css_name() in ("windowcontrols", "headerbar"):
+                        toolkits.append(widget.get_css_name())
+                    child = widget.get_first_child()
+                    while child is not None:
+                        walk(child)
+                        child = child.get_next_sibling()
+                walk(window)
+                _trace("window-controls lights=%d toolkit=%d %s" % (
+                    len(lights), len(toolkits), ",".join(toolkits)))
+                if len(lights) != 3 or toolkits:
+                    _trace("WINDOW-CONTROLS-WRONG lights=%d toolkit=%s" % (
+                        len(lights), ",".join(toolkits) or "none"))
+
                 def drawn():
                     _trace("drawn %dx%d" % (window.get_width(), window.get_height()))
                     _ready_marker()
@@ -1175,7 +1140,8 @@ def run(argv=None, catalog_path=None, page=None):
         except Exception as error:  # noqa: BLE001 - the trace is the point
             _trace("activate failed: %r" % error)
             import traceback as _tb
-            _trace(_tb.format_exc().replace(chr(10), " | ")[:600])
+            _tb_text = _tb.format_exc().replace(chr(10), " | ")
+            _trace(_tb_text if len(_tb_text) <= 600 else "... " + _tb_text[-560:])
 
     # Command, not Control: Super is the Command key on a PC keyboard. These are
     # the two every window has, and they are set on the application so they work

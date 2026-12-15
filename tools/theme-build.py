@@ -457,6 +457,21 @@ def stylesheet(document, mode="light"):
         # down, the content is one colour with no boundary line until the first
         # content row. So the headerbar is transparent and has no hairline
         # rather than being painted a surface of its own.
+        # The toolkit's own titlebar is a zero-height strip: our window draws
+        # its controls in the sidebar and its name in the toolbar, so the only
+        # titlebar left is the empty one that keeps GTK from adding a second
+        # set. It must have no height, no fill and no shadow, or it is a band
+        # across the top of the window (run 179 had both the band and a second
+        # set of lights).
+        "window.zient-window titlebar {",
+        "  min-height: 0;",
+        "  padding: 0;",
+        "  margin: 0;",
+        "  background-image: none;",
+        "  background-color: transparent;",
+        "  border: none;",
+        "  box-shadow: none;",
+        "}",
         "headerbar, .titlebar {",
         "  background-image: none;",
         "  background-color: transparent;",
