@@ -112,10 +112,20 @@ shot() {
         *-[0-9][0-9][0-9][0-9][0-9][0-9].png)
             [ -f "$OUT/$name" ] || return 0
             sum=$(sha256sum "$OUT/$name" 2>/dev/null | cut -d' ' -f1 || true)
+            # An unreadable hash used to compare equal to another unreadable
+            # hash, so the frame was deleted as a duplicate: a missing picture
+            # reported as a duplicate picture, which is the opposite of what
+            # this file is for. Nothing is deleted on a hash nobody could read.
+            if [ -z "$sum" ]; then
+                say "WARNING: could not hash $name, so it is kept rather than called a duplicate"
+                return 0
+            fi
             for earlier in "$OUT"/"$(printf '%s' "$name" | sed 's/-[0-9]\{6\}\.png$//')"-[0-9]*.png; do
                 [ -f "$earlier" ] || continue
                 [ "$earlier" = "$OUT/$name" ] && continue
-                if [ "$(sha256sum "$earlier" | cut -d' ' -f1)" = "$sum" ]; then
+                earlier_sum=$(sha256sum "$earlier" 2>/dev/null | cut -d' ' -f1 || true)
+                [ -n "$earlier_sum" ] || continue
+                if [ "$earlier_sum" = "$sum" ]; then
                     say "$name is the same frame as $(basename "$earlier"); not keeping it"
                     rm -f "$OUT/$name"
                     return 0
