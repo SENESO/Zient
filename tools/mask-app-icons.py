@@ -21,6 +21,8 @@ Usage:
 
 import argparse
 import pathlib
+import shutil
+import subprocess
 import sys
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
@@ -28,6 +30,10 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import iconplate  # noqa: E402
 
 SIZES = (512, 256, 128, 64, 48, 32)
+
+
+class Unrasterisable(Exception):
+    """An SVG with no rasteriser installed to draw it."""
 
 
 def mask(size, samples=720):
@@ -172,18 +178,39 @@ def masked(artwork, size=iconplate.CANVAS):
 
 
 def render(source):
-    """One icon file as an RGBA image: SVG through cairosvg, anything else as is."""
+    """One icon file as an RGBA image, rasterising an SVG if that is what it is.
+
+    The image this runs in has no Python SVG binding unless the package list
+    gives it one, and run 147 stopped here: ModuleNotFoundError: cairosvg, in
+    the middle of the icon stage. So try the Python binding, then the command
+    line rasteriser, and if neither is there say so by name instead of dying
+    with an import traceback.
+    """
     from PIL import Image
 
-    if source.suffix.lower() == ".svg":
-        import cairosvg
-        import io
+    if source.suffix.lower() != ".svg":
+        return Image.open(source).convert("RGBA")
 
+    import io
+
+    try:
+        import cairosvg
         png = cairosvg.svg2png(bytestring=source.read_bytes(),
                                output_width=iconplate.CANVAS,
                                output_height=iconplate.CANVAS)
         return Image.open(io.BytesIO(png)).convert("RGBA")
-    return Image.open(source).convert("RGBA")
+    except ImportError:
+        pass
+
+    converter = shutil.which("rsvg-convert")
+    if converter:
+        result = subprocess.run([converter, "-w", str(iconplate.CANVAS),
+                                 "-h", str(iconplate.CANVAS), str(source)],
+                                stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+        if result.returncode == 0 and result.stdout:
+            return Image.open(io.BytesIO(result.stdout)).convert("RGBA")
+
+    raise Unrasterisable("%s needs cairosvg or rsvg-convert" % source.name)
 
 
 def largest(name, directories):
@@ -225,7 +252,7 @@ def main(argv):
     })
 
     out = pathlib.Path(options.out)
-    written, skipped = 0, []
+    written, skipped, unrasterised = 0, [], []
     for name in names:
         source = largest(name, directories)
         if source is None:
@@ -234,7 +261,11 @@ def main(argv):
         if options.dry_run:
             print("%s <- %s" % (name, source))
             continue
-        image = masked(render(source))
+        try:
+            image = masked(render(source))
+        except Unrasterisable as reason:
+            unrasterised.append(str(reason))
+            continue
         for size in SIZES:
             directory = out / str(size) / "apps"
             directory.mkdir(parents=True, exist_ok=True)
@@ -247,6 +278,10 @@ def main(argv):
           % (written, out, len(skipped)))
     if skipped:
         print("  no file for: %s" % ", ".join(skipped[:20]))
+    if unrasterised:
+        print("ERROR: %d icons could not be drawn: %s"
+              % (len(unrasterised), "; ".join(unrasterised[:5])))
+        return 1
     if written == 0:
         print("ERROR: nothing was masked, so every program would fall back to "
               "Adwaita; refusing to finish quietly")
