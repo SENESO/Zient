@@ -281,7 +281,13 @@ fill_secret_at "password" "$PASS_X" "$PASS_Y" "$PASSWORD" || fill_secret "Passwo
 # The second box is labelled "Repeat Password", not "Confirm". Run 64 filled the
 # name and the first password and then died looking for a field called Confirm,
 # which this page has never had.
-fill_secret_at "repeat" "$REPEAT_X" "$REPEAT_Y" "$PASSWORD" || fill_secret "Repeat" "$PASSWORD"
+# Tab, not a second click. Run 72 clicked the second password box at 550,388
+# and its text did not arrive: the page said "Your passwords do not match" with
+# the first box full and the second empty. Tab moves to the next field in the
+# form whatever the pixels say.
+$VMCTL key --qmp "$QMP" --keys tab >/dev/null 2>&1 || true
+$VMCTL type --qmp "$QMP" --text "$PASSWORD"
+say "typed the password again into the field after Tab"
 shot 5-account-filled.png
 advance 6-summary.png ""
 
