@@ -33,23 +33,34 @@ class Shipped(unittest.TestCase):
 
     def test_every_wallpaper_on_disk_is_offered(self):
         offered = set(re.findall(r"<filename>([^<]+)</filename>", PROPS.read_text(encoding="utf-8")))
-        for path in list(DIR.glob("*.jpg")):
-            if path.stem.endswith("-1440p"):
+        for path in list(DIR.glob("*.png")):
+            # default.png is the fallback the session draws before a wallpaper
+            # is chosen; it is deliberately not in the offered list.
+            if path.stem.endswith("-1440p") or path.name == "default.png":
                 continue
             self.assertIn("/usr/share/backgrounds/zient/%s" % path.name, offered,
                           "%s is on disk and nothing offers it" % path.name)
 
     def test_both_resolutions_are_shipped(self):
         for name in ("midnight", "dawn", "dune"):
-            self.assertTrue((DIR / ("%s.jpg" % name)).is_file())
-            self.assertTrue((DIR / ("%s-1440p.jpg" % name)).is_file())
+            self.assertTrue((DIR / ("%s.png" % name)).is_file())
+            self.assertTrue((DIR / ("%s-2x.png" % name)).is_file())
 
     def test_the_wallpapers_are_a_usable_size(self):
+        # Rendered at the screen's own size and at 2x for a HiDPI screen, and
+        # PNG rather than JPEG: a lossless file at the size it is drawn at is
+        # what keeps a smooth ramp smooth once the compositor scales it.
         from PIL import Image
-        for path in DIR.glob("*.jpg"):
+        for path in DIR.glob("*.png"):
+            if path.name == "default.png":
+                continue
             with Image.open(path) as image:
-                self.assertGreaterEqual(image.size[0], 1920, path.name)
-                self.assertGreaterEqual(image.size[1], 1080, path.name)
+                if path.stem.endswith("-2x"):
+                    self.assertGreaterEqual(image.size[0], 2560, path.name)
+                    self.assertGreaterEqual(image.size[1], 1600, path.name)
+                else:
+                    self.assertGreaterEqual(image.size[0], 1280, path.name)
+                    self.assertGreaterEqual(image.size[1], 800, path.name)
 
 
 class Catalogue(unittest.TestCase):
@@ -93,12 +104,12 @@ class Changing(unittest.TestCase):
         calls = self.calls.read_text()
         self.assertIn("picture-uri file://", calls)
         self.assertIn("picture-uri-dark file://", calls)
-        self.assertIn("dawn.jpg", calls.split("picture-uri ")[1])
+        self.assertIn("dawn.png", calls.split("picture-uri ")[1])
 
     def test_next_moves_to_the_following_one(self):
         result = self.run_cli("next")
         self.assertEqual(result.returncode, 0, result.stderr)
-        self.assertIn("dawn.jpg", self.calls.read_text())
+        self.assertIn("dawn.png", self.calls.read_text())
 
     def test_an_unknown_wallpaper_is_refused(self):
         result = self.run_cli("set", "nothing")

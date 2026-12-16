@@ -39,7 +39,7 @@ def catalogue(folder=None):
     found = []
     seen = set()
     for path in sorted(list(folder.glob("*.jpg")) + list(folder.glob("*.png"))):
-        if path.name == "default.png" or path.stem.endswith("-1440p"):
+        if path.name == "default.png" or path.stem.endswith(("-1440p", "-2x")):
             continue
         if path.stem in seen:
             continue

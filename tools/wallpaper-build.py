@@ -23,7 +23,10 @@ import random
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 OUT = ROOT / "mkosi.extra/usr/share/backgrounds/zient"
-SIZES = {"": (1920, 1080), "-1440p": (3840, 2160)}
+# The screen's own size, and 2x for a HiDPI screen. PNG rather than JPEG: a
+# JPEG's compression noise sits on a smooth ramp, and a lossless file at the
+# size it is drawn at leaves the falloff to the compositor and nothing else.
+SIZES = {"": (1280, 800), "-2x": (2560, 1600)}
 
 # Each variant: the ground's stops (top, middle, bottom), the two ridges' tones
 # and heights, the light's tone and where it falls, and the grain.
@@ -121,19 +124,27 @@ def light(image, tone, strength, centre, spread):
     return Image.composite(Image.blend(image, tint, strength), image, glow)
 
 
+# A 4x4 ordered dither, one level either way. Banding is the fault the frames
+# show: a ramp that steps visibly at 1280x800. One level on a fixed pattern
+# breaks the step and is invisible at any zoom a person uses, where random noise
+# strong enough to break it is texture nobody designed.
+DITHER = ((0, 8, 2, 10), (12, 4, 14, 6), (3, 11, 1, 9), (15, 7, 13, 5))
+
+
 def grain(image, amount, seed):
-    """A little noise, so a large ramp has no visible bands."""
-    random.seed(seed)
+    """One level of ordered dither, on a fixed pattern, so a ramp has no bands."""
+    if amount <= 0:
+        return image
     pixels = image.load()
     width, height = image.size
     for y in range(height):
-        row = random.randint(-amount, amount)
+        row = DITHER[y % 4]
         for x in range(width):
-            noise = row + random.randint(-amount, amount)
+            step = 1 if row[x % 4] >= 8 else -1
             r, g, b = pixels[x, y]
-            pixels[x, y] = (max(0, min(255, r + noise)),
-                            max(0, min(255, g + noise)),
-                            max(0, min(255, b + noise)))
+            pixels[x, y] = (max(0, min(255, r + step)),
+                            max(0, min(255, g + step)),
+                            max(0, min(255, b + step)))
     return image
 
 
@@ -162,8 +173,8 @@ def main(argv=None):
     target.mkdir(parents=True, exist_ok=True)
     for name in names:
         for suffix, size in SIZES.items():
-            path = target / ("%s%s.jpg" % (name, suffix))
-            render(name, size).save(path, quality=92, subsampling=0)
+            path = target / ("%s%s.png" % (name, suffix))
+            render(name, size).save(path, optimize=True)
             print("wrote %s (%dx%d)" % (path.relative_to(ROOT) if path.is_relative_to(ROOT) else path,
                                         size[0], size[1]))
 

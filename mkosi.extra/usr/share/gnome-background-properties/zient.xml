@@ -11,7 +11,7 @@
 <wallpapers>
   <wallpaper deleted="false">
     <name>Zient Midnight (4K)</name>
-    <filename>/usr/share/backgrounds/zient/midnight.jpg</filename>
+    <filename>/usr/share/backgrounds/zient/midnight.png</filename>
     <options>zoom</options>
     <shade_type>solid</shade_type>
     <pcolor>#0B0E17</pcolor>
@@ -19,7 +19,7 @@
   </wallpaper>
   <wallpaper deleted="false">
     <name>Zient Midnight (1440p)</name>
-    <filename>/usr/share/backgrounds/zient/midnight-1440p.jpg</filename>
+    <filename>/usr/share/backgrounds/zient/midnight-2x.png</filename>
     <options>zoom</options>
     <shade_type>solid</shade_type>
     <pcolor>#0B0E17</pcolor>
@@ -27,7 +27,7 @@
   </wallpaper>
   <wallpaper deleted="false">
     <name>Zient Dawn (4K)</name>
-    <filename>/usr/share/backgrounds/zient/dawn.jpg</filename>
+    <filename>/usr/share/backgrounds/zient/dawn.png</filename>
     <options>zoom</options>
     <shade_type>solid</shade_type>
     <pcolor>#FCF8F1</pcolor>
@@ -35,7 +35,7 @@
   </wallpaper>
   <wallpaper deleted="false">
     <name>Zient Dawn (1440p)</name>
-    <filename>/usr/share/backgrounds/zient/dawn-1440p.jpg</filename>
+    <filename>/usr/share/backgrounds/zient/dawn-2x.png</filename>
     <options>zoom</options>
     <shade_type>solid</shade_type>
     <pcolor>#FCF8F1</pcolor>
@@ -43,7 +43,7 @@
   </wallpaper>
   <wallpaper deleted="false">
     <name>Zient Dune (4K)</name>
-    <filename>/usr/share/backgrounds/zient/dune.jpg</filename>
+    <filename>/usr/share/backgrounds/zient/dune.png</filename>
     <options>zoom</options>
     <shade_type>solid</shade_type>
     <pcolor>#0E0C0B</pcolor>
@@ -51,7 +51,7 @@
   </wallpaper>
   <wallpaper deleted="false">
     <name>Zient Dune (1440p)</name>
-    <filename>/usr/share/backgrounds/zient/dune-1440p.jpg</filename>
+    <filename>/usr/share/backgrounds/zient/dune-2x.png</filename>
     <options>zoom</options>
     <shade_type>solid</shade_type>
     <pcolor>#0E0C0B</pcolor>
