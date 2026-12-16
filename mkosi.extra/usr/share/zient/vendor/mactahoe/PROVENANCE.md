@@ -26,3 +26,16 @@ Apple's wallpapers: the reference's desktop reads as Mac partly because the
 picture behind the windows is not a flat ramp, and a flat ramp is also why a
 blurred bar looked like a solid black one - there was nothing behind it to show
 through.
+
+## The shell theme
+
+| what | from | pinned at |
+| --- | --- | --- |
+| `usr/share/themes/MacTahoe-Dark/` | MacTahoe-gtk-theme, `release/MacTahoe-Dark.tar.xz` | `main`, 16 December 2026 |
+
+The release archive is the project's own build, unpacked as shipped. It carries
+a `gnome-shell` directory beside the GTK themes, and that directory is what the
+bar is made of: the panel's material, the right-hand cluster's pill and glyph
+shapes, and the popover. Selected through User Themes (vendored separately under
+`vendor/user-theme`). The GTK theme in use stays WhiteSur-Dark; this is the
+shell only.

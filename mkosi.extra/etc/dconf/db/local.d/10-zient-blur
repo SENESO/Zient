@@ -20,7 +20,7 @@
 # this default. Nothing here is locked.
 
 [org/gnome/shell]
-enabled-extensions=['ding@rastersoft.com', 'ubuntu-appindicators@ubuntu.com', 'tiling-assistant@ubuntu.com', 'snapd-prompting@canonical.com', 'snapd-search-provider@canonical.com', 'blur-my-shell@aunetx', 'ubuntu-dock@ubuntu.com', 'unite@hardpixel.eu']
+enabled-extensions=['ding@rastersoft.com', 'ubuntu-appindicators@ubuntu.com', 'tiling-assistant@ubuntu.com', 'snapd-prompting@canonical.com', 'snapd-search-provider@canonical.com', 'blur-my-shell@aunetx', 'ubuntu-dock@ubuntu.com', 'unite@hardpixel.eu', 'user-theme@gnome-shell-extensions.gcampax.github.com']
 
 # The menu bar is Unite, not ours. Our menubar drew the application's menus in
 # the bar with geometry measured off the reference, and it worked; but the same
@@ -135,3 +135,15 @@ autofocus-windows=true
 greyscale-tray-icons=false
 window-buttons-theme='default'
 app-menu-max-width=0
+
+# The shell theme is MacTahoe's, the same project as the icons and the
+# wallpaper: the release archive carries a gnome-shell directory beside its GTK
+# themes, which is the whole right-hand cluster of the bar drawn to the
+# reference - the pill, the icon shapes, the spacing and the popover. Selecting
+# it is configuration; drawing the cluster ourselves was the alternative and it
+# is the one the user ruled out.
+#
+# User Themes is the extension GNOME requires for a shell theme to be
+# selectable at all, vendored from gnome-shell-extensions (GPL-2.0).
+[org/gnome/shell/extensions/user-theme]
+name='MacTahoe-Dark'
