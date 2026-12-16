@@ -20,8 +20,15 @@
 # this default. Nothing here is locked.
 
 [org/gnome/shell]
-enabled-extensions=['ding@rastersoft.com', 'ubuntu-appindicators@ubuntu.com', 'tiling-assistant@ubuntu.com', 'snapd-prompting@canonical.com', 'snapd-search-provider@canonical.com', 'blur-my-shell@aunetx', 'zient-menubar@zient', 'ubuntu-dock@ubuntu.com']
+enabled-extensions=['ding@rastersoft.com', 'ubuntu-appindicators@ubuntu.com', 'tiling-assistant@ubuntu.com', 'snapd-prompting@canonical.com', 'snapd-search-provider@canonical.com', 'blur-my-shell@aunetx', 'ubuntu-dock@ubuntu.com', 'unite@hardpixel.eu']
 
+# The menu bar is Unite, not ours. Our menubar drew the application's menus in
+# the bar with geometry measured off the reference, and it worked; but the same
+# argument as the dock applies - a maintained extension that already does this
+# beats a copy we maintain, and Unite declares support for GNOME 50. Ours stays
+# in the tree and out of the session until a frame says Unite cannot reach the
+# measurements, in which case ours comes back and Unite goes.
+#
 # The dock is Ubuntu's Dash to Dock, not ours. On 16 December the user asked for
 # Mac by any means with any tools, and the shell's own dock - magnification,
 # running indicators, autohide, a material of its own - is a solved problem in
@@ -29,7 +36,7 @@ enabled-extensions=['ding@rastersoft.com', 'ubuntu-appindicators@ubuntu.com', 't
 # strip is retired here rather than left to compete with it, and disabled
 # explicitly because an extension that is merely absent from enabled-extensions
 # can come back with Ubuntu's bundle at first login (run 159's session.txt).
-disabled-extensions=['zient-dock@zient']
+disabled-extensions=['zient-dock@zient', 'zient-menubar@zient']
 
 # Dash to Dock, set to the reference's dock: bottom, centred, a fixed strip with
 # magnification, a dot under anything running, a translucent fill that lets the
@@ -110,3 +117,21 @@ override-background=true
 style-dash-to-dock=true
 sigma=30
 brightness=0.6
+
+# Unite, set to the reference's bar: the focused application's menus in the
+# panel, no window buttons up there (macOS keeps its lights in the window), no
+# desktop name in place of the application's name, and the panel's spacing
+# reduced the way macOS sets its own.
+[org/gnome/shell/extensions/unite]
+show-appmenu-button=true
+enable-titlebar-actions=false
+show-desktop-name=false
+show-legacy-tray=false
+use-activities-text=false
+hide-app-menu-icon=false
+restrict-to-primary-screen=false
+reduce-panel-spacing=true
+autofocus-windows=true
+greyscale-tray-icons=false
+window-buttons-theme='default'
+app-menu-max-width=0

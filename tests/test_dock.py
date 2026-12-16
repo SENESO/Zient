@@ -117,7 +117,7 @@ class TheExtension(unittest.TestCase):
         # so an extension that is merely absent from the list can still load.
         # disabled-extensions is the shell's own switch and it wins.
         body = DCONF.read_text(encoding="utf-8")
-        self.assertIn("disabled-extensions=['zient-dock@zient']", body)
+        self.assertRegex(body, r"disabled-extensions=\[[^\]]*'zient-dock@zient'")
         self.assertIn("disableExtension", SOURCE)
         # Run 160's frame had no dock at all: ExtensionState is not exported by
         # the extension module this file imports, and importing a name that is

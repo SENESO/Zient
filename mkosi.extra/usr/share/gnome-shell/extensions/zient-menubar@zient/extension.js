@@ -68,6 +68,26 @@ export default class ZientMenubarExtension extends Extension {
         this._panelStyle = Main.panel.get_style();
         Main.panel.set_style('background-color: transparent; box-shadow: none; border: none; ' +
             (this._panelStyle ? this._panelStyle : ''));
+        /* What the bar is actually made of, said out loud.
+         *
+         * Run 252's frames show a solid black bar over MacTahoe's photograph,
+         * and three things could be painting it: the shell theme's own #panel
+         * rule, this inline style, or Blur my Shell's panel effect landing as a
+         * dark wash. The frame cannot tell them apart and neither can a guess,
+         * so the next journal will: the style this extension set, whether Blur
+         * my Shell is active, and the blur's own panel settings. */
+        try {
+            const blur = Main.extensionManager.lookup('blur-my-shell@aunetx');
+            log(`zient-menubar: panel style is "${Main.panel.get_style()}", ` +
+                `blur-my-shell ${blur ? blur.state : 'not loaded'}`);
+            const settings = blur && blur.stateObj && blur.stateObj._settings;
+            if (settings)
+                log(`zient-menubar: blur panel blur=${settings.get_boolean('panel.blur')} ` +
+                    `brightness=${settings.get_double('panel.brightness')} ` +
+                    `sigma=${settings.get_int('panel.sigma')}`);
+        } catch (error) {
+            log(`zient-menubar: could not read the bar's material: ${error}`);
+        }
         this._hideWorkspacePill();
         this._moveClockRight();
         this._addStatusCluster();

@@ -189,25 +189,29 @@ class Window(Gtk.ApplicationWindow):
         css = f"""
         window.appsview {{ background-color: transparent; }}
         .appsview-root {{
-            background-color: rgba(28, 30, 38, 0.94);
+            /* The reference's window is a light translucent panel, not a dark
+             * one: Apple's own capture of the Apps view is a pale surface with
+             * the wallpaper faintly through it, and dark ink on it. */
+            background-color: rgba(246, 246, 248, 0.86);
+            color: rgba(20, 20, 24, 0.92);
             border-radius: {self.corner}px;
             padding: {self.gap}px;
         }}
         .appsview-search {{
-            background-color: rgba(255,255,255,0.08);
+            background-color: rgba(0, 0, 0, 0.07);
             border-radius: {round(self.icon * 0.245) + 6}px;
             min-height: {round(self.icon * 0.49) + 12}px;
             padding: 0 10px;
         }}
         .appsview-chip {{
-            background-color: rgba(255,255,255,0.10);
+            background-color: rgba(0, 0, 0, 0.09);
             border-radius: 6px;
             padding: 2px 8px;
         }}
         .appsview-title {{ font-weight: 700; font-size: 13px; }}
         .appsview-label {{ font-size: 11px; }}
         .appsview-item {{ padding: 4px; border-radius: {round(self.icon * 0.22)}px; }}
-        .appsview-item:hover {{ background-color: rgba(255,255,255,0.07); }}
+        .appsview-item:hover {{ background-color: rgba(0, 0, 0, 0.07); }}
         """
         provider = Gtk.CssProvider()
         provider.load_from_data(css.encode("utf-8"))

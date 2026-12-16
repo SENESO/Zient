@@ -174,15 +174,21 @@ class TheExtension(unittest.TestCase):
 
 
 class TheDefault(unittest.TestCase):
-    def test_it_is_enabled_and_keeps_ubuntus_bundle(self):
+    def test_the_bar_is_unites_and_ours_is_out_of_the_session(self):
+        # The bar is Unite now: a maintained extension that puts the focused
+        # application's menus in the panel beats our copy of the same idea, and
+        # it declares support for GNOME 50. Our menubar stays in the tree and
+        # out of the session, so a frame that says Unite cannot reach the
+        # measurements can bring it back with one line.
         value = dconf_section("org/gnome/shell")["enabled-extensions"]
         enabled = re.findall(r"'([^']+)'", value)
-        self.assertIn(UUID, enabled)
+        self.assertIn("unite@hardpixel.eu", enabled)
+        self.assertNotIn(UUID, enabled)
         for uuid in UBUNTU_BUNDLE:
             self.assertIn(uuid, enabled, "%s would stop being enabled" % uuid)
+        disabled = dconf_section("org/gnome/shell").get("disabled-extensions", "")
+        self.assertIn(UUID, disabled)
 
-
-class TheArabic(unittest.TestCase):
     def test_the_catalogue_has_every_string_the_extension_asks_for(self):
         body = PO.read_text(encoding="utf-8")
         for msgid in ("Application menu", "New Window", "Quit", "File", "Window",
