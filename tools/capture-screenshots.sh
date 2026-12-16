@@ -645,10 +645,10 @@ while [ "$SECONDS" -lt "$deadline" ]; do
                                         elif python3 "$HERE/frame-diff.py" \
                                                 --before "$grid_before" --after "$grid_after" \
                                                 --region 379,718,901,784 \
-                                                --contents-region 150,300,1130,600 \
-                                                --outside-min 25 --inside-min 10 --min-colours 2500 \
-                                                --label "the application grid"; then
-                                            say "the application grid opened: the desktop changed like an overview and the dock row did not"
+                                                --contents-region 260,140,1020,660 \
+                                                --outside-min 20 --inside-min 8 --min-colours 1200 \
+                                                --label "the Apps view"; then
+                                            say "the Apps view opened: a window drew over the desktop and the dock row did not move"
                                         else
                                             verdict=$?
                                             if [ "$verdict" = 3 ]; then
@@ -658,18 +658,11 @@ while [ "$SECONDS" -lt "$deadline" ]; do
                                             fi
                                             : > "$OUT_DIR/.grid-failed"
                                         fi
-                                        # The grid's next page. Run 233's
-                                        # frame carried thirteen tiles and none
-                                        # of Notes, Preview, Phone or Store, and
-                                        # a grid that pages hides the rest of
-                                        # its apps the same way a hide list
-                                        # would: the only way to tell the two
-                                        # apart is to turn the page and look.
-                                        monitor_cmd 'sendkey pgdn' >/dev/null
-                                        sleep 2
-                                        shot "app-grid-2.png" 1 1 || true
-                                        monitor_cmd 'sendkey home' >/dev/null
-                                        sleep 1
+                                        # No second page to photograph any more:
+                                        # the Apps view has none. The frame after
+                                        # this one is taken with the search field
+                                        # typed into, which is the part of the
+                                        # reference's header that does something.
                                         monitor_cmd 'sendkey esc' >/dev/null
                                         sleep 2
                                     fi
