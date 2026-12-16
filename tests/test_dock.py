@@ -314,3 +314,19 @@ class TheIconAudit(unittest.TestCase):
         self.assertIn("/run/zient-share", self.body)
         self.assertIn("lines.push(", self.body)
         self.assertIn("resolved=${resolved ? 'yes' : 'no'}", self.body)
+
+    def test_the_audit_is_a_method_of_the_extension_it_is_called_on(self):
+        # Run 49723803380 logged the answer the whole night was waiting for:
+        # "JS ERROR: TypeError: this._auditIcons is not a function". The method
+        # had been written into the dock's own class, and enable() calls it on the
+        # extension, so the timeout ran, logged "audit running", and threw. It
+        # belongs to the class whose enable() calls it, and this test says so.
+        text = self.body
+        extension = text.index("class ZientDockExtension")
+        dock = text.index("class ZientDock {")
+        audit = text.index("_auditIcons() {")
+        self.assertLess(extension, audit)
+        self.assertLess(audit, dock, "_auditIcons is a method of the wrong class")
+        # And the call site is the extension's own enable().
+        enable = text[extension:text.index("    _unloadUbuntuDock() {")]
+        self.assertIn("this._auditIcons()", enable)

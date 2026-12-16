@@ -96,6 +96,81 @@ export default class ZientDockExtension extends Extension {
         }
     }
 
+    _auditIcons() {
+        let theme = null;
+        try {
+            theme = St.IconTheme.get_default();
+        } catch (error) {
+            log(`zient-icons: no icon theme to audit with: ${error}`);
+            return;
+        }
+        let apps = [];
+        /* The same lines also go to a file, because the journal is not a
+         * reliable channel for them: run 49711855874 reached the journal stage
+         * with journal-early before the lock and still published an
+         * icons-journal.txt with zero lines, while the dock's other log lines
+         * were in the journal all along. A list that has to survive one
+         * consumer's silence is written to the share as well, where the capture
+         * copies it out whether or not the journal carries it. */
+        const lines = [];
+        try {
+            apps = Shell.AppSystem.get_default().get_installed();
+        } catch (error) {
+            log(`zient-icons: could not list applications: ${error}`);
+            return;
+        }
+        /* How many entries the app system handed back, before anything is done
+         * with them. Run 49716499647 logged "audit running" and then nothing at
+         * all: no per-app line, no failure line, no file. The only statement
+         * between the two that is not inside a try is the loop below, so an
+         * uncaught exception there would look exactly like that - and a count
+         * says whether there was anything to loop over in the first place. */
+        log(`zient-icons: app system returned ${apps && apps.length !== undefined ? apps.length : 'no length'} entries`);
+        try {
+        for (const app of apps) {
+            try {
+                const info = app.app_info;
+                const gicon = info ? info.get_icon() : null;
+                let name = null;
+                let resolved = false;
+                if (gicon instanceof Gio.ThemedIcon) {
+                    for (const candidate of gicon.get_names()) {
+                        if (theme.lookup_icon(candidate, BASE, 1, St.TextDirection.LTR, 0)) {
+                            name = candidate;
+                            resolved = true;
+                            break;
+                        }
+                    }
+                    if (!name)
+                        name = gicon.get_names()[0] || null;
+                } else if (gicon) {
+                    name = '(file icon)';
+                    resolved = true;
+                }
+                lines.push(`${app.get_id()} desktop=${info ? info.get_id() : 'none'}` +
+                    ` icon=${name || 'none'} resolved=${resolved ? 'yes' : 'no'}`);
+                log(`zient-icons: ${lines[lines.length - 1]}`);
+            } catch (error) {
+                log(`zient-icons: ${app.get_id()} audit failed: ${error}`);
+            }
+        }
+        } catch (error) {
+            log(`zient-icons: could not walk the applications: ${error}`);
+        }
+        try {
+            for (const directory of ['/run/zient-share', GLib.get_home_dir()]) {
+                const path = GLib.build_filenamev([directory, 'icons-audit.txt']);
+                if (GLib.file_test(directory, GLib.FileTest.IS_DIR)) {
+                    GLib.file_set_contents(path, lines.join('\n') + '\n');
+                    log(`zient-icons: wrote ${lines.length} lines to ${path}`);
+                    break;
+                }
+            }
+        } catch (error) {
+            log(`zient-icons: could not write the audit: ${error}`);
+        }
+    }
+
     disable() {
         this._dock?.destroy();
         this._dock = null;
@@ -460,81 +535,6 @@ class ZientDock {
      * the two lists, from the machine rather than by eye. A duplicate entry is
      * visible here too: two desktop files, one application.
      */
-    _auditIcons() {
-        let theme = null;
-        try {
-            theme = St.IconTheme.get_default();
-        } catch (error) {
-            log(`zient-icons: no icon theme to audit with: ${error}`);
-            return;
-        }
-        let apps = [];
-        /* The same lines also go to a file, because the journal is not a
-         * reliable channel for them: run 49711855874 reached the journal stage
-         * with journal-early before the lock and still published an
-         * icons-journal.txt with zero lines, while the dock's other log lines
-         * were in the journal all along. A list that has to survive one
-         * consumer's silence is written to the share as well, where the capture
-         * copies it out whether or not the journal carries it. */
-        const lines = [];
-        try {
-            apps = Shell.AppSystem.get_default().get_installed();
-        } catch (error) {
-            log(`zient-icons: could not list applications: ${error}`);
-            return;
-        }
-        /* How many entries the app system handed back, before anything is done
-         * with them. Run 49716499647 logged "audit running" and then nothing at
-         * all: no per-app line, no failure line, no file. The only statement
-         * between the two that is not inside a try is the loop below, so an
-         * uncaught exception there would look exactly like that - and a count
-         * says whether there was anything to loop over in the first place. */
-        log(`zient-icons: app system returned ${apps && apps.length !== undefined ? apps.length : 'no length'} entries`);
-        try {
-        for (const app of apps) {
-            try {
-                const info = app.app_info;
-                const gicon = info ? info.get_icon() : null;
-                let name = null;
-                let resolved = false;
-                if (gicon instanceof Gio.ThemedIcon) {
-                    for (const candidate of gicon.get_names()) {
-                        if (theme.lookup_icon(candidate, BASE, 1, St.TextDirection.LTR, 0)) {
-                            name = candidate;
-                            resolved = true;
-                            break;
-                        }
-                    }
-                    if (!name)
-                        name = gicon.get_names()[0] || null;
-                } else if (gicon) {
-                    name = '(file icon)';
-                    resolved = true;
-                }
-                lines.push(`${app.get_id()} desktop=${info ? info.get_id() : 'none'}` +
-                    ` icon=${name || 'none'} resolved=${resolved ? 'yes' : 'no'}`);
-                log(`zient-icons: ${lines[lines.length - 1]}`);
-            } catch (error) {
-                log(`zient-icons: ${app.get_id()} audit failed: ${error}`);
-            }
-        }
-        } catch (error) {
-            log(`zient-icons: could not walk the applications: ${error}`);
-        }
-        try {
-            for (const directory of ['/run/zient-share', GLib.get_home_dir()]) {
-                const path = GLib.build_filenamev([directory, 'icons-audit.txt']);
-                if (GLib.file_test(directory, GLib.FileTest.IS_DIR)) {
-                    GLib.file_set_contents(path, lines.join('\n') + '\n');
-                    log(`zient-icons: wrote ${lines.length} lines to ${path}`);
-                    break;
-                }
-            }
-        } catch (error) {
-            log(`zient-icons: could not write the audit: ${error}`);
-        }
-    }
-
     _addApp(app) {
         const button = new St.Button({
             style_class: 'zient-dock-item',
