@@ -322,12 +322,19 @@ export default class ZientMenubarExtension extends Extension {
     _addMark() {
         this._mark = new PanelMenu.Button(0.0, _('Zient'), false);
         this._mark.add_style_class_name('zient-mark');
-        this._mark.set_style('background-color: transparent; border: none; box-shadow: none;');
+        // The insets are inline for the same reason the fill is: the theme's
+        // .panel-button rule outranks this extension's stylesheet, and run 233's
+        // frame put the mark at 17 from the screen's edge when the stylesheet
+        // asked for 21.
+        this._mark.set_style('background-color: transparent; border: none; box-shadow: none; ' +
+            'margin-left: 21px; margin-right: 22px; padding: 0;');
 
         const path = '/usr/share/pixmaps/zient-mark.svg';
         const icon = new St.Icon({
             style_class: 'zient-mark-icon',
-            icon_size: 24,
+            // The reference's mark is 12 wide by 15 tall points; the pixmap is
+            // 1:1 at that height, and the width follows the artwork.
+            icon_size: 15,
         });
         if (GLib.file_test(path, GLib.FileTest.EXISTS))
             icon.gicon = Gio.FileIcon.new(Gio.File.new_for_path(path));
@@ -384,7 +391,8 @@ export default class ZientMenubarExtension extends Extension {
         // rule for .panel-button won against the extension's stylesheet in run
         // 51 - the name still sat in a grey pill - and an actor's own style is
         // the one thing a theme cannot outrank.
-        this._appMenu.set_style('background-color: transparent; border: none; box-shadow: none;');
+        this._appMenu.set_style('background-color: transparent; border: none; box-shadow: none; ' +
+            'padding: 0; margin: 0;');
 
         const box = new St.BoxLayout({style_class: 'zient-appmenu-box'});
         this._appLabel = new St.Label({
@@ -392,6 +400,9 @@ export default class ZientMenubarExtension extends Extension {
             style_class: 'zient-appmenu-name',
             y_align: Clutter.ActorAlign.CENTER,
         });
+        // 12px is the size whose cap height is the reference's 10.5 on a 24px
+        // bar with this font; the bold face is the reference's too.
+        this._appLabel.set_style('font-size: 12px; font-weight: 700;');
         box.add_child(this._appLabel);
         this._appMenu.add_child(box);
 
@@ -490,14 +501,19 @@ export default class ZientMenubarExtension extends Extension {
         button.add_style_class_name('zient-appmenu');
         button.add_style_class_name('zient-bar-menu');
         // The same inline clearing as the application's name: the theme's
-        // .panel-button fill wins against a stylesheet rule.
-        button.set_style('background-color: transparent; border: none; box-shadow: none;');
+        // .panel-button fill wins against a stylesheet rule. The padding is here
+        // for the same reason - 11 each side is the reference's 22 between two
+        // titles, and the stylesheet's rule for it named a class this button
+        // never had, so the gaps measured 32 and 27 instead.
+        button.set_style('background-color: transparent; border: none; box-shadow: none; ' +
+            'padding: 0 11px; margin: 0;');
 
         const label = new St.Label({
             text: name,
             y_align: Clutter.ActorAlign.CENTER,
             style_class: 'zient-bar-menu-name',
         });
+        label.set_style('font-size: 12px;');
         button.add_child(label);
 
         const items = entries.map(([text, handler]) => button.menu.addAction(text, handler));

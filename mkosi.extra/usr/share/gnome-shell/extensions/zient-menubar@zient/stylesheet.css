@@ -2,7 +2,12 @@
    material, so the bar is translucent over whatever is behind it the way a
    macOS menu bar is, instead of the shell's opaque slab. */
 #panel.zient-menubar {
-  background-color: rgba(11, 14, 23, 0.62);
+  /* No fill of its own: in the reference the bar's pixels are the wallpaper's
+     pixels, unshifted (row 10 of docs/menubar-spec.md, measured off the Golden
+     Gate capture). The translucent slab was ours. */
+  background-color: transparent;
+  box-shadow: none;
+  border: none;
   /* The study's height for the bar is 24px (macos-study.md 5.3). The shell
      theme sets 2.2em, which is 31px at our font size, and the difference is
      most of what makes the bar read as GNOME's rather than the reference's. */
@@ -82,16 +87,44 @@
   background-color: transparent;
   border: none;
   box-shadow: none;
-  padding: 0 22px 0 21px;
+  /* Measured off the 2x capture: the mark's left edge 21 from the screen's
+     edge, and 22 from the mark to the application's name. A margin rather than
+     padding, because the shell theme's padding on a panel button is what was
+     winning: the guest frame put the mark at 17, not 21. */
+  margin: 0 22px 0 21px;
+  padding: 0;
 }
 
 /* The application's name is 13pt in the reference, not the shell's default. */
+#panel .panel-button.zient-appmenu .zient-appmenu-name,
 #panel .zient-appmenu-name {
-  font-size: 13px;
+  font-size: 12px;
+  font-weight: 700;
 }
 
 /* The reference's gaps: 22 from the application's name to its first menu, and
    22 between the menus themselves. Measured on the Golden Gate capture at 2x. */
-#panel .zient-menu {
+#panel .panel-button.zient-bar-menu,
+#panel .zient-bar-menu {
+  /* 11 of padding each side is 22 between two titles, which is the reference's
+     gap. The panel-button class is named because the theme's own padding on it
+     was adding to ours: the guest frame measured 32 between Zient and File. */
   padding: 0 11px;
+  margin: 0;
+  font-size: 12px;
+}
+
+/* The clock and the status labels: the reference's clock is 120 wide on the
+   bar where ours measured 164, and part of that is a size the shell set. */
+#panel .zient-menubar-status-label {
+  font-size: 12px;
+}
+
+/* Cap height, not font size, is what the reference gives: 10 points for the
+   menus and 10.5 for the application's name on a 24-point bar. Our font's cap is
+   0.846 of its size, so 12px lands at 10.2 and 12.4 at 10.5; the name keeps the
+   bold face on top of that. */
+#panel .panel-button.zient-bar-menu .zient-bar-menu-name,
+#panel .zient-bar-menu-name {
+  font-size: 12px;
 }
