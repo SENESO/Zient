@@ -53,7 +53,15 @@ class ThePreconditions(unittest.TestCase):
         self.assertIn("MinimumVersion=26", body)
         self.assertIn("MIN_FREE_GB=60", body)
         self.assertIn('--min-free-gb', body)
-        self.assertIn("archive.ubuntu.com", body)
+        # The build has to refuse when it cannot reach the archive it will
+        # actually download from. That host is read from mkosi.conf now, because
+        # the archive is pinned to a snapshot date and a check naming the live
+        # mirror would pass while the build talked to a different host.
+        self.assertIn("mirror_host", body)
+        self.assertIn("no DNS for $mirror_host", body)
+        conf = (ROOT / "mkosi.conf").read_text(encoding="utf-8")
+        self.assertRegex(conf, r"(?m)^Mirror=http://snapshot\.ubuntu\.com/ubuntu/\d{8}T\d{6}Z$",
+                         "mkosi.conf must pin the archive to a snapshot date, not the live mirror")
 
     def test_the_vm_refuses_without_kvm_memory_or_firmware(self):
         body = RUN.read_text(encoding="utf-8")
