@@ -35,6 +35,22 @@ if [ ! -d "$theme" ]; then
     exit 1
 fi
 say "global theme installed: $theme"
+# The frame has to be tied to a specific build of the theme, not to "the theme
+# as it was on the day". The commit is the one the workflow pinned and the
+# tarball's name carries it; the component list is what install.sh laid down.
+theme_commit=$(basename "$tarball" | sed 's/.*-//; s/\.tar\.gz//')
+say "theme commit $theme_commit, installed from $(basename "$tarball")"
+for component in \
+    /usr/share/plasma/look-and-feel/com.github.vinceliuice.MacTahoe-Dark \
+    /usr/share/plasma/desktoptheme/MacTahoe-Dark \
+    /usr/share/color-schemes/MacTahoeDark.colors \
+    /usr/share/Kvantum/MacTahoe \
+    /usr/share/aurorae/themes/MacTahoe-Dark \
+    /usr/share/wallpapers/MacTahoe \
+    /usr/share/icons/MacTahoe-dark \
+    /usr/share/icons/MacTahoe-cursors; do
+    if [ -e "$component" ]; then say "component present: $component"; else say "component MISSING: $component"; fi
+done
 rm -rf /tmp/mactahoe /.plasma-theme
 
 # --- the session -----------------------------------------------------------
@@ -80,16 +96,64 @@ if [ -d "$home" ]; then
             kwriteconfig6 --file "$home/.config/$1" --group "$2" --key "$3" "$value" 2>/dev/null \
                 || say "WARNING: could not write $1 [$2] $3"
         done
-        # The button order the theme asks for is not the macOS order; see the
-        # session script for why this is XIA.
-        kwriteconfig6 --file "$home/.config/kwinrc" --group org.kde.kdecoration2 --key ButtonsOnLeft XIA 2>/dev/null || true
-        kwriteconfig6 --file "$home/.config/kwinrc" --group org.kde.kdecoration2 --key ButtonsOnRight "" 2>/dev/null || true
+        # No button-order override: the theme's own defaults are applied as the
+        # author shipped them, XAI included. If that reads wrong in the frame,
+        # the frame says so and the row records it.
         rm -f "$home/.config/kdeglobals.zient-plasma-defaults"
         chown -R zient:zient "$home/.config"
         say "seeded $home/.config from the theme's defaults"
     else
         say "WARNING: $defaults is missing, so the first session starts unthemed"
     fi
+fi
+
+# --- the camera, not the design -------------------------------------------
+# Everything below arranges the photograph. None of it changes how the theme
+# looks: it fixes the window's geometry, keeps the session at 1.0 scale, stops
+# first-run surfaces appearing over a frame, and leaves a marker the capture
+# can wait on instead of guessing that the session is ready.
+if [ -d "$home" ]; then
+    # Dolphin at 900x560, top-left 190,120, as a KWin rule rather than a hope.
+    # A rule survives the window being reopened; a geometry passed on the
+    # command line does not.
+    cat > "$home/.config/kwinrulesrc" <<'RULES'
+[1]
+Description=zient-capture-dolphin
+clientmachine=zient
+wmclass=dolphin
+types=1
+xposition=190
+yposition=120
+xpositionrule=2
+ypositionrule=2
+width=900
+height=560
+size=2
+position=2
+RULES
+    printf '[General]\ncount=1\nrules=1\n' >> "$home/.config/kwinrulesrc"
+
+    # 1.0 scale, pinned in the environment the session inherits. A virtual
+    # 1280x800 output already reports 1.0; this makes it a setting rather than
+    # a property of the machine the build happened to run on.
+    cat > /etc/environment.d/50-zient-plasma-scale.conf <<'SCALE'
+QT_SCALE_FACTOR=1
+QT_FONT_DPI=96
+GDK_SCALE=1
+GDK_DPI_SCALE=1
+SCALE
+    say "pinned the session scale to 1.0 in /etc/environment.d"
+
+    # No first-run surfaces over a frame: the welcome window, the wallet prompt
+    # and the update notifier each put a dialog in the middle of the screen the
+    # first time the session starts, which is exactly when the capture looks.
+    printf '[General]\nFirstRun=false\n' > "$home/.config/plasma-welcomerc"
+    printf '[Wallet]\nFirst Use=false\nEnabled=false\n' > "$home/.config/kwalletrc"
+    printf '[General]\nNotifyPluginsDisabled=plasma_workspace,org.kde.discover.notifier\n' > "$home/.config/plasmanotifyrc"
+    rm -f /etc/xdg/autostart/plasma-welcome.desktop
+    say "suppressed the first-run dialogs and the update notifier"
+
+    chown -R zient:zient "$home/.config"
 fi
 
 # The autostart entry and the script it runs were staged by the profile's
