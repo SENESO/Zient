@@ -96,36 +96,21 @@ if [ "$FINAL" -eq 1 ]; then
     fi
     if [ "$found" -eq 0 ] && [ -z "$expected" ]; then
         # Nothing was captured. The branch is one commit by design, so pushing
-        # a new frame set now would destroy the last good run's pictures to say
-        # that this one had none - the pictures stay. The build's own tail is a
-        # different matter: a failed build whose log stays in the job log is a
-        # failure nobody can read, and that has cost this project several runs
-        # in one afternoon. It is published under its own name, so nobody can
-        # mistake it for a picture of the last good run.
-        say "no frames were captured in this run: the pictures on $BRANCH stay as they are, and the build tail is published on its own"
-        FRAMES_ABSENT=1
+        # now would destroy the last good run's pictures to say that this one
+        # had none. Leave it alone and say why.
+        say "no frames were captured in this run, so the previous publish is left as it was"
+        printf '::error title=zient-ci::no frames captured, so %s still holds the previous run - this run has nothing to show for itself\n' "$BRANCH"
+        exit 1
     fi
 
     # The branch only ever holds this run's pictures: a shot renamed between
     # runs would otherwise sit there for ever next to the new ones, and a
     # reader cannot tell which of the two is the current picture.
-    if [ "${FRAMES_ABSENT:-0}" = 0 ]; then
-        rm -f "$repo"/*.png "$repo"/*.webm
-        for shot in screenshots/*.png screenshots/*.webm; do
-            [ -e "$shot" ] && cp "$shot" "$repo/"
-        done
-        [ -f mkosi-build.log ] && tail -200 mkosi-build.log > "$repo/build-tail.txt"
-    else
-        # Named for what it is. build-tail.txt belongs to the last run that had
-        # pictures; this file belongs to the run that failed.
-        [ -f mkosi-build.log ] && tail -200 mkosi-build.log > "$repo/build-tail-failed-run.txt"
-        {
-            printf 'run: %s\n' "${RUN:-unknown}"
-            printf 'commit: %s\n' "${SHA:-${GITHUB_SHA:-unknown}}"
-            printf 'stage reached: %s\n' "$(tail -1 ci-status.txt 2>/dev/null || echo 'no status line was written')"
-            printf 'frames: none; the pictures on this branch are from the last run that took them\n'
-        } > "$repo/last-failed-run.txt"
-    fi
+    rm -f "$repo"/*.png "$repo"/*.webm
+    for shot in screenshots/*.png screenshots/*.webm; do
+        [ -e "$shot" ] && cp "$shot" "$repo/"
+    done
+    [ -f mkosi-build.log ] && tail -200 mkosi-build.log > "$repo/build-tail.txt"
     # What is inside the tree repart refused to fit, measured where it exists.
     # Without it a run that dies at repart tells us the size and nothing about
     # what the size is, which is the question that decides what to cut.
@@ -211,10 +196,6 @@ done
 
 if [ "$pushed" = yes ]; then
     say "published $STAGE to $BRANCH"
-    if [ "${FRAMES_ABSENT:-0}" = 1 ]; then
-        printf '::error title=zient-ci::no frames were captured, so %s still holds the last run that took them; this run published its build tail as build-tail-failed-run.txt\n' "$BRANCH"
-        exit 1
-    fi
     exit 0
 fi
 
