@@ -194,6 +194,22 @@ PY
     [ -s "$1" ]
 }
 
+settle_screen() {  # path - a frame of a screen that has stopped moving
+    attempt=0
+    while [ "$attempt" -lt 8 ]; do
+        attempt=$((attempt + 1))
+        grab_ppm "$1" || return 1
+        sleep 1
+        grab_ppm "$1.next.ppm" || return 1
+        if [ "$(sha256sum < "$1")" = "$(sha256sum < "$1.next.ppm")" ]; then
+            rm -f "$1.next.ppm"
+            return 0
+        fi
+    done
+    rm -f "$1.next.ppm"
+    return 1
+}
+
 pointer_moved_to() {  # before.ppm after.ppm x y - prints "x y" where the cursor is now
     python3 - "$1" "$2" "$3" "$4" <<'PY'
 import sys
@@ -457,38 +473,49 @@ while [ "$SECONDS" -lt "$deadline" ]; do
                             say "pointing devices: $(monitor_cmd 'info mice' | tr '\n' ' ')"
                             if [ -n "${coords:-}" ]; then
                                 if pointer_move $coords; then
-                                    # The frame the pointer proof has just taken,
-                                    # which is the screen as it stands one moment
-                                    # before the click. A menu that opens changes
-                                    # its own panel and leaves the rest alone; a
-                                    # window appearing behind it does not count as
-                                    # the menu opening, which is what "the frame
-                                    # differs" could not tell apart.
-                                    panel_before="$OUT_DIR/.pointer-after.ppm"
+                                    # The click is judged against a still
+                                    # screen. Run 195's guest opened the Files
+                                    # window between the frame before the click
+                                    # and the frame after it, and 43.6% of the
+                                    # screen changing was read as the menu not
+                                    # working.
+                                    panel_before="$OUT_DIR/.panel-before.ppm"
                                     panel_after="$OUT_DIR/.panel-after.ppm"
-                                    pointer_click >/dev/null
-                                    sleep 2
-                                    shot "status-menu.png" 1 1 || true
-                                    # The frame for the comparison is taken here
-                                    # rather than taken from the shot: vm-screenshot
-                                    # deletes the PPM it converts, so run 193's
-                                    # check found no frame to read and failed a
-                                    # click that had worked.
-                                    if ! grab_ppm "$panel_after"; then
-                                        say "FAILED: no frame after the control centre click, so the menu cannot be proved"
+                                    if ! settle_screen "$panel_before"; then
+                                        say "FAILED: the screen never stopped moving, so the control centre click cannot be judged"
                                         : > "$OUT_DIR/.click-failed"
-                                    elif python3 "$HERE/frame-diff.py" \
-                                            --before "$panel_before" --after "$panel_after" \
-                                            --region 870,28,1272,208 \
-                                            --inside-min 4 --outside-max 2 \
-                                            --label "the control centre"; then
-                                        say "the control centre opened: its own panel changed and the rest of the screen did not"
                                     else
-                                        say "FAILED: the control centre click did not change its own panel, or changed more of the screen than the panel, so the item is not wired"
-                                        : > "$OUT_DIR/.click-failed"
+                                        pointer_click >/dev/null
+                                        sleep 1
+                                        grab_ppm "$panel_after" || true
+                                        shot "status-menu.png" 1 1 || true
+                                        if [ ! -s "$panel_after" ]; then
+                                            say "FAILED: no frame after the control centre click, so the menu cannot be proved"
+                                            : > "$OUT_DIR/.click-failed"
+                                        elif python3 "$HERE/frame-diff.py" \
+                                                --before "$panel_before" --after "$panel_after" \
+                                                --region 870,28,1272,208 \
+                                                --inside-min 4 --outside-max 2 \
+                                                --label "the control centre"; then
+                                            say "the control centre opened: its own panel changed and the rest of the screen did not"
+                                        else
+                                            # frame-diff says which fault it was: 3 is
+                                            # the panel changed and the rest of the
+                                            # screen moved, 1 is the panel did not
+                                            # change. A menu that did not open and a
+                                            # window that appeared under the click
+                                            # must not share a verdict.
+                                            verdict=$?
+                                            if [ "$verdict" = 3 ]; then
+                                                say "FAILED: the control centre's own panel changed, but the screen moved under the click, so the menu is not proved"
+                                            else
+                                                say "FAILED: the control centre click did not change its own panel, so the item is not wired"
+                                            fi
+                                            : > "$OUT_DIR/.click-failed"
+                                        fi
+                                        pointer_click >/dev/null
+                                        sleep 1
                                     fi
-                                    pointer_click >/dev/null
-                                    sleep 1
                                 fi
                             fi
                             # The application grid, from the launcher's own
@@ -509,27 +536,38 @@ while [ "$SECONDS" -lt "$deadline" ]; do
                                     # screen. The icon area draws 3739 distinct
                                     # colours when it has icons and 1102 when it
                                     # is a window, so the floor is 2500.
-                                    grid_before="$OUT_DIR/.pointer-after.ppm"
+                                    grid_before="$OUT_DIR/.grid-before.ppm"
                                     grid_after="$OUT_DIR/.grid-after.ppm"
-                                    pointer_click >/dev/null
-                                    sleep 3
-                                    shot "app-grid.png" 1 1 || true
-                                    if ! grab_ppm "$grid_after"; then
-                                        say "FAILED: no frame after the launcher click, so the grid cannot be proved"
+                                    if ! settle_screen "$grid_before"; then
+                                        say "FAILED: the screen never stopped moving, so the launcher click cannot be judged"
                                         : > "$OUT_DIR/.grid-failed"
-                                    elif python3 "$HERE/frame-diff.py" \
-                                            --before "$grid_before" --after "$grid_after" \
-                                            --region 379,718,901,784 \
-                                            --contents-region 150,300,1130,600 \
-                                            --outside-min 25 --inside-min 10 --min-colours 2500 \
-                                            --label "the application grid"; then
-                                        say "the application grid opened: the desktop changed like an overview and the dock row did not"
                                     else
-                                        say "FAILED: the launcher click did not change the desktop the way an overview does, so the grid did not open"
-                                        : > "$OUT_DIR/.grid-failed"
+                                        pointer_click >/dev/null
+                                        sleep 3
+                                        grab_ppm "$grid_after" || true
+                                        shot "app-grid.png" 1 1 || true
+                                        if [ ! -s "$grid_after" ]; then
+                                            say "FAILED: no frame after the launcher click, so the grid cannot be proved"
+                                            : > "$OUT_DIR/.grid-failed"
+                                        elif python3 "$HERE/frame-diff.py" \
+                                                --before "$grid_before" --after "$grid_after" \
+                                                --region 379,718,901,784 \
+                                                --contents-region 150,300,1130,600 \
+                                                --outside-min 25 --inside-min 10 --min-colours 2500 \
+                                                --label "the application grid"; then
+                                            say "the application grid opened: the desktop changed like an overview and the dock row did not"
+                                        else
+                                            verdict=$?
+                                            if [ "$verdict" = 3 ]; then
+                                                say "FAILED: the dock row changed but the desktop did not, so a tile lit up and the grid did not open"
+                                            else
+                                                say "FAILED: the launcher click did not change the desktop the way an overview does, so the grid did not open"
+                                            fi
+                                            : > "$OUT_DIR/.grid-failed"
+                                        fi
+                                        monitor_cmd 'sendkey esc' >/dev/null
+                                        sleep 2
                                     fi
-                                    monitor_cmd 'sendkey esc' >/dev/null
-                                    sleep 2
                                 fi
                             fi
                             # The dock under the pointer, so the magnification
