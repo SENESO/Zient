@@ -275,6 +275,64 @@ class TheWindowBehaviour(unittest.TestCase):
     def test_it_refuses_to_shrink_below_its_minimum(self):
         self.assertIn("window.set_size_request(560, 360)", self.WINDOW)
 
+    def test_a_stage_that_ends_the_run_sits_at_the_end(self):
+        runner = (ROOT / "mkosi.extra/usr/lib/zient/capture/zient-capture-run").read_text(encoding="utf-8")
+        # The order is written down, and the two stages that end the run come
+        # after everything else: a lock is not something a later stage survives.
+        self.assertIn("blur-smoke locks the session", runner)
+        self.assertIn("if one is", runner)  # the stage list's own warning
+        smoke = runner.index('stage "blur-smoke"')
+        for earlier in ('stage "fullscreen"', 'stage "journal-early"', 'stage "odd-types"'):
+            self.assertLess(runner.index(earlier), smoke)
+        self.assertLess(smoke, runner.index('stage "suspend"'))
+        self.assertLess(runner.index('stage "suspend"'), runner.index('stage "done"'))
+
+    def test_the_written_stage_order_is_the_order_the_script_runs(self):
+        runner = (ROOT / "mkosi.extra/usr/lib/zient/capture/zient-capture-run").read_text(encoding="utf-8")
+        header = runner.split("stage \"start\"", 1)[0]
+        written = None
+        for block in header.split("#\n"):
+            if "start, session facts" in block:
+                written = block
+                break
+        self.assertIsNotNone(written, "the stage order list is gone from the top of the runner")
+        names = []
+        for name in " ".join(l.lstrip("#").strip() for l in written.splitlines() if l.lstrip().startswith("#")).split(","):
+            name = name.split("[")[0].strip()
+            if name:
+                names.append(name)
+        self.assertGreater(len(names), 15, names)
+        # Every name in the list is a stage the script announces, and they come
+        # in the order the list gives. This is the guard that failed silently for
+        # every run: the script ran the journal after blur-smoke while the list
+        # said before it, and nothing compared the two.
+        # The list is the sequence a reader follows, so four of its names are
+        # frames rather than stage lines. Each one is named here with the line
+        # the script actually writes for it.
+        frame_stages = {
+            "1-firstrun": 'shot 1-firstrun.png',
+            "2-desktop": 'shot 2-desktop.png',
+            "3-files": 'shot 3-files.png',
+            "5-store": 'stage "store-drawn"',
+        }
+        seen = -1
+        for name in names:
+            if name in frame_stages:
+                candidates = [frame_stages[name]]
+            else:
+                # Exact first: "open-files" must not resolve to "open-files-early".
+                # Then the opening quote alone, because a stage line can carry
+                # what the stage observed: resumed writes "resumed <uptime>".
+                candidates = ['stage "%s"' % name, 'stage "%s' % name]
+            for marker in candidates:
+                if marker in runner:
+                    break
+            else:
+                self.fail("the list names %r, the script never announces it" % name)
+            at = runner.index(marker)
+            self.assertGreater(at, seen, "%r runs out of the order the list gives" % name)
+            seen = at
+
     def test_the_journal_is_read_before_the_session_is_locked(self):
         runner = (ROOT / "mkosi.extra/usr/lib/zient/capture/zient-capture-run").read_text(encoding="utf-8")
         # Every run stops at blur-smoke, so the journal stage after it never ran

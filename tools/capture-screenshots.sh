@@ -723,6 +723,25 @@ sort "$pairs" | awk 'NF == 2 { if ($1 == last) printf "  DUPLICATE: %s is the sa
     | while IFS= read -r line; do say "$line"; done
 rm -f "$pairs"
 
+# The guest's stage sequence has to have reached its end. A run that stops at
+# blur-smoke - the stage that locks the session - still leaves ten frames and a
+# truncated log, and for several runs that read as a green capture. The last
+# stage is "done"; a log without it stopped short, and the stage after which it
+# stopped is named.
+if [ -s "$SHARE/stage.txt" ]; then
+    last_stage=$(tail -1 "$SHARE/stage.txt" | sed 's/^[0-9:]* //')
+    for required in journal-early odd-types blur-smoke done; do
+        if ! grep -q " $required" "$SHARE/stage.txt"; then
+            incomplete="$incomplete stage:$required"
+        fi
+    done
+    if ! grep -qE ' done$' "$SHARE/stage.txt"; then
+        say "  the stage sequence stopped after: $last_stage"
+    fi
+else
+    incomplete="$incomplete stage-log(absent)"
+fi
+
 # A frame that is not there, or whose bytes cannot be hashed, is a failed
 # capture: it used to be a line in this summary and the run still went green,
 # which is how a build with no desktop frame looked healthy for two runs.

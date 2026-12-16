@@ -179,6 +179,21 @@ fi
 exec 2>>"$SHARE/trace.txt"
 set -x
 
+# The order of the stages, and the one rule about it:
+#
+#   start, session facts, windows-at-login, raise-wizard, 1-firstrun,
+#   quit-wizard, 2-desktop, open-files-early, 3-files, open-store, 5-store,
+#   compare, blur-over-window, motion, open-files, odd-types, journal-early,
+#   fullscreen, blur-smoke [locks the session], suspend [suspends the machine],
+#   resumed, launcher, done
+#
+# Two stages end the session, and each says so on its own line as it starts:
+# blur-smoke locks it, suspend suspends the machine. Nothing runs after either
+# of them, which is why both sit at the end and why the journal is read before
+# them: the journal stage that used to sit after blur-smoke never ran, and the
+# dock's icon audit went unpublished for every run since the smoke test was
+# added. A stage added after blur-smoke will not run either - if one is ever
+# needed, it goes before it.
 stage "start"
 
 # The unit is a system unit, so it starts before the user session exists:
@@ -617,6 +632,22 @@ stage "journal-early"
 journalctl --user -b --no-pager 2>/dev/null \
     | grep -iE 'zient-|JS ERROR|ZIENT-' | tail -60 >> "$STAGE"
 
+stage "fullscreen"
+activate io.zient.Store /io/zient/Store/window/1 fullscreen
+sleep 4
+shot 8-fullscreen.png
+activate io.zient.Store /io/zient/Store/window/1 fullscreen
+sleep 2
+
+# Suspend and resume last, so a guest that does not come back costs the tail of
+# the run and not the pictures. The host watches for this marker and wakes the
+# machine with the monitor's system_wakeup.
+# The smoke test is here because it ends the run: it locks the session, and
+# nothing after a lock has ever run. The warning goes to the trace rather than
+# to stage.txt, because the host photographs every timestamped line and a note
+# there would become a frame of nothing.
+printf '%s blur-smoke locks the session: nothing after this stage runs\n' \
+    "$(date -u +%H:%M:%S)" >> "$SHARE/trace.txt" 2>/dev/null || true
 # The blur smoke test: the four states a compositor effect can break.
 stage "blur-smoke"
 gnome-extensions info blur-my-shell@aunetx 2>&1 | head -2 >> "$STAGE"
@@ -628,20 +659,6 @@ gdbus call --session --dest org.gnome.ScreenSaver --object-path /org/gnome/Scree
 sleep 4
 loginctl show-session "$XDG_SESSION_ID" -p LockedHint 2>&1 >> "$STAGE"
 
-stage "fullscreen"
-activate io.zient.Store /io/zient/Store/window/1 fullscreen
-sleep 4
-shot 8-fullscreen.png
-activate io.zient.Store /io/zient/Store/window/1 fullscreen
-sleep 2
-
-stage "journal"
-journalctl --user -b --no-pager 2>/dev/null \
-    | grep -iE 'blur|JS ERROR|zient-|ZIENT-' | tail -40 >> "$STAGE"
-
-# Suspend and resume last, so a guest that does not come back costs the tail of
-# the run and not the pictures. The host watches for this marker and wakes the
-# machine with the monitor's system_wakeup.
 stage "suspend"
 systemctl suspend 2>&1 >> "$STAGE"
 stage "resumed $(uptime 2>&1)"

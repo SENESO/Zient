@@ -257,6 +257,20 @@ class TheCapture(unittest.TestCase):
         self.assertIn("--allow-tcg", body)
         self.assertIn("-accel tcg", body)
 
+    def test_a_stage_log_that_stopped_short_is_a_failed_capture(self):
+        # Run 206 published ten frames and a stage.txt that ended at blur-smoke,
+        # and the capture called itself complete: the smoke test locks the
+        # session, so every stage after it - the journal read among them - never
+        # ran, and the run still read green. The last stage is "done", and the
+        # stages that carry the evidence the job exists for are named.
+        body = CAPTURE.read_text(encoding="utf-8")
+        self.assertIn("for required in journal-early odd-types blur-smoke done", body)
+        self.assertIn("the stage sequence stopped after", body)
+        self.assertIn("stage:$required", body)
+        # It fails the run rather than printing a note above a green summary.
+        tail = body.split("for required in journal-early", 1)[1]
+        self.assertIn("die \"the capture is incomplete", tail)
+
     def test_a_blank_frame_is_retried_rather_than_uploaded(self):
         body = SHOT.read_text(encoding="utf-8")
         self.assertIn("--retry", body)
