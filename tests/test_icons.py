@@ -177,20 +177,42 @@ class TheAppIcons(unittest.TestCase):
             text = (self.APPS_DIR / (name + ".svg")).read_text(encoding="utf-8")
             self.assertEqual(text.count("<stop"), 2, name)
 
+    # The six that are objects rather than glyphs on a plate, drawn in
+    # tools/appobjects.py, each following the macOS icon for the same job. macOS
+    # is not all objects - App Store is a blue plate with a white composition,
+    # Terminal a black plate with a prompt - so these two tests scope to the
+    # glyph icons, which is where the rule they check still holds.
+    OBJECTS = ("io.zient.Store", "io.zient.Notes", "io.zient.Preview",
+               "io.zient.Shot", "io.zient.Phone", "io.zient.Files")
+
     def test_the_glyph_comes_from_the_vendored_phosphor_set(self):
         # One set for the whole system: the store's icons and these draw the
         # same glyphs, from tools/phosphor_fill.py, at the same size.
         for name, (glyph, _, _) in icons_build.APPS.items():
+            if name in self.OBJECTS:
+                continue
             text = (self.APPS_DIR / (name + ".svg")).read_text(encoding="utf-8")
             self.assertIn(phosphor_fill.GLYPHS[glyph][1], text, name)
             self.assertIn("scale(%.6f)" % iconplate.place(phosphor_fill.GLYPHS[glyph][0])[0], text, name)
 
     def test_nothing_but_white_is_drawn_on_the_mark(self):
         for name in icons_build.APPS:
+            if name in self.OBJECTS:
+                continue
             text = (self.APPS_DIR / (name + ".svg")).read_text(encoding="utf-8")
             glyph = text.split("<g transform=", 1)[1]
             self.assertNotIn('stroke="#', glyph, name)
             self.assertNotIn('fill="#', glyph.replace('fill="#FFFFFF"', "", 1), name)
+
+    def test_every_object_is_clipped_to_the_measured_plate(self):
+        # An object is free to be as detailed as it likes, and is still inside
+        # the one silhouette: the body is emitted inside a clip path of the
+        # measured outline, so nothing can spill past the plate.
+        for name in self.OBJECTS:
+            text = (self.APPS_DIR / (name + ".svg")).read_text(encoding="utf-8")
+            self.assertIn('clip-path="url(#plate-%s-clip)"' % name.replace(".", "-"),
+                          text, name)
+            self.assertIn('clipPath id="plate-%s-clip"' % name.replace(".", "-"), text, name)
 
     def test_a_white_glyph_stays_readable_on_every_hue(self):
         def luminance(colour):

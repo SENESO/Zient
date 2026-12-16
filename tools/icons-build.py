@@ -102,6 +102,14 @@ APP_PHOSPHOR = {name: glyph for name, (glyph, _, _) in APPS.items()}
 
 
 def render_app(name, glyph, light, dark):
+    # The six that are objects rather than glyphs on a plate: the composition is
+    # in tools/appobjects.py, with the macOS parent for each job named there.
+    import appobjects
+    if name in appobjects.OBJECTS:
+        plate_light, plate_dark = appobjects.PLATES[name]
+        return iconplate.render_object(plate_light, plate_dark,
+                                       appobjects.OBJECTS[name](), name,
+                                       "plate-%s" % name.replace(".", "-"))
     if glyph == "logo":
         return iconplate.render(light, dark, LOGO, APP_LOGO_BOX, name,
                                 "plate-%s" % name.replace(".", "-"))
