@@ -208,10 +208,11 @@ def spec_table():
         rotation, why = ROTATIONS[label]
         # docs/icon-spec.md section 1: the larger axis is the frame at
         # 0.875 of the tile, the smaller is at least 0.80 of it.
-        big, small = max(got["w"], got["h"]), min(got["w"], got["h"])
         # The aspect floor is Apple's own Notes, 0.955 / 0.824 = 0.86.
-        # 0.03 rather than 0.02: the silhouette clip trims up to 2 px at 512.
-        footprint_ok = abs(big - 0.875) <= 0.03 and small >= 0.84 * big
+        # Both axes, 0.005: the same rounded rectangle at the same size on every
+        # icon, which is what Apple's set does and what the user asked for. The
+        # clip trims a pixel, so the tolerance is not zero.
+        footprint_ok = abs(got["w"] - 0.875) <= 0.005 and abs(got["h"] - 0.875) <= 0.005
         perspective_ok = rotation == 0 or label in FRONT_FACING_EXCEPTIONS
         outside, worst = ink_outside_frame(name)
         rows.append({"label": label, "name": name, "footprint": (got["w"], got["h"]),

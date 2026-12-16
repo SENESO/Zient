@@ -57,6 +57,15 @@ def main(argv=None):
     parser.add_argument("--check", action="store_true")
     args = parser.parse_args(argv)
     sys.path.insert(0, str(ROOT / "tools"))
+    import os
+    import subprocess as sp
+
+    if args.measure:
+        # Measure the drawing *before* the fit: the table holds the drawing's own
+        # ink box, and the fit is computed from it. Measuring the fitted output
+        # would write the target into the table and the fit would then do nothing.
+        sp.run([sys.executable, str(ROOT / "tools/icons-build.py")],
+               env=dict(os.environ, ZIENT_ICON_NO_FIT="1"), check=True, capture_output=True)
     got = {}
     for name in names():
         box = measure(name)
@@ -71,6 +80,9 @@ def main(argv=None):
     if args.measure:
         TABLE.write_text(json.dumps(got, indent=2, sort_keys=True) + "\n")
         print("wrote", TABLE)
+        # and put the tree back with the fit applied
+        sp.run([sys.executable, str(ROOT / "tools/icons-build.py")], check=True, capture_output=True)
+        print("rebuilt with the fit")
         return 0
     if args.check:
         bad = [n for n, b in got.items() if abs(max(b["w"], b["h"]) - TARGET) > TOLERANCE]

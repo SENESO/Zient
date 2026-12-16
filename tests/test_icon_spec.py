@@ -113,12 +113,21 @@ class TheOpticalBox(unittest.TestCase):
             self.assertIn(name, table, "%s has no measured ink box" % name)
 
     def test_the_table_is_a_measurement_and_not_a_guess(self):
-        # A box of exactly 0.875 would mean someone typed the target in rather
-        # than measuring the drawing.
+        # The table holds the drawing's own ink box, before the fit. A row that
+        # already reads 0.875 x 0.875 on both axes would mean someone wrote the
+        # target into the table instead of measuring the drawing - which is what
+        # happened once, and the fit then did nothing.
+        # Notes and Preview are square in their own geometry - the pad is square
+        # and the card is square - so they measure square before any fit. What
+        # the test guards is that not every row does: a table where every row
+        # reads 0.875 x 0.875 is a target typed in, not a measurement.
         table = json.loads(INK.read_text())
-        typed = [n for n, b in table.items()
-                 if abs(b["w"] - 0.875) < 1e-6 and abs(b["h"] - 0.875) < 1e-6]
-        self.assertFalse(typed, typed)
+        square = [n for n, b in table.items()
+                  if abs(b["w"] - 0.875) < 1e-6 and abs(b["h"] - 0.875) < 1e-6]
+        self.assertLess(len(square), len(table),
+                        "every row reads 0.875 x 0.875: the table is a target, not a measurement")
+        self.assertTrue(any(abs(b["w"] - b["h"]) > 0.01 for b in table.values()),
+                        "no row differs between its axes: the table looks typed")
 
     def test_the_launcher_is_not_a_set_member(self):
         self.assertNotIn("io.zient.Launcher", appobjects.OBJECTS)

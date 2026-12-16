@@ -58,10 +58,17 @@ def ink_fit(name, parts):
     if not box:
         return parts
     canvas = 1024.0
-    scale = 0.875 / max(box["w"], box["h"])
+    # Both axes, not the larger one: docs/icon-spec.md section 1 asks for
+    # 0.875 x 0.875 on every icon, plate or object, because in Apple's set every
+    # icon occupies the same rounded rectangle at the same size. A drawing whose
+    # own proportions are not square is adjusted in its own geometry (Notes' pad
+    # was) rather than left short here.
+    fix = box.get("fix", {"sx": 1.0, "sy": 1.0})
+    sx = 0.875 / box["w"] * fix["sx"]
+    sy = 0.875 / box["h"] * fix["sy"]
     cx, cy = box["cx"] * canvas, box["cy"] * canvas
-    return ('<g transform="translate(%.2f,%.2f) scale(%.5f) translate(%.2f,%.2f)">%s</g>'
-            % (canvas / 2.0, canvas / 2.0, scale, -cx, -cy, parts))
+    return ('<g transform="translate(%.2f,%.2f) scale(%.5f,%.5f) translate(%.2f,%.2f)">%s</g>'
+            % (canvas / 2.0, canvas / 2.0, sx, sy, -cx, -cy, parts))
 OUT = ROOT / "mkosi.extra/usr/share/icons/Zient"
 GRID = 16
 # The sizes mask-app-icons.py writes the masked third-party icons at.

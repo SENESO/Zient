@@ -121,35 +121,47 @@ DEFS = _defs()
 def notes():
     """Notes: the pad itself. macOS parent: Notes, measured.
 
-    Measured off macOS's own Notes icon (File:Apple Notes (macOS).png, 380 px
-    canvas): the artwork spans 0.845 of the canvas across and 0.982 down, with
-    margins 0.079 left, 0.005 top, 0.076 right and 0.013 bottom. The pad is its
-    own rounded body, radius 44, so nothing is clipped; the binding is the only
-    yellow in the icon; the paper is near white; there is no pencil, because the
-    reference has none.
+    Measured off macOS's own Notes icon (File:Apple Notes (macOS).png, 380 px):
+    the artwork spans 0.824 x 0.955 of its canvas with a top edge at 1.9 degrees,
+    and the pad is the icon - there is no plate behind it and no margin of ours.
+
+    docs/icon-spec.md section 1 asks every icon to measure 0.875 x 0.875, the
+    same rounded rectangle as the plates, so the pad is drawn square in its own
+    geometry rather than being stretched into a square by the fit: a pad 940
+    units on a side, the binding across its top, the holes under the binding and
+    the ruled lines below them.
     """
+    x0, y0, side = 42.0, 42.0, 940.0
+    radius = BODY_RADIUS
     parts = []
-    # Apple's own pad is tilted: measured off File:Apple Notes (macOS).png, the
-    # top edge runs at -0.0336, which is 1.9 degrees. That is the reference's
-    # angle and not ours, so it stays, and docs/icon-spec.md lists it as the one
-    # exception to front-facing with the number. The fit to the frame happens
-    # once, for every object, in icons-build.py.
-    parts.append('<g transform="rotate(-1.9 512 512)">')
+    # Apple's own pad is tilted 1.9 degrees. It is not kept: docs/icon-spec.md
+    # section 1 asks every icon to measure 0.875 x 0.875, and a tilted pad clipped
+    # to the frame's silhouette comes out 0.766 wide, so the tilt costs the size
+    # that makes the set read as one. The measurement stays in the inventory as
+    # what the reference does.
+    parts.append('<g>')
     parts.append('<g filter="url(#obj-drop)">')
-    parts.append('<rect x="82" y="8" width="860" height="1008" rx="44" fill="url(#obj-paper)"/>')
+    parts.append('<rect x="%.1f" y="%.1f" width="%.1f" height="%.1f" rx="%d" '
+                 'fill="url(#obj-paper)"/>' % (x0, y0, side, side, radius))
     parts.append('</g>')
-    parts.append('<path d="M82,52 a44,44 0 0 1 44,-44 h772 a44,44 0 0 1 44,44 v140 '
-                 'h-860 Z" fill="url(#obj-binding)"/>')
-    parts.append('<rect x="82" y="192" width="860" height="9" fill="#C9A227" opacity="0.45"/>')
-    for index in range(42):
-        parts.append('<circle cx="%.1f" cy="170" r="4.6" fill="#FFFFFF" opacity="0.6"/>'
-                     % (116 + index * (792 / 41.0)))
-    for index in range(11):
-        y = 262 + index * 66
-        parts.append('<rect x="126" y="%d" width="772" height="7" rx="3.5" fill="#9AA3AF" '
-                     'opacity="0.6"/>' % y)
-    parts.append('<rect x="86" y="200" width="12" height="800" fill="#FFFFFF" opacity="0.5"/>')
-    parts.append('<rect x="918" y="200" width="18" height="800" fill="#000000" opacity="0.07"/>')
+    # The binding: a band across the top with the pad's own top corners.
+    parts.append('<path d="M%.1f,%.1f a%d,%d 0 0 1 %d,-%d h%.1f a%d,%d 0 0 1 %d,%d v160 '
+                 'h-%.1f Z" fill="url(#obj-binding)"/>'
+                 % (x0, y0 + radius, radius, radius, radius, radius,
+                    side - 2 * radius, radius, radius, radius, radius, side))
+    parts.append('<rect x="%.1f" y="%.1f" width="%.1f" height="9" fill="#C9A227" opacity="0.45"/>'
+                 % (x0, y0 + 160, side))
+    for index in range(40):
+        parts.append('<circle cx="%.1f" cy="%.1f" r="4.6" fill="#FFFFFF" opacity="0.6"/>'
+                     % (x0 + 34 + index * ((side - 68) / 39.0), y0 + 140))
+    for index in range(8):
+        parts.append('<rect x="%.1f" y="%.1f" width="%.1f" height="8" rx="4" '
+                     'fill="#9AA3AF" opacity="0.6"/>'
+                     % (x0 + 64, y0 + 232 + index * 84, side - 128))
+    parts.append('<rect x="%.1f" y="%.1f" width="12" height="%.1f" fill="#FFFFFF" opacity="0.5"/>'
+                 % (x0 + 4, y0 + 168, side - 180))
+    parts.append('<rect x="%.1f" y="%.1f" width="18" height="%.1f" fill="#000000" opacity="0.07"/>'
+                 % (x0 + side - 24, y0 + 168, side - 180))
     parts.append('</g>')
     return "".join(parts)
 
@@ -302,9 +314,11 @@ def backup():
     parts.append('<path d="M512,540 L636,600" stroke="#2E3238" stroke-width="26" '
                  'stroke-linecap="round"/>')
     parts.append('<circle cx="512" cy="540" r="26" fill="#2E3238"/>')
-    parts.append('<path d="M300,240 A300,300 0 0 0 200,420" stroke="#7C5CE0" stroke-width="38" '
+    # The arrow sits on the bezel, inside the frame's silhouette: drawn outside
+    # it, the clip cut its head off and the icon measured 0.844 tall.
+    parts.append('<path d="M330,286 A286,286 0 0 0 236,452" stroke="#7C5CE0" stroke-width="34" '
                  'stroke-linecap="round" fill="none"/>')
-    parts.append('<path d="M300,240 l-104,28 l24,-106 Z" fill="#7C5CE0"/>')
+    parts.append('<path d="M330,286 l-96,20 l28,-96 Z" fill="#7C5CE0"/>')
     return "".join(parts)
 
 
