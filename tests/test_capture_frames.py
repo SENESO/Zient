@@ -266,6 +266,28 @@ class ThePublishedFrameIsMeasured(unittest.TestCase):
         path.write_bytes(b"P6\n%d %d\n255\n" % (WIDTH, HEIGHT) + pixels)
         return path
 
+    def write_png(self, name, pixels):
+        # The frames the capture publishes are PNGs: the monitor writes PPM and
+        # vm-screenshot.sh converts it, so this is the format the check has to
+        # read. Run 262 failed on "not a binary PPM" before this existed.
+        import struct
+        import zlib
+
+        def chunk(kind, body):
+            return (struct.pack(">I", len(body)) + kind + body
+                    + struct.pack(">I", zlib.crc32(kind + body) & 0xffffffff))
+
+        stride = WIDTH * 3
+        raw = b"".join(b"\x00" + pixels[row * stride:(row + 1) * stride]
+                       for row in range(HEIGHT))
+        png = (b"\x89PNG\r\n\x1a\n"
+               + chunk(b"IHDR", struct.pack(">IIBBBBB", WIDTH, HEIGHT, 8, 2, 0, 0, 0))
+               + chunk(b"IDAT", zlib.compress(raw, 6))
+               + chunk(b"IEND", b""))
+        path = self.dir / name
+        path.write_bytes(png)
+        return path
+
     def measure(self, path, *args):
         return subprocess.run(
             [sys.executable, str(FRAME_DIFF), "--frame", str(path),
@@ -298,3 +320,25 @@ class ThePublishedFrameIsMeasured(unittest.TestCase):
         capture = self.CAPTURE.read_text(encoding="utf-8")
         self.assertIn('--frame "$OUT_DIR/app-grid.png"', capture)
         self.assertIn(".grid-empty", capture)
+
+    def test_the_published_png_is_read_the_same_as_the_ppm(self):
+        # Run 262: the capture passed app-grid.png, which is a PNG, to a reader
+        # that only knew PPM, and the check failed a frame that was fine. The
+        # same pixels have to give the same verdict in either format.
+        blocks = [((x, y, x + 8, y + 8), b"\xff\xff\xff")
+                  for x in range(24, 176, 16) for y in range(24, 96, 16)]
+        drawn_ppm = self.write("drawn.ppm", frame(blocks))
+        drawn_png = self.write_png("drawn.png", frame(blocks))
+        smooth_png = self.write_png("smooth.png", frame([]))
+        ppm = self.measure(drawn_ppm, "--edges-min", "2")
+        png = self.measure(drawn_png, "--edges-min", "2")
+        self.assertEqual(0, png.returncode, png.stdout + png.stderr)
+        self.assertEqual(ppm.stdout, png.stdout)
+        empty = self.measure(smooth_png, "--edges-min", "2")
+        self.assertEqual(1, empty.returncode, empty.stdout + empty.stderr)
+
+    def test_a_frame_that_is_neither_format_fails_rather_than_passes(self):
+        broken = self.dir / "broken.png"
+        broken.write_bytes(b"not a picture at all")
+        result = self.measure(broken, "--edges-min", "2")
+        self.assertEqual(2, result.returncode, result.stdout + result.stderr)
