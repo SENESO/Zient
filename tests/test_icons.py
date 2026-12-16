@@ -222,13 +222,16 @@ class TheAppIcons(unittest.TestCase):
     def test_a_bare_object_carries_no_plate(self):
         # The user settled it: the natural one is not in the middle of a plate.
         # An object icon is the object, drawn on the canvas; only the apps whose
-        # macOS icon really is a plate get a plate.
+        # macOS icon really is a plate get a plate. What a bare object does carry
+        # is the frame's own silhouette as a clip, so nothing crosses it - that is
+        # docs/icon-spec.md section 1, and it is not a plate: there is no plate
+        # gradient and no plate rect behind the drawing.
         import appobjects
         for name in appobjects.OBJECTS:
             text = (self.APPS_DIR / (name + ".svg")).read_text(encoding="utf-8")
-            self.assertNotIn("clipPath", text, name)
             self.assertNotIn('id="plate-', text, name)
-            self.assertIn("obj-paper", text, name)
+            self.assertEqual(text.count("<clipPath "), 1, name)
+            self.assertIn('id="frame-clip"', text, name)
 
     def test_a_white_glyph_stays_readable_on_every_hue(self):
         def luminance(colour):

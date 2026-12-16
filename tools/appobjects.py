@@ -193,11 +193,16 @@ def preview():
                      x0 + inset, x0 + inset + photo))
     parts.append('<circle cx="%.1f" cy="%.1f" r="%.1f" fill="#FFF3BE"/>'
                  % (x0 + inset + photo * 0.80, x0 + inset + photo * 0.18, frame * 0.062))
-    loupe_x = x0 + frame * 0.70
-    loupe_y = x0 + frame * 0.72
-    loupe_r = frame * 0.185
+    # The loupe sits inside the card, glass and handle both: the card is the
+    # frame and nothing may cross its silhouette. Measured against the frame's
+    # bottom-right corner - centre (x0 + frame - R, x0 + frame - R), radius R -
+    # the glass ends 7 units inside the card's edge and the handle's rounded tip
+    # stays 117 units inside the corner's arc.
+    loupe_x = x0 + frame * 0.62
+    loupe_y = x0 + frame * 0.62
+    loupe_r = frame * 0.145
     parts.append('<circle cx="%.1f" cy="%.1f" r="%.1f" fill="#000000" opacity="0.22"/>'
-                 % (loupe_x + frame * 0.012, loupe_y + frame * 0.016, loupe_r))
+                 % (loupe_x + frame * 0.010, loupe_y + frame * 0.013, loupe_r))
     parts.append('<circle cx="%.1f" cy="%.1f" r="%.1f" fill="url(#obj-metal)"/>'
                  % (loupe_x, loupe_y, loupe_r))
     parts.append('<circle cx="%.1f" cy="%.1f" r="%.1f" fill="#CFE4F2"/>'
@@ -207,11 +212,12 @@ def preview():
     parts.append('<path d="M%.1f,%.1f A%.1f,%.1f 0 0 1 %.1f,%.1f" stroke="#FFFFFF" '
                  'stroke-width="%.1f" stroke-linecap="round" fill="none" opacity="0.9"/>'
                  % (loupe_x - loupe_r * 0.45, loupe_y - loupe_r * 0.45, loupe_r * 0.6, loupe_r * 0.6,
-                    loupe_x + loupe_r * 0.05, loupe_y - loupe_r * 0.66, frame * 0.016))
+                    loupe_x + loupe_r * 0.05, loupe_y - loupe_r * 0.66, frame * 0.014))
+    # The handle: short, round-capped, and it ends inside the corner's arc.
     parts.append('<path d="M%.1f,%.1f L%.1f,%.1f" stroke="url(#obj-metal)" stroke-width="%.1f" '
                  'stroke-linecap="round"/>' % (
-                     loupe_x + loupe_r * 0.72, loupe_y + loupe_r * 0.72,
-                     loupe_x + loupe_r * 1.36, loupe_y + loupe_r * 1.36, frame * 0.052))
+                     loupe_x + loupe_r * 0.62, loupe_y + loupe_r * 0.62,
+                     loupe_x + loupe_r * 1.28, loupe_y + loupe_r * 1.28, frame * 0.046))
     return "".join(parts)
 
 

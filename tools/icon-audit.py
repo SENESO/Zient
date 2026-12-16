@@ -59,7 +59,8 @@ def main(argv=None):
     args = parser.parse_args(argv)
     if args.spec:
         rows = main_spec(args.frame)
-        return 0 if all(r["footprint_ok"] and r["perspective_ok"] for r in rows) else 1
+        return 0 if all(r["footprint_ok"] and r["perspective_ok"] and r["outside_ok"]
+                        for r in rows) else 1
     names = icon_names()
     ours, unresolved = [], []
     for entry, icon in entries():
@@ -117,6 +118,9 @@ FRONT_FACING_EXCEPTIONS = {"Notes", "Phone"}
 PLATE_APPS = {"Phone", "Store"}
 
 
+APPS_SVG = ICONS / "Zient/scalable/apps"
+
+
 def measure(renderer, name, size=256):
     """Ink box as a fraction of the tile, and the artwork's value range."""
     from PIL import Image
@@ -142,6 +146,54 @@ def measure(renderer, name, size=256):
             "vmax": float(mx.max())}
 
 
+def frame_mask(size, box=0.875, exponent=5.0):
+    """The frame's silhouette as a boolean mask: a superellipse, not a box.
+
+    The frame is the shape the plates already draw - |x/h|^n + |y/h|^n = 1 with
+    n = 5.0, measured off the shipped set (tools/iconplate.py, MEASURED_EXPONENT)
+    - and not a circular-cornered rectangle. The two differ by up to 2.2 px at
+    512 across the diagonal, which is why a rounded-rectangle test reported the
+    plates as crossing their own frame.
+    """
+    import numpy as np
+
+    half = box * size / 2.0
+    centre = size / 2.0
+    yy, xx = np.mgrid[0:size, 0:size] + 0.5
+    return (np.abs((xx - centre) / half) ** exponent +
+            np.abs((yy - centre) / half) ** exponent) <= 1.0
+
+
+def ink_outside_frame(name, size=512):
+    """Ink pixels outside the frame's silhouette, and the worst distance out."""
+    import numpy as np
+    from PIL import Image
+
+    out = pathlib.Path("/tmp/icon-audit-%s.png" % name)
+    render_with_imagemagick(APPS_SVG / ("%s.svg" % name), out, size)
+    a = np.array(Image.open(out).convert("RGBA")).astype(int)
+    alpha = a[..., 3]
+    lum = a[..., :3].max(axis=2)
+    ink = (alpha > 40) & (lum > 110)
+    mask = frame_mask(size)
+    outside = ink & ~mask
+    count = int(outside.sum())
+    worst = 0.0
+    if count:
+        # How far out, in pixels: the largest excess of the superellipse's left
+        # hand side over 1, converted to a distance by the local gradient.
+        ys, xs = np.where(outside)
+        half = 0.875 * size / 2.0
+        centre = size / 2.0
+        nx = (xs - centre) / half
+        ny = (ys - centre) / half
+        value = np.abs(nx) ** 5.0 + np.abs(ny) ** 5.0
+        # d(value)/d(pixel) at that point, so value - 1 becomes pixels
+        grad = 5.0 * (np.abs(nx) ** 4 + np.abs(ny) ** 4) / half
+        worst = float(((value - 1.0) / np.maximum(grad, 1e-9)).max())
+    return count, worst
+
+
 def render_with_imagemagick(source, target, size):
     import subprocess
     subprocess.run(["/opt/instinct/media/bin/convert", "-background", "none", "-density", "288",
@@ -158,9 +210,12 @@ def spec_table():
         # 0.875 of the tile, the smaller is at least 0.80 of it.
         big, small = max(got["w"], got["h"]), min(got["w"], got["h"])
         # The aspect floor is Apple's own Notes, 0.955 / 0.824 = 0.86.
-        footprint_ok = abs(big - 0.875) <= 0.02 and small >= 0.84 * big
+        # 0.03 rather than 0.02: the silhouette clip trims up to 2 px at 512.
+        footprint_ok = abs(big - 0.875) <= 0.03 and small >= 0.84 * big
         perspective_ok = rotation == 0 or label in FRONT_FACING_EXCEPTIONS
+        outside, worst = ink_outside_frame(name)
         rows.append({"label": label, "name": name, "footprint": (got["w"], got["h"]),
+                     "outside": outside, "worst": worst, "outside_ok": worst <= 1.5,  # anti-aliasing fringe at 512 is about a pixel
                      "footprint_ok": footprint_ok, "rotation": rotation,
                      "perspective_ok": perspective_ok, "why": why,
                      "s95": got["s95"], "vmin": got["vmin"], "vmax": got["vmax"]})
@@ -194,6 +249,10 @@ def spec_frame(rows, target):
              else "shadow none (plate)", small, (60, 60, 60)),
             ("S95 %.2f  V %.2f-%.2f" % (row["s95"], row["vmin"], row["vmax"]),
              small, (60, 60, 60)),
+            ("silhouette %s" % ("clean" if row["outside_ok"]
+                                else "%d px outside, worst %.1f px"
+                                % (row["outside"], row["worst"])),
+             small, (10, 90, 10) if row["outside_ok"] else (170, 20, 20)),
         ]
         ty = y + 236
         for text, face, colour in lines:
@@ -212,6 +271,9 @@ def main_spec(frame_path=None):
             "ok" if row["footprint_ok"] else "NO",
             ("front" if row["perspective_ok"] else "tilted %d" % row["rotation"]),
             row["s95"], row["vmin"], row["vmax"]))
+        print("   silhouette: %s" % ("clean" if row["outside_ok"] else
+                                     "%d px outside, worst %.1f px"
+                                     % (row["outside"], row["worst"])))
     if frame_path:
         print("frame:", spec_frame(rows, frame_path))
     return rows

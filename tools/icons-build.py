@@ -20,6 +20,23 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 INK_TABLE = pathlib.Path(__file__).resolve().parent / "icon-ink.json"
 
 
+def frame_clip(parts):
+    """Clip a bare object to the frame's silhouette, not to its bounding box.
+
+    docs/icon-spec.md section 1: an icon fills the frame, which is the shape the
+    plates draw - a superellipse at exponent 5.0 (tools/iconplate.py) - and not a
+    circular-cornered rectangle. The two differ by up to 3 px at 512 between the
+    corner and the diagonal, so a clip built from a rounded rectangle lets ink
+    outside the shape the audit tests against. This uses the plate's own outline.
+    """
+    side = int(round(0.875 * iconplate.CANVAS))
+    x0 = (iconplate.CANVAS - side) // 2
+    path = iconplate.squircle(size=side)
+    return ('<defs><clipPath id="frame-clip" clipPathUnits="userSpaceOnUse">'
+            '<path d="%s" transform="translate(%d,%d)"/></clipPath></defs>'
+            '<g clip-path="url(#frame-clip)">%s</g>' % (path, x0, x0, parts))
+
+
 def ink_fit(name, parts):
     """Place a bare object's drawing so its ink box fills the frame.
 
@@ -147,7 +164,7 @@ def render_app(name, glyph, light, dark):
         # parent's own extent, and check_fit() fails the build if the silhouette
         # reaches the canvas edge and would be clipped.
         appobjects.check_fit(name)
-        return iconplate.render_bare(ink_fit(name, appobjects.OBJECTS[name]()),
+        return iconplate.render_bare(frame_clip(ink_fit(name, appobjects.OBJECTS[name]())),
                                      name, appobjects.DEFS)
     if glyph == "logo":
         return iconplate.render(light, dark, LOGO, APP_LOGO_BOX, name,
