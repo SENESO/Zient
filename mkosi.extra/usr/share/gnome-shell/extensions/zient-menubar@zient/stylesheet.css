@@ -149,9 +149,10 @@
 
 #panel .popup-menu-item,
 .popup-menu-item {
-  /* 24 in all: 5 of padding above and below a 12px line is 22 to 23, which is
-     as close as padding gets without pinning a height the theme can override. */
-  padding: 5px 16px;
+  /* Run 236 measured the row at 30.5 with 5 of padding, so the line and the
+     padding are 30.5 between them: 2 each side puts the row at 24.5, which is
+     the reference's 24. */
+  padding: 2px 16px;
   border-radius: 6px;
   /* Full strength, not the shell's dimmed menu grey: on a dark panel the
      reference's near-black ink is near-white, and the thing that must match is
@@ -159,8 +160,36 @@
   color: #ffffff;
 }
 
+/* Run 236's frame showed the ink still at 123 grey and no highlight on the
+ * hovered item, and the reason is the selectors: the shell marks the item under
+ * the pointer with the `selected` pseudo-class, not `active` (popupMenu.js line
+ * 208), and the ink is drawn by the item's label child rather than by the item
+ * itself. Both are named here. */
+#panel .popup-menu-item StLabel,
+.popup-menu-item StLabel {
+  color: #ffffff;
+}
+
+#panel .popup-menu-item:selected,
+.popup-menu-item:selected,
+#panel .popup-menu-item:active,
+.popup-menu-item:active,
+#panel .popup-menu-item:hover,
+.popup-menu-item:hover {
+  /* The reference's highlight is the system accent, opaque over the panel. */
+  background-color: rgba(0, 122, 255, 0.92);
+  color: #ffffff;
+}
+
+#panel .popup-menu-item:selected StLabel,
+.popup-menu-item:selected StLabel {
+  color: #ffffff;
+}
+
 #panel .popup-menu-item:insensitive,
-.popup-menu-item:insensitive {
+.popup-menu-item:insensitive,
+#panel .popup-menu-item:insensitive StLabel,
+.popup-menu-item:insensitive StLabel {
   /* The reference's disabled ink is about 45% of the enabled ink over its panel. */
   color: rgba(255, 255, 255, 0.45);
 }
