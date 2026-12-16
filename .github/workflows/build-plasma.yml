@@ -126,9 +126,19 @@ jobs:
       # ci-results whether or not a frame was taken.
       - name: Publish the frames and the build tail to ci-results
         if: always()
+        env:
+          GH_TOKEN_FOR_PUSH: ${{ secrets.GITHUB_TOKEN }}
         run: |
           set -eu
-          url="https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+          # Not GITHUB_TOKEN as a bare variable: run 49812132829's publish step
+          # died on "GITHUB_TOKEN: unbound variable" under set -u, so the one run
+          # whose tail mattered published nothing. The token comes in as an env
+          # var the step can see, and is checked before it is used.
+          if [ -z "${GH_TOKEN_FOR_PUSH:-}" ]; then
+            printf '::error::no token to push with; the build tail stays in this log\n'
+            exit 1
+          fi
+          url="https://x-access-token:${GH_TOKEN_FOR_PUSH}@github.com/${GITHUB_REPOSITORY}.git"
           rm -rf /tmp/ci-results
           git clone -q --depth 1 --branch ci-results "$url" /tmp/ci-results
           published=0
