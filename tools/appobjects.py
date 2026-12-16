@@ -22,70 +22,95 @@ docs/icons-inventory.md. Only Notes has a parent that was measured off the
 artwork; the other rows say plainly that their proportions are ours.
 """
 
-LIGHT = (240, 140, 260)
+# One light for the whole set. In SVG coordinates (x right, y down) the light
+# sits up and to the left at 45 degrees, which is 225 degrees, and everything
+# below is derived from it: every body gradient runs along that axis from the lit
+# side to the shaded side, the specular point light is on the same line, and the
+# shadow falls the opposite way at 45 degrees. docs/icon-spec.md carries the
+# numbers and tests/test_icon_spec.py holds the generated files to them.
+LIGHT_ANGLE = 225
+LIGHT = (154, 154, 256)          # x, y, z on the 1024 canvas: 45 degrees, up-left
 
-DEFS = """
-  <linearGradient id="obj-paper" x1="0" y1="0" x2="0.25" y2="1">
-    <stop offset="0" stop-color="#FFFFFF"/>
-    <stop offset="0.62" stop-color="#FBFBF9"/>
-    <stop offset="1" stop-color="#EDEBE4"/>
-  </linearGradient>
-  <linearGradient id="obj-binding" x1="0" y1="0" x2="0.1" y2="1">
-    <stop offset="0" stop-color="#FFE98C"/>
-    <stop offset="0.42" stop-color="#FFDE5C"/>
-    <stop offset="1" stop-color="#E8B81B"/>
-  </linearGradient>
-  <linearGradient id="obj-metal" x1="0" y1="0" x2="0.2" y2="1">
-    <stop offset="0" stop-color="#F2F5F8"/>
-    <stop offset="0.45" stop-color="#C2CAD3"/>
-    <stop offset="1" stop-color="#8E979F"/>
-  </linearGradient>
-  <linearGradient id="obj-blue" x1="0" y1="0" x2="0.2" y2="1">
-    <stop offset="0" stop-color="#8FC0F5"/>
-    <stop offset="0.45" stop-color="#3E86E8"/>
-    <stop offset="1" stop-color="#1B5BB8"/>
-  </linearGradient>
-  <linearGradient id="obj-body" x1="0" y1="0" x2="0.25" y2="1">
-    <stop offset="0" stop-color="#6E767F"/>
-    <stop offset="0.5" stop-color="#4A5058"/>
-    <stop offset="1" stop-color="#2C3137"/>
-  </linearGradient>
-  <linearGradient id="obj-cardboard" x1="0" y1="0" x2="0.2" y2="1">
-    <stop offset="0" stop-color="#D8B183"/>
-    <stop offset="0.55" stop-color="#B98A5A"/>
-    <stop offset="1" stop-color="#8E6540"/>
-  </linearGradient>
-  <linearGradient id="obj-card1" x1="0" y1="0" x2="0.15" y2="1">
-    <stop offset="0" stop-color="#B9A8F2"/>
-    <stop offset="1" stop-color="#6C5ACB"/>
-  </linearGradient>
-  <linearGradient id="obj-card2" x1="0" y1="0" x2="0.15" y2="1">
-    <stop offset="0" stop-color="#A9B6F0"/>
-    <stop offset="1" stop-color="#5566C4"/>
-  </linearGradient>
-  <linearGradient id="obj-card3" x1="0" y1="0" x2="0.15" y2="1">
-    <stop offset="0" stop-color="#9FCDF2"/>
-    <stop offset="1" stop-color="#3F82C9"/>
-  </linearGradient>
-  <filter id="obj-drop" x="-30%" y="-30%" width="180%" height="180%">
-    <feGaussianBlur in="SourceAlpha" stdDeviation="18" result="blur"/>
-    <feOffset in="blur" dx="8" dy="20" result="off"/>
-    <feComponentTransfer in="off" result="shade">
-      <feFuncA type="linear" slope="0.42"/>
-    </feComponentTransfer>
-    <feMerge><feMergeNode in="shade"/><feMergeNode in="SourceGraphic"/></feMerge>
-  </filter>
-  <filter id="obj-sheen" x="-25%" y="-25%" width="150%" height="150%">
-    <feGaussianBlur in="SourceAlpha" stdDeviation="4" result="blur"/>
-    <feSpecularLighting in="blur" surfaceScale="3" specularConstant="1.0"
-                        specularExponent="42" lighting-color="#FFF6E4" result="spec">
-      <fePointLight x="200" y="120" z="200"/>
-    </feSpecularLighting>
-    <feComposite in="spec" in2="SourceAlpha" operator="in" result="specclip"/>
-    <feComposite in="SourceGraphic" in2="specclip" operator="arithmetic"
-                 k1="0" k2="1" k3="0.45" k4="0"/>
-  </filter>
-"""
+SHADOW = {"dx": 14, "dy": 14, "blur": 18, "opacity": 0.42}
+
+BODY_RADIUS = 44                 # of the 1024 canvas, 4.3%
+PLATE_RADIUS = 0.228             # of the plate's side, measured off the set
+OPTICAL_BOX = 0.875              # ink bounding box, of the tile, both axes
+
+# The four materials. A part picks one and a base colour; the stops are the
+# material's, not the part's, which is what stops each icon inventing its own
+# gloss level. lighten/darken are fractions mixed with white and black.
+MATERIALS = {
+    "matte": {"lit": 0.14, "mid": 0.55, "shade": 0.20, "specular": 0.0, "exponent": 42},
+    "gloss": {"lit": 0.34, "mid": 0.45, "shade": 0.26, "specular": 0.45, "exponent": 42},
+    "metal": {"lit": 0.52, "mid": 0.50, "shade": 0.38, "specular": 0.60, "exponent": 60},
+    "glass": {"lit": 0.46, "mid": 0.30, "shade": 0.30, "specular": 0.50, "exponent": 30},
+}
+
+# Every gradient in the set, as (material, base colour). The id is what the
+# object functions reference; nothing here is a colour chosen by eye.
+GRADIENTS = {
+    "obj-paper": ("matte", "#FFFFFF"),
+    "obj-binding": ("gloss", "#FFDE5C"),
+    "obj-metal": ("metal", "#C2CAD3"),
+    "obj-blue": ("gloss", "#3E86E8"),
+    "obj-body": ("matte", "#4A5058"),
+    "obj-cardboard": ("matte", "#B98A5A"),
+    "obj-card1": ("gloss", "#6C5ACB"),
+    "obj-card2": ("gloss", "#5566C4"),
+    "obj-card3": ("gloss", "#3F82C9"),
+    "obj-tag": ("matte", "#FFFFFF"),
+}
+
+
+def _mix(hex_colour, other, fraction):
+    r = int(hex_colour[1:3], 16)
+    g = int(hex_colour[3:5], 16)
+    b = int(hex_colour[5:7], 16)
+    o = int(other[1:3], 16), int(other[3:5], 16), int(other[5:7], 16)
+    out = [round(c + (t - c) * fraction) for c, t in zip((r, g, b), o)]
+    return "#%02X%02X%02X" % tuple(max(0, min(255, v)) for v in out)
+
+
+def _gradient(name, material, base):
+    rule = MATERIALS[material]
+    lit = _mix(base, "#FFFFFF", rule["lit"])
+    shade = _mix(base, "#000000", rule["shade"])
+    return ('  <linearGradient id="%s" x1="0" y1="0" x2="1" y2="1">\n'
+            '    <stop offset="0" stop-color="%s"/>\n'
+            '    <stop offset="%.2f" stop-color="%s"/>\n'
+            '    <stop offset="1" stop-color="%s"/>\n'
+            '  </linearGradient>\n' % (name, lit, rule["mid"], base, shade))
+
+
+def _defs():
+    out = []
+    for name, (material, base) in GRADIENTS.items():
+        out.append(_gradient(name, material, base))
+    out.append('  <filter id="obj-drop" x="-30%%" y="-30%%" width="180%%" height="180%%">\n'
+               '    <feGaussianBlur in="SourceAlpha" stdDeviation="%d" result="blur"/>\n'
+               '    <feOffset in="blur" dx="%d" dy="%d" result="off"/>\n'
+               '    <feComponentTransfer in="off" result="shade">\n'
+               '      <feFuncA type="linear" slope="%.2f"/>\n'
+               '    </feComponentTransfer>\n'
+               '    <feMerge><feMergeNode in="shade"/><feMergeNode in="SourceGraphic"/></feMerge>\n'
+               '  </filter>\n' % (SHADOW["blur"], SHADOW["dx"], SHADOW["dy"], SHADOW["opacity"]))
+    gloss = MATERIALS["gloss"]
+    out.append('  <filter id="obj-sheen" x="-25%%" y="-25%%" width="150%%" height="150%%">\n'
+               '    <feGaussianBlur in="SourceAlpha" stdDeviation="4" result="blur"/>\n'
+               '    <feSpecularLighting in="blur" surfaceScale="3" specularConstant="%.2f"\n'
+               '                        specularExponent="%d" lighting-color="#FFF6E4" result="spec">\n'
+               '      <fePointLight x="%d" y="%d" z="%d"/>\n'
+               '    </feSpecularLighting>\n'
+               '    <feComposite in="spec" in2="SourceAlpha" operator="in" result="specclip"/>\n'
+               '    <feComposite in="SourceGraphic" in2="specclip" operator="arithmetic"\n'
+               '                 k1="0" k2="1" k3="%.2f" k4="0"/>\n'
+               '  </filter>\n' % (gloss["specular"], gloss["exponent"],
+                                    LIGHT[0], LIGHT[1], LIGHT[2], gloss["specular"]))
+    return "".join(out)
+
+
+DEFS = _defs()
 
 
 def notes():
@@ -306,13 +331,13 @@ def launcher():
     for angle, shade in ((-30, "url(#obj-card2)"), (30, "url(#obj-card3)")):
         parts.append('<g transform="rotate(%d 512 880)">' % angle)
         parts.append('<g filter="url(#obj-drop)">')
-        parts.append('<rect x="322" y="196" width="380" height="676" rx="50" fill="%s"/>' % shade)
+        parts.append('<rect x="322" y="196" width="380" height="676" rx="44" fill="%s"/>' % shade)
         parts.append('</g>')
         parts.append('</g>')
     parts.append('<g filter="url(#obj-drop)">')
-    parts.append('<rect x="330" y="210" width="364" height="652" rx="46" fill="url(#obj-card1)"/>')
+    parts.append('<rect x="330" y="210" width="364" height="652" rx="44" fill="url(#obj-card1)"/>')
     parts.append('</g>')
-    parts.append('<rect x="330" y="210" width="364" height="652" rx="46" fill="none" '
+    parts.append('<rect x="330" y="210" width="364" height="652" rx="44" fill="none" '
                  'stroke="#FFFFFF" stroke-width="9" opacity="0.85"/>')
     for index in range(4):
         parts.append('<rect x="%d" y="%d" width="120" height="120" rx="30" fill="#FFFFFF" '
