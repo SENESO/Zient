@@ -43,6 +43,28 @@ class TheWindow(unittest.TestCase):
             self.assertIn(f"self.{name} =", self.source,
                           f"_visible reads self.{name}, which nothing assigns")
 
+    def test_the_window_has_no_titlebar(self):
+        # The reference's top edge is the search row: no header bar, no window
+        # buttons. Run 252 drew GTK's default header saying "Apps" with two of
+        # its three lights.
+        self.assertIn("set_decorated(False)", self.source)
+        self.assertNotIn("set_decorated(True)", self.source)
+
+    def test_a_name_is_never_truncated(self):
+        # "Color Profile ..." and "Language Su..." were ellipsized to the cell.
+        self.assertNotIn("set_ellipsize(3)", self.source)
+        self.assertIn("label.set_wrap(True)", self.source)
+
+    def test_a_settings_panel_is_not_an_application(self):
+        # The rule docs/apps-view-spec.md states, applied in code.
+        self.assertIn("PANEL_CATEGORIES", self.source)
+        self.assertIn("X-GNOME-Settings-Panel", self.source)
+        self.assertIn("NOT_IN_THE_APPS_VIEW", self.source)
+
+    def test_one_program_is_one_tile(self):
+        # Two entries both called "Screenshot" in run 252's grid.
+        self.assertIn("chosen[name] = app", self.source)
+
     def test_it_lists_the_applications_the_desktop_offers(self):
         # --list is the one path a test image can run: no display, no window.
         self.assertIn('if "--list" in args:', self.source)

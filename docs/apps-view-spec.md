@@ -71,3 +71,40 @@ The chip's corner radius is **not measured**. Its fill differs from the window's
 by about ten luminance units, and at that difference its corner curve cannot be
 separated from the window's own gradient; a number here would be a guess wearing
 a measurement's clothes.
+
+## What appears in the grid
+
+The reference lists applications. It does not list every desktop entry on the
+disk, and the two are not the same set: run 252's frame carried Backups, Color
+Profile, Language Support, Printers and KDE Connect beside Files and Notes, and
+two tiles both called "Screenshot".
+
+The rule, in the order it is applied:
+
+1. **A hidden entry is not an application.** `NoDisplay=true` and
+   `OnlyShowIn`/`NotShowIn` are the entry's own statement that it is reached
+   some other way, and `should_show()` already answers it.
+2. **A settings panel is not an application.** It is a page of the Settings
+   window with a desktop entry of its own. Recognised by the category the panel
+   carries (`Settings`, `X-GNOME-Settings-Panel`) or by the `-panel.desktop`
+   name every GNOME panel has.
+3. **An entry that exists to open one file is not an application.** Our own
+   package inspector, `io.zient.Files`, is the one on this system: it is reached
+   by double-clicking the package, not from a launcher. Each such exclusion is
+   named in the source with its reason; an entry added without one is a bug.
+4. **One program, one tile.** Two desktop entries can name the same program.
+   They are merged by display name, and where two claim the same name ours wins,
+   because ours is the one carrying the icon we ship.
+
+What is deliberately *not* a rule: Ubuntu's menu categories. `Utility` and
+`System` hold both applications and settings pages, which is how the five above
+reached the grid. The categories are used to exclude the panels that declare
+themselves panels, and for nothing else.
+
+## No window chrome
+
+The reference's window has no titlebar and no window buttons. Its top edge is
+the search row: glyph, chip, cursor, "...". A frame from run 252 drew a GTK
+header bar reading "Apps" with two of its three lights, which is the toolkit's
+default rather than anything the reference shows, so the window is undecorated
+and its rounding comes from its own content on a transparent surface.

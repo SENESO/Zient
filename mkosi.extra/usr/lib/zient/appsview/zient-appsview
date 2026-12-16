@@ -37,6 +37,44 @@ CORNER_OF_ICON = 0.47
 COLUMNS = 7
 
 
+# What is an application, written down rather than inherited.
+#
+# Run 252's grid carried Backups, Color Profile, Language Support, Printers and
+# KDE Connect beside Files and Notes, and two tiles both called "Screenshot".
+# Ubuntu's categories are not a definition of "application": a Settings panel
+# carries the same should_show() as a real app, and two desktop entries can name
+# one program. The reference's Apps view lists applications, so this is the rule
+# it lists them by, and docs/apps-view-spec.md says the same thing in words.
+#
+# A settings panel is not an application: it is a page of the Settings window,
+# and it is recognised by the category the panel itself carries or by the
+# -panel.desktop name every GNOME panel entry has.
+PANEL_CATEGORIES = ("Settings", "X-GNOME-Settings-Panel")
+
+# Entries that are applications by packaging and not by purpose. Each one is
+# here with its reason; an entry added without a reason is a bug.
+NOT_IN_THE_APPS_VIEW = {
+    # Our own package inspector: it opens one file and is reached by opening
+    # that file, not from a launcher.
+    "io.zient.Files.desktop": "opens a package you already double-clicked",
+    # A settings page with a desktop entry of its own.
+    "system-config-printer.desktop": "a settings page",
+    "gnome-language-selector.desktop": "a settings page",
+    "gnome-color-panel.desktop": "a settings page",
+}
+
+
+def _is_a_settings_panel(app):
+    """True for the shell's own control panels."""
+    app_id = app.get_id() or ""
+    categories = app.get_categories() or ""
+    if app_id in NOT_IN_THE_APPS_VIEW:
+        return True
+    if any(category in categories for category in PANEL_CATEGORIES):
+        return True
+    return app_id.endswith("-panel.desktop")
+
+
 def applications():
     """Every application the desktop offers, by name.
 
@@ -44,7 +82,20 @@ def applications():
     filtered by should_show() - which is what keeps a settings panel or a
     background service out of a launcher.
     """
-    apps = [app for app in Gio.AppInfo.get_all() if app.should_show()]
+    chosen = {}
+    for app in Gio.AppInfo.get_all():
+        if not app.should_show() or _is_a_settings_panel(app):
+            continue
+        # One program, one tile. Run 252 had two called "Screenshot": two
+        # desktop entries that resolve to the same program. Ours wins, because
+        # ours is the one with the icon we ship.
+        name = (app.get_display_name() or app.get_name() or "").strip().lower()
+        if not name:
+            continue
+        previous = chosen.get(name)
+        if previous is None or (app.get_id() or "").startswith("io.zient."):
+            chosen[name] = app
+    apps = list(chosen.values())
     apps.sort(key=lambda app: (app.get_display_name() or app.get_name() or "").lower())
     return apps
 
@@ -81,9 +132,15 @@ class AppsView(Gtk.Application):
 class Window(Gtk.ApplicationWindow):
     def __init__(self, application):
         super().__init__(application=application)
-        self.set_decorated(True)
-        self.set_title("Apps")
-        self.set_resizable(False)
+        # No titlebar. Run 252's frame is why: the window drew with a GTK header
+        # bar across the top saying "Apps", a red and a yellow light and no
+        # green (set_resizable(False) is what hides the maximize button), and
+        # the reference's Apps view has no window chrome at all - the panel
+        # starts at the search row. The rounding comes from the content now, on
+        # a transparent window, so the corners are still the reference's.
+        self.set_decorated(False)
+        self.set_resizable(True)
+        self.set_default_size(self.window_width, round(self.window_width / WINDOW_ASPECT))
 
         display = Gdk.Display.get_default()
         monitor = display.get_monitors().get_item(0)
@@ -130,11 +187,12 @@ class Window(Gtk.ApplicationWindow):
 
     def _load_css(self):
         css = f"""
-        window.appsview {{
+        window.appsview {{ background-color: transparent; }}
+        .appsview-root {{
             background-color: rgba(28, 30, 38, 0.94);
             border-radius: {self.corner}px;
+            padding: {self.gap}px;
         }}
-        .appsview-root {{ padding: {self.gap}px; }}
         .appsview-search {{
             background-color: rgba(255,255,255,0.08);
             border-radius: {round(self.icon * 0.245) + 6}px;
@@ -248,8 +306,13 @@ class Window(Gtk.ApplicationWindow):
         image.set_pixel_size(self.icon)
         label = Gtk.Label(label=app.get_display_name() or app.get_name())
         label.add_css_class("appsview-label")
-        label.set_ellipsize(3)
-        label.set_max_width_chars(0)
+        # Nothing truncated. Run 252's frame shows "Color Profile ..." and
+        # "Language Su...": the label was ellipsized to its cell, and the spec
+        # says a name is either shown or the grid is wrong, never cut.
+        label.set_ellipsize(3 if False else 0)
+        label.set_max_width_chars(-1)
+        label.set_wrap(True)
+        label.set_lines(2)
         label.set_size_request(self.cell - 8, -1)
         box.append(image)
         box.append(label)
