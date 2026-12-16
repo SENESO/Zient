@@ -485,12 +485,16 @@ mean "a new look".
 
 **Applying the measurement in Zient:** the window frame radius is `16px` in
 `radii.window`, the Golden Gate figure the design brief carries, and it replaced the
-`12px` before it. Our own reading of one corner on a Golden Gate capture - the edge
-leaving the straight edge 27.5 physical pixels below the window top, 13.75 at 1x, which
-had been rounded to 14 - is kept in `sources` in `tokens.json` as what that reading said;
-the reference figure wins over a single-corner reading. The same token generates the
-radius of the windows Zient draws and the surfaces that follow it. This does not change
-the window frames of other applications, which GNOME or the application itself draws.
+`12px` before it. The capture agrees: on `27-Golden-Gate-Notes.png` (2x, a 1220 x 806
+desktop) the window's corner leaves the straight edges at 33 px across the top, 16 at 4
+below, 11 at 8, 7 at 12 and 4 at 16, and a circle fitted to those points gives r = 31 to
+32 px - 15.5 to 16 points at 1x. An earlier reading in this repo had it at 13.75, taken
+from where the edge leaves the straight line 27.5 px below the window top; a 32 px
+radius leaves it 32 px below, so that reading cut the curve early. It is kept in
+`sources` in `tokens.json` as what it said and why it was short. The same token generates
+the radius of the windows Zient draws and the surfaces that follow it. This does not
+change the window frames of other applications, which GNOME or the application itself
+draws.
 
 This is the window's corner and not the menu's: the dropdown that drops from the bar
 measures 11.5 to 12 on the reference's own capture, and the two numbers are separate
