@@ -367,6 +367,22 @@ class TheIconAudit(unittest.TestCase):
         # And the audit says how many names it read and from which theme.
         self.assertIn("icon names read from the ${index.theme} theme on disk", text)
 
+    def test_the_overview_names_what_it_draws(self):
+        # Two blank cards sit under the search field in every grid frame: about
+        # 190x115, no label, filled with the wallpaper's gradient. They are not
+        # workspace thumbnails - workspacesView.js gives ThumbnailsBox opacity 0
+        # and scale 0.5 in APP_GRID - so the frame has to be asked what they are.
+        text = self.body
+        self.assertIn("function overviewTree()", text)
+        self.assertIn("function writeOverviewTree(tag)", text)
+        self.assertIn("overview-tree.txt", text)
+        self.assertIn("global.get_window_actors()", text)
+        self.assertIn("Main.overview.connectObject('showing'", text)
+        # Written where the capture picks it up, and small enough to read: an
+        # actor below 100x60 is a label or a glyph.
+        self.assertIn("actor.width >= 100 && actor.height >= 60", text)
+        self.assertIn("'/run/zient-share', 'overview-tree.txt'", text)
+
     def test_the_app_info_is_asked_for_in_the_way_this_shell_answers(self):
         # Run 49745531680 read 258 names off the disk and then logged
         # "desktop=none icon=none resolved=no" on all 73 applications:

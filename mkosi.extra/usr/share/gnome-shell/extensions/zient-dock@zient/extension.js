@@ -191,6 +191,91 @@ function themeIconNames() {
     return {names, theme};
 }
 
+/* What the overview draws, named.
+ *
+ * Every grid frame since run 240 has carried two blank cards under the search
+ * field: about 190x115 each, side by side, no label, no icon, filled with the
+ * wallpaper's own gradient (their luminance profile tracks 2-desktop.png's to
+ * within a unit). They are not workspace thumbnails: workspacesView.js gives
+ * ThumbnailsBox opacity 0 and scale 0.5 in ControlsState.APP_GRID, and
+ * appDisplay.js has no thumbnail in it at all. So the frame has to be asked
+ * what it is, not argued with: this walks the overview's actors while it is up
+ * and writes each one's type, style class, geometry and opacity to the share,
+ * which names the card's class or leaves the question narrower than it was.
+ */
+function overviewTree() {
+    const lines = [];
+    const state = (() => {
+        try {
+            return `${Main.overview.visible ? 'visible' : 'hidden'} / ` +
+                `${Main.overview.controls?.state ?? 'no state'}`;
+        } catch (error) {
+            return 'unknown';
+        }
+    })();
+    lines.push(`overview: ${state}`);
+    try {
+        for (const actor of global.get_window_actors()) {
+            const meta = actor.meta_window;
+            const [x, y] = [actor.x, actor.y];
+            lines.push(`window: ${meta.get_wm_class() ?? '?'} ` +
+                `"${meta.get_title() ?? ''}" ${Math.round(actor.width)}x${Math.round(actor.height)} ` +
+                `at ${Math.round(x)},${Math.round(y)} workspace=${meta.get_workspace()?.index() ?? '?'}`);
+        }
+    } catch (error) {
+        lines.push(`windows: could not list them: ${error}`);
+    }
+    const walk = (actor, depth) => {
+        if (depth > 6 || !actor)
+            return;
+        let line;
+        try {
+            const [x, y] = [actor.x, actor.y];
+            const box = `${Math.round(actor.width)}x${Math.round(actor.height)} at ` +
+                `${Math.round(x)},${Math.round(y)}`;
+            const style = actor.get_style_class_name ? actor.get_style_class_name() : '';
+            const name = actor.name ? ` name=${actor.name}` : '';
+            line = `${'  '.repeat(depth)}${actor.constructor?.name ?? 'actor'}${name} ` +
+                `[${style}] ${box} opacity=${actor.opacity} ` +
+                `${actor.visible ? 'visible' : 'hidden'}`;
+        } catch (error) {
+            return;
+        }
+        /* The blank cards are the size of a window preview and the size of the
+         * grid's own rows; anything smaller than 100x60 is a label or a glyph and
+         * would bury the answer in noise. */
+        try {
+            if (actor.width >= 100 && actor.height >= 60)
+                lines.push(line);
+        } catch (error) {
+            return;
+        }
+        let children = [];
+        try {
+            children = actor.get_children();
+        } catch (error) {
+            return;
+        }
+        for (const child of children)
+            walk(child, depth + 1);
+    };
+    walk(Main.overview, 0);
+    return lines;
+}
+
+function writeOverviewTree(tag) {
+    const lines = overviewTree();
+    try {
+        const path = GLib.build_filenamev(['/run/zient-share', 'overview-tree.txt']);
+        GLib.file_set_contents(path, `${tag}\n${lines.join('\n')}\n`);
+        log(`zient-overview: wrote ${lines.length} lines to ${path} (${tag})`);
+    } catch (error) {
+        log(`zient-overview: could not write the tree: ${error}`);
+    }
+    for (const line of lines)
+        log(`zient-overview: ${line}`);
+}
+
 export default class ZientDockExtension extends Extension {
     enable() {
         /* Once, a moment after the session is up: the lists are for the capture
@@ -204,6 +289,18 @@ export default class ZientDockExtension extends Extension {
         this._dock = new ZientDock();
         this._dock.add();
         this._unloadUbuntuDock();
+        /* And once each time the overview comes up, what it is made of: the
+         * grid frame's two blank cards are drawn by something in here. */
+        try {
+            Main.overview.connectObject('showing', () => {
+                GLib.timeout_add(GLib.PRIORITY_DEFAULT, 1500, () => {
+                    writeOverviewTree('overview showing');
+                    return GLib.SOURCE_REMOVE;
+                });
+            }, this);
+        } catch (error) {
+            log(`zient-overview: could not watch the overview: ${error}`);
+        }
     }
 
     /* Ubuntu's Dash to Dock draws a dock of its own, and run 159's frame showed
@@ -305,6 +402,11 @@ export default class ZientDockExtension extends Extension {
     }
 
     disable() {
+        try {
+            Main.overview.disconnectObject(this);
+        } catch (error) {
+            /* nothing was connected */
+        }
         this._dock?.destroy();
         this._dock = null;
     }
