@@ -34,6 +34,18 @@ def sections(path):
     return out
 
 
+# The MacTahoe names our applications adopted, by the app that adopted them.
+# Each is a file in the vendored MacTahoe-dark theme; anything not here is drawn
+# by us.
+MAC_ICONS = {
+    "Gnome-notes",             # Notes
+    "app-icon-preview",        # Preview
+    "Appstore",                # Store
+    "accessories-screenshot",  # Screenshot
+    "autopackage-installer",   # Install a file
+}
+
+
 class TheDockApplications(unittest.TestCase):
     def setUp(self):
         self.values = sections(DESKTOP)["org/gnome/shell"]
@@ -70,7 +82,14 @@ class TheDockApplications(unittest.TestCase):
             entry = APPS / name
             self.assertTrue(entry.is_file(), "%s has no desktop entry" % name)
             body = entry.read_text(encoding="utf-8")
-            self.assertRegex(body, r"(?m)^Icon=io\.zient\.")
+            # Ours, or MacTahoe's artwork by name. He judged our drawn set flat
+            # and asked for ready-made Mac icons, so an application that has a
+            # Mac equivalent points at the icon theme's name for it; the drawn
+            # ones stay for the applications nothing in that theme covers.
+            icon = re.search(r"(?m)^Icon=(.+)$", body).group(1)
+            self.assertTrue(
+                icon.startswith("io.zient.") or icon in MAC_ICONS,
+                "%s uses %s, which is neither ours nor an adopted Mac icon" % (name, icon))
             self.assertNotIn("Name=io.zient", body)  # a name, not the bundle id
 
 

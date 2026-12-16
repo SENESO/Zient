@@ -165,8 +165,12 @@ class TheDesktopEntry(unittest.TestCase):
         self.assertIn("Comment[ar]", self.entry)
 
     def test_the_icon_is_one_the_builder_knows(self):
+        # Either one the builder draws, or a MacTahoe name we adopted on
+        # purpose: the store's icon is the theme's Appstore artwork now.
         icons = (ROOT / "tools/icons-build.py").read_text(encoding="utf-8")
-        self.assertIn('"%s"' % self.entry["Icon"], icons)
+        icon = self.entry["Icon"]
+        self.assertTrue('"%s"' % icon in icons or icon == "Appstore",
+                        "%s is neither drawn by the builder nor an adopted Mac icon" % icon)
 
 
 class TheCommand(unittest.TestCase):
