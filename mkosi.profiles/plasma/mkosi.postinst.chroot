@@ -96,9 +96,15 @@ if [ -d "$home" ]; then
             kwriteconfig6 --file "$home/.config/$1" --group "$2" --key "$3" "$value" 2>/dev/null \
                 || say "WARNING: could not write $1 [$2] $3"
         done
-        # No button-order override: the theme's own defaults are applied as the
-        # author shipped them, XAI included. If that reads wrong in the frame,
-        # the frame says so and the row records it.
+        # Buttons in Mac order: XIA is close, minimize, maximize, which is what
+        # macOS does. The theme's own default is XAI, so this is a deliberate
+        # departure from the author's order and it is recorded as one - settled
+        # by the user, not by taste. The session script sets it again after the
+        # look-and-feel is applied, because the theme's defaults overwrite this
+        # file at that point.
+        kwriteconfig6 --file "$home/.config/kwinrc" --group org.kde.kdecoration2 --key ButtonsOnLeft XIA 2>/dev/null \
+            || say "WARNING: could not write the button order"
+        kwriteconfig6 --file "$home/.config/kwinrc" --group org.kde.kdecoration2 --key ButtonsOnRight "" 2>/dev/null || true
         rm -f "$home/.config/kdeglobals.zient-plasma-defaults"
         chown -R zient:zient "$home/.config"
         say "seeded $home/.config from the theme's defaults"
