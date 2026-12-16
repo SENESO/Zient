@@ -646,6 +646,18 @@ while [ "$SECONDS" -lt "$deadline" ]; do
                                             fi
                                             : > "$OUT_DIR/.grid-failed"
                                         fi
+                                        # The grid's next page. Run 233's
+                                        # frame carried thirteen tiles and none
+                                        # of Notes, Preview, Phone or Store, and
+                                        # a grid that pages hides the rest of
+                                        # its apps the same way a hide list
+                                        # would: the only way to tell the two
+                                        # apart is to turn the page and look.
+                                        monitor_cmd 'sendkey pgdn' >/dev/null
+                                        sleep 2
+                                        shot "app-grid-2.png" 1 1 || true
+                                        monitor_cmd 'sendkey home' >/dev/null
+                                        sleep 1
                                         monitor_cmd 'sendkey esc' >/dev/null
                                         sleep 2
                                     fi
