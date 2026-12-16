@@ -1127,9 +1127,20 @@ class ZientDock {
         }
     }
 
-    /* The launcher is the shell's own application grid: the same set of
-     * applications the overview shows, not a second list we maintain. */
+    /* The launcher opens the Apps view, which is our own window and the surface
+     * the reference has (macOS 27 removed Launchpad). The overview stays as the
+     * fallback: if the Apps view is not enabled, the launcher still does
+     * something rather than nothing. */
     _openLaunchpad() {
+        try {
+            const appsView = Main.extensionManager?.lookup('zient-appsview@zient');
+            if (appsView?.state === 1 /* ExtensionState.ENABLED */) {
+                appsView.toggle();
+                return;
+            }
+        } catch (error) {
+            log(`zient-dock: the Apps view could not be opened: ${error}`);
+        }
         try {
             Main.overview.show();
             const dash = Main.overview.dash;

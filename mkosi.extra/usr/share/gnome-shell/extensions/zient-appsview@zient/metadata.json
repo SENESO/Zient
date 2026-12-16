@@ -1,0 +1,8 @@
+{
+  "name": "Zient Apps View",
+  "description": "The Apps view: one rounded window with a category header and a tight grid of every installed application, the way macOS 27 shows them. Replaces the full-screen paged grid as the launcher's destination.",
+  "uuid": "zient-appsview@zient",
+  "settings-schema": null,
+  "shell-version": ["50"],
+  "version": 1
+}

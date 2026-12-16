@@ -239,7 +239,7 @@ stage "session-runtime waited=${waited}s dir=$([ -d /run/user/1000 ] && echo yes
     # An extension that is enabled but did not load looks exactly like one that
     # loaded and drew nothing. Ours are named here with the state the shell
     # reports, so "enabled" and "running" are two different facts in this file.
-    for uuid in zient-dock@zient zient-menubar@zient; do
+    for uuid in zient-dock@zient zient-menubar@zient zient-appsview@zient; do
         printf '%s-state=%s\n' "$uuid" "$(gnome-extensions info "$uuid" 2>&1 | sed -n 's/^  State: //p')"
     done
     # Which toolkit each program on the image is built with. Our generated

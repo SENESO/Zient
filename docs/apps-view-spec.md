@@ -50,3 +50,24 @@ inside the cell and expands the title to full width on hover (`_updateMultiline`
 The room comes from the cell, so the fix is fewer columns at a wider cell, not a
 stylesheet class - and that changes the grid's look, so it waits on which surface
 we ship.
+
+## The row at the top of the window
+
+Zoomed, it is a search field and not a title: a small glyph at the left, then a
+rounded chip carrying the active category's name, then the text cursor where you
+type, and a "..." menu at the window's right edge. Typing filters the grid; the
+chip is the category filter.
+
+| what | measured (image px) | as a ratio of the icon |
+| --- | --- | --- |
+| Chip's height | 23 (its fill runs y 219 to 241 at the chip's own column) | 0.49 |
+| Chip's left inset from the window's edge | about 46 | 0.98 |
+| The glyph at the left | 27 wide, its left edge 8 from the window's edge | 0.57 wide, 0.17 in |
+| Where the category's text starts | 305, so 53 from the window's edge | 1.13 |
+| The text cursor | x 506 to 507 | 5.4 from the window's edge |
+| The "..." menu | x 860 to 889 | 12.9 from the window's edge |
+
+The chip's corner radius is **not measured**. Its fill differs from the window's
+by about ten luminance units, and at that difference its corner curve cannot be
+separated from the window's own gradient; a number here would be a guess wearing
+a measurement's clothes.
