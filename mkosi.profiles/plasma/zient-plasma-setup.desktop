@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Zient Plasma setup
+Comment=Applies the theme, the wallpaper and the one window the capture photographs
+Exec=/usr/lib/zient/plasma/zient-plasma-setup
+Icon=preferences-desktop-theme
+Terminal=false
+NoDisplay=true
+X-KDE-autostart-after=panel
+OnlyShowIn=KDE;

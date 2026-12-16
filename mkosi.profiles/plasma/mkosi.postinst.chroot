@@ -1,0 +1,102 @@
+#!/bin/sh
+# Runs inside the Plasma experiment image at the end of
+# `mkosi --profile=plasma build`. The shipping image never reads this file.
+#
+# The GNOME session the shipping image ships stays installed: this experiment
+# adds a second session and points the display manager at it, so a failure here
+# leaves an image that still boots, and the thing being judged is the theme
+# rather than a stripped-down system.
+set -eu
+say() { printf 'zient-plasma: %s\n' "$*"; }
+
+# --- the theme -------------------------------------------------------------
+# The tarball was fetched and pinned by the workflow and staged at
+# /.plasma-theme. A build with no tarball stops here: an image that boots into
+# an unthemed Plasma would answer the wrong question and look like a theme that
+# did not work.
+tarball=$(find /.plasma-theme -maxdepth 1 -name '*.tar.gz' 2>/dev/null | head -1)
+if [ -z "$tarball" ]; then
+    say "FAILED: no theme tarball under /.plasma-theme, so the theme cannot be installed"
+    exit 1
+fi
+say "unpacking $(basename "$tarball")"
+mkdir -p /tmp/mactahoe
+tar -xzf "$tarball" -C /tmp/mactahoe
+src=$(find /tmp/mactahoe -maxdepth 1 -mindepth 1 -type d | head -1)
+if [ ! -x "$src/install.sh" ]; then
+    say "FAILED: no install.sh in $src"
+    exit 1
+fi
+say "installing MacTahoe-kde into /usr with $src/install.sh -c dark -d /usr"
+sh "$src/install.sh" -c dark -d /usr
+theme=/usr/share/plasma/look-and-feel/com.github.vinceliuice.MacTahoe-Dark
+if [ ! -d "$theme" ]; then
+    say "FAILED: install.sh finished but the global theme is not at $theme"
+    exit 1
+fi
+say "global theme installed: $theme"
+rm -rf /tmp/mactahoe /.plasma-theme
+
+# --- the session -----------------------------------------------------------
+# SDDM starts the Plasma Wayland session for the image's own account. The
+# session name is the desktop file's stem, not a guess: plasmawayland.desktop.
+install -d /etc/sddm.conf.d
+cat > /etc/sddm.conf.d/10-zient-autologin.conf <<'CONF'
+[Autologin]
+User=zient
+Session=plasmawayland
+Relogin=false
+
+[General]
+HaltCommand=/usr/bin/systemctl poweroff
+RebootCommand=/usr/bin/systemctl reboot
+CONF
+say "wrote /etc/sddm.conf.d/10-zient-autologin.conf"
+
+# Two display managers cannot both own the seat. gdm3 is masked rather than
+# removed so the shipping session is still on the image and can be restored.
+systemctl disable gdm3.service >/dev/null 2>&1 || true
+systemctl mask gdm3.service >/dev/null 2>&1 || true
+systemctl enable sddm.service >/dev/null 2>&1 || say "WARNING: could not enable sddm.service"
+ln -sf /lib/systemd/system/sddm.service /etc/systemd/system/display-manager.service
+say "display manager is sddm; gdm3 is masked"
+
+# --- the first session -----------------------------------------------------
+# The theme's own defaults, written into the account's config so the very first
+# session is already drawn with it. The session script repeats the apply at
+# login, because a default that only works on a second login is not a default.
+home=/home/zient
+if [ -d "$home" ]; then
+    install -d -o zient -g zient "$home/.config"
+    defaults="$theme/contents/defaults"
+    if [ -f "$defaults" ]; then
+        cp "$defaults" "$home/.config/kdeglobals.zient-plasma-defaults"
+        # kdeglobals reads its own groups; kwinrc, plasmarc and kcminputrc are
+        # separate files, so the same text is split across them by kreadconfig.
+        for pair in "kdeglobals General ColorScheme" "kdeglobals Icons Theme" "kdeglobals KDE widgetStyle" "plasmarc Theme name" "kwinrc org.kde.kdecoration2 theme"; do
+            set -- $pair
+            value=$(sed -n "/^\[$2\]/,/^\[/p" "$defaults" | sed -n "s/^$3=//p" | head -1)
+            [ -n "$value" ] || continue
+            kwriteconfig6 --file "$home/.config/$1" --group "$2" --key "$3" "$value" 2>/dev/null \
+                || say "WARNING: could not write $1 [$2] $3"
+        done
+        # The button order the theme asks for is not the macOS order; see the
+        # session script for why this is XIA.
+        kwriteconfig6 --file "$home/.config/kwinrc" --group org.kde.kdecoration2 --key ButtonsOnLeft XIA 2>/dev/null || true
+        kwriteconfig6 --file "$home/.config/kwinrc" --group org.kde.kdecoration2 --key ButtonsOnRight "" 2>/dev/null || true
+        rm -f "$home/.config/kdeglobals.zient-plasma-defaults"
+        chown -R zient:zient "$home/.config"
+        say "seeded $home/.config from the theme's defaults"
+    else
+        say "WARNING: $defaults is missing, so the first session starts unthemed"
+    fi
+fi
+
+# The autostart entry and the script it runs were staged by the profile's
+# ExtraTrees; a build where they are missing must say so rather than boot into
+# a session nobody can photograph the same way twice.
+for f in /etc/xdg/autostart/zient-plasma-setup.desktop /usr/lib/zient/plasma/zient-plasma-setup; do
+    [ -e "$f" ] || say "WARNING: missing $f"
+done
+
+say "post-install finished"

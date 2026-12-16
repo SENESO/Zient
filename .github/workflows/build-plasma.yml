@@ -1,0 +1,84 @@
+# The Plasma 6 experiment, on demand only.
+#
+# It has no push trigger on purpose. Nothing here may queue itself, and a
+# failure must not cancel or delay the shipping build: the profile writes
+# mkosi.output/zient-plasma.raw, never zient.raw.
+#
+#   gh workflow run build-plasma.yml
+#
+# The theme is MacTahoe-kde at a pinned commit. The tarball's sha256 is printed
+# on every run so the next one can pin the digest rather than the commit; a
+# digest nobody has seen is not a pin, it is a guess.
+name: build-plasma
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Free disk space
+        run: |
+          set -eu
+          before=$(df -Pk / | awk 'NR==2 {print $4}')
+          sudo rm -rf \
+            /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache \
+            /usr/local/.ghcup /usr/lib/jvm /usr/share/swift /usr/local/share/boost \
+            /opt/az /usr/local/aws-cli /usr/share/miniconda /opt/microsoft \
+            /usr/local/lib/node_modules /var/lib/docker 2>/dev/null || true
+          sudo apt-get clean
+          after=$(df -Pk / | awk 'NR==2 {print $4}')
+          printf 'free_before_gb=%d\nfree_after_gb=%d\n' "$((before/1024/1024))" "$((after/1024/1024))"
+          df -h /
+
+      - name: Install mkosi
+        run: |
+          set -eu
+          candidate=$(apt-cache policy mkosi 2>/dev/null | awk '/Candidate:/ {print $2}')
+          major=${candidate%%.*}
+          if [ -n "$candidate" ] && [ "$candidate" != "(none)" ] && [ "${major:-0}" -ge 26 ] 2>/dev/null; then
+            sudo apt-get install -y mkosi
+          else
+            # Same fallback as the shipping workflow: the distro package is too
+            # old, so mkosi comes from the tag mkosi.conf was checked against.
+            sudo apt-get install -y python3-venv git
+            sudo python3 -m venv /opt/mkosi-venv
+            sudo /opt/mkosi-venv/bin/pip install --upgrade pip
+            sudo /opt/mkosi-venv/bin/pip install "git+https://github.com/systemd/mkosi@v27.1"
+            sudo ln -sf /opt/mkosi-venv/bin/mkosi /usr/local/bin/mkosi
+          fi
+          mkosi --version
+
+      - name: Fetch and pin the theme
+        run: |
+          set -eu
+          commit=cbf6a1f71b591d143184855d62f6272ce533e7c3
+          url="https://codeload.github.com/vinceliuice/MacTahoe-kde/tar.gz/$commit"
+          mkdir -p plasma-theme
+          curl -fsSL "$url" -o plasma-theme/mactahoe-kde.tar.gz
+          sha256sum plasma-theme/mactahoe-kde.tar.gz | tee plasma-theme/sha256.txt
+          printf 'theme_commit=%s\n' "$commit" >> plasma-theme/sha256.txt
+          tar -tzf plasma-theme/mactahoe-kde.tar.gz | grep -E 'install\.sh$|look-and-feel/com\.github\.vinceliuice\.MacTahoe-Dark/metadata\.json$'
+
+      - name: Build the Plasma profile
+        run: |
+          set -eu
+          sudo tools/build-image.sh --profile=plasma --force --min-free-gb 20 2>&1 | tee mkosi-plasma.log
+          ls -l mkosi.output/
+
+      - name: Upload the image
+        uses: actions/upload-artifact@v4
+        with:
+          name: zient-plasma
+          path: |
+            mkosi.output/zient-plasma.raw*
+            mkosi-plasma.log
+            plasma-theme/sha256.txt
+          retention-days: 7
