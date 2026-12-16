@@ -166,6 +166,8 @@ class TheAppIcons(unittest.TestCase):
         # size and translated into place; the shape itself is unchanged.
         mark = iconplate.squircle(iconplate.CANVAS * iconplate.PLATE_SIDE)
         for name in icons_build.APPS:
+            if name in self.OBJECTS:
+                continue
             text = (self.APPS_DIR / (name + ".svg")).read_text(encoding="utf-8")
             self.assertIn(mark, text, name)
             # The plate is the first thing drawn: nothing rectangular before it.
@@ -212,15 +214,15 @@ class TheAppIcons(unittest.TestCase):
             self.assertNotIn('stroke="#', glyph, name)
             self.assertNotIn('fill="#', glyph.replace('fill="#FFFFFF"', "", 1), name)
 
-    def test_every_object_is_clipped_to_the_measured_plate(self):
-        # An object is free to be as detailed as it likes, and is still inside
-        # the one silhouette: the body is emitted inside a clip path of the
-        # measured outline, so nothing can spill past the plate.
+    def test_a_bare_object_carries_no_plate(self):
+        # The user settled it: the natural one is not in the middle of a plate.
+        # An object icon is the object, drawn on the canvas; only the apps whose
+        # macOS icon really is a plate get a plate.
         for name in self.OBJECTS:
             text = (self.APPS_DIR / (name + ".svg")).read_text(encoding="utf-8")
-            self.assertIn('clip-path="url(#plate-%s-clip)"' % name.replace(".", "-"),
-                          text, name)
-            self.assertIn('clipPath id="plate-%s-clip"' % name.replace(".", "-"), text, name)
+            self.assertNotIn("clipPath", text, name)
+            self.assertNotIn('id="plate-', text, name)
+            self.assertIn("obj-paper", text, name)
 
     def test_a_white_glyph_stays_readable_on_every_hue(self):
         def luminance(colour):
@@ -525,10 +527,8 @@ class TheVendoredArtwork(unittest.TestCase):
         import appobjects
         for name in appobjects.OBJECTS:
             fit = appobjects.check_fit(name)
-            self.assertLessEqual(fit["extent_w"], appobjects.SAFE, name)
-            self.assertLessEqual(fit["extent_h"], appobjects.SAFE, name)
-            for clearance in fit["clearance"]:
-                self.assertGreater(clearance, 0.0, name)
+            for margin in fit["margins"]:
+                self.assertGreaterEqual(margin, appobjects.BARE_MARGIN - 1e-9, name)
 
     def test_an_object_that_reaches_the_outline_is_refused(self):
         import appobjects
@@ -536,3 +536,7 @@ class TheVendoredArtwork(unittest.TestCase):
             appobjects.check_fit("io.zient.Notes", (0.0, 100.0, 500.0, 500.0))
         with self.assertRaises(ValueError):
             appobjects.check_fit("io.zient.Notes", (100.0, 100.0, 1024.0, 500.0))
+        # And a body that fits the canvas but not a plate is refused when the
+        # icon is a plate icon.
+        with self.assertRaises(ValueError):
+            appobjects.check_fit("io.zient.Notes", (80.9, 5.1, 946.2, 1010.7), plate=True)

@@ -107,15 +107,11 @@ def render_app(name, glyph, light, dark):
     # in tools/appobjects.py, with the macOS parent for each job named there.
     import appobjects
     if name in appobjects.OBJECTS:
-        # A body that reaches or crosses the plate outline fails here rather
-        # than shipping clipped: a rectangle in a squircle is clipped at the
-        # corners whatever its size, so the shape and the fit are both checked.
+        # An object is the icon: no plate, drawn on the canvas at its macOS
+        # parent's own extent, and check_fit() fails the build if the silhouette
+        # reaches the canvas edge and would be clipped.
         appobjects.check_fit(name)
-        plate_light, plate_dark = appobjects.PLATES[name]
-        return iconplate.render_object(plate_light, plate_dark,
-                                       appobjects.OBJECTS[name](), name,
-                                       "plate-%s" % name.replace(".", "-"),
-                                       appobjects.DEFS)
+        return iconplate.render_bare(appobjects.OBJECTS[name](), name, appobjects.DEFS)
     if glyph == "logo":
         return iconplate.render(light, dark, LOGO, APP_LOGO_BOX, name,
                                 "plate-%s" % name.replace(".", "-"))

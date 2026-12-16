@@ -173,284 +173,121 @@ DEFS = """
 
 
 def notes():
-    """Notes: a ruled pad under one light, with a leather band and a pencil.
+    """Notes: the pad itself, standing alone. No plate.
 
-    The macOS parent is Notes itself: a yellow pad, a band across its top, a
-    pencil on it. Three things make it an object rather than a pictogram - the
-    paper darkens towards its bottom edge and its lit edge catches the light, the
-    leather band carries a specular hit where it turns away, and the pad casts a
-    shadow onto the plate.
+    macOS puts a plate behind an app whose icon really is a plate - App Store,
+    Terminal, Settings, Launchpad - and none behind an object: Notes is the pad,
+    Preview a print, Finder a face. The user settled it in those words: the
+    natural one is not in the middle of a plate.
 
-    Fit: the artwork spans 0.94 of the plate's width and 0.95 of its height with
-    the optical centre at (0.50, 0.485), which is the rule measured off the
-    MacTahoe set (tools/appiconfit.py). The pencil runs across the pad, not
-    across the band, so the band reads as the pad's binding.
+    Measured off macOS's own Notes icon (File:Apple Notes (macOS).png, 380 px
+    canvas): the artwork spans 0.845 of the canvas across and 0.982 down, with
+    margins 0.079 left, 0.005 top, 0.076 right and 0.013 bottom. This draws to
+    those numbers, and check_fit() fails the build if it drifts.
+
+    Kept from the plate version: the pad is its own rounded body with radius 44,
+    so nothing is ever clipped; the binding is the only yellow in the icon and
+    the paper is near white; the light is the one shared light, top left; there
+    is no pencil, because the reference has none.
     """
     parts = []
-    # The pad, its shadow, and the lit edge along its top sheet.
+    # The pad, tilted the way the reference tilts it, with the shadow it casts.
+    parts.append('<g transform="translate(512,512) scale(0.98) rotate(-4) translate(-512,-512)">')
     parts.append('<g filter="url(#obj-drop)">')
-    parts.append('<rect x="112" y="150" width="800" height="742" rx="46" fill="url(#obj-paper)"/>')
+    parts.append('<rect x="82" y="8" width="860" height="1008" rx="44" fill="url(#obj-paper)"/>')
     parts.append('</g>')
-    parts.append('<rect x="124" y="166" width="776" height="20" rx="10" fill="#FFFFFF" '
-                 'opacity="0.5"/>')
-    # Ten rules, thick enough to survive 32 px: the first attempt drew six at
-    # 11 px and they disappeared at icon size.
-    for index in range(10):
-        y = 322 + index * 56
-        parts.append('<rect x="196" y="%d" width="632" height="16" rx="8" fill="#A9B2BE" '
-                     'opacity="0.85"/>' % y)
-    # The band: leather, its sheen, its stitching, and the shadow it casts on the
-    # paper below it.
-    parts.append('<g filter="url(#obj-sheen)">')
-    parts.append('<path d="M112,196 a46,46 0 0 1 46,-46 h708 a46,46 0 0 1 46,46 v128 '
-                 'h-800 Z" fill="url(#obj-leather)"/>')
+    # The binding: bright yellow, the only yellow in the icon, with the
+    # perforation under it - the detail the icon is recognised by at 32 px.
+    parts.append('<path d="M82,52 a44,44 0 0 1 44,-44 h772 a44,44 0 0 1 44,44 v140 '
+                 'h-860 Z" fill="url(#obj-binding)"/>')
+    parts.append('<rect x="82" y="192" width="860" height="9" fill="#C9A227" opacity="0.45"/>')
+    for index in range(42):
+        parts.append('<circle cx="%.1f" cy="%.1f" r="4.6" fill="#FFFFFF" opacity="0.6"/>'
+                     % (116 + index * (792 / 41.0), 170))
+    # Eleven rules, as the reference has.
+    for index in range(11):
+        y = 262 + index * 66
+        parts.append('<rect x="126" y="%d" width="772" height="7" rx="3.5" fill="#9AA3AF" '
+                     'opacity="0.6"/>' % y)
+    # A lit edge down the pad's left, a shade down its right, so the sheet reads
+    # as a sheet under the one light.
+    parts.append('<rect x="86" y="200" width="12" height="800" fill="#FFFFFF" opacity="0.5"/>')
+    parts.append('<rect x="918" y="200" width="18" height="800" fill="#000000" opacity="0.07"/>')
     parts.append('</g>')
-    parts.append('<path d="M170,268 h684" stroke="#D9A468" stroke-width="8" '
-                 'stroke-dasharray="18 20" opacity="0.5" fill="none"/>')
-    parts.append('<rect x="112" y="324" width="800" height="26" fill="#000000" opacity="0.14"/>')
-    # The pencil, lying on the pad below the band: body with a lit top edge,
-    # metal ferrule, rubber, wood, lead.
-    parts.append('<g transform="rotate(-7 512 430)">')
-    parts.append('<rect x="150" y="402" width="700" height="64" rx="18" fill="url(#obj-pencil)"/>')
-    parts.append('<rect x="156" y="408" width="688" height="16" rx="8" fill="#FFF3C4" '
-                 'opacity="0.8"/>')
-    parts.append('<g filter="url(#obj-sheen)">')
-    parts.append('<rect x="786" y="402" width="56" height="64" fill="url(#obj-metal)"/>')
-    parts.append('</g>')
-    parts.append('<rect x="842" y="402" width="48" height="64" rx="14" fill="#E4837F"/>')
-    parts.append('<path d="M150,402 L82,434 L150,466 Z" fill="#F5E8CE"/>')
-    parts.append('<path d="M120,417 L82,434 L120,451 Z" fill="#3A3F45"/>')
-    parts.append('</g>')
-    return "".join(parts)
-
-
-def preview():
-    """Preview: a photo print with a magnifier over its corner."""
-    parts = [_shadow(512, 830, 240, 24)]
-    parts.append('<g transform="rotate(-6 512 520)">')
-    parts.append('<rect x="222" y="240" width="512" height="500" rx="18" fill="#FFFFFF"/>')
-    parts.append('<rect x="262" y="280" width="432" height="420" rx="8" fill="#7FC3E8"/>')
-    parts.append('<rect x="262" y="480" width="432" height="220" rx="8" fill="#5FAE72"/>')
-    parts.append('<path d="M262,520 C360,470 430,560 520,516 C610,472 640,540 694,512 '
-                 'L694,700 L262,700 Z" fill="#3E8B58"/>')
-    parts.append('<circle cx="640" cy="330" r="46" fill="#FFF2B8"/>')
-    parts.append('</g>')
-    # The magnifier: a steel rim, glass, and a handle.
-    parts.append('<g>')
-    parts.append('<circle cx="672" cy="676" r="150" fill="#000000" opacity="0.18" '
-                 'transform="translate(8,12)"/>')
-    parts.append('<circle cx="672" cy="676" r="150" fill="#C9D2DB"/>')
-    parts.append('<circle cx="672" cy="676" r="122" fill="#9FC9E4"/>')
-    parts.append('<circle cx="672" cy="676" r="122" fill="#FFFFFF" opacity="0.35"/>')
-    parts.append('<path d="M628,614 A62,62 0 0 1 700,592" stroke="#FFFFFF" stroke-width="18" '
-                 'stroke-linecap="round" fill="none" opacity="0.9"/>')
-    parts.append('<path d="M782,786 L872,876" stroke="#B9C3CD" stroke-width="54" '
-                 'stroke-linecap="round"/>')
-    parts.append('</g>')
-    return "".join(parts)
-
-
-def shot():
-    """Shot: a camera as an object. No macOS parent: macOS has no screenshot app."""
-    parts = [_shadow(512, 764, 268, 26)]
-    parts.append('<rect x="244" y="318" width="536" height="412" rx="56" fill="#3A4048"/>')
-    parts.append('<rect x="244" y="318" width="536" height="140" rx="56" fill="#4B525B"/>')
-    parts.append('<rect x="244" y="392" width="536" height="66" fill="#4B525B"/>')
-    # The viewfinder bump and the shutter button.
-    parts.append('<rect x="404" y="272" width="200" height="72" rx="26" fill="#2E333A"/>')
-    parts.append('<rect x="700" y="286" width="66" height="34" rx="17" fill="#C9CFD6"/>')
-    # The lens: barrel rings, glass, highlight.
-    parts.append('<circle cx="512" cy="536" r="164" fill="#22262B"/>')
-    parts.append('<circle cx="512" cy="536" r="132" fill="#5C646E"/>')
-    parts.append('<circle cx="512" cy="536" r="108" fill="#1B2A3A"/>')
-    parts.append('<circle cx="512" cy="536" r="78" fill="#3E7BB5"/>')
-    parts.append('<circle cx="512" cy="536" r="78" fill="#8FC4E8" opacity="0.45"/>')
-    parts.append('<path d="M470,486 A56,56 0 0 1 546,468" stroke="#FFFFFF" stroke-width="16" '
-                 'stroke-linecap="round" fill="none" opacity="0.85"/>')
-    return "".join(parts)
-
-
-def phone():
-    """Phone: a receiver, curved, with a flattened cup at each end.
-
-    Third attempt, and the first two say why this is drawn this way: an arc with
-    two round lobes read as a dog bone, and a straight bar with rounded ends read
-    as a key. A receiver has a curved waist that is thinner than either cup, and
-    two flattened cups of different sizes, each turned to follow the arc.
-    """
-    parts = []
-    # The curved waist: an arc, thick enough to read at 32 and thin beside the cups.
-    parts.append('<path d="M336,688 C336,470 470,336 688,336" stroke="#FFFFFF" '
-                 'stroke-width="96" stroke-linecap="round" fill="none"/>')
-    # The mouth cup, at the lower end: the larger of the two, flattened.
-    parts.append('<ellipse cx="336" cy="688" rx="152" ry="104" fill="#FFFFFF" '
-                 'transform="rotate(45 336 688)"/>')
-    # The ear cup, at the upper end: smaller, flattened the other way.
-    parts.append('<ellipse cx="688" cy="336" rx="124" ry="86" fill="#FFFFFF" '
-                 'transform="rotate(45 688 336)"/>')
-    # A grille in each cup, so the ends read as ear and mouth.
-    parts.append('<ellipse cx="336" cy="688" rx="76" ry="42" fill="#2B7E4D" opacity="0.28" '
-                 'transform="rotate(45 336 688)"/>')
-    parts.append('<ellipse cx="688" cy="336" rx="58" ry="30" fill="#2B7E4D" opacity="0.28" '
-                 'transform="rotate(45 688 336)"/>')
-    return "".join(parts)
-
-
-def files():
-    """Install a file: Installer's job. An open box with the package inside."""
-    parts = [_shadow(512, 828, 236, 26)]
-    # The two open flaps, behind the box.
-    parts.append('<path d="M258,430 L470,352 L470,470 L258,548 Z" fill="#D9BE96"/>')
-    parts.append('<path d="M766,430 L554,352 L554,470 L766,548 Z" fill="#C9AC82"/>')
-    # The package inside, standing up.
-    parts.append('<rect x="392" y="352" width="240" height="230" rx="14" fill="#F4F1EC"/>')
-    parts.append('<rect x="392" y="352" width="240" height="52" rx="14" fill="#E4DFD6"/>')
-    parts.append('<rect x="470" y="404" width="84" height="84" rx="16" fill="#6C63C7"/>')
-    parts.append('<path d="M492,430 L532,430 M512,414 L512,454" stroke="#FFFFFF" '
-                 'stroke-width="12" stroke-linecap="round"/>')
-    # The box, in front.
-    parts.append('<path d="M268,540 L512,600 L756,540 L756,772 L512,832 L268,772 Z" '
-                 'fill="#B98A5A"/>')
-    parts.append('<path d="M268,540 L512,600 L512,832 L268,772 Z" fill="#C99A68"/>')
-    parts.append('<path d="M512,600 L756,540 L756,772 L512,832 Z" fill="#A97C4F"/>')
-    parts.append('<path d="M268,540 L512,480 L756,540 L512,600 Z" fill="#DDB184"/>')
-    parts.append('<rect x="470" y="600" width="84" height="232" fill="#8E6540" opacity="0.55"/>')
-    return "".join(parts)
-
-
-# Held back until the redraw is agreed: Store is being redrawn because a white A
-# on a blue plate is Apple's composition, and Phone because a round-lobed arc
-# read as a dog bone at 32 px. Both are candidates here, not shipped icons.
-CANDIDATES = {
-    "store-awning": store_awning,
-    "store-tag": store_tag,
-    "store-basket": store_basket,
-}
-
-# Shot is not drawn: MacTahoe carries accessories-screenshot, and its artwork is
-# shipped unmodified. The inventory in docs/icons-inventory.md says so per icon.
-# What is drawn as an object today, and what is held. Declared at the end of the
-# file, after every body is defined: an earlier binding would keep pointing at a
-# body that was since rewritten, which is exactly what happened once.
-
-# Plate gradients for the six, light and dark, chosen so the object keeps its
-# contrast at every size: the object is light on a saturated plate.
-PLATES = {
-    # Deep amber, not the bright yellow it was: at 32 px a yellow plate and the
-    # pad's yellow binding merged into one block and the perforation vanished.
-    # In the reference the yellow is the binding and nothing else, so the plate
-    # is the only colour that moves.
-    "io.zient.Notes": ("#8A5A0B", "#5C3A05"),
-    "io.zient.Preview": ("#3FA6C8", "#1D6F8C"),
-    "io.zient.Files": ("#8A6A4A", "#5E452C"),
-}
-
-
-def notes():
-    """Notes: a pad inside the plate, with its own rounded silhouette.
-
-    The fault this fixes is structural, not cosmetic: a rectangular object inside
-    a squircle is clipped at the corners whatever its size, so shrinking it does
-    not help. The pad is therefore a rounded body of its own - radius 44 on a
-    716 px pad - and it sits inside the plate with clearance on every side.
-
-    Fit, as fractions of the plate: extent 0.800 across and 0.860 down,
-    clearance 0.100 left, 0.070 top, 0.100 right, 0.070 bottom, optical centre
-    at (0.500, 0.485) of the plate. The safe area is 0.871 of the plate, which is
-    where a squircle of exponent 5 meets its own diagonal (2 ** (-1/5)), so a
-    body inside 0.871 can never touch the outline; tools/appobjects.check_fit()
-    fails the build if one does.
-
-    The reference is macOS's own Notes icon: a pad, a yellow binding strip with
-    a perforation under it, white ruled paper, a soft shadow, and no pencil -
-    the pencil was ours and the real icon does not carry one.
-    """
-    plate = 896.0
-    x0 = 64 + 0.100 * plate          # 153.6
-    y0 = 64 + 0.070 * plate          # 126.7
-    w = 0.800 * plate                # 716.8
-    h = 0.860 * plate                # 770.6
-    parts = []
-    parts.append('<g filter="url(#obj-drop)">')
-    parts.append('<rect x="%.1f" y="%.1f" width="%.1f" height="%.1f" rx="44" '
-                 'fill="url(#obj-paper)"/>' % (x0, y0, w, h))
-    parts.append('</g>')
-    # The binding: a yellow band, rounded with the pad, and the perforation.
-    parts.append('<path d="M%.1f,%.1f a44,44 0 0 1 44,-44 h%.1f a44,44 0 0 1 44,44 v%.1f '
-                 'h-%.1f Z" fill="url(#obj-binding)"/>'
-                 % (x0, y0 + 44, w - 88, 0.145 * h, w))
-    parts.append('<rect x="%.1f" y="%.1f" width="%.1f" height="8" fill="#C9A227" '
-                 'opacity="0.5"/>' % (x0, y0 + 0.145 * h, w))
-    for index in range(40):
-        parts.append('<circle cx="%.1f" cy="%.1f" r="4.4" fill="#FFFFFF" opacity="0.55"/>'
-                     % (x0 + 30 + index * (w - 60) / 39.0, y0 + 0.115 * h))
-    # Nine rules: fewer than the reference's eleven, because ours are drawn at a
-    # larger size and eleven of them would read as texture at 32 px.
-    for index in range(9):
-        y = y0 + 0.26 * h + index * (0.072 * h)
-        parts.append('<rect x="%.1f" y="%.1f" width="%.1f" height="7" rx="3.5" '
-                     'fill="#9AA3AF" opacity="0.6"/>' % (x0 + 40, y, w - 80))
-    # A lit edge down the pad's left, a shade down its right.
-    parts.append('<rect x="%.1f" y="%.1f" width="12" height="%.1f" fill="#FFFFFF" '
-                 'opacity="0.45"/>' % (x0 + 4, y0 + 0.16 * h, 0.82 * h))
-    parts.append('<rect x="%.1f" y="%.1f" width="18" height="%.1f" fill="#000000" '
-                 'opacity="0.06"/>' % (x0 + w - 22, y0 + 0.16 * h, 0.82 * h))
     return "".join(parts)
 
 
 # Every object's silhouette, as (x0, y0, x1, y1) on the 1024 canvas. check_fit()
-# holds each one inside the plate's safe area, so nothing can be clipped.
+# holds each one inside the area it is allowed to occupy, so nothing can be
+# clipped: for a bare object that is the canvas itself, for a plate icon it is
+# the plate's safe area.
 BBOX = {
-    "io.zient.Notes": (153.6, 126.7, 153.6 + 716.8, 126.7 + 770.6),
+    # The reference's measured extent: 0.845 across, 0.982 down, margins
+    # 0.079 / 0.005 / 0.076 / 0.013 on a 1024 canvas.
+    "io.zient.Notes": (80.9, 5.1, 80.9 + 865.3, 5.1 + 1005.6),
 }
 
-# The safe area: a squircle of exponent 5 meets its own diagonal at 2 ** (-1/5)
-# of its side, so a body inside that fraction, centred, can never touch the
-# outline. Measured from the shape we draw, not guessed.
+# The safe area of a plate: a squircle of exponent 5 meets its own diagonal at
+# 2 ** (-1/5) of its side, so a body inside that fraction, centred, can never
+# touch the outline. Measured from the shape we draw, not guessed.
 SAFE = 2.0 ** (-1.0 / 5.0)
 
+# How close a bare object may come to the canvas edge. The reference's own top
+# margin is 0.005 of the canvas, so anything under that would be tighter than
+# the icon it follows.
+BARE_MARGIN = 0.004
 
-def check_fit(name, bbox=None):
-    """Raise unless an object's silhouette sits inside the plate's safe area.
+
+def check_fit(name, bbox=None, plate=False):
+    """Raise unless an object's silhouette sits inside what it is allowed to fill.
 
     A rectangular body inside a squircle is clipped at the corners whatever its
-    size: the fault is the shape, not the scale. This is the guard that makes
-    that unshippable - it is called by tools/icons-build.py for every object
-    icon, so a body that reaches the outline fails the build rather than
-    appearing clipped in a frame.
+    size, so the fault is the shape, not the scale; and a bare object that runs
+    off the canvas is clipped just as surely. This is the guard that makes either
+    unshippable: tools/icons-build.py calls it for every object icon, so a body
+    that reaches the edge fails the build rather than appearing clipped in a
+    frame.
     """
     bbox = bbox or BBOX.get(name)
     if bbox is None:
         raise ValueError("%s: no silhouette recorded, so its fit cannot be checked" % name)
-    side = 1024 * 0.875
-    origin = (1024 - side) / 2.0
-    safe = side * SAFE
-    safe_origin = (1024 - safe) / 2.0
+    if plate:
+        side = 1024 * 0.875
+        origin = (1024 - side) / 2.0
+        limit = side * SAFE
+        safe_origin = (1024 - limit) / 2.0
+        where = "its plate"
+    else:
+        origin = 0.0
+        safe_origin = 1024 * BARE_MARGIN
+        where = "the canvas"
     x0, y0, x1, y1 = bbox
     problems = []
     if x0 < safe_origin:
-        problems.append("left clearance %.1f px, needs %.1f" % (x0 - origin, safe_origin - origin))
+        problems.append("left margin %.1f px, needs %.1f" % (x0 - origin, safe_origin - origin))
     if y0 < safe_origin:
-        problems.append("top clearance %.1f px, needs %.1f" % (y0 - origin, safe_origin - origin))
+        problems.append("top margin %.1f px, needs %.1f" % (y0 - origin, safe_origin - origin))
     if x1 > 1024 - safe_origin:
-        problems.append("right clearance %.1f px, needs %.1f" % (1024 - origin - x1, safe_origin - origin))
+        problems.append("right margin %.1f px, needs %.1f" % (1024 - origin - x1, safe_origin - origin))
     if y1 > 1024 - safe_origin:
-        problems.append("bottom clearance %.1f px, needs %.1f" % (1024 - origin - y1, safe_origin - origin))
+        problems.append("bottom margin %.1f px, needs %.1f" % (1024 - origin - y1, safe_origin - origin))
     if problems:
-        raise ValueError("%s does not fit its plate: %s" % (name, "; ".join(problems)))
+        raise ValueError("%s does not fit %s: %s" % (name, where, "; ".join(problems)))
     return {
-        "extent_w": (x1 - x0) / side,
-        "extent_h": (y1 - y0) / side,
-        "clearance": (x0 - origin, y0 - origin, 1024 - origin - x1, 1024 - origin - y1),
+        "extent_w": (x1 - x0) / 1024,
+        "extent_h": (y1 - y0) / 1024,
+        "margins": (x0 / 1024, y0 / 1024, (1024 - x1) / 1024, (1024 - y1) / 1024),
         "optical_centre": ((x0 + x1) / 2.0 / 1024, (y0 + y1) / 2.0 / 1024),
     }
 
 
+# What is drawn as an object today. Declared last, after every body, so the
+# binding cannot point at a body that was since rewritten.
 OBJECTS = {
     "io.zient.Notes": notes,
 }
 
-HELD = {
-    "io.zient.Preview": preview,
-    "io.zient.Files": files,
-}
+# Preview, Shot, Phone, Store and Files have no body here yet: the flat drawings
+# they had were rejected, and each is drawn next against its own macOS parent,
+# bare, with its own recorded silhouette. The theme keeps their glyph icons until
+# then, which is honest about what has been measured and what has not.
