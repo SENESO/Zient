@@ -14,6 +14,7 @@
 import Clutter from 'gi://Clutter';
 import GLib from 'gi://GLib';
 import GObject from 'gi://GObject';
+import Pango from 'gi://Pango';
 import Shell from 'gi://Shell';
 import St from 'gi://St';
 
@@ -52,6 +53,7 @@ class AppsView extends St.Widget {
         super._init({
             style_class: 'zient-appsview-dim',
             reactive: true,
+            can_focus: true,
             visible: false,
             x_expand: true,
             y_expand: true,
@@ -265,11 +267,13 @@ class AppsView extends St.Widget {
     }
 
     _item(app, g) {
+        /* The cell's width is a style rather than the actor's `width`, which is
+         * read-only on a Clutter actor: min and max together pin it. */
         const button = new St.Button({
             style_class: 'zient-appsview-item',
             can_focus: true,
-            width: g.cell,
-            style: `border-radius: ${Math.round(g.icon * 0.22)}px; padding: 4px 0;`,
+            style: `border-radius: ${Math.round(g.icon * 0.22)}px; padding: 4px 0; ` +
+                `min-width: ${g.cell}px; max-width: ${g.cell}px;`,
         });
         const box = new St.BoxLayout({vertical: true, style: `spacing: 4px;`});
         const icon = new St.Icon({
@@ -283,9 +287,9 @@ class AppsView extends St.Widget {
             text: app.get_name(),
             style_class: 'zient-appsview-label',
             x_align: Clutter.ActorAlign.CENTER,
-            width: g.cell - 8,
+            style: `min-width: ${g.cell - 8}px; max-width: ${g.cell - 8}px;`,
         });
-        label.clutter_text.set_ellipsize(3 /* Pango.EllipsizeMode.END */);
+        label.clutter_text.set_ellipsize(Pango.EllipsizeMode.END);
         box.add_child(icon);
         box.add_child(label);
         button.set_child(box);
