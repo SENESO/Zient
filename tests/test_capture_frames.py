@@ -53,6 +53,25 @@ class TheClickChecks(unittest.TestCase):
              "--region", "%d,%d,%d,%d" % region] + list(args),
             capture_output=True, text=True)
 
+    def test_a_surface_showing_the_wallpaper_through_it_has_no_contents(self):
+        # Run 255: the Apps view opened as a window with the wallpaper showing
+        # through it and nothing drawn inside, and the colour floor passed it at
+        # 51,265 colours - the wallpaper is colour-rich, a grid of icons is not.
+        # Edges are what tell them apart: a smooth surface has almost none.
+        before = self.write("before.ppm", frame([]))
+        smooth = self.write("smooth.ppm", frame([((20, 20, 180, 100), b"\x60\x50\x90")]))
+        result = self.run_diff(before, smooth, DOCK, "--contents-region", "20,20,180,100",
+                               "--edges-min", "2")
+        self.assertEqual(1, result.returncode, result.stdout + result.stderr)
+        self.assertIn("edges", result.stdout)
+        # A surface with something drawn in it has edges, and passes.
+        blocks = [((x, y, x + 8, y + 8), b"\xff\xff\xff")
+                  for x in range(24, 176, 16) for y in range(24, 96, 16)]
+        drawn = self.write("drawn.ppm", frame([((20, 20, 180, 100), b"\x60\x50\x90")] + blocks))
+        result = self.run_diff(before, drawn, DOCK, "--contents-region", "20,20,180,100",
+                               "--edges-min", "2")
+        self.assertEqual(0, result.returncode, result.stdout + result.stderr)
+
     def test_a_menu_opening_changes_its_panel_and_nothing_else(self):
         before = self.write("before.ppm", frame([]))
         after = self.write("after.ppm", frame([(PANEL, b"\xf0\xf0\xf0")]))
