@@ -637,8 +637,14 @@ journalctl --user -b --no-pager 2>/dev/null \
 # more than the sixty lines above - so the tail that was meant to carry the
 # audit cut it out entirely, and the two lists it asks for were never published
 # by any run. A tail of everything is not a record of one thing.
+# Three patterns, because the audit can fail in a way that carries none of its
+# own: run 49716499647 logged "audit scheduled" and "audit running" and then
+# nothing, and an uncaught exception in the shell arrives as a JS ERROR rather
+# than under our prefix. The dock's other lines come too, so the file can say
+# whether the extension ran at all.
 journalctl --user -b --no-pager 2>/dev/null \
-    | grep -F 'zient-icons:' > "$SHARE/icons-journal.txt" 2>>"$SHARE/trace.txt" || true
+    | grep -F -e 'zient-icons:' -e 'zient-dock' -e 'JS ERROR' \
+    > "$SHARE/icons-journal.txt" 2>>"$SHARE/trace.txt" || true
 printf '%s icons-journal.txt holds %s lines\n' "$(date -u +%H:%M:%S)" \
     "$(wc -l < "$SHARE/icons-journal.txt" 2>/dev/null || echo 0)" >> "$SHARE/trace.txt"
 

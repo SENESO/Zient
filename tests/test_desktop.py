@@ -287,14 +287,24 @@ class TheWindowBehaviour(unittest.TestCase):
         self.assertLess(smoke, runner.index('stage "suspend"'))
         self.assertLess(runner.index('stage "suspend"'), runner.index('stage "done"'))
 
+    def test_the_icon_audit_file_catches_a_shell_error_too(self):
+        # The audit can fail in a way that carries none of its own prefix: run
+        # 49716499647 logged "audit scheduled" and "audit running" and nothing
+        # else, and an uncaught exception arrives as a JS ERROR.
+        runner = (ROOT / "mkosi.extra/usr/lib/zient/capture/zient-capture-run").read_text(encoding="utf-8")
+        block = runner.split("journalctl --user -b --no-pager 2>/dev/null", 3)[-1]
+        self.assertIn("-e 'JS ERROR'", runner)
+        self.assertIn("> \"$SHARE/icons-journal.txt\"", runner)
+
     def test_the_icon_audit_is_written_uncut(self):
         # The audit is logged once, at login, and journal-early's tail of sixty
         # matching lines was filled by the store's own startup chatter before the
         # audit's turn: run 49706947612 reached journal-early and published no
         # zient-icons line at all. It gets its own file, with no tail.
         runner = (ROOT / "mkosi.extra/usr/lib/zient/capture/zient-capture-run").read_text(encoding="utf-8")
-        self.assertIn("grep -F 'zient-icons:' > \"$SHARE/icons-journal.txt\"", runner)
-        block = runner.split("grep -F 'zient-icons:'", 1)[1].split("\n", 1)[0]
+        self.assertIn("-e 'zient-icons:'", runner)
+        self.assertIn('> "$SHARE/icons-journal.txt"', runner)
+        block = runner.split("-e 'zient-icons:'", 1)[1].split("\n", 1)[0]
         self.assertNotIn("tail", block)
 
     def test_the_stage_order_file_is_the_order_the_script_runs(self):

@@ -483,6 +483,14 @@ class ZientDock {
             log(`zient-icons: could not list applications: ${error}`);
             return;
         }
+        /* How many entries the app system handed back, before anything is done
+         * with them. Run 49716499647 logged "audit running" and then nothing at
+         * all: no per-app line, no failure line, no file. The only statement
+         * between the two that is not inside a try is the loop below, so an
+         * uncaught exception there would look exactly like that - and a count
+         * says whether there was anything to loop over in the first place. */
+        log(`zient-icons: app system returned ${apps && apps.length !== undefined ? apps.length : 'no length'} entries`);
+        try {
         for (const app of apps) {
             try {
                 const info = app.app_info;
@@ -509,6 +517,9 @@ class ZientDock {
             } catch (error) {
                 log(`zient-icons: ${app.get_id()} audit failed: ${error}`);
             }
+        }
+        } catch (error) {
+            log(`zient-icons: could not walk the applications: ${error}`);
         }
         try {
             for (const directory of ['/run/zient-share', GLib.get_home_dir()]) {

@@ -296,6 +296,18 @@ class TheIconAudit(unittest.TestCase):
         enable = self.body.split("enable() {", 1)[1].split("this._dock = new ZientDock()", 1)[0]
         self.assertIn("audit scheduled", enable)
 
+    def test_it_says_how_many_entries_the_app_system_returned(self):
+        # Run 49716499647 logged "audit scheduled" and "audit running" and then
+        # nothing: no per-app line, no failure line, no file. The one statement
+        # between them that was not inside a try was the loop over the apps, so
+        # the count comes first and the loop is wrapped.
+        self.assertIn("app system returned", self.body)
+        self.assertIn("could not walk the applications", self.body)
+        audit = self.body.split("_auditIcons() {", 1)[1]
+        count_at = audit.index("app system returned")
+        loop_at = audit.index("for (const app of apps)")
+        self.assertLess(count_at, loop_at)
+
     def test_it_writes_the_lines_to_a_file_as_well_as_the_journal(self):
         self.assertIn("icons-audit.txt", self.body)
         self.assertIn("GLib.file_set_contents", self.body)
