@@ -450,6 +450,15 @@ while [ "$SECONDS" -lt "$deadline" ]; do
                 if [ "$name" = "store-drawn" ] && [ -s "$OUT_DIR/stage-$name.png" ]; then
                     cp "$OUT_DIR/stage-$name.png" "$OUT_DIR/5-store.png"
                 fi
+                # The Apps view keeps the name people look for, for the same
+                # reason the store does. It comes from a stage of its own rather
+                # than from a click on our dock's launcher: the dock is Ubuntu's
+                # Dash to Dock now, there is no launchpad coordinate to aim at,
+                # and the guest starts the window itself.
+                if [ "$name" = "apps-view-window" ] && [ -s "$OUT_DIR/stage-$name.png" ]; then
+                    cp "$OUT_DIR/stage-$name.png" "$OUT_DIR/app-grid.png"
+                    say "app-grid.png is the guest's own Apps view frame"
+                fi
                 # The guest cannot photograph itself - GNOME 50 refuses its
                 # screenshot call with AccessDenied - so every picture here is
                 # the host's, and the guest's "MISSING <file>" marker is the
@@ -611,109 +620,6 @@ while [ "$SECONDS" -lt "$deadline" ]; do
                                     fi
                                 fi
                             fi
-                            # The application grid, from the launcher's own
-                            # click: the one picture that shows which icons the
-                            # system draws rather than saying so.
-                            launcher=$(cat "$SHARE/dock-geometry.txt" 2>/dev/null || true)
-                            say "launcher at ${launcher:-unknown}"
-                            if [ -n "${launcher:-}" ]; then
-                                if pointer_move $launcher; then
-                                    # The overview covers the screen, and the dock
-                                    # row changes with it because the overview
-                                    # redraws the dock. Run 194 measured 60.8% of
-                                    # the desktop and 63.8% of the dock row when the
-                                    # grid opened, against 2.6% and 0.3% for run
-                                    # 192's click that missed and closed a menu.
-                                    # The colour floor is the other half: a grid
-                                    # that opened empty would still change the
-                                    # screen. The icon area draws 3739 distinct
-                                    # colours when it has icons and 1102 when it
-                                    # is a window, so the floor is 2500.
-                                    grid_before="$OUT_DIR/.grid-before.ppm"
-                                    grid_after="$OUT_DIR/.grid-after.ppm"
-                                    if ! settle_screen "$grid_before"; then
-                                        say "FAILED: the screen never stopped moving, so the launcher click cannot be judged"
-                                        : > "$OUT_DIR/.grid-failed"
-                                    else
-                                        pointer_click >/dev/null
-                                        sleep 3
-                                        grab_ppm "$grid_after" || true
-                                        shot "app-grid.png" 1 1 || true
-                                        if [ ! -s "$grid_after" ]; then
-                                            say "FAILED: no frame after the launcher click, so the Apps view cannot be proved"
-                                            : > "$OUT_DIR/.grid-failed"
-                                        elif python3 "$HERE/frame-diff.py" \
-                                                --before "$grid_before" --after "$grid_after" \
-                                                --region 379,718,901,784 \
-                                                --contents-region 260,140,1020,660 \
-                                                --outside-min 20 --inside-min 8 --min-colours 1200 \
-                                                --label "the Apps view"; then
-                                            say "the Apps view opened: a window drew over the desktop and the dock row did not move"
-                                        else
-                                            verdict=$?
-                                            if [ "$verdict" = 3 ]; then
-                                                say "FAILED: the dock row changed but the desktop did not, so a tile lit up and the Apps view did not open"
-                                            else
-                                                say "FAILED: the launcher click did not draw the Apps view: 0.6% of the screen changing means a window that never appeared, not one that opened small"
-                                            fi
-                                            : > "$OUT_DIR/.grid-failed"
-                                        fi
-                                        # The same question from the keyboard.
-                                        # A click that changed nothing says
-                                        # the desktop did not change; it does
-                                        # not say which half is broken - a
-                                        # launcher button that ignores a
-                                        # synthetic click, or an overview that
-                                        # never draws. Super is the shell's own
-                                        # binding and it goes nowhere near the
-                                        # button, so this frame separates the
-                                        # two. It is published and judged but
-                                        # not required: its job is to answer a
-                                        # question, not to pass.
-                                        key_before="$OUT_DIR/.key-before.ppm"
-                                        key_after="$OUT_DIR/.key-after.ppm"
-                                        say "the Apps view from the keyboard: Super"
-                                        if ! settle_screen "$key_before"; then
-                                            say "WARNING: the screen never stopped moving, so the Super press could not be judged"
-                                        else
-                                            monitor_cmd 'sendkey meta_l' >/dev/null
-                                            sleep 3
-                                            grab_ppm "$key_after" || true
-                                            shot "app-grid-key.png" 1 1 || true
-                                            if [ -s "$key_after" ]; then
-                                                # Three outcomes, not two, and the
-                                                # log has to say which one happened.
-                                                # Run 244 changed 80% of the screen
-                                                # and drew 489 colours: the surface
-                                                # opened with nothing in it. That is
-                                                # not "did not open", and the first
-                                                # wording here said it was.
-                                                key_out=$(python3 "$HERE/frame-diff.py" \
-                                                        --before "$key_before" --after "$key_after" \
-                                                        --region 379,718,901,784 \
-                                                        --contents-region 260,140,1020,660 \
-                                                        --outside-min 20 --inside-min 8 --min-colours 1200 \
-                                                        --label "the Apps view from Super" 2>&1) && key_ok=1 || key_ok=0
-                                                printf '%s\n' "$key_out"
-                                                if [ "$key_ok" = 1 ]; then
-                                                    say "the Apps view opened from Super with its contents: the overview draws, so the launcher click is a separate fault"
-                                                elif printf '%s' "$key_out" | grep -q 'distinct colours in the region, wanted'; then
-                                                    say "the Apps view opened from Super and drew no contents: the surface is on screen and its icon area is empty, so the launcher click and the missing tiles are two different faults"
-                                                else
-                                                    say "the Apps view did not open from Super either: nothing on screen changed, so the surface never appeared"
-                                                fi
-                                            fi
-                                        fi
-                                        # No second page to photograph any more:
-                                        # the Apps view has none. The frame after
-                                        # this one is taken with the search field
-                                        # typed into, which is the part of the
-                                        # reference's header that does something.
-                                        monitor_cmd 'sendkey esc' >/dev/null
-                                        sleep 2
-                                    fi
-                                fi
-                            fi
                             # The dock under the pointer, so the magnification
                             # the extension has had since run 101 is finally in
                             # a picture instead of in a claim.
@@ -743,6 +649,34 @@ while [ "$SECONDS" -lt "$deadline" ]; do
                             if [ -n "${ack_name:-}" ]; then
                                 : > "$SHARE/shot-$ack_name.done"
                             fi
+                            # The same window from the keyboard, which is the
+                            # question the click used to answer: Super opens the
+                            # shell's overview, and the reference has no overview
+                            # at all - so this frame now says whether pressing
+                            # Super lands somewhere Mac-like or lands on GNOME.
+                            key_before="$OUT_DIR/.key-before.ppm"
+                            key_after="$OUT_DIR/.key-after.ppm"
+                            say "the Apps view from the keyboard: Super"
+                            if ! settle_screen "$key_before"; then
+                                say "WARNING: the screen never stopped moving, so the Super press could not be judged"
+                            else
+                                monitor_cmd 'sendkey meta_l' >/dev/null
+                                sleep 3
+                                grab_ppm "$key_after" || true
+                                shot "app-grid-key.png" 1 1 || true
+                                if [ -s "$key_after" ] && python3 "$HERE/frame-diff.py" \
+                                        --before "$key_before" --after "$key_after" \
+                                        --region 379,718,901,784 \
+                                        --contents-region 260,140,1020,660 \
+                                        --outside-min 20 --inside-min 8 --min-colours 1200 \
+                                        --label "the overview from Super"; then
+                                    say "Super drew the shell's overview"
+                                else
+                                    say "Super drew nothing"
+                                fi
+                            fi
+                            monitor_cmd 'sendkey esc' >/dev/null
+                            sleep 2
                             ;;
                         esac
                         ;;

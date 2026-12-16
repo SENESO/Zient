@@ -82,15 +82,18 @@ class TheExtension(unittest.TestCase):
 
     def test_it_is_the_only_dock_enabled(self):
         # Run 101's frame showed two strips, one inside the other: Ubuntu's Dash
-        # to Dock and ours, both enabled. Ours used to hide theirs at startup
-        # through dash-to-dock's manualhide key, which only works when the key
-        # exists and the setting lands before the dash draws. One dock.
+        # to Dock and ours, both enabled. The answer then was to keep ours and
+        # switch theirs off. On 16 December the user asked for Mac by any means
+        # with any tools, so the answer is the other way round: the dock is
+        # Ubuntu's Dash to Dock, configured in 10-zient-blur, and our strip is
+        # retired. Still one dock - only the side changed - and this test now
+        # guards that both never come back at once.
         value = dict(line.split("=", 1) for line in
                      DCONF.read_text(encoding="utf-8").splitlines()
                      if line.startswith("enabled-extensions"))["enabled-extensions"]
         enabled = [part.strip().strip("'") for part in value.strip("[]").split(",")]
-        self.assertIn(UUID, enabled)
-        self.assertNotIn("ubuntu-dock@ubuntu.com", enabled)
+        self.assertNotIn(UUID, enabled)
+        self.assertIn("ubuntu-dock@ubuntu.com", enabled)
         self.assertNotIn("manualhide", SOURCE)
 
     def test_the_running_dot_fits_inside_the_strip(self):
@@ -107,13 +110,14 @@ class TheExtension(unittest.TestCase):
         self.assertIn("monitor.y + monitor.height - BOTTOM - height", SOURCE)
         self.assertNotIn("set_height(height)", SOURCE)
 
-    def test_ubuntus_dock_is_disabled_not_merely_absent_from_the_list(self):
+    def test_our_dock_is_disabled_not_merely_absent_from_the_list(self):
         # Run 159's session.txt showed ubuntu-dock@ubuntu.com enabled at runtime
-        # although 10-zient-blur leaves it out of enabled-extensions, and the
-        # frame showed its strip behind ours. disabled-extensions is the shell's
-        # own switch and it wins over an enabled entry.
+        # although 10-zient-blur left it out of enabled-extensions. The same
+        # happens to ours in reverse: Ubuntu's bundle comes back at first login,
+        # so an extension that is merely absent from the list can still load.
+        # disabled-extensions is the shell's own switch and it wins.
         body = DCONF.read_text(encoding="utf-8")
-        self.assertIn("disabled-extensions=['ubuntu-dock@ubuntu.com']", body)
+        self.assertIn("disabled-extensions=['zient-dock@zient']", body)
         self.assertIn("disableExtension", SOURCE)
         # Run 160's frame had no dock at all: ExtensionState is not exported by
         # the extension module this file imports, and importing a name that is

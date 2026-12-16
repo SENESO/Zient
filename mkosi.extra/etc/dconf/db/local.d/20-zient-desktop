@@ -11,11 +11,11 @@
 # Nautilus cannot do - reading a .deb, .apk, .flatpakref or .appimage and saying
 # whether it will run here - but it is not the door to the filesystem.
 #
-# The launcher is not in the list: zient-dock draws it at the left end itself,
-# and Ubuntu Dock's own launcher comes from show-apps-at-top in
-# 99_zient-dock.gschema.override.
+# The first entry is the Launchpad, and it is our own Apps view as a real
+# application: the reference has no grid button, it has an icon in the dock that
+# opens a window. It is first because that is where the reference puts it.
 [org/gnome/shell]
-favorite-apps=['org.gnome.Nautilus.desktop', 'io.zient.Store.desktop', 'io.zient.Notes.desktop', 'io.zient.Preview.desktop', 'io.zient.Phone.desktop', 'io.zient.Shot.desktop']
+favorite-apps=['io.zient.AppsView.desktop', 'org.gnome.Nautilus.desktop', 'io.zient.Store.desktop', 'io.zient.Notes.desktop', 'io.zient.Preview.desktop', 'io.zient.Phone.desktop', 'io.zient.Shot.desktop']
 
 # macOS puts no icons on the desktop: no home folder, no trash. A file saved to
 # the Desktop still appears, which is what a Mac does too; what goes is the pair

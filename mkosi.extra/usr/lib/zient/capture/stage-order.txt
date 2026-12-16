@@ -33,6 +33,7 @@ raise-wizard
 shot 1-firstrun.png
 quit-wizard
 shot 2-desktop.png
+apps-view-window
 open-files-early
 shot 3-files.png
 open-store

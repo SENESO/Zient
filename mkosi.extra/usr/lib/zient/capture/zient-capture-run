@@ -398,6 +398,23 @@ for _ in $(seq 1 40); do
     sleep 1
 done
 
+# The Apps view, launched here rather than clicked in a dock. The dock is
+# Ubuntu's Dash to Dock now and our own strip is retired, so there is no
+# launcher coordinate for the host to aim at: the window is started from this
+# side and the stage line is written once it has had time to map, which is the
+# frame the host photographs as app-grid.png.
+( setsid /usr/bin/zient-appsview >/dev/null 2>&1 & ) || true
+sleep 5
+stage "apps-view-window"
+# Closed again once the host has the frame, so the stages after this one are not
+# photographs of a window nobody asked for.
+for _ in $(seq 1 25); do
+    [ -f "$SHARE/shot-apps-view-window.done" ] && break
+    sleep 1
+done
+pkill -f zient-appsview >/dev/null 2>&1 || true
+sleep 1
+
 # The file manager, early and on purpose: the same picture later in the sequence
 # came out black in run 162 - one distinct colour, no window - and the file
 # manager is the frame that shows a window at all, with its sidebar, its toolbar
