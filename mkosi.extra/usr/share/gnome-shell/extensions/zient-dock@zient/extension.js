@@ -59,6 +59,12 @@ const SHELL_SCHEMA = 'org.gnome.shell';
 
 export default class ZientDockExtension extends Extension {
     enable() {
+        /* Once, a moment after the session is up: the lists are for the capture
+         * to read, not something a person waits for. */
+        GLib.timeout_add(GLib.PRIORITY_DEFAULT, 4000, () => {
+            this._auditIcons();
+            return GLib.SOURCE_REMOVE;
+        });
         this._dock = new ZientDock();
         this._dock.add();
         this._unloadUbuntuDock();
@@ -438,6 +444,60 @@ class ZientDock {
         } catch (error) {
             log(`zient-dock: could not mask ${app.get_id()}: ${error}`);
             return unmasked();
+        }
+    }
+
+    /* Every application's icon, named, with whether the theme resolves it.
+     *
+     * The app grid is the one screen that shows the whole icon set at once, and
+     * run 194's frame shows it half applied: some tiles resolve real artwork and
+     * some fall back to whatever the shell picks. Which is which cannot be read
+     * off a photograph, because a fallback that happens to have a plate looks
+     * like a set member. So each entry is written to the journal with its app
+     * id, its desktop file and its icon name, and whether that name resolved -
+     * the two lists, from the machine rather than by eye. A duplicate entry is
+     * visible here too: two desktop files, one application.
+     */
+    _auditIcons() {
+        let theme = null;
+        try {
+            theme = St.IconTheme.get_default();
+        } catch (error) {
+            log(`zient-icons: no icon theme to audit with: ${error}`);
+            return;
+        }
+        let apps = [];
+        try {
+            apps = Shell.AppSystem.get_default().get_installed();
+        } catch (error) {
+            log(`zient-icons: could not list applications: ${error}`);
+            return;
+        }
+        for (const app of apps) {
+            try {
+                const info = app.app_info;
+                const gicon = info ? info.get_icon() : null;
+                let name = null;
+                let resolved = false;
+                if (gicon instanceof Gio.ThemedIcon) {
+                    for (const candidate of gicon.get_names()) {
+                        if (theme.lookup_icon(candidate, BASE, 1, St.TextDirection.LTR, 0)) {
+                            name = candidate;
+                            resolved = true;
+                            break;
+                        }
+                    }
+                    if (!name)
+                        name = gicon.get_names()[0] || null;
+                } else if (gicon) {
+                    name = '(file icon)';
+                    resolved = true;
+                }
+                log(`zient-icons: ${app.get_id()} desktop=${info ? info.get_id() : 'none'}` +
+                    ` icon=${name || 'none'} resolved=${resolved ? 'yes' : 'no'}`);
+            } catch (error) {
+                log(`zient-icons: ${app.get_id()} audit failed: ${error}`);
+            }
         }
     }
 

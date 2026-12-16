@@ -310,6 +310,28 @@ def largest(name, index):
     return index.get(name)
 
 
+def installed_icons(applications):
+    """Every installed application's icon name, with the desktop file that asks.
+
+    The catalogue is the store's list, not the desktop's: the app grid shows
+    every entry in /usr/share/applications, and run 194's frame is what happens
+    when only the catalogue is masked - half the tiles carry a plate and half
+    fall back to whatever the inherited theme has, which reads as a broken set
+    rather than a plain one. Masking every *application* entry is bounded (one
+    name per desktop file, tens of them); masking every icon in four themes is
+    what took forty minutes, and that is still not done here.
+    """
+    wanted = []
+    directory = pathlib.Path(applications)
+    if not directory.is_dir():
+        return wanted
+    for path in sorted(directory.glob("*.desktop")):
+        icon = icon_from_desktop(applications, path.name)
+        if icon:
+            wanted.append((path.name, icon))
+    return wanted
+
+
 def main(argv):
     parser = argparse.ArgumentParser()
     parser.add_argument("--icons", default="/usr/share/icons")
@@ -348,6 +370,19 @@ def main(argv):
               % (len(wanted), len(names), len(unresolved)), flush=True)
         if unresolved:
             print("  no icon for: %s" % ", ".join(unresolved[:20]), flush=True)
+        # And every other entry the desktop will show. The grid is not the
+        # catalogue: an application nobody put in the store still gets a tile,
+        # and an unmasked tile beside masked ones is the half-applied set.
+        installed = installed_icons(options.applications)
+        added = 0
+        for desktop_id, icon in installed:
+            if icon in index and icon not in names:
+                names.append(icon)
+                added += 1
+            elif icon not in index:
+                print("  no artwork for %s (Icon=%s)" % (desktop_id, icon), flush=True)
+        print("added %d installed applications' icons to the mask (%d entries seen)"
+              % (added, len(installed)), flush=True)
     else:
         names = options.names or sorted(applications)
     if not names:

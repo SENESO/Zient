@@ -304,3 +304,20 @@ class TheCatalogueScope(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+class TheMaskerCoversTheDesktop(unittest.TestCase):
+    """The grid is not the catalogue.
+
+    Run 194's app grid is half applied because only the store's catalogue was
+    masked; every other entry in /usr/share/applications kept whatever the
+    inherited theme had.
+    """
+
+    def test_every_installed_application_is_masked_not_only_the_catalogue(self):
+        source = (ROOT / "tools/mask-app-icons.py").read_text(encoding="utf-8")
+        self.assertIn("def installed_icons(applications):", source)
+        self.assertIn("added %d installed applications' icons to the mask", source)
+
+    def test_an_application_with_no_artwork_is_named_with_its_desktop_file(self):
+        source = (ROOT / "tools/mask-app-icons.py").read_text(encoding="utf-8")
+        self.assertIn("no artwork for %s (Icon=%s)", source)
