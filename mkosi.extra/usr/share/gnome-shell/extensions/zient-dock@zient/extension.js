@@ -105,6 +105,54 @@ function lookupIcon(theme, name, size) {
     return null;
 }
 
+/* The icon names the session's theme actually carries, read from disk.
+ *
+ * Two spellings of the shell's lookup API have now answered "none" on GNOME 50 -
+ * run 49730943940 logged "theme from none" and "neither St.Settings nor
+ * St.IconTheme answered" - and the audit's question does not need the shell to
+ * answer it. The question is whether a name resolves to a file, the files are on
+ * disk, and reading them is the same answer without an API that moves.
+ */
+function themeIconNames() {
+    const names = new Set();
+    let theme = 'Adwaita';
+    try {
+        theme = Gio.Settings.new('org.gnome.desktop.interface').get_string('icon-theme') || theme;
+    } catch (error) {
+        /* the default theme is a fine answer when the setting cannot be read */
+    }
+    for (const root of [`/usr/share/icons/${theme}`, '/usr/share/icons/hicolor']) {
+        try {
+            const directory = Gio.File.new_for_path(root);
+            const children = directory.enumerate_children('standard::name,standard::type',
+                Gio.FileQueryInfoFlags.NONE, null);
+            let child;
+            while ((child = children.next_file(null)) !== null) {
+                if (child.get_file_type() !== Gio.FileType.DIRECTORY)
+                    continue;
+                let sub;
+                try {
+                    sub = directory.get_child(child.get_name()).enumerate_children(
+                        'standard::name', Gio.FileQueryInfoFlags.NONE, null);
+                } catch (error) {
+                    continue;
+                }
+                let entry;
+                while ((entry = sub.next_file(null)) !== null) {
+                    const name = entry.get_name();
+                    if (name.endsWith('.svg') || name.endsWith('.png'))
+                        names.add(name.replace(/\.(svg|png)$/, ''));
+                }
+                sub.close(null);
+            }
+            children.close(null);
+        } catch (error) {
+            log(`zient-icons: could not read ${root}: ${error}`);
+        }
+    }
+    return {names, theme};
+}
+
 export default class ZientDockExtension extends Extension {
     enable() {
         /* Once, a moment after the session is up: the lists are for the capture
@@ -145,11 +193,10 @@ export default class ZientDockExtension extends Extension {
     }
 
     _auditIcons() {
-        const resolved_theme = iconTheme();
-        const theme = resolved_theme.theme;
-        log(`zient-icons: theme from ${resolved_theme.how}`);
-        if (!theme) {
-            log('zient-icons: no icon theme to audit with: neither St.Settings nor St.IconTheme answered');
+        const index = themeIconNames();
+        log(`zient-icons: ${index.names.size} icon names read from the ${index.theme} theme on disk`);
+        if (index.names.size === 0) {
+            log('zient-icons: no icon names on disk, so nothing can be resolved');
             return;
         }
         let apps = [];
@@ -183,7 +230,7 @@ export default class ZientDockExtension extends Extension {
                 let resolved = false;
                 if (gicon instanceof Gio.ThemedIcon) {
                     for (const candidate of gicon.get_names()) {
-                        if (lookupIcon(theme, candidate, BASE)) {
+                        if (index.names.has(candidate)) {
                             name = candidate;
                             resolved = true;
                             break;

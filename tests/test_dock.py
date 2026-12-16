@@ -350,7 +350,21 @@ class TheIconAudit(unittest.TestCase):
         self.assertEqual(text.count("St.IconTheme.get_default()"), 2, text.count("St.IconTheme.get_default()"))
         self.assertIn("if (typeof St.IconTheme.get_default === 'function')", text)
         self.assertIn("const theme = iconTheme().theme;", text)
-        self.assertIn("lookupIcon(theme, candidate, BASE)", text)
+        self.assertIn("index.names.has(candidate)", text)
         self.assertIn("lookupIcon(theme, name, size)", text)
-        # And the audit says which spelling answered.
-        self.assertIn("zient-icons: theme from ${resolved_theme.how}", text)
+        # And the audit says how many names it read and from which theme.
+        self.assertIn("icon names read from the ${index.theme} theme on disk", text)
+
+    def test_the_audit_reads_the_names_from_disk_rather_than_asking_the_shell(self):
+        # Two spellings of the shell's lookup API answered "none" on GNOME 50 -
+        # run 49730943940 logged "theme from none" and "neither St.Settings nor
+        # St.IconTheme answered". The audit's question is whether a name resolves
+        # to a file, so it reads the files.
+        text = self.body
+        self.assertIn("function themeIconNames()", text)
+        self.assertIn("org.gnome.desktop.interface", text)
+        self.assertIn("icon-theme", text)
+        self.assertIn("icon names read from the ${index.theme} theme on disk", text)
+        audit = text.split("_auditIcons() {", 1)[1].split("_addApp(app) {", 1)[0]
+        self.assertIn("index.names.has(candidate)", audit)
+        self.assertIn("index.names.size === 0", audit)
