@@ -70,8 +70,21 @@ jobs:
       - name: Build the Plasma profile
         run: |
           set -eu
+          # The exit code has to be captured rather than taken from the pipe.
+          # Run 49804223139's mkosi died in the post-install script and this step
+          # still reported success, because `cmd | tee` reports tee's status: the
+          # next step then looked for an image that was never written. This is the
+          # same shape the shipping workflow uses, for the same reason.
+          set +e
           sudo tools/build-image.sh --profile=plasma --force --min-free-gb 20 2>&1 | tee mkosi-plasma.log
-          ls -l mkosi.output/
+          code=${PIPESTATUS[0]}
+          set -e
+          printf 'build-image.sh exited %s\n' "$code" | tee -a mkosi-plasma.log
+          ls -l mkosi.output/ || true
+          if [ "$code" != 0 ]; then
+            printf '::error::build-image.sh exited %s; there is no image to photograph\n' "$code"
+            exit "$code"
+          fi
 
       - name: Enable KVM and install qemu
         run: |
