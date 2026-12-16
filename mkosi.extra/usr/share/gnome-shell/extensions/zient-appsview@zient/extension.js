@@ -102,6 +102,16 @@ class AppsView extends St.Widget {
         };
     }
 
+    /* The window's box, as min and max: an actor's width and height are
+     * read-only in Clutter, and a style that says `width` is not a property St
+     * applies. Two runs drew nothing and this is the second suspect. */
+    _windowStyle(g) {
+        return `border-radius: ${g.corner}px; ` +
+            `min-width: ${g.windowWidth}px; max-width: ${g.windowWidth}px; ` +
+            `min-height: ${g.windowHeight}px; max-height: ${g.windowHeight}px; ` +
+            `padding: ${g.pad}px;`;
+    }
+
     _build() {
         this._geometryNow = this._geometry();
         const g = this._geometryNow;
@@ -113,9 +123,7 @@ class AppsView extends St.Widget {
             x_align: Clutter.ActorAlign.CENTER,
             y_align: Clutter.ActorAlign.CENTER,
         });
-        this._window.set_style(
-            `border-radius: ${g.corner}px; width: ${g.windowWidth}px; ` +
-            `height: ${g.windowHeight}px; padding: ${g.pad}px;`);
+        this._window.set_style(this._windowStyle(g));
         this.add_child(this._window);
 
         /* The row at the top is a search field, not a title: a glyph, then a
@@ -324,11 +332,7 @@ class AppsView extends St.Widget {
             return;
         this._open = true;
         this._geometryNow = this._geometry();
-        this._window.set_style(
-            `border-radius: ${this._geometryNow.corner}px; ` +
-            `width: ${this._geometryNow.windowWidth}px; ` +
-            `height: ${this._geometryNow.windowHeight}px; ` +
-            `padding: ${this._geometryNow.pad}px;`);
+        this._window.set_style(this._windowStyle(this._geometryNow));
         this._loadApps();
         this._category = null;
         this._entry.set_text('');
@@ -342,6 +346,10 @@ class AppsView extends St.Widget {
         this.set_position(monitor.x, monitor.y);
         this.set_size(monitor.width, monitor.height);
         this.visible = true;
+        log(`zient-appsview: opened ${this._geometryNow.windowWidth}x` +
+            `${this._geometryNow.windowHeight} at ${monitor.width}x${monitor.height}, ` +
+            `${this._apps.length} apps, ${this._items.length} items, ` +
+            `visible=${this.visible} size=${this.width}x${this.height}`);
         this.grab_key_focus();
         this._entry.grab_key_focus();
     }

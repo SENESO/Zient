@@ -1134,7 +1134,15 @@ class ZientDock {
     _openLaunchpad() {
         try {
             const appsView = Main.extensionManager?.lookup('zient-appsview@zient');
-            if (appsView?.state === 1 /* ExtensionState.ENABLED */) {
+            /* The log line is the evidence a frame cannot give: which branch ran
+             * and whether the extension was reachable at all. Two runs' frames
+             * showed neither the Apps view nor the overview and left this
+             * unknowable from the picture. */
+            log(`zient-dock: launcher clicked; apps view ` +
+                `${appsView ? `found, state=${appsView.state}, ` +
+                    `toggle=${typeof appsView.toggle}` : 'not found'}`);
+            if (appsView?.state === 1 /* ExtensionState.ENABLED */ &&
+                typeof appsView.toggle === 'function') {
                 appsView.toggle();
                 return;
             }
