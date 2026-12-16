@@ -43,7 +43,97 @@ open and a window that appeared under the click are different faults.
 """
 
 import argparse
+import struct
 import sys
+import zlib
+
+
+def read_png(path):
+    """Decode an 8-bit RGB or RGBA PNG into the same pixels a PPM gives.
+
+    The frames the capture publishes are PNGs - the monitor writes PPM and
+    vm-screenshot.sh converts it, and the copy in ci-results is the PNG alone.
+    Run 262 failed on "cannot read the frame: screenshots/app-grid.png is not a
+    binary PPM": the check was right to refuse an input it could not read, and
+    the input was the one it should have been reading all along. stdlib only, so
+    this runs wherever python3 does.
+    """
+    with open(path, "rb") as handle:
+        data = handle.read()
+    if not data.startswith(b"\x89PNG\r\n\x1a\n"):
+        raise ValueError("%s is not a PNG" % path)
+    index, idat, header = 8, [], None
+    while index + 8 <= len(data):
+        length = struct.unpack(">I", data[index:index + 4])[0]
+        kind = data[index + 4:index + 8]
+        body = data[index + 8:index + 8 + length]
+        index += 12 + length
+        if kind == b"IHDR":
+            header = struct.unpack(">IIBBBBB", body)
+        elif kind == b"IDAT":
+            idat.append(body)
+        elif kind == b"IEND":
+            break
+    if header is None:
+        raise ValueError("%s has no header chunk" % path)
+    width, height, depth, colour, _, _, interlace = header
+    if depth != 8 or colour not in (2, 6) or interlace != 0:
+        raise ValueError("%s is a %d-bit PNG of colour type %d%s; only 8-bit RGB and "
+                         "RGBA are read" % (path, depth, colour,
+                                            " interlaced" if interlace else ""))
+    raw = zlib.decompress(b"".join(idat))
+    channels = 3 if colour == 2 else 4
+    stride = width * channels
+    pixels = bytearray(width * height * 3)
+    prior = bytearray(stride)
+    position = 0
+    for row in range(height):
+        if position >= len(raw):
+            raise ValueError("%s ends before its last row" % path)
+        filter_type = raw[position]
+        position += 1
+        line = bytearray(raw[position:position + stride])
+        position += stride
+        if len(line) != stride:
+            raise ValueError("%s ends before its last row" % path)
+        if filter_type == 1:
+            for i in range(channels, stride):
+                line[i] = (line[i] + line[i - channels]) & 0xff
+        elif filter_type == 2:
+            for i in range(stride):
+                line[i] = (line[i] + prior[i]) & 0xff
+        elif filter_type == 3:
+            for i in range(stride):
+                left = line[i - channels] if i >= channels else 0
+                line[i] = (line[i] + ((left + prior[i]) >> 1)) & 0xff
+        elif filter_type == 4:
+            for i in range(stride):
+                a = line[i - channels] if i >= channels else 0
+                b = prior[i]
+                c = prior[i - channels] if i >= channels else 0
+                p = a + b - c
+                pa, pb, pc = abs(p - a), abs(p - b), abs(p - c)
+                predictor = a if (pa <= pb and pa <= pc) else (b if pb <= pc else c)
+                line[i] = (line[i] + predictor) & 0xff
+        elif filter_type != 0:
+            raise ValueError("%s uses PNG filter %d" % (path, filter_type))
+        prior = line
+        start = row * width * 3
+        if channels == 3:
+            pixels[start:start + stride] = line
+        else:
+            for x in range(width):
+                pixels[start + x * 3:start + x * 3 + 3] = line[x * 4:x * 4 + 3]
+    return width, height, bytes(pixels)
+
+
+def read_frame(path):
+    """A frame from either format the capture produces: a PPM, or the PNG it publishes."""
+    with open(path, "rb") as handle:
+        magic = handle.read(8)
+    if magic.startswith(b"\x89PNG"):
+        return read_png(path)
+    return read_ppm(path)
 
 
 def read_ppm(path):
@@ -136,7 +226,7 @@ def measure_frame(args):
     that is published as a surface has to be measured for that surface.
     """
     try:
-        width, height, pixels = read_ppm(args.frame)
+        width, height, pixels = read_frame(args.frame)
     except (OSError, ValueError) as error:
         print("frame-diff: cannot read the frame: %s" % error, file=sys.stderr)
         return 2
@@ -215,8 +305,8 @@ def main(argv):
 
     try:
         x0, y0, x1, y1 = [int(value) for value in args.region.split(",")]
-        width, height, before = read_ppm(args.before)
-        width_after, height_after, after = read_ppm(args.after)
+        width, height, before = read_frame(args.before)
+        width_after, height_after, after = read_frame(args.after)
     except (OSError, ValueError) as error:
         print("frame-diff: cannot read the frames: %s" % error, file=sys.stderr)
         return 2
