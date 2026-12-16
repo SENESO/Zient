@@ -275,6 +275,15 @@ class TheWindowBehaviour(unittest.TestCase):
     def test_it_refuses_to_shrink_below_its_minimum(self):
         self.assertIn("window.set_size_request(560, 360)", self.WINDOW)
 
+    def test_a_first_run_frame_that_is_the_desktop_frame_is_a_fault(self):
+        runner = (ROOT / "mkosi.extra/usr/lib/zient/capture/zient-capture-run").read_text(encoding="utf-8")
+        # The activate call's answer is kept, and two identical frames are named
+        # rather than published under two names.
+        self.assertIn("firstrun.txt", runner)
+        self.assertIn("FAILED the first-run wizard could not be activated", runner)
+        self.assertIn("the first-run frame is the desktop frame", runner)
+        self.assertNotIn("--method org.freedesktop.Application.Activate '{}' >/dev/null 2>&1", runner)
+
     def test_the_desktop_stage_announces_itself_and_is_waited_for(self):
         runner = (ROOT / "mkosi.extra/usr/lib/zient/capture/zient-capture-run").read_text(encoding="utf-8")
         # Announced after its own frame exists, and waited for before the file
