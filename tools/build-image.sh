@@ -42,8 +42,15 @@ free_gb=$(df -Pk "$(dirname "$0")/.." | awk 'NR==2 {printf "%d", $4/1024/1024}')
 mem_mb=$(awk '/^MemTotal:/ {printf "%d", $2/1024}' /proc/meminfo)
 [ "$mem_mb" -ge 2000 ] || die "need 2 GB of memory for the build, this has ${mem_mb} MB"
 
-getent hosts archive.ubuntu.com >/dev/null 2>&1 \
-    || die "no DNS for archive.ubuntu.com: the build downloads every package"
+# The host the build will actually download from, read from mkosi.conf rather
+# than named here: the archive is pinned to a snapshot date, and a check that
+# still named archive.ubuntu.com would pass while the build talked to a
+# different host entirely.
+mirror_host=$(sed -n 's|^Mirror=[a-z]*://\([^/]*\)/.*|\1|p' mkosi.conf | head -1)
+[ -n "$mirror_host" ] || die "mkosi.conf has no Mirror= line, so the build does not know where to download from"
+getent hosts "$mirror_host" >/dev/null 2>&1 \
+    || die "no DNS for $mirror_host (the mirror in mkosi.conf): the build downloads every package"
+say "mirror: $mirror_host"
 
 cd "$(dirname "$0")/.."
 say "building in $(pwd) with mkosi $version, ${free_gb} GB free, ${mem_mb} MB memory"
@@ -78,8 +85,39 @@ if [ -n "$profile" ]; then
 else
     python3 tools/package-list.py || exit 1
 fi
-# shellcheck disable=SC2086
-mkosi build $ARGS
+# mkosi has no retry of its own. A package index the archive is still writing
+# kills the build about four minutes in, before anything of ours has run, and
+# the message it leaves ("Some index files failed to download") is the one
+# failure that is worth trying again rather than reporting. At most two extra
+# attempts, each one announced, because a silent second attempt would hide a
+# mirror that is persistently broken.
+attempt=1
+attempt_log=$(mktemp)
+while :; do
+    status_file=$(mktemp)
+    # shellcheck disable=SC2086
+    { set +e; mkosi build $ARGS; printf '%s\n' "$?" > "$status_file"; } 2>&1 \
+        | tee -a "$attempt_log"
+    code=$(cat "$status_file" 2>/dev/null || echo 1)
+    rm -f "$status_file"
+    if [ "$code" -eq 0 ]; then
+        break
+    fi
+    if [ "$attempt" -ge 3 ]; then
+        say "mkosi failed on attempt $attempt and there is no attempt left"
+        rm -f "$attempt_log"
+        exit "$code"
+    fi
+    if ! grep -q "Some index files failed to download" "$attempt_log" 2>/dev/null; then
+        say "mkosi failed on attempt $attempt, and not on a package index: not retrying"
+        rm -f "$attempt_log"
+        exit "$code"
+    fi
+    attempt=$((attempt + 1))
+    say "attempt $((attempt - 1)) failed on a package index the archive was still writing; attempt $attempt of 3 follows"
+    sleep 15
+done
+rm -f "$attempt_log"
 
 for compressed in mkosi.output/*.raw.zst; do
     [ -e "$compressed" ] || continue
