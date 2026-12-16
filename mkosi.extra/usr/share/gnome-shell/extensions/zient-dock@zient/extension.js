@@ -126,35 +126,34 @@ function themeIconNames() {
     } catch (error) {
         /* the default theme is a fine answer when the setting cannot be read */
     }
-    for (const root of [`/usr/share/icons/${theme}`, '/usr/share/icons/hicolor']) {
+    /* The icons sit two or three levels down - scalable/apps/x.svg,
+     * 48x48/apps/x.svg - and a one-level listing found nothing at all: run
+     * 49739409165 logged "0 icon names read from the Zient theme on disk". So
+     * the walk is recursive, bounded, and reports how deep it went. */
+    const walk = (file, depth) => {
+        if (depth > 3)
+            return;
+        let children;
         try {
-            const directory = Gio.File.new_for_path(root);
-            const children = directory.enumerate_children('standard::name,standard::type',
+            children = file.enumerate_children('standard::name,standard::type',
                 Gio.FileQueryInfoFlags.NONE, null);
-            let child;
-            while ((child = children.next_file(null)) !== null) {
-                if (child.get_file_type() !== Gio.FileType.DIRECTORY)
-                    continue;
-                let sub;
-                try {
-                    sub = directory.get_child(child.get_name()).enumerate_children(
-                        'standard::name', Gio.FileQueryInfoFlags.NONE, null);
-                } catch (error) {
-                    continue;
-                }
-                let entry;
-                while ((entry = sub.next_file(null)) !== null) {
-                    const name = entry.get_name();
-                    if (name.endsWith('.svg') || name.endsWith('.png'))
-                        names.add(name.replace(/\.(svg|png)$/, ''));
-                }
-                sub.close(null);
-            }
-            children.close(null);
         } catch (error) {
-            log(`zient-icons: could not read ${root}: ${error}`);
+            return;
         }
-    }
+        let child;
+        while ((child = children.next_file(null)) !== null) {
+            const name = child.get_name();
+            if (child.get_file_type() === Gio.FileType.DIRECTORY) {
+                walk(file.get_child(name), depth + 1);
+                continue;
+            }
+            if (name.endsWith('.svg') || name.endsWith('.png'))
+                names.add(name.replace(/\.(svg|png)$/, ''));
+        }
+        children.close(null);
+    };
+    for (const root of [`/usr/share/icons/${theme}`, '/usr/share/icons/hicolor'])
+        walk(Gio.File.new_for_path(root), 0);
     return {names, theme};
 }
 

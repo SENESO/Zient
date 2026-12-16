@@ -299,7 +299,16 @@ class TheIconAudit(unittest.TestCase):
         enable = self.body.split("enable() {", 1)[1].split("this._dock = new ZientDock()", 1)[0]
         self.assertIn("audit scheduled", enable)
 
-    def test_it_says_how_many_entries_the_app_system_returned(self):
+    def test_the_name_index_walks_below_the_theme_root(self):
+        # Run 49739409165 logged "0 icon names read from the Zient theme on disk":
+        # the icons sit at scalable/apps/x.svg, two levels down, and a one-level
+        # listing found nothing.
+        text = self.body
+        self.assertIn("const walk = (file, depth) =>", text)
+        self.assertIn("depth > 3", text)
+        self.assertIn("walk(file.get_child(name), depth + 1)", text)
+        self.assertIn("walk(Gio.File.new_for_path(root), 0)", text)
+
         # Run 49716499647 logged "audit scheduled" and "audit running" and then
         # nothing: no per-app line, no failure line, no file. The one statement
         # between them that was not inside a try was the loop over the apps, so

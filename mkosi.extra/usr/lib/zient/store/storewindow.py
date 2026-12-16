@@ -644,6 +644,13 @@ def run(argv=None, catalog_path=None, page=None):
 
             top_area = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=0)
             top_area.add_css_class("zient-sidebar-top")
+            # The row starts at the left of the pane. Run 49739409165's trace put
+            # the three lights at -25, 0 and 25 in the window: the close light sat
+            # a whole light-and-gap outside the left edge, which is why the frame
+            # has amber and green and no red. A box inside a WindowHandle takes its
+            # own halign, and END put the row's start where its end should be.
+            top_area.set_halign(Gtk.Align.START)
+            top_area.set_hexpand(False)
             top_area.set_margin_start(geometry["light-inset-start"])
             top_area.set_margin_top(geometry["light-inset-top"])
             # The first row starts at sidebar-top-inset below the window's top
@@ -652,7 +659,9 @@ def run(argv=None, catalog_path=None, page=None):
             top_area.set_margin_bottom(max(
                 0, geometry["sidebar-top-inset"]
                 - geometry["light-inset-top"] - geometry["light-diameter"]))
-            top_area.append(light_controls(Gtk, window, document))
+            controls = light_controls(Gtk, window, document)
+            controls.set_halign(Gtk.Align.START)
+            top_area.append(controls)
             top_handle = Gtk.WindowHandle()
             top_handle.set_child(top_area)
             sidebar_column.append(top_handle)

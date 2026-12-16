@@ -662,6 +662,14 @@ class TheLightTrace(unittest.TestCase):
     they went, so it cannot tell a missing widget from a broken allocation.
     """
 
+    def test_the_light_row_starts_at_the_left_of_the_pane(self):
+        # Run 49739409165's trace put the lights at -25, 0 and 25 in the window:
+        # the close light sat a whole light-and-gap outside the left edge, which
+        # is why the frame has amber and green and no red.
+        body = (STORE_DIR / "storewindow.py").read_text(encoding="utf-8")
+        self.assertIn("top_area.set_halign(Gtk.Align.START)", body)
+        self.assertIn("controls.set_halign(Gtk.Align.START)", body)
+
     def test_the_lights_are_printed_again_after_layout(self):
         body = (STORE_DIR / "storewindow.py").read_text(encoding="utf-8")
         self.assertIn("light %d at %d,%d %dx%d", body)

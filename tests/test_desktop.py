@@ -244,7 +244,8 @@ class TheWindowShape(unittest.TestCase):
 
     def test_the_lights_are_in_the_sidebar_column(self):
         self.assertIn("top_handle.set_child(top_area)", self.WINDOW)
-        self.assertIn("top_area.append(light_controls(", self.WINDOW)
+        self.assertIn("controls = light_controls(", self.WINDOW)
+        self.assertIn("top_area.append(controls)", self.WINDOW)
 
     def test_the_geometry_comes_from_the_tokens(self):
         self.assertIn("geometry[\"light-inset-start\"]", self.WINDOW)
