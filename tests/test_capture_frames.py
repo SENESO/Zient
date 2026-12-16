@@ -81,17 +81,20 @@ class TheClickChecks(unittest.TestCase):
         self.assertIn("frame-diff: ok", result.stdout)
 
     def test_a_dock_tile_lighting_up_is_not_an_overview(self):
+        # The dock row changed and the desktop did not: the region passed and the
+        # rest failed, which is exit 3. A grid that did not open and a menu that
+        # did not open are not the same fault, and the exit code keeps them apart.
         before = self.write("before.ppm", frame([]))
         after = self.write("after.ppm", frame([(DOCK, b"\xf0\xf0\xf0")]))
         result = self.run_diff(before, after, DOCK, "--outside-min", "25", "--inside-min", "10")
-        self.assertEqual(1, result.returncode, result.stdout + result.stderr)
+        self.assertEqual(3, result.returncode, result.stdout + result.stderr)
 
     def test_a_panel_that_also_moves_the_screen_fails(self):
         before = self.write("before.ppm", frame([]))
         after = self.write("after.ppm", frame([(PANEL, b"\xf0\xf0\xf0"),
                                                ((0, 80, WIDTH, 95), b"\x00\x00\x00")]))
         result = self.run_diff(before, after, PANEL, "--inside-min", "4", "--outside-max", "2")
-        self.assertEqual(1, result.returncode, result.stdout + result.stderr)
+        self.assertEqual(3, result.returncode, result.stdout + result.stderr)
         self.assertIn("of the rest changed", result.stdout)
 
     def percentages(self, result):
@@ -138,6 +141,24 @@ class TheClickChecks(unittest.TestCase):
                                                for y in range(0, HEIGHT, 8)]))
         rich = self.run_diff(before, busy, DOCK, "--min-colours", "30")
         self.assertEqual(0, rich.returncode, rich.stdout + rich.stderr)
+
+    def test_the_run_195_race_is_not_read_as_a_menu_that_did_not_open(self):
+        # A menu frame and a frame where a window appeared under it: 89.9% of
+        # the panel and 43.6% of the rest. The verdict has to be "the screen
+        # moved", which is exit 3, not "the panel did not change", which is 1.
+        before = self.write("before.ppm", frame([]))
+        after = self.write("after.ppm", frame([(PANEL, b"\xf0\xf0\xf0"),
+                                               ((0, 55, 160, 110), b"\x90\x90\xa0")]))
+        result = self.run_diff(before, after, PANEL, "--inside-min", "4", "--outside-max", "2")
+        self.assertEqual(3, result.returncode, result.stdout + result.stderr)
+        self.assertIn("of the rest changed", result.stdout)
+
+    def test_a_panel_that_did_not_change_is_its_own_verdict(self):
+        before = self.write("before.ppm", frame([]))
+        after = self.write("after.ppm", frame([((0, 55, 160, 110), b"\x90\x90\xa0")]))
+        result = self.run_diff(before, after, PANEL, "--inside-min", "4", "--outside-max", "2")
+        self.assertEqual(1, result.returncode, result.stdout + result.stderr)
+        self.assertIn("of it changed", result.stdout)
 
     def test_a_frame_that_cannot_be_read_fails_rather_than_passes(self):
         good = self.write("good.ppm", frame([]))
