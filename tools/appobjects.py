@@ -128,8 +128,8 @@ LIGHT = (240, 140, 260)
 DEFS = """
   <linearGradient id="obj-paper" x1="0" y1="0" x2="0.25" y2="1">
     <stop offset="0" stop-color="#FFFFFF"/>
-    <stop offset="0.62" stop-color="#F7F3EA"/>
-    <stop offset="1" stop-color="#E8E0D0"/>
+    <stop offset="0.62" stop-color="#FBFBF9"/>
+    <stop offset="1" stop-color="#EDEBE4"/>
   </linearGradient>
   <linearGradient id="obj-leather" x1="0" y1="0" x2="0.3" y2="1">
     <stop offset="0" stop-color="#B27A3A"/>
@@ -142,9 +142,9 @@ DEFS = """
     <stop offset="1" stop-color="#C99427"/>
   </linearGradient>
   <linearGradient id="obj-binding" x1="0" y1="0" x2="0.1" y2="1">
-    <stop offset="0" stop-color="#FFDE5C"/>
-    <stop offset="0.5" stop-color="#F5C518"/>
-    <stop offset="1" stop-color="#D9A50B"/>
+    <stop offset="0" stop-color="#FFE98C"/>
+    <stop offset="0.42" stop-color="#FFDE5C"/>
+    <stop offset="1" stop-color="#E8B81B"/>
   </linearGradient>
   <linearGradient id="obj-metal" x1="0" y1="0" x2="0.2" y2="1">
     <stop offset="0" stop-color="#F2F5F8"/>
@@ -336,7 +336,11 @@ CANDIDATES = {
 # Plate gradients for the six, light and dark, chosen so the object keeps its
 # contrast at every size: the object is light on a saturated plate.
 PLATES = {
-    "io.zient.Notes": ("#D9A233", "#AE7414"),
+    # Deep amber, not the bright yellow it was: at 32 px a yellow plate and the
+    # pad's yellow binding merged into one block and the perforation vanished.
+    # In the reference the yellow is the binding and nothing else, so the plate
+    # is the only colour that moves.
+    "io.zient.Notes": ("#8A5A0B", "#5C3A05"),
     "io.zient.Preview": ("#3FA6C8", "#1D6F8C"),
     "io.zient.Files": ("#8A6A4A", "#5E452C"),
 }
