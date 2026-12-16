@@ -20,6 +20,15 @@ favorite-apps=['org.gnome.Nautilus.desktop', 'io.zient.Store.desktop', 'io.zient
 # macOS puts no icons on the desktop: no home folder, no trash. A file saved to
 # the Desktop still appears, which is what a Mac does too; what goes is the pair
 # of system icons the desktop draws whether or not anyone put them there.
+# No folders in the app grid. Ubuntu's own default layout puts seven of the
+# nineteen apps the shell offers into a folder called Utilities, and four of
+# those seven are ours - Notes, Preview, Phone and Store. Run 235's frame shows
+# it: twelve loose tiles plus the folder, and 19 - 12 = 7 inside it. macOS's
+# Launchpad shows applications as themselves, in one alphabetical run, so the
+# layout is emptied here and the shell builds that default.
+[org/gnome/shell]
+app-picker-layout=@as []
+
 [org/gnome/shell/extensions/ding]
 show-home=false
 show-trash=false
