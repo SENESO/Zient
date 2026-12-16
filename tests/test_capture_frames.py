@@ -160,6 +160,26 @@ class TheClickChecks(unittest.TestCase):
         self.assertEqual(1, result.returncode, result.stdout + result.stderr)
         self.assertIn("of it changed", result.stdout)
 
+    def test_a_redrawn_dither_is_not_a_change(self):
+        # Run 197: the wallpaper is a dithered gradient and a repaint re-dithers
+        # it, so much of the wallpaper moved by tens per pixel and a pixel comparison called
+        # that a fifth of the screen changed. The mean of a block does not move.
+        before = self.write("before.ppm", frame([]))
+        dithered = bytearray(frame([]))
+        for y in range(HEIGHT):
+            for x in range(WIDTH):
+                index = (y * WIDTH + x) * 3
+                if (((x * 73856093) ^ (y * 19349663)) % 20) != 0:
+                    continue
+                noise = 30 if (x + y) % 2 else -30
+                for channel in range(3):
+                    value = dithered[index + channel] + noise
+                    dithered[index + channel] = max(0, min(255, value))
+        after = self.write("after.ppm", bytes(dithered))
+        result = self.run_diff(before, after, PANEL, "--outside-max", "2")
+        self.assertEqual(0, result.returncode, result.stdout + result.stderr)
+        self.assertIn("% of the rest", result.stdout)
+
     def test_a_frame_that_cannot_be_read_fails_rather_than_passes(self):
         good = self.write("good.ppm", frame([]))
         missing = self.dir / "never-written.ppm"
