@@ -243,3 +243,58 @@ class TheClickChecks(unittest.TestCase):
         result = self.run_diff(good, not_a_frame, PANEL, "--inside-min", "4")
         self.assertEqual(2, result.returncode, result.stdout + result.stderr)
         self.assertIn("not a binary PPM", result.stderr)
+
+
+class ThePublishedFrameIsMeasured(unittest.TestCase):
+    """A frame published as a surface is measured for that surface.
+
+    Run 259 shipped the bare desktop as app-grid.png: it differed from the Files
+    frame by the clock and one dock icon, so the duplicate check that caught run
+    258 stayed quiet about a frame with no Apps view in it. A published frame is
+    now asked what it is drawing, and the bounds come from the real frames: the
+    drawn store window measured 5.8% edges in the window region and the wallpaper
+    0.5%.
+    """
+
+    CAPTURE = ROOT / "tools/capture-screenshots.sh"
+
+    def setUp(self):
+        self.dir = Path(tempfile.mkdtemp())
+
+    def write(self, name, pixels):
+        path = self.dir / name
+        path.write_bytes(b"P6\n%d %d\n255\n" % (WIDTH, HEIGHT) + pixels)
+        return path
+
+    def measure(self, path, *args):
+        return subprocess.run(
+            [sys.executable, str(FRAME_DIFF), "--frame", str(path),
+             "--contents-region", "20,20,180,100"] + list(args),
+            capture_output=True, text=True)
+
+    def test_a_wallpaper_frame_has_no_contents_of_its_own(self):
+        smooth = self.write("smooth.ppm", frame([]))
+        result = self.measure(smooth, "--edges-min", "2")
+        self.assertEqual(1, result.returncode, result.stdout + result.stderr)
+        self.assertIn("edges", result.stdout)
+
+    def test_a_frame_with_something_drawn_in_it_passes(self):
+        blocks = [((x, y, x + 8, y + 8), b"\xff\xff\xff")
+                  for x in range(24, 176, 16) for y in range(24, 96, 16)]
+        drawn = self.write("drawn.ppm", frame(blocks))
+        result = self.measure(drawn, "--edges-min", "2")
+        self.assertEqual(0, result.returncode, result.stdout + result.stderr)
+        self.assertIn("frame-diff: ok", result.stdout)
+
+    def test_one_frame_is_not_a_before_and_after(self):
+        smooth = self.write("smooth.ppm", frame([]))
+        result = subprocess.run(
+            [sys.executable, str(FRAME_DIFF), "--frame", str(smooth),
+             "--before", str(smooth), "--region", "20,20,180,100"],
+            capture_output=True, text=True)
+        self.assertEqual(2, result.returncode, result.stdout + result.stderr)
+
+    def test_the_capture_measures_the_frame_it_publishes_as_the_apps_view(self):
+        capture = self.CAPTURE.read_text(encoding="utf-8")
+        self.assertIn('--frame "$OUT_DIR/app-grid.png"', capture)
+        self.assertIn(".grid-empty", capture)
