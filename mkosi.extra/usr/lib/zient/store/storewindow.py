@@ -1214,6 +1214,20 @@ def run(argv=None, catalog_path=None, page=None):
 
                 def drawn():
                     _trace("drawn %dx%d" % (window.get_width(), window.get_height()))
+                    # The same lights again, now that the window has been laid
+                    # out. The print above happens at map time, when every
+                    # allocation is still -1,-1 2x2, so it can say how many
+                    # lights exist and nothing about where they went. Run
+                    # 49706947612's frame draws two of them and no red one, and a
+                    # trace taken before layout cannot tell that apart from three
+                    # lights that are all misplaced - which is the difference
+                    # between a missing widget and a broken allocation.
+                    for index, light in enumerate(lights):
+                        allocation = light.get_allocation()
+                        _trace("light %d drawn at %d,%d %dx%d mapped=%s visible=%s" % (
+                            index, allocation.x, allocation.y,
+                            allocation.width, allocation.height,
+                            light.get_mapped(), light.get_visible()))
                     _geometry_note(window, "drawn")
                     _ready_marker()
                     return False

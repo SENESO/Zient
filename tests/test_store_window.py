@@ -652,3 +652,21 @@ class ModuleImports(unittest.TestCase):
         end = source.index("\ndef ", start + 1)
         self.assertIn("import storeview", source[start:end])
         self.assertIn("storeview.", source[start:end])
+
+class TheLightTrace(unittest.TestCase):
+    """Where the traffic lights are, printed after the window has been laid out.
+
+    Run 49706947612's frame draws amber and green and no red one, and the trace
+    it published was taken at map time, when every light is still allocated at
+    -1,-1 2x2. That trace can say how many lights exist and nothing about where
+    they went, so it cannot tell a missing widget from a broken allocation.
+    """
+
+    def test_the_lights_are_printed_again_after_layout(self):
+        body = (STORE_DIR / "storewindow.py").read_text(encoding="utf-8")
+        self.assertIn("light %d at %d,%d %dx%d", body)
+        self.assertIn("light %d drawn at %d,%d %dx%d mapped=%s visible=%s", body)
+        # The second print is inside drawn(), which runs a frame after the map.
+        drawn = body.split("def drawn():", 1)[1].split("GLib.timeout_add", 1)[0]
+        self.assertIn("light %d drawn at", drawn)
+        self.assertIn("get_allocation()", drawn)
