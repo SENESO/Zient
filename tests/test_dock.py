@@ -448,3 +448,31 @@ class TheIconAudit(unittest.TestCase):
         fallback = mask.index("iconFileFor(gicon.get_names())")
         giveup = mask.index("no artwork found")
         self.assertLess(fallback, giveup, "the disk has to be tried before giving up")
+
+
+class OurOwnIconsAreNotPlated(unittest.TestCase):
+    """The dock's plate is for bare artwork, not for icons already on our canvas.
+
+    Every one of our icons is drawn on the Zient canvas - a bare object at its
+    macOS parent's extent, or a plate where macOS itself uses one. The dock's
+    masker draws each application's artwork into the plate silhouette and scales
+    it to 87.5% first, so plating ours shrank them and cut their corners with the
+    plate clip: the same icon came out smaller in the dock than in the grid.
+    """
+
+    def setUp(self):
+        self.body = (EXT / "extension.js").read_text()
+
+    def test_our_own_names_skip_the_plate(self):
+        mask = self.body.split("_maskedIcon(app, size) {", 1)[1].split("_masked = ", 1)[0]
+        self.assertIn("name.startsWith('io.zient.')", mask)
+        self.assertIn("name === 'zient-logo'", mask)
+        self.assertIn("is our own canvas, drawn unmasked", mask)
+        # The test comes before the plate is ever drawn.
+        self.assertLess(mask.index("is our own canvas"), mask.index("_platePath(cr, size)"))
+
+    def test_everything_else_is_still_plated(self):
+        # MacTahoe and the GNOME fallbacks are bare artwork; the plate is what
+        # shapes them, so the exemption must be by name and not a blanket one.
+        mask = self.body.split("_maskedIcon(app, size) {", 1)[1].split("_masked = ", 1)[0]
+        self.assertIn("_platePath(cr, size)", mask)

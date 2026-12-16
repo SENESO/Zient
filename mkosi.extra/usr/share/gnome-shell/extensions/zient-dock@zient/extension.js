@@ -209,6 +209,31 @@ function themeIconNames() {
  * and writes each one's type, style class, geometry and opacity to the share,
  * which names the card's class or leaves the question narrower than it was.
  */
+/* The workspace strip, hidden while the app grid is showing.
+ *
+ * Run 49765934205's tree named the two blank cards under the search field: two
+ * Workspace actors, 192x116, at 436,0 and 652,0 inside a WorkspacesDisplay of
+ * 1280x116 at 0,95. They are empty workspace thumbnails - the session has two
+ * dynamic workspaces and both are empty, so each draws nothing but wallpaper -
+ * and macOS's Launchpad has no workspace strip at all. The gesture that needs
+ * the strip is the window picker, so the strip is hidden in the grid and comes
+ * back with the picker. Opacity rather than visible, so the search field does
+ * not jump when the strip leaves.
+ */
+function actorByType(root, type) {
+    if (!root)
+        return null;
+    if (root.constructor?.name === type)
+        return root;
+    const children = root.get_children ? root.get_children() : [];
+    for (const child of children) {
+        const found = actorByType(child, type);
+        if (found)
+            return found;
+    }
+    return null;
+}
+
 function overviewTree() {
     const lines = [];
     const state = (() => {
@@ -420,10 +445,49 @@ export default class ZientDockExtension extends Extension {
                     writeOverviewTree(`overview showing at ${new Date().toISOString()}`);
                     return GLib.SOURCE_REMOVE;
                 });
+                this._watchGrid();
+            }, this);
+            Main.overview.connectObject('hidden', () => {
+                if (this._gridPoll) {
+                    GLib.source_remove(this._gridPoll);
+                    this._gridPoll = 0;
+                }
             }, this);
         } catch (error) {
             log(`zient-overview: could not watch the overview: ${error}`);
         }
+    }
+
+    /* While the overview is up, keep the workspace strip hidden in the app grid
+     * and visible in the window picker. The grid is the state where the app
+     * display is showing; the state property itself is not reachable from
+     * Main.overview on this shell (run 49752777790 wrote "controls=none"), so
+     * the grid is read off the actor that is only up in it. */
+    _watchGrid() {
+        if (this._gridPoll)
+            return;
+        const tick = () => {
+            try {
+                const root = Main.layoutManager?.overviewGroup ?? null;
+                const appDisplay = actorByType(root, 'AppDisplay');
+                const workspaces = actorByType(root, 'WorkspacesDisplay');
+                if (appDisplay && workspaces) {
+                    const inGrid = appDisplay.visible && appDisplay.opacity > 0;
+                    const wanted = inGrid ? 0 : 255;
+                    if (workspaces.opacity !== wanted) {
+                        workspaces.opacity = wanted;
+                        log(`zient-overview: workspace strip ${inGrid ? 'hidden' : 'shown'} ` +
+                            `in the ${inGrid ? 'app grid' : 'window picker'}`);
+                    }
+                }
+            } catch (error) {
+                log(`zient-overview: could not read the grid state: ${error}`);
+                this._gridPoll = 0;
+                return GLib.SOURCE_REMOVE;
+            }
+            return GLib.SOURCE_CONTINUE;
+        };
+        this._gridPoll = GLib.timeout_add(GLib.PRIORITY_DEFAULT, 250, tick);
     }
 
     /* Ubuntu's Dash to Dock draws a dock of its own, and run 159's frame showed
@@ -525,6 +589,10 @@ export default class ZientDockExtension extends Extension {
     }
 
     disable() {
+        if (this._gridPoll) {
+            GLib.source_remove(this._gridPoll);
+            this._gridPoll = 0;
+        }
         try {
             Main.overview.disconnectObject(this);
         } catch (error) {
@@ -838,6 +906,21 @@ class ZientDock {
             const gicon = info ? info.get_icon() : null;
             if (!gicon)
                 return unmasked();
+            /* Our own icons are already drawn on the Zient canvas - a bare object
+             * at its macOS parent's extent, or a plate where macOS uses one - so
+             * plating them would shrink them to 87.5% and cut their corners with
+             * the plate clip. That is the double-plate fault in a quieter form,
+             * and it shows as our icons being smaller in the dock than the same
+             * icon in the grid. Their names are the test: io.zient.* and the
+             * logo. Everything else, MacTahoe included, is bare artwork that the
+             * plate exists to shape. */
+            if (gicon instanceof Gio.ThemedIcon) {
+                const names = gicon.get_names();
+                if (names.some(name => name.startsWith('io.zient.') || name === 'zient-logo')) {
+                    log(`zient-dock: ${app.get_id()} is our own canvas, drawn unmasked`);
+                    return unmasked();
+                }
+            }
             let pixbuf = null;
             if (gicon instanceof Gio.ThemedIcon) {
                 const theme = iconTheme().theme;

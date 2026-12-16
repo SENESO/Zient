@@ -205,6 +205,7 @@ missing unless something has shown the application opening.
 | Activity Monitor | missing | GNOME System Monitor | In the catalogue; not installed and not seen. |
 | Disk Utility | missing | GNOME Disks | In the catalogue; same. |
 | Launchpad (a full-screen grid of every application) | missing | an app-grid extension, reshaped | unsure: several exist; none chosen. |
+| The app grid carries no workspace strip above it | unverified | GNOME Overview, reshaped by our dock extension | Run 49765934205's tree named the two blank cards under the search field: two Workspace actors, 192x116, at 436,0 and 652,0 inside a WorkspacesDisplay of 1280x116 at 0,95 - empty workspace thumbnails, and macOS's Launchpad has no such strip. The strip is now hidden (opacity 0, so the search field does not jump) while the app grid is showing and comes back with the window picker, which is the state that needs it. No frame since. |
 | Force Quit | missing | GNOME Shell's force-quit mode | The mechanism exists in the shell; the window is ours. |
 | App Store with install and updates | present | ours | The window is in every frame and the install mechanism was exercised. |
 
