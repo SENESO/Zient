@@ -31,7 +31,7 @@ flat glyph and does not ship.
 | 7 | A highlight where the light lands, and a shadow where it does not | the reference: every subject inside a plate has a lit edge and a shadowed one | nothing on the inherited glyphs | missing | one tile at 8x |
 | 8 | No icon ships as a single flat fill of one colour | this spec's own rule, and the reason the dock still reads as another desktop | the inherited glyph set does exactly this | missing | the dock at 2x: a row of tiles, each with more than one tone in its subject |
 | 9 | Third-party artwork is never recoloured or redrawn; it is masked only | our own rule from the icon work: a program's own identity is not ours to change | the masker keeps a program's artwork and applies the plate only | done, unphotographed | a third-party tile at 4x beside its original file |
-| 10 | Every entry the desktop shows resolves a real icon, not a fallback | measured on run 194's app grid: some tiles carry a plate and real artwork, others fall back to a symbolic glyph, and a fallback that happens to sit on a plate cannot be told from a set member by eye | the masker covered only the store's catalogue, so anything not in it kept the inherited theme's icon. It now masks every installed application's Icon= too, and names the desktop file for anything with no artwork. The dock writes every installed application to the journal with its icon name and whether it resolved: that is the two lists, from the machine | built, unphotographed | app-grid.png beside the journal's zient-icons lines, resolved against fallback |
+| 10 | Every entry the desktop shows resolves a real icon, not a fallback | measured on run 194's app grid: some tiles carry a plate and real artwork, others fall back to a symbolic glyph, and a fallback that happens to sit on a plate cannot be told from a set member by eye | the masker covered only the store's catalogue, so anything not in it kept the inherited theme's icon. It now masks every installed application's Icon= too, and names the desktop file for anything with no artwork. The dock writes every installed application to the journal with its icon name and whether it resolved: that is the two lists, from the machine | built, unphotographed | app-grid.png beside the journal's zient-icons lines, resolved against fallback. The audit itself was dead on arrival for a night: _auditIcons had been written into ZientDock, the dock's own class, while enable() calls it on the extension, so the timeout fired, logged "audit running", and threw "TypeError: this._auditIcons is not a function" | 
 | 11 | One application is one tile | measured: run 49711855874's masker.txt names five entries that share Icon=kdeconnect - app, daemon, handler, nonplasma, sms - and the grid shows three tiles with the same artwork. A masker names icons, not applications, so it cannot separate them | four of the five are services and plugins with no window of their own and are hidden by tools/desktop-hide.py; the application entry stays | built, unphotographed | app-grid.png, one KDE Connect tile |
 | 12 | An app folder is a tile holding a small grid of the apps inside it, not a different kind of object | reference: a macOS Launchpad folder is a rounded tile with a grid of the apps inside, and GNOME Shell draws the same idea - its app grid draws a 3x3 preview of the folder's contents | the shell draws it; we do not. A folder holding one app shows that app in the first cell, top-left, which reads as a shrunk glyph but is the preview working. Measured on run 49706947612's app-grid.png | done | app-grid.png at 4x on the Utilities tile |
 | 13 | A tile in the grid means there is an application behind it | measured: run 49716499647's masker.txt, "catalogue names 89 apps: 72 resolved to an icon, 17 have none". Of the seventeen, twelve are catalogue application ids that no package installs a desktop file for, so they were never in the grid and hiding them is a no-op. What the grid did show twice over was KDE Connect: five entries share Icon=kdeconnect and three tiles carried it. And once the masker began skipping NoDisplay entries the counts moved where they should: 64 of 72 installed entries became 23 of 25, and 136 masked icons became 95, which is the number now describing what the grid draws | tools/desktop-hide.py appends NoDisplay=true from tools/hide-desktop-entries.txt, and every name in that file is one the masker's log names on the image: the four KDE Connect service and plugin entries, five other services and handlers, python3.14 whose Icon is an absolute .xpm path, and a glob rule for *-panel.desktop. That glob is a guard and not a fix: all 28 gnome-*-panel files already ship NoDisplay=true, so it changed nothing on the image and must not be read as 28 tiles removed | partial | app-grid.png, one KDE Connect tile and no Settings panel tiles |
@@ -62,3 +62,29 @@ what makes our dock look like a Linux dock. Replacing them is the work in
   app grid, not an icon, and it is not work for tonight: the shell draws the
   preview, and the only lever the theme has is the folder icon itself, which
   would replace the picture everywhere in the system rather than in that tile.
+
+## Why the audit reported nothing for a night
+
+The dock's icon audit was added to answer one question: which applications resolve
+a real icon and which fall back. For a night it answered nothing. Three faults sat
+on top of each other and each one looked like the same silence:
+
+1. the journal stage ran after the smoke test that locks the session, so it never
+   ran at all;
+2. the journal read that did run was a tail of sixty lines, and the store's own
+   startup chatter filled it before the audit's turn;
+3. underneath both, the audit itself threw. `_auditIcons` had been written into
+   `ZientDock`, the dock's class, while `enable()` calls it on the extension, so
+   the timeout fired, logged `zient-icons: audit running`, and raised
+   `TypeError: this._auditIcons is not a function`.
+
+The third one could not fail loudly, and that is the part worth keeping. A method
+on the wrong class produces an exception with none of our prefix, in a callback
+nobody is watching, on a code path that has already said it started.
+
+**The rule, for the next person who writes a diagnostic here:** a diagnostic must
+capture the errors it does not own. `icons-journal.txt` was collecting only
+`zient-icons:` lines and reported an empty file, which reads exactly like an audit
+that never ran. It collects `JS ERROR` and the dock's own lines now, and the
+TypeError appeared on the first run after that change. A check that filters to its
+own prefix will report silence, and silence will be believed.
