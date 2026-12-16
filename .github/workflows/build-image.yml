@@ -340,12 +340,24 @@ jobs:
             fi
           } > ci-facts/rootfs-du.txt 2>&1 || true
           # The masker's own account, which the 200-line tail loses because it
-          # runs long before the end of the build.
+          # runs long before the end of the build. Every pattern here is one the
+          # tool actually prints (tools/mask-app-icons.py), and nothing is
+          # truncated: a first occurrence answers a question as often as a last
+          # one, and a log that is long is cheaper than one that hides the line.
           {
-            grep -E 'indexed [0-9]+ icon names' mkosi-build.log 2>/dev/null | tail -1
-            grep -E 'masked [0-9]+ icons into' mkosi-build.log 2>/dev/null | tail -1
-            grep -E '^masking ' mkosi-build.log 2>/dev/null | tail -5
-            grep -E 'ERROR|Traceback' mkosi-build.log 2>/dev/null | tail -5
+            if [ -s mkosi-build.log ]; then
+              grep -E '^indexed [0-9]+ icon names' mkosi-build.log || true
+              grep -E '^catalogue names [0-9]+ apps' mkosi-build.log || true
+              grep -E '^added [0-9]+ installed' mkosi-build.log || true
+              grep -E '^masked [0-9]+ icons into' mkosi-build.log || true
+              # The per-entry lines: the application pass indents them by two
+              # spaces and the plain icon pass does not, and both say what
+              # happened to a name.
+              grep -E '^(  (masking|no artwork for|already named by an earlier entry|no icon for|no file for)|masking )' mkosi-build.log || true
+              grep -E 'ERROR|Traceback' mkosi-build.log || true
+            else
+              printf 'mkosi-build.log is missing or empty, so the masker has no account to show\n'
+            fi
           } > ci-facts/masker.txt 2>&1 || true
           cat ci-facts/rootfs-du.txt ci-facts/masker.txt
           tools/ci-publish.sh build
