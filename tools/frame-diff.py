@@ -9,8 +9,10 @@ check that only asked "did the frame change" called that the grid opening.
 So the question is where the change is. Two shapes cover both menus:
 
   a panel      its own region changes and the rest of the frame stays put
-  an overview  the desktop changes the way a full-screen grid does, and the
-               dock's own row is not what changed
+  an overview  the whole screen changes the way a full-screen grid does, the
+               dock row included: when the grid opens the overview redraws the
+               dock, so a rule that asked the dock row to stay put failed a real
+               grid in run 194 (63.8% of the dock row against 60.8% of the rest)
 
 The region is pixels as x0,y0,x1,y1, half open like a range. Each percentage is
 of its own area, so "12% of the panel" and "0.4% of everything else" are both
@@ -74,7 +76,6 @@ def main(argv):
     parser.add_argument("--inside-max", type=float)
     parser.add_argument("--outside-min", type=float)
     parser.add_argument("--outside-max", type=float)
-    parser.add_argument("--inside-under-outside", action="store_true")
     args = parser.parse_args(argv)
 
     try:
@@ -116,10 +117,6 @@ def main(argv):
     if args.outside_max is not None and outside_pct > args.outside_max:
         problems.append("%.1f%% of the rest changed, wanted at most %.1f%%"
                         % (outside_pct, args.outside_max))
-    if args.inside_under_outside and inside_pct >= outside_pct:
-        problems.append("its own region changed %.1f%% and the rest %.1f%%, so the change is "
-                        "in the dock row rather than in the desktop"
-                        % (inside_pct, outside_pct))
     if problems:
         print("frame-diff: FAILED: %s" % "; ".join(problems))
         return 1
