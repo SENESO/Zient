@@ -43,12 +43,14 @@ class TheWindow(unittest.TestCase):
             self.assertIn(f"self.{name} =", self.source,
                           f"_visible reads self.{name}, which nothing assigns")
 
-    def test_the_window_has_no_titlebar(self):
+    def test_the_window_has_no_titlebar_but_is_still_decorated(self):
         # The reference's top edge is the search row: no header bar, no window
         # buttons. Run 252 drew GTK's default header saying "Apps" with two of
-        # its three lights.
-        self.assertIn("set_decorated(False)", self.source)
-        self.assertNotIn("set_decorated(True)", self.source)
+        # its three lights, and run 257 is what undecorating cost - an
+        # undecorated transparent surface did not map, so there was no window in
+        # the frame at all. The decoration stays and the titlebar is emptied.
+        self.assertIn("set_titlebar(Gtk.Box())", self.source)
+        self.assertNotIn("set_decorated(False)", self.source)
 
     def test_a_name_is_never_truncated(self):
         # "Color Profile ..." and "Language Su..." were ellipsized to the cell.

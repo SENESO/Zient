@@ -132,13 +132,17 @@ class AppsView(Gtk.Application):
 class Window(Gtk.ApplicationWindow):
     def __init__(self, application):
         super().__init__(application=application)
-        # No titlebar. Run 252's frame is why: the window drew with a GTK header
-        # bar across the top saying "Apps", a red and a yellow light and no
-        # green (set_resizable(False) is what hides the maximize button), and
-        # the reference's Apps view has no window chrome at all - the panel
-        # starts at the search row. The rounding comes from the content now, on
-        # a transparent window, so the corners are still the reference's.
-        self.set_decorated(False)
+        # No titlebar, but still a decorated window. Run 252's frame showed a
+        # GTK header bar reading "Apps" with two of its three lights; the
+        # reference's top edge is the search row, with no window chrome at all.
+        # Undecorating the window was the obvious fix and it was wrong: run
+        # 257's frame has no window in it, because an undecorated transparent
+        # GTK4 surface did not map on this compositor. So the decoration stays
+        # and the titlebar is replaced with an empty one, which keeps the
+        # rounded corners the compositor draws and removes the title and the
+        # buttons with it.
+        self.set_decorated(True)
+        self.set_titlebar(Gtk.Box())
         self.set_resizable(True)
         self.set_default_size(self.window_width, round(self.window_width / WINDOW_ASPECT))
 
@@ -187,14 +191,17 @@ class Window(Gtk.ApplicationWindow):
 
     def _load_css(self):
         css = f"""
-        window.appsview {{ background-color: transparent; }}
-        .appsview-root {{
-            /* The reference's window is a light translucent panel, not a dark
-             * one: Apple's own capture of the Apps view is a pale surface with
-             * the wallpaper faintly through it, and dark ink on it. */
+        /* The reference's window is a light translucent panel, not a dark one:
+         * Apple's own capture of the Apps view is a pale surface with the
+         * wallpaper faintly through it, and dark ink on it. The fill and the
+         * corner live on the window so they are the surface the compositor
+         * rounds, and the content inside is transparent. */
+        window.appsview {{
             background-color: rgba(246, 246, 248, 0.86);
             color: rgba(20, 20, 24, 0.92);
             border-radius: {self.corner}px;
+        }}
+        .appsview-root {{
             padding: {self.gap}px;
         }}
         .appsview-search {{
