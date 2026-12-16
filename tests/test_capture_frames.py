@@ -65,22 +65,24 @@ class TheClickChecks(unittest.TestCase):
         before = self.write("before.ppm", frame([]))
         after = self.write("after.ppm", frame([(PANEL, b"\x10\x10\x10"),
                                                ((40, 60, 120, 68), b"\x90\x90\x90")]))
-        result = self.run_diff(before, after, DOCK, "--outside-min", "25", "--inside-under-outside")
+        result = self.run_diff(before, after, DOCK, "--outside-min", "25", "--inside-min", "10")
         self.assertEqual(1, result.returncode, result.stdout + result.stderr)
         self.assertIn("FAILED", result.stdout)
 
-    def test_an_overview_changes_the_desktop_and_leaves_the_dock_row(self):
+    def test_an_overview_changes_the_whole_screen(self):
+        # Run 194, when the grid finally opened: 60.8% of the desktop and 63.8%
+        # of the dock row. The overview redraws the dock, so the dock row is not
+        # the thing to hold still - it is part of what changed.
         before = self.write("before.ppm", frame([]))
-        after = self.write("after.ppm", frame([((0, 0, WIDTH, DOCK[1]), b"\x50\x50\x70"),
-                                               ((0, DOCK[3], WIDTH, HEIGHT), b"\x50\x50\x70")]))
-        result = self.run_diff(before, after, DOCK, "--outside-min", "25", "--inside-under-outside")
+        after = self.write("after.ppm", frame([((0, 0, WIDTH, HEIGHT), b"\x50\x50\x70")]))
+        result = self.run_diff(before, after, DOCK, "--outside-min", "25", "--inside-min", "10")
         self.assertEqual(0, result.returncode, result.stdout + result.stderr)
         self.assertIn("frame-diff: ok", result.stdout)
 
     def test_a_dock_tile_lighting_up_is_not_an_overview(self):
         before = self.write("before.ppm", frame([]))
         after = self.write("after.ppm", frame([(DOCK, b"\xf0\xf0\xf0")]))
-        result = self.run_diff(before, after, DOCK, "--outside-min", "25", "--inside-under-outside")
+        result = self.run_diff(before, after, DOCK, "--outside-min", "25", "--inside-min", "10")
         self.assertEqual(1, result.returncode, result.stdout + result.stderr)
 
     def test_a_panel_that_also_moves_the_screen_fails(self):
