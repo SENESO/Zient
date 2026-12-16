@@ -259,6 +259,11 @@ done
 #   mask-app-icons.py       masks each real program's own icon to our squircle,
 #                           into the Zient theme's apps directory. Mask only:
 #                           it never recolours, redraws or upscales.
+#   desktop-hide.py         appends NoDisplay=true to the entries named in
+#                           hide-desktop-entries.txt, so a tile in the grid is
+#                           a claim that there is a window behind it. Reads the
+#                           list from its own directory, which is why the list
+#                           is staged beside it.
 #
 # Skipped when ZIENT_ROOT is set. That is a test running against a directory on
 # a machine with no image, no packages and no network, and running them there
@@ -280,6 +285,13 @@ if [ -z "$R" ] && [ -d "$BUILD_TOOLS" ]; then
         --catalog "$R/usr/share/zient/store/catalog.json" \
         --applications "$R/usr/share/applications" \
         --out /usr/share/icons/Zient
+    say "hiding the desktop entries that are not applications (root / inside the image)"
+    # No --root here: inside the image the root is /, and the tool works on
+    # absolute /usr paths like the masker above. --root exists so its tests can
+    # point it at a tree of their own, and passing it here would look for a root
+    # under a root. It names every entry it changed, and one that is not on the
+    # image, so a stale list is visible instead of silent.
+    python3 "$BUILD_TOOLS/desktop-hide.py"
     # The scripts are build tools, not part of the system: they leave nothing
     # behind, so a person looking at how the image was made does not find three
     # scripts in it that do nothing at runtime.
