@@ -54,11 +54,9 @@ on:
       # frame-diff decides whether a screenshot proves what it was taken for, so
       # an edit to it changes a verdict the build publishes. Not watching it is
       # how a fix to the check sat on main while the run in flight kept using the
-      # old one. This workflow is here for the same reason: an edit to the build
-      # has to queue the build.
+      # old one.
       - "tools/frame-diff.py"
       - "tools/ci-publish.sh"
-      - ".github/workflows/build-image.yml"
       # Staged into the image by ExtraTrees (mkosi.conf) and run there at
       # post-install: the catalogue resolver, the icon masker, the plate
       # geometry it imports, and the Colloid installer with its pin. They are
