@@ -709,17 +709,17 @@ stage "apps-view-probe"
     gsettings list-recursively org.gnome.shell.extensions.blur-my-shell.panel 2>&1 | head -12
     gsettings get org.gnome.shell enabled-extensions 2>&1
     gsettings get org.gnome.shell disabled-extensions 2>&1
-    # Six lines, not four: State: is the line that says whether the extension is
-    # ENABLED, ERROR or OUT OF DATE, and four lines stopped just short of it - so
-    # no run has ever said whether Unite or User Themes is loaded at all.
-    gnome-extensions info unite@hardpixel.eu 2>&1 | head -6
-    gnome-extensions info blur-my-shell@aunetx 2>&1 | head -6
+    # Name and State only, filtered. `head -6` was reading the script's own
+    # shell trace rather than the tool's output, so State: - the line that says
+    # ENABLED, ERROR or OUT OF DATE - has still never been in a published file.
+    gnome-extensions info unite@hardpixel.eu 2>&1 | grep -E '^  (Name|State):' | tr '\n' ' '; echo
+    gnome-extensions info blur-my-shell@aunetx 2>&1 | grep -E '^  (Name|State):' | tr '\n' ' '; echo
     # Whether the shell theme is selected and whether the extension that makes
     # it selectable is running. One run has to answer "the theme did not take
     # effect" or "the theme is on and its cluster is still GNOME's", and these
     # two lines are the difference.
     printf 'user-theme=%s\n' "$(gsettings get org.gnome.shell.extensions.user-theme name 2>&1)"
-    gnome-extensions info user-theme@gnome-shell-extensions.gcampax.github.com 2>&1 | head -6
+    gnome-extensions info user-theme@gnome-shell-extensions.gcampax.github.com 2>&1 | grep -E '^  (Name|State):' | tr '\n' ' '; echo
     printf 'themes-on-disk=%s\n' "$(ls /usr/share/themes 2>/dev/null | tr '\n' ' ')"
     printf 'shell-theme-css=%s\n' "$(ls -l /usr/share/themes/MacTahoe-Dark/gnome-shell/gnome-shell.css 2>&1 | head -1)"
 } > "$SHARE/appsview-probe.txt" 2>&1
