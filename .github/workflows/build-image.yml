@@ -350,6 +350,11 @@ jobs:
               grep -E '^catalogue names [0-9]+ apps' mkosi-build.log || true
               grep -E '^added [0-9]+ installed' mkosi-build.log || true
               grep -E '^masked [0-9]+ icons into' mkosi-build.log || true
+              # The count that fell from 72 entries to 25 fell because the masker
+              # now skips the entries marked NoDisplay, and this is the sentence
+              # that says so and names them. A number that shrank without its
+              # explanation is the fault this whole block exists to remove.
+              grep -E '^skipped [0-9]+ entries marked NoDisplay: ' mkosi-build.log || true
               # The per-entry lines: the application pass indents them by two
               # spaces and the plain icon pass does not, and both say what
               # happened to a name.
