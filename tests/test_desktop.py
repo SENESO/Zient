@@ -275,6 +275,18 @@ class TheWindowBehaviour(unittest.TestCase):
     def test_it_refuses_to_shrink_below_its_minimum(self):
         self.assertIn("window.set_size_request(560, 360)", self.WINDOW)
 
+    def test_a_stage_says_it_is_done_and_the_guest_waits_for_the_frame(self):
+        runner = (ROOT / "mkosi.extra/usr/lib/zient/capture/zient-capture-run").read_text(encoding="utf-8")
+        # The marker is written after the work, the guest waits for the host's
+        # frame before changing the screen, and the line carries what the guest
+        # could actually observe rather than implying a mapped window.
+        self.assertIn("stage_done open-files-early", runner)
+        self.assertIn("wait_host_ack open-files-early", runner)
+        self.assertIn("wait_for_bus org.gnome.Nautilus", runner)
+        self.assertIn("the host never acknowledged the frame", runner)
+        self.assertLess(runner.index("wait_for_bus org.gnome.Nautilus"),
+                        runner.index('stage "open-files-early"'))
+
     def test_the_comparison_finds_the_fallback_frame_and_fails_without_one(self):
         runner = (ROOT / "mkosi.extra/usr/lib/zient/capture/zient-capture-run").read_text(encoding="utf-8")
         self.assertIn('fallback-5-store.png', runner)

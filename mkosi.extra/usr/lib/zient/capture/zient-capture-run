@@ -48,6 +48,66 @@ stage() {
     printf '%s %s\n' "$(date -u +%H:%M:%S)" "$*" >> "$STAGE" 2>/dev/null || true
 }
 
+# --- the stage handshake ---------------------------------------------------
+#
+# A stage line means "this stage is starting", and the host has always read it
+# as "this stage is done": run 195 had a window map under a click, and the menu
+# check then blamed the menu. Two files fix that without a sleep anywhere.
+#
+# stage-done.txt holds one line per stage, written after the stage's own work
+# has finished:
+#
+#     <stage-name> <epoch-seconds> <HH:MM:SS> <what the guest could observe>
+#
+# and the host polls it for the stage it is waiting on. The fourth field is the
+# honest part: the guest can see a process and a bus name, and on Wayland it
+# cannot see whether a window is mapped - so a stage that cannot observe the
+# thing it is being trusted for says so rather than implying it.
+#
+# shot-<stage>.done is the other half: the host writes it once it has the
+# frame, and the guest waits for it before doing anything that would change the
+# screen. A guest that never gets the acknowledgement says so and carries on
+# rather than hanging the run.
+stage_done() {
+    printf '%s %s %s %s\n' "$1" "$(date +%s)" "$(date -u +%H:%M:%S)" "${2:-}" \
+        >> "$SHARE/stage-done.txt" 2>/dev/null || true
+}
+
+wait_host_ack() {
+    acked=0
+    while [ "$acked" -lt "${2:-60}" ]; do
+        [ -f "$SHARE/shot-$1.done" ] && return 0
+        sleep 1
+        acked=$((acked + 1))
+    done
+    printf '%s %s %s the host never acknowledged the frame after %ss\n' \
+        "$1" "$(date +%s)" "$(date -u +%H:%M:%S)" "${2:-60}" \
+        >> "$SHARE/stage-done.txt" 2>/dev/null || true
+    return 1
+}
+
+# A process and a bus name, which is as much as a guest can see of another
+# application under Wayland. Absent after the timeout is a fact worth writing
+# down, not a reason to stop: the picture is still taken.
+wait_for_bus() {
+    name=$1
+    limit=${2:-30}
+    waited=0
+    while [ "$waited" -lt "$limit" ]; do
+        if timeout 5 gdbus call --session --dest org.freedesktop.DBus \
+                --object-path /org/freedesktop/DBus \
+                --method org.freedesktop.DBus.NameHasOwner "$name" 2>/dev/null \
+                | grep -q true; then
+            printf 'bus %s after %ss' "$name" "$waited"
+            return 0
+        fi
+        sleep 1
+        waited=$((waited + 1))
+    done
+    printf 'bus %s absent after %ss' "$name" "$limit"
+    return 1
+}
+
 # The shell's own screenshot API. No new dependency, and it writes where we
 # point it, which the monitor's screendump cannot do.
 # What the store says its own window is, at the moment of the picture. Printed
@@ -283,12 +343,20 @@ done
 # came out black in run 162 - one distinct colour, no window - and the file
 # manager is the frame that shows a window at all, with its sidebar, its toolbar
 # height and its traffic lights.
-stage "open-files-early"
+# The marker goes out when the application is up, not when the process was
+# launched. The host clicks on this line, so a line written before the launch
+# means a click can land while the window is still mapping - which is what run
+# 195 did. What the guest can observe is the bus name; whether the window is
+# mapped it cannot see under Wayland, and the line says so.
 pkill -f '^nautilus' 2>/dev/null || true
 sleep 2
 GSK_RENDERER=cairo LIBGL_ALWAYS_SOFTWARE=1 \
     nautilus --new-window "$HOME" >>"$SHARE/nautilus.txt" 2>&1 &
-sleep 12
+observed=$(wait_for_bus org.gnome.Nautilus 30 || true)
+stage "open-files-early"
+stage_done open-files-early "${observed:-bus unobserved}"
+# Nothing that changes the screen until the host has the frame.
+wait_host_ack open-files-early 60 || true
 shot 3-files.png
 # Which window this frame is of, written next to it: 3-files.png is the file
 # manager's frame and nothing else's. Run 178 put a Nautilus picture under the
@@ -320,6 +388,7 @@ while [ "$waited" -lt 180 ] && [ ! -f "$SHARE/store-ready" ]; do
     waited=$((waited + 1))
 done
 echo "== store-ready after ${waited}s" >> "$SHARE/store-window.txt" 2>/dev/null || true
+stage_done store-ready "$(tail -1 "$SHARE/store-geometry.txt" 2>/dev/null || echo 'no geometry yet')"
 # The store is the window the design is judged on, and the wizard was sitting on
 # top of it in run 107. Quit the wizard, raise the store, then photograph it.
 # Quit is not a method of org.freedesktop.Application: it is an action on the
