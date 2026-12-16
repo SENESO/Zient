@@ -715,6 +715,14 @@ if [ -n "${dockgeometry:-}" ]; then
     stage "launcher $dockgeometry"
 fi
 
+# The launcher's own journal, so the frame's silence can be read rather than
+# guessed at. Three runs photographed a launcher click that changed nothing, and
+# whether the dock found the Apps view, what state it was in and whether the
+# window opened are all in these lines and nowhere in the picture.
+journalctl --user -b --no-pager 2>/dev/null \
+    | grep -iE 'zient-dock|zient-appsview' > "$SHARE/appsview-journal.txt" 2>&1 || true
+stage "apps view journal $(wc -l < "$SHARE/appsview-journal.txt" 2>/dev/null || echo 0) lines"
+
 stage "done"
 # A comparison that could not be made fails the capture, so the job goes red
 # with the reason instead of publishing a frame with no proof beside it.
