@@ -81,8 +81,16 @@ class AppsView extends St.Widget {
         const width = monitor.width;
         const windowWidth = Math.round(width * WINDOW_OF_SCREEN);
         const icon = Math.round(windowWidth * ICON_OF_WINDOW);
+        const pad = Math.round(icon * GAP_OF_ICON / 2);
+        /* The cell is what the grid actually lays out: seven of them plus the
+         * window's padding is the window's width, and the pitch the reference
+         * gives (1.83 icons) is what that cell comes to. Laying out at the pitch
+         * and spacing by the gap as well would count the gap twice. */
+        const cell = Math.floor((windowWidth - 2 * pad) / COLUMNS);
         return {
             icon,
+            pad,
+            cell,
             windowWidth,
             windowHeight: Math.round(windowWidth / WINDOW_ASPECT),
             pitch: Math.round(icon * PITCH_OF_ICON),
@@ -105,7 +113,7 @@ class AppsView extends St.Widget {
         });
         this._window.set_style(
             `border-radius: ${g.corner}px; width: ${g.windowWidth}px; ` +
-            `height: ${g.windowHeight}px; padding: ${Math.round(g.gap / 2)}px;`);
+            `height: ${g.windowHeight}px; padding: ${g.pad}px;`);
         this.add_child(this._window);
 
         /* The row at the top is a search field, not a title: a glyph, then a
@@ -248,7 +256,7 @@ class AppsView extends St.Widget {
                 row = new St.BoxLayout({
                     vertical: false,
                     x_expand: true,
-                    style: `spacing: ${g.pitch - g.icon}px;`,
+                    style: 'spacing: 0px;',
                 });
                 this._grid.add_child(row);
             }
@@ -260,7 +268,7 @@ class AppsView extends St.Widget {
         const button = new St.Button({
             style_class: 'zient-appsview-item',
             can_focus: true,
-            width: g.pitch,
+            width: g.cell,
             style: `border-radius: ${Math.round(g.icon * 0.22)}px; padding: 4px 0;`,
         });
         const box = new St.BoxLayout({vertical: true, style: `spacing: 4px;`});
@@ -275,7 +283,7 @@ class AppsView extends St.Widget {
             text: app.get_name(),
             style_class: 'zient-appsview-label',
             x_align: Clutter.ActorAlign.CENTER,
-            width: g.pitch - 8,
+            width: g.cell - 8,
         });
         label.clutter_text.set_ellipsize(3 /* Pango.EllipsizeMode.END */);
         box.add_child(icon);
@@ -316,7 +324,7 @@ class AppsView extends St.Widget {
             `border-radius: ${this._geometryNow.corner}px; ` +
             `width: ${this._geometryNow.windowWidth}px; ` +
             `height: ${this._geometryNow.windowHeight}px; ` +
-            `padding: ${Math.round(this._geometryNow.gap / 2)}px;`);
+            `padding: ${this._geometryNow.pad}px;`);
         this._loadApps();
         this._category = null;
         this._entry.set_text('');
