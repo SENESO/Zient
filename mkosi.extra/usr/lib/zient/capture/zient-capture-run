@@ -710,6 +710,14 @@ stage "apps-view-probe"
     gsettings get org.gnome.shell enabled-extensions 2>&1
     gsettings get org.gnome.shell disabled-extensions 2>&1
     gnome-extensions info unite@hardpixel.eu 2>&1 | head -4
+    # Whether the shell theme is selected and whether the extension that makes
+    # it selectable is running. One run has to answer "the theme did not take
+    # effect" or "the theme is on and its cluster is still GNOME's", and these
+    # two lines are the difference.
+    printf 'user-theme=%s\n' "$(gsettings get org.gnome.shell.extensions.user-theme name 2>&1)"
+    gnome-extensions info user-theme@gnome-shell-extensions.gcampax.github.com 2>&1 | head -4
+    printf 'themes-on-disk=%s\n' "$(ls /usr/share/themes 2>/dev/null | tr '\n' ' ')"
+    printf 'shell-theme-css=%s\n' "$(ls -l /usr/share/themes/MacTahoe-Dark/gnome-shell/gnome-shell.css 2>&1 | head -1)"
 } > "$SHARE/appsview-probe.txt" 2>&1
 stage "apps view probe $(wc -l < "$SHARE/appsview-probe.txt" 2>/dev/null || echo 0) lines"
 
