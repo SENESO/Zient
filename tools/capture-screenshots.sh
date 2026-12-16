@@ -640,7 +640,7 @@ while [ "$SECONDS" -lt "$deadline" ]; do
                                         grab_ppm "$grid_after" || true
                                         shot "app-grid.png" 1 1 || true
                                         if [ ! -s "$grid_after" ]; then
-                                            say "FAILED: no frame after the launcher click, so the grid cannot be proved"
+                                            say "FAILED: no frame after the launcher click, so the Apps view cannot be proved"
                                             : > "$OUT_DIR/.grid-failed"
                                         elif python3 "$HERE/frame-diff.py" \
                                                 --before "$grid_before" --after "$grid_after" \
@@ -652,9 +652,9 @@ while [ "$SECONDS" -lt "$deadline" ]; do
                                         else
                                             verdict=$?
                                             if [ "$verdict" = 3 ]; then
-                                                say "FAILED: the dock row changed but the desktop did not, so a tile lit up and the grid did not open"
+                                                say "FAILED: the dock row changed but the desktop did not, so a tile lit up and the Apps view did not open"
                                             else
-                                                say "FAILED: the launcher click did not change the desktop the way an overview does, so the grid did not open"
+                                                say "FAILED: the launcher click did not draw the Apps view: 0.6% of the screen changing means a window that never appeared, not one that opened small"
                                             fi
                                             : > "$OUT_DIR/.grid-failed"
                                         fi
