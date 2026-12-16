@@ -18,6 +18,13 @@ The region is pixels as x0,y0,x1,y1, half open like a range. Each percentage is
 of its own area, so "12% of the panel" and "0.4% of everything else" are both
 readable numbers rather than one number about the whole screen.
 
+Pixels are compared in blocks of about a sixteen-hundredth of the frame, by the
+mean difference of the block, not pixel by pixel. Run 197 taught that: the
+wallpaper is a dithered gradient, and a repaint re-dithers it, so a menu opening
+moved much of the wallpaper by tens per pixel and a pixel comparison called that
+43.6% of the screen changing. Dither averages out of a block; a menu or a window
+does not.
+
 A change is not the same as contents. An overview that opens with no icons in it
 would still change the screen, so --min-colours asks how many distinct colours
 the region is actually drawing. Run 194's grid has 3739 in its icon area and run
@@ -59,18 +66,37 @@ def read_ppm(path):
     return width, height, pixels
 
 
-def changed_pixels(before, after, width, height):
+# Mean difference per pixel, summed over the three channels, above which a block
+# counts as changed. A menu over a block moves it by a hundred and more; the
+# dither on the wallpaper averages to a couple.
+BLOCK_TOLERANCE = 18
+
+
+def block_size(width):
+    return max(4, width // 80)
+
+
+def changed_blocks(before, after, width, height):
+    block = block_size(width)
     stride = width * 3
-    for y in range(height):
-        row = y * stride
-        if before[row:row + stride] == after[row:row + stride]:
-            continue
-        for x in range(width):
-            pixel = row + x * 3
-            if (abs(before[pixel] - after[pixel])
-                    + abs(before[pixel + 1] - after[pixel + 1])
-                    + abs(before[pixel + 2] - after[pixel + 2])) > 60:
-                yield x, y
+    for top in range(0, height, block):
+        bottom = min(top + block, height)
+        for left in range(0, width, block):
+            right = min(left + block, width)
+            total = 0
+            for y in range(top, bottom):
+                row = y * stride
+                start = row + left * 3
+                end = row + right * 3
+                if before[start:end] == after[start:end]:
+                    continue
+                for x in range(left, right):
+                    pixel = row + x * 3
+                    total += (abs(before[pixel] - after[pixel])
+                              + abs(before[pixel + 1] - after[pixel + 1])
+                              + abs(before[pixel + 2] - after[pixel + 2]))
+            if total > BLOCK_TOLERANCE * (right - left) * (bottom - top):
+                yield left, top
 
 
 def main(argv):
@@ -102,16 +128,18 @@ def main(argv):
         return 2
 
     inside = outside = 0
-    for x, y in changed_pixels(before, after, width, height):
+    for x, y in changed_blocks(before, after, width, height):
         if x0 <= x < x1 and y0 <= y < y1:
             inside += 1
         else:
             outside += 1
 
-    inside_area = max(1, (min(x1, width) - max(x0, 0)) * (min(y1, height) - max(y0, 0)))
-    outside_area = max(1, width * height - inside_area)
-    inside_pct = 100.0 * inside / inside_area
-    outside_pct = 100.0 * outside / outside_area
+    block = block_size(width)
+    blocks_in = max(1, len(range(max(0, x0), min(width, x1), block))
+                    * len(range(max(0, y0), min(height, y1), block)))
+    blocks_out = max(1, len(range(0, width, block)) * len(range(0, height, block)) - blocks_in)
+    inside_pct = 100.0 * inside / blocks_in
+    outside_pct = 100.0 * outside / blocks_out
     cx0, cy0, cx1, cy1 = x0, y0, x1, y1
     if args.contents_region:
         try:
