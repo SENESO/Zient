@@ -59,14 +59,14 @@
      against the border. The space scale is a token like everything else. */
   padding: 16px;
   background-color: @zient-material-tint;
-  border-radius: 14px;
+  border-radius: 16px;
   border: 1px solid @zient-border;
   box-shadow: inset 0 1px 0 @zient-inner-glow, 0 2px 6px rgba(0,0,0,0.08), 0 1px 2px rgba(0,0,0,0.06);
 }
 
 .zient-window {
   background-color: @zient-window-tint;
-  border-radius: 14px;
+  border-radius: 16px;
   border: 1px solid @zient-border-strong;
   box-shadow: 0 24px 64px rgba(0,0,0,0.28), 0 8px 20px rgba(0,0,0,0.12);
 }
@@ -417,12 +417,12 @@ list.zient-sidebar {
 }
 .zient-window-body {
   background-color: @zient-surface;
-  border-radius: 14px;
+  border-radius: 16px;
 }
 .zient-sidebar-column {
   background-color: @zient-sidebar-tint;
   border-right: 1px solid @zient-border;
-  border-top-left-radius: 14px;
+  border-top-left-radius: 16px;
 }
 .zient-sidebar-column list.zient-sidebar,
 .zient-sidebar-column list.navigation-sidebar, .zient-sidebar-column scrolledwindow {
@@ -432,7 +432,7 @@ list.zient-sidebar {
 .zient-sidebar-top { background-color: transparent; }
 .zient-content-column {
   background-color: @zient-surface;
-  border-top-right-radius: 14px;
+  border-top-right-radius: 16px;
 }
 .zient-content-column scrolledwindow, .zient-content-stack {
   background-image: none;
@@ -523,7 +523,7 @@ popover, popover.menu, menu, .menu, popover > contents {
   background-color: @zient-surface-raised;
   color: @zient-text;
   border: 1px solid @zient-border;
-  border-radius: 14px;
+  border-radius: 16px;
   box-shadow: 0 8px 24px rgba(0,0,0,0.16), 0 2px 6px rgba(0,0,0,0.08);
 }
 popover modelbutton:hover, popover row:hover {

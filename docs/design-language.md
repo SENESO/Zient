@@ -483,14 +483,18 @@ brought no visual change at system level, only vertical tabs and adaptive Dark M
 Safari, a more capable Siri, and Live Activities. So "the latest version" here does not
 mean "a new look".
 
-**Applying the measurement in Zient:** the window frame radius is `14px` in
-`radii.window`, instead of the `16px` taken from the source figure above, and instead of
-the `12px` before it. The new number is measured from a Golden Gate screenshot itself:
-the window edge leaves the straight edge 27.5 physical pixels below the window edge,
-which is 13.75 at 1x, rounded to 14. The screenshot beats the source figure, and the old
-number is kept in `sources` in `tokens.json`. The same token generates the radius of the
-windows Zient draws and the surfaces that follow it. This does not change the window
-frames of other applications, which GNOME or the application itself draws.
+**Applying the measurement in Zient:** the window frame radius is `16px` in
+`radii.window`, the Golden Gate figure the design brief carries, and it replaced the
+`12px` before it. Our own reading of one corner on a Golden Gate capture - the edge
+leaving the straight edge 27.5 physical pixels below the window top, 13.75 at 1x, which
+had been rounded to 14 - is kept in `sources` in `tokens.json` as what that reading said;
+the reference figure wins over a single-corner reading. The same token generates the
+radius of the windows Zient draws and the surfaces that follow it. This does not change
+the window frames of other applications, which GNOME or the application itself draws.
+
+This is the window's corner and not the menu's: the dropdown that drops from the bar
+measures 11.5 to 12 on the reference's own capture, and the two numbers are separate
+tokens on purpose. One must not drift into the other.
 
 **Dock position:** instead of Ubuntu's left-extending bar, Zient's default is a fixed
 dock at the bottom of the screen, as wide as its content, with icons based on `48px`
