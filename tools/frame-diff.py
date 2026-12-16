@@ -23,9 +23,11 @@ would still change the screen, so --min-colours asks how many distinct colours
 the region is actually drawing. Run 194's grid has 3739 in its icon area and run
 192's window 1102, which is where the floor the capture passes comes from.
 
-Exit 0 when the change is the change that was asked for, 1 when it is not, and
-2 when the frames cannot be read: a check that cannot read its input must fail
-rather than pass.
+Exit 0 when the change is the change that was asked for, 1 when the region did
+not do what was asked, 3 when the region did and the rest of the screen moved
+instead, and 2 when the frames cannot be read: a check that cannot read its input
+must fail rather than pass. The caller needs 1 and 3 apart - a menu that did not
+open and a window that appeared under the click are different faults.
 """
 
 import argparse
@@ -126,24 +128,38 @@ def main(argv):
           % (args.label, inside_pct, outside_pct, colours))
 
     problems = []
+    inside_ok = True
+    outside_ok = True
     if args.min_colours is not None and colours < args.min_colours:
         problems.append("%d distinct colours in the region, wanted at least %d, so the "
                         "region is not drawing its contents"
                         % (colours, args.min_colours))
+        inside_ok = False
     if args.inside_min is not None and inside_pct < args.inside_min:
         problems.append("%.1f%% of it changed, wanted at least %.1f%%"
                         % (inside_pct, args.inside_min))
+        inside_ok = False
     if args.inside_max is not None and inside_pct > args.inside_max:
         problems.append("%.1f%% of it changed, wanted at most %.1f%%"
                         % (inside_pct, args.inside_max))
+        inside_ok = False
     if args.outside_min is not None and outside_pct < args.outside_min:
         problems.append("%.1f%% of the rest changed, wanted at least %.1f%%"
                         % (outside_pct, args.outside_min))
+        outside_ok = False
     if args.outside_max is not None and outside_pct > args.outside_max:
         problems.append("%.1f%% of the rest changed, wanted at most %.1f%%"
                         % (outside_pct, args.outside_max))
+        outside_ok = False
     if problems:
         print("frame-diff: FAILED: %s" % "; ".join(problems))
+        # 3 when the region did what was asked and it was the rest of the screen
+        # that moved. Run 195's guest opened the Files window while the click
+        # was in flight; "the panel changed and the screen moved" and "the panel
+        # did not change at all" are different faults and a caller that reports
+        # one as the other wastes a build.
+        if inside_ok and not outside_ok:
+            return 3
         return 1
     print("frame-diff: ok")
     return 0
