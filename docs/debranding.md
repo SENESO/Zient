@@ -1,43 +1,46 @@
-# قايمة إزالة العلامات
+# The mark-removal list
 
-المستخدم مش المفروض يشوف حاجة تقوله إن دي أوبنتو من جوه. وده كمان اللي سياسة
-Canonical (IPRights Policy) بتطلبه من أي نسخة معدّلة بتتوزّع، فالموضوع مش شكلي بس.
+The user is not supposed to see anything telling them this is Ubuntu inside. That
+is also what Canonical's IPRights Policy asks of any modified copy that is
+distributed, so the matter is not only cosmetic.
 
-القايمة دي هي اللي `tests/test_debranding.py` بيفحصها. أي سطح هنا لازم يكون
-متغطّي باختبار، وأي سطح جديد بيتضاف هنا الأول.
+This list is what `tests/test_debranding.py` checks. Every surface here has to be
+covered by a test, and any new surface is added here first.
 
-| السطح | الملف | اللي اتعمل |
+| Surface | File | What was done |
 |---|---|---|
-| اسم النظام | `usr/lib/os-release` | `NAME=Zient`، `ID=zient`، `PRETTY_NAME=Zient 26.04 LTS`، `LOGO=zient-logo` |
+| System name | `usr/lib/os-release` | `NAME=Zient`, `ID=zient`, `PRETTY_NAME=Zient 26.04 LTS`, `LOGO=zient-logo` |
 | `lsb_release` | `etc/lsb-release` | `DISTRIB_ID=Zient` |
-| شاشة الترحيب النصية | `etc/issue`، `etc/issue.net` | نص Zient |
-| رسالة الدخول | `etc/motd` | فاضي |
-| سكريبتات رسالة الدخول | `etc/update-motd.d/` | بتتشال في الـ postinst، ومعاها إعدادات motd-news في apt |
-| قائمة GRUB | `usr/share/zient/boot/grub.cfg` | عنوان Zient، مفيش Ubuntu |
-| Plymouth | `usr/share/plymouth/themes/zient/zient.script` و`zient.plymouth` | ثيم Zient، والموديول مش بيطبع اسم حاجة |
-| شاشة الدخول | `usr/share/glib-2.0/schemas/99_zient.gschema.override` → `org.gnome.login-screen logo` | لوجو Zient |
-| About في الإعدادات | `usr/lib/os-release` + `distributor-logo.svg` | بيقرا الاسم من os-release، واللوجو بتاعنا |
-| أيقونة التوزيعة | `usr/share/icons/hicolor/scalable/apps/distributor-logo*.svg` | موجودة، فأي حاجة بتدور على `distributor-logo` بتلاقينا |
-| خلفية الشاشة | `usr/share/backgrounds/zient/` | بتاعتنا |
-| المتجر | `usr/share/zient/store/catalog.json` | "Zient's archive" بدل "Ubuntu archive" في النصوص اللي بتتعرض |
-| رسايل التحديث | `usr/lib/zient/update/` | النصوص بتاعة Zient، والأرشيف بيتسمى باسمه |
-| التطبيقات | `usr/share/applications/*.desktop` | أسماء Zient |
-| برامج Canonical | `mkosi.conf` → `RemovePackages` | `ubuntu-pro-client` و`ubuntu-report` و`ubuntu-advantage-tools` بيتشالوا |
-| إعدادات apt | `etc/apt/preferences.d/*.pref` | بتذكر "Ubuntu" في تعليق وفي `Pin: release o=Ubuntu`، وده اسم أرشيف بيتقرا بالكود، مش علامة بتتعرض |
+| Text welcome screen | `etc/issue`, `etc/issue.net` | Zient text |
+| Login message | `etc/motd` | Empty |
+| Login message scripts | `etc/update-motd.d/` | Removed in the postinst, along with the motd-news settings in apt |
+| GRUB menu | `usr/share/zient/boot/grub.cfg` | Zient title, no Ubuntu |
+| Plymouth | `usr/share/plymouth/themes/zient/zient.script` and `zient.plymouth` | Zient theme, and the module prints no name |
+| Login screen | `usr/share/glib-2.0/schemas/99_zient.gschema.override` -> `org.gnome.login-screen logo` | Zient logo |
+| About in Settings | `usr/lib/os-release` + `distributor-logo.svg` | Reads the name from os-release, and the logo is ours |
+| Distro icon | `usr/share/icons/hicolor/scalable/apps/distributor-logo*.svg` | Present, so anything looking for `distributor-logo` finds us |
+| Screen background | `usr/share/backgrounds/zient/` | Ours |
+| The store | `usr/share/zient/store/catalog.json` | "Zient's archive" instead of "Ubuntu archive" in the strings that are shown |
+| Update messages | `usr/lib/zient/update/` | Zient's strings, and the archive is named for what it is |
+| Applications | `usr/share/applications/*.desktop` | Zient names |
+| Canonical programs | `mkosi.conf` -> `RemovePackages` | `ubuntu-pro-client`, `ubuntu-report` and `ubuntu-advantage-tools` are removed |
+| apt settings | `etc/apt/preferences.d/*.pref` | Mention "Ubuntu" in a comment and in `Pin: release o=Ubuntu`, and that is an archive name read by code, not a mark that is displayed |
 
-## الاستثناءات، ومكتوبة عشان متتنسيش
+## The exceptions, written down so they are not forgotten
 
-**`ID_LIKE="ubuntu debian"` في os-release.** سايبينها بقصد. باكدجات الطرف التالت
-وسكريبتات `postinst` بتقراها، ولو شيلناها حاجات كتير هتبطّل تشتغل على Zient.
-هي مش ظاهرة للمستخدم في أي مكان.
+**`ID_LIKE="ubuntu debian"` in os-release.** Left on purpose. Third-party
+packages and `postinst` scripts read it, and removing it would stop a lot of
+things working on Zient. It is not visible to the user anywhere.
 
-**`UBUNTU_CODENAME=resolute`.** نفس السبب: أدوات أوبنتو (ومنها `do-release-upgrade`
-وبعض مثبّتات الـ .deb) بتقراها.
+**`UBUNTU_CODENAME=resolute`.** The same reason: Ubuntu tools (including
+`do-release-upgrade` and some .deb installers) read it.
 
-**`uname -a` بيقول Canonical.** الـ kernel اللي بنشحنه kernel أوبنتو موقّع، وده
-قرار مقصود (القرار ٣ في `decisions.md`): إحنا بناخد إصلاحات الأمان من شركة بتصانها،
-والتمن إن سلسلة النواة بتبان في `uname`. مفيش طريقة نشيلها من غير ما نبني kernel
-بنفسنا ونوقّعه، وساعتها الإصلاحات مش هتكون من Canonical.
+**`uname -a` says Canonical.** The kernel we ship is Ubuntu's signed kernel, and
+that is a deliberate decision (decision 3 in `decisions.md`): we take security
+fixes from a company that maintains them, and the cost is that the kernel string
+shows in `uname`. There is no way to remove it without building and signing a
+kernel ourselves, and then the fixes would not be Canonical's.
 
-**أسماء الباكدجات.** نسخ زي `1:50.0-1ubuntu1` هي أسماء النسخ اللي أوبنتو نشرتها.
-تغييرها معناه إن الباكدج مش هو الباكدج. الاختبار بيسمح بيها في حقل النسخة بس.
+**Package versions.** Versions like `1:50.0-1ubuntu1` are the version strings
+Ubuntu published. Changing them means the package is not the package. The test
+allows them in the version field only.

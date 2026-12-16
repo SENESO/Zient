@@ -1,175 +1,189 @@
-# الشخصيات: كل نوع مستخدم يلاقي جهازه جاهز
+# Personas: every kind of user finds their machine ready
 
-الفكرة: محدش يدور على إعداده. الجهاز بيسأل مرة واحدة "الجهاز ده بتستخدمه في إيه؟"
-(اختيار متعدد، وينفع تتخطاه)، وبيثبّت الأساسيات ويظبط الافتراضيات، وينفع تغيّرها
-بعدين من الإعدادات.
+The idea: nobody hunts for their setup. The machine asks once "what do you use this
+machine for?" (multiple choice, and it can be skipped), installs the essentials and
+sets the defaults, and they can be changed later from Settings.
 
-## المبدأ اللي بيمنع الكدب
+## The principle that prevents lying
 
-لكل شخصية قايمتين:
+Every persona has two lists:
 
-- **أساسي:** لازم يشتغل من أول تشغيل. إما إنه في الصورة، أو إنه في المتجر بضغطة.
-  لو مفيش طريق مدعوم، مكتوب هنا إنه غير متاح وليه.
-- **حلو:** يتحط قدام الشخص في مجموعته في المتجر، لكن مش بيتثبّت لوحده.
+- **Essential:** has to work from the first boot. Either it is in the image, or it
+  is in the store one click away. If there is no supported route, this file says it
+  is unavailable and why.
+- **Nice:** put in front of the person in their section of the store, but not
+  installed on its own.
 
-وفيه فحص بيفشل لو أي عنصر "أساسي" مفيش له طريق في الفهرس.
+And there is a check that fails if any "essential" item has no route in the catalog.
 
 ---
 
-## ١. الاستخدام اليومي
+## 1. Everyday use
 
-| أساسي | الطريق |
+| Essential | Route |
 |---|---|
-| متصفح | Firefox من repo Mozilla (موجود في الصورة) |
-| مكتب | LibreOffice (المتجر، ضغطة) |
-| مشغل وسائط | VLC (المتجر، ضغطة) |
-| صور | Loupe (في الصورة) + PhotoCraft اختياري |
-| طباعة | CUPS (في الصورة) |
-| هاتف | `zient-phone` (في الصورة) |
-| نسخ احتياطي | `zient-backup` (في الصورة) |
-| تصوير الشاشة | Super+Shift+S (في الصورة) |
+| Browser | Firefox from the Mozilla repo (present in the image) |
+| Office | LibreOffice (store, one click) |
+| Media player | VLC (store, one click) |
+| Images | Loupe (in the image) + PhotoCraft optional |
+| Printing | CUPS (in the image) |
+| Phone | `zient-phone` (in the image) |
+| Backup | `zient-backup` (in the image) |
+| Screenshot | Super+Shift+S (in the image) |
 
-**حلو:** Thunderbird، Calibre، مسح المستندات.
-**افتراضيات مختلفة:** خلفية Dawn، وحجم خط ١١.
+**Nice:** Thunderbird, Calibre, document scanning.
+**Different defaults:** the Dawn wallpaper, and font size 11.
 
-## ٢. الألعاب
+## 2. Gaming
 
-| أساسي | الطريق |
+| Essential | Route |
 |---|---|
-| ستاك الرسوميات | Mesa + Vulkan في الصورة، والتعريف الخاص بيتثبّت من `zient-hwd` |
-| Steam | المتجر (apt: `steam-installer`) |
-| Proton | بيجي مع Steam، ويتفعّل من إعدادات Steam |
-| التحكم | udev rules بتاعة Steam + `joystick` |
-| GameMode | المتجر (apt: `gamemode`) |
-| طبقة الأداء | المتجر (apt: `mangohud`) |
+| Graphics stack | Mesa + Vulkan in the image, and the proprietary driver installed by `zient-hwd` |
+| Steam | The store (apt: `steam-installer`) |
+| Proton | Comes with Steam, turned on in Steam's settings |
+| Controllers | Steam's udev rules + `joystick` |
+| GameMode | The store (apt: `gamemode`) |
+| Performance overlay | The store (apt: `mangohud`) |
 
-**حلو:** Bottles، Lutris، Heroic.
-**افتراضيات مختلفة:** GameMode مفعّل، ومانجو هاد في قائمة الألعاب، وإشعارات
-الشاشة بتتوقف في وضع اللعب (شغل في المستوى التاني من الشل).
+**Nice:** Bottles, Lutris, Heroic.
+**Different defaults:** GameMode on, MangoHud in the games list, and on-screen
+notifications paused in game mode (work for the second level of the shell).
 
-## ٣. البرمجة
+## 3. Programming
 
-| أساسي | الطريق |
+| Essential | Route |
 |---|---|
-| C# و .NET | المتجر: `dotnet-sdk-10.0` |
-| Python | المتجر: `python3` + `pip` + `venv` |
-| Node.js | المتجر: `nodejs` + `npm` |
-| Rust | المتجر: `rustc` + `cargo` |
-| Go | المتجر: `golang-go` |
-| Java | المتجر: `openjdk-21-jdk` |
-| محرر | VS Code أو Zed (Flathub)، أو GNOME Builder أو Neovim (apt) |
-| طرفية | Tilix، والطرفية الأساسية في الصورة |
-| حاويات | Podman وDocker |
-| قواعد بيانات | PostgreSQL، DB Browser for SQLite، DBeaver |
+| C# and .NET | The store: `dotnet-sdk-10.0` |
+| Python | The store: `python3` + `pip` + `venv` |
+| Node.js | The store: `nodejs` + `npm` |
+| Rust | The store: `rustc` + `cargo` |
+| Go | The store: `golang-go` |
+| Java | The store: `openjdk-21-jdk` |
+| Editor | VS Code or Zed (Flathub), or GNOME Builder or Neovim (apt) |
+| Terminal | Tilix, and the basic terminal in the image |
+| Containers | Podman and Docker |
+| Databases | PostgreSQL, DB Browser for SQLite, DBeaver |
 | git | `git` + Git Cola + Meld |
 
-**حلو:** Bruno، Insomnia، Jupyter، Wireshark.
-**افتراضيات مختلفة:** عرض الملفات المخفية في الملفات، وحجم خط الطرفية ١٢.
+**Nice:** Bruno, Insomnia, Jupyter, Wireshark.
+**Different defaults:** hidden files shown in Files, and terminal font size 12.
 
-## ٤. التصميم والصور
+## 4. Design and images
 
-| أساسي | الطريق |
+| Essential | Route |
 |---|---|
-| إدارة الألوان | `colord` + `gnome-color-manager` — **لسه مش في الصورة، ولا في الفهرس** |
-| ضغط القلم | `libwacom` بيجي مع GNOME، والتست على جهاز بقلم مطلوب |
-| خطوط | `fonts-inter` (في الصورة)، و`fonts-noto` و`fonts-noto-color-emoji` |
-| إدارة الخطوط | المتجر: `font-manager` |
-| برامج | Krita وInkscape وGIMP وBlender (المتجر) وPhotoCraft وVectorCraft |
+| Colour management | `colord` + `gnome-color-manager` - **not in the image yet, and not in the catalog** |
+| Pen pressure | `libwacom` comes with GNOME, and testing needs a machine with a pen |
+| Fonts | `fonts-inter` (in the image), plus `fonts-noto` and `fonts-noto-color-emoji` |
+| Font management | The store: `font-manager` |
+| Programs | Krita, Inkscape, GIMP, Blender (store), PhotoCraft and VectorCraft |
 
-**حلو:** LightCraft، DesignCraft.
-**افتراضيات مختلفة:** مساحة لون sRGB افتراضيًا، وحساسية القلم من الإعدادات.
+**Nice:** LightCraft, DesignCraft.
+**Different defaults:** sRGB colour space by default, and pen sensitivity from
+Settings.
 
-## ٥. الفيديو والصوت
+## 5. Video and sound
 
-| أساسي | الطريق |
+| Essential | Route |
 |---|---|
-| ستاك الصوت | PipeWire + WirePlumber (في الصورة) |
-| أدوات | `ffmpeg` (في الصورة) |
-| مونتاج | Kdenlive وShotcut (المتجر)، وFilmCraft |
-| تسجيل | OBS Studio (المتجر) |
-| صوت | Ardour (المتجر) |
+| Audio stack | PipeWire + WirePlumber (in the image) |
+| Tools | `ffmpeg` (in the image) |
+| Editing | Kdenlive and Shotcut (store), and FilmCraft |
+| Recording | OBS Studio (store) |
+| Audio | Ardour (store) |
 
-**افتراضيات مختلفة:** PipeWire بيشتغل على 48 كيلوهرتز، وتأخير منخفض.
+**Different defaults:** PipeWire at 48 kHz, and low latency.
 
-## ٦. المكتب والدراسة
+## 6. Office and study
 
-| أساسي | الطريق |
+| Essential | Route |
 |---|---|
-| مكتب | LibreOffice (المتجر) |
-| PDF | Evince (في الصورة)، وPDFCraft للتعليق والتوقيع |
-| بريد | Thunderbird (المتجر) |
-| ملاحظات | Zient Notes (في الصورة) |
-| قراءة | Calibre (المتجر) |
+| Office | LibreOffice (store) |
+| PDF | Evince (in the image), and PDFCraft for annotation and signing |
+| Mail | Thunderbird (store) |
+| Notes | Zient Notes (in the image) |
+| Reading | Calibre (store) |
 
-**حلو:** Zotero، Okular.
+**Nice:** Zotero, Okular.
 
-## ٧. تكنولوجيا المعلومات والسيرفرات
+## 7. IT and servers
 
-| أساسي | الطريق |
+| Essential | Route |
 |---|---|
-| SSH | `openssh-server` (المتجر) |
-| ماكينات افتراضية | `virt-manager` (المتجر) |
-| سطح مكتب بعيد | `remmina` (في الصورة) |
-| شبكات | `nmap` وWireshark (المتجر) |
-| حاويات | Podman وDocker (المتجر) |
-| طرفية | `tmux`، وTilix |
+| SSH | `openssh-server` (store) |
+| Virtual machines | `virt-manager` (store) |
+| Remote desktop | `remmina` (in the image) |
+| Networking | `nmap` and Wireshark (store) |
+| Containers | Podman and Docker (store) |
+| Terminal | `tmux`, and Tilix |
 
-**حلو:** btop، htop، Ansible.
+**Nice:** btop, htop, Ansible.
 
 ---
 
-## اللي لسه ناقص، ومكتوب بأسمائه
+## What is still missing, written down by name
 
-1. **إدارة الألوان مش في الصورة ولا في الفهرس.** `colord` و`gnome-color-manager`
-   موجودين في أرشيف ٢٦.٠٤، لكن مش متضافين للصورة ولا للمتجر. ده أول عنصر أساسي
-   لشخصية التصميم، ومكتوب هنا بدل ما يعدي.
-2. **ضغط القلم مش متجرب.** مفيش جهاز بقلم هنا. `libwacom` بيجي مع GNOME، لكن
-   "شغال" مش هتتقال قبل ما حد يرسم بيه.
-3. **وضع اللعب** (إيقاف الإشعارات والمؤثرات) محتاج المستوى التاني من الشل.
-   GameMode بيعمل جزء، والباقي امتداد.
-4. **شخصية "التعليم" فاضية في المتجر** — قسم التعليم عنده صفر تطبيقات.
+1. **Colour management is in neither the image nor the catalog.** `colord` and
+   `gnome-color-manager` exist in the 26.04 archive, but are added to neither the
+   image nor the store. That is the first essential item of the design persona, and
+   it is written here rather than passed over.
+2. **Pen pressure is not tried.** There is no machine with a pen here. `libwacom`
+   comes with GNOME, but "working" will not be said before someone draws with it.
+3. **Game mode** (pausing notifications and effects) needs the second level of the
+   shell. GameMode does part of it, and the rest is an extension.
+4. **The "education" persona is empty in the store** - the education section has
+   zero apps.
 
 
-## القاعدة: الشخصية مش حاجة الشخص بيظبطها
+## The rule: the persona is not something the person sets up
 
-خمس نقاط، وهي اللي بتخلي الجهاز يحس إنه جهاز مش إعداد:
+Five points, and they are what make the machine feel like a machine rather than a
+configuration:
 
-1. **مفيش سؤال خالص.** ويندوز مابيسألش، وماك مابيسألش، فإحنا كمان مابنسألش.
-   مفيش شاشة بين الدخول وسطح المكتب. مفيش كلمة "persona" ولا "profile" ولا "mode"
-   في أي واجهة، والشخصية مفهوم داخلي في الكود بس.
-2. اللي ينفع يتعرف من الجهاز بيتعرف بصمت: كارت شاشة منفصل، رام وديسك، تابلت أو
-   شاشة قلم، قارئ بصمة، كاميرا، إن المعالج بتاع لابتوب وحالة البطارية.
-3. كل اللي الشخصية بتظبطه بيظهر كافتراضي عادي — "دي طريقة شغل النظام" — مش كوضع
-   اتاختار.
-4. مفيش سؤال تقني ولا اسم باكدج في أي خطوة من مسار الشخصية.
-5. اللي الشخص بيغيّره بإيده بيفضل زي ما هو، والتبديل بين الشخصيات مش بيرجّعه.
-6. **الجهاز بيتعلّم من اللي بيحصل.** لو ظهر toolchain أو محرر، افتراضيات البرمجة
-   بتمشي معاهم. لو ظهر لانشر ألعاب، ستاك الألعاب بيمشي معاه. ومفيش أي إعلان عن ده.
+1. **No question at all.** Windows does not ask, Mac does not ask, so we do not
+   either. No screen between login and the desktop. No word "persona", "profile" or
+   "mode" in any interface, and the persona is an internal concept in the code only.
+2. What can be recognised from the machine is recognised silently: a discrete
+   graphics card, RAM and disk, a tablet or pen display, a fingerprint reader, a
+   camera, whether the CPU is a laptop one and the battery state.
+3. Everything the persona sets shows up as an ordinary default - "this is how the
+   system works" - not as a mode that was chosen.
+4. No technical question and no package name at any step of the persona path.
+5. What the person changed by hand stays as they left it, and switching personas
+   does not put it back.
+6. **The machine learns from what happens.** If a toolchain or an editor appears,
+   the programming defaults follow. If a game launcher appears, the gaming stack
+   follows. And nothing announces it.
 
-## التبديل من الإعدادات
+## Switching from Settings
 
-اختيار شخصية بيطبّق افتراضياتها، والتبديل بيطبّق الجديدة من غير ما يضيع اللي
-الشخص عمله. الطريقة: كل مفتاح بنكتبه بنسجّل قيمته، والتبديل بيكتب فوق المفتاح
-بس لو لسه فيه القيمة اللي إحنا كتبناها. لو الشخص غيّره، يبقى بتاعه.
+Choosing a persona applies its defaults, and switching applies the new ones without
+losing what the person did. The method: every key we write, we record its value,
+and a switch only overwrites a key if it still holds the value we wrote. If the
+person changed it, it is theirs.
 
-`zient-persona` هو اللي بينفّذ ده، و`tests/test_personas.py` بيتأكد من:
-- كل عنصر أساسي ليه طريق: تطبيق في المتجر بطريق تركيب، أو باكدج في قوايم الصورة،
-  أو ملف من ملفاتنا.
-- كل عنصر في "من غير طرفية" مسار في الواجهة مش أمر. `Super+Shift+S` مسار،
-  `sudo apt install` مش مسار.
-- كل شخصية ليها خدمات وترتيب إعدادات واختصارات وتخطيط وبروفايل طاقة وقايمة مهام.
-- التبديل مش بيدوس على حاجة الشخص غيّرها، وبيطبّق الجديدة على اللي سابه.
+`zient-persona` is what does this, and `tests/test_personas.py` confirms:
+- Every essential item has a route: an app in the store with an install route, or a
+  package in the image's lists, or one of our own files.
+- Every item under "no terminal" is a path in the interface, not a command.
+  `Super+Shift+S` is a path, `sudo apt install` is not.
+- Every persona has services, a settings order, shortcuts, a layout, a power
+  profile and a task list.
+- A switch does not overwrite anything the person changed, and applies the new
+  defaults to what they left alone.
 
-## الشاشة الأولى
+## The first screen
 
-مفيش شاشة. أول تشغيل بيدخل على سطح المكتب على طول، و`zient-persona autodetect`
-بيشتغل في الخلفية مرة واحدة: بيقرا الهاردوير (`zient-persona suggest`)، بيطبّق
-الافتراضيات بصمت، وبيسجّل اللي عمله.
+There is no screen. The first run goes straight to the desktop, and
+`zient-persona autodetect` runs once in the background: it reads the hardware
+(`zient-persona suggest`), applies the defaults silently, and records what it did.
 
-وبعد كده `zient-persona adapt` بيشتغل من مؤقّت خفيف: لو لقى محرر أو toolchain
-متثبّت، بيطبّق افتراضيات البرمجة. لو لقى لانشر ألعاب، بيطبّق ستاك الألعاب. الحالتين
-من غير أي إعلان، وبنفس قاعدة "متلمسش حاجة الشخص غيّرها".
+After that `zient-persona adapt` runs from a light timer: if it finds an editor or a
+toolchain installed, it applies the programming defaults. If it finds a game
+launcher, it applies the gaming stack. Both without any announcement, and by the
+same rule of "do not touch what the person changed".
 
-الحالة في `/var/lib/zient/persona.json`. والشخص اللي عايز يغيّر الاتجاه بنفسه بيلاقي
-في الإعدادات سؤال بكلام عادي ("بتستخدم الجهاز في إيه؟") — ده المكان الوحيد اللي
-الموضوع بيظهر فيه، ومش شرط عشان الجهاز يشتغل.
+The state is in `/var/lib/zient/persona.json`. And a person who wants to set the
+direction themselves finds a question in Settings in plain words ("what do you use
+this machine for?") - that is the only place the subject appears, and it is not
+required for the machine to work.

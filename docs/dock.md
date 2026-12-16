@@ -9,7 +9,7 @@ Dock is the fallback (see below).
 
 ## The numbers
 
-Straight from `macos-study.md` §5.4, which tags every one of them `[ح]` because
+Straight from `macos-study.md` §5.4, which tags every one of them `[J]` because
 Apple publishes none of them:
 
 | what | value |

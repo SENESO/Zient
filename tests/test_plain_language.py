@@ -76,7 +76,7 @@ class Words(unittest.TestCase):
 
     def test_the_rule_list_exists_and_is_kept(self):
         doc = (ROOT / "docs/no-linux.md").read_text(encoding="utf-8")
-        for word in ("sudo", "root", "dconf", "gsettings", "طرفية"):
+        for word in ("sudo", "root", "dconf", "gsettings", "terminal"):
             self.assertIn(word, doc)
 
 

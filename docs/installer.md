@@ -1,138 +1,149 @@
-# المثبّت
+# The installer
 
-المثبّت هو أول برنامج الشخص بيستخدمه، وأول مرة يشوف فيها النظام. المعيار اللي
-بيتحاسب عليه واحد: **مفيش سؤال تقني**. مفيش اختيار نظام ملفات، مفيش حجم swap،
-مفيش محمّل إقلاع، مفيش حزم.
+The installer is the first program a person uses, and the first time they see the
+system. The standard it is judged by is one thing: **no technical question**. No
+filesystem choice, no swap size, no bootloader, no packages.
 
-## الشاشات، بالترتيب
+## The screens, in order
 
-| الشاشة | اللي بتعرضه | اللي بتسأله |
+| Screen | What it shows | What it asks |
 | --- | --- | --- |
-| الترحيب | اسم النظام، والنسخة، والمساحة والذاكرة المطلوبة | مفيش |
-| اللغة والمنطقة | اللغة، والمنطقة الزمنية على الخريطة | اختيار واحد، والافتراضي هو اللي اتكشف |
-| لوحة المفاتيح | تخطيط US أو عربي، مع تجربة كتابة | اختيار واحد، وله افتراضي |
-| القرص | "امسح القرص وثبّت" مختارة، والخيارات التانية موجودة لو الشخص دوّر عليها | اختيار واحد |
-| الحساب | الاسم، اسم المستخدم، كلمة السر | البيانات اللي مفيش منها بديل |
-| الملخص | كل اللي هيحصل، بالترتيب | تأكيد |
-| التثبيت | شريط تقدم، من غير نص تقني | مفيش، وزر الإلغاء بيختفي |
-| الخلاصة | "خلص" وزر إعادة التشغيل | مفيش |
+| Welcome | The system's name, the version, and the space and memory needed | Nothing |
+| Language and region | Language, and the time zone on a map | One choice, and the default is what was detected |
+| Keyboard | A US or Arabic layout, with a typing test | One choice, and it has a default |
+| Disk | "Erase the disk and install" selected, with the other options there if the person looks for them | One choice |
+| Account | Name, username, password | The details there is no substitute for |
+| Summary | Everything that will happen, in order | Confirmation |
+| Install | A progress bar, with no technical text | Nothing, and the cancel button disappears |
+| Finish | "Done" and a restart button | Nothing |
 
-## التسلسل منين
+## Where the sequence comes from
 
-التسلسل مبني على تسلسل أوبونتو ٢٦٫٠٤ نفسه (`calamares-settings-ubuntu-unity`
-٢٦٫٠٤٫١٢)، مش مكتوب من الذاكرة، واتشال منه اللي مالوش علاقة بزينت:
+The sequence is built from Ubuntu 26.04's own sequence
+(`calamares-settings-ubuntu-unity` 26.04.12), not written from memory, and what
+has nothing to do with Zient was removed:
 
-| اللي اتشال | ليه |
+| What was removed | Why |
 | --- | --- |
-| `pkgselect` و`contextualprocess@pkgselect_*` | اختيار snap أو deb. زينت مابيسألش |
-| `automirror` | بيختار مرآة أوبونتو حسب البلد |
-| `packages` | بيثبّت قائمة حزم بالأسماء |
-| `shellprocess@rmcdrom` | بيشيل وسط التثبيت |
-| `shellprocess@logs` | بيجمع سجلات المثبّت |
-| `fixconkeys_*`, `add386arch`, `oemprep`, `fix-oem-uid`, `bug-LP#1829805`, `before_bootloader_kerncopy` | إصلاحات خاصة بصور أوبونتو |
+| `pkgselect` and `contextualprocess@pkgselect_*` | Choosing snap or deb. Zient does not ask |
+| `automirror` | Picks an Ubuntu mirror by country |
+| `packages` | Installs a list of packages by name |
+| `shellprocess@rmcdrom` | Removes the install media |
+| `shellprocess@logs` | Collects the installer's logs |
+| `fixconkeys_*`, `add386arch`, `oemprep`, `fix-oem-uid`, `bug-LP#1829805`, `before_bootloader_kerncopy` | Fixes specific to Ubuntu's images |
 
-**حاجة مهمة:** مفيش أي حزمة أوبونتو بتشحن `/etc/calamares/settings.conf`، فالملف
-ده ملكنا بالكامل، ومحدش هيكتبه لنا.
+**One important thing:** no Ubuntu package ships `/etc/calamares/settings.conf`, so
+that file is entirely ours, and nobody is going to write it for us.
 
-## الملفات
+## The files
 
-- `etc/calamares/settings.conf`: تسلسل الوحدات. أول ما بيتنفّذ هو `partition`،
-  وآخر حاجة قبل الخلاصة هي فك التركيب (`zient-umount`).
-- `etc/calamares/modules/*.conf`: إعداد كل وحدة في التسلسل.
-- `usr/share/calamares/branding/zient/`: الشعار، والأيقونة، والخلفية، والـ qss،
-  والترجمة العربية.
-- `tools/calamares-modules-base.txt`: ٦٠ وحدة من حزمة `calamares` نفسها.
-- `tools/calamares-modules-ubuntu.txt`: ٢ بتزيدهم حزمة إعدادات أوبونتو. الـ ٦٢
-  دول كل اللي ينفع يتكتب في تسلسل زينت.
-- `tools/calamares-modules-debian-only.txt`: ٦ وحدات موجودة في حزمة إعدادات
-  دبيان بس، ومش موجودة على صورة زينت. كتابة واحدة منهم = فشل في نص التثبيت.
+- `etc/calamares/settings.conf`: the module sequence. The first thing to run is
+  `partition`, and the last thing before the summary is the unmount
+  (`zient-umount`).
+- `etc/calamares/modules/*.conf`: each module's configuration in the sequence.
+- `usr/share/calamares/branding/zient/`: the logo, the icon, the background, the
+  qss, and the Arabic translation.
+- `tools/calamares-modules-base.txt`: 60 modules from the `calamares` package
+  itself.
+- `tools/calamares-modules-ubuntu.txt`: 2 more added by Ubuntu's settings package.
+  Those 62 are everything that can legally be written into Zient's sequence.
+- `tools/calamares-modules-debian-only.txt`: 6 modules that exist in Debian's
+  settings package only, and are not in Zient's image. Writing one of them = a
+  failure halfway through the install.
 
-## الاختبارات بتمسك إيه
+## What the tests catch
 
-- كل وحدة في التسلسل موجودة في الـ ٦٢. وحدة مش موجودة = فشل في وش الشخص في نص
-  التثبيت، وده أسوأ مكان للفشل.
-- مفيش وحدة من الستة بتوع دبيان مكتوبة في الملف.
-- أي `instance` مكتوب في التسلسل بصيغة `module@id` لازم يكون معرّف في بلوك
-  `instances:`، وإلا بيفشل بنفس الطريقة.
-- كل وحدة في التسلسل ليها ملف إعداد موجود.
-- كل ملفات YAML بتتقرأ.
-- التسلسل مابيشملش وحدات بتسأل أسئلة تقنية (`packages`، `netinstall`،
-  `packagechooser`، `rawfs`، `zfs`، `shellprocess`).
-- القرص بيفتح على "امسح القرص" و`ext4` وبدون swap.
-- الحساب بيتعمل من غير كلمة سر root، وبكلمة سر قوية بس.
-- المثبّت بيثبّت شاشة الإقلاع بتاعتنا (`plymouththeme: zient`).
-- ألوان الـ qss هي ألوان الوضع الليلي في الـ tokens، مش نسخة قديمة منها.
+- Every module in the sequence exists in the 62. A module that does not exist =
+  a failure in the person's face halfway through the install, which is the worst
+  place to fail.
+- None of the six Debian ones is written in the file.
+- Any `instance` written as `module@id` in the sequence has to be defined in an
+  `instances:` block, or it fails the same way.
+- Every module in the sequence has a configuration file present.
+- Every YAML file parses.
+- The sequence includes no module that asks technical questions (`packages`,
+  `netinstall`, `packagechooser`, `rawfs`, `zfs`, `shellprocess`).
+- The disk opens on "erase the disk", `ext4`, and no swap.
+- The account is created with no root password, and with a strong password only.
+- The installer installs our boot screen (`plymouththeme: zient`).
+- The qss colours are the dark-mode colours in the tokens, not an older copy of
+  them.
 
-## اللي لسه، وده مهم
+## What is still missing, and it matters
 
-**المثبّت مااتشغّلش ولا مرة.** مفيش قرص اتقسّم، ولا squashfs اتفكّ، ولا محمّل
-إقلاع اتثبّت. اللي اتأكد هو إن الإعدادات سليمة ومتسقة، مش إن التثبيت بينجح.
+**The installer has never run.** No disk was partitioned, no squashfs was
+unpacked, and no bootloader was installed. What was confirmed is that the
+configuration is sound and consistent, not that the install succeeds.
 
-الحاجات اللي لازم تتظبط على جهاز بناء قبل أول تجربة حقيقية:
+The things that have to be sorted on a build machine before a first real attempt:
 
-1. `unpackfs.conf` بيفترض تخطيط صور أوبونتو الحية:
-   `/cdrom/casper/filesystem.squashfs`. المسار ده من شغل الـ live image، ولازم
-   الاتنين يتطابقوا.
-2. `bootloader.conf` بيفترض GRUB على EFI. الأجهزة اللي بـ BIOS قديم مش مغطاة.
-3. مفيش `show.qml`، يعني مفيش عرض شرائح أثناء التثبيت.
-4. الوحدات اللي بتتنفّذ جوه chroot (`bootloader`, `localecfg`, `networkcfg`)
-   محتاجة الحزم بتاعتها في الصورة، وده بيتأكد منه على جهاز البناء.
+1. `unpackfs.conf` assumes the layout of Ubuntu's live images:
+   `/cdrom/casper/filesystem.squashfs`. That path comes from the live image work,
+   and the two have to match.
+2. `bootloader.conf` assumes GRUB on EFI. Machines on old BIOS are not covered.
+3. There is no `show.qml`, so there is no slideshow during the install.
+4. The modules that run inside a chroot (`bootloader`, `localecfg`, `networkcfg`)
+   need their packages in the image, and that is confirmed on the build machine.
 
 ---
 
-## المتطلب الجديد: قدرات Windows Setup، بشكل ماك
+## The new requirement: Windows Setup capabilities, in a Mac shape
 
-**المتطلب (١٣ ديسمبر ٢٠٢٦، من Eslam):** المثبّت يعمل اللي Windows Setup بيعمله،
-وبشكل ماك:
+**The requirement (13 December 2026, from Eslam):** the installer does what Windows
+Setup does, in a Mac shape:
 
-- يسرد الأقراص الحقيقية بحجمها وموديلها ونوعها (SSD أو HDD)، وكل بارتشن عليها
-  بحجمه ونظام ملفاته والـ flags.
-- يمسح بارتشن، ويعمل واحد، ويصغّر موجود، ويفورمّت btrfs أو ext4 أو ntfs أو exfat.
-- يتعامل مع GPT وEFI، ويثبّت جنب ويندوز موجود من غير ما يكسره، ويضيف نفسه لقايمة
-  الإقلاع.
-- تلات مسارات: امسح القرص كله، ثبّت جنب اللي موجود، أو يدوي.
-- كل ده بواجهة وشعور ماك، مش wizard بشكل ويندوز.
+- List the real disks with their size, model and kind (SSD or HDD), and every
+  partition on them with its size, filesystem and flags.
+- Delete a partition, create one, shrink an existing one, and format btrfs, ext4,
+  ntfs or exfat.
+- Handle GPT and EFI, install next to an existing Windows without breaking it, and
+  add itself to the boot menu.
+- Three paths: erase the whole disk, install alongside what is there, or manual.
+- All of it with a Mac interface and feel, not a Windows-shaped wizard.
 
-### هل Calamares يشيله؟
+### Does Calamares carry it?
 
-**أيوه، كمحرك.** اللي جوه Calamares بالفعل: `KPMcore` بيعمل create/delete/resize
-و format (btrfs, ext4, ntfs, exfat)، و`ChoicePage` عنده أربع مسارات جاهزة
-(erase / alongside / replace / manual)، ووحدة `bootloader` بتعمل `grub-install`
-على EFI، ووحدة `partition` بتتعامل مع GPT. ودي نفس الحاجة اللي كل التوزيعات
-بتحل بيها المشكلة دي.
+**Yes, as an engine.** What is already inside Calamares: `KPMcore` does
+create/delete/resize and format (btrfs, ext4, ntfs, exfat), `ChoicePage` has four
+ready paths (erase / alongside / replace / manual), the `bootloader` module runs
+`grub-install` on EFI, and the `partition` module handles GPT. That is the same
+answer every distribution solves this problem with.
 
-**لأ، كواجهة.** الواجهة بتاعته Qt Widgets بمفردات تقسيم ظاهرة
-(`ChoicePage`، أسماء أقسام، «resize»، «mount point»). «شكل ماك» معناه شاشات
-إحنا كاتبينها. Calamares بيدعم QML في الشرائح (slideshow) وفي بعض الوحدات،
-فالطريق الواقعي: **Calamares يفضل المحرك، وإحنا بنكتب الشاشات الأربعة بـ QML
-وبنستخدم وحدات Calamares من غير واجهتها.**
+**No, as an interface.** Its interface is Qt Widgets with visible partitioning
+vocabulary (`ChoicePage`, partition names, "resize", "mount point"). "A Mac shape"
+means screens we wrote. Calamares supports QML in the slideshow and in some
+modules, so the realistic route is: **Calamares stays the engine, we write the four
+screens in QML, and we use Calamares's modules without its interface.**
 
-### الكلفة، بصراحة [J]
+### The cost, plainly [J]
 
-| البند | التقدير | ليه |
+| Item | Estimate | Why |
 |---|---|---|
-| أربع شاشات QML (لغة/كيبورد، قرص، مستخدم، تم) + RTL | أسبوع تقريبًا | لازم تتكتب من الأول، ومفيهاش إعادة استخدام من Calamares |
-| وحدة Python للتحقق قبل أي عملية تدمير | ٣–٤ أيام | هي اللي بتمنع الكارثة، ومش موجودة في Calamares |
-| تكامل KPMcore من غير واجهته | أسبوع | لازم نلف حوالين واجهته أو نستخدم وحدة partition كـ API |
-| NTFS shrink + الحفاظ على إقلاع ويندوز | أسبوع–أسبوعين + اختبار على أجهزة حقيقية | أخطر حاجة في المنتج كله |
-| اختبار على أجهزة/أقراص حقيقية | مستمر | مفيش اختبار بديل عن ده |
+| Four QML screens (language/keyboard, disk, user, done) + RTL | about a week | They have to be written from scratch, with nothing reusable from Calamares |
+| A Python module for the checks before any destructive operation | 3-4 days | This is what prevents the disaster, and Calamares does not have it |
+| KPMcore integration without its interface | a week | We have to wrap around its interface or use the partition module as an API |
+| NTFS shrink + preserving a Windows boot | a week to two weeks + testing on real machines | The most dangerous thing in the whole product |
+| Testing on real machines and disks | ongoing | There is no substitute for it |
 
-**بديل: مثبّت بتاعنا بالكامل (GTK4).** التكلفة تلات إلى أربع أضعاف، والسبب إن
-KPMcore مكتبة Qt/C++ ومفيش binding لبايثون، فمعناه إننا نعيد كتابة طبقة الأقراص
-على `udisks2` + `sgdisk` + `mkfs` + `ntfsresize` بإيدينا. ده بالظبط المكان اللي
-مش عايزين نغلط فيه. **التوصية: Calamares محرك + شاشات QML بتاعتنا.**
+**The alternative: our own installer entirely (GTK4).** Three to four times the
+cost, because KPMcore is a Qt/C++ library with no Python binding, which means
+rewriting the disk layer on `udisks2` + `sgdisk` + `mkfs` + `ntfsresize` by hand.
+That is exactly the place we do not want to get wrong. **Recommendation: Calamares
+as the engine + our own QML screens.**
 
-### حاجتين لازم يتقالوا قبل التنفيذ
+### Two things that have to be said before implementing
 
-1. **Secure Boot:** القرار ٣ (سلسلة Canonical الموقّعة) بيغطي البناء، مش المثبّت.
-   المثبّت لازم يتأكد إنه بيثبّت الـ grub الموقّع نفسه، مش نسخة بيكتبها بنفسه،
-   وإلا الجهاز مايقلعش على أجهزة فيها SB شغال.
-2. **تصغير NTFS:** العملية دي هي اللي بتكسر ويندوز. القاعدة: **ترفض، وماتخمّنش.**
-   قبل أي `ntfsresize`: فحص dirty flag، وملف hibernation، وBitLocker، و
-   `ntfsresize --no-action` للتأكد إن التصغير ممكن بالحجم المطلوب، وقراءة
-   `bcdedit`/`os-prober` للتأكد إن ويندوز هيفضل يقلع. أي فحص مش ناجح = المسار
-   ده مقفول، والمستخدم بياخد المسارين التانيين.
+1. **Secure Boot:** decision 3 (Canonical's signed chain) covers the build, not the
+   installer. The installer has to confirm it installs the signed grub itself, not
+   a copy it writes, or the machine will not boot on hardware with SB on.
+2. **NTFS shrink:** this is the operation that breaks Windows. The rule: **refuse,
+   do not guess.** Before any `ntfsresize`: check the dirty flag, the hibernation
+   file, BitLocker, and `ntfsresize --no-action` to confirm the shrink is possible
+   at the requested size, and read `bcdedit`/`os-prober` to confirm Windows will
+   still boot. Any check that does not pass = that path is closed, and the user
+   gets the other two.
 
-### الترتيب
+### The order
 
-مؤجل لحد ما الصورة تقلع، وبعد المتجر. مفيش سطر كود في المثبّت قبل كده.
+Deferred until the image boots, and after the store. Not one line of installer code
+before that.

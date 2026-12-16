@@ -1,37 +1,44 @@
-# إيه اللي اتأكدت منه، وإزاي، وإيه اللي لأ
+# What I verified, how, and what I did not
 
-التاريخ: ١٣ ديسمبر ٢٠٢٦. البيئة: Ubuntu 22.04 container، من غير root، Python 3.10.
+Date: 13 December 2026. Environment: Ubuntu 22.04 container, no root, Python 3.10.
 
 ---
 
-## اللي اتعمل فعلًا
+## What was actually done
 
-### ١. إعداد mkosi
+### 1. mkosi configuration
 
 ```
 $ PYTHONPATH=<mkosi v27.1 source> python3 -m mkosi summary
 exit=0, no output on stderr
 ```
 
-النتيجة: `Release: resolute`، `Repositories: restricted universe multiverse`، `Bootloader: grub-signed`، `ShimBootloader: signed`، `UnifiedKernelImages: none`، `Initrd Profiles: plymouth`، `Image Version: 26.04.20261213` (من `mkosi.version`)، `Repart Directories: mkosi.repart`، `Checksum: yes`. مفيش أي warning عن setting مش معروف.
+Result: `Release: resolute`, `Repositories: restricted universe multiverse`,
+`Bootloader: grub-signed`, `ShimBootloader: signed`, `UnifiedKernelImages: none`,
+`Initrd Profiles: plymouth`, `Image Version: 26.04.20261213` (from `mkosi.version`),
+`Repart Directories: mkosi.repart`, `Checksum: yes`. No warning about an unknown
+setting.
 
-ده معناه إن الـ syntax صح بالنسبة لـ 27.1، ومش معناه إن البناء هينجح.
+That means the syntax is right for 27.1, and it does not mean the build will
+succeed.
 
-### ٢. أسماء الحزم
+### 2. Package names
 
-نزّلت فهارس أوبنتو 26.04 الحقيقية (main 1.8MB، restricted 188KB، universe 20MB، multiverse 352KB) وقرأت ٧٥٣١٧ اسم باكيدج. كل اسم في الطبقات التلاتة اتفحص واحد واحد. اللي طلع مش موجود واتشال:
+I downloaded the real Ubuntu 26.04 indexes (main 1.8MB, restricted 188KB, universe
+20MB, multiverse 352KB) and read 75317 package names. Every name in the three layers
+was checked one by one. What came out missing, and was replaced:
 
-| الاسم القديم | البديل |
+| Old name | Replacement |
 |---|---|
 | `p7zip-full` | `7zip` |
 | `policykit-1` | `pkexec` + `polkitd` |
 | `steam` | `steam-installer` |
 | `bcmwl-kernel-source` | `broadcom-sta-dkms` |
-| `umu-launcher` | مش موجود في أوبنتو خالص |
-| `bottles` | مش موجود (Flatpak بس) |
-| `fonts-noto-arabic` | العربي في `fonts-noto-core` |
+| `umu-launcher` | Not in Ubuntu at all |
+| `bottles` | Not present (Flatpak only) |
+| `fonts-noto-arabic` | Arabic is in `fonts-noto-core` |
 
-### ٣. الـ recipes
+### 3. The recipes
 
 ```
 $ python3 -c "jsonschema.Draft202012Validator.check_schema(schema)"
@@ -43,27 +50,35 @@ game-elden-ring: ok
 office-2016: ok
 ```
 
-`game-elden-ring` اتأكد من Steam store API: appid 1245620، الاسم `ELDEN RING`، Windows بس (مفيش Linux build)، ١٢ جيجا RAM، ٦٠ جيجا مساحة.
+`game-elden-ring` was confirmed against the Steam store API: appid 1245620, name
+`ELDEN RING`, Windows only (no Linux build), 12 GB RAM, 60 GB of space.
 
-### ٤. الـ runner
+### 4. The runner
 
-`tests/test_wine.py` بيثبّت recipe كاملة على `wine` و`winetricks` مزيّفين (shell scripts بتسجّل الأوامر). اللي اتأكد:
+`tests/test_wine.py` installs a complete recipe against a fake `wine` and a fake
+`winetricks` (shell scripts that record the commands). What was confirmed:
 
-- prefix بيتعمل تحت `--prefix-root`.
-- `wineboot -u`، `reg add ... Version`، `DllOverrides`، `winetricks -q corefonts`، installer بالـ silent args، والـ registry step، كلهم بيتنفذوا بالترتيب.
-- launcher `.desktop` بيتكتب بـ `Exec=zient-wine run test-app`.
-- checksum mismatch بيرفض حتى مع `--allow-unverified`.
-- recipe `draft` بيترفض.
-- runtime بـ `command: null` بيترفض في `plan` وفي `install`.
-- `plan` مش بيعمل أي حاجة على الديسك.
+- A prefix is made under `--prefix-root`.
+- `wineboot -u`, `reg add ... Version`, `DllOverrides`, `winetricks -q corefonts`,
+  the installer with its silent args, and the registry step all run in order.
+- The `.desktop` launcher is written with `Exec=zient-wine run test-app`.
+- A checksum mismatch is refused even with `--allow-unverified`.
+- A `draft` recipe is refused.
+- A runtime with `command: null` is refused in `plan` and in `install`.
+- `plan` touches nothing on disk.
 
-### ٥. اكتشاف الهاردوير
+### 5. Hardware detection
 
-اتشغّل على الجهاز اللي اتكتب عليه الكود (VM): طلع `device id 58bf55c8d374a4fd`، `Cloud Hypervisor cloud-hypervisor`، مفيش GPU، والخطة `vm` بباكيدج `spice-vdagent`. اتأكدت إن جهاز إيثرنت Intel مش بيتحسب GPU (الـ class هو الفرق).
+Run on the machine the code was written on (a VM): it produced
+`device id 58bf55c8d374a4fd`, `Cloud Hypervisor cloud-hypervisor`, no GPU, and the
+`vm` plan with the `spice-vdagent` package. I confirmed that an Intel ethernet
+device is not counted as a GPU (the class is the difference).
 
-`tests/test_hwd.py` بيغطي: NVIDIA GPU، Intel GPU، Intel ethernet، Broadcom Wi-Fi مقابل تخزين Broadcom، chassis لابتوب، كشف VM، الـ fallback، ودمج بروفايلين للابتوب بـ NVIDIA.
+`tests/test_hwd.py` covers: an NVIDIA GPU, an Intel GPU, Intel ethernet, Broadcom
+Wi-Fi against Broadcom storage, a laptop chassis, VM detection, the fallback, and
+merging two profiles for a laptop with NVIDIA.
 
-### ٦. أول boot
+### 6. First boot
 
 ```
 $ zient-firstboot --dry-run --root /tmp/fbtest/root --state-dir /tmp/fbtest/state
@@ -72,45 +87,72 @@ report written to /tmp/fbtest/state/report.txt
 dry run: no marker written
 ```
 
-### ٧. البراندنج
+### 7. Branding
 
-الصور اترندرت بـ ImageMagick من الـ SVG واتشافت بعيني: اللوجو (مربع داكن بـ Z أزرق) والـ wallpaper (تدرّج داكن + اللوجو المائي بشفافية ١٠٪). أول render كان فيه مربع غامق باين حوالين اللوجو المائي، واتصلح بعمل نسخة من الـ mark من غير خلفية.
+The images were rendered with ImageMagick from the SVG and inspected by eye: the
+logo (a dark square with a blue Z) and the wallpaper (a dark gradient with the
+watermark logo at 10% opacity). The first render had a dark square visible around
+the watermark, and it was fixed by making a copy of the mark with no background.
 
-`tests/test_branding.py` بيتأكد إن كل صورة مذكورة في `theme.txt` أو `zient.script` أو `branding.desc` موجودة فعلًا، وإن `os-release` متسق مع `lsb-release`، وإن الـ gschema override بيتقرا.
+`tests/test_branding.py` confirms that every image named in `theme.txt` or
+`zient.script` or `branding.desc` really exists, that `os-release` is consistent
+with `lsb-release`, and that the gschema override parses.
 
-### ٨. الترجمة وFirefox
+### 8. Translation and Firefox
 
-- الكاتالوج العربي اتجرب فعلًا: `LANGUAGE=ar` طلّع مخرجات عربية من `zient-hwd` و`zient-firstboot` و`zient-wine`، و`LANGUAGE=en` رجّع الإنجليزي. الأعمدة في التقارير بتتحسب من طول الكلمة المترجمة، فمش بتتكسر.
-- `.mo` بتتبني بـ `tools/po2mo.py` (مكتبة قياسية بس) وبتتحمّل بـ `gettext.translation` في الاختبارات.
-- اختبار بيمنع ترجمة بتفقد `%s` أو بتغيّر `--installer`.
-- Firefox: المستودع والمفتاح والـ pin موجودين في `mkosi.sandbox/` و`mkosi.extra/`، و`mkosi summary` لسه نضيف بعد الإضافة.
-- `firefox` في أوبنتو هو `1:1snap1-0ubuntu8` (انتقالي للـ snap)، وMozilla عندها `160.0.1~build1`. من غير الـ pin، apt بيختار الـ snap.
+- The Arabic catalog was really exercised: `LANGUAGE=ar` produced Arabic output from
+  `zient-hwd`, `zient-firstboot` and `zient-wine`, and `LANGUAGE=en` went back to
+  English. Column widths in the reports are computed from the translated word's
+  length, so they do not break.
+- The `.mo` files are built by `tools/po2mo.py` (standard library only) and loaded
+  with `gettext.translation` in the tests.
+- A test prevents a translation that loses `%s` or changes `--installer`.
+- Firefox: the repository, the key and the pin are in `mkosi.sandbox/` and
+  `mkosi.extra/`, and `mkosi summary` is still clean after adding them.
+- `firefox` in Ubuntu is `1:1snap1-0ubuntu8` (transitional to the snap), and Mozilla
+  has `160.0.1~build1`. Without the pin, apt picks the snap.
 
-### ٩. معالج الملفات ومعالج أول تشغيل
+### 9. File handler and first-run wizard
 
-اتأكدت من غير desktop:
+Confirmed without a desktop:
 
-- `.deb`: اتبنى أرشيف ar حقيقي في الاختبار، والـ control اتقرا (اسم، إصدار، معمارية، اعتماديات). حزمة arm64 على amd64 بتترفض. الاعتماديات الناقصة بتتقال ومش بتمنع. البدائل `a | b` بتتحسب صح.
-- `.apk`: zip حقيقي فيه `lib/arm64-v8a/`، والرفض بيذكر الـ ABI والجهاز وWaydroid في نفس الرسالة. ملف APK بمعمارية الجهاز مش بيترفض بسبب الـ ABI.
-- `.AppImage`: ELF بعلامة `AI\x02` بيتعرف عليه، وELF بدون العلامة بيترفض، ومعمارية مختلفة بتترفض.
-- `.flatpakref`: اتبنى INI واتقرا الاسم والمصدر.
-- `.exe`: من غير recipe بيترفض، ومع recipe بيوجّه لـ `zient-wine install`.
-- ملف عشوائي وملف مش موجود: رفض برسالة واضحة.
-- معالج أول تشغيل: اللغات، حالة الشبكة (بـ nmcli مزيّف وsysfs مزيّف)، وتحويل نتيجة الهاردوير لكلام. رسالة NVIDIA بتذكر إعادة التشغيل، والجهاز الافتراضي بيقول إنه افتراضي.
+- `.deb`: a real ar archive was built in the test, and the control member was read
+  (name, version, architecture, dependencies). An arm64 package on amd64 is refused.
+  Missing dependencies are stated and do not block. Alternatives `a | b` are
+  resolved correctly.
+- `.apk`: a real zip with `lib/arm64-v8a/`, and the refusal names the ABI, the
+  machine and Waydroid in the same message. An APK whose architecture matches the
+  machine is not refused for its ABI.
+- `.AppImage`: an ELF with the `AI\x02` marker is recognised, an ELF without the
+  marker is refused, and a different architecture is refused.
+- `.flatpakref`: an INI was built and the name and source were read.
+- `.exe`: with no recipe it is refused, and with a recipe it routes to
+  `zient-wine install`.
+- A random file and a file that does not exist: refused with a clear message.
+- First-run wizard: the languages, the network state (with a fake nmcli and a fake
+  sysfs), and turning the hardware result into words. The NVIDIA message mentions
+  the restart, and a virtual machine says it is virtual.
 
-ما اتأكدتش: النافذتين نفسهم. GTK4 وlibadwaita مش موجودين هنا، فالكود بيتحقق منه بـ py_compile بس. لازم desktop حقيقي.
+Not confirmed: the two windows themselves. GTK4 and libadwaita are not present here,
+so the code was checked with `py_compile` only. That needs a real desktop.
 
-### ١٠. الـ CI
+### 10. CI
 
-- الـ workflow بيتقرا كـ YAML، والـ jobs والاعتماديات صح.
-- كل بلوك `run:` بيتحقق بـ `bash -n`، وسكربت QMP المدمج بيتحقق بـ `compile()`.
-- الأعلام اللي الـ workflow بيستخدمها اتجربت فعلًا على mkosi 27.1 بـ `mkosi summary`:
-  - `--compress-output=no` بيطلّع `Compression: none`.
-  - `--kernel-command-line=console=ttyS0 loglevel=5` بيضيف على سطر الأوامر الموجود.
-  - **لقيت مشكلة**: الشكل `--kernel-command-line "value"` (بمسافة) بيتبلع بصمت ومش بيتطبق. لو كان فضي كده، الـ serial log كان هيطلع فاضي والـ boot job كان هيفشل من غير سبب واضح. اتصلح للشكل بـ `=`.
-- الـ workflow ما اشتغلش على GitHub لسه، لأن مفيش repo. كل اللي فوق تحقق محلي.
+- The workflow parses as YAML, and the jobs and their dependencies are right.
+- Every `run:` block was checked with `bash -n`, and the embedded QMP script with
+  `compile()`.
+- The flags the workflow uses were really tried on mkosi 27.1 with `mkosi summary`:
+  - `--compress-output=no` gives `Compression: none`.
+  - `--kernel-command-line=console=ttyS0 loglevel=5` adds to the existing command
+    line.
+  - **I found a problem**: the form `--kernel-command-line "value"` (with a space)
+    is silently swallowed and not applied. If it had stayed like that, the serial
+    log would have come out empty and the boot job would have failed with no clear
+    reason. Fixed to the `=` form.
+- The workflow has not run on GitHub yet, because there is no repo. Everything above
+  was verified locally.
 
-### ١١. الاختبارات كلها
+### 11. All the tests
 
 ```
 $ ./tests/run.sh
@@ -119,331 +161,533 @@ $ ./tests/run.sh
 
 ---
 
-## اللي ما اتعملش، وليه
+## What was not done, and why
 
-### البناء الكامل
+### The full build
 
-اتجرب فعلًا، واتوقف لأسباب في البيئة مش في الريبو:
+It was really tried, and it stopped for reasons in the environment, not in the repo:
 
-1. `mkosi build` الأول فشل بـ `ToolsTree=none` (قيمة مش موجودة؛ mkosi بيقرا الـ ToolsTree كمسار).
-2. مع `ToolsTree=default` فشل لأن الـ tools tree بتاع Debian محتاج `debian-archive-keyring` على الـ host، والملف مش موجود (`/usr/share/keyrings/debian-archive-keyring.gpg` غايب)، ومفيش root لتركيبه.
-3. مع `ToolsTreeDistribution=ubuntu` + `ToolsTreeRelease=resolute` البناء بدأ فعلًا ونزّل حزم الـ tools tree من أرشيف أوبنتو، بس الجلسة قُتلت لأن الـ container بيقتل العمليات المنفصلة بعد كل أمر، ومفيش وقت كفاية لبناء كامل جوّه الجلسة.
+1. `mkosi build` first failed with `ToolsTree=none` (a value that does not exist;
+   mkosi reads ToolsTree as a path).
+2. With `ToolsTree=default` it failed because Debian's tools tree needs
+   `debian-archive-keyring` on the host, and the file is not there
+   (`/usr/share/keyrings/debian-archive-keyring.gpg` missing), with no root to
+   install it.
+3. With `ToolsTreeDistribution=ubuntu` + `ToolsTreeRelease=resolute` the build really
+   started and downloaded the tools tree packages from the Ubuntu archive, but the
+   session was killed because the container kills detached processes after every
+   command, and there was not enough time for a full build inside one session.
 
-يعني: **الصورة ما اتولدتش**. الافتراض الأساسي (إن mkosi بيطلّع صورة bootable بالسلسلة الموقّعة) لسه افتراض.
+Which means: **the image was not produced**. The basic assumption (that mkosi
+produces a bootable image with the signed chain) is still an assumption.
 
-### بناء جزئي نجح (بعد ما التقرير الأول اتكتب)
+### A partial build did succeed (after the first report was written)
 
-بعد ما التقرير ده اتكتب، اتعمل بناء مصغّر: `Format=directory`، حزم `ubuntu-minimal` + `linux-generic` + `shim-signed` + `grub-efi-amd64-signed` + `plymouth`، مع `ToolsTreeDistribution=ubuntu`. البناء وصل لآخره وطلع شجرة ٣.١ جيجا، والجلسة قتلته في خطوة الـ normalize الأخيرة، فمفيش `.raw` اتعمل.
+After this report was written, a scaled-down build was made: `Format=directory`,
+with `ubuntu-minimal` + `linux-generic` + `shim-signed` + `grub-efi-amd64-signed` +
+`plymouth`, with `ToolsTreeDistribution=ubuntu`. The build reached its end and
+produced a 3.1 GB tree, and the session killed it at the final normalize step, so no
+`.raw` was produced.
 
-المهم إن ده اتأكد فعلًا:
+What matters is that this was really confirmed:
 
 ```
 efi/EFI/BOOT/BOOTX64.EFI     <- shim
-efi/EFI/BOOT/grubx64.EFI     <- grub الموقّع
+efi/EFI/BOOT/grubx64.EFI     <- the signed grub
 efi/EFI/BOOT/mmx64.efi       <- MokManager
 efi/EFI/ubuntu/grub.cfg      <- redirect
 efi/grub/grub.cfg            <- Type 1: linux /ubuntu/<kver>/vmlinuz + initrd
 efi/grub/fonts/unicode.pf2
 ```
 
-يعني سلسلة Secure Boot بتترتب زي ما هي مكتوبة في `mkosi.conf`، والـ Type 1 entries بتتولد بالكيرنل الموقّع. اللي لسه مش متأكد منه: إن الصورة بتقلع، وإن الـ GNOME desktop كامل بيتبني.
+So the Secure Boot chain is laid out the way `mkosi.conf` writes it, and the Type 1
+entries are generated with the signed kernel. What is still unconfirmed: that the
+image boots, and that the full GNOME desktop builds.
 
-### إعداد مقترح لأول بناء حقيقي
+### A suggested configuration for the first real build
 
-على أوبنتو 26.04 بـ root:
+On Ubuntu 26.04 with root:
 
 ```sh
 sudo apt install mkosi
 make image
 ```
 
-ولو الـ host مش أوبنتو، أو الـ tools tree فشل في الـ keyring، ضيف لـ `mkosi.conf`:
+And if the host is not Ubuntu, or the tools tree failed on the keyring, add to
+`mkosi.conf`:
 
 ```ini
 [Build]
 ToolsTreePackages=debian-archive-keyring ubuntu-keyring
 ```
 
-### حاجة اتصلحت أثناء التحقق
+### Something fixed during verification
 
-الـ Makefile كان بيكتب `mkosi -p live`، و`-p` في mkosi معناها `--package` مش `--profile`، فكانت بتضيف باكيدج اسمه `live` بدل ما تفعّل البروفايل. اتأكدت من ده بـ `mkosi summary` (البروفايل ماكانش بيتحمّل و`calamares` مش في القايمة)، واتصلحت لـ `--profile=live` واتأكدت إن `calamares` بقى موجود.
+The Makefile wrote `mkosi -p live`, and `-p` in mkosi means `--package`, not
+`--profile`, so it was adding a package named `live` instead of enabling the
+profile. I confirmed that with `mkosi summary` (the profile was not loaded and
+`calamares` was not in the list), fixed it to `--profile=live`, and confirmed that
+`calamares` was then present.
 
-### ٧. مسار التحديث
+### 7. The update path
 
-اتجرب فعلًا:
+Really exercised:
 
-- `repo/scripts/zient-repo-key.sh` — اشتغل من الأول لآخر مرة بـ `gpg` حقيقي: طلع مفتاح ed25519، صدّر `zient-archive-keyring.gpg`، وطلع نفس الـ fingerprint في التاني. لما اتنفّذ تاني رفض يعمل مفتاح جديد وخرج بـ exit 1.
-- `repo/scripts/zient-repo-sync.sh --dry-run` — طلع نفس ترتيب aptly (mirror، snapshot، merge، publish) من غير ما يلمس حاجة، ورفض يـ publish من غير `-gpg-key`.
-- `zient-repo-enable` — على جهاز من غير keyring: خرج بـ exit 2 وقال `the Zient keyring is not installed yet` وما كتبش `/etc/apt/sources.list.d/zient.list`.
-- `zient-snapshot` / `zient-rollback` — على مجلد snapshots مزيّف: list فاضي، list بعد snapshotين، `use --latest`، `use <name>`، `normal`، واسم مش موجود → exit 2. الـ grubenv اتكتب ١٠٢٤ بايت بالظبط زي ما GRUB متوقع.
-- `zientupdate.py` — على fixture لـ `apt-get -s dist-upgrade` حقيقي: قرا الحزم، حسب حجم التنزيل، قدّر الوقت، وطلع رسالة الفشل الصح لكل نوع خطأ.
+- `repo/scripts/zient-repo-key.sh` - ran start to finish with a real `gpg`: it made
+  an ed25519 key, exported `zient-archive-keyring.gpg`, and printed the same
+  fingerprint in both. Run a second time it refused to make a new key and exited 1.
+- `repo/scripts/zient-repo-sync.sh --dry-run` - printed the same aptly order
+  (mirror, snapshot, merge, publish) without touching anything, and refused to
+  publish without `-gpg-key`.
+- `zient-repo-enable` - on a machine with no keyring: exited 2, said `the Zient
+  keyring is not installed yet`, and wrote no `/etc/apt/sources.list.d/zient.list`.
+- `zient-snapshot` / `zient-rollback` - on a fake snapshots directory: an empty
+  list, a list after two snapshots, `use --latest`, `use <name>`, `normal`, and a
+  name that does not exist -> exit 2. The grubenv was written at exactly 1024 bytes
+  the way GRUB expects.
+- `zientupdate.py` - on a fixture of a real `apt-get -s dist-upgrade`: read the
+  packages, computed the download size, estimated the time, and produced the right
+  failure message for each kind of error.
 
-ما اتجربش، ومحتاج تركيب حقيقي:
+Not tried, and needs a real install:
 
-- إن الـ `DPkg::Pre-Invoke` hook بيعمل btrfs subvolume فعلًا جوه الصورة. الـ hook اتأكد إنه في المكان الصح وفي الـ syntax الصح، بس مفيش btrfs هنا.
-- إن GRUB بيقلع من الـ snapshot. `snapshots.cfg` اتولد من سطور `grub.cfg` حقيقية من mkosi، بس مفيش إقلاع.
-- إن الـ aptly publish بيتقرا من جهاز فيه المفتاح (`repo.zient.io` مش موجود لسه).
-- إن التحديث بيكمل من الأول لآخر مرة على نظام شغال.
+- That the `DPkg::Pre-Invoke` hook really makes a btrfs subvolume inside the image.
+  The hook was confirmed to be in the right place with the right syntax, but there
+  is no btrfs here.
+- That GRUB boots from the snapshot. `snapshots.cfg` was generated from real
+  `grub.cfg` lines from mkosi, but nothing was booted.
+- That the aptly publish is readable from a machine with the key
+  (`repo.zient.io` does not exist yet).
+- That an update runs start to finish on a running system.
 
-### ٨. المتجر (ArtCraft)
+### 8. The store (ArtCraft)
 
-اتجرب فعلًا، من getartcraft.com وGitHub بس:
+Really exercised, from getartcraft.com and GitHub only:
 
-- `https://getartcraft.com/artcraft-oci.flatpakrepo` — رجع `application/x-flatpak-repo`، فيه `Url=oci+https://getartcraft.com`، و`GPGKey` لمفتاح `ArtCraft Linux Release Signing Key` (fingerprint `2B76741B414AAD6CD33E631213A005C0B9D7C3ED`)، و`SignatureLookaside`.
-- الـ ١٧ `flatpakref` (`/apps/<name>/<name>-oci.flatpakref`) كلهم رجعوا 200 وكلهم `Name=ai.storyteller.<name>`، `Branch=stable`.
-- GitHub API: الـ ١٧ repo موجودين تحت `storytold`، رخصة Apache-2.0 (والـ READMEs بتقول MIT OR Apache-2.0)، وآخر release لكل واحد فيه `linux-x86_64` assets. الـ digests اللي في الـ catalog هي الـ digests المنشورة نفسها.
-- نزّلت `anicraft-0.3.0-linux-x86_64.AppImage` (٣٢.٤ ميجا): الـ sha256 المحلي = `2f6ed01e0e4ffa17c5d771227836113e0323a806ee0a7d8be3530a000322c911` = الـ digest المنشور. و`zientfiles.inspect_appimage` عليه رجع `kind=appimage`, `architecture=amd64`, `blocking=[]`.
-- ١٨١ اختبار بيمشوا، منهم ٣٩ للمتجر: الـ catalog بيطابق الـ schema، الأسماء والأرقام والإصدارات متسقة، والـ route بيتغير حسب وجود flatpak، والـ handler plan بيدي الـ mime الصح للتطبيق المثبّت بس.
+- `https://getartcraft.com/artcraft-oci.flatpakrepo` - returned
+  `application/x-flatpak-repo`, with `Url=oci+https://getartcraft.com`, a `GPGKey`
+  for `ArtCraft Linux Release Signing Key` (fingerprint
+  `2B76741B414AAD6CD33E631213A005C0B9D7C3ED`), and `SignatureLookaside`.
+- The 17 `flatpakref` files (`/apps/<name>/<name>-oci.flatpakref`) all returned 200
+  and all had `Name=ai.storyteller.<name>`, `Branch=stable`.
+- GitHub API: the 17 repos exist under `storytold`, licence Apache-2.0 (and the
+  READMEs say MIT OR Apache-2.0), and each one's latest release has `linux-x86_64`
+  assets. The digests in the catalog are the published digests themselves.
+- I downloaded `anicraft-0.3.0-linux-x86_64.AppImage` (32.4 MB): the local sha256 =
+  `2f6ed01e0e4ffa17c5d771227836113e0323a806ee0a7d8be3530a000322c911` = the published
+  digest. And `zientfiles.inspect_appimage` on it returned `kind=appimage`,
+  `architecture=amd64`, `blocking=[]`.
+- 181 tests pass, 39 of them for the store: the catalog matches the schema, the
+  names and numbers and versions are consistent, the route changes with flatpak's
+  presence, and the handler plan gives the right mime type to the installed app
+  only.
 
-ما اتجربش:
+Not tried:
 
-- `flatpak remote-add` و`flatpak install` من الـ OCI remote. مفيش flatpak في بيئة البناء، والـ catalog بيبني الأوامر بس.
-- إن أي تطبيق بيفتح. مفيش واحد منهم اتشغّل.
-- إن الـ OCI remote بيقبل التثبيت من غير Flathub runtime repo (الـ flatpakref نفسه بيقول `RuntimeRepo=https://dl.flathub.org/repo/flathub.flatpakrepo`).
+- `flatpak remote-add` and `flatpak install` from the OCI remote. There is no
+  flatpak in the build environment, and the catalog only builds the commands.
+- That any app opens. Not one of them was run.
+- That the OCI remote accepts an install without the Flathub runtime repo (the
+  flatpakref itself says
+  `RuntimeRepo=https://dl.flathub.org/repo/flathub.flatpakrepo`).
 
-### ٩. الصورة الصغيرة
+### 9. The small image
 
-اتجرب فعلًا:
+Really exercised:
 
-- كل اسم باكيدج في القوايم التلاتة اتفحص ضد فهرس أوبنتو 26.04 الكامل (٧٥٣١٧ اسم من main وrestricted وuniverse وmultiverse، بتاريخ ١٣ ديسمبر ٢٠٢٦).
-- الإصدارات اللي في الـ catalog للتطبيقات اللي بتيجي من أوبنتو مأخوذة من نفس الفهرس، مش من الذاكرة: `gnome-calculator 1:50.0-1ubuntu1`، `file-roller 44.6-3`، `steam-installer 1:1.0.0.85~ds-2build1`، وهكذا.
-- `waydroid` مش موجود في الفهرس خالص، وده أساس قرار الحجب.
-- `thunderbird` في أوبنتو هو `2:1snap1-0ubuntu5`، يعني deb انتقالي للـ snap زي Firefox، فالمتجر بيعرضه من Flathub بس.
-- ١٩٣ اختبار بيمشوا، منهم ٥١ للمتجر.
+- Every package name in the three lists was checked against the complete Ubuntu
+  26.04 index (75317 names from main, restricted, universe and multiverse, dated 13
+  December 2026).
+- The versions in the catalog for apps that come from Ubuntu are taken from the same
+  index, not from memory: `gnome-calculator 1:50.0-1ubuntu1`,
+  `file-roller 44.6-3`, `steam-installer 1:1.0.0.85~ds-2build1`, and so on.
+- `waydroid` is not in the index at all, which is the basis of the blocking
+  decision.
+- `thunderbird` in Ubuntu is `2:1snap1-0ubuntu5`, a transitional deb to the snap
+  like Firefox, so the store lists it from Flathub only.
+- 193 tests pass, 51 of them for the store.
 
-ما اتجربش:
+Not tried:
 
-- عدد الحزم المثبّتة بعد التقليم. اللي عندي هو ٦٧ اسم في القوايم (كان ٧٩)، والفرق الحقيقي في الحجم محتاج بناء.
-- إن المتجر بيركّب من Flathub أو من apt فعليًا. الاتنين محتاجين نظام شغال.
+- The package count after trimming. What I have is 67 names in the lists (79
+  before), and the real difference in size needs a build.
+- That the store installs from Flathub or from apt for real. Both need a running
+  system.
 
-### ١٠. مسار التركيب: apt حقيقي، flatpak بديل شكلي
+### 10. The install path: real apt, a fake flatpak
 
-**اللي اشتغل فعلًا (apt):** بنيت ٣ باكيدجات حقيقية بـ `dpkg-deb` (`zient-test-lib`، `zient-test-app` بيعتمد عليها، و`zient-test-broken` بيعتمد على باكيدج مش موجود)، عملت منهم repo محلي بـ `dpkg-scanpackages`، و`apt-get update` قراه. بعدين `zient-store install zient-test-app` نفّذ `pkexec apt-get install --yes zient-test-app`، وapt حلّ الاعتمادية لوحده وثبّت الاتنين في root مؤقت. النتيجة: `/usr/share/zient-test-app/version` موجود، و`dpkg status` بيقول `Status: install ok installed` للاتنين. الـ pkexec اتستبدل بـ stub بيعمل `exec "$@"`، والباقي كله حقيقي: apt 2.4، dpkg 1.21، والمستودع.
+**What really worked (apt):** I built 3 real packages with `dpkg-deb`
+(`zient-test-lib`, `zient-test-app` depending on it, and `zient-test-broken`
+depending on a package that does not exist), made a local repo from them with
+`dpkg-scanpackages`, and `apt-get update` read it. Then
+`zient-store install zient-test-app` ran `pkexec apt-get install --yes
+zient-test-app`, and apt resolved the dependency itself and installed both into a
+temporary root. The result: `/usr/share/zient-test-app/version` present, and
+`dpkg status` says `Status: install ok installed` for both. `pkexec` was replaced by
+a stub that does `exec "$@"`, and everything else was real: apt 2.4, dpkg 1.21, and
+the repository.
 
-**فشل الاعتمادية:** `zient-store install zient-test-broken` رجع 100، وطبع رسالة apt نفسها (`Depends: does-not-exist-anywhere but it is not installable`) وبعدها سطر واحد بلغة واضحة: `apt-get returned 100` + `apt could not satisfy the dependencies, so nothing was installed`. مفيش ملف اتركب.
+**A dependency failure:** `zient-store install zient-test-broken` returned 100, and
+printed apt's own message (`Depends: does-not-exist-anywhere but it is not
+installable`) followed by one plain line: `apt-get returned 100` + `apt could not
+satisfy the dependencies, so nothing was installed`. No file was installed.
 
-**اللي اشتغل بـ stub (flatpak):** مفيش flatpak في البيئة دي ومينفعش يتركب من غير root، فكتبت بديل بيرد على نفس الـ argv (remote-add، install، list، remotes، uninstall) وبيطبع نفس شكل المخرجات. اللي اتأكد: الترتيب (`remote-add` للـ remote، بعدين `remote-add` للـ runtime، بعدين `install` بالـ app id)، إن المعالجات الافتراضية بتتظبط بعد نجاح التركيب بس، وإن فشل التركيب بيطبع رسالة flatpak نفسها + `flatpak stopped; the message above says why` وما بيلمسش أي handler. **ده مش دليل إن flatpak الحقيقي هيعمل كده.**
+**What worked against a stub (flatpak):** there is no flatpak in this environment
+and it cannot be installed without root, so I wrote a stub that answers the same
+argv (remote-add, install, list, remotes, uninstall) and prints the same output
+shape. What was confirmed: the order (`remote-add` for the remote, then
+`remote-add` for the runtime, then `install` with the app id), that default handlers
+are set only after a successful install, and that a failed install prints flatpak's
+own message + `flatpak stopped; the message above says why` and touches no handler.
+**That is not evidence that real flatpak will do the same.**
 
-**الـ AppImage:** نزّل بديل لـ curl بيغطي الحالات: تنزيل سليم (اتحفظ واتعمل executable)، sha256 مش مطابق (الملف بيتحذف، exit 3)، فشل شبكة (exit 6 + `the download could not reach the server`)، ومساحة مش كافية (فحص `shutil.disk_usage` قبل التنزيل، exit 4، ومفيش تنزيل أصلًا).
+**The AppImage:** a curl substitute was downloaded covering the cases: a clean
+download (saved and made executable), a sha256 mismatch (the file is deleted, exit
+3), a network failure (exit 6 + `the download could not reach the server`), and not
+enough space (a `shutil.disk_usage` check before the download, exit 4, and no
+download at all).
 
-ما اتجربش: flatpak حقيقي، وتركيب على نظام شغال، و`pkexec` الحقيقي (polkit).
+Not tried: real flatpak, an install on a running system, and real `pkexec` (polkit).
 
-### ١١. المعاينة (Preview) والاختصارات
+### 11. Preview and shortcuts
 
-اتجرب فعلًا، على ملفات حقيقية:
+Really exercised, on real files:
 
-- الصور: بنيت صور PNG وقرأت البكسل بعد كل عملية. التدوير ٩٠ بيقلب الأبعاد، ١٨٠ بيسيبها، ٤٥ بيوسّع الكانفس. القص بيرجع المقاس المطلوب، والقص اللي بره الصورة بيترفض وبيقول الأبعاد. التغيير بالحفاظ على النسبة، والقلب بيحرّك البكسل فعلًا.
-- التعليقات: التظليل بيلوّن المنطقة وبيسيب الباقي أبيض، الإطار بيرسم الحافة وبيسيب النص أبيض، السهم بيوصل لآخره، النص بيتكتب في مكانه، والتوقيع بيتحط في الخمس مواضع المطلوبة (اتفحص البكسل في كل موضع).
-- الحفظ: PNG بيرجع شفاف، JPEG بيرجّع الأبيض للأجزاء الشفافة، وكل صيغة من PNG/JPEG/WEBP/TIFF/BMP بتتكتب فعلًا. HEIC بيترفض برسالة بتقول احفظ PNG أو JPEG.
-- PDF: بنيت ملف ٣ صفحات بـ pypdf. العدّ صح، نطاقات الصفحات (1-3، 2، 1,3) بتتقرا صح، والصفحة اللي مش موجودة بتترفض. الاستخراج بيسيب صفحة واحدة، الدمج بيدي ٦ صفحات، والتدوير بيحط `/Rotate 90` على الصفحة الأولى بس وبيسيب التانية. ورسم صفحة لصورة بـ `pdftoppm` اشتغل.
-- الاختصارات: البروفايلين ليهم نفس الأفعال، مفيش اختصار متكرر جوه بروفايل، بروفايل ويندوز فيه كل الاختصارات المطلوبة، والماك بيستخدم Command في التطبيقات. ملف dconf اللي بيتشحن في الصورة اتطابق مع `dconf_text("windows")` حرفيًا. القوائم الخمسة موجودة بترتيب File/Edit/View/Tools/Help، وكل بند له اختصار، والـ XML اللي بيتولد منها well-formed.
-- ٢٥٩ اختبار بيمشوا.
+- Images: I built PNGs and read the pixels after every operation. A 90 degree
+  rotation swaps the dimensions, 180 leaves them, 45 widens the canvas. A crop
+  returns the requested size, and a crop outside the image is refused and states the
+  dimensions. Resizing preserves the aspect ratio, and a flip really moves the
+  pixels.
+- Annotations: a highlight colours the region and leaves the rest white, a frame
+  draws the edge and leaves the text white, an arrow reaches its end, text is drawn
+  in its place, and a signature lands in the five requested positions (the pixels
+  were checked in every position).
+- Saving: PNG comes back transparent, JPEG turns the transparent parts white, and
+  every format of PNG/JPEG/WEBP/TIFF/BMP really gets written. HEIC is refused with a
+  message saying to save as PNG or JPEG.
+- PDF: I built a 3-page file with pypdf. The count is right, page ranges (1-3, 2,
+  1,3) are read correctly, and a page that does not exist is refused. Extraction
+  leaves one page, merging gives 6 pages, and rotation puts `/Rotate 90` on the
+  first page only and leaves the second. Rendering a page to an image with
+  `pdftoppm` worked.
+- Shortcuts: the two profiles have the same actions, no shortcut repeats inside a
+  profile, the Windows profile has every required shortcut, and the Mac one uses
+  Command in applications. The dconf file shipped in the image matched
+  `dconf_text("windows")` character for character. The five menus are present in the
+  File/Edit/View/Tools/Help order, every item has a shortcut, and the XML generated
+  from them is well formed.
+- 259 tests pass.
 
-ما اتجربش:
+Not tried:
 
-- النافذة نفسها (GTK4 + libadwaita). مفيش شاشة هنا، والاختبار الوحيد الممكن هو إن `zient-preview` بيقول للمستخدم يستخدم الـ CLI بدل ما يقع لما GTK مش موجود، وده بيحصل فعلًا (exit 2 برسالة).
-- تطبيق الاختصارات على سطح مكتب حقيقي بـ dconf. الملف بيتولد صح، بس `dconf update` محتاج نظام شغال.
-- إن `Super+E` و`Ctrl+Shift+Esc` بيفتحوا الحاجات فعلًا على GNOME. الملف بيعرّفهم، والتجربة محتاجة سطح مكتب.
+- The window itself (GTK4 + libadwaita). There is no screen here, and the only
+  possible test is that `zient-preview` tells the user to use the CLI instead of
+  crashing when GTK is absent, and that does happen (exit 2 with a message).
+- Applying the shortcuts on a real desktop with dconf. The file is generated
+  correctly, but `dconf update` needs a running system.
+- That `Super+E` and `Ctrl+Shift+Esc` really open things on GNOME. The file defines
+  them, and trying it needs a desktop.
 
-### ١٢. البحث (Launcher)
+### 12. Search (Launcher)
 
-اتجرب فعلًا:
+Really exercised:
 
-- البحث العربي: ملفات `.desktop` حقيقية فيها `Name[ar]`، وبحث بـ `الآلة الحاسبة` و`الالة الحاسبة` و`الآله الحاسبه` و`الآلةُ الحاسبة` و`الة حاسبة` و`الحاسبة`، وكلهم رجّعوا نفس التطبيق. والبحث الإنجليزي والكلمة المفتاحية العربية اشتغلوا.
-- التفكيك: `أحمد`=`احمد`، `إبراهيم`=`ابراهيم`، `مصطفى`=`مصطفي`، `كلية`=`كليه`، التشكيل والتطويل بيتشالوا، `١٢٣`=`123`.
-- الاتجاه: `الآلة الحاسبة` → rtl، `Calculator` → ltr، `123` → ltr، `Notes ملاحظات` → ltr (أول حرف قوي).
-- الحساب: `2+2*3`=8، `(3+4)/2`=3.5، `2^10`=1024، `sqrt(16)`=4، `١٢+٣`=15، و`7/0` و`2+` و`open('/etc/passwd')` كلهم بيرجعوا None (مش بيحاولوا ينفذوا).
-- الوحدات: `12 km to miles`=7.456454، `72 f to c`=22.2222، `0 c to f`=32، `1.5 gb to mb`=1500، `5 km إلى mi`، و`5 km to kg` بيترفض.
-- العملات: بأسعار fixture، `100 usd to egp` حسبت صح، `$100 to EGP` اتقرأت، وملف مش موجود بيقول يشتغل `rates update`. الأسعار الأقدم من أسبوع بتتعلم كـ stale.
-- ٢٩٥ اختبار بيمشوا.
+- Arabic search: real `.desktop` files with `Name[ar]`, and searching with the word
+  written with the hamza, without it, with taa marbuta for haa, with a diacritic on
+  it, as two words, and as the last word alone - all returned the same app. English
+  search and the Arabic keyword worked too.
+- Normalisation: hamza forms fold to the bare alef, alef maqsura folds to yaa, taa
+  marbuta folds to haa, diacritics and kashida are stripped, and Arabic-Indic digits
+  match ASCII ones.
+- Direction: an Arabic word gives rtl, `Calculator` gives ltr, `123` gives ltr, and a
+  mixed string whose first strong character is Latin gives ltr.
+- Calculation: `2+2*3`=8, `(3+4)/2`=3.5, `2^10`=1024, `sqrt(16)`=4, Arabic-Indic
+  digits `12+3`=15, and `7/0`, `2+`, `open('/etc/passwd')` all return None (they do
+  not try to execute).
+- Units: `12 km to miles`=7.456454, `72 f to c`=22.2222, `0 c to f`=32,
+  `1.5 gb to mb`=1500, `5 km <the Arabic word for "to"> mi`, and `5 km to kg` is
+  refused.
+- Currencies: with fixture rates, `100 usd to egp` computed correctly, `$100 to EGP`
+  was parsed, and a missing file says to run `rates update`. Rates older than a week
+  are marked stale.
+- 295 tests pass.
 
-ما اتجربش:
+Not tried:
 
-- النافذة (GTK4). مفيش شاشة هنا؛ اللي اتأكد إن `zient-launcher` بيقول للمستخدم يستخدم `query` بدل ما يقع لما GTK مش موجود (exit 2).
-- جلب أسعار الصرف من الإنترنت. الكود بيستخدم `api.frankfurter.app`، والـ dry-run بيطبع الطلب، بس الجلب الحقيقي ما اتنفذش هنا.
-- عرض RTL على شاشة حقيقية. اللي اتأكد إن الاتجاه بيتحدد صح لكل نص، وإن النافذة بتضبط اتجاه الـ label عليه.
+- The window (GTK4). There is no screen here; what was confirmed is that
+  `zient-launcher` tells the user to use `query` instead of crashing when GTK is
+  absent (exit 2).
+- Fetching exchange rates from the internet. The code uses `api.frankfurter.app`,
+  and the dry run prints the request, but the real fetch was not performed here.
+- RTL display on a real screen. What was confirmed is that the direction is decided
+  correctly for every string, and that the window sets the label's direction from it.
 
-### ١٣. الملاحظات والتذكيرات
+### 13. Notes and reminders
 
-اتجرب فعلًا على قواعد SQLite حقيقية:
+Really exercised on real SQLite databases:
 
-- الـ CRUD: إضافة، قراءة، تعديل بيرفع الـ rev، حذف بيخفي الملاحظة وتذكيراتها، والقايمة مرتبة بالأحدث.
-- العربي: العنوان والنص بيتخزنوا ويرجعوا بالحرف، بالتشكيل (`خُبز` فضلت `خُبز`). الاتجاه rtl للملاحظة العربية وltr للاتينية. البحث بـ `التسوق` و`التسوّق` و`قائمه التسوق` كلهم لقوا نفس الملاحظة، والبحث جوّه النص اشتغل.
-- الربط: الملاحظة بقت تذكير بنفس العنوان و`note_uuid`، والتذكير من غير عنوان بياخد أول سطر من الملاحظة، و`note-of` رجّع الملاحظة.
-- الأوقات: `2026-12-14 09:00`، `2026-12-14`، `+2h`، `+30m` كلهم اتحولوا صح، و`next tuesday-ish` اترفض برسالة فيها النص.
-- المزامنة: bundle من جهاز لجهاز نقل الملاحظة والتذكير مع بعض؛ نفس الـ bundle مرتين تاني مرة `added 0`؛ تعديل على الجهازين — الأحدث كسب والاتنين اتفقوا بعد التبادل (اتجرب في الاتجاهين)؛ الحذف ما رجعش بعد مزامنة الجهاز التاني؛ تعديل أقدم من الحذف فضل محذوف؛ ومزامنة فولدر بين جهازين وصلت لنفس المحتوى.
-- ٣٢٧ اختبار بيمشوا.
+- CRUD: add, read, an edit raises the `rev`, a delete hides the note and its
+  reminders, and the list is ordered newest first.
+- Arabic: the title and the body are stored and come back character for character,
+  with diacritics preserved. Direction is rtl for an Arabic note and ltr for a Latin
+  one. Searching with the word with and without the shadda, and with taa marbuta for
+  haa, all found the same note, and searching inside the body worked.
+- The link: a note became a reminder with the same title and its `note_uuid`, a
+  reminder with no title takes the note's first line, and `note-of` returned the
+  note.
+- Times: `2026-12-14 09:00`, `2026-12-14`, `+2h`, `+30m` all converted correctly, and
+  `next tuesday-ish` was refused with a message containing the text.
+- Sync: a bundle from one machine to another moved the note and the reminder
+  together; the same bundle twice reported `added 0` the second time; an edit on
+  both machines - the newer won and both agreed after the exchange (tried in both
+  directions); a deletion did not come back after the other machine synced; an edit
+  older than the deletion stayed deleted; and a folder sync between two machines
+  reached the same content.
+- 327 tests pass.
 
-ما اتجربش:
+Not tried:
 
-- النافذة (GTK4). مفيش شاشة؛ اللي اتأكد إن `zient-notes view` بيقول للمستخدم يستخدم `list` بدل ما يقع (exit 2).
-- مزامنة بين جهازين حقيقيين على الشبكة. اللي اتجرب نسختين على نفس الجهاز بيتبادلوا ملفات، وده نفس الكود.
+- The window (GTK4). No screen; what was confirmed is that `zient-notes view` tells
+  the user to use `list` instead of crashing (exit 2).
+- Sync between two real machines on a network. What was tried is two copies on the
+  same machine exchanging files, which is the same code.
 
-### ١٤. واجهة النسخ الاحتياطي
+### 14. The backup interface
 
-اتجرب فعلًا، بمجلد snapshots حقيقي وgrubenv حقيقي:
+Really exercised, with a real snapshots directory and a real grubenv:
 
-- الكلام: `today at 9:15 in the morning`، `yesterday at 21:00 in the evening`، وتاريخ كامل للأقدم من أسبوع. السبب بيتترجم (`before-upgrade` → before an update).
-- الحالة المطلوبة: snapshot الساعة 9:15 وملف اتعدّل 10:30 → `1 files in your folders changed`، والملف بالاسم، وجملة إن الحالة الحالية محفوظة كنسخة أمان.
-- الصدق: الجملة اللي بتقول إن العدّ من أوقات الملفات مش مقارنة كاملة موجودة في المخرجات.
-- الرجوع من غير `--yes`: خرج بـ exit 3، طبع الخطوات، وما كتبش grubenv وما سجّلش حالة.
-- الرجوع بـ `--yes`: نادى `zient-snapshot --auto --reason before-restore`، كتب grubenv بـ ١٠٢٤ بايت فيها `zient_default=<snapshot>`، سجّل آخر رجوع، وطبع `systemctl reboot` بدون ما ينفذه.
-- `undo --yes` كتب اسم نسخة الأمان في grubenv. و`undo` من غير رجوع سابق قال `no restore to undo`.
-- اسم مش checkpoint اترفض، و`doctor` بيقول btrfs مش موجود هنا.
-- ٣٥٢ اختبار بيمشوا.
+- The words: `today at 9:15 in the morning`, `yesterday at 21:00 in the evening`,
+  and a full date for anything older than a week. The reason is translated
+  (`before-upgrade` -> before an update).
+- The required case: a snapshot at 9:15 and a file changed at 10:30 ->
+  `1 files in your folders changed`, the file by name, and a sentence saying the
+  current state is kept as a safety copy.
+- Honesty: the sentence saying the count comes from file times rather than a full
+  comparison is in the output.
+- Restoring without `--yes`: exited 3, printed the steps, wrote no grubenv and
+  recorded no state.
+- Restoring with `--yes`: called `zient-snapshot --auto --reason before-restore`,
+  wrote grubenv at 1024 bytes containing `zient_default=<snapshot>`, recorded the
+  last restore, and printed `systemctl reboot` without running it.
+- `undo --yes` wrote the safety copy's name into grubenv. And `undo` with no earlier
+  restore said `no restore to undo`.
+- A name that is not a checkpoint was refused, and `doctor` says btrfs is not
+  present here.
+- 352 tests pass.
 
-ما اتجربش:
+Not tried:
 
-- الرجوع على btrfs حقيقي، والإقلاع من snapshot. الاتنين محتاجين تركيب حقيقي.
-- النافذة (GTK4). مفيش شاشة؛ اللي اتأكد إن `zient-backup view` بيقول للمستخدم يستخدم `list` (exit 2).
-- عدّ الملفات مش دقيق بطبيعته: بيستخدم أوقات التعديل، ومكتوب في الواجهة نفسها.
+- Restoring on real btrfs, and booting from a snapshot. Both need a real install.
+- The window (GTK4). No screen; what was confirmed is that `zient-backup view` tells
+  the user to use `list` (exit 2).
+- The file count is not exact by nature: it uses modification times, and the
+  interface itself says so.
 
-### ١٥. تصوير الشاشة وOCR العربي
+### 15. Screenshot and Arabic OCR
 
-اتجرب فعلًا. النص العربي اترسم بـ Pango/Cairo بخط Noto Sans Arabic (حروف متصلة زي الشاشة)، واتقرا بـ tesseract 4.1 ونموذج ara من tessdata_fast:
+Really exercised. The Arabic text was drawn with Pango/Cairo in Noto Sans Arabic
+(joined letters, the way a screen shows them), and read with tesseract 4.1 and the
+ara model from tessdata_fast:
 
-| الحالة | CER |
+| Case | CER |
 |---|---|
-| سطر قصير، أحجام ١٢/١٤/١٦/٢٠ | 0.00 (والأربعة كلهم تحت 0.1) |
-| جملة ٦٥ حرف | 0.00 |
-| خلفية 0.94 ونص 0.25 (شكل شاشة) | 0.00 |
-| ٤ أسطر، ترتيب القراءة | مطابق تمامًا سطر بسطر |
-| `قائمة التسوق: حليب، خبز، زيت` | 0.07 (الفاصلة العربية بترجع لاتينية) |
-| `البطارية 80%` | 0.25 (`9680`) |
-| `Wi-Fi متصل` | 0.40 (`Wi-Fi Juco`) |
-| `الملف saved بنجاح` | 0.35–0.71 |
-| `التاريخ 13/12/2026` | 0.00 |
-| المتوسط على ٨ حالات (fast) | 0.212 |
-| المتوسط نفسه (tessdata_best) | 0.159 |
+| A short line, sizes 12/14/16/20 | 0.00 (all four under 0.1) |
+| A 65-character sentence | 0.00 |
+| Background 0.94 and text 0.25 (a screen look) | 0.00 |
+| 4 lines, reading order | Exactly right, line by line |
+| A shopping list line with Arabic commas | 0.07 (the Arabic comma comes back Latin) |
+| An Arabic battery label with a percentage | 0.25 (`80%` came back as `9680`) |
+| A mixed Wi-Fi status line | 0.40 (`Wi-Fi` plus a mangled Arabic word) |
+| A mixed "file saved" line | 0.35-0.71 |
+| An Arabic date with slashes | 0.00 |
+| Average across 8 cases (fast) | 0.212 |
+| The same average (tessdata_best) | 0.159 |
 
-اللي اتعمل في الكود: `zient-shot` بياخد الأمر الصح لكل أداة (gnome-screenshot للاختيار، grim للمنطقة)، بيعلّق بنفس محرك المعاينة، بيقرا بـ `ara+eng`، بيشيل علامات الاتجاه الخفية قبل النسخ، وبيحذّر لما السطر فيه عربي ولاتيني مع بعض. الاختبارات فيها حالة بتفشل لو الحالة المخلوطة بقت كويسة (يعني التحذير بقى مش لازم).
+What the code does: `zient-shot` picks the right command for each tool
+(gnome-screenshot for the selection, grim for the region), annotates with the same
+engine as Preview, reads with `ara+eng`, strips the invisible direction marks before
+copying, and warns when a line contains Arabic and Latin together. The tests include
+a case that fails if the mixed case ever becomes good (meaning the warning is no
+longer needed).
 
-ما اتجربش:
+Not tried:
 
-- تصوير شاشة حقيقي. مفيش `gnome-screenshot` ولا `grim` ولا `wl-copy` هنا؛ الأوامر بتتبني وبتتطبع في dry-run، والحافظة اتجربت بـ stub بيقرا الـ stdin.
-- OCR على سكرين شوت حقيقي بخطوط واجهة وأحجام مختلفة. اللي اتقاس نص مرسوم، وده أقرب حاجة ممكنة هنا.
-- أن print في GNOME بيفتح أداتنا. الـ dconf بيتولد ويقول كده، والتجربة محتاجة سطح مكتب.
+- A real screenshot. There is no `gnome-screenshot`, `grim` or `wl-copy` here; the
+  commands are built and printed in a dry run, and the clipboard was tried against a
+  stub that reads stdin.
+- OCR on a real screenshot with interface fonts and different sizes. What was
+  measured is drawn text, which is the closest thing possible here.
+- That Print in GNOME opens our tool. The dconf is generated and says so, and trying
+  it needs a desktop.
 
-### ١٦. ربط الهاتف
+### 16. Phone link
 
-اتجرب فعلًا:
+Really exercised:
 
-- قراءة مخرجات `kdeconnect-cli --list-devices`: الصيغة مأخوذة من سورس KDE (`- <name>: <id> (paired and reachable) via <addr>`)، والحالات التلاتة (متصل، مقترن بعيد، في المدى بس) بتتقري صح، والسطور اللي مش أجهزة بتتطنش.
-- اختيار الجهاز: واحد متصل → يتختار، مفيش → رسالة بتقول افتح KDE Connect، اتنين → بيرفض يخمّن ويسمّيهم.
-- الأوامر: `--pair`, `--share`, `--ping`, `--ring` بالشكل اللي kdeconnect-cli بيقبله، وأسماء البلاجنز (`share`, `notifications`, `mousepad`, `remotekeyboard`) مأخوذة من قايمة البلاجنز في سورس KDE.
-- الإشعارات: عربي → rtl، إنجليزي → ltr، علامة الاتجاه موجودة في العربي بس، والتقسيم على أسطر شغال.
-- ٤٠١ اختبار بيمشوا.
+- Parsing `kdeconnect-cli --list-devices` output: the format is taken from KDE's
+  source (`- <name>: <id> (paired and reachable) via <addr>`), the three states
+  (connected, paired but away, in range only) are read correctly, and lines that are
+  not devices are ignored.
+- Device choice: one connected -> chosen, none -> a message saying to open KDE
+  Connect, two -> it refuses to guess and names them.
+- The commands: `--pair`, `--share`, `--ping`, `--ring` in the form kdeconnect-cli
+  accepts, and the plugin names (`share`, `notifications`, `mousepad`,
+  `remotekeyboard`) taken from the plugin list in KDE's source.
+- Notifications: Arabic -> rtl, English -> ltr, the direction mark present in Arabic
+  only, and line breaking works.
+- 401 tests pass.
 
-ما اتجربش:
+Not tried:
 
-- KDE Connect نفسه: مش مثبّت هنا، ومفيش daemon ولا DBus ولا هاتف. اللي اتجرب إن الأوامر بتتبني صح وبتتنفذ على stub بيرد زي الحقيقي.
-- عرض الإشعارات الحقيقي عبر DBus (الكود موجود، ومحتاج جلسة شغالة).
-- إن الهاتف بيظهر على نفس الشبكة.
+- KDE Connect itself: it is not installed here, and there is no daemon, no DBus and
+  no phone. What was tried is that the commands are built correctly and run against
+  a stub that answers like the real thing.
+- Real notification display over DBus (the code exists, and needs a running
+  session).
+- That the phone appears on the same network.
 
-### ١٧. Preflight: أقرب حاجة للبناء من غير بناء
+### 17. Preflight: the closest thing to a build without a build
 
-شغّلت `tools/preflight.py` على الريبو والجهاز. النتيجة:
+I ran `tools/preflight.py` on the repo and the machine. The result:
 
-| الفحص | النتيجة |
+| Check | Result |
 |---|---|
-| ملفات الـ config موجودة | ok |
-| كل أوامر Zient موجودة وقابلة للتنفيذ (١٧ أمر) | ok |
-| `.desktop` بـ `desktop-file-validate` | ok |
-| units بـ `systemd-analyze verify` | ok |
-| `glib-compile-schemas --strict` للـ override | ok |
-| كل ملف Python بيترجم | ok |
-| grub.cfg بيفتح grubenv وsnapshots.cfg | ok |
-| أسماء الحزم (٧٧) في فهرس أوبنتو 26.04 | ok، ٧٥٣١٧ اسم اتقرا |
-| الوصول لأرشيف أوبنتو وrepo Mozilla | ok |
-| mkosi ٢٦+ | **فشل**: مش مثبّت هنا |
-| keyrings بتاعة دبيان | **فشل**: مش موجودة هنا |
-| مساحة ٤٠ جيجا | ok، ٥٢٧ جيجا |
-| `mkosi summary` على mkosi v27.1 | ok، مفيش stderr |
+| The config files exist | ok |
+| Every Zient command exists and is executable (17 commands) | ok |
+| `.desktop` with `desktop-file-validate` | ok |
+| units with `systemd-analyze verify` | ok |
+| `glib-compile-schemas --strict` on the override | ok |
+| Every Python file compiles | ok |
+| grub.cfg opens grubenv and snapshots.cfg | ok |
+| Package names (77) in the Ubuntu 26.04 index | ok, 75317 names read |
+| Access to the Ubuntu archive and the Mozilla repo | ok |
+| mkosi 26+ | **Failed**: not installed here |
+| The Debian keyrings | **Failed**: not present here |
+| 40 GB of space | ok, 527 GB |
+| `mkosi summary` on mkosi v27.1 | ok, no stderr |
 
-الفحص لقى حاجتين حقيقيتين وأنا بظبطه: `systemd-analyze` بيفشل على units بتشاور على برامج جوّه الصورة (ودي مش مشكلة، فاتظبط الفحص)، ومسار Release بتاع Mozilla في الفحص كان غلط (`dists/firefox` بدل `dists/mozilla`) والاتنين اتراجعوا. كمان الـ YAML بتاع الـ CI كان بيقع بسبب `:` في اسم خطوة، واتصلح.
+The check found two real things while I was tuning it: `systemd-analyze` fails on
+units that point at programs inside the image (which is not a problem, so the check
+was adjusted), and Mozilla's Release path in the check was wrong (`dists/firefox`
+instead of `dists/mozilla`), and both were corrected. The CI YAML was also failing
+because of a `:` in a step name, and that was fixed.
 
-**اللي لسه بيمنع البناء هنا:** مفيش mkosi، ومفيش keyring بتاع دبيان، ومفيش root. التلاتة بيتحلوا بأمرين على host أوبنتو، وهما مكتوبين في المخرجات نفسها.
+**What still blocks the build here:** no mkosi, no Debian keyring, and no root. All
+three are solved by two commands on an Ubuntu host, and they are printed in the
+output itself.
 
-### ١٨. سلاسل التوقيع: Mozilla وZient، والـ pinning
+### 18. Signature chains: Mozilla and Zient, and the pinning
 
-`tools/verify-repos.py` مش بيقرا الإعداد، بيبني الحالة ويجرّبها. النتيجة على الشبكة الحقيقية وفي أرشيفات محلية:
+`tools/verify-repos.py` does not read the configuration, it builds the state and
+tries it. The result, over the real network and in local archives:
 
-| الفحص | النتيجة |
+| Check | Result |
 |---|---|
-| مفتاح Mozilla: مفتاح واحد، وبصمته هي المكتوبة | ok، `35BAA0B33E9EB396F59CA838C0BA5CE6DC6315A3` |
-| المفتاح بيوقّع ومش منتهي | ok، capabilities `scSC` |
-| توقيع `InRelease` بـ `gpgv` على المفتاح بتاعنا | ok، Good signature |
-| اللي وقّع هو نفس المفتاح | ok |
-| هاش `main/binary-amd64/Packages` جوه الملف الموقّع | ok، `1011908b…` |
-| نسخة Firefox عند Mozilla | `160.0.1~build1` |
-| نسخة Firefox عند أوبنتو | `1:1snap1-0ubuntu8` (resolute)، `1:1snap1-0ubuntu9.1` (resolute-updates) |
-| المقارنة بـ `dpkg --compare-versions` | أوبنتو أكبر، فالـ pin هو اللي بيمنع السناب |
-| مفتاح Zient من السكريبت بتاعنا | ok، 4096-bit RSA، signing only |
-| سكريبت المفتاح بيرفض يعمل مفتاح تاني | ok |
-| `InRelease` بيتحقق بالمفتاح المصدَّر | ok |
-| توقيع من مفتاح تاني | مرفوض، gpgv exit 2 |
-| `apt update` على repo وقّعناه | ok، candidate `2.0+zient1` |
-| `Packages` معدّل بعد التوقيع | apt رفض، exit 100 |
-| `InRelease` موقّع بمفتاح تاني | apt رفض، `NO_PUBKEY` |
-| keyring بصيغة `.asc` في `signed-by` | apt قبله |
-| pinning: Firefox من Mozilla | `160.0.1~build1` |
-| pinning: باكدجات Zient من repo بتاعنا | `2.0+zient1`، `2.10+zient1` |
-| pinning: `wine` من أوبنتو | مرفوض، `-1` يعني أبدًا |
-| pinning: نفس النسخة في الأرشيفين | **مفيش candidate خالص** |
-| pinning: من غير ملفات الـ preferences | أوبنتو بتفوز، يعني الـ pins هي اللي شغالة |
+| Mozilla's key: one key, and its fingerprint is the one written down | ok, `35BAA0B33E9EB396F59CA838C0BA5CE6DC6315A3` |
+| The key signs and is not expired | ok, capabilities `scSC` |
+| The `InRelease` signature with `gpgv` against our key | ok, Good signature |
+| The signer is the same key | ok |
+| The hash of `main/binary-amd64/Packages` inside the signed file | ok, `1011908b...` |
+| Firefox's version at Mozilla | `160.0.1~build1` |
+| Firefox's version at Ubuntu | `1:1snap1-0ubuntu8` (resolute), `1:1snap1-0ubuntu9.1` (resolute-updates) |
+| The comparison with `dpkg --compare-versions` | Ubuntu is greater, so the pin is what stops the snap |
+| Zient's key from our own script | ok, 4096-bit RSA, signing only |
+| The key script refuses to make a second key | ok |
+| `InRelease` verifies with the exported key | ok |
+| A signature from another key | refused, gpgv exit 2 |
+| `apt update` on a repo we signed | ok, candidate `2.0+zient1` |
+| `Packages` edited after signing | apt refused, exit 100 |
+| `InRelease` signed with another key | apt refused, `NO_PUBKEY` |
+| A keyring in `.asc` form in `signed-by` | apt accepted it |
+| pinning: Firefox from Mozilla | `160.0.1~build1` |
+| pinning: Zient packages from our repo | `2.0+zient1`, `2.10+zient1` |
+| pinning: `wine` from Ubuntu | refused, `-1` means never |
+| pinning: the same version in both archives | **no candidate at all** |
+| pinning: without the preferences files | Ubuntu wins, so the pins are what is working |
 
-**الغلطة اللي الفحص طلّعها:** apt بياخد أقل pin بين كل مصادر النسخة الواحدة. فلو نفس النسخة موجودة عندنا وعند أوبنتو، `zient.pref` بتحط `-1` على نسخة أوبنتو، والنسخة كلها تبقى مش قابلة للتثبيت من أي حتة. القاعدة الأولى في الملف نفسه كانت بتقول "same version, same bits as Canonical's"، ودي بالظبط الحالة اللي بتكسر. الحل: أي باكدج بنعيد نشره بياخد `+zientN`، وده بقى مكتوب في `zient.pref` وفي القرار ٤ في `decisions.md`، والفحص بيمسك الحالة لو رجعت.
+**The bug the check found:** apt takes the lowest pin across every source for the
+same version. So if the same version exists in our repo and in Ubuntu's,
+`zient.pref` puts `-1` on Ubuntu's copy, and that version becomes uninstallable from
+anywhere. The first rule in the file itself said "same version, same bits as
+Canonical's", and that is exactly the case that breaks. The fix: any package we
+republish takes `+zientN`, which is now written in `zient.pref` and in decision 4 in
+`decisions.md`, and the check catches the case if it comes back.
 
-**حاجة تانية اتصلحت هنا:** الـ CI كان بيشغّل الـ preflight الكامل قبل ما يثبّت mkosi، يعني كان هيفشل في كل مرة قبل ما يبني. بقى فيه `--repository-only` بيشتغل في أي مكان، والفحص الكامل بقى بعد تثبيت mkosi وقبل البناء.
+**Something else fixed here:** CI was running the full preflight before installing
+mkosi, which meant it would fail every time before building. There is now
+`--repository-only`, which works anywhere, and the full check runs after mkosi is
+installed and before the build.
 
-**اللي ما اتجربش:** `apt install` حقيقي (تنزيل وتفكيك باكدج في root). اللي اتجرب هو `apt update` والـ policy resolution، لأن dpkg محتاج root. الـ `dpkg-deb --build` اشتغل، فالباكدج نفسه سليم.
+**What was not tried:** a real `apt install` (downloading and unpacking a package
+into a root). What was tried is `apt update` and the policy resolution, because dpkg
+needs root. `dpkg-deb --build` worked, so the package itself is sound.
 
-### ١٩. الـ post-install script: اشتغل فعلًا، على root مزيف
+### 19. The post-install script: really run, against a fake root
 
-`mkosi.postinst.chroot` هو المكان الوحيد اللي فيه وعود الصورة بتتربط ببعضها: الثيم لازم يوصل للـ ESP، والأوامر السبعتاشر لازم تظهر على PATH وتشاور على حاجة موجودة، ووحدات أول إقلاع لازم تتفعّل. مفيش حاجة من دي بتتأكد بقراية السكريبت، والصورة نفسها ما اتبنتش.
+`mkosi.postinst.chroot` is the only place where the image's promises are tied
+together: the theme has to reach the ESP, the seventeen commands have to appear on
+PATH and point at something that exists, and the first-boot units have to be
+enabled. None of that is confirmed by reading the script, and the image itself was
+never built.
 
-فاتعمل حاجة تالتة: السكريبت بقى بيقرا `ZIENT_ROOT` (زي `DPKG_ROOT` في سكريبتات دبيان)، و`tests/test_postinst.py` بيبني مجلد شبه نظام الملفات بتاع الصورة (كل حاجة في `mkosi.extra`)، ويشاور `ZIENT_ROOT` عليه، ويشغّل السكريبت كله.
+So a third thing was done: the script now reads `ZIENT_ROOT` (like `DPKG_ROOT` in
+Debian's scripts), and `tests/test_postinst.py` builds a directory shaped like the
+image's filesystem (everything in `mkosi.extra`), points `ZIENT_ROOT` at it, and runs
+the whole script.
 
-| الفحص | النتيجة |
+| Check | Result |
 |---|---|
-| السكريبت بيخلص من غير أي WARNING | ok |
-| `/etc/os-release` سيملينك على `../usr/lib/os-release` | ok |
-| `grub.cfg` وصل لـ `/efi/grub/` بنفس البايتات | ok |
-| الثيم وصل للـ ESP مع `background.png` | ok، الحجم أكبر من صفر |
-| كل أمر على PATH بيشاور على برنامج موجود | ok، ١٧ أمر |
-| كل تطبيق في الصورة ليه طريقة تتشغّل | ok، على PATH أو في `.desktop` |
-| `zient-firstboot.service` و`-retry.timer` اتفعّلوا | ok، مع `--root=` |
+| The script finishes with no WARNING | ok |
+| `/etc/os-release` is a symlink to `../usr/lib/os-release` | ok |
+| `grub.cfg` reached `/efi/grub/` byte for byte | ok |
+| The theme reached the ESP with `background.png` | ok, size greater than zero |
+| Every command on PATH points at a program that exists | ok, 17 commands |
+| Every app in the image has a way to be launched | ok, on PATH or in a `.desktop` |
+| `zient-firstboot.service` and `-retry.timer` were enabled | ok, with `--root=` |
 | `set-default graphical.target` | ok |
-| `dconf update` اتنفّذ | ok |
-| `update-desktop-database` بنى `mimeinfo.cache` | ok، بـ Preview.desktop جواه |
-| كل ملف في قايمة السكريبت موجود في الشجرة | ok |
-| تشغيل تاني مبيغيّرش حاجة | ok |
+| `dconf update` ran | ok |
+| `update-desktop-database` built `mimeinfo.cache` | ok, with Preview.desktop in it |
+| Every file in the script's own list is present in the tree | ok |
+| A second run changes nothing | ok |
 
-`systemctl` و`dconf` و`fc-cache` و`glib-compile-schemas` بدائل بتسجّل اللي اتطلب منها، لأنهم مش بيقدروا يشتغلوا على شجرة مش النظام الشغّال. الباقي كله اشتغل بجد: النسخ، والروابط، و`update-desktop-database`.
+`systemctl`, `dconf`, `fc-cache` and `glib-compile-schemas` are stubs that record
+what they were asked to do, because they cannot run against a tree that is not the
+running system. Everything else really ran: the copies, the links, and
+`update-desktop-database`.
 
-**اللي الفحص طلّعه:** `zient-files-gui` موجود ومش مربوط بأي حاجة على PATH، وده صح لأنه بيتنادى من `Exec=` في `io.zient.Files.desktop`، فالفحص بقى بيقبل أي من الاتنين. وكمان لقى إن `__pycache__` بتتكتب جوّه `mkosi.extra` من تشغيل الاختبارات، وmkosi بينسخ `mkosi.extra` بايت بايت، يعني كانت هتتشحن للمستخدم في كل صورة. اتصلح بـ `PYTHONPYCACHEPREFIX` في `tests/run.sh`، وبقى فيه فحص في الـ preflight بيمنع أي زبالة build من إنها تدخل `mkosi.extra`.
+**What the check found:** `zient-files-gui` exists and is not bound to anything on
+PATH, which is right because it is called from `Exec=` in `io.zient.Files.desktop`,
+so the check now accepts either. It also found that `__pycache__` was being written
+inside `mkosi.extra` by the test runs, and mkosi copies `mkosi.extra` byte for byte,
+which means it would have shipped to the user in every image. Fixed with
+`PYTHONPYCACHEPREFIX` in `tests/run.sh`, and there is now a preflight check that
+prevents any build junk from getting into `mkosi.extra`.
 
-**اللي ما اتجربش:** إن systemd وdconf وfontconfig بيعملوا الصح جوّه صورة حقيقية. اللي اتجرب هو اللي اتطلب منهم، وده الجزء اللي الريبو ده بيقرره.
+**What was not tried:** that systemd, dconf and fontconfig do the right thing inside
+a real image. What was tried is what they were asked to do, which is the part this
+repo decides.
 
-### حاجات تانية ما اتجربتش
+### Other things that were not tried
 
-- plymouth: مفيش plymouth runtime في البيئة. الـ `.script` مكتوب بالـ spec بس مش متأكد ١٠٠٪ من الـ syntax.
-- GRUB theme: مفيش grub. الـ `theme.txt` متأكد من شكله بس مش من إنه بيترندر.
-- Calamares: الـ `branding.desc` اتقرا بـ PyYAML، بس Calamares نفسه مش موجود.
-- boot على جهاز حقيقي: مفيش.
+- plymouth: there is no plymouth runtime in the environment. The `.script` is
+  written to spec but I am not 100% sure of the syntax.
+- The GRUB theme: no grub. The `theme.txt` is confirmed in shape, not in rendering.
+- Calamares: `branding.desc` was read with PyYAML, but Calamares itself is not
+  present.
+- Boot on a real machine: no.
 
 ---
 
-## الحالة دلوقتي: الصورة عمرها ما اقلعت
+## State right now: the image has never been booted
 
-كل اللي فوق اتعمل على جهاز مالوش root ولا KVM، فالصورة ما اتبنتش ولا اقلعت ولا
-مرة. الشغل البصري كله (الثيم، الزجاج، الحالات، الخلفيات، العربي) اتعمل على rig
-لـ GTK 4.6.9، وده بيثبت إن الـ CSS بيتحلل وبيتحوّل لصورة، ومش بيثبت إن الشل
-بيحمّل الامتداد أو إن النافذة شكلها كده على نظام شغال.
+Everything above was done on a machine with no root and no KVM, so the image was
+never built and never booted. All the visual work (the theme, the glass, the states,
+the wallpapers, the Arabic) was done on a GTK 4.6.9 rig, which proves the CSS parses
+and rasterises, and does not prove that the shell loads the extension or that the
+window looks like that on a running system.
 
-البناء اتحوّل لـ GitHub Actions (`.github/workflows/build-image.yml`،
-والتفاصيل في `docs/building.md` القسم ٥). كل تشغيل بيكتب نفسه على فرع
-`ci-results`:
+The build moved to GitHub Actions (`.github/workflows/build-image.yml`, details in
+`docs/building.md` section 5). Every run writes itself to the `ci-results` branch:
 
 ```sh
 git fetch origin ci-results
@@ -451,24 +695,25 @@ git show origin/ci-results:STATUS.md
 git show origin/ci-results:latest/report.md
 ```
 
-**اللي هيبقى متأكد أول تشغيل بينجح:** إن الصورة بتتبني على runner عادي، وإن
-القرص كفى (والرقم الحقيقي مكتوب في التقرير)، وإن الشل حمّل امتداد الضبابية، وإن
-الأربع صور طلعت من نظام شغال مش من rig.
+**What the first successful run will confirm:** that the image builds on an ordinary
+runner, that the disk was enough (and the real number is in the report), that the
+shell loaded the blur extension, and that the four images came from a running
+system rather than a rig.
 
-**اللي هيفضل مش متأكد بعد كده:** الإقلاع على هاردوير حقيقي، والسكون والصحيان،
-والقفل والفتح، والتركيب من الـ installer على جهاز، وأي رقم أداء. الصور بتثبت
-الشكل، مش الاستقرار.
+**What will stay unconfirmed after that:** booting on real hardware, suspend and
+resume, lock and unlock, installing from the installer onto a machine, and any
+performance number. The images prove the look, not stability.
 
-## إزاي تعيد اللي اتعمل
+## How to redo what was done
 
 ```sh
-./tests/run.sh                 # الاختبارات + validate + shell syntax
-mkosi summary                  # إعداد mkosi
-zient-hwd --explain            # البصمة والخطة على جهازك
-zient-wine doctor              # حالة الـ Wine stack
+./tests/run.sh                 # the tests + validate + shell syntax
+mkosi summary                  # the mkosi configuration
+zient-hwd --explain            # the fingerprint and the plan on your machine
+zient-wine doctor              # the state of the Wine stack
 ```
 
-لفحص أسماء الحزم تاني بعد أي تعديل:
+To check the package names again after any change:
 
 ```sh
 for c in main restricted universe multiverse; do

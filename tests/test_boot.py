@@ -80,15 +80,16 @@ class Switching(unittest.TestCase):
 class TheCriterion(unittest.TestCase):
     def test_the_acceptance_criterion_is_written_down(self):
         doc = DOC.read_text(encoding="utf-8")
-        self.assertIn("فلاش أسود", doc)
-        self.assertIn("الدقة", doc)
+        self.assertIn("black flash", doc)
+        self.assertIn("resolution change", doc)
         for stage in ("Plymouth", "GRUB", "GDM", "fprintd"):
             self.assertIn(stage, doc, "the document does not mention %s" % stage)
 
     def test_the_roadmap_puts_this_before_the_third_shell_level(self):
         roadmap = (ROOT / "docs/roadmap.md").read_text(encoding="utf-8")
         self.assertIn("boot-experience.md", roadmap)
-        self.assertLess(roadmap.index("تجربة الإقلاع"), roadmap.index("المستوى التالت"))
+        self.assertLess(roadmap.index("Boot, login and lock experience"),
+                        roadmap.index("Why before level 3"))
 
 
 if __name__ == "__main__":

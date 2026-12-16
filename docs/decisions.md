@@ -1,391 +1,653 @@
-# القرارات اللي الريبو ده مبني عليها
+# The decisions this repo is built on
 
-كل قرار هنا إما جه من Eslam في المحادثة، أو اتاخد في الكود ومسجّل عشان يبقى قابل للنقض. القرارات اللي جاية من المحادثة مكتوب جنبها إنها ليه.
-
----
-
-## ١. الأساس: Ubuntu 26.04 LTS، ومش من الصفر
-
-**القرار:** Zient مبنية على Ubuntu 26.04 LTS "Resolute Raccoon" (نزلت ٢٣ أبريل ٢٠٢٦: GNOME 50، kernel 7.0، Wayland بس).
-
-**ليه:** خمس سنين تحديثات أمنية من Canonical لحد أبريل ٢٠٣١ مجانًا، وأوسع دعم هاردوير على لينكس، وكل التوزيعات الشبيهة في السوق (Zorin وelementary وغيرهم) أوبنتو تحتها، فأي مشكلة حد كتب عنها قبلك.
-
-**التمن:** سياسة Canonical (IPRights Policy) بتطلب إزالة علاماتها من أي نسخة معدّلة قبل الـ redistribution. القايمة لسه متعملتش، وهي القرار المفتوح رقم ٣ في الـ README.
+Every decision here either came from Eslam in conversation, or was taken in the code
+and recorded so it can be argued with. Decisions that came from conversation say so
+next to them.
 
 ---
 
-## ٢. الشل: GNOME 50، مش Plasma
+## 1. The base: Ubuntu 26.04 LTS, not from scratch
 
-**القرار:** GNOME.
+**Decision:** Zient is built on Ubuntu 26.04 LTS "Resolute Raccoon" (released 23
+April 2026: GNOME 50, kernel 7.0, Wayland only).
 
-**ليه:** GNOME في `main` يعني Canonical بترقّع الشل نفسه ٥ سنين. Plasma في `universe`، وKubuntu LTS دعمها ٣ سنين. الـ LTS بيقفل نسخة GNOME طول الدورة، فالإضافات اللي اتظبطت على 50 مش هتتكسر كل ٦ شهور. وDash to Dock وTiling Assistant وAppIndicators بيتصانوا جوّه أوبنتو نفسها في `gnome-shell-ubuntu-extensions`، مش extension لفرد بيقفل في أي وقت.
+**Why:** five years of security updates from Canonical free until April 2031, the
+widest hardware support on Linux, and every similar distribution on the market
+(Zorin, elementary and the rest) is Ubuntu underneath, so any problem someone wrote
+about was written about before you hit it.
 
-**الشكل:** الشكل الماك اتشال من الخطة. اللي فاضل: أزرار الشبابيك شمال (متطبق في `99_zient.gschema.override`)، دوك، وخط Inter.
-
----
-
-## ٣. Secure Boot: السلسلة كلها من Canonical
-
-**القرار:** shim موقّع من مايكروسوفت، grub موقّع من Canonical، kernel موقّع من Canonical. مفتاح Zient بيتستخدم للموديولات الإضافية بس.
-
-**ليه:** المستخدم بياخد Secure Boot شغال من غير أي خطوة، ومن غير شهادة ومن غير كيان قانوني. ومفتاح خاص بينا للسلسلة كلها كان معناه شاشة زرقاء للمستخدم، أو كيان + شهادة + مراجعة shim-review.
-
-**في mkosi:** `Bootloader=grub-signed` + `ShimBootloader=signed` + `UnifiedKernelImages=none`. لو `UnifiedKernelImages=auto`، mkosi هيبني UKI مش موقّعة والـ shim هيرفضها.
-
-**التمن:** أي موديول out-of-tree محتاج MOK enrollment. ده مذكور في بروفايلات NVIDIA وBroadcom في `devices.json`.
+**The cost:** Canonical's IPRights Policy requires removing its marks from any
+modified copy before redistribution. That list is not done yet, and it is open
+decision 3 in the README.
 
 ---
 
-## ٤. التحديثات: من repo بتاعنا، والإصلاح الأمني من Canonical
+## 2. The shell: GNOME 50, not Plasma
 
-**القرار:** المستخدم بياخد التحديثات من `repo.zient.io` بمفتاح Zient، مش من أوبنتو مباشرة. إحنا بنسحب تحديثات Canonical، بنمر عليها، وبننشرها في repo بتاعنا، وبنقدر نأجلها.
+**Decision:** GNOME.
 
-**اللي مش بتاعنا:** كتابة الإصلاح الأمني نفسه. ده اللي Eslam قاله صريح: "التحديثات الامنيه عوزينها من شركه".
+**Why:** GNOME is in `main`, which means Canonical patches the shell itself for five
+years. Plasma is in `universe`, and Kubuntu LTS support is three years. The LTS
+freezes a GNOME version for the cycle, so extensions tuned for 50 do not break every
+six months. And Dash to Dock, Tiling Assistant and AppIndicators are maintained
+inside Ubuntu itself in `gnome-shell-ubuntu-extensions`, not by one person whose
+extension can disappear at any time.
 
-**حالة التنفيذ:** المستودع نفسه مش موجود. `etc/zient/release` فيه الـ URL، ومفيش apt source بيشاور عليه، لأن source لمستودع مش موجود بيكسر `apt update` على أي جهاز مثبّت.
-
-**قاعدة الإصدار:** أي باكدج بنعيد نشره بياخد `+zientN` في نهاية النسخة (`1.2.3+zient1`). السبب مش تفضيل: apt بياخد أقل pin بين كل المصادر اللي فيها نفس النسخة، فلو نفس النسخة موجودة عندنا وعند Canonical، القاعدة التانية بتحط `-1` على نسخة أوبنتو، والنسخة كلها تبقى من غير candidate خالص: مش بتتثبت من أي حتة. `tools/verify-repos.py` بيبني الحالة دي وبيوري apt رافضها، فالفاحص بيمسك الغلطة دي قبل الإصدار.
-
----
-
-## ٥. برامج ويندوز: تلات runtimes، مش Wine واحد
-
-**القرار:**
-
-- **Wine 11** للتطبيقات العادية (Office وأمثاله). أوبنتو 26.04 فيها Wine 10.0، فـ 11 لازم ييجي من repo بتاعنا.
-- **Proton 11** للجيمز عن طريق Steam.
-- **Neutron** لأدوبي. ده مشروع خارجي (LGPL، بيتا ٢، ديسمبر ٢٠٢٦) بيشغّل الـ Adobe suite كامل على Wine 11.10 بحوالي ٢٦٠ patch. بناه على إنه runtime، مش بنعيد كتابته.
-
-**ليه مش Wine واحد:** كل واحد فيهم ليه patchset ومستوى نضج مختلف، وخلطهم في prefix واحد هو أسرع طريقة لتكسير التلاتة.
-
-**التمن:** Neutron لسه بيتا، والـ CLI بتاعه مش موثّق عندنا، فـ `runtimes.json` فيه `command: null` والـ runner بيرفض يثبّت عليه.
+**The look:** the Mac shape came off the plan. What is left: window buttons on the
+left (applied in `99_zient.gschema.override`), a dock, and the Inter font.
 
 ---
 
-## ٦. الـ zero-config: بصمة جهاز، مش اسم شيبسيت
+## 3. Secure Boot: the whole chain is Canonical's
 
-**القرار:** عند التثبيت وعند أول boot، Zient بتقرا DMI وPCI وUSB وبتطلع "بصمة جهاز" مفتاحها موديل الجهاز نفسه.
+**Decision:** shim signed by Microsoft, grub signed by Canonical, kernel signed by
+Canonical. Zient's key is used for extra modules only.
 
-**ليه:** الشيبسيت بيقولك إن فيه شريحة Intel. الموديل هو اللي بيقولك إن اللابتوب ده شاشته OLED وواي فايه بتاعه MediaTek وكاميرته IPU6. الفرق ده هو كل الفرق لما تحاول تصلّح جهاز من غير ما تسأل صاحبه.
+**Why:** the user gets Secure Boot working with no step, no certificate and no legal
+entity. Our own key for the whole chain would have meant a blue screen for the user,
+or an entity plus a certificate plus a shim-review.
 
-**التنفيذ:** `devices.json` بنفسه هو قاعدة البيانات، والـ rules بتتقري بالـ priority. الجهاز اللي مفيش له قاعدة بياخد `default` بدل ما يفشل.
+**In mkosi:** `Bootloader=grub-signed` + `ShimBootloader=signed` +
+`UnifiedKernelImages=none`. With `UnifiedKernelImages=auto`, mkosi builds an unsigned
+UKI and the shim rejects it.
+
+**The cost:** any out-of-tree module needs MOK enrollment. That is stated in the
+NVIDIA and Broadcom profiles in `devices.json`.
 
 ---
 
-## ٧. درايفرات: in-tree بس اللي نقدر عليه
+## 4. Updates: from our own repo, and the security fix from Canonical
 
-**القرار:** أي درايفر out-of-tree معناه DKMS، معناه هيتكسر مع كل kernel، معناه شغل مستمر علينا. فالافتراضي in-tree.
+**Decision:** the user takes updates from `repo.zient.io` with Zient's key, not
+directly from Ubuntu. We pull Canonical's updates, pass them through, publish them in
+our repo, and we can hold them back.
 
-**الاستثناءات المعروفة، وكلها مسجّلة في البروفايلات:**
+**What is not ours:** writing the security fix itself. That is what Eslam said
+plainly: "we want the security updates from a company".
 
-| الحالة | الحل | التمن |
+**Implementation state:** the repository itself does not exist.
+`etc/zient/release` holds the URL, and no apt source points at it, because a source
+for a repository that does not exist breaks `apt update` on any installed machine.
+
+**The versioning rule:** any package we republish takes `+zientN` at the end of its
+version (`1.2.3+zient1`). The reason is not preference: apt takes the lowest pin
+across every source that has the same version, so if the same version exists in ours
+and in Canonical's, the second rule puts `-1` on Ubuntu's copy, and that version has
+no candidate at all: it installs from nowhere. `tools/verify-repos.py` builds that
+case and shows apt refusing it, so the checker catches this mistake before a release.
+
+---
+
+## 5. Windows programs: three runtimes, not one Wine
+
+**Decision:**
+
+- **Wine 11** for ordinary applications (Office and the like). Ubuntu 26.04 has Wine
+  10.0, so 11 has to come from our repo.
+- **Proton 11** for games through Steam.
+- **Neutron** for Adobe. It is an external project (LGPL, beta 2, December 2026) that
+  runs the whole Adobe suite on Wine 11.10 with about 260 patches. We build on it as
+  a runtime; we do not rewrite it.
+
+**Why not one Wine:** each of them has a different patchset and maturity level, and
+mixing them in one prefix is the fastest way to break all three.
+
+**The cost:** Neutron is still beta, and its CLI is not documented for us, so
+`runtimes.json` has `command: null` and the runner refuses to install on it.
+
+---
+
+## 6. Zero-config: a device fingerprint, not a chipset name
+
+**Decision:** at install time and at first boot, Zient reads DMI, PCI and USB and
+produces a "device fingerprint" keyed on the machine's own model.
+
+**Why:** the chipset tells you there is an Intel chip. The model tells you this
+laptop's screen is OLED, its Wi-Fi is MediaTek and its camera is IPU6. That
+difference is the whole difference when you are trying to fix a machine without
+asking its owner.
+
+**Implementation:** `devices.json` is the database itself, and the rules are read by
+priority. A machine with no rule takes `default` instead of failing.
+
+---
+
+## 7. Drivers: in-tree only, as far as we can
+
+**Decision:** any out-of-tree driver means DKMS, which means it breaks with every
+kernel, which means ongoing work for us. So the default is in-tree.
+
+**The known exceptions, all recorded in the profiles:**
+
+| Case | Fix | Cost |
 |---|---|---|
-| NVIDIA | `nvidia-driver-590` من أرشيف أوبنتو | DKMS + MOK |
+| NVIDIA | `nvidia-driver-590` from the Ubuntu archive | DKMS + MOK |
 | Broadcom Wi-Fi | `broadcom-sta-dkms` | DKMS + MOK |
-| DisplayLink | evdi + درايفر DisplayLink | مش حر تمامًا |
-| كاميرات IPU6 | أربع repos من إنتل + firmware مغلق + DKMS | لسه بتتـ upstream |
-| بصمات | `libfprint` بس | ٩٥ سينسور USB من غير درايفر ومفيش حل ليهم |
+| DisplayLink | evdi + the DisplayLink driver | Not entirely free |
+| IPU6 cameras | four Intel repos + closed firmware + DKMS | Still going upstream |
+| Fingerprints | `libfprint` only | 95 USB sensors have no driver and no answer |
 
 ---
 
-## ٨. قرارات اتاخدت في الكود
+## 8. Decisions taken in the code
 
-- **mkosi 27، ومش أقل من 26.** `MinimumVersion=26` عشان `KernelModules=` وأشكال الـ booleans.
-- **Type 1 boot entries** مش UKIs. السبب في القرار ٣.
-- **`mkosi.repart/` مكتوبة بالكامل** (ESP ١ جيجا، BIOS boot ١ ميجا، root ١٥ جيجا ext4) بدل الافتراضي، لأن الافتراضي ESP ٥١٢ ميجا ومش واضح منه إيه اللي بيتحط فين.
-- **ملفات البيانات JSON مش YAML.** `devices.json` و`runtimes.json` و`recipes/*.json` كلهم JSON: `python3` القياسي بيقراه من غير أي dependency، فالسكربتات بتشتغل على أي صورة فيها python3.
-- **الـ recipe engine بيرفض بدل ما يخمّن.** `draft` أو مفيش checksum أو runtime من غير command = رفض. `--allow-unverified` بيتخطى أول اتنين، ومش بيتخطى checksum mismatch أبدًا.
-- **الـ plymouth theme بـ `script` مش `two-step`.** عشان يبقى فيه براندنج حقيقي، بس السكربت متعمّد إنه صغير جدًا (مفيش `Math.*`، مفيش خطوط) لأنه مش متجرب على runtime حقيقي.
-
----
-
-## ٩. Firefox: deb من Mozilla، وsnapd مش موجود
-
-**القرار:** Firefox هو الـ browser الافتراضي، بيتشحن كـ deb من مستودع Mozilla الرسمي (`packages.mozilla.org`)، مش snap.
-
-**ليه محتاج pin:** نسخة أوبنتو من `firefox` هي `1:1snap1-0ubuntu8`، deb انتقالي وظيفته الوحيدة إنه يركّب الـ snap. نسخة Mozilla هي `160.0.1~build1` من غير epoch. بمقارنة النسخ لوحدها، أوبنتو تكسب. فالـ pin في `/etc/apt/preferences.d/mozilla.pref` هو اللي بيمنع ده: Mozilla بأولوية ١٠٠٠، وfirefox من أوبنتو بـ ‎-1.
-
-**الملفات:** المستودع والمفتاح والـ pin موجودين مرتين: في `mkosi.sandbox/etc/apt/` (عشان apt بتاع mkosi يشوفهم وقت تركيب الحزم) وفي `mkosi.extra/etc/apt/` (عشان يفضلوا على الجهاز المثبّت).
-
-**التمن:** إحنا معتمدين على مستودع طرف تالت للـ browser الافتراضي. لو وقع، التحديثات بتتأخر، وapt بيفشل بدل ما يركّب الـ snap.
-
-## ١٠. الترجمة: gettext، والإنجليزي لغة المصدر
-
-**القرار:** كل نص المستخدم بيشوفه بيعدّي على gettext بـ domains مستقلة، والإنجليزي هو الـ msgid، والعربي كاتالوج كامل. اللغة اللي مفيش لها كاتالوج بترجع إنجليزي.
-
-**اللي مش مترجم عن قصد:** أسماء الحزم، المسارات، أوامر الشل، وأسطر الـ log. رسالة خطأ مترجمة بمسار متترجم مش قابلة للبحث.
-
-**اللغة:** عربي فصحى مبسّطة، جمل قصيرة، ومن غير روابط أدبية. المصطلح التقني اللي ليه مقابل عربي واضح بيتترجم (kernel → النواة، gpu → بطاقة الرسوميات)، واللي مفيش له مقابل مستقر بيفضل إنجليزي (checksum، prefix، runtime، recipe). السبب: البيع في مصر والخليج، والعامية المصرية بتقرا غلط عند مستخدم خليجي، والفصحى بتتقرا عند الاتنين.
-
-**Calamares:** Qt، فترجمته `.ts` مش `.po`.
+- **mkosi 27, and not below 26.** `MinimumVersion=26` because of `KernelModules=`
+  and the boolean forms.
+- **Type 1 boot entries**, not UKIs. The reason is in decision 3.
+- **`mkosi.repart/` written in full** (ESP 1 GB, BIOS boot 1 MB, root 15 GB ext4)
+  instead of the default, because the default ESP is 512 MB and it is not clear what
+  goes where.
+- **Data files are JSON, not YAML.** `devices.json`, `runtimes.json` and
+  `recipes/*.json` are all JSON: standard `python3` reads them with no dependency, so
+  the scripts work on any image that has python3.
+- **The recipe engine refuses rather than guesses.** `draft`, or no checksum, or a
+  runtime with no command = refusal. `--allow-unverified` bypasses the first two, and
+  never bypasses a checksum mismatch.
+- **The plymouth theme uses `script`, not `two-step`.** So there is real branding,
+  but the script is deliberately very small (no `Math.*`, no fonts) because it has
+  not been tried on a real runtime.
 
 ---
 
-## ١١. برامج الإبداع: ArtCraft، من OCI remote موقّع مش من Flathub
+## 9. Firefox: a deb from Mozilla, and no snapd at all
 
-**القرار:** المتجر بياخد تطبيقات ArtCraft من OCI Flatpak remote بتاعهم (`oci+https://getartcraft.com`)، والـ AppImage هو البديل لما flatpak مش موجود، والـ deb آخر اختيار.
+**Decision:** Firefox is the default browser, shipped as a deb from Mozilla's
+official repository (`packages.mozilla.org`), not as a snap.
 
-**ليه:** ده أكتر مسار متحقق منه عندهم: الـ descriptor بيقول `Title=ArtCraft OCI`، وفيه مفتاح GPG (`ArtCraft Linux Release Signing Key`، fingerprint `2B76 741B 414A AD6C D33E 6312 13A0 05C0 B9D7 C3ED`)، و`SignatureLookaside` للتحقق. كل الـ 17 تطبيق لها `flatpakref` شغال على `ai.storyteller.<name>`، branch `stable`. الـ Flatpak كمان بيتحدّث مع `flatpak update`، فمش محتاجين نعيد بناء صورة عشان نسخة جديدة. الـ AppImage كبديل لأن flatpak مش موجود في كل تركيب، والـ deb آخر اختيار لأنه بيحط ملفات مش متدارة في `/usr`.
+**Why it needs a pin:** Ubuntu's `firefox` is `1:1snap1-0ubuntu8`, a transitional deb
+whose only job is to install the snap. Mozilla's is `160.0.1~build1` with no epoch.
+Comparing versions alone, Ubuntu wins. So the pin in
+`/etc/apt/preferences.d/mozilla.pref` is what prevents it: Mozilla at priority 1000,
+and Ubuntu's firefox at -1.
 
-**التمن:** التطبيقات دي كلها early alpha أو in development. مفيش واحد منها stable، فمش بنحطها افتراضي في الصورة: المستخدم بيركّبها من المتجر، والمعالجات الافتراضية للصور وSVG وPDF بتتحول لها وقت التركيب بس. الـ AppImage بياخد 1.86 جيجا لو ركّبت الـ 17 كلهم.
+**The files:** the repository, the key and the pin exist twice: in
+`mkosi.sandbox/etc/apt/` (so mkosi's own apt sees them while installing packages) and
+in `mkosi.extra/etc/apt/` (so they stay on the installed machine).
 
-**اللي مش بنعمله:** مش بناخد من مواقع تانية بتعمل "how to install ArtCraft": في نتايج بحث كتير على domains مش بتاعتهم (craftsuite.net، flatpark.org، craftingapps.org، artcraftwiki.com، إلخ). المصدر الوحيد اللي بنثق فيه هو getartcraft.com وgithub.com/storytold.
+**The cost:** we depend on a third-party repository for the default browser. If it
+goes down, updates are delayed, and apt fails rather than installing the snap.
 
----
+## 10. Translation: gettext, and English is the source language
 
-## ١٢. الصورة صغيرة، وكل حاجة تانية في المتجر
+**Decision:** every string the user sees goes through gettext in separate domains,
+English is the msgid, and Arabic is a complete catalog. A language with no catalog
+falls back to English.
 
-**القرار:** اللي بيتشحن في الصورة: GNOME، Firefox، Wine ومحرك الـ recipes، معالج الملفات، المتجر، ومسار التحديث. مفيش غير كده. الآلة الحاسبة، مدير الأرشيف، Tweaks، مدير الإضافات، محرر النصوص، Disks، System Monitor، Sushi، Passwords and Keys، Steam/Proton، Waydroid، LibreOffice، GIMP، Inkscape، Krita، Blender، OBS، VLC، Thunderbird، وتطبيقات ArtCraft: كلهم في `catalog.json` ومش في الصورة.
+**What is not translated, on purpose:** package names, paths, shell commands, and log
+lines. A translated error message carrying a translated path is not searchable.
 
-**ليه:** تلات أسباب، بالترتيب اللي قالهم Eslam: صورة أصغر، تحديثات أخف، وتنزيل أسرع على الاتصال البطيء. الصورة الصغيرة كمان معناها إن تحديث نظام مش بيلمس تطبيقات المستخدم: تطبيق من Flathub بيتحدث لوحده، والتطبيقات من apt بتدخل في نفس snapshot/rollback اللي بنبنيه.
+**The language:** Modern Standard Arabic, simplified, short sentences, no literary
+links. A technical term with a clear Arabic equivalent is translated (kernel, GPU),
+and one with no settled equivalent stays English (checksum, prefix, runtime, recipe).
+The reason: sales in Egypt and the Gulf, Egyptian dialect reads wrong to a Gulf user,
+and Modern Standard reads for both.
 
-**التمن:** أول تشغيل مش فيه آلة حاسبة ولا مدير أرشيف. المستخدم لازم المتجر، والمتجر محتاج إنترنت. عشان كده سايبين في الصورة: الطرفية (المتجر والـ updater بيعيشوا فيها)، وLoupe كمعالج افتراضي للصور لحد ما المتجر يركّب PhotoCraft، و`flatpak` نفسه، وMesa/Vulkan لأن الشل محتاجهم.
-
-**الأرقام:** ٦٧ اسم باكيدج في القوايم التلاتة بعد التقليم، كان ٧٩. ١٢ باكيدج طلعوا (file-roller، gamemode، gnome-calculator، gnome-disk-utility، gnome-shell-extension-manager، gnome-sushi، gnome-system-monitor، gnome-text-editor، gnome-tweaks، mangohud، seahorse، steam-installer) وواحد دخل (flatpak). ده عدد أسماء في القوايم، مش عدد حزم مثبّتة: عدد الحزم المثبّتة بيطلع من `dpkg-query` بعد بناء حقيقي، والبناء لسه ما اتعملش هنا.
-
-**Waydroid:** محجوب بصراحة، مش موعود. مش في أرشيف 26.04، وتعليمات Waydroid نفسها بتحيل على المستودعات الرسمية من Debian 14 وUbuntu 26.10.
-**تصحيح (١٥ ديسمبر ٢٠٢٦): خمسة منهم في الصورة، وده صح.** الآلة الحاسبة، وDisks، ومحرر النصوص، وPasswords and Keys، وGame Mode بقوا جزء من الصورة مش من المتجر. مش لأن حد غيّر رأيه في الحجم، ومش لأن القايمة اتنسيت: `ubuntu-desktop-minimal` بيوصّي بيهم (Recommends)، وapt بيركّب الـ Recommends افتراضيًا، فلما اتحققنا على الحزم المثبّتة (١٨٩٢ حزمة محسوبة من فهارس الأرشيف) لقيناهم موجودين. وسيبناها لأن الهدف ماك: الماك فيه Calculator وDisk Utility وTextEdit وKeychain Access وGame Mode من الأول. تثبيتهم بره بـ pin -1 كان هيخلي الصورة تطابق جملة في ملف بدل ما تطابق المنتج. اللي بيفضل في المتجر هو اللي النظام مش شايله: مدير الأرشيف، وTweaks، ومدير الإضافات، وSystem Monitor، وmangohud، وSteam، والباقي.
-
-**اللي اتغيّر في الملفات:** جملة `mkosi.conf.d/20-packages-desktop.conf` اللي كانت بتقول إن الحاسبة ومدير الأرشيف والت Tweaks ومدير الإضافات وPasswords «كليك واحدة في المتجر» بقت بتقول الصح. والـ Recommends مش مضمون: أي حزمة أوبنتو تزوّد توصية جديدة تدخل الصورة من غير ما حد ياخد باله، فعشان كده فيه pin لـ snapd في `mkosi.sandbox/etc/apt/preferences.d/no-snapd.pref`، لأن القرار ٩ بيقول إنه مش موجود وكان داخل من الباب ده بالظبط (٨٤ ميجا).
-
-**فرق يستاهل التسجيل:** `ubuntu-pro-client` و`ubuntu-report` بيوصلوا الصورة برضه، الأول Depends من `ubuntu-minimal` والتاني Recommends من `ubuntu-desktop-minimal`، وبيتشالوا بعد التركيب بـ `RemovePackages`. يعني مش غايبين، لكن متشالين. الشكل واحد في صورة نهائية، والفرق إن الـ pin بيمنع من الأول والـ RemovePackages بيمسح بعد ما كان — والمسح الصامت ممكن يخبي انحراف جديد، فسايبينه مكتوب هنا.
-
-
----
-
-## ١٣. اختصارات لوحة المفاتيح: بروفايلين، والويندوز هو الافتراضي
-
-**القرار:** في بروفايلين للاختصارات في `/usr/share/zient/keys/profiles`: `windows` (افتراضي) و`mac`. التبديل بـ `zient-keys use mac`، والبروفايل بيتطبق على سطح المكتب (dconf) وعلى تطبيقاتنا (بتقرأ منه وقت التشغيل).
-
-**ليه:** أغلب اللي هيجوا لـ Zient جايين من ويندوز، والاختصار اللي مش موجود هو أول حاجة تتحس. الافتراضي لازم يبقى اللي بيعرفوه، والبديل موجود لمن يريد.
-
-**في بروفايل ويندوز:** `Super+D` سطح المكتب، `Super+E` الملفات، `Super+L` القفل، `Ctrl+Shift+Esc` مراقب النظام، `Super+R` نافذة التشغيل، `Super+Left/Right/Up/Down` ترتيب الشبابيك، و`Ctrl+C/V/X/Z` و`Alt+Tab` و`Alt+F4` و`Print` زي ما هم. البروفايل الماك بيحوّل اختصارات التطبيقات لـ Command، ويسيب اختصارات سطح المكتب على Super لأن تحويلها كان هيخبط في الشل.
-
-**التمن:** `Ctrl+Shift+Esc` بينادي `zient-system-monitor`، وده بيفتح مراقب النظام لو مثبّت، ولو مش مثبّت بيعرضه من المتجر. اختصار بيعمل حاجة أفضل من اختصار صامت.
-
-**تكميل (من Eslam في المحادثة):** البروفايلين كاملين، مش الأساسيات بس. اللي في الويندوز: Super للبحث، Super+D لسطح المكتب، Super+E للملفات، Super+I للإعدادات، Super+L للقفل، Super+R للتشغيل، Super+Tab لعرض المهام، Super+الأسهم للترتيب، Super+Ctrl+الأسهم لتبديل مساحة العمل، Super+رقم لتطبيق مثبّت، Super+P للشاشات، Super+Shift+S لتصوير جزء، Alt+Tab، Alt+F4، Ctrl+Shift+Esc، F2، F5. والماك: Command في مكان Control، وCommand+Space، وCommand+Tab، وCommand+Q/W/N، وCommand+فاصلة، وCommand+`، وCommand+M، وControl+Up.
-
-**والقاعدة اللي بتمنع الوعود الفاضية:** كل اختصار في أي بروفايل إما متطبّق فعلًا أو مكتوب جنبه إنه غير متاح وليه، والقايمة في `unavailable` في ملف البروفايل. `zient-keys check` بيفشل لو اختصار اتعارض مع اختصار تاني في نفس النطاق، أو لو اختصار متاح من غير سبب. الاختبار بيفشل كمان لو بروفايل عرض اختصار على سطح المكتب ومفيش `DESKTOP_BINDINGS` بيوصّله بحاجة.
-
-**اللي غير متاح دلوقتي، وليه:** Super+V لتاريخ الحافظة (GNOME مفيهوش clipboard manager، محتاج امتداد المستوى التاني)، وSuper+X للـ quick links (مفيش حاجة زيها في GNOME)، وSuper+Ctrl+D لمساحة عمل جديدة (GNOME بيعمل المساحات عند الحاجة، وتثبيت الاختصار محتاج workspaces ثابتة)، وSuper+. لإيموجي (مفيش منتقي إيموجي على مستوى النظام، اللي موجود جوه تطبيقات GTK بـ Ctrl+Period)، وCommand+H للإخفاء (مدير نوافذ GNOME بيعمل minimize ومش بيعرف يخفي).
+**Calamares:** it is Qt, so its translation is `.ts`, not `.po`.
 
 ---
 
-## ١٤. القوائم: شريط كامل لتطبيقاتنا، واختصارات للتطبيقات التانية
+## 11. Creative apps: ArtCraft, from a signed OCI remote rather than Flathub
 
-**القرار:** كل تطبيق بتاعنا فيه شريط قوائم بالترتيب الويندوزي: File، Edit، View، Tools، Help، والاختصارات جنب كل بند بتتغير مع البروفايل. التطبيقات اللي مش بتاعتنا (GTK وFlathub وغيرها) مش بنحاول نركّب عليها شريط قوائم مش بتصدّره: بنوصل لنفس الحاجة باختصار لوحة مفاتيح، وبنكتب الاختصار في مكان واحد.
+**Decision:** the store takes ArtCraft apps from their own OCI Flatpak remote
+(`oci+https://getartcraft.com`), the AppImage is the alternative when flatpak is not
+present, and the deb is the last resort.
 
-**ليه:** شريط قوائم مفروض على تطبيق مش متوقعه بيبان مكسور، والقوائم المزروعة بتتشعب مع كل تحديث للتطبيق. الاختصار بيعمل الشغل من غير ما نلمس التطبيق.
+**Why:** it is the most verified path they have: the descriptor says
+`Title=ArtCraft OCI`, carries a GPG key (`ArtCraft Linux Release Signing Key`,
+fingerprint `2B76 741B 414A AD6C D33E 6312 13A0 05C0 B9D7 C3ED`), and a
+`SignatureLookaside` for verification. All 17 apps have a working `flatpakref` on
+`ai.storyteller.<name>`, branch `stable`. Flatpak also updates with `flatpak update`,
+so a new version does not need an image rebuild. The AppImage is the alternative
+because flatpak is not present in every install, and the deb is last because it puts
+unmanaged files in `/usr`.
 
-**التمن:** المستخدم اللي بيدوّر على "File" في تطبيق تالت مش هيلاقيه. عوّضناه بـ `Ctrl+Shift+?` في تطبيقاتنا، وبجدول الاختصارات في الإعدادات.
+**The cost:** these apps are all early alpha or in development. Not one is stable, so
+we do not put them in the image by default: the user installs them from the store,
+and the default handlers for images, SVG and PDF switch to them only at install time.
+The AppImages come to 1.86 GB if you install all 17.
 
-## ١٥. خريطة الطريق: ستة أساسيات، بعدهم بصمات ويندوز وماك
-
-**القرار:** الترتيب في `docs/roadmap.md`. الستة الأول: Preview، ثم الـ Launcher، ثم Notes وReminders، ثم واجهة النسخ الاحتياطي، ثم Screenshot مع OCR، ثم واجهة ربط الموبايل. وبعدهم بصمات ويندوز (Snap Layouts، سجل الحافظة على `Super+V`، مجموعة PowerToys، Task View وAlt+Tab بمعاينة، فتح الوش)، وبعدهم ماك (Stage Manager، وفوق Spotlight وQuick Look وTime Machine اللي في الستة أصلًا).
-
-**اللي مش هنعمله، ومكتوب في الخريطة:** Continuity وHandoff وiMessage وAirDrop مع أجهزة Apple. دول محتاجين أبل نفسها، مش كود ناقص. LocalSend بيغطي نقل الملفات.
-
----
-
-## ١٦. البحث العربي: تفكيك الحروف، مش مطابقة نص
-
-**القرار:** `zient-launcher` بيفكك النص قبل المطابقة: بيشيل التشكيل والتطويل، ويوحّد `أ إ آ ٱ` لـ `ا`، و`ى ئ` لـ `ي`، و`ة` لـ `ه`، و`ؤ` لـ `و`، ويحوّل الأرقام العربية والفارسية لأرقام لاتينية. والنتيجة بتتعرض RTL لو أول حرف قوي عربي.
-
-**ليه:** الناس بتكتب نفس الكلمة بأشكال مختلفة، والبحث اللي بيمطابق النص حرفيًا بيبقى "مش شغال" بالنسبالهم. `الآلة الحاسبة` و`الالة الحاسبة` و`الآله الحاسبه` كلمة واحدة، ومحرك بحث مايعرفهاش كلمة واحدة محرك بحث بايظ. ده السبب اللي خلّى بناء لانشر أحسن من تبنّي واحد.
-
-**التمن:** التفكيك بيوسّع المطابقة، فممكن كلمة تلاقي حاجة مش مقصودة. عوّضناه بالترتيب: التطابق الكامل، بعدين البداية، بعدين بداية كلمة، بعدين أي مكان، بعدين التتابع. والنتيجة الأولى هي اللي بتتفتح بـ Enter.
-
-**الاختصار:** `Super+Space` بيفتح اللانشر في البروفايلين. `Super` لوحده بيسيب GNOME Overview، لأن سحب الاختصار من الشل معناه كسر سلوك المستخدم الحالي.
-
----
-
-## ١٧. الملاحظات والتذكيرات: مخزن محلي واحد، والمزامنة ملفات
-
-**القرار:** ملاحظات وتذكيرات في SQLite محلي (`~/.local/share/zient/notes/notes.db`). مفيش سيرفر ومفيش حساب. المزامنة بين جهازين = تبادل bundle JSON في فولدر (أو ملف ينتقل بأي طريقة). الدمج لكل سجل على حدة: الأحدث `updated` بيكسب، ولو اتساوى، الـ `rev` الأعلى، وبعدهم الـ uuid — فأي جهازين بيوصلوا لنفس النتيجة من غير ما يتكلموا. الحذف tombstone، مش مسح صف.
-
-**ليه:** أي وعد بمزامنة سحابية إحنا مش قادرين نشغّله هنا هو وعد فاضي، ومزامنة بتحل النزاع بالغلط بتضيّع شغل المستخدم. الدمج الحتمي (deterministic) والـ tombstones أرخص وأصدق، وبيشتغلوا أوفلاين.
-
-**التمن:** مفيش مزامنة تلقائية بين الأجهزة. المستخدم لازم يشغّل `zient-notes sync <folder>` (أو export/import). لو حصل تعارض حقيقي (نفس اللحظة، نفس الـ rev)، الـ uuid بيحسم — وده مش "ذكي"، بس متوقّع.
-
-**الربط:** ملاحظة تبقى تذكير (`remind`)، والتذكير بيفضل شايف الملاحظة (`note_uuid`)، والتذكير بيوريك الملاحظة (`note-of`). حذف الملاحظة بيحذف تذكيراتها معاها.
+**What we do not do:** we do not take from other sites that publish "how to install
+ArtCraft": search results land on domains that are not theirs (craftsuite.net,
+flatpark.org, craftingapps.org, artcraftwiki.com, and so on). The only sources we
+trust are getartcraft.com and github.com/storytold.
 
 ---
 
-## ١٨. الشل: بنمد GNOME، مش بنكتب شل من الأول
+## 12. The image is small, and everything else is in the store
 
-**القرار:** ورك ستريم الشل (دوك بشكل ماك وسلوك ويندوز، Snap Layouts، شريط علوي، Mission Control، أزرار النافذة يمين افتراضيًا مع مفتاح للشمال مربوط ببروفايل الاختصارات) بيتبني كامتدادات وإضافات فوق GNOME. مش بنكتب compositor ولا شل من الصفر.
+**Decision:** what ships in the image: GNOME, Firefox, Wine and the recipe engine,
+the file handler, the store, and the update path. Nothing else. Calculator, Archive
+Manager, Tweaks, Extension Manager, Text Editor, Disks, System Monitor, Sushi,
+Passwords and Keys, Steam/Proton, Waydroid, LibreOffice, GIMP, Inkscape, Krita,
+Blender, OBS, VLC, Thunderbird and the ArtCraft apps are all in `catalog.json` and
+not in the image.
 
-**ليه:** شل من الأول معناه سنين شغل: إدخال، إخراج، مدخلات، إمكانية وصول، HiDPI، إعدادات، اختصارات، توافق مع كل تطبيق. GNOME بيدّينا الأساس ده كله، وفوقه تحديثات أمنية من Canonical خمس سنين. إحنا بنضيف اللي ناقص، مش بنعيد اللي شغال.
+**Why:** three reasons, in the order Eslam gave them: a smaller image, lighter
+updates, and a faster download on a slow connection. A small image also means a
+system update does not touch the user's apps: a Flathub app updates itself, and the
+apt apps go into the same snapshot/rollback we are building.
 
-**التمن:** بعض الحاجات مش هتبقى بالظبط زي ويندوز أو ماك، لأنها هتبقى مبنية على قواعد GNOME. Snap Layouts على وجه الخصوص محتاج باتش في mutter أو امتداد بيلعب مع الـ compositor، ومش مضمون بنفس سلاسة ويندوز ١١.
+**The cost:** a first boot has no calculator and no archive manager. The user needs
+the store, and the store needs the internet. That is why these stay in the image: the
+terminal (the store and the updater live in it), Loupe as the default image handler
+until the store installs PhotoCraft, `flatpak` itself, and Mesa/Vulkan because the
+shell needs them.
 
-**الترتيب:** بعد التطبيقات الستة وبصمات ويندوز وماك. مش اتبدأ فيه لسه.
+**The numbers:** 67 package names in the three lists after trimming, from 79. Twelve
+came out (file-roller, gamemode, gnome-calculator, gnome-disk-utility,
+gnome-shell-extension-manager, gnome-sushi, gnome-system-monitor, gnome-text-editor,
+gnome-tweaks, mangohud, seahorse, steam-installer) and one went in (flatpak). That is
+a count of names in the lists, not a count of installed packages: the installed count
+comes out of `dpkg-query` after a real build, and the build has not been done here.
 
----
+**Waydroid:** blocked plainly, not promised. It is not in the 26.04 archive, and
+Waydroid's own instructions point at the official repositories from Debian 14 and
+Ubuntu 26.10.
 
-## ١٩. النسخ الاحتياطي: واجهة على الـ snapshots، مش نظام تاني
+**Correction (15 December 2026): five of them are in the image, and that is right.**
+Calculator, Disks, Text Editor, Passwords and Keys, and Game Mode are now part of the
+image rather than the store. Not because someone changed their mind about size, and
+not because the list was forgotten: `ubuntu-desktop-minimal` Recommends them, and apt
+installs Recommends by default, so when we checked the installed set (1892 packages
+computed from the archive indexes) they were there. We left them because the target
+is Mac: the Mac has Calculator, Disk Utility, TextEdit, Keychain Access and Game Mode
+from the start. Pinning them out with -1 would have made the image match a sentence
+in a file rather than match the product. What stays in the store is what the system
+does not carry: Archive Manager, Tweaks, Extension Manager, System Monitor, mangohud,
+Steam, and the rest.
 
-**القرار:** `zient-backup` واجهة فوق نفس الـ snapshots بتاعة مسار التحديث. الرجوع = نسخة أمان للحالة الحالية، بعدين توجيه grubenv، بعدين إعادة تشغيل. مفيش حذف ومفيش كتابة فوق أي حاجة.
+**What changed in the files:** the sentence in
+`mkosi.conf.d/20-packages-desktop.conf` that said Calculator, Archive Manager,
+Tweaks, Extension Manager and Passwords are "one click in the store" now says the
+truth. And Recommends is not a guarantee: any Ubuntu package that adds a new
+recommendation enters the image without anyone noticing, which is why there is a pin
+for snapd in `mkosi.sandbox/etc/apt/preferences.d/no-snapd.pref`, because decision 9
+says it is not present and it had come in through exactly that door (84 MB).
 
-**ليه:** نظام نسخ احتياطي تاني كان معناه مصدرين للحقيقة، وأول ما يتعارضوا يبقى مين الصح؟ الـ snapshots موجودة أصلًا وقبل كل تحديث، فالمطلوب كان لغة مفهومة وأكشن واحد مؤكد، مش محرك جديد.
-
-**عدّ الملفات اللي اتغيرت:** من أوقات التعديل، مش `btrfs subvolume find-new`. الكلام في الواجهة بيقول كده صراحة، لأن رقم دقيق كذب أخطر من تقدير مفهوم.
-
----
-
-## ٢٠. الـ OCR: tesseract مع العربي، والحدود مكتوبة في الواجهة
-
-**القرار:** `zient-shot` بيستخدم tesseract مع `ara+eng`، والنص بيتنسخ على الحافظة. الأداة بتحذّر لما النص فيه عربي ولاتيني في نفس السطر.
-
-**ليه:** ده اللي متاح في أرشيف أوبنتو، واتقاس: العربي الخالص CER 0.00 على أحجام ١٢–٢٤ بكسل، والترتيب سليم على أربعة أسطر. الحالة اللي بتفشل هي السطر المخلوط (0.35–1.10)، والأرقام الملزوقة بعربي (0.25). `tessdata_best` أحسن شوية في المتوسط (0.159 مقابل 0.212) ومش بيحل المخلوط، فمش مستاهل ١٢ ميجا زيادة في الصورة.
-
-**التمن:** السطر المخلوط مش موثوق، والتحذير بيظهر بعد القراءة مش قبلها. لو النص ضاع بالكامل (عربي اتقرا لاتيني)، مفيش تحذير ممكن، والمستخدم هيشوف بعينه.
-
----
-
-## ٢١. الشل على تلات مستويات، ومفيش امتدادات من الويب
-
-**القرار:** الشغل على تلات مستويات: (١) إعدادات وثيمات وافتراضيات (أيام)، (٢) امتدادات للدوك وSnap Layouts والحركة والضباب والقوايم (أسابيع)، (٣) باتش لـ gnome-shell وmutter للحركة والإيماءات والـ overview والتفاعلات الدقيقة (شهور، وبعد ما الصورة تقلع).
-
-**والقرار الأهم:** أي امتداد نعتمد عليه بيتعمل fork، ويتثبت على GNOME 50، ونحن اللي بنصونه. مش بنعتمد على امتداد بيتثبت من الويب.
-
-**ليه:** تحديث GNOME بيقفل الامتدادات اللي مش متحدّثة، والمستخدم بيصحى على شاشة مكسورة من غير ما يعمل حاجة. ده أسرع طريق نخسر بيه ثقة حد. الـ fork المثبت معناه إن التحديث بتاعنا إحنا اللي بيقرر إمتى يتحرك، مش تحديث GNOME.
-
-**التمن:** شغل صيانة دائم مع كل إصدار GNOME. مقبول، لأنه أرخص من دعم مستخدمين شاشتهم مكسورة.
-
-**والقاعدة عامة، مش على الامتدادات بس:** خد مكتبة موجودة، اعملها fork وعدّل فيها، ده أحسن من مكتبة بنعتمد عليها ومش تحت إيدينا، وأحسن من إني أكتبها من الأول. الـ fork اللي إحنا بنصونه هو الافتراضي. الاستثناء الوحيد: لو المكتبة نفسها غلط في القلب، مش محتاجة تعديل بسيط، فساعتها إعادة الكتابة أرخص من الصيانة. (القاعدة دي جاية من Eslam في المحادثة.)
-
----
-
-## ٢٢. الهاتف: KDE Connect، ومفيش تطبيق من عندنا
-
-**القرار:** النقل هو KDE Connect، واللي بنعمله واجهة (`zient-phone`) فوقه. مفيش تطبيق Zient للهاتف.
-
-**ليه:** KDE Connect موجود، مفتوح، وبيشتغل على أندرويد وiOS، وبيقترن على الشبكة المحلية. تطبيق من عندنا كان معناه كود أندرويد + متجر + تحديثات + مراجعة أمان، مقابل نفس الوظيفة.
-
-**التمن:** التجربة محدودة بما KDE Connect بيعمله، والواجهة بتاعة الهاتف شكلها مش شكل Zient. مقبول: الوظيفة أهم من الشكل هنا.
-
----
-
-## ٢٣. اللغة: الإنجليزي هو الأصل، والعربي بيتولد في الصورة
-
-**القرار (من Eslam في المحادثة):** النظام مش عربي بس. الإنجليزي لغة أولى بجد: كل نص بيبدأ إنجليزي في الكود، والعربي ترجمة جنبه، والـ desktop مش بيتفرض عليه عربي أبدًا. أول تشغيل بيسأل المستخدم عايز أنهي لغة، ومش بيستنتجها من المنطقة. لو المنطقة بتقول عربي، الاختيار بيتحط على العربي مسبقًا، لكن القرار قراره.
-
-**ليه:** السوق اللي بنستهدفه عربي، لكن توزيعة بتظهر عربي لحد ما بيفهمش إنجليزي هي نفس الغلطة بالعكس: بتقصي الناس اللي بتشتغل بالإنجليزي، وده أغلب المطورين وأصحاب الشركات. الاختيار الصريح في أول تشغيل أرخص من تخمين صح مرة وغلط مرة.
-
-**في الكود:**
-- `Locale=en_US.UTF-8` في `mkosi.conf`، فالجهاز بيفتح إنجليزي لحد ما حد يقول غير كده.
-- كل الـ msgids إنجليزي. الاختبار بيفشل لو لقى msgid فيه عربي، يعني نص عربي من غير أصل إنجليزي.
-- الاختبار بيفشل كمان لو لقى عربي في الكود بره `_()`، إلا في تلات ملفات مكتوب فيها إن العربي بيانات مش نص: جدول تفكيك الحروف، الكلمات اللي الحاسبة بتقبلها، واسم اللغة العربية مكتوب بالعربي.
-- `zientfirstrun.suggested_language()` بيقرا الـ timezone ويرجّع `ar` أو `en` للاختيار المسبق بس. مفيش حاجة بتتطبق غير لما المستخدم يدوس Continue.
-- `/etc/locale.gen` فيه `en_US.UTF-8` و`ar_EG.UTF-8`، والـ postinst بيشغّل `locale-gen`. من غير ده، اختيار العربي بيكتب `LANG=ar_EG.UTF-8` والجلسة بتفضل إنجليزي لأن glibc مش لاقي الـ locale.
-
-**التمن:** كل نص جديد لازم يتكتب إنجليزي الأول ويتضاف للكاتالوج العربي، والاختبار بيمسك الاتنين.
+**A difference worth recording:** `ubuntu-pro-client` and `ubuntu-report` also reach
+the image, the first as a Depends of `ubuntu-minimal` and the second as a Recommends
+of `ubuntu-desktop-minimal`, and are removed after install with `RemovePackages`. So
+they are not absent, they are removed. The final image looks the same either way, and
+the difference is that the pin prevents from the start and `RemovePackages` deletes
+after the fact - and a silent deletion can hide a new drift, so it is written down
+here.
 
 ---
 
-## ٢٤. إزالة علامات أوبنتو، والاستثناءات المكتوبة
+## 13. Keyboard shortcuts: two profiles, and Windows is the default
 
-**القرار (من Eslam في المحادثة):** مفيش حاجة المستخدم بيشوفها تقول إن دي أوبنتو من جوه: اسم النظام، و`lsb_release`، وقائمة GRUB، وPlymouth، وشاشة الدخول، وAbout، ورسالة الدخول وسكريبتاتها، والمتجر، ورسايل التحديث، والأيقونات، والخلفيات. و`ubuntu-pro-client` و`ubuntu-report` بيتشالوا من الصورة. ده كمان اللي سياسة Canonical بتطلبه من أي نسخة معدّلة، فمش شكلي.
+**Decision:** there are two shortcut profiles in `/usr/share/zient/keys/profiles`:
+`windows` (default) and `mac`. Switching is `zient-keys use mac`, and the profile
+applies to the desktop (dconf) and to our own apps (which read it at runtime).
 
-**الاستثناءات، وكل واحد ليه سبب:**
-- `ID_LIKE="ubuntu debian"`: باكدجات الطرف التالت وسكريبتات `postinst` بتقراها، وشيلها بيكسر حاجات كتير.
-- `UBUNTU_CODENAME=resolute`: أدوات أوبنتو بتقراها، ومش ظاهرة للمستخدم.
-- `uname -a` بيقول Canonical: إحنا بنشحن kernel أوبنتو الموقّع بقصد (القرار ٣)، والتمن إن الاسم بيبان في `uname`. البديل إننا نبني kernel ونوقّعه بنفسنا، وساعتها الإصلاحات مش من شركة بتصانها.
+**Why:** most people coming to Zient come from Windows, and a shortcut that is not
+there is the first thing felt. The default has to be the one they know, with the
+alternative there for whoever wants it.
 
-**الحارس:** `docs/debranding.md` هي القايمة، و`tests/test_debranding.py` بيفحص كل سطح فيها ويفشل لو العلامة رجعت، ويفشل كمان لو سطح اتضاف للقايمة من غير اختبار.
+**In the Windows profile:** `Super+D` desktop, `Super+E` files, `Super+L` lock,
+`Ctrl+Shift+Esc` System Monitor, `Super+R` the run window, `Super+Left/Right/Up/Down`
+window snapping, and `Ctrl+C/V/X/Z`, `Alt+Tab`, `Alt+F4` and `Print` as they are. The
+Mac profile turns application shortcuts into Command and leaves desktop shortcuts on
+Super, because converting them would collide with the shell.
+
+**The cost:** `Ctrl+Shift+Esc` calls `zient-system-monitor`, which opens System
+Monitor if it is installed, and offers it from the store if it is not. A shortcut
+that does something beats a silent shortcut.
+
+**Addendum (from Eslam in conversation):** both profiles are complete, not just the
+essentials. In Windows: Super for search, Super+D for the desktop, Super+E for files,
+Super+I for Settings, Super+L to lock, Super+R to run, Super+Tab for task view,
+Super+arrows to snap, Super+Ctrl+arrows to switch workspace, Super+number for a
+pinned app, Super+P for displays, Super+Shift+S to capture a region, Alt+Tab, Alt+F4,
+Ctrl+Shift+Esc, F2, F5. And Mac: Command where Control was, Command+Space,
+Command+Tab, Command+Q/W/N, Command+comma, Command+backtick, Command+M, Control+Up.
+
+**And the rule that prevents empty promises:** every shortcut in any profile is
+either really applied or written down as unavailable with the reason, and the list is
+in `unavailable` in the profile file. `zient-keys check` fails if a shortcut collides
+with another in the same scope, or if a shortcut is available with no reason. The
+test also fails if a profile advertises a desktop shortcut and no `DESKTOP_BINDINGS`
+connects it to something.
+
+**What is unavailable right now, and why:** Super+V for clipboard history (GNOME has
+no clipboard manager; it needs a level-2 extension), Super+X for quick links (nothing
+like it in GNOME), Super+Ctrl+D for a new workspace (GNOME creates workspaces on
+demand, and pinning the shortcut needs fixed workspaces), Super+. for emoji (there is
+no system-wide emoji picker; what exists inside GTK apps is Ctrl+Period), and
+Command+H to hide (GNOME's window manager minimises and does not know how to hide).
 
 ---
 
-## ٢٥. قاعدة الخطوات: أي مهمة أغلى عندنا من ويندوز وماك عيب
+## 14. Menus: a full menu bar for our apps, shortcuts for everyone else's
 
-**القرار (من Eslam في المحادثة):** المستخدم مش المفروض يحس بفرق، والمفروض يلاقي
-الحاجة أسهل. عشرين مهمة يومية اتجرّدت في `docs/steps-audit.md` بأرقام خطوات
-ويندوز ١١ وماك وZient، وكل صف مكتوب جنبه ملف Zient اللي بينفّذ المهمة.
+**Decision:** every app of ours has a menu bar in the Windows order: File, Edit, View,
+Tools, Help, with the shortcut next to each item, changing with the profile. For apps
+that are not ours (GTK, Flathub and the rest) we do not try to bolt on a menu bar they
+do not export: we reach the same thing with a keyboard shortcut, and the shortcut is
+written down in one place.
 
-**القاعدة:** أي مهمة خطواتها عندنا أكتر من الاتنين تبقى عيب ليه اسم وترتيب في
-الشغل، مش تفضيل. الأرقام بتتحدّث لما المسار يتغير، والأرقام اللي مش متأكد منها
-مكتوب جنبها إنها كده.
+**Why:** a menu bar forced onto an app that does not expect one looks broken, and
+injected menus fork with every app update. A shortcut does the work without touching
+the app.
 
-**اللي طلع دلوقتي:** استرجاع ملف اتمسح (٥ خطوات عندنا مقابل ٤ و٣)، ومفيش مسار
-لتغيير المتصفح الافتراضي، ومفيش إعداد طابعات، والخلفية محتاجة تطبيق.
+**The cost:** a user looking for "File" in a third-party app will not find it. We
+made up for it with `Ctrl+Shift+?` in our apps, and with the shortcut table in
+Settings.
+
+## 15. Roadmap: six essentials, then the Windows and Mac fingerprints
+
+**Decision:** the order is in `docs/roadmap.md`. The first six: Preview, then the
+Launcher, then Notes and Reminders, then the backup interface, then Screenshot with
+OCR, then the phone link interface. After them the Windows fingerprints (Snap
+Layouts, clipboard history on `Super+V`, the PowerToys set, Task View and Alt+Tab with
+previews, face unlock), then Mac (Stage Manager, on top of Spotlight, Quick Look and
+Time Machine which are already in the six).
+
+**What we will not do, written in the roadmap:** Continuity, Handoff, iMessage and
+AirDrop with Apple devices. Those need Apple itself, not code we are missing.
+LocalSend covers moving files.
 
 ---
 
-## ٢٦. تجربة الإقلاع: شاشة واحدة، ومعيارها قابل للقياس
+## 16. Arabic search: letter normalisation, not text matching
 
-**القرار (من Eslam في المحادثة):** الإقلاع والدخول والقفل يتعاملوا كشاشة واحدة
-بتتحول، مش تلات برامج. العلامة في النص بخط رفيع تحتها ومن غير أي نص تقني، وتسليم
-بتلاشي وشاشة دخول بنفس الخلفية، ودخول بصورة المستخدم وكلمة سر أو PIN أو بصمة
-حسب الهاردوير، وقفل بساعة كبيرة وإشعارات وتصرف واحد، وتبديل مستخدمين من غير خروج.
+**Decision:** `zient-launcher` normalises the text before matching: it strips
+diacritics and kashida, folds the hamza forms of alef to bare alef, alef maqsura and
+yaa-hamza to yaa, taa marbuta to haa, and waw-hamza to waw, and converts Arabic-Indic
+and Persian digits to Latin digits. The result list is displayed RTL when the first
+strong character is Arabic.
 
-**معيار القبول:** مفيش فلاش أسود ومفيش تغيير في الدقة بين أي مرحلتين، من الـ
-firmware لحد سطح المكتب. ده مكتوب في `docs/boot-experience.md` ومتكرر في
-`docs/roadmap.md` قبل المستوى التالت من الشل.
+**Why:** people write the same word in different shapes, and a search that matches the
+text literally is "not working" as far as they are concerned. The word for
+"calculator" written with the hamza, without it, and with taa marbuta for haa is one
+word, and a search engine that does not know that is a broken search engine. That is
+the reason building a launcher beat adopting one.
 
-**ليه ده معيار مش ذوق:** الفلاش الأسود هو اللي بيخلي النظام يحس إنه متجمّع من حتت.
-الشخص مابيسميهوش، بس بيحس بيه كل مرة بيفتح الجهاز.
+**The cost:** normalisation widens the match, so a word can find something unintended.
+We made up for it with ordering: exact match, then prefix, then word start, then
+anywhere, then subsequence. And the first result is what Enter opens.
 
-**اللي غير متاح ومكتوب:** قارئ الوشوش مش في GNOME (howdy محتاج PAM وكاميرا IR ومش
-في الصورة)، وPIN مش في واجهة GDM العادية. الاتنين مكتوبين في `docs/boot-experience.md`
-بدل ما نوعد بيهم.
+**The shortcut:** `Super+Space` opens the launcher in both profiles. `Super` alone
+leaves the GNOME Overview, because taking the shortcut off the shell means breaking
+the behaviour a current user has.
 
-## ٢٧. مفيش fork لـ mutter: الضبابية بامتداد مثبّت بنصونه
+---
 
-**القرار:** mutter 50.1 و gnome-shell 50.1 يفضلوا بتوع أوبنتو زي ما هما. الضبابية
-ورا النوافذ بتيجي من Blur my Shell v78، متثبّت في الصورة بالنسخة والهاش
-(`extensions/blur-my-shell.pin.json`)، ومتظبّط بـ dconf افتراضي، ومفتاح إيقافه
-`zient-blur`. التفاصيل في `docs/blur.md`. و`docs/compositor.md` (خطة باتش
-للكومبوزيتور) بتتأجل بموجب القرار ده، مش بتتنفّذ.
+## 17. Notes and reminders: one local store, and sync is files
 
-**ليه:** GNOME 50 ماعندهاش ضبابية خلفية بأي شكل: mutter 50 فيه عقدة ضبابية في
-نسخته من Clutter ومفيش أي حاجة بتنادي عليها، والشل بيستخدم `Shell.BlurEffect` في
-مكان واحد بس (شاشة القفل، `js/ui/unlockDialog.js`). الطريق الوحيد على ٤٦.٠٤
-من غير fork هو امتداد بيحط actor ضبابية تحت كل نافذة وينزّل شفافية محتواها.
-الـ fork معناه rebase دايم على كل point release لمتر (50.7 لوحدها سبع نقط في نفس
-الفرع)، مقابل نفس الشكل بالظبط. والباتش الرسمي بتاع فوق اللي بيعمل الحاجة دي
-(!5071) كان ٢١ ملف و+١٢٧١ سطر، ولسه محتاج سياسة occlusion وdamage لكل نافذة،
-وفوق مش هيقبله أصلًا. (مصادر: `gitlab.gnome.org/GNOME/mutter/-/merge_requests/5071`،
-`.../mutter/-/tree/50.1`، `.../gnome-shell/-/tree/gnome-50`.)
+**Decision:** notes and reminders in a local SQLite database
+(`~/.local/share/zient/notes/notes.db`). No server and no account. Syncing between two
+machines = exchanging a JSON bundle in a folder (or a file moved any way you like).
+The merge is per record: the newer `updated` wins, and on a tie the higher `rev`, then
+the uuid - so any two machines reach the same result without talking. A deletion is a
+tombstone, not a deleted row.
 
-**التمن:** امتداد مش API مستقر. GNOME 51 شال `Shell.GLSLEffect` وكسر كل امتداد
-بيعتمد عليه لحد ما اتظبط. فإحنا بنصون الـ fork، وبنعمل تشيك ليست مع كل تحديث
-للشل، وبنقيس الأداء قبل ما نعلن أي رقم. والضبابية عمرها ما هتكون نضيفة زي ضبابية
-كومبوزيتور حقيقية.
+**Why:** any promise of cloud sync we cannot run here is an empty promise, and a sync
+that resolves a conflict wrongly loses the user's work. Deterministic merging and
+tombstones are cheaper and more honest, and they work offline.
 
-**اللي بيتغيّر القرار:** لو المنتج بقى عايز ضبابية خلف النوافذ حتى لو الشل اتغيّر
-بعدين، فساعتها القرار كومبوزيتور مش GNOME. بروتوكول `ext-background-effect-v1`
-اللي نزل في 51 مش بديل للامتداد: هو للتطبيقات اللي بتطلب الضبابية لنفسها، والشل
-ولا معظم التطبيقات مش بتطلبه، وGTK 4.23.3 بتبعت region فاضي يعني "مش عايزة
-ضبابية" (gtk#8344).
+**The cost:** no automatic sync between machines. The user has to run
+`zient-notes sync <folder>` (or export/import). If a real conflict happens (same
+moment, same rev), the uuid decides - which is not "smart", but is predictable.
 
-## ٢٨. الحرس اللي ما يقدرش يقرا اللي بيقيسه بيفشل، مش بيطبع "unknown" ويكمّل
+**The link:** a note can become a reminder (`remind`), and the reminder keeps seeing
+its note (`note_uuid`), and the reminder shows you the note (`note-of`). Deleting the
+note deletes its reminders with it.
 
-**القرار:** أي فحص في السكربتات بياخد قيمته من ملف أو من أداة: لو القراءة رجعت
-فاضية، البناء بيقف (`die`). ممنوع `|| true` بعد قراءة، وممنوع تحوط الفحص بـ
-`if [ -f ... ]` من غير ما فشل الاستخراج نفسه يوقف البناء، وممنوع قيمة افتراضية
-زي `unknown` أو `0` معناها "مقدرتش أقرا". وكل فحص بيطبع اللي قراه في اللوج على
-سطر واحد، عشان القيمة تبقى مرئية للي بيقرا اللوج مش مستخبية في المقارنة.
+---
 
-**ليه:** فحص النواة في `iso/build-iso-chassis.sh` كان بياخد نسخة الكيرنل من
-`/casper/vmlinuz` بـ `grep -a`. الكيرنل مضغوط، فالـ grep كان بيرجع فاضي،
-والسكربت كان بيطبع `chassis kernel: unknown` ويكمّل. يعني المقارنة اللي الفحص
-موجود عشانها ما حصلتش ولا مرة في يوم كامل من التشغيل. الصورة كانت بتتبني بكيرنل
-7.0.0-30 (كيرنل الـ chassis) وموديولات 7.0.0-48 بس، فالجلسة الحية ما كانتش تقدر
-تحمّل `nls_iso8859-1` (فماونت الـ ESP الـ vfat فشل بـ exit 32) ولا `9p` (فمشاركة
-التصوير فشلت)، والتركيب مات في ١١ ثانية عند `unpackfs`. حرس بيطبع "unknown"
-ويكمّل أسوأ من مفيش حرس: بيطمّن إن اللي خايفين منه مش بيحصل.
+## 18. The shell: we extend GNOME, we do not write a shell from scratch
 
-**الفحوص التانية من نفس النوع** (اتفحصوا كلهم في نفس اليوم):
+**Decision:** the shell workstream (a dock with the Mac shape and Windows behaviour,
+Snap Layouts, a top bar, Mission Control, window buttons on the right by default with
+a switch to the left tied to the shortcut profile) is built as extensions and add-ons
+on top of GNOME. We do not write a compositor and we do not write a shell from
+scratch.
 
-| الموضع | المشكلة | الحالة |
+**Why:** a shell from scratch means years of work: input, output, devices,
+accessibility, HiDPI, settings, shortcuts, compatibility with every app. GNOME gives
+us all of that, plus five years of Canonical's security updates on top. We add what is
+missing; we do not redo what works.
+
+**The cost:** some things will not be exactly like Windows or Mac, because they will be
+built on GNOME's rules. Snap Layouts in particular needs a patch in mutter or an
+extension that plays with the compositor, and is not guaranteed to feel as smooth as
+Windows 11.
+
+**The order:** after the six apps and the Windows and Mac fingerprints. Not started
+yet.
+
+---
+
+## 19. Backup: an interface over the snapshots, not a second system
+
+**Decision:** `zient-backup` is an interface over the same snapshots the update path
+uses. Going back = a safety copy of the current state, then pointing grubenv, then a
+restart. No deletion and nothing written over.
+
+**Why:** a second backup system would mean two sources of truth, and the first time
+they disagree, which one is right? The snapshots already exist and are taken before
+every update, so what was needed was understandable language and one confirmed action,
+not a new engine.
+
+**Counting the changed files:** from modification times, not from
+`btrfs subvolume find-new`. The interface says so plainly, because an exact number that
+lies is more dangerous than a stated estimate.
+
+---
+
+## 20. OCR: tesseract with Arabic, and the limits written into the interface
+
+**Decision:** `zient-shot` uses tesseract with `ara+eng`, and the text is copied to the
+clipboard. The tool warns when the text contains Arabic and Latin on the same line.
+
+**Why:** this is what the Ubuntu archive has, and it was measured: pure Arabic at CER
+0.00 at sizes 12-24 px, and the order is right across four lines. What fails is the
+mixed line (0.35-1.10), and digits glued to Arabic (0.25). `tessdata_best` is a little
+better on average (0.159 against 0.212) and does not solve the mixed case, so it is not
+worth 12 MB more in the image.
+
+**The cost:** the mixed line is not reliable, and the warning appears after the read,
+not before it. If the text is lost entirely (Arabic read as Latin), no warning is
+possible, and the user sees it with their own eyes.
+
+---
+
+## 21. The shell in three levels, and no extensions from the web
+
+**Decision:** the work has three levels: (1) settings, themes and defaults (days), (2)
+extensions for the dock, Snap Layouts, motion, blur and menus (weeks), (3) patches to
+gnome-shell and mutter for motion, gestures, the overview and the micro-interactions
+(months, and after the image boots).
+
+**And the most important decision:** any extension we depend on is forked, pinned to
+GNOME 50, and maintained by us. We do not depend on an extension installed from the
+web.
+
+**Why:** a GNOME update switches off extensions that are not updated, and the user
+wakes up to a broken screen having done nothing. That is the fastest way to lose
+someone's trust. A pinned fork means our own update decides when it moves, not GNOME's.
+
+**The cost:** permanent maintenance work with every GNOME release. Acceptable, because
+it is cheaper than supporting users whose screen is broken.
+
+**And the rule is general, not just about extensions:** take an existing library, fork
+it and change it - that beats a library we depend on that is not in our hands, and it
+beats writing it from scratch. A fork we maintain is the default. The only exception:
+if the library is wrong at the core, not in need of a small change, then rewriting is
+cheaper than maintaining. (This rule comes from Eslam in conversation.)
+
+---
+
+## 22. Phone: KDE Connect, and no app of our own
+
+**Decision:** the transport is KDE Connect, and what we make is an interface
+(`zient-phone`) on top of it. There is no Zient phone app.
+
+**Why:** KDE Connect exists, is open, runs on Android and iOS, and pairs over the local
+network. An app of our own would have meant Android code + a store + updates + a
+security review, for the same function.
+
+**The cost:** the experience is limited to what KDE Connect does, and the phone app
+does not look like Zient. Acceptable: function matters more than looks here.
+
+---
+
+## 23. Language: English is the original, and Arabic is built in the image
+
+**Decision (from Eslam in conversation):** the system is not Arabic-only. English is
+genuinely the first language: every string starts English in the code, Arabic is a
+translation beside it, and the desktop is never forced into Arabic. The first run asks
+the user which language they want, and does not infer it from the region. If the region
+says Arabic, the choice is preselected on Arabic, but the decision is theirs.
+
+**Why:** the market we are aiming at is Arabic, but a distribution that comes up in
+Arabic to someone who does not read English is the same mistake the other way round: it
+shuts out the people who work in English, which is most developers and company owners.
+An explicit choice at first run is cheaper than guessing right once and wrong once.
+
+**In the code:**
+- `Locale=en_US.UTF-8` in `mkosi.conf`, so the machine comes up in English until
+  someone says otherwise.
+- Every msgid is English. The test fails if it finds a msgid containing Arabic, meaning
+  an Arabic string with no English original.
+- The test also fails if it finds Arabic in the code outside `_()`, except in three
+  files that state the Arabic is data rather than a string: the letter normalisation
+  table, the words the calculator accepts, and the Arabic language's own name written
+  in Arabic.
+- `zientfirstrun.suggested_language()` reads the timezone and returns `ar` or `en` for
+  the preselection only. Nothing is applied until the user presses Continue.
+- `/etc/locale.gen` has `en_US.UTF-8` and `ar_EG.UTF-8`, and the postinst runs
+  `locale-gen`. Without that, choosing Arabic writes `LANG=ar_EG.UTF-8` and the session
+  stays English because glibc cannot find the locale.
+
+**The cost:** every new string has to be written in English first and added to the
+Arabic catalog, and the test catches both.
+
+---
+
+## 24. Removing Ubuntu's marks, and the exceptions written down
+
+**Decision (from Eslam in conversation):** nothing the user sees says this is Ubuntu
+inside: the system name, `lsb_release`, the GRUB menu, Plymouth, the login screen,
+About, the login message and its scripts, the store, the update messages, the icons and
+the wallpapers. And `ubuntu-pro-client` and `ubuntu-report` are removed from the image.
+That is also what Canonical's policy requires of any modified copy, so it is not
+cosmetic.
+
+**The exceptions, each with a reason:**
+- `ID_LIKE="ubuntu debian"`: third-party packages and `postinst` scripts read it, and
+  removing it breaks a lot.
+- `UBUNTU_CODENAME=resolute`: Ubuntu tools read it, and it is not visible to the user.
+- `uname -a` says Canonical: we ship Ubuntu's signed kernel on purpose (decision 3), and
+  the cost is that the name shows in `uname`. The alternative is building and signing a
+  kernel ourselves, and then the fixes are not from a company that maintains them.
+
+**The guard:** `docs/debranding.md` is the list, and `tests/test_debranding.py` checks
+every surface in it and fails if the mark comes back, and also fails if a surface is
+added to the list with no test.
+
+---
+
+## 25. The step rule: any task costing us more than Windows and Mac is a defect
+
+**Decision (from Eslam in conversation):** the user should not feel a difference, and
+should find things easier. Twenty everyday tasks were audited in `docs/steps-audit.md`
+with step counts for Windows 11, Mac and Zient, and every row names the Zient file that
+performs the task.
+
+**The rule:** any task where we have more steps than both of them is a defect with a
+name and a place in the queue, not a preference. The numbers are updated when the path
+changes, and numbers I am not sure of say so next to them.
+
+**What came out right now:** restoring a deleted file (5 steps for us against 4 and 3),
+no path to change the default browser, no printer setup, and the wallpaper needing an
+app.
+
+---
+
+## 26. The boot experience: one screen, and a measurable standard
+
+**Decision (from Eslam in conversation):** boot, login and lock are treated as one
+screen that changes, not three programs. The mark in the centre with a thin line under
+it and no technical text, a handover with a fade and a login screen with the same
+background, a login with the user's picture and a password or PIN or fingerprint
+depending on the hardware, a lock with a large clock and notifications and one gesture,
+and user switching without logging out.
+
+**The acceptance standard:** no black flash and no resolution change between any two
+stages, from firmware to the desktop. That is written in `docs/boot-experience.md` and
+repeated in `docs/roadmap.md` before the third level of shell work.
+
+**Why this is a standard rather than taste:** the black flash is what makes a system
+feel assembled from parts. A person cannot name it, but feels it every time they open
+the machine.
+
+**What is unavailable and written down:** face unlock is not in GNOME (howdy needs PAM
+and an IR camera and is not in the image), and PIN is not in GDM's ordinary interface.
+Both are written in `docs/boot-experience.md` instead of being promised.
+
+## 27. No mutter fork: blur comes from a pinned extension we maintain
+
+**Decision:** mutter 50.1 and gnome-shell 50.1 stay Ubuntu's as they are. Blur behind
+windows comes from Blur my Shell v78, pinned in the image by version and hash
+(`extensions/blur-my-shell.pin.json`), set with a dconf default, with `zient-blur` as
+the off switch. Details in `docs/blur.md`. And `docs/compositor.md` (a compositor patch
+plan) is deferred by this decision, not implemented.
+
+**Why:** GNOME 50 has no background blur at all: mutter 50 has a blur node in its copy
+of Clutter and nothing calls it, and the shell uses `Shell.BlurEffect` in one place only
+(the lock screen, `js/ui/unlockDialog.js`). The only route on 46.04 without a fork is an
+extension that puts a blur actor under every window and lowers its content's opacity.
+The fork means a permanent rebase on every mutter point release (50.7 alone is seven
+points on the same branch), for exactly the same look. Upstream's own patch that does
+this (!5071) was 21 files and +1271 lines, still needs an occlusion and damage policy
+per window, and upstream will not accept it anyway. (Sources:
+`gitlab.gnome.org/GNOME/mutter/-/merge_requests/5071`, `.../mutter/-/tree/50.1`,
+`.../gnome-shell/-/tree/gnome-50`.)
+
+**The cost:** an extension is not a stable API. GNOME 51 removed `Shell.GLSLEffect` and
+broke every extension that depended on it until they were fixed. So we maintain the
+fork, we keep a checklist with every shell update, and we measure performance before
+announcing any number. And the blur will never be as clean as real compositor blur.
+
+**What would change the decision:** if the product ends up wanting blur behind windows
+even if the shell changes later, then the decision is a compositor rather than GNOME.
+The `ext-background-effect-v1` protocol that landed in 51 is not a substitute for the
+extension: it is for apps that ask for blur themselves, and neither the shell nor most
+apps ask for it, and GTK 4.23.3 sends an empty region, meaning "no blur wanted"
+(gtk#8344).
+
+## 28. A guard that cannot read what it measures fails, it does not print "unknown" and carry on
+
+**Decision:** every check in the scripts takes its value from a file or a tool: if the
+read comes back empty, the build stops (`die`). No `|| true` after a read, no wrapping a
+check in `if [ -f ... ]` without the extraction's own failure stopping the build, and no
+default value like `unknown` or `0` meaning "I could not read it". And every check
+prints what it read in the log on one line, so the value is visible to whoever reads the
+log rather than hidden inside the comparison.
+
+**Why:** the kernel check in `iso/build-iso-chassis.sh` took the kernel version from
+`/casper/vmlinuz` with `grep -a`. The kernel is compressed, so the grep came back empty,
+and the script printed `chassis kernel: unknown` and carried on. Which means the
+comparison the check existed for never happened in a full day of runs. The image was
+built with kernel 7.0.0-30 (the chassis kernel) and modules 7.0.0-48 only, so the live
+session could not load `nls_iso8859-1` (so mounting the vfat ESP failed with exit 32) or
+`9p` (so the capture share failed), and the install died in 11 seconds at `unpackfs`. A
+guard that prints "unknown" and carries on is worse than no guard: it reassures you that
+the thing you were afraid of is not happening.
+
+**The other checks of the same kind** (all inspected the same day):
+
+| Location | Problem | State |
 |---|---|---|
-| `iso/build-iso-chassis.sh:141` | استخراج `vmlinuz` بـ `\|\| true`، وكل فحص النواة جوه `if [ -f ... ]`، فلو الاستخراج فشل الفحص كله بيتشال والبناء بينجح | لسه |
-| `iso/ci/install-proof.sh:114` | لو `sha256sum` فشل، `sum` بتبقى فاضية، والمقارنة `"" = ""` بتعتبر الفريم مكرر وبتمسحه، يعني بتضيّع دليل | لسه |
-| `iso/build-iso-chassis.sh:124` | لو ملف الـ SHA256SUMS ما نزّلش، بيطبع WARNING والـ ISO بيتشحن من غير تحقق | لسه، ومحتاج قرار |
-| `tools/ci-publish.sh:110` | `git commit` فاشل لأي سبب بيطبع "nothing changed to publish" ويخرج بـ 0 | لسه |
-| `tools/build-image.sh:32`، `iso/build-iso.sh:68` | العكس: بيقف لو مقدرش يقرا نسخة mkosi، وبيقف لو مفيش كيرنل في الشجرة | تمام |
+| `iso/build-iso-chassis.sh:141` | extracts `vmlinuz` with `\|\| true`, and the whole kernel check sits inside `if [ -f ... ]`, so if the extraction fails the entire check is skipped and the build succeeds | Still open |
+| `iso/ci/install-proof.sh:114` | if `sha256sum` fails, `sum` is empty, and the comparison `"" = ""` treats the frame as a duplicate and deletes it, which loses evidence | Still open |
+| `iso/build-iso-chassis.sh:124` | if the SHA256SUMS file did not download, it prints a WARNING and the ISO ships unverified | Still open, and needs a decision |
+| `tools/ci-publish.sh:110` | a `git commit` that fails for any reason prints "nothing changed to publish" and exits 0 | Still open |
+| `tools/build-image.sh:32`, `iso/build-iso.sh:68` | the opposite: they stop if they cannot read the mkosi version, and stop if there is no kernel in the tree | Fine |
 
-**اللي بيتغيّر القرار:** لو فحص بقى بياخد قيمته من الشبكة بس (زي SHA256SUMS)
-والبناء محتاج يشتغل أوفلاين، فساعتها الفشل لازم يبقى صريح ومكتوب في `status.md`
-كـ "اتبنى من غير تحقق"، مش WARNING في لوج طويل حد يقدر يفوته.
+**What would change the decision:** if a check ends up taking its value from the network
+only (like SHA256SUMS) and the build has to run offline, then the failure has to be
+explicit and written into `status.md` as "built without verification", not a WARNING in
+a long log that someone can miss.

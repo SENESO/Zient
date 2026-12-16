@@ -1,58 +1,64 @@
-# لما النظام يقع
+# When the system falls over
 
-تلات حاجات، والتالتة هي الأهم:
+Three things, and the third is the important one:
 
-## ١. شاشة باللغة اللي الشخص بيفهمها
+## 1. A screen in the language the person understands
 
-جملة واحدة تقول إيه اللي حصل، وكود قصير ينقله للدعم. مش شاشة نص نواة.
+One sentence saying what happened, and a short code they can give to support. Not
+a kernel text screen.
 
-الكود في الحالة دي `ZIENT-BOOT-2`، ومعناه: الجهاز مكملش التشغيل مرتين ورجع
-لنسخة قديمة. الجملة: "هذا الجهاز لم يكمل التشغيل مرتين، فرجع إلى الحالة التي كان
-عليها قبل آخر تغيير." واللي بعده: "أي شيء حُفظ بعد هذه اللحظة غير موجود هنا.
-الملفات لا تزال على القرص ويمكن نسخها."
+The code in this case is `ZIENT-BOOT-2`, and it means: the machine did not finish
+starting twice and went back to an older copy. The sentence: "This machine did not
+finish starting twice, so it went back to the way it was before the last change."
+And after it: "Anything saved after that point is not here. Your files are still
+on the disk and can be copied."
 
-## ٢. السجل بيتحفظ، ومش بيتبعت غير بموافقة
+## 2. The log is kept, and is never sent without approval
 
-السجل بيتجمع في `/var/lib/zient/bootguard/` وفي journal النظام. مفيش إرسال تلقائي
-لأي مكان. لما الإرسال يبقى موجود، هيبقى بزر "أرسل التقرير" وبيوري الكود قبل ما يبعت.
+The log is collected in `/var/lib/zient/bootguard/` and in the system journal.
+Nothing is sent anywhere automatically. When sending exists, it will be a "send
+the report" button that shows the code before it sends.
 
-## ٣. الإقلاع بيعالج نفسه
+## 3. Boot repairs itself
 
-`zient-bootguard` بيعد محاولات الإقلاع:
+`zient-bootguard` counts boot attempts:
 
-- `start` بيتنفّذ بدري في كل إقلاع وبيزوّد العدّاد.
-- `ok` بيتنفّذ لما سطح المكتب يظهر، وبيصفّر العدّاد.
-- عند المحاولة التانية اللي مش بتوصل لسطح المكتب، بينادي
-  `zient-rollback use --latest`، فالجهاز بيرجع لآخر نسخة سليمة، وبيتكتب
-  `rolled-back.json` اللي الجلسة بتعرضه مرة واحدة.
+- `start` runs early in every boot and increments the counter.
+- `ok` runs when the desktop appears, and resets the counter.
+- On the second attempt that does not reach the desktop, it calls
+  `zient-rollback use --latest`, so the machine goes back to the last good copy,
+  and writes `rolled-back.json`, which the session shows once.
 
-محدش محتاج يدور على safe mode.
+Nobody has to hunt for safe mode.
 
-## اللي اتجرب هنا
+## What was exercised here
 
-`tests/test_bootguard.py` بيشغّل السكريبت على root مزيف وبيتأكد من:
+`tests/test_bootguard.py` runs the script against a fake root and confirms:
 
-| الحالة | النتيجة |
+| State | Result |
 |---|---|
-| محاولة واحدة فاشلة | العدّاد ١، مفيش استرجاع |
-| محاولتين فاشلتين | استرجاع واحد بالظبط، `use --latest` |
-| الملاحظة | فيها الكود، وجملة فيها "مرتين"، وجملة عن الملفات اللي على القرص |
-| إقلاع سليم | العدّاد بيرجع صفر |
-| محاولة تالتة بعد استرجاع | استرجاع تاني (الحالة اتغيرت، فدي محاولة جديدة) |
-| الاسترجاع نفسه بيفشل | الخطأ بيظهر، والعدّاد بيفضل زي ما هو |
-| `status` | بيطبع الملاحظة |
-| `--dry-run` | مفيش أي كتابة |
+| One failed attempt | Counter 1, no rollback |
+| Two failed attempts | Exactly one rollback, `use --latest` |
+| The notice | Contains the code, a sentence containing "twice", and a sentence about the files on disk |
+| A healthy boot | The counter goes back to zero |
+| A third attempt after a rollback | Another rollback (the state changed, so it is a new attempt) |
+| The rollback itself fails | The error shows, and the counter stays as it was |
+| `status` | Prints the notice |
+| `--dry-run` | Nothing is written |
 
-## اللي محتاج جهاز حقيقي، ومش هيتقال إنه متأكد قبل كده
+## What needs a real machine, and will not be called confirmed before that
 
-1. **إن العدّاد بيتنفّذ فعلًا قبل أي حاجة ممكن تتعلّق.** الخدمة `Before=sysinit.target`،
-   لكن جهاز بيهنج في الـ initramfs مش هيشوفها خالص. الحل الحقيقي إن العدّاد يبقى في
-   الـ initramfs أو في GRUB نفسه، وده شغل لسه ما اتعملش.
-2. **إن الاسترجاع بيرجع لنسخة بتقلع فعلًا.** السكريبت بيكتب `zient_default` في
-   grubenv؛ إن الـ snapshot نفسه مكسور، فده استرجاع لنقطة مكسورة.
-3. **إن الملاحظة بتظهر مرة واحدة بس** في الجلسة، وده بيتظبط في واجهة النسخ الاحتياطي.
-4. **إن مفيش فلاش أو تغيير دقة** بين شاشة الانهيار وشاشة الدخول، زي معيار
-   `docs/boot-experience.md`.
+1. **That the counter really runs before anything can hang.** The unit is
+   `Before=sysinit.target`, but a machine that hangs in the initramfs will never
+   see it. The real fix is for the counter to live in the initramfs or in GRUB
+   itself, and that work is not done.
+2. **That the rollback returns to a copy that boots.** The script writes
+   `zient_default` into grubenv; if the snapshot itself is broken, that is a
+   rollback to a broken point.
+3. **That the notice appears only once** in the session, which is handled in the
+   backup interface.
+4. **That there is no flash or resolution change** between the crash screen and
+   the login screen, per the standard in `docs/boot-experience.md`.
 
-الخدمتين `zient-bootguard.service` و`zient-bootguard-ok.service` في الصورة
-ومتفعّلين من الـ postinst، لكنهم ما اشتغلوش على نظامد حقيقي ولا مرة.
+The two units `zient-bootguard.service` and `zient-bootguard-ok.service` are in the
+image and enabled from the postinst, but they have never run on a real systemd.

@@ -308,19 +308,19 @@ class TheStylesheet(unittest.TestCase):
 class TheDocument(unittest.TestCase):
     def test_the_document_covers_what_it_must(self):
         doc = DOC.read_text(encoding="utf-8")
-        for section in ("المادة", "الحركة", "ميزانية الأداء", "الوضع الليلي",
-                        "فين الشل مش قادر", "شكله رخيص", "الحراس"):
+        for section in ("Material:", "Motion:", "performance budget", "Dark and light",
+                        "Where the shell cannot follow", "it looks cheap", "The guards"):
             self.assertIn(section, doc)
 
     def test_the_unverified_numbers_are_marked_unverified(self):
         doc = DOC.read_text(encoding="utf-8")
-        self.assertIn("مش متأكد", doc)
-        self.assertGreaterEqual(doc.count("مش متأكد"), 4)
+        self.assertIn("Not confirmed", doc)
+        self.assertGreaterEqual(doc.count("Not confirmed"), 4)
 
     def test_it_names_what_the_shell_cannot_do_and_what_it_costs(self):
         doc = DOC.read_text(encoding="utf-8")
         self.assertIn("mutter", doc)
-        self.assertIn("المستوى التالت", doc)
+        self.assertIn("level-3", doc)
 
 
 if __name__ == "__main__":

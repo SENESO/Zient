@@ -1,53 +1,62 @@
-# الإقلاع والدخول والقفل: الشاشة الواحدة
+# Boot, login and lock: the single screen
 
-الفكرة كلها في سطر: الشخص لازم يشوف **شاشة واحدة** بتتحول، مش تلات برامج بتتبادل
-المكان. ده اللي ماك بيعمله وويندوز مابيعملوش.
+The whole idea is one line: a person should see **one screen** that changes, not
+three programs swapping places. That is what Mac does and Windows does not.
 
-## المراحل
+## The stages
 
-| المرحلة | اللي بيحصل | الملف |
+| Stage | What happens | File |
 |---|---|---|
-| GRUB | قايمة Zient، خلفية داكنة، مفيش نص تقني | `usr/share/zient/boot/grub.cfg` |
-| Plymouth | العلامة في النص، وخط رفيع بيتنفس تحتها، **مفيش أي نص** | `usr/share/plymouth/themes/zient/` |
-| تسليم للدخول | نفس الخلفية، ونفس الدقة، وتلاشي ناعم | `etc/gdm3/greeter.dconf-defaults` |
-| الدخول | صورة المستخدم، خلفية مموّهة، كلمة سر أو PIN أو بصمة | GDM + `fprintd` |
-| القفل | ساعة كبيرة، إشعارات، تصرف واحد للفتح | `org.gnome.desktop.screensaver` |
-| تبديل المستخدمين | من غير ما حد يخرج | GDM، مفعّل |
+| GRUB | Zient menu, dark background, no technical text | `usr/share/zient/boot/grub.cfg` |
+| Plymouth | The mark in the centre, a thin line breathing under it, **no text at all** | `usr/share/plymouth/themes/zient/` |
+| Handover to login | The same background, the same resolution, a soft fade | `etc/gdm3/greeter.dconf-defaults` |
+| Login | User picture, blurred background, password or PIN or fingerprint | GDM + `fprintd` |
+| Lock | Large clock, notifications, one gesture to open | `org.gnome.desktop.screensaver` |
+| User switching | Without logging anyone out | GDM, enabled |
 
-## معيار القبول، وهو المهم
+## The acceptance test, which is the point
 
-**مفيش فلاش أسود ومفيش تغيير في الدقة بين أي مرحلتين، من الـ firmware لحد سطح
-المكتب.**
+**No black flash and no resolution change between any two stages, from firmware to
+the desktop.**
 
-ده مش تفضيل جمالي. الفلاش الأسود هو اللي بيخلي النظام يحس إنه متجمّع من حتت،
-والشخص مابيعرفش يسميه، بس بيحس بيه كل مرة بيفتح الجهاز.
+That is not an aesthetic preference. The black flash is what makes a system feel
+assembled from parts, and a person cannot name it, but feels it every time they
+open the machine.
 
-## اللي متعمل
+## What is done
 
-- Plymouth: العلامة في النص، والخط الرفيع تحتها، ومفيش نص. `zient.script` مابينادي
-  أي دالة نص خالص.
-- GRUB: `GRUB_GFXMODE=1920x1080,auto` و`GRUB_GFXPAYLOAD_LINUX=keep`، فالنواة
-  بتكمل بنفس الوضع اللي GRUB اختاره، وده اللي بيمنع الفلاش.
-- شاشة الدخول: نفس ملف الخلفية ونفس اللون ونفس اللوجو اللي سطح المكتب بيستخدمهم،
-  ونفس طقم الأيقونات والمؤشرات والخط (`etc/gdm3/greeter.dconf-defaults`).
-- إعدادات GDM نفسها في `etc/gdm3/custom.conf`: Wayland مكتوب صريح بدل ما يتورّث،
-  ودخول تلقائي مقفول، وTCP مقفول، وroot مش مسموح في شاشة الاختيار.
-- البصمة: `fprintd` في الصورة، وGDM بيستخدمها لو الجهاز فيه قارئ.
-- القفل: خلفية واحدة، ساعة كبيرة، إشعارات، تصرف واحد للفتح.
-- تبديل المستخدمين: `disable-user-switching` سايب على `false`.
+- Plymouth: the mark in the centre, the thin line under it, and no text.
+  `zient.script` calls no text function at all.
+- GRUB: `GRUB_GFXMODE=1920x1080,auto` and `GRUB_GFXPAYLOAD_LINUX=keep`, so the
+  kernel continues in the mode GRUB chose, and that is what prevents the flash.
+- Login screen: the same background file, the same colour and the same logo the
+  desktop uses, and the same icon set, cursors and font
+  (`etc/gdm3/greeter.dconf-defaults`).
+- GDM's own settings in `etc/gdm3/custom.conf`: Wayland written explicitly rather
+  than inherited, automatic login off, TCP off, and root not allowed on the
+  chooser.
+- Fingerprint: `fprintd` in the image, and GDM uses it when the machine has a
+  reader.
+- Lock: one background, a large clock, notifications, one gesture to open.
+- User switching: `disable-user-switching` left at `false`.
 
-## اللي لسه
+## What is still missing
 
-- **الوجه:** GNOME مالوش قارئ وشوش. `howdy` بيشتغل بـ PAM وبكاميرا IR، ومش في
-  الصورة. مكتوب هنا إنه غير متاح بدل ما نوعد بيه.
-- **اللوجو على شاشة الدخول:** اتظبط على العلامة من غير لوحة، لأن خلفية الشاشة
-  غامقة. اللي لسه محتاج جهاز حقيقي هو إن الشاشة نفسها بتفتح بالشكل ده.
-- **PIN:** GDM بيدعمه في إعدادات الشركات، مش في الواجهة العادية. لحد ما يتظبط،
-  الموجود: كلمة السر والبصمة.
-- **التلاشي بين Plymouth وGDM:** ده بيتظبط بـ `plymouth-quit-wait` وترتيب
-  `gdm.service`، ولسه ما اتجربش على جهاز حقيقي. ده أول حاجة تتأكد في أول إقلاع.
+- **Face unlock:** GNOME has no face reader. `howdy` works through PAM with an IR
+  camera, and it is not in the image. This says it is unavailable rather than
+  promising it.
+- **The logo on the login screen:** set to the mark without a plate, because the
+  screen background is dark. What still needs a real machine is whether the screen
+  itself opens like this.
+- **PIN:** GDM supports it in enterprise configuration, not in the normal
+  interface. Until that is sorted, what exists is the password and the
+  fingerprint.
+- **The fade between Plymouth and GDM:** set with `plymouth-quit-wait` and the
+  ordering of `gdm.service`, and not tried on a real machine yet. That is the
+  first thing to confirm on the first boot.
 
-## فين ده من الخطة
+## Where this sits in the plan
 
-قبل المستوى التالت من الشل (الباتشات في gnome-shell وmutter)، لأن تجربة الإقلاع
-هي أول حاجة الشخص بيشوفها وآخر حاجة بيقدر يسامح عليها.
+Before the third level of shell work (the patches in gnome-shell and mutter),
+because the boot experience is the first thing a person sees and the last thing
+they will forgive.

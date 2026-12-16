@@ -1,43 +1,48 @@
-# مفيش لينكس في وش المستخدم
+# No Linux in the user's face
 
-المعيار: الشخص مش المفروض يحس إنه على لينكس. الإحساس المطلوب: صقل ماك، وألفة
-ويندوز. الملف ده قواعد، وتحتها اختبار بيفشل لو القاعدة اتكسرت.
+The standard: a person should not feel they are on Linux. The feeling wanted: Mac
+polish, Windows familiarity. This file is rules, and underneath them a test that
+fails if a rule is broken.
 
-## القواعد
+## The rules
 
-1. **مفيش كلمة تقنية في أي نص بيشوفه المستخدم.** لا اسم باكدج، ولا مسار ملف إعداد،
-   ولا أمر شل، ولا `sudo`، ولا `root`، ولا `permission denied`، ولا `dconf`، ولا
-   `gsettings`، ولا اسم امتداد GNOME، ولا أي كلمة محتاجة قاموس.
-2. **كل رسالة خطأ جملة واحدة عادية:** إيه اللي حصل، والنظام بيعمل إيه دلوقتي، وزرار
-   واحد على الأكثر. مفيش stack trace، مفيش exit code، مفيش سجل على الشاشة.
-3. **مفيش مسار بيحتاج طرفية.** أي حاجة محتاجة طرفية النهارده ليها واجهة، أو مكتوبة
-   في `docs/steps-audit.md` كعيب.
-4. **مفيش نافذة بشكل الأدوات الافتراضي.** كل نافذة بتاعتنا شكل واحد، وترتيب أزرار
-   واحد، وكلام عادي.
-5. **مفيش حاجة تفضح الأساس:** لا علامة أوبنتو، ولا نافذة مدير حزم، ولا نص GRUB،
-   ولا رسايل init، ولا نص بديل لـ plymouth. القايمة الكاملة في `docs/debranding.md`.
+1. **No technical word in any text the user sees.** No package name, no config file
+   path, no shell command, no `sudo`, no `root`, no `permission denied`, no
+   `dconf`, no `gsettings`, no GNOME extension name, and no word that needs a
+   dictionary.
+2. **Every error message is one plain sentence:** what happened, what the system is
+   doing now, and one button at most. No stack trace, no exit code, no log on the
+   screen.
+3. **No path needs a terminal.** Anything that needs a terminal today either has an
+   interface, or is written into `docs/steps-audit.md` as a defect.
+4. **No window in the default toolkit's shape.** Every window of ours has one
+   shape, one button order, and plain words.
+5. **Nothing that gives away the base:** no Ubuntu mark, no package manager window,
+   no GRUB text, no init messages, and no text fallback for plymouth. The full list
+   is in `docs/debranding.md`.
 
-## الحاجات اللي بناخدها من ويندوز وماك بالقصد
+## What we take from Windows and Mac on purpose
 
-| الحاجة | من مين | عندنا |
+| Thing | From | Ours |
 |---|---|---|
-| أزرار النافذة شمال | ويندوز | `button-layout='close,minimize,maximize:'` |
-| Super لوحده يفتح القائمة | ويندوز | لانشر Zient |
-| Super+D وSuper+E وSuper+L | ويندوز | موجودين |
-| Alt+Tab وAlt+F4 | ويندوز | موجودين |
-| Ctrl+Shift+Esc لمراقب النظام | ويندوز | موجود |
-| Alt+Shift وSuper+Space لتبديل اللغة | ويندوز | الاتنين مربوطين |
-| Cmd+Space للبحث | ماك | لانشر Zient |
-| Cmd+Q وCmd+W وCmd+N وCmd+comma | ماك | في بروفايل ماك |
-| Cmd+Tab وCmd+` للتبديل | ماك | موجودين |
-| البحث الفوري في الإعدادات | ماك | بحث GNOME |
-| معاينة سريعة بالمسافة | ماك | Zient Preview |
-| مجلد بيت، سلة، سطح مكتب | الاتنين | نفس الشكل |
-| شاشة واحدة من الإقلاع للدخول | ماك | `docs/boot-experience.md` |
+| Window buttons on the left | Windows | `button-layout='close,minimize,maximize:'` |
+| Super alone opens the menu | Windows | Zient launcher |
+| Super+D, Super+E and Super+L | Windows | Present |
+| Alt+Tab and Alt+F4 | Windows | Present |
+| Ctrl+Shift+Esc for System Monitor | Windows | Present |
+| Alt+Shift and Super+Space to switch language | Windows | Both bound |
+| Cmd+Space for search | Mac | Zient launcher |
+| Cmd+Q, Cmd+W, Cmd+N, Cmd+comma | Mac | In the Mac profile |
+| Cmd+Tab and Cmd+backtick to switch | Mac | Present |
+| Instant search in Settings | Mac | GNOME search |
+| Quick preview with Space | Mac | Zient Preview |
+| Home folder, trash, desktop | Both | The same shape |
+| One screen from boot to login | Mac | `docs/boot-experience.md` |
 
-## اللي بيتفحص
+## What is checked
 
-`tests/test_plain_language.py` بيفحص كل نص في الكاتالوجات العربية، وكل ملف
-`.desktop`، وكل وصف في المتجر، وبيفشل لو لقى كلمة من القايمة المحظورة. الكلمة
-الوحيدة اللي بتعدي هي اسم أمر بتاعنا (`zient-store` وغيره)، لأن الشخص اللي بيستخدم
-الطرفية إحنا اللي بناديله، مش العكس.
+`tests/test_plain_language.py` checks every string in the Arabic catalogs, every
+`.desktop` file, and every store description, and fails if it finds a word from the
+blocked list. The only word that gets through is the name of a command of ours
+(`zient-store` and the like), because the person using the terminal is us calling
+it, not the other way round.

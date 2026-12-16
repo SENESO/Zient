@@ -1,79 +1,87 @@
-# الباتش بتاع الكومبوزيتور: ضبابية ورا نوافذ غيرنا
+# The compositor patch: blur behind other people's windows
 
-> **متأجل بقرار.** القرار ٢٧ في `docs/decisions.md` رفض الـ fork بتاع mutter:
-> الضبابية بتتشحن بامتداد مثبّت (Blur my Shell v78، `docs/blur.md`). الملف ده
-> محفوظ كخطة لو القرار اتغيّر، ومش بيتنفّذ ولا بيوصف اللي في الصورة.
+> **Deferred by decision.** Decision 27 in `docs/decisions.md` rejected forking
+> mutter: blur ships as a pinned extension (Blur my Shell v78, `docs/blur.md`).
+> This file is kept as a plan in case the decision changes, and it is neither
+> implemented nor a description of what is in the image.
 
-ده الملف اللي بيتكتب قبل الكود. الغرض: ضبابية حقيقية ورا محتوى النافذة، وrim
-بيتحرك مع حرف النافذة وهي بتتحرك. الشل الحالي مابيعملش ده.
+This is the file written before the code. The purpose: real blur behind a window's
+content, and a rim that moves with the window edge as it moves. The current shell
+does not do that.
 
-## اللي موجود النهارده، بالتحقق
+## What exists today, verified
 
-- **mutter مالوش ضبابية لكل نافذة.** الـ `MetaWindowActor` بيركّب محتوى النافذة
-  (`MetaShapedTexture`) وبيرسمه؛ مفيش pass ضبابية في `meta-window-actor.c`
-  (فرع `gnome-50`، اتقرا ١٣ ديسمبر ٢٠٢٦: الدوال الموجودة `meta_window_actor_sync_actor_geometry`
-  و`meta_window_actor_paint_to_content`، ومفيش أي حاجة ضبابية).
-- **الضبابية اللي إحنا بنشوفها في GNOME في الـ overview بتاعة الشل**، مش mutter:
-  `shell_blur_effect_new()` في `src/shell-blur-effect.c` في gnome-shell، وبتتطبّق
-  على actor في الشل بس.
-- يعني الضبابية اللي عايزينها مش موجودة في أي مكان نقدر نستخدمه، ولازم تتكتب.
+- **mutter has no per-window blur.** `MetaWindowActor` composes the window content
+  (`MetaShapedTexture`) and paints it; there is no blur pass in
+  `meta-window-actor.c` (branch `gnome-50`, read 13 December 2026: the functions
+  present are `meta_window_actor_sync_actor_geometry` and
+  `meta_window_actor_paint_to_content`, and nothing blurring).
+- **The blur we see in GNOME is in the shell's overview**, not in mutter:
+  `shell_blur_effect_new()` in `src/shell-blur-effect.c` in gnome-shell, applied
+  to a shell actor only.
+- Which means the blur we want does not exist anywhere we can use, and has to be
+  written.
 
-## الباتش بيلامس إيه
+## What the patch touches
 
-| الملف | التغيير |
+| File | Change |
 |---|---|
-| `src/compositor/meta-window-actor.c` | إضافة pass ضبابية في `paint` قبل رسم الـ `MetaShapedTexture`، وتخزين النتيجة في texture مخزّن |
-| `src/compositor/meta-surface-actor.c` | توفير الـ region اللي هيتضبب (الحواف المستديرة) والـ damage |
-| `src/compositor/shaders/` | shader جديد: ضبابية بمقاسين + تقليل تشبع + rim |
-| `src/meta/settings` | مفتاح واحد `zient-blur-mode` (full / reduced / off) بيتقرا من الـ ladder |
+| `src/compositor/meta-window-actor.c` | Add a blur pass in `paint` before drawing the `MetaShapedTexture`, and store the result in a cached texture |
+| `src/compositor/meta-surface-actor.c` | Provide the region to be blurred (the rounded edges) and the damage |
+| `src/compositor/shaders/` | A new shader: two-scale blur + desaturation + rim |
+| `src/meta/settings` | One key `zient-blur-mode` (full / reduced / off), read from the ladder |
 
-مش بنلمس الشل، ولا بنعمل fork ليه، عشان التحديث يبقى على ملفات mutter بس.
+We do not touch the shell, and we do not fork it, so updating means touching
+mutter's files only.
 
-## الكلفة في الميزانية
+## The cost against the budget
 
-- **ذاكرة:** texture مخزّن لكل نافذة مضببة، بنصف الدقة: نافذة ١٩٢٠×١٠٨٠ = ٤.٢
-  ميجا. الحد في `docs/design-language.md` ٢٤ ميجا لكل نافذة، فنافذة واحدة أو
-  اتنين مش مشكلة، وعشرين نافذة مشكلة — عشان كده الضبابية للنافذة النشطة واللي
-  تحتها بس.
-- **GPU:** pass واحد لكل نافذة مضببة، وبس لما الـ damage بيتغير. نافذة ساكنة =
-  صفر شغل.
-- **مش بنقبل:** ضبابية النافذة وهي بتتحرك بسرعة (كل فريم pass جديد). في الحركة
-  بنستخدم الـ texture المخزّن، والفرق مش باين.
+- **Memory:** one cached texture per blurred window, at half resolution: a
+  1920x1080 window is 4.2 MB. The limit in `docs/design-language.md` is 24 MB per
+  window, so one or two windows is fine and twenty is a problem - which is why
+  blur is for the active window and the one under it only.
+- **GPU:** one pass per blurred window, and only when the damage changes. A
+  still window = zero work.
+- **What we do not accept:** blurring a window while it moves fast (a new pass
+  every frame). In motion we use the cached texture, and the difference is not
+  visible.
 
-## الدرجات لما الباتش مش موجود
+## The grades when the patch is not there
 
-الباتش مش هيبقى على كل جهاز: أي حد يشغّل نواة mutter بتاعة أوبنتو، أو نسخة GNOME
-جديدة قبل ما نعمل rebase، هيشتغل من غيره. ساعتها:
+The patch will not be on every machine: anyone running Ubuntu's mutter, or a new
+GNOME release before we rebase, runs without it. Then:
 
-| الحالة | الشكل |
+| State | Look |
 |---|---|
-| الباتش موجود، GPU قوي | زجاج كامل: ضبابية + rim متحرك |
-| الباتش موجود، GPU ضعيف | ضبابية بنصف الدقة، rim ثابت |
-| الباتش مش موجود | **أسطحنا بالزجاج الكامل من GTK CSS**، ونوافذ غيرنا بتاخد تعبئة شفافة مسطحة |
-| ولا حاجة | معتم، نظيف، مفيش أي كسر |
+| Patch present, strong GPU | Full glass: blur + a moving rim |
+| Patch present, weak GPU | Half-resolution blur, static rim |
+| Patch absent | **Our own surfaces are full glass from GTK CSS**, and other people's windows get a flat translucent fill |
+| Neither | Opaque, clean, nothing broken |
 
-**القاعدة:** مفيش حالة واحدة شكلها مكسور. اللي بيغيب هو العمق بس.
+**The rule:** not one state looks broken. What goes missing is depth only.
 
-## إزاي بنحافظ عليه مع كل إصدار GNOME
+## How we keep it across GNOME releases
 
-1. الـ fork مثبّت على tag محدد (GNOME 50 / mutter 50.x)، زي القرار ٢١.
-2. الـ patch ملف واحد في `repo/mutter/` على شكل سلسلة `git format-patch`، عشان
-   الـ rebase يبقى واضح.
-3. مهمة CI بتبني الـ fork وتشغّل كومبوزيتور headless وتتأكد إنه بيقلع وينزل نافذة.
-4. لو الـ rebase فشل، الصورة بتتبني بـ mutter الأصلي، والشكل بينزل درجة. مفيش
-   بناء بيفشل عشان الباتش.
+1. The fork is pinned to a specific tag (GNOME 50 / mutter 50.x), as decision 21
+   says.
+2. The patch is one file in `repo/mutter/` as a `git format-patch` series, so the
+   rebase is legible.
+3. A CI job builds the fork, runs a headless compositor, and confirms it starts
+   and puts up a window.
+4. If the rebase fails, the image builds with stock mutter, and the look drops a
+   grade. No build fails because of the patch.
 
-## اللي مش هنقدر نأكده قبل اللابتوب
+## What we cannot confirm before the laptop
 
-- إن الضبابية بتشتغل على كارت مدمج بسرعة كافية. الأرقام في جدول الميزانية
-  مكتوب عليها "مش متأكد" لحد ما تتقاس.
-- إن مفيش tearing أو تأخير في الحركة مع الباتش.
-- إن shim وSecure Boot مش متأثرين — mutter مش موقّع، فمفيش علاقة، لكن ده هيتأكد
-  في أول إقلاع.
+- That blur runs fast enough on integrated graphics. The numbers in the budget
+  table are marked "not confirmed" until they are measured.
+- That there is no tearing or motion delay with the patch.
+- That shim and Secure Boot are unaffected - mutter is not signed, so there is no
+  relationship, but that will be confirmed on the first boot.
 
-## الترتيب
+## The order
 
-1. أسطحنا بالمادة (شغال: `tools/theme-build.py`).
-2. الباتش: shader + pass على `MetaWindowActor` + مفتاح الإعداد.
-3. الـ rim المتحرك في نفس الـ pass.
-4. الـ rebase الآلي + مهمة CI.
+1. Our own surfaces with the material (working: `tools/theme-build.py`).
+2. The patch: shader + pass on `MetaWindowActor` + the settings key.
+3. The moving rim in the same pass.
+4. The automatic rebase + the CI job.

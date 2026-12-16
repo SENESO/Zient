@@ -87,7 +87,6 @@ ARABIC_IS_DATA = {
     "usr/lib/zient/text/zienttext.py": "the folding table that makes Arabic search work",
     "usr/lib/zient/launcher/zientlauncher.py": "the words a calculator accepts as 'in'",
     "usr/lib/zient/firstrun/zientfirstrun.py": "the name of Arabic, written in Arabic",
-    "usr/lib/zient/store/zientstore.py": "a docstring example of a search term",
 }
 
 

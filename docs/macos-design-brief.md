@@ -1,19 +1,23 @@
 # Zient: implementable design brief from macOS 27 Golden Gate and Windows 11
 
-> **النسخة المرجعية (محدّثة ١٣ ديسمبر ٢٠٢٦):** الملف ده كان عنوانه "macOS Tahoe 26"
-> في المرفق الأصلي، والقسم ٠ فيه من الأول بيصحّح نفسه ويقول إن macOS بقى **27
-> Golden Gate**. العنوان اتظبط هنا، والمحتوى زي ما هو.
+> **Reference version (updated 13 December 2026):** this file was titled "macOS
+> Tahoe 26" in the original attachment, and section 0 corrects itself from the start
+> and says macOS is now **27 Golden Gate**. The title is fixed here, and the content
+> is unchanged.
 >
-> **النسخة الحالية من macOS:** 27 Golden Gate **27.2.1**، صدرت ٩ نوفمبر ٢٠٢٦
-> ([Apple](https://support.apple.com/en-us/109033))، و**27.3** في مرحلة الـ release
-> candidate من ٧ ديسمبر ٢٠٢٦ ([MacRumors](https://www.macrumors.com/2026/12/07/macos-golden-gate-27-3-rc/)).
+> **The current version of macOS:** 27 Golden Gate **27.2.1**, released 9 November
+> 2026 ([Apple](https://support.apple.com/en-us/109033)), with **27.3** at release
+> candidate since 7 December 2026
+> ([MacRumors](https://www.macrumors.com/2026/12/07/macos-golden-gate-27-3-rc/)).
 >
-> **الفرق البصري الوحيد بين Tahoe وGolden Gate اللي بنقله، في سطر:** Golden Gate
-> بيسيب Liquid Glass وبيصحّحه: سلايدر شفافية عام للزجاج، ونصف قطر النافذة رجع من
-> ٢٦ لـ ١٦، واللون رجع لأيقونات الشريط الجانبي ([The Verge](https://www.theverge.com/tech/943695/apple-wwdc-2026-macos-27-macbook-mac-announcement-features)،
-> و[قياسات bremer-media](https://notes.bremer-media.com/macos/corner-radius-sizes.html))؛
-> و27.3 نفسها ماجاتش بحاجة بصرية على مستوى النظام: عمودي التبويب وDark Mode متكيّف
-> في Safari، وSiri أقدر، وLive Activities على الديسكتوب ([MacRumors](https://www.macrumors.com/2026/12/07/macos-golden-gate-27-3-rc/)).
+> **The one visual difference between Tahoe and Golden Gate that we carry, in one
+> line:** Golden Gate keeps Liquid Glass and corrects it: one global transparency
+> slider for the glass, the window radius back from 26 to 16, and colour back in the
+> sidebar icons ([The Verge](https://www.theverge.com/tech/943695/apple-wwdc-2026-macos-27-macbook-mac-announcement-features),
+> and [bremer-media's measurements](https://notes.bremer-media.com/macos/corner-radius-sizes.html));
+> and 27.3 itself brought nothing visual at system level: vertical tabs and adaptive
+> Dark Mode in Safari, a more capable Siri, and Live Activities on the desktop
+> ([MacRumors](https://www.macrumors.com/2026/12/07/macos-golden-gate-27-3-rc/)).
 
 Compiled 13 December 2026. Every claim about a vendor carries its URL. Where the vendor publishes no number, I say so and give the measured value with the source of the measurement. Nothing invented is presented as a vendor spec.
 

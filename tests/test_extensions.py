@@ -235,7 +235,7 @@ class TheDoc(unittest.TestCase):
         body = DOC.read_text(encoding="utf-8")
         self.assertIn("zient-blur off", body)
         self.assertIn("Tweaks", body)
-        self.assertIn("مفيش رقم frames", body)
+        self.assertIn("no frame number", body)
         self.assertIn("blur-my-shell.pin.json", body)
 
 

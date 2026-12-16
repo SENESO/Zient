@@ -48,7 +48,7 @@ still not read: this is the actions behind it, which is what a menu needs to
 work.
 
 The bar's height stays whatever the shell theme sets. The study asks for 24px
-(`macos-study.md` §5.3, tagged `[ح]`, our judgement); changing it changes every
+(`macos-study.md` §5.3, tagged `[J]`, our judgement); changing it changes every
 status item's padding, so it is a change to make against a photograph, not
 before one.
 

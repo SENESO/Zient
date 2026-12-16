@@ -1,9 +1,11 @@
-# تطبيقات اتجرّبت واترفضت
+# Apps that were tried and rejected
 
-القاعدة: التطبيق اللي صفحته مش متاحة أو معرّفه مش متأكد منه مايدخلش الفهرس. بيتكتب
-هنا بالسبب، عشان اللي بعده مايعيدش نفس البحث.
+The rule: an app whose page is not reachable or whose identifier is not confirmed
+does not go into the catalog. It is written here with the reason, so the next person
+does not repeat the same search.
 
-**مفيش صفوف لسه.** أول محاولة لملء الأقسام الناقصة فشلت في الاستعلام عن Flathub،
-لكن السبب كان طريقة النداء من الشل مش الـ API: إعادة النداء بنفس المعرّفات رجّعت
-بيانات صالحة (Telegram، GCompris، Signal في ٢٠٢٦-١٢-١٣). فالملء لسه شغل مطلوب،
-ومفيش تطبيق اترفض لحد الآن.
+**No rows yet.** The first attempt to fill the missing sections failed on the
+Flathub query, but the cause was the shell call rather than the API: repeating the
+call with the same identifiers returned valid data (Telegram, GCompris, Signal on
+2026-12-13). So the filling is still outstanding work, and no app has been rejected
+so far.

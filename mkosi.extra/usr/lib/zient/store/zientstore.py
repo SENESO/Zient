@@ -108,7 +108,7 @@ def search(catalog, term):
 
     The words searched are the name, the id, the old category, the summary and
     the keywords someone might type, in English or Arabic, folded so that
-    "محرر" and "محرّر" are the same word.
+    a word typed with or without its shadda is the same word.
     """
     text = _text_module()
     words = [word for word in text.fold(term or "").split() if word]

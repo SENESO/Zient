@@ -1,460 +1,504 @@
-# لغة التصميم: مادة، حركة، وميزانية أداء
+# Design language: material, motion, and a performance budget
 
-المعيار: نظام غني، ومايبانش رخيص. ده فوق عدد الميزات.
+The standard: a rich system that does not look cheap. That comes before the feature
+count.
 
-## ١. المادة: زجاج، مش شفافية
+## 1. Material: glass, not transparency
 
-| العنصر | القيمة | ملاحظة |
+| Element | Value | Note |
 |---|---|---|
-| تعتيم السطح | ٦٢٪ للطبقة العليا، ٧٤٪ للطبقة اللي تحتها | الطبقات: نافذة فوق شريط جانبي فوق كارت |
-| ضبابية الخلفية | ٢٤px في الوضع الكامل، ١٢px في المخفّض | بتتحسب مرة واحدة لكل سطح، مش كل فريم |
-| تقليل التشبع | ١٢٪ | عشان اللون اللي ورا ما يصرخش |
-| حرف الضوء (rim) | ١px، أبيض بـ ١٨٪ نهارًا و١٤٪ ليلًا | على الحرف اللي جاي من ناحية الضوء بس |
-| الوهج الداخلي | ظل داخلي ١px بلون السطح المرفوع | بيدي إحساس بالسُمك |
-| الحواف | ١٢px للنوافذ، ١٠px للكروت، ٨px للأزرار، ٦px للعناصر الصغيرة | مفيش استثناء |
-| الظل | ملوّن بلون المحتوى، مش رمادي: `shadow: 0 8px 24px rgba(accent, 0.18)` | الظل الرمادي هو أول حاجة بتفضح التصميم |
+| Surface opacity | 62% for the top layer, 74% for the layer under it | Layers: window over sidebar over card |
+| Background blur | 24px in the full mode, 12px in the reduced one | Computed once per surface, not every frame |
+| Desaturation | 12% | So the colour behind does not shout |
+| Rim light | 1px, white at 18% by day and 14% at night | Only on the edge facing the light |
+| Inner glow | A 1px inner shadow in the raised surface's colour | Gives a sense of thickness |
+| Radii | 12px for windows, 10px for cards, 8px for buttons, 6px for small items | No exceptions |
+| Shadow | Tinted with the content's colour, not grey: `shadow: 0 8px 24px rgba(accent, 0.18)` | A grey shadow is the first thing that gives a design away |
 
-**الترتيب اللي بيخلق العمق:** خلفية المكتب (ضبابية، ٧٤٪) ← النافذة (٦٢٪ + rim) ← الكارت
-(سطح مرفوع، بلا شفافية) ← العنصر التفاعلي (تعبئة خفيفة). كل طبقة بتزوّد السطوع ٤٪
-مش أكتر.
+**The order that creates depth:** the desktop background (blurred, 74%) -> the window
+(62% + rim) -> the card (raised surface, no transparency) -> the interactive element
+(light fill). Each layer raises brightness by 4% and no more.
 
-## ٢. الحركة: نابض، مش خط مستقيم
+## 2. Motion: spring, not a straight line
 
-| الحركة | القيمة |
+| Motion | Value |
 |---|---|
-| فتح نافذة | scale من 0.94 + fade، نابض `cubic-bezier(0.2, 0.9, 0.2, 1)`، ٢٢٠ms |
-| إغلاق | scale إلى 0.97 + fade، ١٤٠ms |
-| تكبير أيقونة الدوك | ١.٢٥× تحت المؤشر، بتراجع نابض ١٨٠ms |
-| رفع الكارت | ٢px لفوق + ظل أعمق، ١٢٠ms |
-| ضغط الزرار | scale 0.97، ٩٠ms |
-| لوحة بتتحرك | انزلاق من الحرف ٨px + fade، ١٨٠ms |
-| تبديل صفحة | fade + ٤px انزلاق، ١٦٠ms |
+| Window open | scale from 0.94 + fade, springy `cubic-bezier(0.2, 0.9, 0.2, 1)`, 220ms |
+| Close | scale to 0.97 + fade, 140ms |
+| Dock icon magnification | 1.25x under the pointer, with a springy settle, 180ms |
+| Card lift | 2px up + a deeper shadow, 120ms |
+| Button press | scale 0.97, 90ms |
+| Panel appearing | slides 8px from the edge + fade, 180ms |
+| Page switch | fade + 4px slide, 160ms |
 
-**قاعدة:** مفيش `linear`، ومفيش حركة أطول من ٢٥٠ms، ومفيش حركة لحاجة مش ظاهرة.
+**Rule:** no `linear`, no motion longer than 250ms, and no motion for something that
+is not visible.
 
-## ٣. ميزانية الأداء
+## 3. The performance budget
 
-| الرقم | الحد | متأكد منه؟ |
+| Number | Limit | Confirmed? |
 |---|---|---|
-| معالج خامل على سطح مكتب ثابت | ≤ ١٪ | **مش متأكد** — محتاج اللابتوب |
-| GPU خامل على سطح مكتب ثابت | ≤ ٢٪ | **مش متأكد** |
-| إعادة رسم سطح ثابت | صفر إعادة رسم مستمرة | اتأكد في الكود: الضبابية بتتحسب عند التغيير بس |
-| حركة ١٠٨٠p على كارت مدمج | ٦٠ إطار/ثانية، بلا تقطيع | **مش متأكد** |
-| ذاكرة المادة | ≤ ٢٤ ميجا لكل نافذة نشطة | **مش متأكد** |
-| بطارية في جلسة خاملة | ≤ ٣٪/ساعة | **مش متأكد** |
+| CPU idle on a still desktop | <= 1% | **Not confirmed** - needs the laptop |
+| GPU idle on a still desktop | <= 2% | **Not confirmed** |
+| Repaints on a still desktop | zero continuous repaints | Confirmed in the code: blur is computed on change only |
+| 1080p motion on integrated graphics | 60 frames/s, no stutter | **Not confirmed** |
+| Material memory | <= 24 MB per active window | **Not confirmed** |
+| Battery in an idle session | <= 3%/hour | **Not confirmed** |
 
-**سلّم التخفيف، أربع درجات بتختار من الهاردوير:**
+**The mitigation ladder, four grades chosen from the hardware:**
 
-1. زجاج كامل: ضبابية ٢٤px + تقليل تشبع ١٢٪ + rim.
-2. ضبابية مخفّضة: ١٢px، وبدون تقليل تشبع.
-3. تعبئة شفافة مسطحة: ٨٨٪ بلا ضبابية، rim باقي.
-4. معتم: لون السطح صريح.
+1. Full glass: 24px blur + 12% desaturation + rim.
+2. Reduced blur: 12px, no desaturation.
+3. Flat translucent fill: 88% with no blur, rim kept.
+4. Opaque: the surface colour, plain.
 
-الدرجة بتتختار من نوع الـ GPU والذاكرة، والتنزيل بيحصل بصمت. مفيش إعداد اسمه
-"جودة الزجاج" في الواجهة.
+The grade is chosen from the GPU type and memory, and the step down happens silently.
+There is no setting called "glass quality" in the interface.
 
-**اللي اتشال من المادة لأنه مش داخل الميزانية:** انعكاس حقيقي على الحواف (محتاج
-shader لكل سطح)، وضبابية متحركة خلف النافذة وهي بتتحرك (بتعمل إعادة رسم كل فريم).
+**What was dropped from the material because it does not fit the budget:** a real
+reflection on the edges (needs a shader per surface), and blur that moves behind a
+window while it moves (a repaint every frame).
 
-## ٤. الوضع الليلي والنهاري: مجموعتين، مش واحدة معكوسة
+## 4. Dark and light: two sets, not one inverted
 
-التوكنز في `mkosi.extra/usr/share/zient/theme/tokens.json`، والاتنين لازم يكون فيهم
-نفس الأسماء. الاختبار بيفشل لو لون موجود في وضع ومش في التاني.
+The tokens are in `mkosi.extra/usr/share/zient/theme/tokens.json`, and both sets have
+to carry the same names. The test fails if a colour exists in one mode and not the
+other.
 
-**ملف لكل وضع.** GTK مابيعرفش `prefers-color-scheme`، ومافيش خصائص مخصّصة
-(`--x`) في `@define-color`، فأي محاولة تحط الوضعين في ملف واحد بتطلع تصريحات
-GTK بيرفضها. فالمولّد بيكتب ملفين: `gtk.css` للنهاري و`gtk-dark.css` لليلي،
-والجلسة بتختار واحد منهم. التوكِن اللي مش موجود في وضع بقى مستحيل يعدّي، لأن
-كل ملف بيتولّد من مجموعة واحدة.
+**One file per mode.** GTK does not know `prefers-color-scheme`, and there are no
+custom properties (`--x`) in `@define-color`, so any attempt to put both modes in one
+file produces declarations GTK rejects. So the generator writes two files: `gtk.css`
+for light and `gtk-dark.css` for dark, and the session picks one. A token missing from
+one mode cannot slip through, because each file is generated from one set.
 
-والظلال: `@define-color` بياخد لون بس، فالظل بقى لون (`shadow-color`) وطول
-(`shadows.card`) بيتجمّعوا في المولّد. والضبابية (`material.blur`) خرجت من
-الـ CSS خالص: GTK مابيعرفش يضبّب اللي ورا النافذة، فمكانها شغل الكومبوزيتر
-(`docs/compositor.md`).
+And shadows: `@define-color` takes a colour only, so a shadow became a colour
+(`shadow-color`) and a length (`shadows.card`) that the generator combines. And blur
+(`material.blur`) came out of the CSS entirely: GTK cannot blur what is behind the
+window, so that belongs to the compositor (`docs/compositor.md`).
 
-| التوكن | نهاري | ليلي | اللي بيتغير في المادة |
+| Token | Light | Dark | What changes in the material |
 |---|---|---|---|
-| `surface` | `#FBF9F6` | `#0B0E17` | — |
-| `surface-raised` | `#FFFFFF` | `#161B26` | — |
-| `material-tint` | أبيض ٧٢٪ | أسود ٦٨٪ | اللون اللي الضبابية بتخلط معاه |
-| `rim` | أبيض ٣٢٪ | أبيض ١٤٪ | اللمعة أقل في الليل |
-| `text` | `#14161A` | `#F2F4F8` | — |
-| `text-dim` | `#5A5F68` | `#A6AEBC` | — |
-| `border` | `#00000012` | `#FFFFFF14` | — |
-| `accent` | `#2F6BFF` | `#6E9BFF` | الليلي أفتح عشان يبان على الغامق |
-| `danger` | `#C62828` | `#FF6B6B` | — |
-| `shadow` | `rgba(40,60,110,0.14)` | `rgba(0,0,0,0.55)` | اتجاه الظل وشدته مختلفين |
+| `surface` | `#FBF9F6` | `#0B0E17` | - |
+| `surface-raised` | `#FFFFFF` | `#161B26` | - |
+| `material-tint` | white 72% | black 68% | The colour the blur mixes with |
+| `rim` | white 32% | white 14% | Less shine at night |
+| `text` | `#14161A` | `#F2F4F8` | - |
+| `text-dim` | `#5A5F68` | `#A6AEBC` | - |
+| `border` | `#00000012` | `#FFFFFF14` | - |
+| `accent` | `#2F6BFF` | `#6E9BFF` | The dark one is lighter so it shows on dark |
+| `danger` | `#C62828` | `#FF6B6B` | - |
+| `shadow` | `rgba(40,60,110,0.14)` | `rgba(0,0,0,0.55)` | The shadow's direction and strength differ |
 
-**التبديل:** تلقائي عند الغروب والشروق (من `org.gnome.desktop.interface color-scheme`
-مع `night-light`)، ويدوي من الشريط العلوي ومن الإعدادات. الخلفية بتتبدّل معاه،
-والـ `picture-uri-dark` مضبوط من شغل الخلفيات.
+**Switching:** automatic at sunset and sunrise (from
+`org.gnome.desktop.interface color-scheme` with `night-light`), and manual from the
+top bar and from Settings. The wallpaper switches with it, and `picture-uri-dark` is
+set by the wallpaper work.
 
-**إزاي بيتطبّق:** `tools/theme-build.py` بيقرا `tokens.json` ويكتب
-`/etc/gtk-4.0/gtk.css`، وكل تطبيق GTK4 على الجهاز بيقرا الملف ده. الاسمين
-موجودين دايمًا (`zient-light-*` و`zient-dark-*`)، والأسطح بتاعتنا بتاخد كلاس
-`.zient-dark` لما الجلسة تبقى ليلية. **مفيش media query**، لأن GTK4 مش بيدعمها
-بشكل موثوق، والاختبار بيفشل لو ظهرت في الملف.
+**How it is applied:** `tools/theme-build.py` reads `tokens.json` and writes
+`/etc/gtk-4.0/gtk.css`, and every GTK4 app on the machine reads that file. Both names
+always exist (`zient-light-*` and `zient-dark-*`), and our own surfaces take a
+`.zient-dark` class when the session is dark. **No media query**, because GTK4 does not
+support them reliably, and the test fails if one appears in the file.
 
-**التطبيقات اللي إحنا مش راسمينها:** بتتبع الوضع من `color-scheme` في
-`org.gnome.desktop.interface` + libadwaita، واللي مش GTK بياخده من بوابة
-`org.freedesktop.portal.Settings`. مفيش تطبيق بيتم تلوينه بالعافية.
+**Apps we do not draw ourselves:** they follow the mode from `color-scheme` in
+`org.gnome.desktop.interface` + libadwaita, and anything that is not GTK takes it from
+the `org.freedesktop.portal.Settings` portal. No app is force-tinted.
 
-## ٥. فين الشل مش قادر يتبع، وكلفة إنه يتبع
+## 5. Where the shell cannot follow, and what following would cost
 
-| الحاجة | الشل بيعملها؟ | الكلفة |
+| Thing | Does the shell do it? | Cost |
 |---|---|---|
-| مادة الزجاج في نوافذنا | **أيوه**، بـ GTK4 CSS على `/etc/gtk-4.0/gtk.css` | صفر إضافي |
-| ضبابية خلف النافذة نفسها | **لأ**. mutter بيعمل blur خلف الـ overview بس | shader في mutter: باتش في المستوى التالت، صيانة مع كل إصدار |
-| rim متحرك على حرف النافذة | **لأ** | نفس الـ shader |
-| تكبير أيقونات الدوك | **لأ**، Ubuntu Dock لا يوفّر التكبير مع التحويم | يحتاج تعديلًا منفصلًا في الشل |
-| حركة فتح النوافذ (scale 0.94) | **جزئيًا**. mutter بيعمل fade، الـ scale محتاج إعداد `scale` في shell | امتداد بتاعنا، مش باتش |
-| حركة القوايم واللوحات | **لأ** في GNOME | امتداد بتاعنا |
-| ظل ملوّن | **أيوه** في نوافذنا، **لأ** لنوافذ غيرنا | — |
-| شاشة الدخول بنفس المادة | **لأ**، gdm بترسم بـ GTK3 | ثيم gdm كامل، أو gdm بتاعتنا لاحقًا |
+| The glass material in our windows | **Yes**, with GTK4 CSS on `/etc/gtk-4.0/gtk.css` | No extra cost |
+| Blur behind the window itself | **No**. mutter only blurs behind the overview | A shader in mutter: a level-3 patch, maintenance with every release |
+| A moving rim on the window edge | **No** | The same shader |
+| Dock icon magnification | **No**, Ubuntu Dock offers no hover magnification | Needs a separate change in the shell |
+| Window open motion (scale 0.94) | **Partly**. mutter fades; the scale needs a `scale` setting in the shell | An extension of ours, not a patch |
+| Menu and panel motion | **No** in GNOME | An extension of ours |
+| Tinted shadow | **Yes** in our windows, **no** for other people's windows | - |
+| Login screen with the same material | **No**, gdm draws with GTK3 | A full gdm theme, or our own gdm later |
 
-**اللي بنعمله النهارده:** كل سطح إحنا راسمينه (المتجر، الإعدادات بتاعتنا، النوافذ،
-النوافذ الحوارية) بالمادة والحركة كاملة. **اللي بيستنى المستوى التالت:** ضبابية خلف
-نوافذ غيرنا، وrim متحرك، وشاشة دخول بالمادة.
+**What we do today:** every surface we draw ourselves (the store, our Settings, our
+windows, our dialogs) gets the material and the motion in full. **What waits for level
+3:** blur behind other people's windows, a moving rim, and a login screen with the
+material.
 
-## ٦. تشيك ليست "شكله رخيص"
+## 6. The "it looks cheap" checklist
 
-- [ ] عيلة أيقونات واحدة، سُمك خط واحد، نفس نصف القطر. خلط أنماط = فشل.
-- [ ] خط واحد بكل أوزانه، ومقياس ثابت. مفيش خط نظام بيظهر في سطح بتاعنا.
-- [ ] مؤشر موس بتاعنا، وأزرار نوافذ بتاعتنا، ولون تحديد بتاعنا، وأشرطة تمرير بتاعتنا.
-      مؤشر افتراضي أو شريط تمرير افتراضي على الشاشة = فشل.
-- [ ] المسافات على شبكة ٤px، ومفيش حاجة لازقة في حرف.
-- [ ] حالة فاضية بتقول حاجة مفيدة وبتقترح الخطوة اللي بعدها، مش "مفيش حاجة هنا".
-- [ ] كل حوار وتوست وتقدّم مرسومين عندنا بنفس المادة، مش شكل الأداة الافتراضي.
-- [ ] محتوى حقيقي في كل مكان: أسماء وأحجام وأوصاف حقيقية. النص المؤقت بيبان رخيص فورًا.
-- [ ] مفيش نص افتراضي في شاشة الإقلاع، ولا GRUB افتراضي، ولا شكل مثبّت افتراضي.
+- [ ] One icon family, one stroke width, one radius. Mixing styles = failure.
+- [ ] One font in all its weights, and one fixed scale. No system font appears in a
+      surface of ours.
+- [ ] Our own mouse cursor, our own window buttons, our own selection colour, our own
+      scrollbars. A default cursor or a default scrollbar on screen = failure.
+- [ ] Spacing on a 4px grid, and nothing glued to an edge.
+- [ ] An empty state that says something useful and suggests the next step, not
+      "nothing here".
+- [ ] Every dialog, toast and progress bar drawn by us in the same material, not the
+      toolkit's default shape.
+- [ ] Real content everywhere: real names, sizes and descriptions. Placeholder text
+      looks cheap immediately.
+- [ ] No default text on the boot screen, no default GRUB, no default installer look.
 
-**اللي لسه افتراضي عندنا، ومكتوب هنا بدل ما يتنسي:**
-1. الأيقونات: بدأنا عيلة بتاعتنا (٣٤ أيقونة رمزية على شبكة واحدة). الباقي لسه من
-   Adwaita عن طريق `Inherits`، واللي مش مرسوم عندنا بييجي منها.
-2. المؤشر: Adwaita. مفيش مؤشر بتاعنا.
-3. أشرطة التمرير: Adwaita الافتراضي.
-4. الخط: Inter، وعنده مقياس مكتوب بـ ٧ أنماط في `tokens.json` (قسم ٨).
-5. شاشة الدخول: gdm بشكل أوبنتو مع لوجو بتاعنا.
-6. المثبّت: Calamares بشكل شبه افتراضي.
+**What is still a default for us, written here rather than forgotten:**
+1. Icons: we started our own family (34 symbolic icons on one grid). The rest still
+   comes from Adwaita through `Inherits`, and whatever we have not drawn comes from
+   there.
+2. The cursor: Adwaita. No cursor of ours.
+3. Scrollbars: Adwaita's default.
+4. The font: Inter, with a scale of 7 styles in `tokens.json` (section 8).
+5. The login screen: gdm in Ubuntu's look with our logo.
+6. The installer: Calamares in a near-default look.
 
-كل واحد من دول في قايمة "بيخليها تبان رخيصة" لحد ما يتعمل.
+Each of those is on the "makes it look cheap" list until it is done.
 
-## ٧. الحراس
+## 7. The guards
 
-- `tests/test_theme.py`: التوكنز لازم تتطابق أسماؤها بين الوضعين، وكل سطح بتاعنا
-  لازم يستخدم التوكنز مش لون ثابت.
-- لون مكتوب بالكود (`#RRGGBB` أو `rgb(`) في أي ملف بتاعنا = فشل، إلا في
-  `tokens.json`.
+- `tests/test_theme.py`: the tokens' names have to match between the two modes, and
+  every surface of ours has to use the tokens rather than a fixed colour.
+- A colour written in code (`#RRGGBB` or `rgb(`) in any file of ours = failure, except
+  in `tokens.json`.
 
-## ٨. مقياس النص
+## 8. The type scale
 
-خط واحد، مقياس واحد، ووحدة واحدة. الوحدة **pt** مش px، عشان إعداد GNOME نفسه
-(`font-name='Inter 11'`) بالمقياس ده، ومايبقاش عندنا مقياسين بيقولوا حاجات مختلفة.
+One font, one scale, one unit. The unit is **pt**, not px, because GNOME's own setting
+(`font-name='Inter 11'`) is in that scale, and we should not have two scales saying
+different things.
 
-| النمط | الحجم | الوزن | ارتفاع السطر | فين |
+| Style | Size | Weight | Line height | Where |
 | --- | --- | --- | --- | --- |
-| `zient-caption` | 9pt | 400 | 1.35 | تلميحات، تفاصيل تحت العنصر، عدّادات |
-| `zient-body` | 11pt | 400 | 1.45 | كل نص عادي. ده الافتراضي |
-| `zient-body-strong` | 11pt | 600 | 1.45 | اسم العنصر، نص مهم جوّه سطر |
-| `zient-title-3` | 12pt | 600 | 1.3 | عنوان قسم صغير |
-| `zient-title-2` | 13pt | 600 | 1.25 | عنوان صفحة |
-| `zient-title-1` | 15pt | 600 | 1.2 | عنوان الشاشة الكبير |
-| `zient-large-title` | 21pt | 600 | 1.15 | شاشة الدخول، الترحيب، أول تشغيل |
+| `zient-caption` | 9pt | 400 | 1.35 | Hints, detail under an item, counters |
+| `zient-body` | 11pt | 400 | 1.45 | All ordinary text. This is the default |
+| `zient-body-strong` | 11pt | 600 | 1.45 | An item's name, important text inside a line |
+| `zient-title-3` | 12pt | 600 | 1.3 | A small section heading |
+| `zient-title-2` | 13pt | 600 | 1.25 | A page heading |
+| `zient-title-1` | 15pt | 600 | 1.2 | A screen's large heading |
+| `zient-large-title` | 21pt | 600 | 1.15 | Login screen, welcome, first run |
 
-قواعد:
+Rules:
 
-- حجم مش في الجدول ده = باج. الاختبار بيمسك أي `font-size` في الكود بره المقياس.
-- مفيش وزن تالت غير 400 و600. 500 بيبان مهزوز على Inter في الأحجام دي.
-- مفيش حروف كبيرة مصطنعة (`text-transform: uppercase`). العربية مش بتستحملها،
-  والإنجليزي بيبان صارخ.
-- النص التقني (كود، مسار، أمر) بـ `zient-mono` وبس.
+- A size not in this table is a bug. The test catches any `font-size` in the code
+  outside the scale.
+- No third weight besides 400 and 600. 500 looks wobbly in Inter at these sizes.
+- No fake capitals (`text-transform: uppercase`). Arabic does not carry them, and
+  English looks shouty.
+- Technical text (code, a path, a command) uses `zient-mono` and nothing else.
 
-## ٩. الأيقونات
+## 9. Icons
 
-عيلة واحدة، مرسومة عندنا، ومولّدة من `tools/icons-build.py` (الجدول هو المصدر،
-والـ SVG ناتج). ٣٤ أيقونة رمزية لحد دلوقتي.
+One family, drawn by us, generated from `tools/icons-build.py` (the table is the
+source, the SVG is the output). 34 symbolic icons so far.
 
-القواعد:
+The rules:
 
-- شبكة ١٦×١٦، سُمك خط ١٫٥، أطراف دايرية، زوايا دايرية. أي أيقونة بره القواعد دي
-  بتفشل في الاختبار.
-- مرسومة بالأسود (`#000000`) بس. GTK بيلوّن الأيقونة الرمزية بنفسه، فلو حطّينا
-  لون، اللون هيفضل ثابت في الوضعين ومش هيتغيّر مع الثيم.
-- الاسم لازم ينتهي بـ `-symbolic`، والاسم هو الاسم اللي GTK وAdwaita بيطلبوه،
-  عشان الأيقونة بتاعتنا تكسب من غير ما نلمس كود التطبيق.
-- `index.theme` بيعمل `Inherits=Adwaita,hicolor`: اللي رسمناه بياخد الأولوية،
-  واللي لسه مش موجود بييجي من Adwaita. مفيش أيقونة ناقصة، ومفيش مكان فاضي.
-- الثيم نفسه متفعل من `99_zient.gschema.override` بـ `icon-theme='Zient'`.
+- A 16x16 grid, 1.5 stroke width, rounded caps, rounded corners. Any icon outside these
+  rules fails the test.
+- Drawn in black (`#000000`) only. GTK colours a symbolic icon itself, so if we put a
+  colour in, that colour stays fixed in both modes and does not follow the theme.
+- The name has to end in `-symbolic`, and the name is the one GTK and Adwaita ask for,
+  so our icon wins without touching the app's code.
+- `index.theme` sets `Inherits=Adwaita,hicolor`: what we drew takes priority, and what
+  does not exist yet comes from Adwaita. No missing icon, and no empty space.
+- The theme itself is enabled from `99_zient.gschema.override` with
+  `icon-theme='Zient'`.
 
-اللي لسه ناقص: أيقونات التطبيقات (شكل مربع ملوّن لكل تطبيق بتاعنا)، وأيقونة
-التوزيعة نفسها، والمؤشر، وأشرطة التمرير. دول الشغل اللي جاي بالترتيب.
+Still missing: application icons (a coloured square shape for each app of ours), the
+distribution's own icon, the cursor, and the scrollbars. That is the work that comes
+next, in that order.
 
-## ١٠. أيقونات التطبيقات: نظام الشكل
+## 10. Application icons: the shape system
 
-عيلة الأيقونات الرمزية بقت واحدة. أيقونات التطبيقات لازم تبان من نفس العيلة جنبها
-في الدوك والمتجر والمشغّل، ولازم تبان **خالصة** على حجم الدوك (٦٤ بكسل)، مش على
-حجم ١٠٢٤.
+The symbolic family is now one family. Application icons have to look like the same
+family next to it in the dock, the store and the launcher, and have to read **cleanly**
+at the dock size (64 px), not at 1024.
 
-**الهندسة، بالأرقام:**
+**The geometry, in numbers:**
 
-| العنصر | القيمة | ليه |
+| Element | Value | Why |
 | --- | --- | --- |
-| اللوحة | ١٠٢٤×١٠٢٤، الرسم بيملأ الكانفس كله | آبل بتطلب طبقة مربعة وهي اللي بتقصّ الركن (developer.apple.com HIG، app-icons)؛ إحنا بنقصّه بأنفسنا، فالشكل مرسوم جوّه الملف مش مطبّق عليه من بره |
-| الركن | ٢٦٪ من العرض = ٢٦٦ بكسل على ١٠٢٤ | متقاس من ريندرر آبل نفسه، Icon Composer 27.2 (starck.studio/iconwright/guides/app-icon-corner-radius، اتقرأ ١٥ ديسمبر ٢٠٢٦). رقم ٢٢٫٣٧٪ ده ركن ما قبل Liquid Glass ومش مستخدم |
-| الشكل | superellipse، الأس محلول = ٣٫١٨٨ | الركن المستمر مالوش نصف قطر واحد، فـ«٢٦٪» متعلّقة على القطر: R(n)=√2·(c/2)·2^(−1/n)/(n−1)، وR=٢٦٦٫٢٤ بتطلع عند n=٣٫١٨٨. محلولة عدديًا في tools/iconplate.py، مش بالعين |
-| التدرّج | رأسي، فوق = الأساس +١٠٪ إضاءة، تحت = اللون الغامق | الضوء جاي من فوق في كل الأيقونات، مفيش أيقونة بإضاءة معكوسة |
-| الحد الداخلي | أبيض ١٨٪ بسُمك ٤ على ١٠٢٤ | اختيارنا؛ بيدي حرف للشكل من غير ما يبان كادر |
-| الرمز | ٥٥٪ من اللوحة، مقاس على حبر الرمز نفسه مش على شبكته | Phosphor Fill (MIT، @phosphor-icons/core ٢٫١٫١)، منسوخ في tools/phosphor_fill.py والترخيص في tools/phosphor/LICENSE. حبر الجلايف بيملأ ٦٩٪–١٠٠٪ من شبكته، فكل رمز بيتحط بصندوقه عشان العين تقارن الأشكال مش الأحجام |
-| الرمز: ليه Fill مش خط | رسم ممتلئ | خط ١٫٥ على شبكة ١٦ لما يتكبّر على لوحة ملوّنة بيبقى شعرة وبختفي على حجم الدوك |
-| الحجم اللي بيتحكم | ٦٤ بكسل (الدوك) | الرقم الكبير (١٠٢٤) للطباعة والمتجر، والحكم على ٦٤ |
+| Canvas | 1024x1024, the drawing fills the whole canvas | Apple asks for a square layer and cuts the corner itself (developer.apple.com HIG, app-icons); we cut it ourselves, so the shape is drawn inside the file rather than applied from outside |
+| Corner | 26% of the width = 266 px on 1024 | Measured from Apple's own renderer, Icon Composer 27.2 (starck.studio/iconwright/guides/app-icon-corner-radius, read 15 December 2026). The 22.37% figure is the pre-Liquid-Glass corner and is not used |
+| Shape | superellipse, solved exponent = 3.188 | A continuous corner has no single radius, so "26%" hangs on the diameter: R(n)=sqrt(2)*(c/2)*2^(-1/n)/(n-1), and R=266.24 comes out at n=3.188. Solved numerically in tools/iconplate.py, not by eye |
+| Gradient | vertical, top = the base +10% lightness, bottom = the darker colour | The light comes from above in every icon, and no icon has inverted lighting |
+| Inner edge | white 18% at 4 thickness on 1024 | Our choice; it gives the shape an edge without looking like a border |
+| Glyph | 55% of the canvas, measured on the glyph's own ink rather than its box | Phosphor Fill (MIT, @phosphor-icons/core 2.1.1), copied by tools/phosphor_fill.py with the licence in tools/phosphor/LICENSE. The glyph's ink fills 69%-100% of its box, so each glyph is placed by its own box so the eye compares shapes rather than sizes |
+| Glyph: why Fill rather than stroke | Solid drawing | A 1.5 stroke on a 16 grid, blown up on a coloured plate, becomes a hair and disappears at dock size |
+| The size that decides | 64 px (the dock) | The large number (1024) is for print and the store, and the judgement is at 64 |
 
-**الألوان:** كل تطبيق ليه لون واحد، واللونين (فاتح وغامق) لازم يعدّوا **٣:١** على
-الأقل ضد الأبيض، وإلا الرمز بيبقى طين على حجم الدوك. الاختبار بيحسب النسبة دي
-بمعادلة WCAG، مش بذوق. أول مرة اتشغّل مسك إن لون الملاحظات كان ٢٫١٦:١، فاتغيّر.
+**Colours:** every app has one colour, and both (light and dark) have to reach at least
+**3:1** against white, or the glyph turns to mud at dock size. The test computes that
+ratio with the WCAG formula, not by taste. The first run caught the Notes colour at
+2.16:1, and it was changed.
 
-**ممنوع:** حروف جوّه أيقونة تطبيق، تدرّج بأكتر من لونين، ظل جوّه الأيقونة نفسها
-(الدوك والمشغّل بيرسموا الظل)، وأي أيقونة بإضاءة من تحت.
+**Forbidden:** letters inside an application icon, a gradient with more than two
+colours, a shadow inside the icon itself (the dock and the launcher draw the shadow),
+and any icon lit from below.
 
-**شعار التوزيعة** مبني على نفس العلامة ونفس النسب، والرمز بتاعه حرف Z، مش نص،
-فبيترسم زي ما هو على أي جهاز من غير خط.
+**The distribution mark** is built on the same plate and the same proportions, and its
+glyph is the letter Z, not text, so it draws the same on any machine with no font.
 
-الحرف **مصمت**، مش مرسوم بخط. أول نسخة كانت خطوط العيلة (سُمك ١٫٥ على شبكة ١٦)،
-وعلى ٣٢ بكسل الخط بيروح والرمز كله بيبقى طين. علامة آبل وعلامة مايكروسوفت
-الاتنين شكل مصمت من غير أي خط جوّه، وده المعيار اللي بنتقاس بيه على الحجم ده.
+The letter is **solid**, not drawn with a stroke. The first version used the family's
+strokes (1.5 on a 16 grid), and at 32 px the stroke goes and the whole mark turns to
+mud. Apple's mark and Microsoft's mark are both solid shapes with no stroke inside, and
+that is the standard we measure against at this size.
 
-والعمق جوّه الحرف نفسه: الشريطين اللي فوق واللي تحت هما الوش القدامي بالأبيض
-الكامل، وقطر الحرف هو الوش الوراني، أبيض على ٥٠٪. قيمة واحدة بتتغيّر، والشكل
-بيفضل شكل واحد على ٣٢. جربنا الحرف مقسوم من نص القطر (الوش الوراني بياخد
-الشريط اللي تحت، فالحرف بيبان نصه واقع في ضل)، وجربناه حرفين متراكبين (بيبان
-زي طبعة اتزحلقت)، والاتنين اتسقطوا على ٣٢.
+And the depth inside the letter itself: the top and bottom bars are the front face in
+full white, and the letter's diagonal is the back face, white at 50%. One value
+changes, and the shape stays one shape at 32. We tried the letter split down the
+diagonal (the back face takes the bottom bar, so the letter looks half sunk in shadow),
+and we tried two overlapping letters (it looks like a smudged print), and both were
+dropped at 32.
 
-في الأماكن اللي الشعار بيظهر فيها صغير (شاشة الإقلاع، هيدر المثبّت، أيقونة
-المثبّت، لوحة "عن النظام"، شاشة الدخول) مفيش ملفات مرسومة بالإيد: جدول واحد في
-المولّد (`SURFACES`) بيقول كل سطح عايز أنهي شكل وأنهي مقاس. السطح الفاتح بياخد
-اللوحة، والسطح الغامق بياخد الحرف لوحده من غير لوحة، عشان اللوحة البحرية على
-خلفية شبه سودة بتختفي. الـ PNG اتولّد من نفس المصدر واتحفظ في الريبو، واختبار
-بيفتح كل ملف منهم ويتأكد من المقاس ومن إن ألوانه من ألوان العلامة.
+In the places the mark appears small (the boot screen, the installer header, the
+installer icon, the "About" panel, the login screen) there are no hand-drawn files: one
+table in the generator (`SURFACES`) says which shape and which size each surface wants.
+The light surface takes the plate, and the dark surface takes the letter alone with no
+plate, because the navy plate disappears on a near-black background. The PNGs are
+generated from the same source and kept in the repo, and a test opens each one and
+confirms its size and that its colours are the mark's colours.
 
-الملفات التلاتة اللي GNOME بيدوّر عليها (`distributor-logo`،
-`distributor-logo-zient`، `zient-logo`) بتتولّد من نفس المصدر، واختبار بيمسك لو
-اتفرّقوا.
+The three files GNOME looks for (`distributor-logo`, `distributor-logo-zient`,
+`zient-logo`) are generated from the same source, and a test catches it if they drift
+apart.
 
-اللي لسه ناقص: أيقونات بأحجام نقطية (PNG) للأماكن اللي مش بتقرا SVG، ومؤشر
-الموس، وأشرطة التمرير، وشاشة الدخول والمثبّت.
+Still missing: raster (PNG) icon sizes for the places that do not read SVG, the mouse
+cursor, the scrollbars, and the login screen and installer.
 
-## ١١. المؤشرات
+## 11. Cursors
 
-مؤشر الموس هو الحاجة الوحيدة في الواجهة اللي بتتحرك مع الإيد، فأي خطأ فيه بيتحس
-على طول. القواعد:
+The mouse cursor is the only thing in the interface that moves with the hand, so any
+mistake in it is felt immediately. The rules:
 
-| العنصر | القيمة | ليه |
+| Element | Value | Why |
 | --- | --- | --- |
-| الشبكة | ٣٢×٣٢ | نفس شبكة الأيقونات، والرسمة تتقاس بنفس المسطرة |
-| الجسم | أبيض (`#FFFFFF`) | بيبان على أي خلفية |
-| الحد | `#1B1B1B` بسُمك ١٫٥ | بيبان على الخلفية الفاتحة والغامقة، ومش محتاج ظل |
-| المقاسات | ٢٤، ٣٢، ٤٨، ٦٤ | ٢٤ هو الافتراضي، ٤٨ للشاشات عالية الدقة |
-| نقطة النقر | في الجدول، على شبكة ٣٢ | سهم نقطته مش على طرفه بيدوس في مكان تاني |
+| Grid | 32x32 | The same grid as the icons, and the drawing is measured with the same ruler |
+| Body | white (`#FFFFFF`) | Shows on any background |
+| Outline | `#1B1B1B` at 1.5 | Shows on light and dark backgrounds, and needs no shadow |
+| Sizes | 24, 32, 48, 64 | 24 is the default, 48 for high-density screens |
+| Hotspot | in the table, on a 32 grid | An arrow whose hotspot is not on its tip clicks somewhere else |
 
-**المولّد:** `tools/cursors-build.py`. بيكتب ملفات Xcursor بنفسه (الـ magic،
-والـ TOC، وهيدر كل صورة، والبكسل بترتيب ARGB مضروب في الشفافية)، عشان الصورة
-متحتاجش `xcursorgen` على جهاز البناء. ملف المؤشر اللي بيتكتب غلط مابيفشلش في
-البناء، بيفشل عند المستخدم على شكل مؤشر مش ظاهر، فالاختبار بيقرا الملف تاني
-ويتأكد من كل حقل، ومن إن نقطة النقر جوّه الصورة على كل مقاس.
+**The generator:** `tools/cursors-build.py`. It writes Xcursor files itself (the magic,
+the TOC, each image's header, and the pixels in ARGB order multiplied by the alpha), so
+the image needs no `xcursorgen` on the build machine. A cursor file written wrongly
+does not fail at build time, it fails at the user as a cursor that does not appear, so
+the test reads the file back and confirms every field, and that the hotspot is inside
+the image at every size.
 
-**الأسماء:** كل شكل في الجدول ليه اسم أساسي ومرادفاته (`left_ptr`، `hand2`،
-`xterm`، `fleur`، `sb_h_double_arrow`، `forbidden`…) عشان أي تطبيق بيدوّر على
-اسم من أسماء X القياسية يلاقيه. الاختبار بيمسك أي ملف في المجلد مش موجود في
-الجدول، لأن ده بيكون أثر من طقم قديم.
+**The names:** every shape in the table has a primary name and its aliases
+(`left_ptr`, `hand2`, `xterm`, `fleur`, `sb_h_double_arrow`, `forbidden`...) so any app
+looking for one of the standard X names finds it. The test catches any file in the
+folder that is not in the table, because that is the trace of an old set.
 
-**معلوم:** الطقم مبني على `Adwaita` كأصل (`Inherits=Adwaita`)، فالشكل اللي
-إحنا مش راسمينه (زي `dnd-none`) بيتاخد من هناك بدل ما يختفي.
+**Known:** the set is built on `Adwaita` as its source (`Inherits=Adwaita`), so a shape
+we have not drawn (like `dnd-none`) comes from there instead of disappearing.
 
-**اللي لسه:** الطقم ما اتجرّبش على X أو Wayland حقيقي؛ مفيش سيرفر رسومات على
-جهاز البناء. اللي اتأكد هو إن كل ملف بيتقرا صح وكل نقطة نقر جوّه الصورة.
+**Still missing:** the set has not been tried on real X or Wayland; there is no
+graphics server on the build machine. What was confirmed is that every file reads
+correctly and every hotspot is inside the image.
 
-## ١٢. أشرطة التمرير
+## 12. Scrollbars
 
-شريط التمرير هو أكتر عنصر بيتلمس في اليوم، وأقل عنصر حد بيفكر فيه. الشكل:
+The scrollbar is the element touched most in a day, and the one least thought about.
+The shape:
 
-| العنصر | القيمة | ليه |
+| Element | Value | Why |
 | --- | --- | --- |
-| العرض وقت الراحة | ٦ بكسل | رفيع عشان مياكلش من المحتوى |
-| العرض وقت الاقتراب | ١٠ بكسل | بيكبر لما المؤشر ييجي ناحيته، مش قبل كده |
-| الحواف | دايرية كاملة (٩٩٩) | الكاب المسطّح بيبان مقصوص |
-| المسار | شفاف، من غير إطار | المسار المرسوم بيلزق في المحتوى |
-| الأسهم | مفيش | كل سهم هو حاجة تانية الشخص لازم يصوّب عليها |
+| Width at rest | 6 px | Thin so it does not eat the content |
+| Width on approach | 10 px | It grows when the pointer comes near, not before |
+| Edges | fully round (999) | A flat cap looks cut off |
+| Track | transparent, no frame | A drawn track sticks to the content |
+| Arrows | none | Every arrow is another thing a person has to aim at |
 
-**الألوان** في الـ tokens، مجموعة لكل وضع، والاختبار بيحسب التباين بعد ما يحط
-الشريط فوق السطح (WCAG، مش بالعين):
+**The colours** are in the tokens, one set per mode, and the test computes the contrast
+after putting the bar over the surface (WCAG, not by eye):
 
-| الوضع | وقت الراحة | مع المؤشر | وقت السحب |
+| Mode | At rest | On hover | While dragging |
 | --- | --- | --- | --- |
-| نهاري | ٣٫٣٣:١ | ٥٫٦٤:١ | ١٠٫١٤:١ |
-| ليلي | ٤٫٥٠:١ | ٧٫٢٦:١ | ١٠٫٩٣:١ |
+| Light | 3.33:1 | 5.64:1 | 10.14:1 |
+| Dark | 4.50:1 | 7.26:1 | 10.93:1 |
 
-الحد الأدنى لعنصر تحكم هو ٣:١، والراحة في الوضعين فوقه. أي تعديل بينزّل رقم
-تحت ٣:١ بيفشل الاختبار، مش بيتناقش في المراجعة.
+The minimum for a control is 3:1, and rest in both modes is above it. Any change that
+brings a number below 3:1 fails the test, and is not discussed in review.
 
-**الحركة** من نفس `motion`: ١٢٠ مللي ثانية بمنحنى النابض، فالشريط بيتخن بنفس
-إيقاع باقي الواجهة.
+**Motion** comes from the same `motion`: 120 milliseconds on the spring curve, so the
+bar thickens in the same rhythm as the rest of the interface.
 
-**اللي لسه:** الـ CSS ده بيتولّد ومتحقَّق منه كـ نص وتباين، لكنه مااتحمّلش في
-GTK4 حقيقي، لأن مفيش GTK4 على جهاز البناء. أول تشغيل على اللابتوب هو اللي
-هيثبت إن GTK بيقبل الملف ويطبّق القواعد.
+**Still missing:** this CSS is generated and verified as text and contrast, but it has
+not been loaded in a real GTK4, because there is no GTK4 on the build machine. The
+first run on the laptop is what will prove GTK accepts the file and applies the rules.
 
-## ١٣. حالات العناصر: مفيش لون من Adwaita
+## 13. Element states: no colour from Adwaita
 
-كل حالة لكل عنصر ليها توكن، والمولّد بيكتبها، ومفيش لون مكتوب بالإيد في
-الستايل شيت. المقيس بالبكسل في الرِندر بعد الشغل:
+Every state of every element has a token, the generator writes them, and no colour is
+written by hand in the stylesheet. Measured in pixels off the render after the work:
 
-| العنصر | نهاري | ليلي |
+| Element | Light | Dark |
 | --- | --- | --- |
-| سطح النافذة | `#FBF9F6` | `#0B0E17` |
-| زر عادي / فوقه / مضغوط | `#FFFFFF` / `#F4F2EF` / `#EAE7E2` | `#161B26` / `#1D2432` / `#232B3C` |
-| زر أساسي | `#2F6BFF` | `#6E9BFF` |
-| زر خطير | `#C62828` | `#FF8A8A` |
-| مفتاح التبديل (المسار) | `#2F6BFF` | `#6E9BFF` |
-| مقبض المفتاح | `#FFFFFF` | `#F2F4F8` |
-| صف مختار: خلفية / نص | `#2F6BFF` / `#FFFFFF` | `#6E9BFF` / `#0B0E17` |
-| الشريط الجانبي | `#F1EEE9` | `#070910` |
-| القائمة المنبثقة | `#FFFFFF` | `#161B26` |
-| حلقة التركيز | `#2F6BFF` | `#6E9BFF` |
+| Window surface | `#FBF9F6` | `#0B0E17` |
+| Normal button / hover / pressed | `#FFFFFF` / `#F4F2EF` / `#EAE7E2` | `#161B26` / `#1D2432` / `#232B3C` |
+| Primary button | `#2F6BFF` | `#6E9BFF` |
+| Danger button | `#C62828` | `#FF8A8A` |
+| Switch (track) | `#2F6BFF` | `#6E9BFF` |
+| Switch handle | `#FFFFFF` | `#F2F4F8` |
+| Selected row: background / text | `#2F6BFF` / `#FFFFFF` | `#6E9BFF` / `#0B0E17` |
+| Sidebar | `#F1EEE9` | `#070910` |
+| Popup menu | `#FFFFFF` | `#161B26` |
+| Focus ring | `#2F6BFF` | `#6E9BFF` |
 
-**الفخاخ التلاتة في Adwaita**، وكل واحد فيهم خلّى قاعدة صح-looking ومابتشتغلش:
+**The three traps in Adwaita**, each of which made a rule that looks right and does not
+work:
 
-1. Adwaita بترسم مليان الأزرار بـ `background-image` (تدرّج)، فلون
-   `background-color` بيقعد تحته ومابيبانش خالص. لازم `background-image: none`.
-2. حالات كتير في Adwaita متكتبة بسيلكتور بكلاسين، فقاعدة بكلاس واحد بتخسر
-   الـ specificity مهما اتحمّلت بعدها. الحل: تكرار الكلاس
+1. Adwaita draws button fills with `background-image` (a gradient), so a
+   `background-color` sits underneath it and does not show at all. It needs
+   `background-image: none`.
+2. Many states in Adwaita are written with a two-class selector, so a one-class rule
+   loses on specificity however late it is loaded. The fix: repeat the class
    (`button.suggested-action.suggested-action`).
-3. بعض الأسطح مرسومة على عقدة ابن (`popover > contents`)، مش على العنصر نفسه.
+3. Some surfaces are drawn on a child node (`popover > contents`), not on the element
+   itself.
 
-وقاعدة رابعة: الصف بياخد خلفيته من الصف ونصه من الـ label، فلون الصف لوحده
-بيسيب النص غامق على الأزرق في الوضع الليلي (تباين ٢٫٢:١). لازم
+And a fourth rule: a row takes its background from the row and its text from the label,
+so a row colour alone leaves dark text on blue in dark mode (2.2:1 contrast). It needs
 `row:selected label { color: ... }`.
 
-## ١٤. الخط العربي في نفس الستاك
+## 14. Arabic in the same stack
 
-`Inter` مافيهاش عربي. لما الستاك بيسمّي عيلة واحدة، Pango بينزل لعيلة تانية
-لكل حرف عربي لوحده، فالقياسات بتختلف عن اللاتيني اللي جنبه، وده بالظبط اللي
-المستند بيقول إنه ممنوع يحصل.
+`Inter` has no Arabic. When the stack names one family, Pango drops to another family
+for each Arabic letter on its own, so the metrics differ from the Latin beside it, and
+that is exactly what the brief says must not happen.
 
-الستاك بقت: `Inter, "IBM Plex Sans Arabic", "Noto Sans Arabic", sans-serif`،
-و`fonts-ibm-plex` بقت في الصورة (`mkosi.conf.d/20-packages-desktop.conf`)، لأن
-عيلة مكتوبة في الستاك ومش متثبّتة هي وعد مش حقيقة.
+The stack is now: `Inter, "IBM Plex Sans Arabic", "Noto Sans Arabic", sans-serif`, and
+`fonts-ibm-plex` is in the image (`mkosi.conf.d/20-packages-desktop.conf`), because a
+family named in the stack and not installed is a promise, not a fact.
 
-الإثبات إن العيلة العربية بتفرق فعلًا: رندرنا نفس المشهد بالستاك الكامل ومرة
-تانية بـ`Inter` لوحدها، والفرق ٧٫٢٩٪ من البكسلات. لو Pango كان بينزل لنفس
-العيلة في الحالتين، الفرق كان هيبقى صفر.
-
----
-
-## ١٥. نوافذ libadwaita: ملف `.libadwaita` مش بيعمل حاجة على أوبنتو
-
-**القرار (١٣ ديسمبر ٢٠٢٦): الخيار ١.** نوافذ libadwaita بتفضل بشكلها الرسمي،
-ومفيش fork لـ libadwaita، ومفيش ملف `.libadwaita` في الصورة. السبب: الخيار ده
-قرار يتاخد بعد أول إقلاع حقيقي، لما حد يشوف الشكل بعينه، مش على ورق؛ ولأن
-الخيار التاني هو نفس تمن الـ fork الدائم اللي القرار ٢٧ رفضه. البند ده مقفول
-لحد ما حد يشوف الجهاز شغال ويقول غير كده.
-
-**اللي اتقال في البريف:** علامة اختيار اختيارية (opt-in) عبارة عن ملف فاضي اسمه
-`.libadwaita` في مجلد `gtk-4.0` بتاع الثيم.
-
-**اللي اتأكد:** الملف ده مش آلية في libadwaita نفسها. هو باتش في مكتبة
-libadwaita بتاعت Zorin OS، وZorin نفسها بتقول في توثيقها للمطورين إن الثيم لازم
-يحط الملف ده عشان Zorin تشغّل التلوين لنوافذ libadwaita الأصلية. libadwaita
-اللي جوه أوبنتو ٢٦.٠٤ مش فيه الباتش ده، فالملف هيتنسخ في الصورة ومش هيتقرا من أي
-حد، والنوافذ هتفضل بشكلها هي. (المصدر: توثيق Zorin للمطورين،
-`help.zorin.com/docs/system-software/third-party-themes/`، اتقرا ١٣ ديسمبر ٢٠٢٦.)
-
-**مش بنحط الملف.** علامة اختيار بتوعد بحاجة ومش بتعملها أسوأ من مفيش علامة: بعدها
-أي حد يشوف الملف هيفتكر إن النوافذ بتتلوّن، ولما حد يسأل ليه مش بتتلوّن هيدوّر في
-مكان غلط.
-
-**التلات خيارات، والقرار ده للمستخدم مش لينا:**
-
-1. **نسيبها زي ما هي:** نوافذ libadwaita (زي Settings وNautilus الجديد وأي تطبيق
-   GNOME) بشكلها الرسمي، ونوافذنا إحنا بالشكل بتاعنا. صفر صيانة، وشكل مش موحّد
-   بالكامل. ده الوضع الحالي.
-2. **ناخد باتش Zorin في libadwaita:** تلوين كامل، بس ده fork لمكتبة أساسية
-   بيتكرر مع كل إصدار GNOME، ونفس نوع التمن اللي رفضناه في القرار ٢٧ (مفيش fork
-   لـ mutter).
-3. **نكتب بديل:** مش واقعي. libadwaita بتعيد رسم نوافذها بنفسها، ومفيش نقطة
-   اعتراض غير الباتش.
-
-اللي بيحصل دلوقتي: `zient-glass` و`zient-card` وكل أسطحنا في `/etc/gtk-4.0/gtk.css`،
-وبتشتغل في أي تطبيق GTK4 بيقرا الثيم، لكن libadwaita بتتجاهل الثيم ده عن قصد
-(دي حماية من فوق، مش نقص في شغلنا).
+The proof that the Arabic family really makes a difference: we rendered the same scene
+with the full stack and again with `Inter` alone, and the difference was 7.29% of the
+pixels. If Pango had been dropping to the same family in both cases, the difference
+would have been zero.
 
 ---
 
-## ١٦. القرار: الشكل والسلوك زي macOS، والقيم بتاعتنا بقت وصف مش مرجع
+## 15. libadwaita windows: a `.libadwaita` file does nothing on Ubuntu
 
-**القرار (١٣ ديسمبر ٢٠٢٦، من Eslam):** الشكل والسلوك يتبعوا macOS بالحرف: شريط
-قوايم فوق، دوك بيكبر مع الهوفر، أزرار النافذة (traffic lights) شمال بسلوكها
-بالظبط بما فيه option-click، sheets بتنزل من شريط عنوان النافذة مش دايالوج جديد،
-بحث زي Spotlight على `Super`، نظرة عامة زي Mission Control، وحركة بتحس زي
-النابض (spring) مش منحنى خطي.
+**Decision (13 December 2026): option 1.** libadwaita windows keep their official
+look, there is no fork of libadwaita, and there is no `.libadwaita` file in the image.
+The reason: that is a decision to take after a real first boot, when someone sees the
+look with their own eyes rather than on paper; and because the second option carries the
+same cost as the permanent fork decision 27 rejected. This item is closed until someone
+sees the machine running and says otherwise.
 
-**اللي معنى القرار ده:** `tokens.json` مابقتش مرجع الحركة والقياسات. المرجع بقى
-نِسَب macOS، والقيم بتاعتنا بتوصف إزاي نوصلها. أي توكن موجود بيتقري كده من
-دلوقتي.
+**What the brief said:** an opt-in marker, an empty file named `.libadwaita` in the
+theme's `gtk-4.0` folder.
 
-**اللي بيتشال (مش هيتصلّح، هيتشال):**
+**What was confirmed:** that file is not a mechanism in libadwaita itself. It is a
+patch in Zorin OS's libadwaita, and Zorin's own developer documentation says a theme has
+to place that file for Zorin to enable tinting for stock libadwaita windows. The
+libadwaita inside Ubuntu 26.04 does not carry that patch, so the file would be copied
+into the image, read by nobody, and the windows would keep their own look. (Source:
+Zorin's developer documentation,
+`help.zorin.com/docs/system-software/third-party-themes/`, read 13 December 2026.)
 
-| الحاجة | ليه |
+**We do not place the file.** An opt-in marker that promises something and does not do
+it is worse than no marker: after that, anyone who sees the file assumes the windows are
+being tinted, and when they ask why they are not, they will look in the wrong place.
+
+**The three options, and this decision is the user's rather than ours:**
+
+1. **Leave them as they are:** libadwaita windows (Settings, the new Nautilus and any
+   GNOME app) keep their official look, and our own windows use our look. Zero
+   maintenance, and a look that is not fully unified. This is the current state.
+2. **Take Zorin's patch into libadwaita:** full tinting, but that is a fork of a core
+   library that repeats with every GNOME release, and the same kind of cost we rejected
+   in decision 27 (no mutter fork).
+3. **Write a replacement:** not realistic. libadwaita redraws its own windows, and there
+   is no interception point other than the patch.
+
+What happens now: `zient-glass`, `zient-card` and all our surfaces are in
+`/etc/gtk-4.0/gtk.css`, and they work in any GTK4 app that reads the theme, but
+libadwaita ignores that theme on purpose (that is protection from above, not a gap in
+our work).
+
+---
+
+## 16. The decision: look and behaviour like macOS, and our values became description rather than reference
+
+**Decision (13 December 2026, from Eslam):** the look and the behaviour follow macOS to
+the letter: a menu bar at the top, a dock that magnifies on hover, window buttons
+(traffic lights) on the left with their exact behaviour including option-click, sheets
+that come down from the window's title bar rather than a new dialog, Spotlight-style
+search on `Super`, a Mission Control-style overview, and motion that feels like a spring
+rather than a linear curve.
+
+**What that decision means:** `tokens.json` is no longer the reference for motion and
+measurements. The reference is now macOS's proportions, and our values describe how we
+get there. Any token that exists is read that way from now on.
+
+**What goes (not fixed, removed):**
+
+| Thing | Why |
 |---|---|
-| مفردات الحركة الحالية (`83/167/250/333ms` ومنحنيات Material) | دي أرقام Microsoft، والقرار بيطلب إحساس أبل |
-| سلّم الظلال `e1…e128` | ظل macOS طبقات أنعم وأقل انتشارًا؛ السلّم ده بيتستبدل |
-| قاعدة «الأكسنت للفعل الأساسي بس» | macOS بيملأ الصف المختار في الشريط الجانبي بالأكسنت. القاعدة دي كانت صح في اتجاه تاني |
-| مادة الزجاج بتاعتنا (`.zient-glass`) | بتستبدل بـ vibrancy: نفس الفكرة، قيم مختلفة، وتفاعل مع الخلفية مختلف |
-| مقاسات Adwaita (ارتفاع الصفوف، padding الأزرار) | بتستبدل بنِسَب macOS |
-| شريط GNOME العلوي كشكل نهائي | مكانه صح، شكله ومحتواه لازم يتغيروا |
-| أزرار النافذة الحالية (`button-layout` شمال بس) | الترتيب صح، الشكل والسلوك لأ |
+| The current motion vocabulary (`83/167/250/333ms` and Material curves) | Those are Microsoft's numbers, and the decision asks for Apple's feel |
+| The `e1...e128` shadow ladder | A macOS shadow is softer and less spread; that ladder is replaced |
+| The rule "accent for the primary action only" | macOS fills the selected sidebar row with the accent. That rule was right in the other direction |
+| Our glass material (`.zient-glass`) | Replaced by vibrancy: the same idea, different values, and a different relationship with the background |
+| Adwaita's measurements (row height, button padding) | Replaced by macOS proportions |
+| The GNOME top bar as a final shape | Its place is right; its look and content have to change |
+| The current window buttons (`button-layout` left only) | The order is right; the shape and behaviour are not |
 
-**اللي بيفضل:** خط الأنابيب `tokens.json → tools/theme-build.py → gtk.css`
-(الطريقة مش القيم)، والـ rig وطريقة التصوير، واختبارات التباين على الخلفيات،
-وستاك الخط العربي، وشغل الخلفيات، وطبقة المتجر كلها (الفهرس، البحث، الطابور،
-النافذة)، وتوليد ألوان Wine، وسياسة الامتدادات المثبّتة، وكل الأدوات والاختبارات.
+**What stays:** the pipeline `tokens.json -> tools/theme-build.py -> gtk.css` (the
+method, not the values), the rig and the capture method, the contrast tests over
+backgrounds, the Arabic font stack, the wallpaper work, the whole store layer (catalog,
+search, queue, window), the Wine colour generation, the pinned-extension policy, and all
+the tools and tests.
 
-**تلات حواجز تقنية لازم تتقال قبل ما حد يوعد بـ «بالظبط»:**
+**Three technical walls that have to be stated before anyone promises "exactly":**
 
-1. **مفيش springs في GNOME.** أنيميشن الشل كله `Clutter.Timeline` بمنحنيات
-   معروفة؛ مفيش فيزياء نابض. اللي نقدر نعمله منحنى cubic-bezier قريب جدًا من
-   النابض، أو امتداد بيعمل الأنيميشن بنفسه. أي كلام عن «spring» في التوثيق لازم
-   يتكتب كـ«منحنى بيحاكي النابض».
-2. **سلوك الأزرار والـ sheets والدوك والقائمة العلوية مش إعدادات.** option-click
-   على الأخضر، تكبير الدوك مع الهوفر، القائمة العلوية، والـ sheets: كل واحدة
-   محتاجة امتداد أو باتش، وكل واحدة كلفتها في `docs/roadmap.md` (المستوى ٢ و٣).
-3. **مفيش أدوبت لـ libadwaita.** نوافذ libadwaita (Settings وغيره) بتفضل بشكلها
-   (القرار ١٥). «زي macOS بالظبط» في التطبيقات اللي إحنا مش راسمينها مش ممكنة من
-   غير fork لـ libadwaita، وده قرار ٢٧ رفضه.
+1. **There are no springs in GNOME.** All shell animation is `Clutter.Timeline` with
+   known curves; there is no spring physics. What we can do is a cubic-bezier curve very
+   close to a spring, or an extension that runs the animation itself. Any talk of
+   "spring" in the docs has to be written as "a curve that imitates a spring".
+2. **The button behaviour, the sheets, the dock and the top menu are not settings.**
+   Option-click on the green button, dock magnification on hover, the top menu, and the
+   sheets: each one needs an extension or a patch, and each one's cost is in
+   `docs/roadmap.md` (levels 2 and 3).
+3. **No libadwaita adoption.** libadwaita windows (Settings and the rest) keep their own
+   look (decision 15). "Exactly like macOS" in apps we do not draw ourselves is
+   impossible without forking libadwaita, and decision 27 rejected that.
 
-**الخط القانوني:** مفيش أصول من أبل: لا SF Pro، لا مجموعة أيقونات أبل، لا
-خلفيات أبل. بنعمل بدائل قريبة ونقول في التوثيق إنها بدائل. ده مش تفضيل، ده خط
-مش بنعديه.
+**The legal line:** no assets from Apple: no SF Pro, no Apple icon set, no Apple
+wallpapers. We make close substitutes and say in the docs that they are substitutes.
+That is not a preference, it is a line we do not cross.
 
-**النسخة المرجعية، بالرقم (١٣ ديسمبر ٢٠٢٦):** macOS **27 Golden Gate**، النسخة
-**27.2.1** الصادرة ٩ نوفمبر ٢٠٢٦ ([Apple](https://support.apple.com/en-us/109033))،
-و**27.3** في الـ release candidate من ٧ ديسمبر ٢٠٢٦
-([MacRumors](https://www.macrumors.com/2026/12/07/macos-golden-gate-27-3-rc/)).
-البريف الكامل محفوظ في الريبو في `docs/macos-design-brief.md`.
+**The reference version, by number (13 December 2026):** macOS **27 Golden Gate**,
+version **27.2.1** released 9 November 2026
+([Apple](https://support.apple.com/en-us/109033)), with **27.3** at release candidate
+since 7 December 2026
+([MacRumors](https://www.macrumors.com/2026/12/07/macos-golden-gate-27-3-rc/)). The full
+brief is kept in the repo in `docs/macos-design-brief.md`.
 
-**الفرق بين Tahoe 26 وGolden Gate 27 اللي بنقله، في سطر:** Golden Gate ساب
-Liquid Glass وصحّحه، بسلايدر شفافية عام، ونصف قطر نافذة ١٦ بدل ٢٦، ولون رجع
-لأيقونات الشريط الجانبي ([The Verge](https://www.theverge.com/tech/943695/apple-wwdc-2026-macos-27-macbook-mac-announcement-features)،
-[bremer-media](https://notes.bremer-media.com/macos/corner-radius-sizes.html))؛
-و27.3 ماجاتش بتغيير بصري على مستوى النظام، اللي فيها عمودي تبويب وDark Mode متكيّف
-في Safari وSiri أقدر وLive Activities. يعني «آخر نسخة» هنا مش معناها «شكل جديد».
+**The difference between Tahoe 26 and Golden Gate 27 that we carry, in one line:** Golden
+Gate kept Liquid Glass and corrected it, with one global transparency slider, a window
+radius of 16 instead of 26, and colour back in the sidebar icons
+([The Verge](https://www.theverge.com/tech/943695/apple-wwdc-2026-macos-27-macbook-mac-announcement-features),
+[bremer-media](https://notes.bremer-media.com/macos/corner-radius-sizes.html)); and 27.3
+brought no visual change at system level, only vertical tabs and adaptive Dark Mode in
+Safari, a more capable Siri, and Live Activities. So "the latest version" here does not
+mean "a new look".
 
-**تطبيق القياس في Zient:** نصف قطر إطار النافذة `14px` منطقي في `radii.window`، بدل `16px`
-اللي كان مأخوذًا من رقم المصدر فوق، وبدل `12px` اللي كان قبله. الرقم الجديد مقيس من لقطة
-Golden Gate نفسها: حرف النافذة بيسيب الحرف المستقيم ٢٧٫٥ بكسل فيزيائي تحت حرف النافذة،
-يعني ١٣٫٧٥ عند ١x، وقرّبناه لـ ١٤. اللقطة تغلب رقم المصدر، والرقم القديم محفوظ في
-`sources` في `tokens.json`.
-يولّد نفس التوكن نصف قطر النوافذ التي ترسمها Zient والأسطح التي تتبعه.
-هذا لا يغيّر إطارات نوافذ التطبيقات الأخرى التي يرسمها GNOME أو التطبيق نفسه.
+**Applying the measurement in Zient:** the window frame radius is `14px` in
+`radii.window`, instead of the `16px` taken from the source figure above, and instead of
+the `12px` before it. The new number is measured from a Golden Gate screenshot itself:
+the window edge leaves the straight edge 27.5 physical pixels below the window edge,
+which is 13.75 at 1x, rounded to 14. The screenshot beats the source figure, and the old
+number is kept in `sources` in `tokens.json`. The same token generates the radius of the
+windows Zient draws and the surfaces that follow it. This does not change the window
+frames of other applications, which GNOME or the application itself draws.
 
-**موضع الـ Dock:** بدل الشريط الممتد يسارًا في Ubuntu، الإعداد الافتراضي في Zient هو Dock ثابت أسفل الشاشة بعرض محتواه، وأيقونات أساسها `48px` منطقي. الرقم [J] من الدراسة، وليس قياسًا من Apple. الإعدادات الافتراضية لا تقفل اختيار المستخدم. هذا التغيير لا يضيف تكبير التحويم ولا يبدّل شكل الأيقونات.
+**Dock position:** instead of Ubuntu's left-extending bar, Zient's default is a fixed
+dock at the bottom of the screen, as wide as its content, with icons based on `48px`
+logical. The number is [J] from the study, not a measurement from Apple. The defaults do
+not lock out the user's choice. This change adds no hover magnification and does not
+change the icon shapes.
 
-**أزرار نافذة المتجر:** الأحمر للإغلاق، والأصفر للتصغير، والأخضر للتكبير، بألوان Zient ومقاسات من التوكنات [J]. تظل وظائفها وظائف GTK الأصلية، بما فيها التكبير والاستعادة. لم تُنفّذ قائمة الشاشة الكاملة أو إجراءات Option، ولم يتغيّر رسم أزرار النوافذ الأخرى.
+**Store window buttons:** red for close, yellow to minimise, green to maximise, in
+Zient's colours and sizes from the tokens [J]. Their functions remain GTK's own,
+including maximise and restore. The full screen menu and Option actions are not
+implemented, and the drawing of other windows' buttons is unchanged.

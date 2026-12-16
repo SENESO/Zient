@@ -67,7 +67,7 @@ class ThePreconditions(unittest.TestCase):
 
     def test_the_docs_carry_the_numbers_and_the_wsl2_note(self):
         body = DOC.read_text(encoding="utf-8")
-        for needle in ("٦٠ جيجا", "٤ جيجا", "/dev/kvm", "nestedVirtualization", "vm-screenshot.sh"):
+        for needle in ("60 GB", "4 GB", "/dev/kvm", "nestedVirtualization", "vm-screenshot.sh"):
             self.assertIn(needle, body, needle)
 
 
@@ -410,7 +410,7 @@ class TheRecord(unittest.TestCase):
         # so the next person looks at the branch instead of at the rig output.
         body = (ROOT / "docs/verification.md").read_text(encoding="utf-8")
         self.assertIn("ci-results", body)
-        self.assertIn("ما اقلعت", body)
+        self.assertIn("never been booted", body)
         self.assertIn("docs/building.md", body)
 
 

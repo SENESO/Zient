@@ -1,19 +1,20 @@
-# ألوان البرامج اللي بتشتغل بـ Wine
+# The colours of programs running under Wine
 
-## ١. اللي Wine بيقدر يعمله، واللي لأ
+## 1. What Wine can do, and what it cannot
 
-Wine بيلوّن من مكان واحد: `HKCU\Control Panel\Colors`، فيه واحد وتلاتين قيمة،
-كل واحدة تلات أرقام عشرية (`R G B`)، زائد مفتاح واحد بيقول للبرنامج يستخدم
-واجهة فاتحة ولا غامقة
+Wine takes its colours from one place: `HKCU\Control Panel\Colors`, which holds
+thirty-one values, each three decimal numbers (`R G B`), plus one key that tells a
+program whether to use a light or a dark interface
 (`HKCU\Software\Microsoft\Windows\CurrentVersion\Themes\Personalize`).
 
-ده كل اللي في إيدنا. أي برنامج بيرسم واجهته بنفسه (شريط Office، كانفس
-AutoCAD، أي لعبة) مش هيتلوّن، ومش هنقول إنه بيتلوّن.
+That is all we have. Any program that draws its own interface (the Office ribbon,
+the AutoCAD canvas, any game) will not be coloured, and we will not say it is.
 
-## ٢. منين الألوان بتيجي
+## 2. Where the colours come from
 
-من نفس `tokens.json` اللي الستايل شيت بيطلع منه. `tokens.json` فيه بلوك `wine`
-بيربط كل اسم ويندوز باسم في الپاليت بتاعتنا (اسم، مش قيمة):
+From the same `tokens.json` the stylesheet is generated from. `tokens.json` has a
+`wine` block that maps every Windows name to a name in our palette (a name, not a
+value):
 
 ```json
 "ActiveBorder": "border-strong",
@@ -21,34 +22,37 @@ AutoCAD، أي لعبة) مش هيتلوّن، ومش هنقول إنه بيتل
 "Hilight": "accent"
 ```
 
-`tools/wine-theme-build.py` بيقرا البلوك ده، وبيحوّل كل اسم للقيمة في الوضعين
-(فاتح وغامق)، وبيحوّل أي لون شفاف للون الصلب اللي بيبان على سطحنا (مثلًا
-`rgba(0,0,0,0.14)` فوق `#FBF9F6` بيطلع `216 214 212`)، وبيكتب
-`/usr/share/zient/wine/theme.json`. الاختبار بيفشل لو الملف مش محدّث.
+`tools/wine-theme-build.py` reads that block, resolves each name to its value in
+both modes (light and dark), flattens any translucent colour to the solid colour
+that shows on our surface (for example `rgba(0,0,0,0.14)` over `#FBF9F6` comes out
+`216 214 212`), and writes `/usr/share/zient/wine/theme.json`. The test fails if the
+file is not up to date.
 
-## ٣. إزاي بتوصل للـ prefix
+## 3. How it reaches the prefix
 
-`zient-wine install` بيضيف خطوة بعد `wineboot` مباشرة: بيكتب ملف `.reg` جوّه
-الـ prefix وبيستورده بـ `wine reg import`. يعني كل prefix بيتعمل بعد كده بياخد
-ألوان Zient من أول لحظة.
+`zient-wine install` adds a step straight after `wineboot`: it writes a `.reg` file
+inside the prefix and imports it with `wine reg import`. Which means every prefix
+made after that takes Zient's colours from the first moment.
 
-`zient-wine retheme` بيعيد كتابة الألوان لكل prefix موجود، لأن الـ prefix
-بيحتفظ بالألوان اللي اتخلق بيها. `--mode light|dark` بيختار الوضع (الافتراضي
-فاتح)، و`--dry-run` بيقول هيعمل إيه من غير ما يعمله.
+`zient-wine retheme` rewrites the colours for every existing prefix, because a
+prefix keeps the colours it was created with. `--mode light|dark` picks the mode
+(light by default), and `--dry-run` says what it will do without doing it.
 
-## ٤. اللي اتحقق واللي لأ
+## 4. What is verified and what is not
 
-**اتحقق:** الـ ٣١ اسم جايين من جدول منشور لمدخلات `[Control Panel\Colors]`
-(جدول ويندوز ١٠)؛ كل اسم بيشاور على لون موجود في الوضعين؛ كل القيم تلات أرقام
-عشرية بين ٠ و٢٥٥؛ اللون الشفاف بيتسطّح صح (اختبار بيحسبها بنفسه)؛ المفتاح
-`AppsUseLightTheme` بيتبع الوضع؛ خطة التركيب فيها الخطوة بعد `wineboot`؛
-`retheme --dry-run` بيلاقي الـ prefixes. ٧٥٤ اختبار بيمروا.
+**Verified:** the 31 names come from a published table of `[Control Panel\Colors]`
+entries (the Windows 10 table); every name points at a colour that exists in both
+modes; every value is three decimal numbers between 0 and 255; a translucent colour
+is flattened correctly (a test computes it itself); the `AppsUseLightTheme` key
+follows the mode; the install plan contains the step after `wineboot`;
+`retheme --dry-run` finds the prefixes. 754 tests pass.
 
-**لأ:** مفيش Wine حقيقي اشتغل هنا، فمفيش برنامج ويندوز اتفتح وشاف الألوان دي.
-الملف اتولّد واتفحص، والـ registry اتكتب كنص، بس `wine reg import` نفسه ما اتنفذش
-ولا مرة. أول واحد يشغّل `zient-wine install` على جهاز فيه Wine هو اللي يقدر
-يقول إن الشكل صح.
+**Not verified:** no real Wine ran here, so no Windows program has opened and seen
+these colours. The file was generated and checked, and the registry was written as
+text, but `wine reg import` itself has never run. The first person to run
+`zient-wine install` on a machine with Wine is the one who can say the look is
+right.
 
-**فرق عن البريف:** البريف بيقول ٣٠ لون، والجدول المنشور فيه ٣١. الزيادة
-`ButtonAlternateFace`، وسايبينها: برنامج مش بيقراها مش هيتأثر، وبرنامج بيقراها
-بيلاقيها.
+**One difference from the brief:** the brief says 30 colours, and the published
+table has 31. The extra one is `ButtonAlternateFace`, and it is left in: a program
+that does not read it is unaffected, and a program that does read it finds it.
