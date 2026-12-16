@@ -465,12 +465,20 @@ while [ "$SECONDS" -lt "$deadline" ]; do
                                     # the menu opening, which is what "the frame
                                     # differs" could not tell apart.
                                     panel_before="$OUT_DIR/.pointer-after.ppm"
+                                    panel_after="$OUT_DIR/.panel-after.ppm"
                                     pointer_click >/dev/null
                                     sleep 2
                                     shot "status-menu.png" 1 1 || true
-                                    if [ -s "$OUT_DIR/status-menu.ppm" ] \
-                                       && python3 "$HERE/frame-diff.py" \
-                                            --before "$panel_before" --after "$OUT_DIR/status-menu.ppm" \
+                                    # The frame for the comparison is taken here
+                                    # rather than taken from the shot: vm-screenshot
+                                    # deletes the PPM it converts, so run 193's
+                                    # check found no frame to read and failed a
+                                    # click that had worked.
+                                    if ! grab_ppm "$panel_after"; then
+                                        say "FAILED: no frame after the control centre click, so the menu cannot be proved"
+                                        : > "$OUT_DIR/.click-failed"
+                                    elif python3 "$HERE/frame-diff.py" \
+                                            --before "$panel_before" --after "$panel_after" \
                                             --region 870,28,1272,208 \
                                             --inside-min 4 --outside-max 2 \
                                             --label "the control centre"; then
@@ -498,12 +506,15 @@ while [ "$SECONDS" -lt "$deadline" ]; do
                                     # the frame - and a check that only asked "did
                                     # the frame change" called that the grid.
                                     grid_before="$OUT_DIR/.pointer-after.ppm"
+                                    grid_after="$OUT_DIR/.grid-after.ppm"
                                     pointer_click >/dev/null
                                     sleep 3
                                     shot "app-grid.png" 1 1 || true
-                                    if [ -s "$OUT_DIR/app-grid.ppm" ] \
-                                       && python3 "$HERE/frame-diff.py" \
-                                            --before "$grid_before" --after "$OUT_DIR/app-grid.ppm" \
+                                    if ! grab_ppm "$grid_after"; then
+                                        say "FAILED: no frame after the launcher click, so the grid cannot be proved"
+                                        : > "$OUT_DIR/.grid-failed"
+                                    elif python3 "$HERE/frame-diff.py" \
+                                            --before "$grid_before" --after "$grid_after" \
                                             --region 379,718,901,784 \
                                             --outside-min 25 --inside-under-outside \
                                             --label "the application grid"; then
