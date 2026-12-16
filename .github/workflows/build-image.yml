@@ -355,6 +355,10 @@ jobs:
               # that says so and names them. A number that shrank without its
               # explanation is the fault this whole block exists to remove.
               grep -E '^skipped [0-9]+ entries marked NoDisplay: ' mkosi-build.log || true
+              # And the names the theme already carries, which are kept rather
+              # than redrawn. Same rule: a count that is not printed is a count
+              # nobody can check.
+              grep -E '^kept [0-9]+ names our theme already ships: ' mkosi-build.log || true
               # The per-entry lines: the application pass indents them by two
               # spaces and the plain icon pass does not, and both say what
               # happened to a name.
