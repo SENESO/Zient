@@ -1224,10 +1224,21 @@ def run(argv=None, catalog_path=None, page=None):
                     # between a missing widget and a broken allocation.
                     for index, light in enumerate(lights):
                         allocation = light.get_allocation()
-                        _trace("light %d drawn at %d,%d %dx%d mapped=%s visible=%s" % (
+                        # Where the light is inside its own parent says nothing
+                        # about where it lands on screen: run 49730943940's trace
+                        # has them at 0,25,50 and the frame has two of them left
+                        # of the window's edge. The coordinates relative to the
+                        # window are the ones that answer that.
+                        try:
+                            offset = light.translate_coordinates(window, 0, 0)
+                            where = "%d,%d in the window" % (offset[0], offset[1]) \
+                                if offset else "not in the window's tree"
+                        except Exception as error:  # noqa: BLE001 - the trace is the point
+                            where = "position unreadable: %r" % error
+                        _trace("light %d drawn at %d,%d %dx%d mapped=%s visible=%s %s" % (
                             index, allocation.x, allocation.y,
                             allocation.width, allocation.height,
-                            light.get_mapped(), light.get_visible()))
+                            light.get_mapped(), light.get_visible(), where))
                     _geometry_note(window, "drawn")
                     _ready_marker()
                     return False

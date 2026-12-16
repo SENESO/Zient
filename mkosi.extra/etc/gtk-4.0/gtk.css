@@ -592,6 +592,10 @@ scrollbar.overlay-indicator:not(.hovering):not(.dragging) slider {
 .zient-rung-3 .zient-glass { background-color: @zient-surface-raised; }
 .zient-rung-4 .zient-glass { background-color: @zient-surface; }
 
+@define-color zient-window-control-glyph #241C16;
+@define-color zient-window-control-close #FF625A;
+@define-color zient-window-control-minimize #F6BD43;
+@define-color zient-window-control-maximize #48C95F;
 .zient-window-controls { margin: 0; padding: 0; }
 .zient-light {
   min-width: 14px; min-height: 14px;
@@ -608,10 +612,6 @@ scrollbar.overlay-indicator:not(.hovering):not(.dragging) slider {
 .zient-light image { -gtk-icon-size: 0; opacity: 0; color: @zient-window-control-glyph; }
 .zient-light:hover image { -gtk-icon-size: 7px; opacity: 1; }
 
-@define-color zient-window-control-glyph #241C16;
-@define-color zient-window-control-close #FF625A;
-@define-color zient-window-control-minimize #F6BD43;
-@define-color zient-window-control-maximize #48C95F;
 headerbar.zient-header windowcontrols { margin: 0; padding: 0; }
 headerbar.zient-header windowcontrols button:not(:disabled) {
   min-width: 14px; min-height: 14px;

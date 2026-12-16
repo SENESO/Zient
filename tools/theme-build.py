@@ -730,6 +730,12 @@ def stylesheet(document, mode="light"):
     # outrank; these are ordinary buttons with our classes, so the colours are
     # ours in every state.
     controls = document["window-controls"]
+    # The colours are defined before the rules that use them. GTK's CSS parser
+    # resolves @name as it reads, and a rule that references a colour defined
+    # further down the file is dropped - which is one way a light loses its
+    # colour and draws as the toolkit's grey button instead.
+    for token in ("glyph", "close", "minimize", "maximize"):
+        lines.append("@define-color zient-window-control-%s %s;" % (token, controls[token]))
     lines += [
         ".zient-window-controls { margin: 0; padding: 0; }",
         ".zient-light {",
@@ -756,8 +762,6 @@ def stylesheet(document, mode="light"):
     # took the colour away from the store window twice, so it goes back to what
     # the photograph showed working.
     selector = "headerbar.zient-header windowcontrols button"
-    for token in ("glyph", "close", "minimize", "maximize"):
-        lines.append(f"@define-color zient-window-control-{token} {controls[token]};")
     lines += [
         "headerbar.zient-header windowcontrols { margin: 0; padding: 0; }",
         f"{selector}:not(:disabled) {{",
