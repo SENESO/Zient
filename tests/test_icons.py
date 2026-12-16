@@ -282,3 +282,77 @@ class TheMaskerLog(unittest.TestCase):
         self.assertIn('"  masking %s (Icon=%s)"', body)
         self.assertIn('"  no artwork for %s (Icon=%s)"', body)
         self.assertIn('"  already named by an earlier entry: %s (Icon=%s)"', body)
+
+class TheHideList(unittest.TestCase):
+    """Which entries leave the grid, and why each one is on the list.
+
+    Evidence: run 49711855874's masker.txt says "catalogue names 89 apps: 72
+    resolved to an icon, 17 have none", and its "no icon for:" line names the
+    seventeen. Twelve of them are command-line tools whose packages ship a
+    desktop entry - a tile is a claim that there is an application behind it, and
+    a tool with no window is not one.
+    """
+
+    HIDE = ROOT / "tools/hide-desktop-entries.txt"
+    TOOL = ROOT / "tools/desktop-hide.py"
+
+    def listed(self):
+        rows = {}
+        for raw in self.HIDE.read_text(encoding="utf-8").splitlines():
+            if not raw.strip() or raw.lstrip().startswith("#"):
+                continue
+            name, _, reason = raw.partition("\t")
+            rows[name.strip()] = reason.strip()
+        return rows
+
+    def test_every_listed_entry_says_why(self):
+        rows = self.listed()
+        self.assertGreater(len(rows), 12)
+        for name, reason in rows.items():
+            self.assertTrue(reason, "%s is on the hide list with no reason" % name)
+
+    def test_the_command_line_tools_are_hidden_and_the_gui_apps_are_not(self):
+        rows = self.listed()
+        for name in ("dotnet-sdk", "nodejs", "python-tools", "python3.14",
+                     "rust-toolchain", "go-toolchain", "openjdk", "podman",
+                     "postgresql", "openssh-server", "tmux", "gamemode", "mangohud"):
+            self.assertIn(name, rows, "%s has no window and is not on the hide list" % name)
+        # These five need artwork, not hiding: they are applications.
+        for name in ("obs-studio", "zeroad", "luanti", "gnome-sushi",
+                     "gnome-shell-extension-manager"):
+            self.assertNotIn(name, rows,
+                             "%s is an application; hiding it is not the fix" % name)
+
+    def test_the_kde_connect_duplicates_are_hidden_but_the_application_is_not(self):
+        rows = self.listed()
+        for name in ("org.kde.kdeconnect.daemon", "org.kde.kdeconnect.handler",
+                     "org.kde.kdeconnect.nonplasma", "org.kde.kdeconnect.sms"):
+            self.assertIn(name, rows, "%s shares Icon=kdeconnect and is still visible" % name)
+        self.assertNotIn("org.kde.kdeconnect.app", rows,
+                         "the application itself must stay in the grid")
+
+    def test_it_hides_an_entry_rewrites_a_visible_one_and_is_idempotent(self):
+        import subprocess, tempfile
+        with tempfile.TemporaryDirectory() as root:
+            apps = pathlib.Path(root) / "usr/share/applications"
+            apps.mkdir(parents=True)
+            (apps / "nodejs.desktop").write_text("[Desktop Entry]\nType=Application\n", encoding="utf-8")
+            (apps / "podman.desktop").write_text("[Desktop Entry]\nNoDisplay=false\n", encoding="utf-8")
+            run = lambda: subprocess.run([sys.executable, str(self.TOOL), "--root", root],
+                                         capture_output=True, text=True).stdout
+            first = run()
+            self.assertIn("hidden", first)
+            self.assertIn("overridden:false", first)
+            self.assertIn("no-such-entry", first)  # the rest are not on this fake root
+            self.assertIn("NoDisplay=true", (apps / "nodejs.desktop").read_text(encoding="utf-8"))
+            text = (apps / "podman.desktop").read_text(encoding="utf-8")
+            self.assertEqual(text.count("NoDisplay"), 1, text)
+            self.assertIn("NoDisplay=true", text)
+            # The summary names the entries, so a build log says which ones
+            # changed without anyone scrolling the per-entry lines.
+            self.assertIn("hidden (1): nodejs", first)
+            self.assertIn("overridden:false (1): podman", first)
+            second = run()
+            self.assertIn("already", second)
+            self.assertNotIn("hidden ", second)
+            self.assertIn("0 changed", second)

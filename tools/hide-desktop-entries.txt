@@ -1,0 +1,36 @@
+# Desktop entries that should not appear in the app grid, and why.
+#
+# One entry per line: <desktop id> <reason>. The id is the file name without
+# .desktop, which is what the masker and the journal audit both print.
+#
+# Evidence for every name here: run 49711855874's masker.txt says
+# "catalogue names 89 apps: 72 resolved to an icon, 17 have none", and its
+# "no icon for:" line names exactly these. A tile in the grid is a claim that
+# there is an application behind it; a command-line tool with a desktop entry
+# is not one, and drawing artwork for it would invent an application.
+
+# Command-line tools. They have a desktop entry because their package ships one,
+# not because a person can open a window with them.
+dotnet-sdk	command-line tool: the SDK has no window
+nodejs	command-line tool: the runtime has no window
+python-tools	command-line tool: the REPL entry, Terminal=true, no window of its own
+python3.14	command-line tool: Terminal=true, and its Icon is an absolute .xpm path, which no theme lookup can resolve
+rust-toolchain	command-line tool: cargo and rustc have no window
+go-toolchain	command-line tool: go has no window
+openjdk	command-line tool: java and javac have no window
+podman	command-line tool: containers are managed from a terminal
+postgresql	command-line tool: the server has no window
+openssh-server	command-line tool: a daemon has no window
+tmux	command-line tool: a terminal multiplexer with no window of its own
+gamemode	command-line helper: a library that other programs call
+mangohud	command-line helper: an overlay other programs call
+
+# KDE Connect: five entries in the installed set share Icon=kdeconnect, so the
+# masker cannot tell them apart and the grid shows three tiles with the same
+# artwork. One is the application; the rest are services and plugins that have
+# no window of their own. Evidence: run 49711855874's masker.txt, the five
+# "org.kde.kdeconnect.*.desktop (Icon=kdeconnect)" lines.
+org.kde.kdeconnect.daemon	service entry: the daemon has no window
+org.kde.kdeconnect.handler	service entry: a URL handler, not an application
+org.kde.kdeconnect.nonplasma	service entry: the non-Plasma session integration
+org.kde.kdeconnect.sms	plugin entry: the SMS plugin opens inside the application
