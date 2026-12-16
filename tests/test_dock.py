@@ -382,6 +382,14 @@ class TheIconAudit(unittest.TestCase):
         # actor below 100x60 is a label or a glyph.
         self.assertIn("actor.width >= 100 && actor.height >= 60", text)
         self.assertIn("'/run/zient-share', 'overview-tree.txt'", text)
+        # Run 49752777790 wrote "overview: visible / no state" and then nothing:
+        # the walk started at Main.overview, which is the delegate and not an
+        # actor, so it had no get_children and no width. The actor is the layout
+        # manager's overview group, and each showing is appended rather than
+        # replacing the file, because the first showing of a run has no windows.
+        self.assertIn("Main.layoutManager?.overviewGroup", text)
+        self.assertIn("depth <= 2", text)
+        self.assertIn("append_to(Gio.FileCreateFlags.NONE, null)", text)
 
     def test_the_app_info_is_asked_for_in_the_way_this_shell_answers(self):
         # Run 49745531680 read 258 names off the disk and then logged

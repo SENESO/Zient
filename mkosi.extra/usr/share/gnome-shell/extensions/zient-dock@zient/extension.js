@@ -207,8 +207,10 @@ function overviewTree() {
     const lines = [];
     const state = (() => {
         try {
-            return `${Main.overview.visible ? 'visible' : 'hidden'} / ` +
-                `${Main.overview.controls?.state ?? 'no state'}`;
+            const controls = Main.overview.controls;
+            const value = controls?.state ?? controls?._state ?? 'no state';
+            return `${Main.overview.visible ? 'visible' : 'hidden'} / ${value} / ` +
+                `controls=${controls?.constructor?.name ?? 'none'}`;
         } catch (error) {
             return 'unknown';
         }
@@ -243,9 +245,11 @@ function overviewTree() {
         }
         /* The blank cards are the size of a window preview and the size of the
          * grid's own rows; anything smaller than 100x60 is a label or a glyph and
-         * would bury the answer in noise. */
+         * would bury the answer in noise. The first two levels are kept whatever
+         * their size, so a run whose actors are not allocated yet still shows the
+         * shape of the tree instead of an empty file. */
         try {
-            if (actor.width >= 100 && actor.height >= 60)
+            if (depth <= 2 || (actor.width >= 100 && actor.height >= 60))
                 lines.push(line);
         } catch (error) {
             return;
@@ -259,15 +263,29 @@ function overviewTree() {
         for (const child of children)
             walk(child, depth + 1);
     };
-    walk(Main.overview, 0);
+    /* Main.overview is the overview's delegate, not an actor: run 49752777790
+     * wrote "overview: visible / no state" and then nothing at all, because the
+     * walk started at an object with no get_children and no width. The actor is
+     * the layout manager's overview group. */
+    const root = Main.layoutManager?.overviewGroup ?? Main.overview?._overview ?? null;
+    if (root)
+        walk(root, 0);
+    else
+        lines.push('no overview actor to walk');
     return lines;
 }
 
 function writeOverviewTree(tag) {
     const lines = overviewTree();
+    /* Appended, not replaced: the overview shows more than once in a run, and an
+     * early one - at session start, before any window exists - wrote the empty
+     * file that run 49752777790 published. */
     try {
         const path = GLib.build_filenamev(['/run/zient-share', 'overview-tree.txt']);
-        GLib.file_set_contents(path, `${tag}\n${lines.join('\n')}\n`);
+        const file = Gio.File.new_for_path(path);
+        const stream = file.append_to(Gio.FileCreateFlags.NONE, null);
+        stream.write_all(`${tag}\n${lines.join('\n')}\n\n`, null);
+        stream.close(null);
         log(`zient-overview: wrote ${lines.length} lines to ${path} (${tag})`);
     } catch (error) {
         log(`zient-overview: could not write the tree: ${error}`);
@@ -294,7 +312,7 @@ export default class ZientDockExtension extends Extension {
         try {
             Main.overview.connectObject('showing', () => {
                 GLib.timeout_add(GLib.PRIORITY_DEFAULT, 1500, () => {
-                    writeOverviewTree('overview showing');
+                    writeOverviewTree(`overview showing at ${new Date().toISOString()}`);
                     return GLib.SOURCE_REMOVE;
                 });
             }, this);
