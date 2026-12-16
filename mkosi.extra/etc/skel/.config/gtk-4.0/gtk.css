@@ -1,0 +1,69 @@
+/* The GTK4 stylesheet a user's session actually loads.
+ *
+ * libadwaita does not read /etc/gtk-4.0/gtk.css and ignores the gtk-theme
+ * setting: it reads $XDG_CONFIG_HOME/gtk-4.0/gtk.css and applies it over its
+ * own styles. That is why the windows still read GNOME after the theme was
+ * installed - our colours were in a file nothing loads. This one is in the
+ * place libadwaita looks.
+ *
+ * The traffic lights are measured off the Golden Gate Finder capture at 2x:
+ * a 27-pixel circle is 13.5 points, the centres are 46 pixels apart so the gap
+ * between edges is 10 points, and the close light's left edge is 38 pixels - 19
+ * points - from the window's own left edge.
+ */
+
+@import url("file:///usr/share/themes/WhiteSur-Dark/gtk-4.0/gtk.css");
+@import url("file:///etc/gtk-4.0/zient-overrides-dark.css");
+
+windowcontrols > button,
+headerbar button.titlebutton {
+  min-width: 13.5pt;
+  min-height: 13.5pt;
+  padding: 0;
+  margin: 0 5pt 0 0;
+  border: none;
+  border-radius: 50%;
+  box-shadow: none;
+  background-image: none;
+  color: transparent;
+}
+
+windowcontrols > button > image,
+headerbar button.titlebutton > image {
+  /* No glyph at rest: macOS draws three plain circles and shows the symbols
+     only while the pointer is over the cluster. */
+  opacity: 0;
+}
+
+windowcontrols > button:hover > image,
+headerbar button.titlebutton:hover > image {
+  opacity: 0.55;
+}
+
+windowcontrols > button.close,
+headerbar button.titlebutton.close {
+  background-color: #FF5F57;
+}
+
+windowcontrols > button.minimize,
+headerbar button.titlebutton.minimize {
+  background-color: #FEBC2E;
+}
+
+windowcontrols > button.maximize,
+headerbar button.titlebutton.maximize {
+  background-color: #28C840;
+}
+
+windowcontrols {
+  margin-left: 14pt;
+  margin-right: 0;
+}
+
+/* The titlebar itself: the reference's is the window's own colour with no rule
+   under it, and the title is centred, 13 points, semibold. */
+headerbar {
+  min-height: 28pt;
+  border-bottom: none;
+  box-shadow: none;
+}

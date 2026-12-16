@@ -674,6 +674,20 @@ while [ "$SECONDS" -lt "$deadline" ]; do
                             say "dock magnification: $(pointer_move 640 745 | tr '\n' ' ')"
                             sleep 1
                             shot "dock-magnified.png" 1 1 || true
+                            # The overview has to be closed before any later
+                            # stage photographs a window. Run 233's 3-files.png
+                            # was a picture of the overview with a window's
+                            # thumbnail in it, and run 237's was the bare
+                            # desktop: no frame this pipeline has ever taken
+                            # shows an application window's titlebar, which is
+                            # the thing the whole look is judged on. A click on
+                            # empty desktop closes the overview, and the frame
+                            # after it is kept so the next run can see whether
+                            # the desktop really came back.
+                            pointer_move 640 420 >/dev/null || true
+                            pointer_click >/dev/null
+                            sleep 1
+                            shot "desktop-cleared.png" 1 1 || true
                             pointer_move 200 400 >/dev/null
                             sleep 1
                             : > "$SHARE/desktop-extra.done"
