@@ -179,21 +179,22 @@ fi
 exec 2>>"$SHARE/trace.txt"
 set -x
 
-# The order of the stages, and the one rule about it:
+# The order of the stages lives in stage-order.txt, next to this file, and this
+# script is not the only reader: the host's completeness check and the tests
+# read the same file. Two stages end the session, and each says so on its own
+# line as it starts: blur-smoke locks it, suspend suspends the machine. Nothing
+# runs after either of them, which is why both sit at the end and why the
+# journal is read before them: the journal stage that used to sit after
+# blur-smoke never ran, and the dock's icon audit went unpublished for every run
+# since the smoke test was added. A stage added after blur-smoke will not run
+# either - if one is ever needed, it goes before it.
 #
-#   start, session facts, windows-at-login, raise-wizard, 1-firstrun,
-#   quit-wizard, 2-desktop, open-files-early, 3-files, open-store, 5-store,
-#   compare, blur-over-window, motion, open-files, odd-types, journal-early,
-#   fullscreen, blur-smoke [locks the session], suspend [suspends the machine],
-#   resumed, launcher, done
-#
-# Two stages end the session, and each says so on its own line as it starts:
-# blur-smoke locks it, suspend suspends the machine. Nothing runs after either
-# of them, which is why both sit at the end and why the journal is read before
-# them: the journal stage that used to sit after blur-smoke never ran, and the
-# dock's icon audit went unpublished for every run since the smoke test was
-# added. A stage added after blur-smoke will not run either - if one is ever
-# needed, it goes before it.
+# The copy in the share is the one the host reads, so the list the check enforces
+# is the list this image was built with, not the list the host's checkout happens
+# to have.
+cp /usr/lib/zient/capture/stage-order.txt "$SHARE/stage-order.txt" 2>>"$SHARE/trace.txt" \
+    || printf '%s stage-order.txt could not be copied into the share\n' \
+        "$(date -u +%H:%M:%S)" >> "$SHARE/trace.txt"
 stage "start"
 
 # The unit is a system unit, so it starts before the user session exists:
@@ -631,6 +632,15 @@ echo "== odd-drawn photographed after ${waited}s" >> "$SHARE/capture-waits.txt" 
 stage "journal-early"
 journalctl --user -b --no-pager 2>/dev/null \
     | grep -iE 'zient-|JS ERROR|ZIENT-' | tail -60 >> "$STAGE"
+# The dock's icon audit gets its own file, uncut. It is written once, when the
+# dock is enabled at login, and by the time this stage runs the store has logged
+# more than the sixty lines above - so the tail that was meant to carry the
+# audit cut it out entirely, and the two lists it asks for were never published
+# by any run. A tail of everything is not a record of one thing.
+journalctl --user -b --no-pager 2>/dev/null \
+    | grep -F 'zient-icons:' > "$SHARE/icons-journal.txt" 2>>"$SHARE/trace.txt" || true
+printf '%s icons-journal.txt holds %s lines\n' "$(date -u +%H:%M:%S)" \
+    "$(wc -l < "$SHARE/icons-journal.txt" 2>/dev/null || echo 0)" >> "$SHARE/trace.txt"
 
 stage "fullscreen"
 activate io.zient.Store /io/zient/Store/window/1 fullscreen
@@ -638,6 +648,26 @@ sleep 4
 shot 8-fullscreen.png
 activate io.zient.Store /io/zient/Store/window/1 fullscreen
 sleep 2
+
+# The completion marker, and the one thing it is allowed to mean: every stage
+# that produces a frame has run, and the host has saved the last one. It is
+# written here rather than after the smoke test because nothing after the lock
+# runs, and it is written after the host's acknowledgement rather than after the
+# request for it, because a marker that says "complete" and then loses a frame
+# is the fault this is meant to catch. The wait is bounded and its outcome is
+# written down: a slow host leaves a line, not a hang.
+waited=0
+while [ "$waited" -lt 60 ] && [ ! -f "$SHARE/shot-fullscreen.done" ]; do
+    sleep 1
+    waited=$((waited + 1))
+done
+if [ -f "$SHARE/shot-fullscreen.done" ]; then
+    printf '%s every stage that produces a frame has run; the next act locks the session\n' \
+        "$(date -u +%H:%M:%S)" > "$SHARE/sequence-complete"
+else
+    printf '%s the host never acknowledged the fullscreen frame after %ss, so no completion marker\n' \
+        "$(date -u +%H:%M:%S)" "$waited" >> "$SHARE/trace.txt"
+fi
 
 # Suspend and resume last, so a guest that does not come back costs the tail of
 # the run and not the pictures. The host watches for this marker and wakes the

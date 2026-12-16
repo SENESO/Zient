@@ -287,51 +287,70 @@ class TheWindowBehaviour(unittest.TestCase):
         self.assertLess(smoke, runner.index('stage "suspend"'))
         self.assertLess(runner.index('stage "suspend"'), runner.index('stage "done"'))
 
-    def test_the_written_stage_order_is_the_order_the_script_runs(self):
+    def test_the_icon_audit_is_written_uncut(self):
+        # The audit is logged once, at login, and journal-early's tail of sixty
+        # matching lines was filled by the store's own startup chatter before the
+        # audit's turn: run 49706947612 reached journal-early and published no
+        # zient-icons line at all. It gets its own file, with no tail.
         runner = (ROOT / "mkosi.extra/usr/lib/zient/capture/zient-capture-run").read_text(encoding="utf-8")
-        header = runner.split("stage \"start\"", 1)[0]
-        written = None
-        for block in header.split("#\n"):
-            if "start, session facts" in block:
-                written = block
-                break
-        self.assertIsNotNone(written, "the stage order list is gone from the top of the runner")
-        names = []
-        for name in " ".join(l.lstrip("#").strip() for l in written.splitlines() if l.lstrip().startswith("#")).split(","):
-            name = name.split("[")[0].strip()
-            if name:
-                names.append(name)
-        self.assertGreater(len(names), 15, names)
-        # Every name in the list is a stage the script announces, and they come
-        # in the order the list gives. This is the guard that failed silently for
-        # every run: the script ran the journal after blur-smoke while the list
-        # said before it, and nothing compared the two.
-        # The list is the sequence a reader follows, so four of its names are
-        # frames rather than stage lines. Each one is named here with the line
-        # the script actually writes for it.
-        frame_stages = {
-            "1-firstrun": 'shot 1-firstrun.png',
-            "2-desktop": 'shot 2-desktop.png',
-            "3-files": 'shot 3-files.png',
-            "5-store": 'stage "store-drawn"',
-        }
+        self.assertIn("grep -F 'zient-icons:' > \"$SHARE/icons-journal.txt\"", runner)
+        block = runner.split("grep -F 'zient-icons:'", 1)[1].split("\n", 1)[0]
+        self.assertNotIn("tail", block)
+
+    def test_the_stage_order_file_is_the_order_the_script_runs(self):
+        # One list, three readers: the runner ships this file into the share, the
+        # host's completeness check enforces it, and this test holds the script to
+        # it. They used to each carry their own copy, and the journal stage ran
+        # after blur-smoke while the written order said before it for every run.
+        runner = (ROOT / "mkosi.extra/usr/lib/zient/capture/zient-capture-run").read_text(encoding="utf-8")
+        order_file = ROOT / "mkosi.extra/usr/lib/zient/capture/stage-order.txt"
+        self.assertTrue(order_file.is_file(), "the stage order file is gone")
+        self.assertIn("/usr/lib/zient/capture/stage-order.txt", runner,
+                      "the runner does not ship the order file into the share")
+        entries = []
+        for line in order_file.read_text(encoding="utf-8").splitlines():
+            if not line.strip() or line.lstrip().startswith("#"):
+                continue
+            name, _, flags = line.partition("\t")
+            entries.append((name.strip(), flags.split()))
+        self.assertGreater(len(entries), 15, entries)
         seen = -1
-        for name in names:
-            if name in frame_stages:
-                candidates = [frame_stages[name]]
+        ended = None
+        for name, flags in entries:
+            if "marker" in flags:
+                # A marker is a file the guest writes, not a stage line: it is
+                # held to its position and to being written after the last frame.
+                self.assertIn('"$SHARE/%s"' % name, runner,
+                              "the order file lists the marker %r and the script never writes it" % name)
+                at = runner.index('"$SHARE/%s"' % name)
+                self.assertGreater(at, seen, "%r runs out of the order the file gives" % name)
+                seen = at
+                self.assertLess(at, runner.index('stage "blur-smoke"'),
+                                "%r has to be written before the stage that locks the session" % name)
+                continue
+            if name.startswith("shot "):
+                marker = name
+            elif ('stage "%s"' % name) in runner:
+                marker = 'stage "%s"' % name
             else:
-                # Exact first: "open-files" must not resolve to "open-files-early".
-                # Then the opening quote alone, because a stage line can carry
-                # what the stage observed: resumed writes "resumed <uptime>".
-                candidates = ['stage "%s"' % name, 'stage "%s' % name]
-            for marker in candidates:
-                if marker in runner:
-                    break
-            else:
-                self.fail("the list names %r, the script never announces it" % name)
+                # A stage line can carry what the stage observed: resumed writes
+                # "resumed <uptime>". Exact first, so "open-files" does not
+                # resolve to "open-files-early".
+                marker = 'stage "%s' % name
+            self.assertIn(marker, runner, "the order file names %r, the script never announces it" % name)
             at = runner.index(marker)
-            self.assertGreater(at, seen, "%r runs out of the order the list gives" % name)
+            self.assertGreater(at, seen, "%r runs out of the order the file gives" % name)
             seen = at
+            # Required is fine for the stage that ends the session - it runs, and
+            # then nothing does. What cannot be required is anything after it.
+            if "required" in flags:
+                self.assertIsNone(ended,
+                    "%r is required but sits after %r, which ends the session and so never returns" % (name, ended))
+            if "ends-session" in flags:
+                ended = ended or name
+                self.assertIn(name, ("blur-smoke", "suspend"),
+                              "%r ends the session and the test does not know that" % name)
+        self.assertEqual(ended, "blur-smoke", "the first stage that ends the session should be blur-smoke")
 
     def test_the_journal_is_read_before_the_session_is_locked(self):
         runner = (ROOT / "mkosi.extra/usr/lib/zient/capture/zient-capture-run").read_text(encoding="utf-8")

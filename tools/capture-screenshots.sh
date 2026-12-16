@@ -723,20 +723,73 @@ sort "$pairs" | awk 'NF == 2 { if ($1 == last) printf "  DUPLICATE: %s is the sa
     | while IFS= read -r line; do say "$line"; done
 rm -f "$pairs"
 
-# The guest's stage sequence has to have reached its end. A run that stops at
-# blur-smoke - the stage that locks the session - still leaves ten frames and a
-# truncated log, and for several runs that read as a green capture. The last
-# stage is "done"; a log without it stopped short, and the stage after which it
-# stopped is named.
-if [ -s "$SHARE/stage.txt" ]; then
+# The guest's stage sequence has to have reached its end. A run that stops early
+# leaves frames and a truncated log, and for several runs that read as a green
+# capture.
+#
+# Which stages are required is not written here. The guest ships its own
+# stage-order.txt into the share at the start of every run, and that is the list
+# this check enforces: the one the image was built with, not a second copy in
+# this file that can drift from it the way the journal stage did.
+#
+# The end of the sequence is sequence-complete, which the guest writes after the
+# host has saved the last frame and before the smoke test locks the session.
+# Three outcomes, and each is named:
+#   marker and blur-smoke   complete
+#   no marker               red, naming the stage the log stopped at
+#   marker but no blur-smoke red: the run died between the last frame and the lock
+ORDER="$SHARE/stage-order.txt"
+if [ ! -s "$ORDER" ]; then
+    # No list, no check: a run that cannot say what its sequence was is not a
+    # complete capture, and guessing the list here is how the two copies parted
+    # company in the first place.
+    incomplete="$incomplete stage-order(absent)"
+    say "  the guest shipped no stage-order.txt, so the sequence cannot be checked"
+elif [ -s "$SHARE/stage.txt" ]; then
     last_stage=$(tail -1 "$SHARE/stage.txt" | sed 's/^[0-9:]* //')
-    for required in journal-early odd-types blur-smoke done; do
-        if ! grep -q " $required" "$SHARE/stage.txt"; then
-            incomplete="$incomplete stage:$required"
+    while IFS='	' read -r name flags; do
+        case "$name" in ''|'#'*) continue ;; esac
+        case " ${flags:-} " in
+            *" required "*) ;;
+            *) continue ;;
+        esac
+        case " ${flags:-} " in
+            *" marker "*)
+                # A file, not a stage line: the host photographs every stage
+                # line, and a marker that became a frame would be a picture of
+                # nothing.
+                if [ ! -f "$SHARE/$name" ]; then
+                    incomplete="$incomplete marker:$name"
+                    say "  the sequence never wrote its completion marker: $name"
+                fi
+                continue
+                ;;
+        esac
+        if ! grep -qF -- " $name" "$SHARE/stage.txt"; then
+            incomplete="$incomplete stage:$name"
+            say "  the stage sequence is missing: $name"
         fi
-    done
-    if ! grep -qE ' done$' "$SHARE/stage.txt"; then
+    done < "$ORDER"
+    # The marker and the smoke test come as a pair. One without the other is a
+    # run that stopped in the gap between them, which is the gap this exists to
+    # name rather than to round up.
+    if [ -f "$SHARE/sequence-complete" ] && ! grep -q " blur-smoke" "$SHARE/stage.txt"; then
+        incomplete="$incomplete stage:blur-smoke"
+        say "  the completion marker is there and blur-smoke is not: the run died between the last frame and the lock"
+    fi
+    if [ ! -f "$SHARE/sequence-complete" ] && grep -q " blur-smoke" "$SHARE/stage.txt"; then
+        incomplete="$incomplete marker:sequence-complete"
+        say "  the session was locked without a completion marker: a frame is unaccounted for"
+    fi
+    if [ ! -f "$SHARE/sequence-complete" ]; then
         say "  the stage sequence stopped after: $last_stage"
+    fi
+    # The image's list and this checkout's list are the same file, so a
+    # difference means the run built from a different commit than the one
+    # judging it - worth a line, and worth knowing before reading the frames.
+    if [ -f "$ROOT/mkosi.extra/usr/lib/zient/capture/stage-order.txt" ] \
+       && ! cmp -s "$ROOT/mkosi.extra/usr/lib/zient/capture/stage-order.txt" "$ORDER"; then
+        say "  the stage order in the image differs from the one in this checkout"
     fi
 else
     incomplete="$incomplete stage-log(absent)"

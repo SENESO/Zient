@@ -262,14 +262,39 @@ class TheCapture(unittest.TestCase):
         # and the capture called itself complete: the smoke test locks the
         # session, so every stage after it - the journal read among them - never
         # ran, and the run still read green. The last stage is "done", and the
-        # stages that carry the evidence the job exists for are named.
+        # stages that carry the evidence the job exists for are marked required
+        # in the guest's own stage-order.txt.
         body = CAPTURE.read_text(encoding="utf-8")
-        self.assertIn("for required in journal-early odd-types blur-smoke done", body)
+        order = (ROOT / "mkosi.extra/usr/lib/zient/capture/stage-order.txt").read_text(encoding="utf-8")
+        required = []
+        for line in order.splitlines():
+            if not line.strip() or line.lstrip().startswith("#"):
+                continue
+            name, _, flags = line.partition("\t")
+            if "required" in flags.split():
+                required.append(name.strip())
+        for name in ("journal-early", "odd-types", "blur-smoke", "store-drawn",
+                     "sequence-complete"):
+            self.assertIn(name, required, "%r is not required in stage-order.txt" % name)
+        # "done" is behind the lock the smoke test takes, so it is never written
+        # and cannot be required: a required stage that can never appear makes
+        # every run red for a reason that is not a fault.
+        self.assertNotIn("done", required)
+        # The check reads that list rather than carrying its own copy of it.
+        self.assertIn('ORDER="$SHARE/stage-order.txt"', body)
+        self.assertIn('done < "$ORDER"', body)
+        self.assertNotIn("for required in", body,
+                         "the check has its own list again; it must read stage-order.txt")
         self.assertIn("the stage sequence stopped after", body)
-        self.assertIn("stage:$required", body)
+        # The end of the sequence is the marker plus the smoke test, and each
+        # half without the other is named rather than rounded up.
+        self.assertIn('if [ ! -f "$SHARE/$name" ]', body)
+        self.assertIn("the run died between the last frame and the lock", body)
+        self.assertIn("the session was locked without a completion marker", body)
+        self.assertIn("stage:$name", body)
         # It fails the run rather than printing a note above a green summary.
-        tail = body.split("for required in journal-early", 1)[1]
-        self.assertIn("die \"the capture is incomplete", tail)
+        tail = body.split('ORDER="$SHARE/stage-order.txt"', 1)[1]
+        self.assertIn('die "the capture is incomplete', tail)
 
     def test_a_blank_frame_is_retried_rather_than_uploaded(self):
         body = SHOT.read_text(encoding="utf-8")
