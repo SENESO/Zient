@@ -472,7 +472,7 @@ while [ "$SECONDS" -lt "$deadline" ]; do
                 # under the plain names never happened, and the click below
                 # never ran in two runs running.
                 case "$name" in
-                    1-firstrun*|2-desktop*|8-blur-over-window*|3-files*)
+                    1-firstrun*|2-desktop*|8-blur-over-window*|3-files*|8-fullscreen*)
                         # The name already carries the extension the guest wrote
                         # ("MISSING 2-desktop.png"), so the copy must not add a
                         # second one. It did, and wrote 2-desktop.png.png: run

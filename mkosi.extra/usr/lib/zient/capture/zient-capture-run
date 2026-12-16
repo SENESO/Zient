@@ -403,8 +403,16 @@ done
 # launcher coordinate for the host to aim at: the window is started from this
 # side and the stage line is written once it has had time to map, which is the
 # frame the host photographs as app-grid.png.
-( setsid /usr/bin/zient-appsview >/dev/null 2>&1 & ) || true
+# The session's own environment, because a GTK window needs the display and
+# this script's environment may not carry it: run 258 launched the app, the
+# window never appeared, and the journal said nothing at all - the output was
+# going to /dev/null, which is the one place a reason cannot be read from.
+eval "$(systemctl --user show-environment 2>/dev/null | sed -n 's/^\([A-Z_][A-Z0-9_]*\)=\(.*\)$/export \1=\2/p')" 2>/dev/null || true
+( setsid /usr/bin/zient-appsview > "$SHARE/appsview-run.txt" 2>&1 & ) || true
 sleep 5
+printf 'display=%s wayland=%s runtime=%s\n' "${DISPLAY:-none}" "${WAYLAND_DISPLAY:-none}" "${XDG_RUNTIME_DIR:-none}" \
+    >> "$SHARE/appsview-run.txt"
+printf 'alive=%s\n' "$(pgrep -c zient-appsview 2>/dev/null || echo 0)" >> "$SHARE/appsview-run.txt"
 stage "apps-view-window"
 # Closed again once the host has the frame, so the stages after this one are not
 # photographs of a window nobody asked for.
