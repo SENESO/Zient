@@ -2,10 +2,25 @@
 
 A number without a source is a guess, so each one is labelled here:
 
-- Canvas 1024 x 1024, artwork square and full-bleed. Apple asks for a square
-  layer and applies the corner mask itself, so it publishes no corner figure
+- Canvas 1024 x 1024. Apple asks for a square layer and applies the corner
+  mask itself, so it publishes no corner figure
   (developer.apple.com/design/human-interface-guidelines/app-icons). We apply
   our own mask, so the shape below is drawn, not applied.
+- The plate does not fill the canvas, and that is measured off the set we ship.
+  Every icon in mkosi.extra/usr/share/zient/vendor/mactahoe measured at 256 px
+  by the same script (inset = where the plate starts, side = how much of the
+  canvas it covers, run = how far along its top edge the corner ends):
+    * inset 0.062 and side 0.875 on six of the ten; inset 0.055 and side 0.891
+      on the other four;
+    * the corner run is 51 px on a 224 px plate, 22.8%, on eight of the ten,
+      54 px on Firefox and 52 px on the four at the wider inset.
+  So the mode is inset 0.062, side 0.875, corner run 22.8% of the side, and
+  those are PLATE_INSET, PLATE_SIDE and the exponent solved for below. Our own
+  icons used to fill the canvas edge to edge with a 27% run, which is what made
+  them sit wrong beside the MacTahoe tiles: the plate was 14% too large and its
+  corner too soft. Apple's own grid is 824 of 1024 (80.5%) with a 22.5% radius,
+  a smaller plate than the set we ship; MacTahoe wins here because our tiles
+  stand in a row with MacTahoe's and have to match the tiles beside them.
 - Corner radius, and the exponent it implies, are measured off the artwork we
   ship: see MEASURED_EXPONENT below. The 26% figure that follows is what the
   old solve targeted and is kept only as the record of where the old number
@@ -45,7 +60,12 @@ A number without a source is a guess, so each one is labelled here:
 import math
 
 CANVAS = 1024
-CORNER = 0.26               # of the canvas width; 266.24 px on 1024
+# Measured off the MacTahoe set we ship, at 256 px, by the method in the
+# docstring: six of ten icons sit at this inset and side, and eight of ten at
+# this corner run. See MEASURED_EXPONENT for the exponent it implies.
+PLATE_SIDE = 0.875          # of the canvas; 224 px on a 256 render
+PLATE_INSET = (1.0 - PLATE_SIDE) / 2.0
+CORNER = 0.26               # of the canvas width; kept as the old solve's record
 SMOOTHING = 0.6             # the continuous corner's smoothing, as tools use it
 GLYPH_BOX = 0.55            # of the canvas, over the glyph's own ink
 
@@ -79,7 +99,12 @@ def _solve_exponent(target):
 # rather than the other way round. The old value, 3.188, was solved from a 26%
 # corner radius published for Apple's renderer; the two shapes are close at a
 # glance and visibly different side by side, which is why the set decides.
-MEASURED_EXPONENT = 4.31
+# Solved against the measurement, not the other way round: at inset 0.062 and
+# side 0.875 a 256 px render of this exponent's outline has its corner end 51 px
+# along the top edge of a 224 px plate - 22.8%, the set's mode - and the
+# neighbours measure 50 or 52. The 4.31 this replaces was fitted to how much of
+# its box a glyph filled, which is a different question and was never a corner.
+MEASURED_EXPONENT = 5.0
 EXPONENT = MEASURED_EXPONENT
 # The corner radius the old solve targeted, kept for the record and for
 # _solve_exponent's callers: on this exponent it is 18.1% of the canvas.
@@ -139,7 +164,9 @@ def place(bbox, box=GLYPH_BOX, canvas=CANVAS):
 
 def render(light, dark, glyph, bbox, title, gradient_id):
     """One plate: the continuous-corner outline, its gradient, one white glyph."""
-    outline = squircle()
+    side = CANVAS * PLATE_SIDE
+    inset = CANVAS * PLATE_INSET
+    outline = squircle(size=side)
     scale, tx, ty = place(bbox)
     return (
         '<svg xmlns="http://www.w3.org/2000/svg" width="%d" height="%d" viewBox="0 0 %d %d">'
@@ -147,10 +174,10 @@ def render(light, dark, glyph, bbox, title, gradient_id):
         '<defs><linearGradient id="%s" x1="0" y1="0" x2="0" y2="1">'
         '<stop offset="0" stop-color="%s"/><stop offset="1" stop-color="%s"/>'
         "</linearGradient></defs>"
-        '<path d="%s" fill="url(#%s)"/>'
+        '<g transform="translate(%.2f,%.2f)"><path d="%s" fill="url(#%s)"/></g>'
         '<g transform="translate(%.2f,%.2f) scale(%.6f)" fill="#FFFFFF">%s</g>'
         "</svg>\n"
     ) % (CANVAS, CANVAS, CANVAS, CANVAS, title, gradient_id,
          light, dark,
-         outline, gradient_id,
+         inset, inset, outline, gradient_id,
          tx, ty, scale, glyph)

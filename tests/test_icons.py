@@ -162,7 +162,9 @@ class TheAppIcons(unittest.TestCase):
                           % (canvas, canvas, canvas, canvas), text, name)
 
     def test_the_mark_is_a_superellipse_not_a_rounded_rectangle(self):
-        mark = iconplate.squircle(iconplate.CANVAS)
+        # The plate is 87.5% of the canvas now, so the outline is drawn at that
+        # size and translated into place; the shape itself is unchanged.
+        mark = iconplate.squircle(iconplate.CANVAS * iconplate.PLATE_SIDE)
         for name in icons_build.APPS:
             text = (self.APPS_DIR / (name + ".svg")).read_text(encoding="utf-8")
             self.assertIn(mark, text, name)
@@ -222,7 +224,7 @@ class TheDistroMark(unittest.TestCase):
 
     def test_the_mark_is_built_on_the_app_icon_geometry(self):
         text = self.mark()
-        mark = iconplate.squircle(iconplate.CANVAS)
+        mark = iconplate.squircle(iconplate.CANVAS * iconplate.PLATE_SIDE)
         self.assertIn(mark, text)
         # One plate, drawn once: the rim that used to draw it a second time is
         # gone, because Apple's plates have no rim.

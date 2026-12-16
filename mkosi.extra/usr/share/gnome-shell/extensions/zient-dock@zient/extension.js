@@ -52,7 +52,13 @@ const DOT_SIZE = 4;       /* the dot itself */
  * and 4.28 (firefox.svg), rasterised at 512 and fitted on their alpha edges.
  * tools/iconplate.py carries the same number as MEASURED_EXPONENT, and a test
  * holds the two together so they cannot drift. */
-const SQUIRCLE_EXPONENT = 4.31;
+/* Both numbers are measured off the MacTahoe set we ship, at 256 px, the same
+ * way tools/iconplate.py measures them: the plate covers 0.875 of the tile with
+ * a corner run of 22.8% of its side, which this exponent draws. They were 4.31
+ * and full-bleed, and a full-bleed plate is 14% too large beside a MacTahoe
+ * tile - the comparison frame that started this. */
+const SQUIRCLE_EXPONENT = 5.0;
+const PLATE_SIDE = 0.875;
 const MASK_STEPS = 96;
 /* ExtensionState.ENABLED. The enum is not exported from the extension module
  * this file imports - run 160's frame had no dock at all, because importing it
@@ -768,14 +774,16 @@ class ZientDock {
      * points put no facet on the edge, and the same numbers as the icon theme's
      * own plates mean a masked tile and one of ours are the same shape. */
     _platePath(cr, size) {
-        const half = size / 2.0;
+        const side = size * PLATE_SIDE;
+        const offset = (size - side) / 2.0;
+        const half = side / 2.0;
         for (let step = 0; step < MASK_STEPS; step++) {
             const angle = (step / MASK_STEPS) * Math.PI * 2.0;
             const cos = Math.cos(angle);
             const sin = Math.sin(angle);
-            const x = half + half * Math.pow(Math.abs(cos), 2.0 / SQUIRCLE_EXPONENT) *
+            const x = offset + half + half * Math.pow(Math.abs(cos), 2.0 / SQUIRCLE_EXPONENT) *
                 (cos < 0 ? -1 : 1);
-            const y = half + half * Math.pow(Math.abs(sin), 2.0 / SQUIRCLE_EXPONENT) *
+            const y = offset + half + half * Math.pow(Math.abs(sin), 2.0 / SQUIRCLE_EXPONENT) *
                 (sin < 0 ? -1 : 1);
             if (step === 0)
                 cr.moveTo(x, y);
@@ -842,7 +850,11 @@ class ZientDock {
             const cr = new cairo.Context(surface);
             this._platePath(cr, size);
             cr.clip();
-            const scale = size / Math.max(pixbuf.get_width(), pixbuf.get_height());
+            /* The artwork is scaled to the plate, not to the tile: the plate is
+             * 87.5% of the tile and a full-size artwork would be cut by the
+             * clip instead of sitting in it. */
+            const scale = (size * PLATE_SIDE) /
+                Math.max(pixbuf.get_width(), pixbuf.get_height());
             const drawn_width = pixbuf.get_width() * scale;
             const drawn_height = pixbuf.get_height() * scale;
             Gdk.cairo_set_source_pixbuf(cr, pixbuf,

@@ -149,15 +149,25 @@ class TheCorner(unittest.TestCase):
     """The outline is one smooth curve: a superellipse, solved, not eyeballed."""
 
     def test_the_corner_radius_is_the_measured_one(self):
-        # Measured off the artwork we ship, not solved from a published number:
-        # MacTahoe's tiles fit |x/h|^n + |y/h|^n = 1 at n = 4.34 and 4.28, and
-        # the corner that follows from 4.31 is 18.19% of the canvas.
-        self.assertAlmostEqual(iconplate.MEASURED_EXPONENT, 4.31, places=2)
-        self.assertAlmostEqual(iconplate.CORNER * iconplate.CANVAS, 186.27, places=1)
+        # Measured off the artwork we ship, by the method that compares like with
+        # like: every icon in the MacTahoe set rendered at 256 px, where the plate
+        # covers 0.875 of the canvas at an inset of 0.062 and its corner ends 51
+        # px along the top edge of a 224 px plate - 22.8%. At that inset and side
+        # an exponent of 5.0 draws the same 51 px. The 4.31 this replaces was
+        # fitted to how much of its box a glyph filled, which is a different
+        # question; a plate that filled the canvas measured a 69 px run against
+        # MacTahoe's 51, which is what made our tiles sit wrong beside theirs.
+        self.assertAlmostEqual(iconplate.MEASURED_EXPONENT, 5.0, places=2)
+        self.assertAlmostEqual(iconplate.PLATE_SIDE, 0.875, places=3)
+        self.assertAlmostEqual(iconplate.PLATE_INSET, 0.0625, places=4)
 
-    def test_the_exponent_is_solved_so_the_diagonal_curvature_is_the_radius(self):
-        curvature = iconplate._curvature(iconplate.EXPONENT)
-        self.assertAlmostEqual(curvature, iconplate.CORNER * iconplate.CANVAS, delta=0.5)
+    def test_the_exponent_is_the_one_the_measurement_gives(self):
+        # Not solved from a published radius any more: the measurement is the
+        # corner run at 256 px, and this asserts the shape's own numbers rather
+        # than a radius the set does not use.
+        self.assertEqual(iconplate.EXPONENT, iconplate.MEASURED_EXPONENT)
+        self.assertGreater(iconplate.EXPONENT, 4.5)
+        self.assertLess(iconplate.EXPONENT, 5.5)
 
     def test_the_outline_is_a_spline_not_a_polygon(self):
         # A polygon through the same points is visibly faceted at the corner

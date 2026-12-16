@@ -267,8 +267,12 @@ class TheDockMasksItsOwnIcons(unittest.TestCase):
         plate = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(plate)
         self.assertEqual(dock, plate.MEASURED_EXPONENT)
-        # Measured off MacTahoe's own tiles, and recorded there with the files.
-        self.assertAlmostEqual(plate.MEASURED_EXPONENT, 4.31, places=2)
+        # Measured off MacTahoe's own tiles at 256 px, and recorded there with the
+        # files: the corner run is 22.8% of the plate's side at an inset of 0.062.
+        self.assertAlmostEqual(plate.MEASURED_EXPONENT, 5.0, places=2)
+        # And the dock draws the plate at the same size inside the tile, or its
+        # tiles sit 14% larger than the grid's.
+        self.assertIn("const PLATE_SIDE = 0.875;", self.SOURCE.read_text(encoding="utf-8"))
 
     def test_an_icon_that_cannot_be_masked_says_so(self):
         source = self.SOURCE.read_text(encoding="utf-8")
