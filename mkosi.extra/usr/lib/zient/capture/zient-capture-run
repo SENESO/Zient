@@ -693,6 +693,15 @@ stage "apps-view-probe"
     printf 'running=%s\n' "$(pgrep -af zient-appsview | tr '\n' '|' || echo none)"
     printf 'list:\n'
     timeout 30 zient-appsview --list 2>&1 | head -24
+    # The bar's material, from the settings rather than from a theory. Run 252's
+    # frames show a solid black bar over a photograph, and the three candidates
+    # - the shell theme, the panel's own style, Blur my Shell's effect - are
+    # indistinguishable in a photograph. These lines name which is set to what.
+    printf 'bar:\n'
+    gsettings list-recursively org.gnome.shell.extensions.blur-my-shell.panel 2>&1 | head -12
+    gsettings get org.gnome.shell enabled-extensions 2>&1
+    gsettings get org.gnome.shell disabled-extensions 2>&1
+    gnome-extensions info unite@hardpixel.eu 2>&1 | head -4
 } > "$SHARE/appsview-probe.txt" 2>&1
 stage "apps view probe $(wc -l < "$SHARE/appsview-probe.txt" 2>/dev/null || echo 0) lines"
 
