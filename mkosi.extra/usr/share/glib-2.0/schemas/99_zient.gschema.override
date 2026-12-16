@@ -4,9 +4,15 @@
 # Button layout is close/minimize/maximize on the left, per the product brief
 # (docs/decisions.md, decision 2).
 
+# The wallpaper is MacTahoe's own, vendored (vendor/mactahoe, GPL-3.0):
+# 3840x2160, day for light and night for dark. It is not Apple's artwork and
+# it is not our gradient either - a flat ramp behind a translucent bar has
+# nothing to show through, so the bar read as solid black however much blur
+# the shell was applying. The generated dawn/midnight/dune renders stay on
+# disk and in the picker; this is only which one the desktop starts on.
 [org.gnome.desktop.background]
-picture-uri='file:///usr/share/backgrounds/zient/dawn.png'
-picture-uri-dark='file:///usr/share/backgrounds/zient/midnight.png'
+picture-uri='file:///usr/share/backgrounds/zient/mactahoe-day.jpeg'
+picture-uri-dark='file:///usr/share/backgrounds/zient/mactahoe-night.jpeg'
 primary-color='#0B0E17'
 
 [org.gnome.desktop.interface]

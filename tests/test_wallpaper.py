@@ -46,6 +46,22 @@ class Shipped(unittest.TestCase):
             self.assertTrue((DIR / ("%s.png" % name)).is_file())
             self.assertTrue((DIR / ("%s-2x.png" % name)).is_file())
 
+    def test_the_vendored_wallpaper_is_the_size_it_claims(self):
+        # MacTahoe's own wallpaper, vendored byte for byte (vendor/mactahoe,
+        # GPL-3.0). It is a photograph, so it stays a JPEG rather than the PNG
+        # the generated ramps are: re-encoding it would only make it larger.
+        from PIL import Image
+        for name in ("mactahoe-day.jpeg", "mactahoe-night.jpeg"):
+            with Image.open(DIR / name) as image:
+                self.assertEqual(image.size, (3840, 2160), name)
+
+    def test_the_desktop_starts_on_a_wallpaper_the_picker_offers(self):
+        override = (EXTRA / "usr/share/glib-2.0/schemas/99_zient.gschema.override").read_text()
+        offered = set(re.findall(r"<filename>([^<]+)</filename>", PROPS.read_text(encoding="utf-8")))
+        for key in ("picture-uri", "picture-uri-dark"):
+            uri = re.search(r"%s='file://([^']+)'" % key, override).group(1)
+            self.assertIn(uri, offered, "%s points at a wallpaper nothing offers" % key)
+
     def test_the_wallpapers_are_a_usable_size(self):
         # Rendered at the screen's own size and at 2x for a HiDPI screen, and
         # PNG rather than JPEG: a lossless file at the size it is drawn at is

@@ -12,3 +12,17 @@ that commit - `MacTahoe`, `MacTahoe-dark` and `MacTahoe-light` - with the icon
 cache left out because the image regenerates it. The image installs it as the
 system icon theme, with WhiteSur's icon theme as the fallback for names it does
 not carry.
+
+## The wallpaper
+
+| file | from | pinned at |
+| --- | --- | --- |
+| `usr/share/backgrounds/zient/mactahoe-day.jpeg` | MacTahoe-gtk-theme, `wallpaper/MacTahoe-day.jpeg` | `main`, 16 December 2026 |
+| `usr/share/backgrounds/zient/mactahoe-night.jpeg` | MacTahoe-gtk-theme, `wallpaper/MacTahoe-night.jpeg` | `main`, 16 December 2026 |
+
+Both 3840x2160, taken byte for byte from the theme's own repository under its
+COPYING (GPL-3.0), the same licence as the icon theme beside them. They are not
+Apple's wallpapers: the reference's desktop reads as Mac partly because the
+picture behind the windows is not a flat ramp, and a flat ramp is also why a
+blurred bar looked like a solid black one - there was nothing behind it to show
+through.
