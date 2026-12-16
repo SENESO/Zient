@@ -300,6 +300,22 @@ jobs:
           sample_tree
           build_code=$(cat ci-facts/build-exit.txt 2>/dev/null || echo 1)
           if [ "$build_code" != 0 ]; then
+            # The one line that names the cause sits at the end of a log the
+            # Actions viewer only renders a window of, with no archive endpoint
+            # reachable, so a failed build has repeatedly been undiagnosable.
+            # The tail goes into the run's own summary, which is read as a page
+            # rather than scrolled as a virtualised log, and the last lines go
+            # into the annotation list where they are impossible to miss.
+            if [ -f mkosi-build.log ]; then
+                {
+                    printf '\n### The last 120 lines of the build log\n\n'
+                    printf '```\n'
+                    tail -120 mkosi-build.log
+                    printf '```\n'
+                } >> "${GITHUB_STEP_SUMMARY:-/dev/null}" 2>/dev/null || true
+                printf '::error::build-image.sh exited %s. Last lines: %s\n' \
+                    "$build_code" "$(tail -3 mkosi-build.log | tr '\n' ' ' | cut -c1-400)"
+            fi
             printf '::error::build-image.sh exited %s; the tree it built was sampled while it ran\n' "$build_code"
             exit "$build_code"
           fi
