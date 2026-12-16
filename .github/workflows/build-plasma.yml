@@ -15,7 +15,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   build:
@@ -73,12 +73,73 @@ jobs:
           sudo tools/build-image.sh --profile=plasma --force --min-free-gb 20 2>&1 | tee mkosi-plasma.log
           ls -l mkosi.output/
 
+      - name: Enable KVM and install qemu
+        run: |
+          set -eu
+          if [ -e /dev/kvm ]; then
+            echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' \
+              | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+            sudo udevadm control --reload-rules
+            sudo udevadm trigger --name-match=kvm
+            sudo chmod 666 /dev/kvm 2>/dev/null || true
+            printf 'kvm_present=yes kvm_writable=%s\n' "$([ -w /dev/kvm ] && echo yes || echo no)"
+          else
+            printf 'kvm_present=no kvm_writable=no\n'
+          fi
+          for attempt in 1 2; do
+            sudo apt-get install -y qemu-system-x86 qemu-utils ovmf && break
+            sudo apt-get update -qq && sudo apt-get install -y qemu-system-x86 qemu-utils ovmf && break
+          done
+          qemu-system-x86_64 --version | head -1
+
+      # The build proves the image exists. This proves the desktop draws, which
+      # is the thing the experiment is about: five frames, driven by the same
+      # script the shipping line's capture is compared against.
+      - name: Boot headless and take the five frames
+        run: |
+          set -eu
+          mkdir -p screenshots
+          MEMORY=4096 CPUS=2 tools/capture-plasma.sh screenshots
+          ls -l screenshots/
+
+      # Read from here rather than from an artifact: the frames are what the
+      # next decision is made on, and ci-results is where every other frame of
+      # this project can be read without a login.
+      - name: Publish the frames to ci-results
+        if: always()
+        run: |
+          set -eu
+          if ! ls -1 screenshots/*.png >/dev/null 2>&1; then
+            echo "no frames were taken, so there is nothing to publish"
+            exit 0
+          fi
+          url="https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+          rm -rf /tmp/ci-results
+          git clone -q --depth 1 --branch ci-results "$url" /tmp/ci-results
+          cp screenshots/*.png /tmp/ci-results/
+          for f in console.log capture.log vm.log; do
+            [ -f "screenshots/$f" ] && cp "screenshots/$f" "/tmp/ci-results/plasma-$f"
+          done
+          cd /tmp/ci-results
+          git add -A
+          if git diff --cached --quiet; then
+            echo "the branch already holds these frames"
+          else
+            git -c user.name=zient-ci -c user.email=ci@zient.invalid \
+              commit -q -m "plasma: frames from run ${GITHUB_RUN_ID} on ${GITHUB_SHA}"
+            git push -q origin HEAD:ci-results
+            echo "published $(ls -1 *.png | wc -l) frames"
+          fi
+
       - name: Upload the image
         uses: actions/upload-artifact@v4
         with:
           name: zient-plasma
+          if-no-files-found: warn
           path: |
             mkosi.output/zient-plasma.raw*
             mkosi-plasma.log
             plasma-theme/sha256.txt
+            screenshots/*.png
+            screenshots/*.log
           retention-days: 7
