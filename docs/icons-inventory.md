@@ -28,11 +28,11 @@ Ten files, ten entries, all fetched 16 December 2026 and mapped in
 | our app | the job | MacTahoe? | what happens |
 | --- | --- | --- | --- |
 | io.zient.Shot (Screenshot) | capture the screen | **yes**, `accessories-screenshot.svg` | shipped unmodified as io.zient.Shot.svg; nothing drawn, and the masker no longer plates it - a plate on a plate is the one thing this work must never do |
-| io.zient.Store | a store | no | gap, to be drawn |
-| io.zient.Notes | notes | no | gap, to be drawn |
-| io.zient.Preview | preview a file | no | gap, to be drawn |
-| io.zient.Phone | phone | no | gap, to be drawn |
-| io.zient.Files (Install a file) | install a package | no | gap, to be drawn |
+| io.zient.Store | sell apps | no | drawn: a tilted price tag with a punched hole, on the measured plate |
+| io.zient.Notes | notes | no | drawn: the pad itself, bare, at the reference's extent |
+| io.zient.Preview | preview a file | no | drawn: a print with a loupe |
+| io.zient.Phone | phone | no | drawn: a plate app - a white receiver on a green plate, the glyph measured off the iOS Phone icon |
+| io.zient.Files (Install a file) | install a package | no | drawn: an open box with the package inside |
 
 ## The rest of our generated set
 
@@ -72,15 +72,15 @@ build time.
 
 | our app | macOS parent | measured? | extent w x h | margins l / t / r / b | optical centre |
 | --- | --- | --- | --- | --- | --- |
-| io.zient.Notes | Notes | **yes**, Apple Notes (macOS), 380 px: 0.845 x 0.982, margins 0.079 / 0.005 / 0.076 / 0.013 | 0.845 x 0.982 | 0.079 / 0.005 / 0.076 / 0.013 | 0.5015, 0.4960 |
+| io.zient.Notes | Notes | **yes**, Apple Notes (macOS), 380 px: 0.845 x 0.982, margins 0.079 / 0.005 / 0.076 / 0.013 | target 0.845 x 0.982; measured back off the render 0.844 x 0.977 | 0.078 / 0.008 / 0.078 / 0.016 | 0.498, 0.494 |
 | io.zient.Preview | Preview | no - drawn to Preview's own shape (print plus loupe), proportions ours | 0.883 x 0.926 | 0.059 / 0.039 / 0.059 / 0.035 | 0.500, 0.500 |
-| io.zient.Phone | **plate app**: no macOS Phone exists; FaceTime is the nearest and it is a green plate with a white device glyph, so Phone keeps the plate. The glyph is measured off the iOS Phone icon: extent 0.636 of the plate, centre 0.504 / 0.493, band 36 px of 512 at the ear end, 56 mid, 65 at the mouth end | **yes** for the glyph | 0.636 x 0.636 of the plate | centred, 0.504 / 0.493 | 0.504, 0.493 |
+| io.zient.Phone | **plate app**: no macOS Phone exists; FaceTime is the nearest and it is a green plate with a white device glyph, so Phone keeps the plate. The glyph is measured off the iOS Phone icon: extent 0.636 of the plate, centre 0.504 / 0.493, band 36 px of 512 at the ear end, 56 mid, 65 at the mouth end | **yes** for the glyph | drawn 0.633 x 0.637 of the plate, measured back off the render | 0.190 / 0.177 / 0.177 / 0.186 | 0.504, 0.493 |
 | io.zient.Files | Installer: an open box with the package inside | no - composition followed from the description, not measured | 0.727 x 0.641 | 0.137 / 0.322 / 0.137 / 0.037 | 0.500, 0.500 |
 | io.zient.Backup | Time Machine: a clock with an arrow around it | no | 0.656 x 0.684 | 0.172 / 0.172 / 0.172 / 0.145 | 0.500, 0.500 |
 | io.zient.Update | none as an app icon - macOS updates through System Settings and the App Store | no | 0.656 x 0.668 | 0.172 / 0.172 / 0.172 / 0.160 | 0.500, 0.500 |
-| io.zient.Launcher | Spotlight, which is a menu and not an app icon | no | 0.795 x 0.795 | 0.107 / 0.107 / 0.107 / 0.107 | 0.500, 0.500 |
+| io.zient.Launcher | Spotlight, which is a menu and not an app icon, so there is no app-icon parent to measure | no | 0.965 x 0.781 of the canvas | centred | 0.498, 0.500 |
 | io.zient.Shot | MacTahoe carries it: accessories-screenshot.svg, shipped unmodified | n/a | - | - | - |
-| io.zient.Store | **plate app**: App Store's job is a plate. Ours carries three stepped tiles and a download badge, not Apple's A | no | body 0.506 x 0.554 of the plate | inside the plate's safe area | 0.500, 0.500 |
+| io.zient.Store | **plate app**: App Store's job is a plate, so Store keeps the measured plate. The object is a tilted price tag with a punched hole near its point, not Apple's A. Three bag compositions failed in the pixels - stepped tiles read as a list, a badge on a bag as a download, and one arc over a tapering body as the Trash | no | 0.621 x 0.554 of the plate | 0.188 / 0.228 / 0.192 / 0.219 | 0.496, 0.502 |
 | io.zient.Launchpad | no parent icon measured; the shell draws its own tile, which stays a plate | no | - | - | - |
 
 The `measured?` column is the honest one: only Notes has a parent whose numbers

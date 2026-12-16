@@ -99,7 +99,14 @@ def notes():
     reference has none.
     """
     parts = []
-    parts.append('<g transform="translate(512,512) scale(0.98) rotate(-4) translate(-512,-512)">')
+    # The pad is tilted the way the reference is, and a tilt widens the bounding
+    # box: a 860 x 1008 pad turned 4 degrees spans 0.887 x 1.000 of the canvas and
+    # touches the top and bottom edges, not the reference's 0.845 x 0.982. So the
+    # box is solved for the tilt - W = w cos + h sin, H = w sin + h cos - giving a
+    # pad of 800.8 x 952.1 turned 4 degrees about the reference's own centre,
+    # 0.5015, 0.496.
+    parts.append('<g transform="rotate(-4 513.5 507.9) translate(513.5,507.9) '
+                 'scale(0.9312,0.9446) translate(-512,-512)">')
     parts.append('<g filter="url(#obj-drop)">')
     parts.append('<rect x="82" y="8" width="860" height="1008" rx="44" fill="url(#obj-paper)"/>')
     parts.append('</g>')
@@ -190,6 +197,13 @@ def phone():
                  'transform="rotate(-45 %.1f %.1f)"/>'
                  % (mouth[0] - 98, mouth[1] - 111, mouth[0], mouth[1]))
     parts.append('</g>')
+    # The cups and the band overshoot the box the ear and mouth points define, so
+    # the glyph as drawn measured 0.721 of the plate with its centre at 0.584,
+    # 0.573 instead of the reference's 0.636 at 0.504, 0.493. This maps the drawn
+    # box onto the reference's box: uniform, so the shape is untouched, and the
+    # render is measured again after it rather than trusted.
+    parts = ['<g transform="translate(507.6,497.7) scale(0.8821) translate(-587.3,-577.4)">'] \
+        + parts + ['</g>']
     return "".join(parts)
 
 
@@ -272,51 +286,74 @@ def update():
 
 
 def launcher():
-    """Search / launcher: a fan of cards. No macOS parent, and a decision.
+    """Search / launcher: a hand of cards fanned from one point.
 
     The magnifier had to go: Preview already carries a glass, and two magnifiers
     in one grid read as one thing. Spotlight's glass is a menu-bar glyph rather
     than an app icon, so there is nothing to copy. A launcher's job is "every
     application in one place", and the object for that is a deck of cards fanned
-    out - not a grid of tiles, which is what Launchpad is, and not a glass. The
-    fan survives 32 px because the three edges stay separate at that size.
+    out - not a grid of tiles, which is what Launchpad is.
+
+    Two fans failed at 32 before this one: the first was too tight and the cards
+    merged into one blue blob, the second put both back cards on the same side so
+    only one of them showed. This one splays the back cards left and right from a
+    common bottom point, so at 32 there is a card either side of a lit top card
+    and the fan is legible by its silhouette alone. The top card's face carries
+    four app tiles, so it says "applications" rather than "a document".
+
+    The fan is drawn about a pivot below the canvas and then lifted, so its
+    bounding box centres on the canvas: measured 0.965 x 0.785 of the canvas,
+    centred, before the lift it sat 88 units low.
     """
-    parts = []
-    for index, angle in enumerate((-18, -4, 10)):
-        parts.append('<g transform="rotate(%d 512 560)">' % angle)
+    parts = ['<g transform="translate(4,-88)">']
+    for angle, shade in ((-30, "url(#obj-card2)"), (30, "url(#obj-card3)")):
+        parts.append('<g transform="rotate(%d 512 880)">' % angle)
         parts.append('<g filter="url(#obj-drop)">')
-        parts.append('<rect x="%d" y="196" width="440" height="640" rx="52" '
-                     'fill="url(#obj-card%d)"/>' % (292 - index * 6, index + 1))
+        parts.append('<rect x="322" y="196" width="380" height="676" rx="50" fill="%s"/>' % shade)
         parts.append('</g>')
         parts.append('</g>')
-    parts.append('<g transform="rotate(10 512 560)">')
-    parts.append('<rect x="316" y="248" width="392" height="248" rx="34" fill="#FFFFFF" '
-                 'opacity="0.28"/>')
-    parts.append('<circle cx="512" cy="372" r="54" fill="#FFFFFF" opacity="0.9"/>')
+    parts.append('<g filter="url(#obj-drop)">')
+    parts.append('<rect x="330" y="210" width="364" height="652" rx="46" fill="url(#obj-card1)"/>')
+    parts.append('</g>')
+    parts.append('<rect x="330" y="210" width="364" height="652" rx="46" fill="none" '
+                 'stroke="#FFFFFF" stroke-width="9" opacity="0.85"/>')
+    for index in range(4):
+        parts.append('<rect x="%d" y="%d" width="120" height="120" rx="30" fill="#FFFFFF" '
+                     'opacity="0.92"/>' % (386 + (index % 2) * 152, 372 + (index // 2) * 152))
     parts.append('</g>')
     return "".join(parts)
 
 
 def store():
-    """Store: a plate app, App Store's job. Blue plate, our composition.
+    """Store: a price tag on the blue plate. App Store's job, our composition.
 
-    App Store is one of the few macOS icons that really is a plate, so Store
-    keeps the measured plate and carries a white composition on it. Ours is not
-    Apple's "A": it is three stepped tiles with a download badge, which says
-    "applications, arriving" and belongs to the grid it sits in.
+    App Store is one of the few macOS icons that really is a plate, so Store keeps
+    the measured plate. Three bag compositions failed in the pixels: three stepped
+    tiles with a download badge read as a list, a badge on a bag read as a download
+    icon, and a single arc over a body tapering inward at the bottom read as the
+    Trash, which in a dock beside a real Trash is worse than dull. A two-handled
+    bag with straight sides and a flat base was drawn too, and at 32 it came down
+    to a white square with two nubs.
+
+    So the metaphor changed, to the price tag: a tilted tag with a hole punched
+    near its point. The hole is the thing that carries it at 32 - a white tilted
+    shape with a dark dot in it is not a bin, a list or a download - and it is not
+    Apple's A. The two light lines are the price.
+
+    Geometry in plate space (0..896, centre 448): tag 0.646 x 0.335 before the
+    tilt, measured back off the render at 0.621 x 0.554 of the plate, centred
+    (0.496, 0.502) with margins 0.188 / 0.228 / 0.192 / 0.219.
     """
-    parts = []
-    for index in range(3):
-        y = 296 + index * 118
-        inset = index * 26
-        parts.append('<rect x="%d" y="%d" width="%d" height="102" rx="26" '
-                     'fill="#FFFFFF" fill-opacity="%.2f"/>'
-                     % (296 + inset, y, 430 - 2 * inset, 0.5 + 0.18 * index))
-    parts.append('<circle cx="686" cy="736" r="128" fill="#FFFFFF"/>')
-    parts.append('<path d="M686,668 L686,768 M640,724 L686,774 L732,724" stroke="#2E7BE6" '
-                 'stroke-width="28" stroke-linecap="round" stroke-linejoin="round" fill="none"/>')
-    parts.append('<path d="M616,798 L756,798" stroke="#2E7BE6" stroke-width="28" '
-                 'stroke-linecap="round"/>')
+    parts = ['<g transform="rotate(-34 448 448)">']
+    parts.append('<path d="M-206,-150 L198,-150 Q232,-150 250,-124 L316,-22 Q330,0 316,22 '
+                 'L250,124 Q232,150 198,150 L-206,150 Q-262,150 -262,94 L-262,-94 '
+                 'Q-262,-150 -206,-150 Z" fill="#FFFFFF" transform="translate(448,448)"/>')
+    # The hole. A flat colour taken from the plate's gradient at the tag's height,
+    # since a gradient in bounding-box units would smear inside a circle this small.
+    parts.append('<circle cx="604" cy="448" r="46" fill="#2060C1"/>')
+    parts.append('<rect x="286" y="424" width="150" height="26" rx="13" fill="#CFE2FA"/>')
+    parts.append('<rect x="286" y="472" width="96" height="26" rx="13" fill="#CFE2FA"/>')
+    parts.append('</g>')
     return "".join(parts)
 
 
