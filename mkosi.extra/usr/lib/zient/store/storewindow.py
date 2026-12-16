@@ -640,6 +640,15 @@ def run(argv=None, catalog_path=None, page=None):
             # --- the sidebar column, lights at its top ----------------------
             sidebar_column = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=0)
             sidebar_column.add_css_class("zient-sidebar-column")
+            # The pane's width is a number, not a negotiation. Run 49739409165's
+            # trace put the three lights at -25, 0 and 25 in the window - the row
+            # centred inside a parent only a third of its own width - and the
+            # frame shows the sidebar's labels cut at the window's left edge by
+            # the same amount. A Paned shrinks its start child to that child's
+            # minimum, so the minimum is set here and the pane is not resizable.
+            sidebar_column.set_size_request(geometry["sidebar-width"], -1)
+            split.set_resize_start_child(False)
+            split.set_shrink_start_child(False)
             split.set_start_child(sidebar_column)
 
             top_area = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=0)
@@ -1223,6 +1232,17 @@ def run(argv=None, catalog_path=None, page=None):
 
                 def drawn():
                     _trace("drawn %dx%d" % (window.get_width(), window.get_height()))
+                    # The pane's own numbers, so the next run says whether the
+                    # column is the width it was asked for rather than leaving it
+                    # to be inferred from where the lights landed.
+                    try:
+                        column = split.get_start_child()
+                        allocation = column.get_allocation()
+                        _trace("sidebar column at %d,%d %dx%d, paned position %d" % (
+                            allocation.x, allocation.y, allocation.width,
+                            allocation.height, split.get_position()))
+                    except Exception as error:  # noqa: BLE001 - the trace is the point
+                        _trace("sidebar column unreadable: %r" % error)
                     # The same lights again, now that the window has been laid
                     # out. The print above happens at map time, when every
                     # allocation is still -1,-1 2x2, so it can say how many

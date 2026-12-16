@@ -662,6 +662,17 @@ class TheLightTrace(unittest.TestCase):
     they went, so it cannot tell a missing widget from a broken allocation.
     """
 
+    def test_the_pane_is_pinned_to_its_width(self):
+        # A Paned shrinks its start child to that child's minimum: the trace put
+        # the lights at -25, 0, 25 in the window and the frame has the sidebar's
+        # labels cut by the same amount at the window's left edge.
+        body = (STORE_DIR / "storewindow.py").read_text(encoding="utf-8")
+        self.assertIn("sidebar_column.set_size_request(geometry[\"sidebar-width\"], -1)", body)
+        self.assertIn("split.set_resize_start_child(False)", body)
+        self.assertIn("split.set_shrink_start_child(False)", body)
+        # And the numbers are printed rather than inferred.
+        self.assertIn("sidebar column at %d,%d %dx%d, paned position %d", body)
+
     def test_the_light_row_starts_at_the_left_of_the_pane(self):
         # Run 49739409165's trace put the lights at -25, 0 and 25 in the window:
         # the close light sat a whole light-and-gap outside the left edge, which
