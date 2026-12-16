@@ -173,17 +173,25 @@ class TheAppIcons(unittest.TestCase):
                             text.find("<rect") if "<rect" in text else len(text), name)
 
     def test_every_app_icon_has_exactly_two_gradient_stops(self):
+        # The plate has two stops. An object icon carries its own gradients on
+        # top - paper, leather, pencil, metal - so the two-stop rule is the
+        # plate's, and the object's are checked only for having stops at all.
         for name in icons_build.APPS:
             text = (self.APPS_DIR / (name + ".svg")).read_text(encoding="utf-8")
-            self.assertEqual(text.count("<stop"), 2, name)
+            if name in self.OBJECTS:
+                self.assertGreaterEqual(text.count("<stop"), 2, name)
+            else:
+                self.assertEqual(text.count("<stop"), 2, name)
 
     # The six that are objects rather than glyphs on a plate, drawn in
     # tools/appobjects.py, each following the macOS icon for the same job. macOS
     # is not all objects - App Store is a blue plate with a white composition,
     # Terminal a black plate with a prompt - so these two tests scope to the
     # glyph icons, which is where the rule they check still holds.
-    OBJECTS = ("io.zient.Store", "io.zient.Notes", "io.zient.Preview",
-               "io.zient.Shot", "io.zient.Phone", "io.zient.Files")
+    # Taken from the module, so the list cannot drift from what is actually
+    # drawn: Shot left it when MacTahoe's own artwork replaced it.
+    import appobjects
+    OBJECTS = tuple(sorted(appobjects.OBJECTS))
 
     def test_the_glyph_comes_from_the_vendored_phosphor_set(self):
         # One set for the whole system: the store's icons and these draw the

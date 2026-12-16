@@ -394,6 +394,10 @@ class TheIconAudit(unittest.TestCase):
         self.assertIn("Main.layoutManager?.overviewGroup", text)
         self.assertIn("depth <= 2", text)
         self.assertIn("append_to(Gio.FileCreateFlags.NONE, null)", text)
+        # The grid's order is printed too, with the key that can override it:
+        # the frame's order is not the one appDisplay.js says it sorts to.
+        self.assertIn("app-picker-layout", text)
+        self.assertIn("grid: ${items.size} items in the display's map", text)
 
     def test_the_app_info_is_asked_for_in_the_way_this_shell_answers(self):
         # Run 49745531680 read 258 names off the disk and then logged

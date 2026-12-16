@@ -183,7 +183,7 @@ def render(light, dark, glyph, bbox, title, gradient_id):
          tx, ty, scale, glyph)
 
 
-def render_object(light, dark, body, title, gradient_id):
+def render_object(light, dark, body, title, gradient_id, defs=""):
     """One plate with an illustrated object on it, drawn in the plate's own space.
 
     The object icons (tools/appobjects.py) are compositions rather than glyphs,
@@ -200,12 +200,12 @@ def render_object(light, dark, body, title, gradient_id):
         '<defs><linearGradient id="%s" x1="0" y1="0" x2="0" y2="1">'
         '<stop offset="0" stop-color="%s"/><stop offset="1" stop-color="%s"/>'
         "</linearGradient>"
-        '<clipPath id="%s-clip"><path d="%s"/></clipPath></defs>'
+        '<clipPath id="%s-clip"><path d="%s"/></clipPath>%s</defs>'
         '<g transform="translate(%.2f,%.2f)"><path d="%s" fill="url(#%s)"/></g>'
         '<g clip-path="url(#%s-clip)" transform="translate(%.2f,%.2f)">%s</g>'
         "</svg>\n"
     ) % (CANVAS, CANVAS, CANVAS, CANVAS, title, gradient_id,
          light, dark,
-         gradient_id, outline,
+         gradient_id, outline, defs,
          inset, inset, outline, gradient_id,
          gradient_id, inset, inset, body)

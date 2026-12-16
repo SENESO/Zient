@@ -284,7 +284,9 @@ OUR_APPS = (
     "io.zient.Notes",
     "io.zient.Phone",
     "io.zient.Preview",
-    "io.zient.Shot",
+    # io.zient.Shot is not here: its artwork is MacTahoe's own plate, shipped
+    # unmodified, and masking a plate into a plate is the one thing the icon
+    # work must never do.
     "io.zient.Store",
     "io.zient.Update",
 )

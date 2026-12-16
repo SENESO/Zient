@@ -90,7 +90,8 @@ APPS = {
     "io.zient.Launcher": ("dots-nine", "#5A6068", "#3C4147"),
     "io.zient.Store": ("storefront", "#6C63C7", "#4B43A0"),
     "io.zient.Preview": ("file-image", "#319C92", "#1D776E"),
-    "io.zient.Shot": ("camera", "#E0688A", "#BE4A6C"),
+    # io.zient.Shot is not generated: MacTahoe draws Screenshot, and its artwork
+    # is shipped unmodified as io.zient.Shot.svg (vendor/mactahoe/README.md).
     "io.zient.Phone": ("phone", "#45A168", "#2B7E4D"),
     "io.zient.Backup": ("cloud-arrow-up", "#6E7F95", "#4C5B6E"),
     "io.zient.Update": ("arrows-clockwise", "#D47346", "#B6542B"),
@@ -109,7 +110,8 @@ def render_app(name, glyph, light, dark):
         plate_light, plate_dark = appobjects.PLATES[name]
         return iconplate.render_object(plate_light, plate_dark,
                                        appobjects.OBJECTS[name](), name,
-                                       "plate-%s" % name.replace(".", "-"))
+                                       "plate-%s" % name.replace(".", "-"),
+                                       appobjects.DEFS)
     if glyph == "logo":
         return iconplate.render(light, dark, LOGO, APP_LOGO_BOX, name,
                                 "plate-%s" % name.replace(".", "-"))

@@ -273,6 +273,39 @@ function overviewTree() {
      * wrote "overview: visible / no state" and then nothing at all, because the
      * walk started at an object with no get_children and no width. The actor is
      * the layout manager's overview group. */
+    /* The grid's drawn order, which the frame shows is not the order the shell
+     * source says it should be: run 49752777790's grid reads Settings, Utilities,
+     * Help, then alphabetically. appDisplay.js sorts by name unless a tile has a
+     * stored position, and a stored position lives in app-picker-layout. Both
+     * are printed here, so the next report has the machine's own answer. */
+    try {
+        const controls = Main.overview.controls;
+        const display = controls?._appDisplay ?? controls?.appDisplay ?? null;
+        const items = display?._items;
+        if (items && items.size !== undefined) {
+            lines.push(`grid: ${items.size} items in the display's map`);
+            let index = 0;
+            for (const [id, item] of items) {
+                const [x, y] = [Math.round(item.x ?? -1), Math.round(item.y ?? -1)];
+                const name = item.name ?? item._name ?? '?';
+                lines.push(`grid ${index}: ${id} name="${name}" at ${x},${y}`);
+                index += 1;
+            }
+        } else {
+            lines.push('grid: the app display did not expose its items');
+        }
+    } catch (error) {
+        lines.push(`grid: could not read the display: ${error}`);
+    }
+    try {
+        const shell = Gio.Settings.new(SHELL_SCHEMA);
+        const layout = shell.get_strv('app-picker-layout');
+        lines.push(`app-picker-layout: ${layout.length} entries` +
+            (layout.length ? `: ${layout.join(' | ')}` : ' (nothing stored, so the shell sorts by name)'));
+    } catch (error) {
+        lines.push(`app-picker-layout: could not be read: ${error}`);
+    }
+
     const root = Main.layoutManager?.overviewGroup ?? Main.overview?._overview ?? null;
     if (root)
         walk(root, 0);
