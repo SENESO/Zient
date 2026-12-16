@@ -131,3 +131,44 @@
 #panel .zient-bar-menu-name {
   font-size: 12px;
 }
+
+/* The menu that drops from the bar.
+ *
+ * Run 234's app-menu.png measured ours beside the reference for the first time:
+ * a 20.5-point corner where the reference's is 11.5 to 12, a 38.5-point row
+ * where it is 24, and ink at rgb(123,124,128) where a menu's text is at full
+ * strength. Those are the shell theme's .popup-menu rules, and the theme's
+ * selectors are at least as specific as a bare class, so the panel is named
+ * here for the same reason it is named on the bar. */
+#panel .popup-menu-content,
+.popup-menu-content {
+  /* 12 is the reference's corner, and 5 its own vertical padding. */
+  border-radius: 12px;
+  padding: 5px 0;
+}
+
+#panel .popup-menu-item,
+.popup-menu-item {
+  /* 24 in all: 5 of padding above and below a 12px line is 22 to 23, which is
+     as close as padding gets without pinning a height the theme can override. */
+  padding: 5px 16px;
+  border-radius: 6px;
+  /* Full strength, not the shell's dimmed menu grey: on a dark panel the
+     reference's near-black ink is near-white, and the thing that must match is
+     the contrast, not the value. A menu whose text is grey reads as disabled. */
+  color: #ffffff;
+}
+
+#panel .popup-menu-item:insensitive,
+.popup-menu-item:insensitive {
+  /* The reference's disabled ink is about 45% of the enabled ink over its panel. */
+  color: rgba(255, 255, 255, 0.45);
+}
+
+#panel .popup-separator-menu-item,
+.popup-separator-menu-item {
+  /* A 1-point hairline 16 in from each edge, in a block 11 tall. */
+  margin: 5px 16px;
+  height: 1px;
+  background-color: rgba(255, 255, 255, 0.14);
+}
