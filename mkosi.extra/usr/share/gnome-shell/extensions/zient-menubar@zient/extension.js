@@ -327,19 +327,26 @@ export default class ZientMenubarExtension extends Extension {
         // frame put the mark at 17 from the screen's edge when the stylesheet
         // asked for 21.
         this._mark.set_style('background-color: transparent; border: none; box-shadow: none; ' +
-            'margin-left: 21px; margin-right: 22px; padding: 0;');
+            'margin-left: 3px; margin-right: 12px; padding: 0; min-width: 0;');
 
         const path = '/usr/share/pixmaps/zient-mark.svg';
         const icon = new St.Icon({
             style_class: 'zient-mark-icon',
-            // The reference's mark is 12 wide by 15 tall points; the pixmap is
-            // 1:1 at that height, and the width follows the artwork.
-            icon_size: 15,
+            // 24, not 15: the artwork's ink fills ten of the pixmap's sixteen
+            // units, so a 24 box draws ink at 15. Run 234 measured a 9 x 9 mark
+            // after this said 15, which is the box being read as the ink.
+            icon_size: 24,
         });
         if (GLib.file_test(path, GLib.FileTest.EXISTS))
             icon.gicon = Gio.FileIcon.new(Gio.File.new_for_path(path));
         else
             icon.icon_name = 'io.zient.Launchpad';
+        /* The reference's mark is 12 wide by 15 tall and the artwork's ink is
+         * square, so it is squeezed across and not down. Squeezing the actor
+         * rather than redrawing the letter keeps the mark the same Z as the
+         * application icon, which tests/test_mark_surfaces.py pins. */
+        icon.set_pivot_point(0.5, 0.5);
+        icon.set_scale(0.8, 1.0);
         this._mark.add_child(icon);
 
         this._mark.menu.addAction(_('About This Computer'),
@@ -391,8 +398,11 @@ export default class ZientMenubarExtension extends Extension {
         // rule for .panel-button won against the extension's stylesheet in run
         // 51 - the name still sat in a grey pill - and an actor's own style is
         // the one thing a theme cannot outrank.
+        // min-width as well as padding: run 234's app-menu button measured 74
+        // wide around a 27-wide name, so the theme's minimum was setting its
+        // size and no amount of padding on our side could have narrowed it.
         this._appMenu.set_style('background-color: transparent; border: none; box-shadow: none; ' +
-            'padding: 0; margin: 0;');
+            'padding: 0; margin: 0; min-width: 0;');
 
         const box = new St.BoxLayout({style_class: 'zient-appmenu-box'});
         this._appLabel = new St.Label({
@@ -522,7 +532,7 @@ export default class ZientMenubarExtension extends Extension {
         // titles, and the stylesheet's rule for it named a class this button
         // never had, so the gaps measured 32 and 27 instead.
         button.set_style('background-color: transparent; border: none; box-shadow: none; ' +
-            'padding: 0 11px; margin: 0;');
+            'padding: 0 8px; margin: 0; min-width: 0;');
 
         const label = new St.Label({
             text: name,

@@ -47,7 +47,9 @@
    the same face as its regular at 13px. */
 #panel .zient-appmenu-name {
   font-weight: 700;
-  padding: 0 4px;
+  /* No padding: the insets are margins on the buttons, where they can be
+     measured, instead of padding on both sides of every gap. */
+  padding: 0;
 }
 
 /* Status items: a glyph on the bar with no pill behind it, and text for the
@@ -109,8 +111,9 @@
   /* 11 of padding each side is 22 between two titles, which is the reference's
      gap. The panel-button class is named because the theme's own padding on it
      was adding to ours: the guest frame measured 32 between Zient and File. */
-  padding: 0 11px;
+  padding: 0 8px;
   margin: 0;
+  min-width: 0;
   font-size: 12px;
 }
 
