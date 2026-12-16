@@ -215,8 +215,20 @@ class TheKillSwitch(unittest.TestCase):
 class TheImage(unittest.TestCase):
     def test_postinst_compiles_the_extension_schemas(self):
         body = POSTINST.read_text(encoding="utf-8")
-        self.assertIn("gnome-shell/extensions/*/schemas", body)
-        self.assertIn("glib-compile-schemas \"$ext\"", body)
+        self.assertIn("gnome-shell/extensions/*", body)
+        self.assertIn('glib-compile-schemas "$schemas"', body)
+
+    def test_the_extension_schemas_reach_the_system_directory_too(self):
+        # Run 264's probe read "user-theme=No such schema" with the xml sitting
+        # in the extension's own directory: a compiled copy there is the source
+        # the extension reads, and the only reader that can see it. gsettings,
+        # dconf and the probe read the default source, so the xml has to be
+        # registered there as well, and every vendored extension, not just the
+        # one that happened to be reported.
+        body = POSTINST.read_text(encoding="utf-8")
+        self.assertIn('install -m 0644 "$xml" "$system_schemas/', body)
+        self.assertIn('glib-compile-schemas "$system_schemas"', body)
+        self.assertIn("for dir in \"$R\"/usr/share/gnome-shell/extensions/*", body)
 
     def test_the_kill_switch_is_a_command_a_person_can_type(self):
         body = POSTINST.read_text(encoding="utf-8")
