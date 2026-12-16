@@ -126,6 +126,7 @@ before anyone plans around it.
 | App Exposé (all windows of one app) | missing | ours, no base | No GNOME equivalent. |
 | Show Desktop | unverified | GNOME | No shortcut bound. |
 | Spaces ordered as a strip | missing | ours, no base | A shell patch or an extension. |
+| Window previews that show the window's own content | unverified | GNOME Overview | Run 49745531680's grid frame carries two blank cards under the search field, and 3-files.png shows the Files window itself as a wallpaper-filled rounded rectangle while 5-store.png shows the store fully drawn. Whether a preview can capture a window's content here is unproven, and it matters for Mission Control, where the preview is the whole point. Kept separate from the app grid's cleanup so the capture question is not closed with it. |
 
 ## System Settings
 
