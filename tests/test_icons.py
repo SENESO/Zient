@@ -267,3 +267,18 @@ class TheDistroMark(unittest.TestCase):
     def test_the_mark_is_not_the_placeholder_any_more(self):
         text = (ROOT / "mkosi.extra/usr/share/icons/hicolor/scalable/apps/zient-logo.svg").read_text(encoding="utf-8")
         self.assertNotIn("placeholder", text.lower())
+
+class TheMaskerLog(unittest.TestCase):
+    """Every desktop entry is named, with the icon it asked for and the outcome.
+
+    The failure lines alone could not answer why KDE Connect's tiles carry
+    upstream's grey circle instead of our plate: a log that only speaks when
+    something is missing cannot say whether an app was skipped, shared an icon
+    name with another entry, or was never seen at all.
+    """
+
+    def test_each_desktop_entry_is_accounted_for_by_name(self):
+        body = (ROOT / "tools/mask-app-icons.py").read_text(encoding="utf-8")
+        self.assertIn('"  masking %s (Icon=%s)"', body)
+        self.assertIn('"  no artwork for %s (Icon=%s)"', body)
+        self.assertIn('"  already named by an earlier entry: %s (Icon=%s)"', body)

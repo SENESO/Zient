@@ -376,11 +376,21 @@ def main(argv):
         installed = installed_icons(options.applications)
         added = 0
         for desktop_id, icon in installed:
+            # Every entry is named with what it asked for and what happened to
+            # it. The failure lines alone were not enough to answer a simple
+            # question: run 49706947612's frame shows KDE Connect on a grey
+            # circle instead of our plate, three tiles of it, and a log that only
+            # speaks when something is missing cannot say whether that app was
+            # skipped, shared an icon name with another entry, or was never seen.
             if icon in index and icon not in names:
                 names.append(icon)
                 added += 1
+                print("  masking %s (Icon=%s)" % (desktop_id, icon), flush=True)
             elif icon not in index:
                 print("  no artwork for %s (Icon=%s)" % (desktop_id, icon), flush=True)
+            else:
+                print("  already named by an earlier entry: %s (Icon=%s)"
+                      % (desktop_id, icon), flush=True)
         print("added %d installed applications' icons to the mask (%d entries seen)"
               % (added, len(installed)), flush=True)
     else:
