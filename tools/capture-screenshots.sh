@@ -658,6 +658,39 @@ while [ "$SECONDS" -lt "$deadline" ]; do
                                             fi
                                             : > "$OUT_DIR/.grid-failed"
                                         fi
+                                        # The same question from the keyboard.
+                                        # A click that changed nothing says
+                                        # the desktop did not change; it does
+                                        # not say which half is broken - a
+                                        # launcher button that ignores a
+                                        # synthetic click, or an overview that
+                                        # never draws. Super is the shell's own
+                                        # binding and it goes nowhere near the
+                                        # button, so this frame separates the
+                                        # two. It is published and judged but
+                                        # not required: its job is to answer a
+                                        # question, not to pass.
+                                        key_before="$OUT_DIR/.key-before.ppm"
+                                        key_after="$OUT_DIR/.key-after.ppm"
+                                        say "the Apps view from the keyboard: Super"
+                                        if ! settle_screen "$key_before"; then
+                                            say "WARNING: the screen never stopped moving, so the Super press could not be judged"
+                                        else
+                                            monitor_cmd 'sendkey meta_l' >/dev/null
+                                            sleep 3
+                                            grab_ppm "$key_after" || true
+                                            shot "app-grid-key.png" 1 1 || true
+                                            if [ -s "$key_after" ] && python3 "$HERE/frame-diff.py" \
+                                                    --before "$key_before" --after "$key_after" \
+                                                    --region 379,718,901,784 \
+                                                    --contents-region 260,140,1020,660 \
+                                                    --outside-min 20 --inside-min 8 --min-colours 1200 \
+                                                    --label "the Apps view from Super"; then
+                                                say "the Apps view opened from Super: the overview draws, so the launcher button is what does not act on a click"
+                                            else
+                                                say "the Apps view did not open from Super either: the overview itself does not draw, so the launcher button is not the fault"
+                                            fi
+                                        fi
                                         # No second page to photograph any more:
                                         # the Apps view has none. The frame after
                                         # this one is taken with the search field
@@ -794,6 +827,17 @@ for expected in 0-boot.png 1-firstrun.png 2-desktop.png 3-files.png 5-store.png 
     say "  $expected: present, $(wc -c < "$OUT_DIR/$expected") bytes, $digest"
     printf '%s %s\n' "$digest" "$expected" >> "$pairs"
 done
+# The first-run window is a surface this system promises, so its frame has to
+# show it. 1-firstrun.png and 2-desktop.png have been byte-identical in every
+# run so far, which is the capture saying no first-run window appeared in
+# either frame - and it said it as a DUPLICATE line that reads like a
+# bookkeeping quirk. A duplicate here is the finding, so it is named as one and
+# the capture is incomplete because of it.
+if [ -s "$OUT_DIR/1-firstrun.png" ] && [ -s "$OUT_DIR/2-desktop.png" ] \
+        && cmp -s "$OUT_DIR/1-firstrun.png" "$OUT_DIR/2-desktop.png"; then
+    say "  firstrun: 1-firstrun.png is the same picture as 2-desktop.png, so no first-run window appeared in either frame"
+    incomplete="$incomplete firstrun(no-window)"
+fi
 sort "$pairs" | awk 'NF == 2 { if ($1 == last) printf "  DUPLICATE: %s is the same picture as %s\n", $2, prev; last = $1; prev = $2 }' \
     | while IFS= read -r line; do say "$line"; done
 rm -f "$pairs"
