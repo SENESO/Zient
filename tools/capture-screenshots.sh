@@ -496,10 +496,15 @@ while [ "$SECONDS" -lt "$deadline" ]; do
                         case "$name" in
                         2-desktop*)
                             ack_name=$name
-                            # The guest's own line says the stage's work is
-                            # finished. stage.txt says it started, which is what
-                            # run 195 trusted.
-                            wait_stage_done "2-desktop.png" 60 || true
+                            # There is nothing to wait for here yet: the guest
+                            # writes stage-done for open-files-early and
+                            # store-ready only, and has no line for the desktop
+                            # stage. Run 197 waited sixty seconds for one that
+                            # never came and then clicked anyway. The moment the
+                            # guest announces the desktop stage and waits for
+                            # shot-2-desktop.png.done before it opens the Files
+                            # window, wait_stage_done "2-desktop.png" goes in
+                            # here - the function is written and unused until then.
                             coords=$(cat "$SHARE/status-geometry.txt" 2>/dev/null || true)
                             say "control centre at ${coords:-unknown}"
                             say "pointing devices: $(monitor_cmd 'info mice' | tr '\n' ' ')"
