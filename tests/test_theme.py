@@ -469,3 +469,39 @@ class TheVendoredTheme(unittest.TestCase):
                     "zient" in selector or selector.startswith("headerbar.zient")
                     or selector in allowed,
                     "the override styles a standard control: %r" % selector)
+
+class TheStylesheetOrder(unittest.TestCase):
+    """Every colour is defined before anything references it.
+
+    Run 49730943940's store frame drew the close light as the toolkit's grey
+    button: GTK resolves @name as it parses, so a rule above the @define-color
+    that names it is dropped. The fix moved the definitions; this is the test
+    that keeps the next one from moving them back.
+    """
+
+    SHEETS = ("mkosi.extra/etc/gtk-4.0/gtk.css", "mkosi.extra/etc/gtk-4.0/gtk-dark.css",
+              "mkosi.extra/etc/gtk-4.0/zient-overrides-light.css",
+              "mkosi.extra/etc/gtk-4.0/zient-overrides-dark.css")
+
+    def test_no_rule_references_a_colour_defined_below_it(self):
+        import re
+        defined = re.compile(r"@define-color\s+([A-Za-z0-9_-]+)")
+        used = re.compile(r"@([A-Za-z][A-Za-z0-9_-]*)")
+        for name in self.SHEETS:
+            path = ROOT / name
+            if not path.is_file():
+                continue
+            text = path.read_text(encoding="utf-8")
+            # Where each colour is first defined.
+            first = {}
+            for match in defined.finditer(text):
+                first.setdefault(match.group(1), match.start())
+            # GTK's own named colours are not ours to define.
+            builtin = {"define-color", "media", "import", "keyframes", "binding-set"}
+            for match in used.finditer(text):
+                token = match.group(1)
+                if token in builtin or token not in first:
+                    continue
+                self.assertGreater(match.start(), first[token],
+                    "%s references @%s at %d, before its definition at %d"
+                    % (name, token, match.start(), first[token]))
