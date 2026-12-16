@@ -80,3 +80,40 @@ are GTK themes rather than one compositor.
   spare, so no arrow is in it. Unverified from the pixels; the article is the
   only source, and it is a source about the app ecosystem rather than a
   measurement.
+
+## The bar, measured: the reference beside ours
+
+The reference numbers are off the 2x capture `27-Golden-Gate-Desktop.png`
+(2816 x 1762, so one logical point is two pixels). Ours are off `2-desktop.png`
+from run 49777310423, at 1x. Every number below was read from the pixels by
+finding the light-ink runs in the bar's rows; none is recalled.
+
+| what | reference (pt) | ours (pt) | verdict |
+| --- | --- | --- | --- |
+| The mark | 12 wide x 15 tall, left edge 21 from the screen edge | 14 wide x 14 tall, left edge 17 | fails: 2 too wide, 1 short, 4 too far left |
+| Mark to the application's name | 22 (mark ends 32.5, name starts 54.5) | 35 (mark ends 30, name starts 65) | fails: 13 too wide |
+| The application's name | cap height 10.5, stem visibly heavier than the menus | cap height 11, same weight as the menus | fails on weight; 0.5 taller |
+| Gap between menu titles | 21.5 to 22, five gaps measured at 43 to 44 px on the 2x capture | 32 between Zient and File, 27 between File and Window | fails: 5 to 10 too wide |
+| Menu title cap height | 10 ("File" 20 px tall on the 2x capture) | 11 | fails: 1 too tall |
+| Which menus | Finder, File, Edit, View, Go, Window, Help | Zient, File, Window | fails: four menus absent |
+| Right cluster, in order | battery, wifi, control centre, clock | network glyph, control centre, clock | fails: no battery on a VM without one, which is correct (row 6a), but the glyph widths do not match |
+| Right cluster gaps | 22.5, 26, 24 between the four items | 18.5, 21.5 | fails |
+| Clock text width | 120 ("Wed Sep 9  8:11 PM") | 164 ("Wed Dec 16 10:56 AM") | fails: 44 too wide, which is the type or the spacing, not the content |
+| The bar's own fill | none: the wallpaper's own pixels run through the bar | a translucent fill | fails (row 10) |
+
+**What I cannot measure from the captures we have:** an open menu. Both captures
+in the library have the bar closed, so the panel's corner radius, its
+translucency and blur, the item height, the horizontal padding, where the
+shortcut text sits, the separator style, the hover highlight, the disabled grey
+and the panel's offset from the bar are **not measured**, and the rows that ask
+for them say so instead of being filled in by eye. The next thing to get is a
+capture of an open menu at 2x.
+
+**Where GTK draws the panel, not us.** The menus that drop from our bar are
+GNOME Shell popup menus (St widgets with the shell theme's `.popup-menu`
+stylesheet), not GTK menus, so what we control is the stylesheet: background,
+radius, padding, item height, the hover highlight, the disabled colour and the
+separator. What we do not control is the popup's own window behaviour -
+translucency is the compositor's blur through blur-my-shell, and the panel's
+offset from the bar is set by the shell's menu manager. Those two are recorded as
+constraints rather than skipped.
