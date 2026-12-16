@@ -498,13 +498,17 @@ while [ "$SECONDS" -lt "$deadline" ]; do
                             say "launcher at ${launcher:-unknown}"
                             if [ -n "${launcher:-}" ]; then
                                 if pointer_move $launcher; then
-                                    # The overview covers the screen: the desktop
-                                    # changes everywhere and the dock's own row
-                                    # stays where it is. Run 192's click missed the
-                                    # launcher, lit the Files tile, closed the
-                                    # control centre and focused a window - 2.6% of
-                                    # the frame - and a check that only asked "did
-                                    # the frame change" called that the grid.
+                                    # The overview covers the screen, and the dock
+                                    # row changes with it because the overview
+                                    # redraws the dock. Run 194 measured 60.8% of
+                                    # the desktop and 63.8% of the dock row when the
+                                    # grid opened, against 2.6% and 0.3% for run
+                                    # 192's click that missed and closed a menu.
+                                    # The colour floor is the other half: a grid
+                                    # that opened empty would still change the
+                                    # screen. The icon area draws 3739 distinct
+                                    # colours when it has icons and 1102 when it
+                                    # is a window, so the floor is 2500.
                                     grid_before="$OUT_DIR/.pointer-after.ppm"
                                     grid_after="$OUT_DIR/.grid-after.ppm"
                                     pointer_click >/dev/null
@@ -516,7 +520,8 @@ while [ "$SECONDS" -lt "$deadline" ]; do
                                     elif python3 "$HERE/frame-diff.py" \
                                             --before "$grid_before" --after "$grid_after" \
                                             --region 379,718,901,784 \
-                                            --outside-min 25 --inside-under-outside \
+                                            --contents-region 150,300,1130,600 \
+                                            --outside-min 25 --inside-min 10 --min-colours 2500 \
                                             --label "the application grid"; then
                                         say "the application grid opened: the desktop changed like an overview and the dock row did not"
                                     else
@@ -615,12 +620,12 @@ for expected in 0-boot.png 1-firstrun.png 2-desktop.png 3-files.png 5-store.png 
         continue
     fi
     if [ "$expected" = "status-menu.png" ] && [ -f "$OUT_DIR/.click-failed" ]; then
-        say "  status-menu.png: present, but the click before it changed nothing"
+        say "  status-menu.png: present, but the check on the click before it failed"
         incomplete="$incomplete status-menu.png(click-changed-nothing)"
         continue
     fi
     if [ "$expected" = "app-grid.png" ] && [ -f "$OUT_DIR/.grid-failed" ]; then
-        say "  app-grid.png: present, but the click before it changed nothing"
+        say "  app-grid.png: present, but the check on the click before it failed"
         incomplete="$incomplete app-grid.png(click-changed-nothing)"
         continue
     fi
