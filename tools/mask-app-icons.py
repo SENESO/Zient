@@ -453,6 +453,17 @@ def main(argv):
     out = pathlib.Path(options.out)
     started = time.time()
     written, skipped = 0, []
+    # Names our own theme already carries are ours, not third-party artwork to be
+    # masked: the derived tiles vendored from an icon set are shipped as files,
+    # and masking them would replace the artwork with a mask of itself.
+    ours = set()
+    for pattern in ("scalable/apps", "*/apps"):
+        for path in out.glob(pattern):
+            ours.update(candidate.stem for candidate in path.glob("*.svg"))
+    kept = [name for name in names if name in ours]
+    if kept:
+        print("kept %d names our theme already ships: %s" % (len(kept), " ".join(sorted(kept))), flush=True)
+    names = [name for name in names if name not in ours]
     for name in names:
         source = largest(name, index)
         if source is None:

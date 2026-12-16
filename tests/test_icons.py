@@ -434,3 +434,38 @@ class TheHiddenEntriesInTheMasker(unittest.TestCase):
         self.assertFalse(module.is_hidden("[Desktop Entry]\nName=X\nNoDisplay[de]=true\n"))
         self.assertFalse(module.is_hidden("[Desktop Entry]\nName=X\nNoDisplay=false\n"))
         self.assertFalse(module.is_hidden("[Other]\nNoDisplay=true\n[Desktop Entry]\nName=X\n"))
+
+class TheVendoredArtwork(unittest.TestCase):
+    """MacTahoe is vendored, and what we derive from it is GPL-3.0.
+
+    The decision was the parent's on the user's "do what you want": MacTahoe
+    (vinceliuice, GPL-3.0) over the MIT set with unmeasured coverage. The licence
+    travels with the artwork, our derived tiles inherit it, and the sources ship.
+    """
+
+    VENDOR = ROOT / "mkosi.extra/usr/share/zient/vendor/mactahoe"
+
+    def test_the_licence_travels_with_the_artwork(self):
+        self.assertTrue((self.VENDOR / "COPYING").is_file(), "the GPL text is not beside the artwork")
+        licence = (self.VENDOR / "COPYING").read_text(encoding="utf-8")
+        self.assertIn("GNU GENERAL PUBLIC LICENSE", licence)
+        self.assertIn("Version 3", licence)
+        readme = (self.VENDOR / "README.md").read_text(encoding="utf-8")
+        self.assertIn("vinceliuice/MacTahoe-icon-theme", readme)
+        self.assertIn("GPL-3.0", readme)
+        # Scope, in the vendor record itself.
+        self.assertIn("only the icons the grid and the dock actually draw", readme)
+
+    def test_the_first_derived_tile_is_terminal(self):
+        tile = ROOT / "mkosi.extra/usr/share/icons/Zient/scalable/apps/org.gnome.Terminal.svg"
+        self.assertTrue(tile.is_file(), "Terminal has no derived tile")
+        body = tile.read_text(encoding="utf-8")
+        self.assertIn("<svg", body)
+        # The artwork's own ground, not a white glyph on our plate: the shape it
+        # carries is a rounded tile.
+        self.assertGreater(len(body), 1000)
+
+    def test_the_masker_keeps_the_names_our_theme_already_ships(self):
+        source = (ROOT / "tools/mask-app-icons.py").read_text(encoding="utf-8")
+        self.assertIn("kept %d names our theme already ships", source)
+        self.assertIn("names = [name for name in names if name not in ours]", source)
