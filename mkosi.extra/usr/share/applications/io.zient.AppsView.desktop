@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Apps
+Comment=Every application in one window
+Exec=zient-appsview
+Icon=Appstore
+Terminal=false
+NoDisplay=true
+Categories=System;

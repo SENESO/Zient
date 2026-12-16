@@ -141,11 +141,13 @@ class TheExtension(unittest.TestCase):
         self.assertIn("icon_name: 'io.zient.Launchpad'", SOURCE)
         self.assertNotIn("view-grid-symbolic", SOURCE)
 
-    def test_the_launcher_is_real_not_a_placeholder(self):
-        # The launcher opens the shell's own application grid, so it shows the
-        # same applications the overview does.
-        self.assertIn("Main.overview.show()", SOURCE)
-        self.assertIn("showAppsButton", SOURCE)
+    def test_the_launcher_opens_the_apps_view_window(self):
+        # The launcher opens the Apps view, which is a toplevel window of ours
+        # rather than the shell's paged grid: an actor inside the shell was
+        # photographed as an unchanged desktop in four runs, and the reference's
+        # surface is a window.
+        self.assertIn("Gio.Subprocess.new(['zient-appsview']", SOURCE)
+        self.assertNotIn("showAppsButton", SOURCE)
 
     def test_it_is_hidden_while_the_overview_is_up(self):
         self.assertIn("Main.overview.connect('showing'", SOURCE)

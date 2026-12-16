@@ -1127,35 +1127,22 @@ class ZientDock {
         }
     }
 
-    /* The launcher opens the Apps view, which is our own window and the surface
-     * the reference has (macOS 27 removed Launchpad). The overview stays as the
-     * fallback: if the Apps view is not enabled, the launcher still does
-     * something rather than nothing. */
+    /* The launcher opens the Apps view, which is a real toplevel window rather
+     * than an actor inside the shell.
+     *
+     * It was an actor first, and four runs across three heads photographed the
+     * same desktop to the tenth of a percent: the click reached the button, the
+     * extension was active, and nothing appeared. A window is laid out by the
+     * compositor, gets the theme's shadow and rounding, and cannot be left
+     * zero-sized by a layout manager that never sees it - and it is the shape the
+     * reference's Apps view actually is.
+     */
     _openLaunchpad() {
         try {
-            const appsView = Main.extensionManager?.lookup('zient-appsview@zient');
-            /* The log line is the evidence a frame cannot give: which branch ran
-             * and whether the extension was reachable at all. Two runs' frames
-             * showed neither the Apps view nor the overview and left this
-             * unknowable from the picture. */
-            log(`zient-dock: launcher clicked; apps view ` +
-                `${appsView ? `found, state=${appsView.state}, ` +
-                    `toggle=${typeof appsView.toggle}` : 'not found'}`);
-            if (appsView?.state === 1 /* ExtensionState.ENABLED */ &&
-                typeof appsView.toggle === 'function') {
-                appsView.toggle();
-                return;
-            }
+            Gio.Subprocess.new(['zient-appsview'], Gio.SubprocessFlags.NONE);
+            log('zient-dock: launcher opened the Apps view');
         } catch (error) {
-            log(`zient-dock: the Apps view could not be opened: ${error}`);
-        }
-        try {
-            Main.overview.show();
-            const dash = Main.overview.dash;
-            if (dash?.showAppsButton)
-                dash.showAppsButton.checked = true;
-        } catch (error) {
-            log(`zient-dock: could not open the application grid: ${error}`);
+            logError(error, 'zient-dock: could not open the Apps view');
         }
     }
 

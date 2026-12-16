@@ -1,0 +1,262 @@
+#!/usr/bin/env python3
+"""The Apps view: every installed application in one rounded window.
+
+macOS 27 has no Launchpad. Its app surface is the Apps view in Spotlight: one
+window with a search row at the top - a glyph, a chip holding the active
+category, the cursor, a menu at the right - and a tight grid of icons below.
+This is that window as a real toplevel, so the compositor lays it out and the
+theme gives it its shadow and rounding.
+
+The geometry is docs/apps-view-spec.md's ratios of the icon's own width, read
+off Apple's own screenshot of that window: corner 0.47, header 1.17, column
+pitch 1.83, gap 0.83, the window 13.6 icons wide by 9.3 tall. The icon's size is
+the one number the ratios do not fix, so it comes from the screen: the
+reference's window is 0.56 of its screenshot's width and 13.6 icons wide.
+
+    zient-appsview          open the window
+    zient-appsview --list   print what it would show, for a test
+"""
+
+import sys
+
+import gi
+
+gi.require_version("Gtk", "4.0")
+gi.require_version("Gdk", "4.0")
+from gi.repository import Gdk, Gio, GLib, Gtk  # noqa: E402
+
+APP_ID = "io.zient.AppsView"
+
+WINDOW_OF_SCREEN = 0.56
+WINDOW_ASPECT = 638 / 438
+ICON_OF_WINDOW = 1 / 13.6
+PITCH_OF_ICON = 1.83
+GAP_OF_ICON = 0.83
+HEADER_OF_ICON = 1.17
+CORNER_OF_ICON = 0.47
+COLUMNS = 7
+
+
+def applications():
+    """Every application the desktop offers, by name.
+
+    Gio.AppInfo.get_all() is the same list the shell's app grid is built from,
+    filtered by should_show() - which is what keeps a settings panel or a
+    background service out of a launcher.
+    """
+    apps = [app for app in Gio.AppInfo.get_all() if app.should_show()]
+    apps.sort(key=lambda app: (app.get_display_name() or app.get_name() or "").lower())
+    return apps
+
+
+class AppsView(Gtk.Application):
+    def __init__(self):
+        super().__init__(application_id=APP_ID,
+                         flags=Gio.ApplicationFlags.HANDLES_COMMAND_LINE)
+        self._window = None
+        self._apps = []
+        self._filter = ""
+        self._category = "All Applications"
+
+    def do_command_line(self, command_line):
+        args = command_line.get_arguments()[1:]
+        if "--list" in args:
+            for app in applications():
+                print(app.get_name())
+            return 0
+        self.activate()
+        return 0
+
+    def do_activate(self):
+        if self._window is None:
+            self._window = Window(self)
+        self._window.present()
+
+    def set_category(self, name):
+        self._category = name
+        if self._window is not None:
+            self._window.fill()
+
+
+class Window(Gtk.ApplicationWindow):
+    def __init__(self, application):
+        super().__init__(application=application)
+        self.set_decorated(True)
+        self.set_title("Apps")
+        self.set_resizable(False)
+
+        display = Gdk.Display.get_default()
+        monitor = display.get_monitors().get_item(0)
+        screen_w, screen_h = monitor.get_geometry().width, monitor.get_geometry().height
+
+        self.window_width = round(screen_w * WINDOW_OF_SCREEN)
+        self.icon = round(self.window_width * ICON_OF_WINDOW)
+        self.gap = round(self.icon * GAP_OF_ICON)
+        self.pitch = round(self.icon * PITCH_OF_ICON)
+        self.header = round(self.icon * HEADER_OF_ICON)
+        self.corner = round(self.icon * CORNER_OF_ICON)
+        self.cell = (self.window_width - 2 * self.gap) // COLUMNS
+        self.set_default_size(self.window_width, round(self.window_width / WINDOW_ASPECT))
+
+        self._load_css()
+
+        root = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=0)
+        root.add_css_class("appsview-root")
+        self.set_child(root)
+
+        root.append(self._search_row())
+
+        self._grid = Gtk.Grid(row_spacing=self.gap, column_spacing=0)
+        self._grid.set_margin_top(round(self.gap / 2))
+        scroller = Gtk.ScrolledWindow()
+        scroller.set_policy(Gtk.PolicyType.NEVER, Gtk.PolicyType.AUTOMATIC)
+        scroller.set_child(self._grid)
+        scroller.set_vexpand(True)
+        root.append(scroller)
+
+        key = Gtk.EventControllerKey()
+        key.connect("key-pressed", self._on_key)
+        self.add_controller(key)
+
+        self.fill()
+
+    def _load_css(self):
+        css = f"""
+        window.appsview {{
+            background-color: rgba(28, 30, 38, 0.94);
+            border-radius: {self.corner}px;
+        }}
+        .appsview-root {{ padding: {self.gap}px; }}
+        .appsview-search {{
+            background-color: rgba(255,255,255,0.08);
+            border-radius: {round(self.icon * 0.245) + 6}px;
+            min-height: {round(self.icon * 0.49) + 12}px;
+            padding: 0 10px;
+        }}
+        .appsview-chip {{
+            background-color: rgba(255,255,255,0.10);
+            border-radius: 6px;
+            padding: 2px 8px;
+        }}
+        .appsview-title {{ font-weight: 700; font-size: 13px; }}
+        .appsview-label {{ font-size: 11px; }}
+        .appsview-item {{ padding: 4px; border-radius: {round(self.icon * 0.22)}px; }}
+        .appsview-item:hover {{ background-color: rgba(255,255,255,0.07); }}
+        """
+        provider = Gtk.CssProvider()
+        provider.load_from_data(css.encode("utf-8"))
+        Gtk.StyleContext.add_provider_for_display(
+            Gdk.Display.get_default(), provider, Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION)
+        self.add_css_class("appsview")
+
+    def _search_row(self):
+        row = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=8)
+        row.set_size_request(-1, self.header)
+        row.add_css_class("appsview-search")
+
+        glyph = Gtk.Image.new_from_icon_name("system-search-symbolic")
+        glyph.set_pixel_size(round(self.icon * 0.36))
+        row.append(glyph)
+
+        chip = Gtk.Label(label=self._chip_text())
+        chip.add_css_class("appsview-chip")
+        chip.add_css_class("appsview-title")
+        self._chip = chip
+        button = Gtk.Button()
+        button.set_child(chip)
+        button.add_css_class("flat")
+        button.connect("clicked", self._next_category)
+        row.append(button)
+
+        entry = Gtk.SearchEntry()
+        entry.set_hexpand(True)
+        entry.connect("search-changed", self._on_search)
+        self._entry = entry
+        row.append(entry)
+
+        menu = Gtk.MenuButton(icon_name="open-menu-symbolic")
+        menu.add_css_class("flat")
+        row.append(menu)
+        return row
+
+    def _chip_text(self):
+        return self.get_application()._category
+
+    def _categories(self):
+        names = set()
+        for app in applications():
+            categories = (app.get_categories() or "").split(";")
+            first = next((c for c in categories if c), None)
+            if first:
+                names.add(first)
+        return ["All Applications"] + sorted(names)
+
+    def _next_category(self, _button):
+        names = self._categories()
+        at = names.index(self.get_application()._category) if self.get_application()._category in names else 0
+        self.get_application()._category = names[(at + 1) % len(names)]
+        self._chip.set_label(self._chip_text())
+        self.fill()
+
+    def _on_search(self, entry):
+        self._filter = entry.get_text().strip().lower()
+        self.fill()
+
+    def _on_key(self, _controller, keyval, _code, _state):
+        if keyval == Gdk.KEY_Escape:
+            self.close()
+            return True
+        return False
+
+    def _visible(self):
+        category = self.get_application()._category
+        shown = []
+        for app in applications():
+            if category != "All Applications":
+                categories = (app.get_categories() or "").split(";")
+                if category not in categories:
+                    continue
+            if self._filter and self._filter not in (app.get_name() or "").lower():
+                continue
+            shown.append(app)
+        return shown
+
+    def fill(self):
+        while self._grid.get_first_child() is not None:
+            self._grid.remove(self._grid.get_first_child())
+        for index, app in enumerate(self._visible()):
+            self._grid.attach(self._item(app), index % COLUMNS, index // COLUMNS, 1, 1)
+
+    def _item(self, app):
+        button = Gtk.Button()
+        button.add_css_class("flat")
+        button.add_css_class("appsview-item")
+        button.set_size_request(self.cell, -1)
+        box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4)
+        image = Gtk.Image.new_from_gicon(app.get_icon())
+        image.set_pixel_size(self.icon)
+        label = Gtk.Label(label=app.get_display_name() or app.get_name())
+        label.add_css_class("appsview-label")
+        label.set_ellipsize(3)
+        label.set_max_width_chars(0)
+        label.set_size_request(self.cell - 8, -1)
+        box.append(image)
+        box.append(label)
+        button.set_child(box)
+        button.connect("clicked", lambda _b: self._launch(app))
+        return button
+
+    def _launch(self, app):
+        try:
+            app.launch([], None)
+        except GLib.Error as error:
+            print(f"zient-appsview: could not open {app.get_id()}: {error}", file=sys.stderr)
+        self.close()
+
+
+def main():
+    return AppsView().run(sys.argv)
+
+
+if __name__ == "__main__":
+    sys.exit(main())
