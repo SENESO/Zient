@@ -270,6 +270,26 @@ def index_icons(directories):
     return {name: path for name, (area, path) in best.items()}, applications
 
 
+# Our own applications, by the desktop id we ship. NoDisplay means "do not list
+# me in the app grid" and says nothing about whether the application has
+# artwork: an app that never appears in the grid still shows a window, a
+# taskbar entry, an alt-tab entry and an about dialog, and every one of those
+# wants our icon. So a hidden entry that is ours is masked anyway, and the log
+# says so.
+OUR_APPS = (
+    "io.zient.Backup",
+    "io.zient.Files",
+    "io.zient.FirstRun",
+    "io.zient.Launcher",
+    "io.zient.Notes",
+    "io.zient.Phone",
+    "io.zient.Preview",
+    "io.zient.Shot",
+    "io.zient.Store",
+    "io.zient.Update",
+)
+
+
 def entry_keys(text):
     """The keys of a desktop file's [Desktop Entry] group, by name.
 
@@ -373,6 +393,12 @@ def installed_icons(applications):
         # than dropped, because a filter that makes a number smaller without
         # saying what it removed is how a whole night went by.
         if is_hidden(text):
+            if path.stem in OUR_APPS:
+                # Ours, and hidden: masked anyway, and said out loud, because a
+                # rule with its exception stated is honest.
+                print("  masking %s although it is hidden: it is one of ours" % path.name, flush=True)
+                wanted.append((path.name, icon))
+                continue
             hidden.append((path.name, icon))
             continue
         wanted.append((path.name, icon))

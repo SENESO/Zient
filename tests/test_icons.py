@@ -415,6 +415,21 @@ class TheHiddenEntriesInTheMasker(unittest.TestCase):
         self.assertIn('group != "Desktop Entry"', self.source)
         self.assertIn('get("NoDisplay", "").lower() == "true"', self.source)
 
+    def test_our_own_apps_are_masked_even_when_they_are_hidden(self):
+        # NoDisplay means "do not list me in the app grid"; it says nothing about
+        # artwork. io.zient.FirstRun is hidden and ours, and the first skip left
+        # it unplated - a fault that would surface months later in a screenshot
+        # nobody expected.
+        source = (ROOT / "tools/mask-app-icons.py").read_text(encoding="utf-8")
+        self.assertIn("OUR_APPS = (", source)
+        self.assertIn('"io.zient.FirstRun"', source)
+        self.assertIn("although it is hidden: it is one of ours", source)
+        for name in ("io.zient.Store", "io.zient.Files", "io.zient.Phone"):
+            self.assertIn('"%s"' % name, source)
+        # The exception is checked before the entry is counted as skipped.
+        block = source.split("if is_hidden(text):", 1)[1].split("hidden.append(", 1)[0]
+        self.assertIn("OUR_APPS", block)
+
     def test_the_hidden_entries_are_counted_and_named(self):
         self.assertIn('skipped %d entries marked NoDisplay: %s', self.source)
         self.assertIn("installed, hidden = installed_icons(", self.source)
