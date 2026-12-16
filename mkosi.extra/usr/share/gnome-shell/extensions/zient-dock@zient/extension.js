@@ -258,6 +258,35 @@ function overviewTree() {
     } catch (error) {
         lines.push(`windows: could not list them: ${error}`);
     }
+    /* The apps the grid is built from, from the shell rather than from the
+     * actors: run 49783654339's dump found one actor under AppDisplay and zero
+     * named tiles, because a grid icon carries no accessible name in this shell.
+     * The question - whether Notes, Preview, Phone and Store are in the grid or
+     * kept out - is answered by what the shell offers the grid, with should_show
+     * beside it, since the grid filters on exactly that. */
+    try {
+        const all = Shell.AppSystem.get_default().get_all();
+        const shown = all.filter(app => {
+            try {
+                return app.should_show();
+            } catch (error) {
+                return false;
+            }
+        });
+        lines.push(`apps: ${all.length} known, ${shown.length} should_show`);
+        for (const app of all) {
+            let show = false;
+            try {
+                show = app.should_show();
+            } catch (error) {
+                show = false;
+            }
+            lines.push(`  app: ${app.get_id()} "${app.get_name()}" should_show=${show}`);
+        }
+    } catch (error) {
+        lines.push(`apps: could not be read: ${error}`);
+    }
+
     /* What the grid actually holds.
      *
      * Run 49772498676's grid frame carries fourteen tiles and four of our own
