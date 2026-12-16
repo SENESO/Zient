@@ -330,3 +330,27 @@ class TheIconAudit(unittest.TestCase):
         # And the call site is the extension's own enable().
         enable = text[extension:text.index("    _unloadUbuntuDock() {")]
         self.assertIn("this._auditIcons()", enable)
+
+    def test_the_icon_theme_is_asked_for_in_the_way_this_shell_answers(self):
+        # Run 49727482500 logged "no icon theme to audit with: TypeError:
+        # (intermediate value).IconTheme.get_default is not a function". GNOME 50
+        # has no St.IconTheme.get_default, and the same call was in the dock's own
+        # masking path, where the failure was swallowed and produced unmasked
+        # artwork instead of a plate.
+        text = self.body
+        self.assertIn("function iconTheme()", text)
+        self.assertIn("function lookupIcon(theme, name, size)", text)
+        # The modern spelling comes first, and the old one is guarded.
+        modern = text.index("St.Settings.get().icon_theme")
+        old = text.index("typeof St.IconTheme.get_default === 'function'")
+        self.assertLess(modern, old)
+        # Exactly one place still spells it, the guarded fallback inside the
+        # helper: no call site reaches for it directly.
+        # One line still spells it: the guarded fallback, whose label names it too.
+        self.assertEqual(text.count("St.IconTheme.get_default()"), 2, text.count("St.IconTheme.get_default()"))
+        self.assertIn("if (typeof St.IconTheme.get_default === 'function')", text)
+        self.assertIn("const theme = iconTheme().theme;", text)
+        self.assertIn("lookupIcon(theme, candidate, BASE)", text)
+        self.assertIn("lookupIcon(theme, name, size)", text)
+        # And the audit says which spelling answered.
+        self.assertIn("zient-icons: theme from ${resolved_theme.how}", text)

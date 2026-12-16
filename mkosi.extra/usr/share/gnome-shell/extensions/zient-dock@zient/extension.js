@@ -57,6 +57,54 @@ const EXTENSION_ENABLED = 1;
 const DURATION = 180;     /* the study's magnification time */
 const SHELL_SCHEMA = 'org.gnome.shell';
 
+/* The icon theme, however this shell spells it.
+ *
+ * GNOME 50 does not have St.IconTheme.get_default: run 49727482500 logged
+ * "zient-icons: no icon theme to audit with: TypeError: (intermediate
+ * value).IconTheme.get_default is not a function" as the audit's first act. The
+ * theme the shell itself draws with is St.Settings.get().icon_theme, so that is
+ * tried first, the old spelling second, and whichever answered is named in the
+ * log rather than assumed.
+ */
+function iconTheme() {
+    try {
+        const settings = St.Settings.get();
+        if (settings && settings.icon_theme)
+            return {theme: settings.icon_theme, how: 'St.Settings.get().icon_theme'};
+    } catch (error) {
+        /* fall through to the older spelling */
+    }
+    try {
+        if (typeof St.IconTheme.get_default === 'function')
+            return {theme: St.IconTheme.get_default(), how: 'St.IconTheme.get_default()'};
+    } catch (error) {
+        /* no theme by either spelling */
+    }
+    return {theme: null, how: 'none'};
+}
+
+/* lookup_icon's signature has moved as well, so both spellings are tried and a
+ * miss is a null rather than an exception. */
+function lookupIcon(theme, name, size) {
+    if (!theme)
+        return null;
+    try {
+        const found = theme.lookup_icon(name, size, 1, St.TextDirection.LTR, 0);
+        if (found)
+            return found;
+    } catch (error) {
+        /* the shorter signature may be the one this shell has */
+    }
+    try {
+        const found = theme.lookup_icon(name, size, 1);
+        if (found)
+            return found;
+    } catch (error) {
+        /* no icon by either spelling */
+    }
+    return null;
+}
+
 export default class ZientDockExtension extends Extension {
     enable() {
         /* Once, a moment after the session is up: the lists are for the capture
@@ -97,11 +145,11 @@ export default class ZientDockExtension extends Extension {
     }
 
     _auditIcons() {
-        let theme = null;
-        try {
-            theme = St.IconTheme.get_default();
-        } catch (error) {
-            log(`zient-icons: no icon theme to audit with: ${error}`);
+        const resolved_theme = iconTheme();
+        const theme = resolved_theme.theme;
+        log(`zient-icons: theme from ${resolved_theme.how}`);
+        if (!theme) {
+            log('zient-icons: no icon theme to audit with: neither St.Settings nor St.IconTheme answered');
             return;
         }
         let apps = [];
@@ -135,7 +183,7 @@ export default class ZientDockExtension extends Extension {
                 let resolved = false;
                 if (gicon instanceof Gio.ThemedIcon) {
                     for (const candidate of gicon.get_names()) {
-                        if (theme.lookup_icon(candidate, BASE, 1, St.TextDirection.LTR, 0)) {
+                        if (lookupIcon(theme, candidate, BASE)) {
                             name = candidate;
                             resolved = true;
                             break;
@@ -480,10 +528,9 @@ class ZientDock {
                 return unmasked();
             let pixbuf = null;
             if (gicon instanceof Gio.ThemedIcon) {
-                const theme = St.IconTheme.get_default();
+                const theme = iconTheme().theme;
                 for (const name of gicon.get_names()) {
-                    const found = theme.lookup_icon(name, size, 1,
-                        St.TextDirection.LTR, 0);
+                    const found = lookupIcon(theme, name, size);
                     if (found) {
                         pixbuf = found.load_icon();
                         break;
