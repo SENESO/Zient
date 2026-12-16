@@ -17,6 +17,34 @@ import iconplate  # noqa: E402
 import phosphor_fill  # noqa: E402
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
+INK_TABLE = pathlib.Path(__file__).resolve().parent / "icon-ink.json"
+
+
+def ink_fit(name, parts):
+    """Place a bare object's drawing so its ink box fills the frame.
+
+    docs/icon-spec.md section 1: the ink bounding box is 0.875 of the tile on its
+    larger axis, centred. The boxes come from tools/icon-ink.json, which
+    tools/icon-ink.py measures off a render of the *unfitted* drawing - measured,
+    not typed, because a hand-typed box is how the Phone glyph ended up 13% too
+    big and 7% off centre.
+    """
+    import json
+    import os
+    if os.environ.get("ZIENT_ICON_NO_FIT"):
+        return parts
+    try:
+        table = json.loads(INK_TABLE.read_text())
+    except FileNotFoundError:
+        return parts
+    box = table.get(name)
+    if not box:
+        return parts
+    canvas = 1024.0
+    scale = 0.875 / max(box["w"], box["h"])
+    cx, cy = box["cx"] * canvas, box["cy"] * canvas
+    return ('<g transform="translate(%.2f,%.2f) scale(%.5f) translate(%.2f,%.2f)">%s</g>'
+            % (canvas / 2.0, canvas / 2.0, scale, -cx, -cy, parts))
 OUT = ROOT / "mkosi.extra/usr/share/icons/Zient"
 GRID = 16
 # The sizes mask-app-icons.py writes the masked third-party icons at.
@@ -87,7 +115,6 @@ APPS = {
     # read as the file manager, which is Nautilus. Cardboard brown, the way
     # macOS draws a .pkg box, and the archive glyph is that box.
     "io.zient.Files": ("archive", "#8A6A4A", "#6B4F35"),
-    "io.zient.Launcher": ("dots-nine", "#5A6068", "#3C4147"),
     "io.zient.Store": ("storefront", "#6C63C7", "#4B43A0"),
     "io.zient.Preview": ("file-image", "#319C92", "#1D776E"),
     # io.zient.Shot is not generated: MacTahoe draws Screenshot, and its artwork
@@ -120,7 +147,8 @@ def render_app(name, glyph, light, dark):
         # parent's own extent, and check_fit() fails the build if the silhouette
         # reaches the canvas edge and would be clipped.
         appobjects.check_fit(name)
-        return iconplate.render_bare(appobjects.OBJECTS[name](), name, appobjects.DEFS)
+        return iconplate.render_bare(ink_fit(name, appobjects.OBJECTS[name]()),
+                                     name, appobjects.DEFS)
     if glyph == "logo":
         return iconplate.render(light, dark, LOGO, APP_LOGO_BOX, name,
                                 "plate-%s" % name.replace(".", "-"))

@@ -10,3 +10,8 @@ Terminal=false
 Categories=Utility;FileTools;
 Keywords=search;launcher;run;بحث;تشغيل;
 StartupNotify=false
+# No tile: the app grid has its own search field at the top and macOS has no
+# search app icon at all - Spotlight is a menu bar glyph. The app stays
+# installed and runs from the terminal; it is not an application anyone launches
+# from the grid. docs/icons-inventory.md carries the row.
+NoDisplay=true

@@ -280,7 +280,6 @@ OUR_APPS = (
     "io.zient.Backup",
     "io.zient.Files",
     "io.zient.FirstRun",
-    "io.zient.Launcher",
     "io.zient.Notes",
     "io.zient.Phone",
     "io.zient.Preview",

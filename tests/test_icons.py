@@ -149,6 +149,11 @@ class TheAppIcons(unittest.TestCase):
     def test_every_app_with_a_launcher_entry_has_an_icon(self):
         for desktop in (ROOT / "mkosi.extra/usr/share/applications").glob("*.desktop"):
             text = desktop.read_text(encoding="utf-8")
+            # NoDisplay=true is an entry with no tile: the app grid does not list
+            # it, so it needs no app icon. io.zient.Launcher is one of those - the
+            # app is installed and runs, and it is not a grid tile.
+            if re.search(r"^NoDisplay=true$", text, re.M):
+                continue
             for name in re.findall(r"^Icon=(\S+)$", text, re.M):
                 if not name.startswith("io.zient."):
                     continue  # an Adwaita icon name, which the theme inherits

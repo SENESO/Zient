@@ -28,6 +28,11 @@ artwork; the other rows say plainly that their proportions are ours.
 # side to the shaded side, the specular point light is on the same line, and the
 # shadow falls the opposite way at 45 degrees. docs/icon-spec.md carries the
 # numbers and tests/test_icon_spec.py holds the generated files to them.
+TELEPHONE_PATH = (
+    "M1.885.511a1.745 1.745 0 0 1 2.61.163L6.29 2.98c.329.423.445.974.315 1.494l-.547 2.19a.68.68 0 0 0 "
+    ".178.643l2.457 2.457a.68.68 0 0 0 .644.178l2.189-.547a1.75 1.75 0 0 1 1.494.315l2.306 1.794c.829.645.905 1.87.163 2.611l-1.034 1.034c-.74.74-1.846 1.065-2.877.702a18.6 18.6 0 0 1-7.01-4.42 18.6 18.6 0 0 1-4.42-7.009c-.362-1.03-.037-2.137.703-2.877z"
+)  # Bootstrap Icons 1.11.3, telephone-fill, MIT
+
 LIGHT_ANGLE = 225
 LIGHT = (154, 154, 256)          # x, y, z on the 1024 canvas: 45 degrees, up-left
 
@@ -124,14 +129,12 @@ def notes():
     reference has none.
     """
     parts = []
-    # The pad is tilted the way the reference is, and a tilt widens the bounding
-    # box: a 860 x 1008 pad turned 4 degrees spans 0.887 x 1.000 of the canvas and
-    # touches the top and bottom edges, not the reference's 0.845 x 0.982. So the
-    # box is solved for the tilt - W = w cos + h sin, H = w sin + h cos - giving a
-    # pad of 800.8 x 952.1 turned 4 degrees about the reference's own centre,
-    # 0.5015, 0.496.
-    parts.append('<g transform="rotate(-4 513.5 507.9) translate(513.5,507.9) '
-                 'scale(0.9312,0.9446) translate(-512,-512)">')
+    # Apple's own pad is tilted: measured off File:Apple Notes (macOS).png, the
+    # top edge runs at -0.0336, which is 1.9 degrees. That is the reference's
+    # angle and not ours, so it stays, and docs/icon-spec.md lists it as the one
+    # exception to front-facing with the number. The fit to the frame happens
+    # once, for every object, in icons-build.py.
+    parts.append('<g transform="rotate(-1.9 512 512)">')
     parts.append('<g filter="url(#obj-drop)">')
     parts.append('<rect x="82" y="8" width="860" height="1008" rx="44" fill="url(#obj-paper)"/>')
     parts.append('</g>')
@@ -152,81 +155,94 @@ def notes():
 
 
 def preview():
-    """Preview: a photograph with a modest loupe on its corner.
+    """Preview: a white card with a photograph and a loupe. macOS parent: Preview.
 
-    macOS parent: Preview. The first version let the loupe dominate the print and
-    the print stopped being the subject; the glass is now about a third of the
-    print's width and sits inside its corner, so the photograph's own colours
-    carry the icon at 32 px. Not measured: the row in the inventory says so.
+    Measured off Apple's own Preview icon (File:Preview icon.png, 200 px): the
+    card fills 1.000 x 1.000 of its canvas, its top edge is level to within 0.04
+    degrees - so it is front-facing, and the 6 degree tilt the first drawing had
+    was ours, not Apple's - and the loupe sits over the card's lower right corner
+    with its rim just inside the card's edge.
+
+    The card is the icon: it fills the frame and takes the frame's corner radius,
+    which is the rule in docs/icon-spec.md section 1 and section 2. The
+    photograph is inset, the loupe is about a third of the card's width, and the
+    colours are the photograph's own.
     """
-    parts = []
-    parts.append('<g transform="translate(512,512) rotate(-6) translate(-512,-512)">')
-    parts.append('<g filter="url(#obj-drop)">')
-    parts.append('<rect x="96" y="150" width="700" height="740" rx="28" fill="#FFFFFF"/>')
-    parts.append('</g>')
-    parts.append('<rect x="146" y="200" width="600" height="640" rx="14" fill="#8CC7EA"/>')
-    parts.append('<rect x="146" y="556" width="600" height="284" rx="14" fill="#5FAE72"/>')
-    parts.append('<path d="M146,600 C270,520 380,660 520,596 C620,548 690,620 746,588 '
-                 'L746,840 L146,840 Z" fill="#3E8B58"/>')
-    parts.append('<circle cx="588" cy="300" r="56" fill="#FFF3BE"/>')
-    parts.append('</g>')
-    parts.append('<g>')
-    parts.append('<circle cx="682" cy="700" r="126" fill="#000000" opacity="0.22" '
-                 'transform="translate(8,10)"/>')
-    parts.append('<circle cx="682" cy="700" r="126" fill="url(#obj-metal)"/>')
-    parts.append('<circle cx="682" cy="700" r="100" fill="#CFE4F2"/>')
-    parts.append('<circle cx="682" cy="700" r="100" fill="#FFFFFF" opacity="0.35"/>')
-    parts.append('<path d="M640,656 A58,58 0 0 1 704,632" stroke="#FFFFFF" stroke-width="16" '
-                 'stroke-linecap="round" fill="none" opacity="0.9"/>')
-    parts.append('<path d="M778,796 L860,878" stroke="url(#obj-metal)" stroke-width="46" '
-                 'stroke-linecap="round"/>')
-    parts.append('</g>')
+    frame = 0.875 * 1024.0
+    x0 = (1024.0 - frame) / 2.0
+    radius = PLATE_RADIUS * frame
+    inset = frame * 0.055
+    photo = frame - 2 * inset
+    parts = ['<g filter="url(#obj-drop)">',
+             '<rect x="%.1f" y="%.1f" width="%.1f" height="%.1f" rx="%.1f" fill="#FFFFFF"/>'
+             % (x0, x0, frame, frame, radius), '</g>']
+    parts.append('<rect x="%.1f" y="%.1f" width="%.1f" height="%.1f" rx="%.1f" fill="#8CC7EA"/>'
+                 % (x0 + inset, x0 + inset, photo, photo, radius * 0.55))
+    parts.append('<rect x="%.1f" y="%.1f" width="%.1f" height="%.1f" rx="%.1f" fill="#5FAE72"/>'
+                 % (x0 + inset, x0 + inset + photo * 0.55, photo, photo * 0.45, radius * 0.45))
+    parts.append('<path d="M%.1f,%.1f C%.1f,%.1f %.1f,%.1f %.1f,%.1f C%.1f,%.1f %.1f,%.1f %.1f,%.1f '
+                 'L%.1f,%.1f L%.1f,%.1f Z" fill="#3E8B58"/>' % (
+                     x0 + inset, x0 + inset + photo * 0.62,
+                     x0 + inset + photo * 0.18, x0 + inset + photo * 0.45,
+                     x0 + inset + photo * 0.40, x0 + inset + photo * 0.72,
+                     x0 + inset + photo * 0.60, x0 + inset + photo * 0.58,
+                     x0 + inset + photo * 0.78, x0 + inset + photo * 0.40,
+                     x0 + inset + photo * 0.92, x0 + inset + photo * 0.55,
+                     x0 + inset + photo, x0 + inset + photo * 0.50,
+                     x0 + inset + photo, x0 + inset + photo,
+                     x0 + inset, x0 + inset + photo))
+    parts.append('<circle cx="%.1f" cy="%.1f" r="%.1f" fill="#FFF3BE"/>'
+                 % (x0 + inset + photo * 0.80, x0 + inset + photo * 0.18, frame * 0.062))
+    loupe_x = x0 + frame * 0.70
+    loupe_y = x0 + frame * 0.72
+    loupe_r = frame * 0.185
+    parts.append('<circle cx="%.1f" cy="%.1f" r="%.1f" fill="#000000" opacity="0.22"/>'
+                 % (loupe_x + frame * 0.012, loupe_y + frame * 0.016, loupe_r))
+    parts.append('<circle cx="%.1f" cy="%.1f" r="%.1f" fill="url(#obj-metal)"/>'
+                 % (loupe_x, loupe_y, loupe_r))
+    parts.append('<circle cx="%.1f" cy="%.1f" r="%.1f" fill="#CFE4F2"/>'
+                 % (loupe_x, loupe_y, loupe_r * 0.78))
+    parts.append('<circle cx="%.1f" cy="%.1f" r="%.1f" fill="#FFFFFF" opacity="0.35"/>'
+                 % (loupe_x, loupe_y, loupe_r * 0.78))
+    parts.append('<path d="M%.1f,%.1f A%.1f,%.1f 0 0 1 %.1f,%.1f" stroke="#FFFFFF" '
+                 'stroke-width="%.1f" stroke-linecap="round" fill="none" opacity="0.9"/>'
+                 % (loupe_x - loupe_r * 0.45, loupe_y - loupe_r * 0.45, loupe_r * 0.6, loupe_r * 0.6,
+                    loupe_x + loupe_r * 0.05, loupe_y - loupe_r * 0.66, frame * 0.016))
+    parts.append('<path d="M%.1f,%.1f L%.1f,%.1f" stroke="url(#obj-metal)" stroke-width="%.1f" '
+                 'stroke-linecap="round"/>' % (
+                     loupe_x + loupe_r * 0.72, loupe_y + loupe_r * 0.72,
+                     loupe_x + loupe_r * 1.36, loupe_y + loupe_r * 1.36, frame * 0.052))
     return "".join(parts)
 
 
 def phone():
-    """Phone: a white receiver on a green plate. No macOS parent; iOS is the parent.
+    """Phone: the Bootstrap Icons receiver on a green plate. iOS is the parent.
 
     macOS has no Phone app. FaceTime is the nearest and it is a green plate with a
-    white device glyph, so Phone is a plate app for that reason, and the glyph is
-    measured rather than invented - the handset from the iOS Phone icon
-    (File:Phone iOS.svg, 512 px canvas, plate 449.7 wide at origin 30.9):
+    white device glyph, so Phone is a plate app for that reason.
 
-      glyph extent 0.636 of the plate across and 0.636 down
-      glyph centre 0.504, 0.493 of the plate
+    The receiver is not drawn here any more. Two hand-drawn passes read as drawn
+    by hand, and a receiver is a shape that already exists in a good open set, so
+    the outline is Bootstrap Icons 1.11.3 `telephone-fill`, used as its path at
+    16 units, scaled and placed on the plate and nothing else. Set, glyph, licence
+    and the licence's location are in docs/icon-spec.md section 8; the licence is
+    shipped at /usr/share/zient/vendor/bootstrap-icons/LICENSE and it is MIT, so
+    redistribution inside the image is permitted.
 
-    The receiver's shape is measured off the same reference, rendered at 1024 and
-    cut along its own axis (the profile below is the width perpendicular to the
-    axis, sampled in twelve bands from the ear end to the mouth end):
-
-      4% 163   12% 192   21% 197   29% 194   38% 93   46% 88
-      54% 87   62% 90    71% 187   79% 198   88% 195   96% 169
-
-    Two flattened cups of the same width, 194 and 198, joined by a waist of 87:
-    the waist is less than half of either end. The first drawing had the ends as
-    circles and a waist thicker than both, which reads as a bone, not a receiver.
-    The cups are stadiums - a rounded rect whose corner radius is half its width -
-    because the width holds across the whole cup and only falls away at its ends.
+    Placement is measured off the iOS Phone icon (File:Phone iOS.svg): the glyph's
+    box is 0.636 of the plate, its centre 0.504, 0.493. Those are the only two
+    numbers this function owns.
     """
-    # Local coordinates: x along the receiver's axis, y across it.
-    ear = (-359.0, -121.0, 238.0, 194.0)      # x0, x1, length, width
-    mouth = (108.0, 360.0, 252.0, 198.0)
-    waist = 87.0
-    parts = []
-    # The waist first, so the cups sit over its ends.
-    parts.append('<rect x="%.1f" y="%.1f" width="%.1f" height="%.1f" rx="20" fill="#FFFFFF"/>'
-                 % (-170.0, -waist / 2, 350.0, waist))
-    for x0, x1, length, width in (ear, mouth):
-        parts.append('<rect x="%.1f" y="%.1f" width="%.1f" height="%.1f" rx="%.1f" '
-                     'fill="#FFFFFF"/>' % (x0, -width / 2, length, width, width / 2 - 4))
-    # The local box is 720 x 198 across; turned 45 degrees it spans (720 + 198) / sqrt 2
-    # = 649, and the reference's glyph box is 0.636 of the plate, so the scale is
-    # 570 / 649. Placed at the reference's own centre, 0.504 and 0.493 of the plate.
-    scale = 1.148 * (0.636 * 896.0) / ((720.0 + 198.0) / (2 ** 0.5))
-    parts = ['<g filter="url(#obj-sheen)">',
-             '<g transform="translate(%.1f,%.1f) rotate(45) scale(%.4f)">' % (
-                 0.504 * 896.0, 0.493 * 896.0, scale)] + parts + ['</g>', '</g>']
-    return "".join(parts)
+    glyph = ('%s' % TELEPHONE_PATH)
+    box = 0.636 * 896.0
+    # The Bootstrap glyph is drawn inside a 16-unit box, so the scale is the box
+    # over 16, and the translate puts the 16-unit box's centre on the plate's
+    # measured centre for the glyph.
+    scale = box / 16.0
+    cx = 0.504 * 896.0
+    cy = 0.493 * 896.0
+    return ('<g transform="translate(%.1f,%.1f) scale(%.5f) translate(-8,-8)">'
+            '<path d="%s" fill="#FFFFFF"/></g>' % (cx, cy, scale, glyph))
 
 
 def files():
@@ -308,41 +324,37 @@ def update():
 
 
 def launcher():
-    """Search / launcher: a hand of cards fanned from one point.
+    """Search / launcher: one card, face-on, with the applications on its face.
 
     The magnifier had to go: Preview already carries a glass, and two magnifiers
     in one grid read as one thing. Spotlight's glass is a menu-bar glyph rather
-    than an app icon, so there is nothing to copy. A launcher's job is "every
-    application in one place", and the object for that is a deck of cards fanned
-    out - not a grid of tiles, which is what Launchpad is.
+    than an app icon, so there is nothing to copy.
 
-    Two fans failed at 32 before this one: the first was too tight and the cards
-    merged into one blue blob, the second put both back cards on the same side so
-    only one of them showed. This one splays the back cards left and right from a
-    common bottom point, so at 32 there is a card either side of a lit top card
-    and the fan is legible by its silhouette alone. The top card's face carries
-    four app tiles, so it says "applications" rather than "a document".
-
-    The fan is drawn about a pivot below the canvas and then lifted, so its
-    bounding box centres on the canvas: measured 0.965 x 0.785 of the canvas,
-    centred, before the lift it sat 88 units low.
+    The fan that replaced it failed docs/icon-spec.md section 2 - two fanned
+    decks of cards is a perspective, and the set has to face the viewer - and its
+    footprint was 0.961 x 0.730, wider than the frame. So it is one card, square
+    on, filling the frame, carrying four application tiles: a launcher's job is
+    "every application in one place", and a card of tiles says that without an
+    angle. The tiles are the same four-tile arrangement the reference's folders
+    use.
     """
-    parts = ['<g transform="translate(4,-88)">']
-    for angle, shade in ((-30, "url(#obj-card2)"), (30, "url(#obj-card3)")):
-        parts.append('<g transform="rotate(%d 512 880)">' % angle)
-        parts.append('<g filter="url(#obj-drop)">')
-        parts.append('<rect x="322" y="196" width="380" height="676" rx="44" fill="%s"/>' % shade)
-        parts.append('</g>')
-        parts.append('</g>')
-    parts.append('<g filter="url(#obj-drop)">')
-    parts.append('<rect x="330" y="210" width="364" height="652" rx="44" fill="url(#obj-card1)"/>')
-    parts.append('</g>')
-    parts.append('<rect x="330" y="210" width="364" height="652" rx="44" fill="none" '
-                 'stroke="#FFFFFF" stroke-width="9" opacity="0.85"/>')
-    for index in range(4):
-        parts.append('<rect x="%d" y="%d" width="120" height="120" rx="30" fill="#FFFFFF" '
-                     'opacity="0.92"/>' % (386 + (index % 2) * 152, 372 + (index // 2) * 152))
-    parts.append('</g>')
+    frame = 0.875 * 1024.0
+    x0 = (1024.0 - frame) / 2.0
+    radius = PLATE_RADIUS * frame
+    parts = ['<g filter="url(#obj-drop)">',
+             '<rect x="%.1f" y="%.1f" width="%.1f" height="%.1f" rx="%.1f" '
+             'fill="url(#obj-card1)"/>' % (x0, x0, frame, frame, radius),
+             '</g>']
+    tile = frame * 0.30
+    gap = frame * 0.10
+    left = x0 + (frame - (2 * tile + gap)) / 2.0
+    top = x0 + (frame - (2 * tile + gap)) / 2.0
+    for row in range(2):
+        for column in range(2):
+            parts.append('<rect x="%.1f" y="%.1f" width="%.1f" height="%.1f" rx="%.1f" '
+                         'fill="#FFFFFF" opacity="0.95"/>'
+                         % (left + column * (tile + gap), top + row * (tile + gap),
+                            tile, tile, tile * 0.28))
     return "".join(parts)
 
 
@@ -366,7 +378,7 @@ def store():
     tilt, measured back off the render at 0.621 x 0.554 of the plate, centred
     (0.496, 0.502) with margins 0.188 / 0.228 / 0.192 / 0.219.
     """
-    parts = ['<g transform="rotate(-34 448 448)">']
+    parts = ['<g>']
     parts.append('<path d="M-206,-150 L198,-150 Q232,-150 250,-124 L316,-22 Q330,0 316,22 '
                  'L250,124 Q232,150 198,150 L-206,150 Q-262,150 -262,94 L-262,-94 '
                  'Q-262,-150 -206,-150 Z" fill="#FFFFFF" transform="translate(448,448)"/>')
@@ -441,7 +453,6 @@ OBJECTS = {
     "io.zient.Files": files,
     "io.zient.Backup": backup,
     "io.zient.Update": update,
-    "io.zient.Launcher": launcher,
 }
 
 PLATE_OBJECTS = {
@@ -452,6 +463,6 @@ PLATE_OBJECTS = {
 }
 
 PLATES = {
-    "io.zient.Store": ("#2E7BE6", "#12459C"),
+    "io.zient.Store": ("#2E7BE6", "#1C55A8"),
     "io.zient.Phone": ("#4CAF62", "#2C7A45"),
 }
