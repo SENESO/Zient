@@ -307,21 +307,35 @@ class TheHideList(unittest.TestCase):
 
     def test_every_listed_entry_says_why(self):
         rows = self.listed()
-        self.assertGreater(len(rows), 12)
+        self.assertGreaterEqual(len(rows), 10)
         for name, reason in rows.items():
             self.assertTrue(reason, "%s is on the hide list with no reason" % name)
 
-    def test_the_command_line_tools_are_hidden_and_the_gui_apps_are_not(self):
+    def test_the_list_holds_desktop_files_not_catalogue_names(self):
+        # The first version of this list was built from the catalogue's app ids
+        # and twelve of its seventeen lines named files no package installs: the
+        # tool reported no-such-entry for ever, and a list with entries that do
+        # not exist teaches a reader that the list is unreliable. The masker's log
+        # names the installed desktop files; a catalogue id is not one.
         rows = self.listed()
-        for name in ("dotnet-sdk", "nodejs", "python-tools", "python3.14",
-                     "rust-toolchain", "go-toolchain", "openjdk", "podman",
-                     "postgresql", "openssh-server", "tmux", "gamemode", "mangohud"):
-            self.assertIn(name, rows, "%s has no window and is not on the hide list" % name)
+        for name in ("dotnet-sdk", "nodejs", "python-tools", "rust-toolchain",
+                     "go-toolchain", "openjdk", "podman", "postgresql",
+                     "openssh-server", "tmux", "gamemode", "mangohud"):
+            self.assertNotIn(name, rows,
+                             "%s is a catalogue id, not a desktop file the image installs" % name)
+        # This one is a real desktop file, and its Icon= is an absolute path.
+        self.assertIn("python3.14", rows)
         # These five need artwork, not hiding: they are applications.
         for name in ("obs-studio", "zeroad", "luanti", "gnome-sushi",
                      "gnome-shell-extension-manager"):
             self.assertNotIn(name, rows,
                              "%s is an application; hiding it is not the fix" % name)
+
+    def test_the_services_and_handlers_are_named_by_their_desktop_file(self):
+        rows = self.listed()
+        for name in ("org.kde.kded6", "org.kde.kiod6", "org.gnome.goa-daemon",
+                     "ktelnetservice6", "nautilus-autorun-software"):
+            self.assertIn(name, rows, "%s is a service or handler still in the grid" % name)
 
     def test_the_kde_connect_duplicates_are_hidden_but_the_application_is_not(self):
         rows = self.listed()
@@ -362,22 +376,19 @@ class TheHideList(unittest.TestCase):
         with tempfile.TemporaryDirectory() as root:
             apps = pathlib.Path(root) / "usr/share/applications"
             apps.mkdir(parents=True)
-            (apps / "nodejs.desktop").write_text("[Desktop Entry]\nType=Application\n", encoding="utf-8")
-            (apps / "podman.desktop").write_text("[Desktop Entry]\nNoDisplay=false\n", encoding="utf-8")
+            (apps / "python3.14.desktop").write_text("[Desktop Entry]\nType=Application\n", encoding="utf-8")
+            (apps / "org.kde.kded6.desktop").write_text("[Desktop Entry]\nNoDisplay=false\n", encoding="utf-8")
             run = lambda: subprocess.run([sys.executable, str(self.TOOL), "--root", root],
                                          capture_output=True, text=True).stdout
             first = run()
             self.assertIn("hidden", first)
-            self.assertIn("overridden:false", first)
+            self.assertIn("hidden (1): python3.14", first)
+            self.assertIn("overridden:false (1): org.kde.kded6", first)
             self.assertIn("no-such-entry", first)  # the rest are not on this fake root
-            self.assertIn("NoDisplay=true", (apps / "nodejs.desktop").read_text(encoding="utf-8"))
-            text = (apps / "podman.desktop").read_text(encoding="utf-8")
+            self.assertIn("NoDisplay=true", (apps / "python3.14.desktop").read_text(encoding="utf-8"))
+            text = (apps / "org.kde.kded6.desktop").read_text(encoding="utf-8")
             self.assertEqual(text.count("NoDisplay"), 1, text)
             self.assertIn("NoDisplay=true", text)
-            # The summary names the entries, so a build log says which ones
-            # changed without anyone scrolling the per-entry lines.
-            self.assertIn("hidden (1): nodejs", first)
-            self.assertIn("overridden:false (1): podman", first)
             second = run()
             self.assertIn("already", second)
             self.assertNotIn("hidden ", second)

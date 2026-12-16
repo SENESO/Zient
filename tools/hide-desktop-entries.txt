@@ -1,46 +1,44 @@
 # Desktop entries that should not appear in the app grid, and why.
 #
 # One entry per line: <desktop id> <reason>. The id is the file name without
-# .desktop, which is what the masker and the journal audit both print.
+# .desktop - a name that a package actually installed, never a catalogue
+# application id. This list was first built from the catalogue's app names and
+# twelve of its seventeen lines pointed at files that do not exist, which
+# reported no-such-entry for ever and taught a reader that the list was
+# unreliable. Every name here is one the masker's own log names on the image
+# (run 49716499647, masker.txt).
 #
-# Evidence for every name here: run 49711855874's masker.txt says
-# "catalogue names 89 apps: 72 resolved to an icon, 17 have none", and its
-# "no icon for:" line names exactly these. A tile in the grid is a claim that
-# there is an application behind it; a command-line tool with a desktop entry
-# is not one, and drawing artwork for it would invent an application.
+# A name with a glob in it is expanded against the image and each file it
+# matches is named.
+#
+# Evidence for the whole list: masker.txt's "catalogue names 89 apps: 72
+# resolved to an icon, 17 have none" and its per-entry lines, which name every
+# installed desktop file and the Icon= each asks for.
 
-# Command-line tools. They have a desktop entry because their package ships one,
-# not because a person can open a window with them.
-dotnet-sdk	command-line tool: the SDK has no window
-nodejs	command-line tool: the runtime has no window
-python-tools	command-line tool: the REPL entry, Terminal=true, no window of its own
-python3.14	command-line tool: Terminal=true, and its Icon is an absolute .xpm path, which no theme lookup can resolve
-rust-toolchain	command-line tool: cargo and rustc have no window
-go-toolchain	command-line tool: go has no window
-openjdk	command-line tool: java and javac have no window
-podman	command-line tool: containers are managed from a terminal
-postgresql	command-line tool: the server has no window
-openssh-server	command-line tool: a daemon has no window
-tmux	command-line tool: a terminal multiplexer with no window of its own
-gamemode	command-line helper: a library that other programs call
-mangohud	command-line helper: an overlay other programs call
+# Settings panels. A panel is not an application: on the reference, System
+# Settings' panels do not appear in Launchpad at all - they live inside System
+# Settings. The masker's log names 28 gnome-*-panel files, and two of them
+# (printers, search) are why two tiles read as white glyphs: their entries ask
+# for a -symbolic icon name, which is a single-colour glyph by definition.
+*-panel.desktop	Settings panel: lives inside Settings, not in the app grid
 
-# KDE Connect: five entries in the installed set share Icon=kdeconnect, so the
-# masker cannot tell them apart and the grid shows three tiles with the same
-# artwork. One is the application; the rest are services and plugins that have
-# no window of their own. Evidence: run 49711855874's masker.txt, the five
-# "org.kde.kdeconnect.*.desktop (Icon=kdeconnect)" lines.
+# KDE Connect: five entries share Icon=kdeconnect, so the masker - which names
+# icons, not applications - cannot tell them apart, and the grid showed three
+# tiles with one artwork. Four of the five are services and plugins with no
+# window of their own; the application entry (org.kde.kdeconnect.app) stays.
 org.kde.kdeconnect.daemon	service entry: the daemon has no window
 org.kde.kdeconnect.handler	service entry: a URL handler, not an application
 org.kde.kdeconnect.nonplasma	service entry: the non-Plasma session integration
 org.kde.kdeconnect.sms	plugin entry: the SMS plugin opens inside the application
 
-# Every Settings panel. A panel is not an application: on the reference, System
-# Settings' panels do not appear in Launchpad at all - they live inside System
-# Settings. Evidence: run 49716499647's masker.txt names 28 gnome-*-panel
-# entries, and the frame shows Printers and Search as white glyphs on our plate
-# because those two entries ask for a -symbolic icon name, which is a
-# single-colour glyph by definition. Hiding the panels removes those tiles and
-# leaves the grey register to the apps whose own artwork really is dark.
-# A glob is expanded against the image, and each file it matches is named.
-*-panel.desktop	Settings panel: lives inside Settings, not in the app grid
+# Other entries whose name says what they are: a service, a handler, a daemon.
+org.kde.kded6	service entry: the KDE daemon, no window of its own
+org.kde.kiod6	service entry: the KIO worker, no window of its own
+org.gnome.goa-daemon	service entry: the online-accounts daemon
+ktelnetservice6	service entry: a KDE telnet URL handler, not an application
+nautilus-autorun-software	handler entry: the autorun prompt, not an application
+
+# An entry that is a tool rather than an application, and whose Icon= is an
+# absolute path that no theme lookup can ever resolve:
+# "no artwork for python3.14.desktop (Icon=/usr/share/pixmaps/python3.14.xpm)".
+python3.14	command-line tool: Terminal=true, and its Icon is an absolute .xpm path
