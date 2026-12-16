@@ -270,6 +270,40 @@ def index_icons(directories):
     return {name: path for name, (area, path) in best.items()}, applications
 
 
+def entry_keys(text):
+    """The keys of a desktop file's [Desktop Entry] group, by name.
+
+    Parsed, not grepped: a "NoDisplay=true" inside a comment, inside a
+    translated key (NoDisplay[de]=true), or in another group is not the entry
+    saying it should be hidden, and a filter that trusts the text of the file
+    will eventually hide an application nobody meant to hide.
+    """
+    keys = {}
+    group = None
+    for raw in text.splitlines():
+        line = raw.strip()
+        if not line or line.startswith("#"):
+            continue
+        if line.startswith("[") and line.endswith("]"):
+            group = line[1:-1]
+            continue
+        if group != "Desktop Entry":
+            continue
+        key, sep, value = line.partition("=")
+        if not sep:
+            continue
+        key = key.strip()
+        if "[" in key:  # a localized key: Name[de], Icon[fr], ...
+            continue
+        keys[key] = value.strip()
+    return keys
+
+
+def is_hidden(text):
+    """Whether the entry says NoDisplay=true, as a parsed value."""
+    return entry_keys(text).get("NoDisplay", "").lower() == "true"
+
+
 def icon_from_desktop(applications, desktop_id):
     """The Icon= an installed desktop file names, or ""."""
     name = desktop_id if desktop_id.endswith(".desktop") else desktop_id + ".desktop"
@@ -321,15 +355,28 @@ def installed_icons(applications):
     name per desktop file, tens of them); masking every icon in four themes is
     what took forty minutes, and that is still not done here.
     """
-    wanted = []
+    wanted, hidden = [], []
     directory = pathlib.Path(applications)
     if not directory.is_dir():
-        return wanted
+        return wanted, hidden
     for path in sorted(directory.glob("*.desktop")):
         icon = icon_from_desktop(applications, path.name)
-        if icon:
-            wanted.append((path.name, icon))
-    return wanted
+        if not icon:
+            continue
+        try:
+            text = path.read_text(encoding="utf-8", errors="replace")
+        except OSError:
+            text = ""
+        # An entry the grid does not show is not an application a person can see,
+        # so it is not something to draw artwork for: the count of applications
+        # with no icon has to describe the ones on screen. It is counted rather
+        # than dropped, because a filter that makes a number smaller without
+        # saying what it removed is how a whole night went by.
+        if is_hidden(text):
+            hidden.append((path.name, icon))
+            continue
+        wanted.append((path.name, icon))
+    return wanted, hidden
 
 
 def main(argv):
@@ -373,7 +420,10 @@ def main(argv):
         # And every other entry the desktop will show. The grid is not the
         # catalogue: an application nobody put in the store still gets a tile,
         # and an unmasked tile beside masked ones is the half-applied set.
-        installed = installed_icons(options.applications)
+        installed, hidden = installed_icons(options.applications)
+        if hidden:
+            print("skipped %d entries marked NoDisplay: %s" % (
+                len(hidden), " ".join(desktop_id for desktop_id, _icon in hidden)), flush=True)
         added = 0
         for desktop_id, icon in installed:
             # Every entry is named with what it asked for and what happened to

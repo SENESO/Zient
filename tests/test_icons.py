@@ -356,3 +356,44 @@ class TheHideList(unittest.TestCase):
             self.assertIn("already", second)
             self.assertNotIn("hidden ", second)
             self.assertIn("0 changed", second)
+
+class TheHiddenEntriesInTheMasker(unittest.TestCase):
+    """An entry the grid does not show is not an application to draw for.
+
+    Run 49716499647's masker still said "catalogue names 89 apps: 72 resolved to
+    an icon, 17 have none" after the command-line entries were hidden, because
+    NoDisplay=true does not remove the desktop file. The count has to describe
+    what a person can see, and the skip has to be on the parsed key: a
+    NoDisplay=true inside a comment or a translated key is not the entry saying
+    it should be hidden.
+    """
+
+    def setUp(self):
+        self.source = (ROOT / "tools/mask-app-icons.py").read_text(encoding="utf-8")
+
+    def test_the_skip_is_on_the_parsed_key_not_on_the_text(self):
+        self.assertIn("def entry_keys(", self.source)
+        self.assertIn("def is_hidden(", self.source)
+        self.assertIn('if "[" in key:', self.source)  # a localized key is not the key
+        self.assertIn('group != "Desktop Entry"', self.source)
+        self.assertIn('get("NoDisplay", "").lower() == "true"', self.source)
+
+    def test_the_hidden_entries_are_counted_and_named(self):
+        self.assertIn('skipped %d entries marked NoDisplay: %s', self.source)
+        self.assertIn("installed, hidden = installed_icons(", self.source)
+        # And they are not added to the mask.
+        after = self.source.split("installed, hidden = installed_icons(", 1)[1]
+        self.assertIn("for desktop_id, icon in installed:", after)
+
+    def test_it_parses_what_a_person_meant(self):
+        import importlib.util
+        spec = importlib.util.spec_from_file_location("masker", ROOT / "tools/mask-app-icons.py")
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+        self.assertTrue(module.is_hidden("[Desktop Entry]\nName=X\nNoDisplay=true\n"))
+        self.assertTrue(module.is_hidden("[Desktop Entry]\nNoDisplay = TRUE\n"))
+        # None of these is the entry saying it should be hidden.
+        self.assertFalse(module.is_hidden("[Desktop Entry]\nName=X\n# NoDisplay=true\n"))
+        self.assertFalse(module.is_hidden("[Desktop Entry]\nName=X\nNoDisplay[de]=true\n"))
+        self.assertFalse(module.is_hidden("[Desktop Entry]\nName=X\nNoDisplay=false\n"))
+        self.assertFalse(module.is_hidden("[Other]\nNoDisplay=true\n[Desktop Entry]\nName=X\n"))
