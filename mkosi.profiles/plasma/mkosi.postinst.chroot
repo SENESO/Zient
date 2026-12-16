@@ -28,7 +28,14 @@ if [ ! -x "$src/install.sh" ]; then
     exit 1
 fi
 say "installing MacTahoe-kde into /usr with $src/install.sh -c dark -d /usr"
-sh "$src/install.sh" -c dark -d /usr
+# bash, not sh. install.sh's shebang is bash and it uses arrays: under dash it
+# dies at line 17 with 'Syntax error: "(" unexpected', which is how run
+# 49804223139 failed - the theme never installed and mkosi aborted after it.
+command -v bash >/dev/null 2>&1 || { say "FAILED: bash is not in the image, so install.sh cannot run"; exit 1; }
+if ! bash "$src/install.sh" -c dark -d /usr; then
+    say "FAILED: install.sh exited non-zero; the theme is not installed"
+    exit 1
+fi
 theme=/usr/share/plasma/look-and-feel/com.github.vinceliuice.MacTahoe-Dark
 if [ ! -d "$theme" ]; then
     say "FAILED: install.sh finished but the global theme is not at $theme"
