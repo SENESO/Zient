@@ -668,7 +668,7 @@ while [ "$SECONDS" -lt "$deadline" ]; do
                                         --before "$key_before" --after "$key_after" \
                                         --region 379,718,901,784 \
                                         --contents-region 260,140,1020,660 \
-                                        --outside-min 20 --inside-min 8 --min-colours 1200 \
+                                        --outside-min 20 --inside-min 8 --min-colours 1200 --edges-min 2 \
                                         --label "the overview from Super"; then
                                     say "Super drew the shell's overview"
                                 else
