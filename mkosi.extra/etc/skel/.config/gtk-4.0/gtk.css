@@ -15,12 +15,17 @@
 @import url("file:///usr/share/themes/WhiteSur-Dark/gtk-4.0/gtk.css");
 @import url("file:///etc/gtk-4.0/zient-overrides-dark.css");
 
+/* Min and max together: run 239's frame came back with three ellipses, 24 wide
+ * and 34 tall, because the button stretches to the titlebar's height and only a
+ * minimum was set. A circle needs both axes pinned. */
 windowcontrols > button,
 headerbar button.titlebutton {
   min-width: 13.5pt;
+  max-width: 13.5pt;
   min-height: 13.5pt;
+  max-height: 13.5pt;
   padding: 0;
-  margin: 0 5pt 0 0;
+  margin: 0 10pt 0 0;
   border: none;
   border-radius: 50%;
   box-shadow: none;
@@ -55,8 +60,11 @@ headerbar button.titlebutton.maximize {
   background-color: #28C840;
 }
 
+/* 19 from the window's own edge to the close light's edge, which is the
+ * reference's measurement; libadwaita already pads the group, so this is what is
+ * left of it. */
 windowcontrols {
-  margin-left: 14pt;
+  margin-left: 13pt;
   margin-right: 0;
 }
 
