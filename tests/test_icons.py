@@ -193,7 +193,7 @@ class TheAppIcons(unittest.TestCase):
     # Taken from the module, so the list cannot drift from what is actually
     # drawn: Shot left it when MacTahoe's own artwork replaced it.
     import appobjects
-    OBJECTS = tuple(sorted(appobjects.OBJECTS))
+    OBJECTS = tuple(sorted(list(appobjects.OBJECTS) + list(appobjects.PLATE_OBJECTS)))
 
     def test_the_glyph_comes_from_the_vendored_phosphor_set(self):
         # One set for the whole system: the store's icons and these draw the
@@ -218,7 +218,8 @@ class TheAppIcons(unittest.TestCase):
         # The user settled it: the natural one is not in the middle of a plate.
         # An object icon is the object, drawn on the canvas; only the apps whose
         # macOS icon really is a plate get a plate.
-        for name in self.OBJECTS:
+        import appobjects
+        for name in appobjects.OBJECTS:
             text = (self.APPS_DIR / (name + ".svg")).read_text(encoding="utf-8")
             self.assertNotIn("clipPath", text, name)
             self.assertNotIn('id="plate-', text, name)

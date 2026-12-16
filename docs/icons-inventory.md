@@ -74,13 +74,13 @@ build time.
 | --- | --- | --- | --- | --- | --- |
 | io.zient.Notes | Notes | **yes**, Apple Notes (macOS), 380 px: 0.845 x 0.982, margins 0.079 / 0.005 / 0.076 / 0.013 | 0.845 x 0.982 | 0.079 / 0.005 / 0.076 / 0.013 | 0.5015, 0.4960 |
 | io.zient.Preview | Preview | no - drawn to Preview's own shape (print plus loupe), proportions ours | 0.883 x 0.926 | 0.059 / 0.039 / 0.059 / 0.035 | 0.500, 0.500 |
-| io.zient.Phone | none; FaceTime is nearest, and it is a green plate with a device glyph, which is iOS lineage | no | 0.805 x 0.805 | 0.098 / 0.098 / 0.098 / 0.098 | 0.500, 0.500 |
+| io.zient.Phone | **plate app**: no macOS Phone exists; FaceTime is the nearest and it is a green plate with a white device glyph, so Phone keeps the plate. The glyph is measured off the iOS Phone icon: extent 0.636 of the plate, centre 0.504 / 0.493, band 36 px of 512 at the ear end, 56 mid, 65 at the mouth end | **yes** for the glyph | 0.636 x 0.636 of the plate | centred, 0.504 / 0.493 | 0.504, 0.493 |
 | io.zient.Files | Installer: an open box with the package inside | no - composition followed from the description, not measured | 0.727 x 0.641 | 0.137 / 0.322 / 0.137 / 0.037 | 0.500, 0.500 |
 | io.zient.Backup | Time Machine: a clock with an arrow around it | no | 0.656 x 0.684 | 0.172 / 0.172 / 0.172 / 0.145 | 0.500, 0.500 |
 | io.zient.Update | none as an app icon - macOS updates through System Settings and the App Store | no | 0.656 x 0.668 | 0.172 / 0.172 / 0.172 / 0.160 | 0.500, 0.500 |
 | io.zient.Launcher | Spotlight, which is a menu and not an app icon | no | 0.795 x 0.795 | 0.107 / 0.107 / 0.107 / 0.107 | 0.500, 0.500 |
 | io.zient.Shot | MacTahoe carries it: accessories-screenshot.svg, shipped unmodified | n/a | - | - | - |
-| io.zient.Store | App Store: a plate with a white composition | plate stays; not yet redrawn | - | - | - |
+| io.zient.Store | **plate app**: App Store's job is a plate. Ours carries three stepped tiles and a download badge, not Apple's A | no | body 0.506 x 0.554 of the plate | inside the plate's safe area | 0.500, 0.500 |
 | io.zient.Launchpad | no parent icon measured; the shell draws its own tile, which stays a plate | no | - | - | - |
 
 The `measured?` column is the honest one: only Notes has a parent whose numbers

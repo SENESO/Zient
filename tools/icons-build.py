@@ -106,6 +106,15 @@ def render_app(name, glyph, light, dark):
     # The six that are objects rather than glyphs on a plate: the composition is
     # in tools/appobjects.py, with the macOS parent for each job named there.
     import appobjects
+    if name in appobjects.PLATE_OBJECTS:
+        # A plate app we draw ourselves: the plate stays, the composition sits
+        # inside its safe area.
+        appobjects.check_fit(name, plate=True)
+        plate_light, plate_dark = appobjects.PLATES[name]
+        return iconplate.render_object(plate_light, plate_dark,
+                                       appobjects.PLATE_OBJECTS[name](), name,
+                                       "plate-%s" % name.replace(".", "-"),
+                                       appobjects.DEFS)
     if name in appobjects.OBJECTS:
         # An object is the icon: no plate, drawn on the canvas at its macOS
         # parent's own extent, and check_fit() fails the build if the silhouette

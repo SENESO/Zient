@@ -4,20 +4,20 @@
     <stop offset="0.62" stop-color="#FBFBF9"/>
     <stop offset="1" stop-color="#EDEBE4"/>
   </linearGradient>
-  <linearGradient id="obj-leather" x1="0" y1="0" x2="0.3" y2="1">
-    <stop offset="0" stop-color="#B27A3A"/>
-    <stop offset="0.42" stop-color="#7E4E22"/>
-    <stop offset="1" stop-color="#4A2C10"/>
-  </linearGradient>
-  <linearGradient id="obj-pencil" x1="0" y1="0" x2="0.1" y2="1">
-    <stop offset="0" stop-color="#FFDE7A"/>
-    <stop offset="0.4" stop-color="#F5C64F"/>
-    <stop offset="1" stop-color="#C99427"/>
-  </linearGradient>
   <linearGradient id="obj-binding" x1="0" y1="0" x2="0.1" y2="1">
     <stop offset="0" stop-color="#FFE98C"/>
     <stop offset="0.42" stop-color="#FFDE5C"/>
     <stop offset="1" stop-color="#E8B81B"/>
+  </linearGradient>
+  <linearGradient id="obj-metal" x1="0" y1="0" x2="0.2" y2="1">
+    <stop offset="0" stop-color="#F2F5F8"/>
+    <stop offset="0.45" stop-color="#C2CAD3"/>
+    <stop offset="1" stop-color="#8E979F"/>
+  </linearGradient>
+  <linearGradient id="obj-blue" x1="0" y1="0" x2="0.2" y2="1">
+    <stop offset="0" stop-color="#8FC0F5"/>
+    <stop offset="0.45" stop-color="#3E86E8"/>
+    <stop offset="1" stop-color="#1B5BB8"/>
   </linearGradient>
   <linearGradient id="obj-body" x1="0" y1="0" x2="0.25" y2="1">
     <stop offset="0" stop-color="#6E767F"/>
@@ -29,15 +29,17 @@
     <stop offset="0.55" stop-color="#B98A5A"/>
     <stop offset="1" stop-color="#8E6540"/>
   </linearGradient>
-  <linearGradient id="obj-tile" x1="0" y1="0" x2="0.15" y2="1">
-    <stop offset="0" stop-color="#FFFFFF"/>
-    <stop offset="0.55" stop-color="#E7EAEE"/>
-    <stop offset="1" stop-color="#BFC6CF"/>
+  <linearGradient id="obj-card1" x1="0" y1="0" x2="0.15" y2="1">
+    <stop offset="0" stop-color="#B9A8F2"/>
+    <stop offset="1" stop-color="#6C5ACB"/>
   </linearGradient>
-  <linearGradient id="obj-metal" x1="0" y1="0" x2="0.2" y2="1">
-    <stop offset="0" stop-color="#F2F5F8"/>
-    <stop offset="0.45" stop-color="#C2CAD3"/>
-    <stop offset="1" stop-color="#8E979F"/>
+  <linearGradient id="obj-card2" x1="0" y1="0" x2="0.15" y2="1">
+    <stop offset="0" stop-color="#A9B6F0"/>
+    <stop offset="1" stop-color="#5566C4"/>
+  </linearGradient>
+  <linearGradient id="obj-card3" x1="0" y1="0" x2="0.15" y2="1">
+    <stop offset="0" stop-color="#9FCDF2"/>
+    <stop offset="1" stop-color="#3F82C9"/>
   </linearGradient>
   <filter id="obj-drop" x="-30%" y="-30%" width="180%" height="180%">
     <feGaussianBlur in="SourceAlpha" stdDeviation="18" result="blur"/>
