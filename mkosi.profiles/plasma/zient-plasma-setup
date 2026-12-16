@@ -1,21 +1,47 @@
 #!/bin/sh
 # Runs in the Plasma session as the signed-in user, before anything looks at the
-# screen: applies the global theme, puts our own wallpaper behind it, sets the
-# titlebar buttons to the macOS order, and opens the one window the capture
-# photographs.
+# screen: applies the theme exactly as its author shipped it, opens the one
+# window the capture photographs, and leaves a marker saying the session is in a
+# known state.
+#
+# Nothing here changes how the theme looks. The wallpaper is the theme's own,
+# the button order is the theme's own, the colours and icons are the theme's own.
+# What this arranges is the photograph: a window at a known geometry, and a
+# marker the capture can wait on instead of sleeping and hoping.
 #
 # Every step names what it did, because "the theme did not apply" and "the
 # script never ran" must not look the same in the log.
 set -eu
-say() { printf 'zient-plasma: %s\n' "$*"; }
+# Say it twice: once to the journal, once to the console, because the capture
+# waits on the serial log for the last line and a line that only reaches the
+# journal is a line the capture never sees.
+say() {
+    printf 'zient-plasma: %s\n' "$*"
+    printf 'zient-plasma: %s\n' "$*" > /dev/console 2>/dev/null || true
+}
 
 theme=com.github.vinceliuice.MacTahoe-Dark
 config="$HOME/.config"
 mkdir -p "$config"
+ready=/tmp/zient-plasma-ready
+rm -f "$ready"
+
+# Wait for the shell to be up before touching it: plasma-apply-lookandfeel
+# before plasmashell owns the session writes settings nothing reads back.
+i=0
+while [ "$i" -lt 60 ]; do
+    if pgrep -x plasmashell >/dev/null 2>&1; then break; fi
+    i=$((i + 1)); sleep 1
+done
+if pgrep -x plasmashell >/dev/null 2>&1; then
+    say "plasmashell is up after ${i}s"
+else
+    say "WARNING: plasmashell did not appear in 60s; applying the theme anyway"
+fi
 
 if [ -d "/usr/share/plasma/look-and-feel/$theme" ]; then
     if plasma-apply-lookandfeel -a "$theme" >/dev/null 2>&1; then
-        say "applied the global theme $theme"
+        say "applied the global theme $theme, as the theme ships it"
     else
         say "WARNING: plasma-apply-lookandfeel refused $theme; the session keeps whatever it had"
     fi
@@ -23,35 +49,22 @@ else
     say "WARNING: $theme is not installed, so nothing was applied"
 fi
 
-# The same wallpaper the shipping image draws. Plasma takes an image file, and
-# the shipping one is a set of files rather than a package, so the default is
-# named explicitly instead of guessed.
-wallpaper=/usr/share/backgrounds/zient/default.png
-if [ ! -f "$wallpaper" ]; then
-    wallpaper=$(ls -1 /usr/share/backgrounds/zient/*.jpg /usr/share/backgrounds/zient/*.png 2>/dev/null | grep -v -- '-2x\|-1440p' | head -1 || true)
-fi
-if [ -n "${wallpaper:-}" ] && [ -f "$wallpaper" ]; then
-    if plasma-apply-wallpaperimage "$wallpaper" >/dev/null 2>&1; then
-        say "wallpaper is $wallpaper"
-    else
-        say "WARNING: plasma-apply-wallpaperimage refused $wallpaper"
-    fi
-else
-    say "WARNING: no wallpaper image found under /usr/share/backgrounds/zient"
-fi
-
-# The theme's own defaults ask for XAI, which its aurorae artwork draws as red,
-# green, yellow. macOS is close, minimise, zoom: red, yellow, green, which is
-# XIA. Plasma 6.6 does not apply these keys from a global theme at all, so they
-# are set here, after the theme, where they take effect.
-kwriteconfig6 --file kwinrc --group org.kde.kdecoration2 --key ButtonsOnLeft XIA
-kwriteconfig6 --file kwinrc --group org.kde.kdecoration2 --key ButtonsOnRight ""
-say "titlebar buttons set to XIA (close, minimise, zoom)"
-
-# The one window on screen. Started after the theme so it is drawn by it.
+# The one window on screen, at the geometry the KWin rule in the image fixes.
 if ! pgrep -f '^dolphin' >/dev/null 2>&1; then
     (dolphin "$HOME" >/dev/null 2>&1 &) || say "WARNING: dolphin did not start"
     say "opened dolphin"
 fi
 
-say "plasma setup finished"
+# Give the theme and the window a moment to be drawn, then say the session is
+# in a known state. The capture polls this file instead of guessing.
+sleep 3
+{
+    printf 'theme=%s\n' "$theme"
+    printf 'theme_applied=%s\n' "$(kreadconfig6 --file "$config/kdeglobals" --group KDE --key LookAndFeelPackage 2>/dev/null || echo unknown)"
+    printf 'dolphin=%s\n' "$(pgrep -f '^dolphin' >/dev/null 2>&1 && echo up || echo down)"
+    printf 'when=%s\n' "$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+} > "$ready"
+# The exact words tools/capture-plasma.sh waits for on the console. It is the
+# last thing said, so a frame taken after it is a frame of a session that got
+# this far rather than one still starting.
+say "plasma setup finished; session ready, marker at $ready"
