@@ -458,6 +458,21 @@ while [ "$SECONDS" -lt "$deadline" ]; do
                 if [ "$name" = "apps-view-window" ] && [ -s "$OUT_DIR/stage-$name.png" ]; then
                     cp "$OUT_DIR/stage-$name.png" "$OUT_DIR/app-grid.png"
                     say "app-grid.png is the guest's own Apps view frame"
+                    # ...and it is measured, because a name is not a check. Run 259
+                    # published the bare desktop under this name: it differed from
+                    # 3-files.png by the clock and one dock icon, so the duplicate
+                    # check that caught run 258 said nothing about a frame with no
+                    # Apps view in it. The two numbers are measured on the real
+                    # frames: the drawn store window scores 5.8% edges in this
+                    # region and the wallpaper 0.5%, so 2% separates them.
+                    if python3 "$HERE/frame-diff.py" --frame "$OUT_DIR/app-grid.png" \
+                            --contents-region 260,140,1020,660 --edges-min 2 \
+                            --label "the Apps view frame"; then
+                        say "the Apps view frame has contents of its own"
+                    else
+                        say "FAILED: app-grid.png is drawing no contents of its own, so the Apps view was not photographed"
+                        : > "$OUT_DIR/.grid-empty"
+                    fi
                 fi
                 # The guest cannot photograph itself - GNOME 50 refuses its
                 # screenshot call with AccessDenied - so every picture here is
@@ -758,6 +773,11 @@ for expected in 0-boot.png 1-firstrun.png 2-desktop.png 3-files.png 5-store.png 
     if [ "$expected" = "status-menu.png" ] && [ -f "$OUT_DIR/.click-failed" ]; then
         say "  status-menu.png: present, but the check on the click before it failed"
         incomplete="$incomplete status-menu.png(click-changed-nothing)"
+        continue
+    fi
+    if [ "$expected" = "app-grid.png" ] && [ -f "$OUT_DIR/.grid-empty" ]; then
+        say "  app-grid.png: present, but the frame has no contents of its own"
+        incomplete="$incomplete app-grid.png(empty)"
         continue
     fi
     if [ "$expected" = "app-grid.png" ] && [ -f "$OUT_DIR/.grid-failed" ]; then
