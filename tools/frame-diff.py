@@ -18,12 +18,17 @@ The region is pixels as x0,y0,x1,y1, half open like a range. Each percentage is
 of its own area, so "12% of the panel" and "0.4% of everything else" are both
 readable numbers rather than one number about the whole screen.
 
-Pixels are compared in blocks of about a sixteen-hundredth of the frame, by the
-mean difference of the block, not pixel by pixel. Run 197 taught that: the
-wallpaper is a dithered gradient, and a repaint re-dithers it, so a menu opening
-moved much of the wallpaper by tens per pixel and a pixel comparison called that
-43.6% of the screen changing. Dither averages out of a block; a menu or a window
-does not.
+Pixels are compared in blocks an eightieth of the frame's width on a side, by the
+mean difference of each block, not pixel by pixel. What that buys is the
+difference between a sparse change and a coherent one: a few pixels moving a long
+way leave the mean of their block alone, and a menu or a window moves all of it.
+Measured outside the panel on the runs that exist: the quietest pair 0.4% of the
+rest changed, a Files window arriving or leaving inside the click 43.6%, a window
+in one frame and not in the other 52.3%.
+
+It is not a fix for any run, and it was first written down as one. Run 197 failed
+this check because a Files window came or went inside the click: a real movement,
+still reported, and the guest's handshake is what stops it happening.
 
 A change is not the same as contents. An overview that opens with no icons in it
 would still change the screen, so --min-colours asks how many distinct colours
@@ -67,8 +72,8 @@ def read_ppm(path):
 
 
 # Mean difference per pixel, summed over the three channels, above which a block
-# counts as changed. A menu over a block moves it by a hundred and more; the
-# dither on the wallpaper averages to a couple.
+# counts as changed. A menu or a window over a block moves it by a hundred and
+# more; a handful of pixels changing leaves the mean near nothing.
 BLOCK_TOLERANCE = 18
 
 
