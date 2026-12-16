@@ -1,5 +1,21 @@
 # The file manager: the checklist it has to pass
 
+> **Superseded on 16 December 2026.** The paragraph below - that
+> `io.zient.Files` becomes the default file manager once every row here is
+> green - no longer stands. One machine has one file manager and it is
+> Nautilus, which is also what macOS does with Finder; `io.zient.Files` keeps
+> its name and its job as the package inspector, the application that opens a
+> `.deb`, `.exe`, `.apk`, `.flatpakref` or `.appimage` and says whether it will
+> run. The current answer lives in `docs/filemanager-candidates.md`, under
+> "Next step", and in the comment at the top of
+> `mkosi.extra/etc/dconf/db/local.d/20-zient-desktop`, which is the file that
+> actually sets the desktop's favourite applications.
+>
+> What is kept here is the reasoning and the checklist. The rows below are
+> still the definition of a file manager, and they are what a future decision
+> would be measured against; they are simply no longer a promise that we build
+> one.
+
 The decision: Zient ships its own file manager, and `io.zient.Files` becomes
 the default once every row below is green. Nautilus stays the default until
 then, and no half-window appears in a frame.

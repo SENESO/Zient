@@ -82,7 +82,11 @@ APP_LOGO_BOX = (3.0, 3.0, 13.0, 13.0)    # the letter's ink on its 16 grid
 # it rather than trusting the choice.
 APPS = {
     "io.zient.Notes": ("notebook", "#B98230", "#AD681C"),
-    "io.zient.Files": ("folder", "#4A90D9", "#2F6DB5"),
+    # A package, not a directory: this application opens a .deb, .exe, .apk,
+    # .flatpakref or .appimage and says whether it will run. A folder glyph
+    # read as the file manager, which is Nautilus. Cardboard brown, the way
+    # macOS draws a .pkg box, and the archive glyph is that box.
+    "io.zient.Files": ("archive", "#8A6A4A", "#6B4F35"),
     "io.zient.Launcher": ("dots-nine", "#5A6068", "#3C4147"),
     "io.zient.Store": ("storefront", "#6C63C7", "#4B43A0"),
     "io.zient.Preview": ("file-image", "#319C92", "#1D776E"),
