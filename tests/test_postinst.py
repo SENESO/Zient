@@ -182,6 +182,27 @@ class FakeRoot(unittest.TestCase):
         self.assertTrue((self.root / "usr/share/glib-2.0/schemas/99_zient.gschema.override")
                         .is_file())
 
+    def test_every_extension_schema_is_registered_in_the_system_directory(self):
+        """A schema that exists only inside its extension's directory is
+        invisible to gsettings, to dconf and to the capture probe - which is how
+        run 264 read "user-theme=No such schema" with the xml on disk."""
+        system = self.root / "usr/share/glib-2.0/schemas"
+        found = 0
+        for ext in sorted((self.root / "usr/share/gnome-shell/extensions").glob("*/schemas")):
+            for xml in ext.glob("*.gschema.xml"):
+                found += 1
+                self.assertTrue((system / xml.name).is_file(),
+                                "%s was not registered in %s" % (xml.name, system))
+        self.assertGreaterEqual(found, 3, "the tree should ship the three extension schemas")
+
+    def test_the_log_names_every_extension_and_what_happened_to_its_schemas(self):
+        for directory in sorted((self.root / "usr/share/gnome-shell/extensions").iterdir()):
+            if not directory.is_dir():
+                continue
+            self.assertRegex(self.result.stdout,
+                             r"extension %s: (no schemas to compile|its own schemas compiled)"
+                             % re.escape(directory.name))
+
     def test_the_desktop_database_is_rebuilt(self):
         if not shutil.which("update-desktop-database"):
             self.skipTest("update-desktop-database is not installed here")
