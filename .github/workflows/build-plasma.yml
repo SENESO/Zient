@@ -118,21 +118,35 @@ jobs:
       # Read from here rather than from an artifact: the frames are what the
       # next decision is made on, and ci-results is where every other frame of
       # this project can be read without a login.
-      - name: Publish the frames to ci-results
+      # The log is the whole point when the build dies: the Actions log viewer
+      # renders only a window of lines and there is no archive endpoint reachable
+      # from here, so a failure whose tail stays in the job log is a failure
+      # nobody can read. Run 49804223139 and 49807859726 both died with the one
+      # line that names the cause sitting past the window. The tail goes to
+      # ci-results whether or not a frame was taken.
+      - name: Publish the frames and the build tail to ci-results
         if: always()
         run: |
           set -eu
-          if ! ls -1 screenshots/*.png >/dev/null 2>&1; then
-            echo "no frames were taken, so there is nothing to publish"
-            exit 0
-          fi
           url="https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
           rm -rf /tmp/ci-results
           git clone -q --depth 1 --branch ci-results "$url" /tmp/ci-results
-          cp screenshots/*.png /tmp/ci-results/
+          published=0
+          if [ -f mkosi-plasma.log ]; then
+            tail -400 mkosi-plasma.log > /tmp/ci-results/plasma-build-tail.txt
+            published=1
+          fi
+          if ls -1 screenshots/*.png >/dev/null 2>&1; then
+            cp screenshots/*.png /tmp/ci-results/
+            published=1
+          fi
           for f in console.log capture.log vm.log; do
             [ -f "screenshots/$f" ] && cp "screenshots/$f" "/tmp/ci-results/plasma-$f"
           done
+          if [ "$published" = 0 ]; then
+            echo "nothing to publish: no build log and no frames"
+            exit 0
+          fi
           cd /tmp/ci-results
           git add -A
           if git diff --cached --quiet; then
@@ -145,6 +159,7 @@ jobs:
           fi
 
       - name: Upload the image
+        if: always()
         uses: actions/upload-artifact@v4
         with:
           name: zient-plasma
