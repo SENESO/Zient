@@ -144,7 +144,10 @@ class Window(Gtk.ApplicationWindow):
         self.set_decorated(True)
         self.set_titlebar(Gtk.Box())
         self.set_resizable(True)
-        self.set_default_size(self.window_width, round(self.window_width / WINDOW_ASPECT))
+        # No set_default_size here: window_width is worked out from the monitor
+        # below, and asking for the size before it exists is what run 259's
+        # appsview-run.txt caught - "AttributeError: 'Window' object has no
+        # attribute 'window_width'" - with the window never mapping at all.
 
         display = Gdk.Display.get_default()
         monitor = display.get_monitors().get_item(0)

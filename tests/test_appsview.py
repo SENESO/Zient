@@ -29,6 +29,16 @@ class TheWindow(unittest.TestCase):
             py_compile.compile(str(SCRIPT), cfile=str(pathlib.Path(cache) / "a.pyc"),
                                doraise=True)
 
+    def test_nothing_reads_the_window_size_before_it_is_worked_out(self):
+        # Run 259's appsview-run.txt: "AttributeError: 'Window' object has no
+        # attribute 'window_width'" raised from set_default_size in the
+        # constructor, so the window never mapped. The size comes from the
+        # monitor, and nothing may ask for it before that has run.
+        window = self.source.split("class Window(", 1)[1]
+        constructor = window.split("def _load_css", 1)[0]
+        self.assertLess(constructor.index("self.window_width = round("),
+                        constructor.index("self.set_default_size("))
+
     def test_the_filter_is_set_before_the_first_fill(self):
         window = self.source.split("class Window(", 1)[1]
         constructor = window.split("def _load_css", 1)[0]
