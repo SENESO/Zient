@@ -653,6 +653,32 @@ journalctl --user -b --no-pager 2>/dev/null \
 printf '%s icons-journal.txt holds %s lines\n' "$(date -u +%H:%M:%S)" \
     "$(wc -l < "$SHARE/icons-journal.txt" 2>/dev/null || echo 0)" >> "$SHARE/trace.txt"
 
+# The Apps view's journal, here rather than at the end of the sequence. The
+# dump that would carry the launcher's own lines sat after the smoke test,
+# which locks the session, so no run has ever published it - and run 244's
+# frames showed a click that drew nothing with no line anywhere saying whether
+# the dock ever tried to open the window.
+journalctl --user -b --no-pager 2>/dev/null \
+    | grep -iE 'zient-dock|zient-appsview|JS ERROR' > "$SHARE/appsview-journal.txt" 2>&1 || true
+printf '%s appsview-journal.txt holds %s lines\n' "$(date -u +%H:%M:%S)" \
+    "$(wc -l < "$SHARE/appsview-journal.txt" 2>/dev/null || echo 0)" >> "$SHARE/trace.txt"
+
+# And the window opened from the guest itself rather than from a click: a
+# button that draws nothing and an app that cannot start are the same
+# photograph, and only one of them is the button's fault. The list is the app's
+# own code running, so it answers whether the grid has anything to draw before
+# any pixel of it exists.
+stage "apps-view-probe"
+{
+    printf 'binary=%s\n' "$(command -v zient-appsview || echo none)"
+    printf 'first-line=%s\n' "$(head -1 /usr/bin/zient-appsview 2>/dev/null || echo none)"
+    printf 'gtk4=%s\n' "$(python3 -c 'import gi; gi.require_version("Gtk", "4.0"); print("ok")' 2>&1 | tail -1)"
+    printf 'running=%s\n' "$(pgrep -af zient-appsview | tr '\n' '|' || echo none)"
+    printf 'list:\n'
+    timeout 30 zient-appsview --list 2>&1 | head -24
+} > "$SHARE/appsview-probe.txt" 2>&1
+stage "apps view probe $(wc -l < "$SHARE/appsview-probe.txt" 2>/dev/null || echo 0) lines"
+
 stage "fullscreen"
 activate io.zient.Store /io/zient/Store/window/1 fullscreen
 sleep 4

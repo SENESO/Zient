@@ -43,6 +43,7 @@ motion
 open-files
 odd-types	required
 journal-early	required
+apps-view-probe
 fullscreen
 sequence-complete	required marker
 blur-smoke	required ends-session

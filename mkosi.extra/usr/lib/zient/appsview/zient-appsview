@@ -98,6 +98,14 @@ class Window(Gtk.ApplicationWindow):
         self.cell = (self.window_width - 2 * self.gap) // COLUMNS
         self.set_default_size(self.window_width, round(self.window_width / WINDOW_ASPECT))
 
+        # The filter lives on the window, because the entry that sets it is the
+        # window's. Run 244's frames are what an unset one costs: fill() reads
+        # it on the first build, before any keystroke can have written it, so
+        # the constructor raised and no window was ever mapped - a launcher
+        # click that drew nothing, with the reason in a traceback nobody had
+        # captured.
+        self._filter = ""
+
         self._load_css()
 
         root = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=0)
@@ -233,7 +241,10 @@ class Window(Gtk.ApplicationWindow):
         button.add_css_class("appsview-item")
         button.set_size_request(self.cell, -1)
         box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4)
-        image = Gtk.Image.new_from_gicon(app.get_icon())
+        # An app with no icon in its desktop entry returns nothing here, and a
+        # window that dies on one entry is a window that never opens for anyone.
+        icon = app.get_icon() or Gio.ThemedIcon.new("application-x-executable")
+        image = Gtk.Image.new_from_gicon(icon)
         image.set_pixel_size(self.icon)
         label = Gtk.Label(label=app.get_display_name() or app.get_name())
         label.add_css_class("appsview-label")

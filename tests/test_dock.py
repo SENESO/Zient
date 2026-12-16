@@ -146,8 +146,20 @@ class TheExtension(unittest.TestCase):
         # rather than the shell's paged grid: an actor inside the shell was
         # photographed as an unchanged desktop in four runs, and the reference's
         # surface is a window.
-        self.assertIn("Gio.Subprocess.new(['zient-appsview']", SOURCE)
+        self.assertIn("'zient-appsview'", SOURCE)
+        self.assertIn("log('zient-dock: launcher clicked')", SOURCE)
         self.assertNotIn("showAppsButton", SOURCE)
+
+    def test_the_launcher_says_which_fault_it_hit(self):
+        # Run 244's click drew nothing and left no line in the journal, so a
+        # click that never reached the button and a spawn that threw were
+        # indistinguishable. The click is answered before the spawn now, and the
+        # child's output comes back through a pipe instead of the shell's stderr:
+        # a GTK app that died on import says so in a line a capture can read.
+        self.assertIn("log('zient-dock: launcher clicked')", SOURCE)
+        self.assertIn("Gio.SubprocessFlags.STDOUT_PIPE | Gio.SubprocessFlags.STDERR_PIPE", SOURCE)
+        self.assertIn("communicate_utf8_async", SOURCE)
+        self.assertIn("/usr/lib/zient/appsview/zient-appsview", SOURCE)
 
     def test_it_is_hidden_while_the_overview_is_up(self):
         self.assertIn("Main.overview.connect('showing'", SOURCE)

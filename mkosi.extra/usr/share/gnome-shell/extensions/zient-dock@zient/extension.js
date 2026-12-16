@@ -1138,12 +1138,41 @@ class ZientDock {
      * reference's Apps view actually is.
      */
     _openLaunchpad() {
-        try {
-            Gio.Subprocess.new(['zient-appsview'], Gio.SubprocessFlags.NONE);
-            log('zient-dock: launcher opened the Apps view');
-        } catch (error) {
-            logError(error, 'zient-dock: could not open the Apps view');
+        /* Said before the spawn, not after it. Run 244's journal had no line
+         * from this function at all, and two different faults look the same
+         * when the only line is the one after the work: a click that never
+         * reached the button, and a spawn that threw. The click is answered
+         * first, so the next journal says which one it was. */
+        log('zient-dock: launcher clicked');
+        const candidates = ['zient-appsview', '/usr/bin/zient-appsview',
+            '/usr/lib/zient/appsview/zient-appsview'];
+        let lastError = null;
+        for (const binary of candidates) {
+            try {
+                /* The child's output comes back through the pipe rather than
+                 * going wherever the shell's stderr goes. A Python traceback
+                 * from a GTK app that died on import is the only thing that
+                 * explains a click with no window, and a run that leaves it in
+                 * the shell's stderr has left it nowhere a capture reads. */
+                const process = Gio.Subprocess.new([binary],
+                    Gio.SubprocessFlags.STDOUT_PIPE | Gio.SubprocessFlags.STDERR_PIPE);
+                log(`zient-dock: launcher opened the Apps view with ${binary}`);
+                process.communicate_utf8_async(null, null, (source, result) => {
+                    try {
+                        const [, stdout, stderr] = source.communicate_utf8_finish(result);
+                        const status = source.get_exit_status();
+                        if (status !== 0 || (stderr && stderr.trim()))
+                            log(`zient-dock: the Apps view exited ${status}: ${(stderr || stdout || '').trim().slice(0, 800)}`);
+                    } catch (error) {
+                        logError(error, 'zient-dock: could not read the Apps view output');
+                    }
+                });
+                return;
+            } catch (error) {
+                lastError = error;
+            }
         }
+        logError(lastError, 'zient-dock: could not open the Apps view');
     }
 
     _monitor() {
