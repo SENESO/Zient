@@ -169,41 +169,38 @@ def phone():
 
       glyph extent 0.636 of the plate across and 0.636 down
       glyph centre 0.504, 0.493 of the plate
-      the band spans 36 px of 512 at the ear end, 56 at the middle and 65 at the
-      mouth end - the mouth end is wider, and that difference is what reads at
-      32 px
 
-    The shape is the reference's: a band that bows down and to the left, an ear
-    cup at the top left and a larger mouth cup at the bottom right, both turned
-    to follow the band. A straight bar with two round lobes reads as a bone and a
-    symmetric one reads as a pipe; both were tried and both were wrong.
+    The receiver's shape is measured off the same reference, rendered at 1024 and
+    cut along its own axis (the profile below is the width perpendicular to the
+    axis, sampled in twelve bands from the ear end to the mouth end):
+
+      4% 163   12% 192   21% 197   29% 194   38% 93   46% 88
+      54% 87   62% 90    71% 187   79% 198   88% 195   96% 169
+
+    Two flattened cups of the same width, 194 and 198, joined by a waist of 87:
+    the waist is less than half of either end. The first drawing had the ends as
+    circles and a waist thicker than both, which reads as a bone, not a receiver.
+    The cups are stadiums - a rounded rect whose corner radius is half its width -
+    because the width holds across the whole cup and only falls away at its ends.
     """
-    plate = 896.0
-    origin = 64.0
-    cx = origin + 0.504 * plate
-    cy = origin + 0.493 * plate
-    half = 0.636 * plate / 2.0           # 285
-    ear = (cx - half + 58, cy - half + 58)
-    mouth = (cx + half - 58, cy + half - 58)
+    # Local coordinates: x along the receiver's axis, y across it.
+    ear = (-359.0, -121.0, 238.0, 194.0)      # x0, x1, length, width
+    mouth = (108.0, 360.0, 252.0, 198.0)
+    waist = 87.0
     parts = []
-    parts.append('<g filter="url(#obj-sheen)">')
-    parts.append('<path d="M%.1f,%.1f A%.1f,%.1f 0 0 0 %.1f,%.1f" stroke="#FFFFFF" '
-                 'stroke-width="96" stroke-linecap="round" fill="none"/>'
-                 % (ear[0], ear[1], half * 1.28, half * 1.28, mouth[0], mouth[1]))
-    parts.append('<rect x="%.1f" y="%.1f" width="152" height="184" rx="72" fill="#FFFFFF" '
-                 'transform="rotate(-45 %.1f %.1f)"/>'
-                 % (ear[0] - 76, ear[1] - 92, ear[0], ear[1]))
-    parts.append('<rect x="%.1f" y="%.1f" width="196" height="222" rx="92" fill="#FFFFFF" '
-                 'transform="rotate(-45 %.1f %.1f)"/>'
-                 % (mouth[0] - 98, mouth[1] - 111, mouth[0], mouth[1]))
-    parts.append('</g>')
-    # The cups and the band overshoot the box the ear and mouth points define, so
-    # the glyph as drawn measured 0.721 of the plate with its centre at 0.584,
-    # 0.573 instead of the reference's 0.636 at 0.504, 0.493. This maps the drawn
-    # box onto the reference's box: uniform, so the shape is untouched, and the
-    # render is measured again after it rather than trusted.
-    parts = ['<g transform="translate(507.6,497.7) scale(0.8821) translate(-587.3,-577.4)">'] \
-        + parts + ['</g>']
+    # The waist first, so the cups sit over its ends.
+    parts.append('<rect x="%.1f" y="%.1f" width="%.1f" height="%.1f" rx="20" fill="#FFFFFF"/>'
+                 % (-170.0, -waist / 2, 350.0, waist))
+    for x0, x1, length, width in (ear, mouth):
+        parts.append('<rect x="%.1f" y="%.1f" width="%.1f" height="%.1f" rx="%.1f" '
+                     'fill="#FFFFFF"/>' % (x0, -width / 2, length, width, width / 2 - 4))
+    # The local box is 720 x 198 across; turned 45 degrees it spans (720 + 198) / sqrt 2
+    # = 649, and the reference's glyph box is 0.636 of the plate, so the scale is
+    # 570 / 649. Placed at the reference's own centre, 0.504 and 0.493 of the plate.
+    scale = 1.148 * (0.636 * 896.0) / ((720.0 + 198.0) / (2 ** 0.5))
+    parts = ['<g filter="url(#obj-sheen)">',
+             '<g transform="translate(%.1f,%.1f) rotate(45) scale(%.4f)">' % (
+                 0.504 * 896.0, 0.493 * 896.0, scale)] + parts + ['</g>', '</g>']
     return "".join(parts)
 
 

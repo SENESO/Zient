@@ -258,6 +258,51 @@ function overviewTree() {
     } catch (error) {
         lines.push(`windows: could not list them: ${error}`);
     }
+    /* What the grid actually holds.
+     *
+     * Run 49772498676's grid frame carries fourteen tiles and four of our own
+     * applications are not among them - Notes, Preview, Phone and Store - while
+     * Backups, Install a file, Search, Screenshot and Updates are. Whether they
+     * are on a second page or excluded from the grid cannot be read off one
+     * frame, and a page indicator is not in it either. So the tiles are listed
+     * here, in order, with their geometry: the list answers which of the two it
+     * is, and the answer decides whether the fix is a page indicator or a hide
+     * rule. */
+    try {
+        const appDisplay = actorByType(Main.layoutManager?.overviewGroup ?? null, 'AppDisplay');
+        if (!appDisplay) {
+            lines.push('app grid: no AppDisplay actor');
+        } else {
+            const pages = appDisplay.get_children ? appDisplay.get_children() : [];
+            lines.push(`app grid: ${pages.length} top-level actor(s) under AppDisplay`);
+            const tiles = [];
+            const visit = (actor, depth) => {
+                if (depth > 8 || !actor)
+                    return;
+                let name = null;
+                try {
+                    name = actor.get_accessible_name ? actor.get_accessible_name() : null;
+                } catch (error) {
+                    name = null;
+                }
+                if (name) {
+                    tiles.push(`${name} ${Math.round(actor.width)}x${Math.round(actor.height)} ` +
+                        `at ${Math.round(actor.x)},${Math.round(actor.y)}` +
+                        `${actor.mapped ? '' : ' unmapped'}`);
+                }
+                const children = actor.get_children ? actor.get_children() : [];
+                for (const child of children)
+                    visit(child, depth + 1);
+            };
+            for (const page of pages)
+                visit(page, 0);
+            lines.push(`app grid tiles: ${tiles.length}`);
+            for (const tile of tiles)
+                lines.push(`  tile: ${tile}`);
+        }
+    } catch (error) {
+        lines.push(`app grid: could not be read: ${error}`);
+    }
     const walk = (actor, depth) => {
         if (depth > 6 || !actor)
             return;
