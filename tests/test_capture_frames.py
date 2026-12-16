@@ -160,10 +160,14 @@ class TheClickChecks(unittest.TestCase):
         self.assertEqual(1, result.returncode, result.stdout + result.stderr)
         self.assertIn("of it changed", result.stdout)
 
-    def test_a_redrawn_dither_is_not_a_change(self):
-        # Run 197: the wallpaper is a dithered gradient and a repaint re-dithers
-        # it, so much of the wallpaper moved by tens per pixel and a pixel comparison called
-        # that a fifth of the screen changed. The mean of a block does not move.
+    def test_a_few_pixels_moving_a_lot_is_not_a_screen_that_moved(self):
+        # A comparator that counts single pixels cannot tell a sparse change from
+        # a coherent one, and the block mean can. That is all this claims: on the
+        # real pairs the quietest screen measured 0.4% of the rest changed and a
+        # window appearing measured 52.3%, and those numbers are in the bound
+        # test below. Nothing here is a claim about our wallpaper - run 197's own
+        # stage frames are static apart from the menu, which is why the dither
+        # story this test was first written with is gone.
         before = self.write("before.ppm", frame([]))
         dithered = bytearray(frame([]))
         for y in range(HEIGHT):
@@ -179,6 +183,35 @@ class TheClickChecks(unittest.TestCase):
         result = self.run_diff(before, after, PANEL, "--outside-max", "2")
         self.assertEqual(0, result.returncode, result.stdout + result.stderr)
         self.assertIn("% of the rest", result.stdout)
+
+    def test_the_outside_bound_sits_between_a_still_screen_and_a_window(self):
+        # 2% is not inherited from the pixel rule any more; it is where the runs
+        # put it. Measured outside the panel, with block means:
+        #   run 196, the pair it judged     0.0%   a still screen, menu opened
+        #   run 197, its stage pair         0.4%   the quietest pair I can rebuild
+        #   runs 195 and 197, judged pair  43.6%   a Files window leaving or
+        #                                          arriving inside the click
+        #   runs 195 and 196, stage pairs  52.3%   a Files window in one frame
+        #                                          and not in the other
+        # Five times the largest still-screen measurement and twenty times below
+        # the smallest real one. Both shapes are built here and have to land on
+        # opposite sides of it. The panel's own edge is left alone in both: a
+        # block that straddles the edge of a hard colour jump is a change the
+        # comparator is right to see, and it is not what this bound is about.
+        inner = ((155, 15, 190, 45), b"\xf0\xf0\xf0")
+        still = self.run_diff(self.write("still-before.ppm", frame([])),
+                              self.write("still-after.ppm", frame([inner])),
+                              PANEL, "--inside-min", "4", "--outside-max", "2")
+        self.assertEqual(0, still.returncode, still.stdout + still.stderr)
+        self.assertEqual(0.0, float(re.search(r"([0-9.]+)% of the rest",
+                                              still.stdout).group(1)))
+        window = frame([inner, ((0, 55, 160, 110), b"\x90\x90\xa0")])
+        moved = self.run_diff(self.write("moved-before.ppm", frame([])),
+                              self.write("moved-after.ppm", window),
+                              PANEL, "--inside-min", "4", "--outside-max", "2")
+        self.assertEqual(3, moved.returncode, moved.stdout + moved.stderr)
+        self.assertGreater(float(re.search(r"([0-9.]+)% of the rest",
+                                           moved.stdout).group(1)), 2.0)
 
     def test_a_frame_that_cannot_be_read_fails_rather_than_passes(self):
         good = self.write("good.ppm", frame([]))
