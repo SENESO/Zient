@@ -101,13 +101,46 @@ finding the light-ink runs in the bar's rows; none is recalled.
 | Clock text width | 120 ("Wed Sep 9  8:11 PM") | 164 ("Wed Dec 16 10:56 AM") | fails: 44 too wide, which is the type or the spacing, not the content |
 | The bar's own fill | none: the wallpaper's own pixels run through the bar | a translucent fill | fails (row 10) |
 
-**What I cannot measure from the captures we have:** an open menu. Both captures
-in the library have the bar closed, so the panel's corner radius, its
-translucency and blur, the item height, the horizontal padding, where the
-shortcut text sits, the separator style, the hover highlight, the disabled grey
-and the panel's offset from the bar are **not measured**, and the rows that ask
-for them say so instead of being filled in by eye. The next thing to get is a
-capture of an open menu at 2x.
+## The menu that drops from the bar, measured
+
+Two more captures from the same library have a menu open at 2x (2816 x 1762):
+`27-Golden-Gate-About-This-Mac-Menu.png` (the Apple menu, ten items, five
+separators, one highlighted row) and `27-Golden-Gate-Finder-Menu.png` (the Finder
+menu, with disabled items). The numbers below were read from those pixels:
+panel edges by the border's step, the highlight by its blue, the rows by their
+ink runs, the separator by the darker hairline. Nothing here is recalled.
+
+| what | reference (pt) | ours (pt) | verdict |
+| --- | --- | --- | --- |
+| Panel's top edge | 31 from the screen's top, so 7 below a 24-point bar | not captured | unmeasured |
+| Panel corner radius | 11.5 to 12 (a circle fitted to the top-left curve: 22 to 23.5 px at 2x) | not captured | unmeasured |
+| Panel's own vertical padding | 5 above the first row, 5 below the last | not captured | unmeasured |
+| Panel width | 284 for the Apple menu: it follows the widest item | not captured | unmeasured |
+| Item height (row pitch) | 24 (48 to 50 px at 2x) | not captured | unmeasured |
+| Highlight inset from the panel's edge | 5 left, 5 right, 5 top | not captured | unmeasured |
+| Highlight colour | rgb(0, 122, 255), the system accent, opaque over the panel | not captured | unmeasured |
+| Text left inset | 16.5 from the panel's left edge (33 px at 2x) | not captured | unmeasured |
+| Icon left inset, rows that have one | 19, with the text then starting at 41.5 | not captured | unmeasured |
+| Shortcut's right edge | 18.5 to 19.5 from the panel's right edge | not captured | unmeasured |
+| Submenu chevron's right edge | 20.5 from the panel's right edge | not captured | unmeasured |
+| Separator | a 1-point hairline, about 25 luminance below the panel's fill, spanning 16 in from each edge, inside a block 11 tall (a 35 pitch between the rows either side of one) | not captured | unmeasured |
+| Enabled item ink | rgb(39, 37, 37) at its darkest | not captured | unmeasured |
+| Disabled item ink | rgb(186, 176, 177) as it composites over the panel | not captured | unmeasured |
+| Panel fill | translucent: the backdrop's shapes and edges are visible through it, lightened. In the Finder capture the window behind and the wallpaper's curve both show through the panel's right half | not captured | unmeasured |
+
+Two things this capture settles about the bar itself. The bar still has no fill:
+a column at x=1400, right of the menus and over plain wallpaper, shows no step at
+all where the bar ends (the values run 111 to 113 across the boundary), so the
+wallpaper's own pixels are the bar's pixels, which is row 10 of the table above.
+And the panel's first row sits 5 below the panel's top with the highlight filling
+24 of it, which is where the 24-point row height comes from rather than from the
+text's ink.
+
+**Ours is not captured yet.** No frame we have shows our own menu open, so every
+row above says `not captured` rather than being filled in from the stylesheet's
+intent - the bar's rows were wrong for exactly that reason once already. The next
+capture script run has to open the application menu and photograph it; the
+measurement then goes in this column the same way.
 
 **Where GTK draws the panel, not us.** The menus that drop from our bar are
 GNOME Shell popup menus (St widgets with the shell theme's `.popup-menu`

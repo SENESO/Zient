@@ -416,6 +416,22 @@ export default class ZientMenubarExtension extends Extension {
         });
 
         Main.panel.addToStatusArea(ROLE, this._appMenu, 0, 'left');
+
+        /* Where the application menu ended up, for the same reason the control
+         * centre logs its own: a still frame of the desktop proves the bar
+         * draws, and only a frame of an open menu proves the button opens one.
+         * The capture reads this line from the journal and clicks the button
+         * itself, because the guest cannot move a Wayland pointer. */
+        this._appMenu.connect('notify::allocation', () => {
+            if (this._loggedMenuGeometry || !this._appMenu.mapped)
+                return;
+            this._loggedMenuGeometry = true;
+            const [x, y] = this._appMenu.get_transformed_position();
+            const centreX = Math.round(x + this._appMenu.width / 2);
+            const centreY = Math.round(y + this._appMenu.height / 2);
+            log(`zient-menubar: app-menu at ${centreX},${centreY} ` +
+                `size ${this._appMenu.width}x${this._appMenu.height}`);
+        });
     }
 
     /* The bar's menus, beside the application's name.

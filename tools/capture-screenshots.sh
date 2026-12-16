@@ -555,6 +555,50 @@ while [ "$SECONDS" -lt "$deadline" ]; do
                                     fi
                                 fi
                             fi
+                            # Our own dropdown, from the application menu's
+                            # own click. The bar's rows could be measured off a
+                            # frame and the menu's rows could not, because no
+                            # frame we had showed the panel open. This is the
+                            # frame that fills that column, and it is judged the
+                            # same way the control centre's is: the panel's own
+                            # region changes and the rest of the screen does not.
+                            menu=$(cat "$SHARE/appmenu-geometry.txt" 2>/dev/null || true)
+                            say "app menu at ${menu:-unknown}"
+                            if [ -n "${menu:-}" ]; then
+                                if pointer_move $menu; then
+                                    menu_before="$OUT_DIR/.menu-before.ppm"
+                                    menu_after="$OUT_DIR/.menu-after.ppm"
+                                    if ! settle_screen "$menu_before"; then
+                                        say "FAILED: the screen never stopped moving, so the app menu click cannot be judged"
+                                        : > "$OUT_DIR/.click-failed"
+                                    else
+                                        pointer_click >/dev/null
+                                        sleep 1
+                                        grab_ppm "$menu_after" || true
+                                        shot "app-menu.png" 1 1 || true
+                                        if [ ! -s "$menu_after" ]; then
+                                            say "FAILED: no frame after the app menu click, so the menu cannot be proved"
+                                            : > "$OUT_DIR/.click-failed"
+                                        elif python3 "$HERE/frame-diff.py" \
+                                                --before "$menu_before" --after "$menu_after" \
+                                                --region 20,26,520,440 \
+                                                --inside-min 4 --outside-max 2 \
+                                                --label "the application menu"; then
+                                            say "the application menu opened: its own panel changed and the rest of the screen did not"
+                                        else
+                                            verdict=$?
+                                            if [ "$verdict" = 3 ]; then
+                                                say "FAILED: the application menu's panel changed, but the screen moved under the click, so the menu is not proved"
+                                            else
+                                                say "FAILED: the app menu click did not change the panel, so the menu is not wired"
+                                            fi
+                                            : > "$OUT_DIR/.click-failed"
+                                        fi
+                                        pointer_click >/dev/null
+                                        sleep 1
+                                    fi
+                                fi
+                            fi
                             # The application grid, from the launcher's own
                             # click: the one picture that shows which icons the
                             # system draws rather than saying so.

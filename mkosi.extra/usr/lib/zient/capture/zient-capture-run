@@ -356,6 +356,11 @@ sleep 4
 geometry=$(journalctl --user -b --no-pager 2>/dev/null \
     | sed -n 's/.*zient-menubar: control-centre at \([0-9][0-9]*\),\([0-9][0-9]*\).*/\1 \2/p' | tail -1)
 printf '%s\n' "${geometry:-}" > "$SHARE/status-geometry.txt"
+# The application menu's own button, the same way: the extension logs its centre
+# when the bar is laid out, and the host clicks it to photograph our dropdown.
+menu=$(journalctl --user -b --no-pager 2>/dev/null \
+    | sed -n 's/.*zient-menubar: app-menu at \([0-9][0-9]*\),\([0-9][0-9]*\).*/\1 \2/p' | tail -1)
+printf '%s\n' "${menu:-}" > "$SHARE/appmenu-geometry.txt"
 dockgeometry=$(journalctl --user -b --no-pager 2>/dev/null \
     | sed -n 's/.*zient-dock: launchpad at \([0-9][0-9]*\),\([0-9][0-9]*\).*/\1 \2/p' | tail -1)
 printf '%s\n' "${dockgeometry:-}" > "$SHARE/dock-geometry.txt"
