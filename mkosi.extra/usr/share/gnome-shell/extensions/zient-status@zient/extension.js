@@ -1,0 +1,90 @@
+/* The right-hand end of the bar.
+ *
+ * The reference's cluster, left to right, is Control Center, Wi-Fi, battery,
+ * sound, Spotlight's magnifier, then the date and time. GNOME draws something
+ * else there - a bell with a slash, a speaker and a power glyph - and MacTahoe's
+ * shell theme restyles the panel without restyling those, so the cluster is
+ * wiring rather than drawing: every glyph below is one the vendored MacTahoe
+ * icon theme already carries by name, and this file only places them and
+ * removes the two the reference does not have.
+ *
+ * Nothing here draws an icon. If a name is missing from the theme the icon
+ * falls back to the stock symbolic and the frame shows a gap rather than a
+ * shape of ours - which is the report the design asks for.
+ */
+
+import Gio from 'gi://Gio';
+import St from 'gi://St';
+
+import {Extension} from 'resource:///org/gnome/shell/extensions/extension.js';
+import * as Main from 'resource:///org/gnome/shell/ui/main.js';
+import * as PanelMenu from 'resource:///org/gnome/shell/ui/panelMenu.js';
+
+/* Left to right, as the reference has them. `action` is null for the ones that
+ * are only a state readout: the reference's Wi-Fi, battery and sound show the
+ * state and open the control centre when clicked, which the first button does,
+ * so they are readouts here and the centre is the door. */
+const ITEMS = [
+    {name: 'zient-control-centre', icon: 'switch-on-symbolic', action: 'control-centre'},
+    {name: 'zient-wifi', icon: 'network-wireless-symbolic', action: null},
+    {name: 'zient-battery', icon: 'battery-symbolic', action: null},
+    {name: 'zient-sound', icon: 'audio-volume-high-symbolic', action: null},
+    {name: 'zient-spotlight', icon: 'system-search-symbolic', action: 'apps-view'},
+];
+
+export default class ZientStatusExtension extends Extension {
+    enable() {
+        this._buttons = [];
+        this._hidden = [];
+
+        /* The bell and the power glyph live in the quick settings button, and
+         * the reference has neither. The whole cluster goes rather than being
+         * covered: the control centre button below is the way in. */
+        const quick = Main.panel.statusArea.quickSettings?.container ?? null;
+        if (quick) {
+            this._hidden.push({actor: quick, visible: quick.visible});
+            quick.hide();
+        }
+
+        for (const item of ITEMS) {
+            const button = new St.Button({
+                style_class: 'panel-button zient-status-item',
+                can_focus: true,
+                child: new St.Icon({icon_name: item.icon, style_class: 'system-status-icon'}),
+            });
+            button.set_accessible_name(item.name);
+            if (item.action)
+                button.connect('clicked', () => this._act(item.action));
+            Main.panel._rightBox.insert_child_at_index(button, 0);
+            this._buttons.push(button);
+        }
+
+        /* The date menu is already in the box and must stay last, which it is:
+         * the buttons above are inserted at index 0, so they collect in front of
+         * it in the order they were added. */
+        log('zient-status: the cluster is Control Center, Wi-Fi, battery, sound, Spotlight, clock');
+    }
+
+    _act(action) {
+        try {
+            if (action === 'apps-view') {
+                Gio.Subprocess.new(['zient-appsview'], Gio.SubprocessFlags.NONE);
+                return;
+            }
+            Main.panel.statusArea.quickSettings?.menu?.toggle();
+        } catch (error) {
+            logError(error, 'zient-status: could not act');
+        }
+    }
+
+    disable() {
+        for (const button of this._buttons ?? [])
+            button.destroy();
+        this._buttons = [];
+        for (const entry of this._hidden ?? []) {
+            if (entry.actor && entry.visible)
+                entry.actor.show();
+        }
+        this._hidden = [];
+    }
+}

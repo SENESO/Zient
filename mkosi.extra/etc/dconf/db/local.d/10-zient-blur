@@ -20,7 +20,7 @@
 # this default. Nothing here is locked.
 
 [org/gnome/shell]
-enabled-extensions=['ding@rastersoft.com', 'ubuntu-appindicators@ubuntu.com', 'tiling-assistant@ubuntu.com', 'snapd-prompting@canonical.com', 'snapd-search-provider@canonical.com', 'blur-my-shell@aunetx', 'ubuntu-dock@ubuntu.com', 'unite@hardpixel.eu', 'user-theme@gnome-shell-extensions.gcampax.github.com']
+enabled-extensions=['ding@rastersoft.com', 'ubuntu-appindicators@ubuntu.com', 'tiling-assistant@ubuntu.com', 'snapd-prompting@canonical.com', 'snapd-search-provider@canonical.com', 'blur-my-shell@aunetx', 'ubuntu-dock@ubuntu.com', 'unite@hardpixel.eu', 'user-theme@gnome-shell-extensions.gcampax.github.com', 'zient-status@zient']
 
 # The menu bar is Unite, not ours. Our menubar drew the application's menus in
 # the bar with geometry measured off the reference, and it worked; but the same
@@ -147,3 +147,9 @@ app-menu-max-width=0
 # selectable at all, vendored from gnome-shell-extensions (GPL-2.0).
 [org/gnome/shell/extensions/user-theme]
 name='MacTahoe-Dark'
+
+# Our own cluster, because the shell theme does not restyle the right-hand end
+# of the bar: MacTahoe's shell theme draws the panel and its pill, and leaves
+# GNOME's bell, speaker and power glyphs where they were. The extension places
+# the theme's own glyphs in the reference's order and hides the two the
+# reference does not have. See extensions/zient-status@zient/extension.js.
