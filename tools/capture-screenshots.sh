@@ -194,6 +194,23 @@ PY
     [ -s "$1" ]
 }
 
+wait_stage_done() {  # stage [seconds] - the guest says when a stage's own work is finished
+    stage=$1
+    limit=${2:-60}
+    waited=0
+    while [ "$waited" -lt "$limit" ]; do
+        if [ -f "$SHARE/stage-done.txt" ] \
+           && awk -v want="$stage" '$1 == want { found = 1 } END { exit !found }' "$SHARE/stage-done.txt"; then
+            say "the guest finished $stage: $(awk -v want="$stage" '$1 == want' "$SHARE/stage-done.txt" | tail -1)"
+            return 0
+        fi
+        sleep 2
+        waited=$((waited + 2))
+    done
+    say "WARNING: the guest never reported $stage done in ${limit}s, so the click is judged against a still screen and nothing else"
+    return 1
+}
+
 settle_screen() {  # path - a frame of a screen that has stopped moving
     attempt=0
     while [ "$attempt" -lt 8 ]; do
@@ -413,9 +430,19 @@ while [ "$SECONDS" -lt "$deadline" ]; do
                 # and 128 both photographed the store after the maximize that
                 # came two stages later, and no delay is the right length for a
                 # backlog that changes length.
-                if [ -s "$OUT_DIR/stage-$name.png" ]; then
-                    : > "$SHARE/shot-$name.done"
-                fi
+                # The desktop stage's acknowledgement waits for the host's own
+                # clicks further down: the guest opens the Files window as soon
+                # as it sees this file, and run 195 is what that costs when the
+                # window maps under a click that has not been sent yet. Every
+                # other stage is acknowledged right here.
+                case "$name" in
+                    2-desktop*) ;;
+                    *)
+                        if [ -s "$OUT_DIR/stage-$name.png" ]; then
+                            : > "$SHARE/shot-$name.done"
+                        fi
+                        ;;
+                esac
                 # One stage is the picture the design is judged on, and it
                 # keeps the name people look for. The store waits for its own
                 # ready marker before saying this, so the frame is of a drawn
@@ -468,6 +495,11 @@ while [ "$SECONDS" -lt "$deadline" ]; do
                         # log says what the monitor was asked to do.
                         case "$name" in
                         2-desktop*)
+                            ack_name=$name
+                            # The guest's own line says the stage's work is
+                            # finished. stage.txt says it started, which is what
+                            # run 195 trusted.
+                            wait_stage_done "2-desktop.png" 60 || true
                             coords=$(cat "$SHARE/status-geometry.txt" 2>/dev/null || true)
                             say "control centre at ${coords:-unknown}"
                             say "pointing devices: $(monitor_cmd 'info mice' | tr '\n' ' ')"
@@ -579,6 +611,12 @@ while [ "$SECONDS" -lt "$deadline" ]; do
                             pointer_move 200 400 >/dev/null
                             sleep 1
                             : > "$SHARE/desktop-extra.done"
+                            # Only now does the guest get its acknowledgement, so
+                            # the window it opens next cannot map under a click
+                            # that has not been sent yet.
+                            if [ -n "${ack_name:-}" ]; then
+                                : > "$SHARE/shot-$ack_name.done"
+                            fi
                             ;;
                         esac
                         ;;
