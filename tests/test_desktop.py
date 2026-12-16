@@ -275,6 +275,17 @@ class TheWindowBehaviour(unittest.TestCase):
     def test_it_refuses_to_shrink_below_its_minimum(self):
         self.assertIn("window.set_size_request(560, 360)", self.WINDOW)
 
+    def test_the_desktop_stage_announces_itself_and_is_waited_for(self):
+        runner = (ROOT / "mkosi.extra/usr/lib/zient/capture/zient-capture-run").read_text(encoding="utf-8")
+        # Announced after its own frame exists, and waited for before the file
+        # manager opens: the host defers the desktop ack until after its clicks.
+        self.assertIn("stage_done 2-desktop.png", runner)
+        self.assertIn("wait_host_ack 2-desktop.png 90", runner)
+        self.assertLess(runner.index("shot 2-desktop.png"),
+                        runner.index("stage_done 2-desktop.png"))
+        self.assertLess(runner.index("wait_host_ack 2-desktop.png 90"),
+                        runner.index('stage "open-files-early"'))
+
     def test_a_stage_says_it_is_done_and_the_guest_waits_for_the_frame(self):
         runner = (ROOT / "mkosi.extra/usr/lib/zient/capture/zient-capture-run").read_text(encoding="utf-8")
         # The marker is written after the work, the guest waits for the host's

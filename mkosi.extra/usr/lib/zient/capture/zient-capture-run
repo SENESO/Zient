@@ -331,9 +331,21 @@ dockgeometry=$(journalctl --user -b --no-pager 2>/dev/null \
     | sed -n 's/.*zient-dock: launchpad at \([0-9][0-9]*\),\([0-9][0-9]*\).*/\1 \2/p' | tail -1)
 printf '%s\n' "${dockgeometry:-}" > "$SHARE/dock-geometry.txt"
 shot 2-desktop.png
+# The desktop stage is finished as soon as its own frame exists, and it says so:
+# the host waits on this line before it clicks, and it defers the desktop's
+# acknowledgement until after the control centre, launcher and dock clicks. Two
+# things follow from that, and both matter:
+#   - announcing it here, rather than at the top of the stage, is what stops the
+#     host waiting sixty seconds for a line that was never written;
+#   - waiting for shot-2-desktop.png.done BEFORE the file manager opens is what
+#     stops a window mapping under a click. Waiting on open-files-early instead
+#     deadlocks, because that stage announces itself and then waits for its own
+#     frame.
+stage_done 2-desktop.png "$(date -u +%H:%M:%S) desktop frame written"
 # The host clicks the control centre, the launcher and the dock from here, so
 # three more pictures come out of the state this desktop is in. Nothing else may
-# open on top of them, so the sequence waits for its marker.
+# open on top of them, so the sequence waits for the host's acknowledgement.
+wait_host_ack 2-desktop.png 90 || true
 for _ in $(seq 1 40); do
     [ -f "$SHARE/desktop-extra.done" ] && break
     sleep 1
