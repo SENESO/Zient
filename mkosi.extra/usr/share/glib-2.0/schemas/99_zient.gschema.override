@@ -26,6 +26,10 @@ primary-color='#0B0E17'
 # from Apple's artwork; WhiteSur's icon theme is deliberately not used, because
 # it redraws Apple's icons.
 gtk-theme='WhiteSur-Dark'
+# Ours by name, MacTahoe's artwork underneath: he judged our drawn set flat
+# beside the reference and asked for ready-made Mac icons, so the Zient theme
+# inherits MacTahoe-dark and keeps only the applications we ship. Selecting
+# MacTahoe directly is what dropped our applications' icons in run 79.
 icon-theme='Zient'
 cursor-theme='Zient'
 cursor-size=24

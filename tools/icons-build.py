@@ -363,7 +363,7 @@ def build():
         # than a blank box. WhiteSur's icon theme is deliberately not used,
         # because it redraws Apple's icons and the GPL covers the author's work,
         # not Apple's trade dress.
-        "Inherits=Colloid-Dark,Papirus-Dark,Adwaita,hicolor\n"
+        "Inherits=MacTahoe-dark,WhiteSur-dark,Colloid-Dark,Papirus-Dark,Adwaita,hicolor\n"
         "Directories=%s\n\n" % ",".join(
             ["scalable/" + c for c in categories]
             + ["%d/apps" % size for size in MASKED_SIZES])

@@ -128,6 +128,14 @@ if [ -d "$VENDOR" ]; then
         [ -f "$archive" ] || continue
         tar -xJf "$archive" -C "$R/usr/share/icons"
     done
+# MacTahoe's icon theme, from the same vendor directory: he asked for ready-made
+# Mac icons rather than drawn ones, and Tahoe is the era the reference is from.
+MT="$R/usr/share/zient/vendor/mactahoe"
+if [ -f "$MT/MacTahoe-icons.tar.xz" ]; then
+    mkdir -p "$R/usr/share/icons"
+    tar -xJf "$MT/MacTahoe-icons.tar.xz" -C "$R/usr/share/icons"
+    say "installed MacTahoe's icon theme"
+fi
     for theme in WhiteSur-dark WhiteSur-light WhiteSur-cursors; do
         [ -d "$R/usr/share/icons/$theme" ] || continue
         gtk-update-icon-cache -f -t "$R/usr/share/icons/$theme" >/dev/null 2>&1 || true

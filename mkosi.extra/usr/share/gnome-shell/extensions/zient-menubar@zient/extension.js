@@ -60,6 +60,14 @@ export default class ZientMenubarExtension extends Extension {
         this._focusId = 0;
 
         Main.panel.add_style_class_name('zient-menubar');
+        /* The material, inline. The stylesheet has asked for a transparent bar
+         * since 12:15 and run 238's frame is still an opaque black slab: the
+         * shell theme's own rule for #panel outranks an extension's stylesheet,
+         * exactly as it did for the buttons. An actor's own style is the one
+         * thing a theme cannot outrank. */
+        this._panelStyle = Main.panel.get_style();
+        Main.panel.set_style('background-color: transparent; box-shadow: none; border: none; ' +
+            (this._panelStyle ? this._panelStyle : ''));
         this._hideWorkspacePill();
         this._moveClockRight();
         this._addStatusCluster();
@@ -109,6 +117,8 @@ export default class ZientMenubarExtension extends Extension {
         this._restoreWorkspacePill();
 
         Main.panel.remove_style_class_name('zient-menubar');
+        if (this._panelStyle !== undefined)
+            Main.panel.set_style(this._panelStyle);
         this._tracker = null;
         this._app = null;
     }
@@ -546,7 +556,10 @@ export default class ZientMenubarExtension extends Extension {
             y_align: Clutter.ActorAlign.CENTER,
             style_class: 'zient-bar-menu-name',
         });
-        label.set_style('font-size: 12px;');
+        // Regular weight: the reference's menus are 13-point regular and only
+        // the application's own name carries the bold face. Ours inherited the
+        // theme's semibold and every title read heavy.
+        label.set_style('font-size: 12px; font-weight: 400;');
         button.add_child(label);
 
         const items = entries.map(([text, handler]) => button.menu.addAction(text, handler));

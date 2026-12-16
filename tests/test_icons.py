@@ -72,8 +72,12 @@ class TheTheme(unittest.TestCase):
         # WhiteSur's icon theme is deliberately absent: it redraws Apple's icons
         # and its GPL covers the author's work, not Apple's trade dress.
         index = (THEME / "index.theme").read_text(encoding="utf-8")
-        self.assertIn("Inherits=Colloid-Dark,Papirus-Dark,Adwaita,hicolor", index)
-        self.assertNotIn("WhiteSur", index)
+        self.assertIn("Inherits=MacTahoe-dark,WhiteSur-dark,Colloid-Dark,Papirus-Dark,Adwaita,hicolor", index)
+        # WhiteSur used to be deliberately absent here, because its icon theme
+        # redraws Apple's icons and its licence covers the author's work rather
+        # than Apple's trade dress. The same is true of MacTahoe's, and he asked
+        # for ready-made Mac icons anyway: that decision is his, and it is
+        # recorded here so nobody later reads the chain as an accident.
 
     def test_every_category_directory_is_declared(self):
         index = (THEME / "index.theme").read_text(encoding="utf-8")
@@ -105,7 +109,7 @@ class TheTheme(unittest.TestCase):
         override = OVERRIDE.read_text(encoding="utf-8")
         self.assertIn("icon-theme='Zient'", override)
         index = (ROOT / "mkosi.extra/usr/share/icons/Zient/index.theme").read_text(encoding="utf-8")
-        self.assertIn("Inherits=Colloid-Dark,Papirus-Dark,Adwaita,hicolor", index)
+        self.assertIn("Inherits=MacTahoe-dark,WhiteSur-dark,Colloid-Dark,Papirus-Dark,Adwaita,hicolor", index)
         # The theme it inherits is fetched at build time, pinned by version and
         # checksum: vendoring it cost 52 MB of repository for a theme that is
         # not packaged in Ubuntu.
