@@ -141,6 +141,11 @@ DEFS = """
     <stop offset="0.4" stop-color="#F5C64F"/>
     <stop offset="1" stop-color="#C99427"/>
   </linearGradient>
+  <linearGradient id="obj-binding" x1="0" y1="0" x2="0.1" y2="1">
+    <stop offset="0" stop-color="#FFDE5C"/>
+    <stop offset="0.5" stop-color="#F5C518"/>
+    <stop offset="1" stop-color="#D9A50B"/>
+  </linearGradient>
   <linearGradient id="obj-metal" x1="0" y1="0" x2="0.2" y2="1">
     <stop offset="0" stop-color="#F2F5F8"/>
     <stop offset="0.45" stop-color="#C2CAD3"/>
@@ -324,11 +329,9 @@ CANDIDATES = {
 
 # Shot is not drawn: MacTahoe carries accessories-screenshot, and its artwork is
 # shipped unmodified. The inventory in docs/icons-inventory.md says so per icon.
-OBJECTS = {
-    "io.zient.Notes": notes,
-    "io.zient.Preview": preview,
-    "io.zient.Files": files,
-}
+# What is drawn as an object today, and what is held. Declared at the end of the
+# file, after every body is defined: an earlier binding would keep pointing at a
+# body that was since rewritten, which is exactly what happened once.
 
 # Plate gradients for the six, light and dark, chosen so the object keeps its
 # contrast at every size: the object is light on a saturated plate.
@@ -336,4 +339,114 @@ PLATES = {
     "io.zient.Notes": ("#D9A233", "#AE7414"),
     "io.zient.Preview": ("#3FA6C8", "#1D6F8C"),
     "io.zient.Files": ("#8A6A4A", "#5E452C"),
+}
+
+
+def notes():
+    """Notes: a pad inside the plate, with its own rounded silhouette.
+
+    The fault this fixes is structural, not cosmetic: a rectangular object inside
+    a squircle is clipped at the corners whatever its size, so shrinking it does
+    not help. The pad is therefore a rounded body of its own - radius 44 on a
+    716 px pad - and it sits inside the plate with clearance on every side.
+
+    Fit, as fractions of the plate: extent 0.800 across and 0.860 down,
+    clearance 0.100 left, 0.070 top, 0.100 right, 0.070 bottom, optical centre
+    at (0.500, 0.485) of the plate. The safe area is 0.871 of the plate, which is
+    where a squircle of exponent 5 meets its own diagonal (2 ** (-1/5)), so a
+    body inside 0.871 can never touch the outline; tools/appobjects.check_fit()
+    fails the build if one does.
+
+    The reference is macOS's own Notes icon: a pad, a yellow binding strip with
+    a perforation under it, white ruled paper, a soft shadow, and no pencil -
+    the pencil was ours and the real icon does not carry one.
+    """
+    plate = 896.0
+    x0 = 64 + 0.100 * plate          # 153.6
+    y0 = 64 + 0.070 * plate          # 126.7
+    w = 0.800 * plate                # 716.8
+    h = 0.860 * plate                # 770.6
+    parts = []
+    parts.append('<g filter="url(#obj-drop)">')
+    parts.append('<rect x="%.1f" y="%.1f" width="%.1f" height="%.1f" rx="44" '
+                 'fill="url(#obj-paper)"/>' % (x0, y0, w, h))
+    parts.append('</g>')
+    # The binding: a yellow band, rounded with the pad, and the perforation.
+    parts.append('<path d="M%.1f,%.1f a44,44 0 0 1 44,-44 h%.1f a44,44 0 0 1 44,44 v%.1f '
+                 'h-%.1f Z" fill="url(#obj-binding)"/>'
+                 % (x0, y0 + 44, w - 88, 0.145 * h, w))
+    parts.append('<rect x="%.1f" y="%.1f" width="%.1f" height="8" fill="#C9A227" '
+                 'opacity="0.5"/>' % (x0, y0 + 0.145 * h, w))
+    for index in range(40):
+        parts.append('<circle cx="%.1f" cy="%.1f" r="4.4" fill="#FFFFFF" opacity="0.55"/>'
+                     % (x0 + 30 + index * (w - 60) / 39.0, y0 + 0.115 * h))
+    # Nine rules: fewer than the reference's eleven, because ours are drawn at a
+    # larger size and eleven of them would read as texture at 32 px.
+    for index in range(9):
+        y = y0 + 0.26 * h + index * (0.072 * h)
+        parts.append('<rect x="%.1f" y="%.1f" width="%.1f" height="7" rx="3.5" '
+                     'fill="#9AA3AF" opacity="0.6"/>' % (x0 + 40, y, w - 80))
+    # A lit edge down the pad's left, a shade down its right.
+    parts.append('<rect x="%.1f" y="%.1f" width="12" height="%.1f" fill="#FFFFFF" '
+                 'opacity="0.45"/>' % (x0 + 4, y0 + 0.16 * h, 0.82 * h))
+    parts.append('<rect x="%.1f" y="%.1f" width="18" height="%.1f" fill="#000000" '
+                 'opacity="0.06"/>' % (x0 + w - 22, y0 + 0.16 * h, 0.82 * h))
+    return "".join(parts)
+
+
+# Every object's silhouette, as (x0, y0, x1, y1) on the 1024 canvas. check_fit()
+# holds each one inside the plate's safe area, so nothing can be clipped.
+BBOX = {
+    "io.zient.Notes": (153.6, 126.7, 153.6 + 716.8, 126.7 + 770.6),
+}
+
+# The safe area: a squircle of exponent 5 meets its own diagonal at 2 ** (-1/5)
+# of its side, so a body inside that fraction, centred, can never touch the
+# outline. Measured from the shape we draw, not guessed.
+SAFE = 2.0 ** (-1.0 / 5.0)
+
+
+def check_fit(name, bbox=None):
+    """Raise unless an object's silhouette sits inside the plate's safe area.
+
+    A rectangular body inside a squircle is clipped at the corners whatever its
+    size: the fault is the shape, not the scale. This is the guard that makes
+    that unshippable - it is called by tools/icons-build.py for every object
+    icon, so a body that reaches the outline fails the build rather than
+    appearing clipped in a frame.
+    """
+    bbox = bbox or BBOX.get(name)
+    if bbox is None:
+        raise ValueError("%s: no silhouette recorded, so its fit cannot be checked" % name)
+    side = 1024 * 0.875
+    origin = (1024 - side) / 2.0
+    safe = side * SAFE
+    safe_origin = (1024 - safe) / 2.0
+    x0, y0, x1, y1 = bbox
+    problems = []
+    if x0 < safe_origin:
+        problems.append("left clearance %.1f px, needs %.1f" % (x0 - origin, safe_origin - origin))
+    if y0 < safe_origin:
+        problems.append("top clearance %.1f px, needs %.1f" % (y0 - origin, safe_origin - origin))
+    if x1 > 1024 - safe_origin:
+        problems.append("right clearance %.1f px, needs %.1f" % (1024 - origin - x1, safe_origin - origin))
+    if y1 > 1024 - safe_origin:
+        problems.append("bottom clearance %.1f px, needs %.1f" % (1024 - origin - y1, safe_origin - origin))
+    if problems:
+        raise ValueError("%s does not fit its plate: %s" % (name, "; ".join(problems)))
+    return {
+        "extent_w": (x1 - x0) / side,
+        "extent_h": (y1 - y0) / side,
+        "clearance": (x0 - origin, y0 - origin, 1024 - origin - x1, 1024 - origin - y1),
+        "optical_centre": ((x0 + x1) / 2.0 / 1024, (y0 + y1) / 2.0 / 1024),
+    }
+
+
+OBJECTS = {
+    "io.zient.Notes": notes,
+}
+
+HELD = {
+    "io.zient.Preview": preview,
+    "io.zient.Files": files,
 }

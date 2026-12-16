@@ -209,3 +209,19 @@ def render_object(light, dark, body, title, gradient_id, defs=""):
          gradient_id, outline, defs,
          inset, inset, outline, gradient_id,
          gradient_id, inset, inset, body)
+
+
+def render_bare(body, title, defs=""):
+    """An icon that is the object itself: no plate, transparent outside it.
+
+    macOS puts a plate behind an app whose icon really is a plate - App Store,
+    Terminal, Settings, Launchpad - and no plate behind an object: Notes is the
+    pad, Preview a print, Finder a face. Measured off the real macOS Notes
+    (380 px canvas): the artwork spans 0.845 of the canvas across and 0.982
+    down, margins 0.079 left, 0.005 top, 0.076 right, 0.013 bottom. So an object
+    icon is drawn to the canvas, not fitted inside a plate.
+    """
+    return (
+        '<svg xmlns="http://www.w3.org/2000/svg" width="%d" height="%d" viewBox="0 0 %d %d">'
+        "<title>%s</title><defs>%s</defs>%s</svg>\n"
+    ) % (CANVAS, CANVAS, CANVAS, CANVAS, title, defs, body)

@@ -516,3 +516,23 @@ class TheVendoredArtwork(unittest.TestCase):
         source = (ROOT / "tools/mask-app-icons.py").read_text(encoding="utf-8")
         self.assertIn("kept %d names our theme already ships", source)
         self.assertIn("names = [name for name in names if name not in ours]", source)
+
+    def test_every_object_fits_inside_its_plate(self):
+        # A rectangular body inside a squircle is clipped at the corners whatever
+        # its size, so the guard is a build failure, not a habit: the object's
+        # silhouette has to sit inside the plate's safe area (2 ** (-1/5) of the
+        # side, where the squircle meets its own diagonal).
+        import appobjects
+        for name in appobjects.OBJECTS:
+            fit = appobjects.check_fit(name)
+            self.assertLessEqual(fit["extent_w"], appobjects.SAFE, name)
+            self.assertLessEqual(fit["extent_h"], appobjects.SAFE, name)
+            for clearance in fit["clearance"]:
+                self.assertGreater(clearance, 0.0, name)
+
+    def test_an_object_that_reaches_the_outline_is_refused(self):
+        import appobjects
+        with self.assertRaises(ValueError):
+            appobjects.check_fit("io.zient.Notes", (0.0, 100.0, 500.0, 500.0))
+        with self.assertRaises(ValueError):
+            appobjects.check_fit("io.zient.Notes", (100.0, 100.0, 1024.0, 500.0))

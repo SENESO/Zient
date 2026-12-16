@@ -107,6 +107,10 @@ def render_app(name, glyph, light, dark):
     # in tools/appobjects.py, with the macOS parent for each job named there.
     import appobjects
     if name in appobjects.OBJECTS:
+        # A body that reaches or crosses the plate outline fails here rather
+        # than shipping clipped: a rectangle in a squircle is clipped at the
+        # corners whatever its size, so the shape and the fit are both checked.
+        appobjects.check_fit(name)
         plate_light, plate_dark = appobjects.PLATES[name]
         return iconplate.render_object(plate_light, plate_dark,
                                        appobjects.OBJECTS[name](), name,
