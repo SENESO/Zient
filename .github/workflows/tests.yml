@@ -41,17 +41,65 @@ jobs:
       # the store pages, cairo for the screenshot renderer. A bare runner has
       # none of them, which is why the first two runs of this workflow failed
       # in the checks step rather than in a check.
+      #
+      # The import check after the install is not belt and braces. Run
+      # 49772498526 (head 707c6d9) failed here with apt's exit code 100 and the
+      # checks step was skipped, and the failure mode that matters is the other
+      # one: an install that half succeeds, the checks step runs, and every test
+      # that needed a missing package skips itself - a green job with no checks
+      # in it. So each import is named, and the one that is missing fails the
+      # step by name instead of being skipped later.
       - name: The python packages the checks import
         run: |
           sudo apt-get update -qq
           sudo apt-get install -y -qq python3-yaml python3-pil python3-pypdf \
             python3-jsonschema python3-cairo python3-gi-cairo gir1.2-pango
+          python3 - <<'EOF'
+          import importlib, sys
+          wanted = ['yaml', 'PIL', 'pypdf', 'jsonschema', 'cairo', 'gi']
+          missing = []
+          for name in wanted:
+              try:
+                  importlib.import_module(name)
+                  print(f'import ok: {name}')
+              except Exception as error:
+                  print(f'import FAILED: {name}: {error}')
+                  missing.append(name)
+          try:
+              import gi
+              gi.require_version('Pango', '1.0')
+              from gi.repository import Pango  # noqa: F401
+              print('import ok: gi.repository.Pango')
+          except Exception as error:
+              print(f'import FAILED: gi.repository.Pango: {error}')
+              missing.append('gi.repository.Pango')
+          if missing:
+              sys.exit('missing after the install: ' + ', '.join(missing))
+          EOF
 
       - name: Run the repository checks
         # No display on a hosted runner, so the GTK4 stylesheet test cannot run
         # here. That test carries its own name for "this machine cannot run
         # GTK4"; setting it says the stylesheet was not checked on this run,
         # which is true, instead of letting the suite look green about it.
+        #
+        # The step also has to say what ran. tests/run.sh prints one line with a
+        # fixed prefix, ZIENT-TESTS-RAN ran=<n> skipped=<n>, and this greps for
+        # it: a suite that collects nothing, or a run that stops before the unit
+        # tests, cannot come back green. pipefail is what carries run.sh's own
+        # exit code through the tee.
+        #
+        # A red job is diagnosed from the step list, not from the log text: the
+        # logs endpoint answers 403 "Must have admin rights to Repository" to the
+        # token we push with, so the step names and their conclusions are what we
+        # have. Keep one step per thing being checked for that reason.
         env:
           ZIENT_ALLOW_NO_GTK4: "1"
-        run: ./tests/run.sh
+        run: |
+          set -o pipefail
+          ./tests/run.sh | tee /tmp/zient-checks.log
+          if ! grep -q '^ZIENT-TESTS-RAN ran=[0-9][0-9]* skipped=[0-9][0-9]*$' /tmp/zient-checks.log; then
+              echo "::error::the checks printed no ZIENT-TESTS-RAN line, so nothing can be said about what ran"
+              exit 1
+          fi
+          grep '^ZIENT-TESTS-RAN ' /tmp/zient-checks.log

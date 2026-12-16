@@ -24,7 +24,25 @@ done
 echo "   ok"
 
 echo "== unit tests"
-python3 -m unittest discover -s tests -p 'test_*.py'
+# The counts are printed as a line with a fixed prefix, and .github/workflows/
+# tests.yml greps for it. A suite that collects nothing - an import that fails
+# into a skip, a discovery path that matches no file - prints no "Ran N tests"
+# line, and a job that cannot say what ran must fail rather than pass quietly.
+unit_log="${TMPDIR:-/tmp}/zient-unittest.log"
+if ! python3 -m unittest discover -s tests -p 'test_*.py' >"$unit_log" 2>&1; then
+    cat "$unit_log"
+    echo "ZIENT-TESTS-FAILED the unit tests did not pass"
+    exit 1
+fi
+cat "$unit_log"
+ran=$(sed -n 's/^Ran \([0-9][0-9]*\) tests\{0,1\}.*/\1/p' "$unit_log" | tail -1)
+skipped=$(sed -n 's/.*skipped=\([0-9][0-9]*\).*/\1/p' "$unit_log" | tail -1)
+if [ -z "$ran" ]; then
+    echo "ZIENT-TESTS-NO-SUMMARY the unit tests printed no 'Ran N tests' line, so what ran cannot be said"
+    exit 1
+fi
+[ -n "$skipped" ] || skipped=0
+echo "ZIENT-TESTS-RAN ran=$ran skipped=$skipped"
 
 echo "== preflight (repository only)"
 find mkosi.extra -name __pycache__ -type d -prune -exec rm -rf {} + 2>/dev/null || true
