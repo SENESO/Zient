@@ -499,6 +499,13 @@ draws.
 This is the window's corner and not the menu's: the dropdown that drops from the bar
 measures 11.5 to 12 on the reference's own capture, and the two numbers are separate
 tokens on purpose. One must not drift into the other.
+**The rule this episode leaves:** re-read the picture at the feature itself before
+either a published number or an earlier reading is quoted. Neither outranks the other;
+both are claims about the same pixels, and the only way to settle them is to fit the
+feature on the capture. Here a published 16 and a measured 13.75 disagreed, and the
+capture gave 16 - so the earlier reading was the wrong one, not the published figure.
+A reading taken at a threshold, from a neighbouring column, or where a curve looks like
+it ends is not a reading of the feature.
 
 **Dock position:** instead of Ubuntu's left-extending bar, Zient's default is a fixed
 dock at the bottom of the screen, as wide as its content, with icons based on `48px`
