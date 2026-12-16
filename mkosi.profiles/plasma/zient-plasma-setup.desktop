@@ -1,7 +1,7 @@
 [Desktop Entry]
 Type=Application
 Name=Zient Plasma setup
-Comment=Applies the theme, the wallpaper and the one window the capture photographs
+Comment=Applies the theme as shipped and opens the one window the capture photographs
 Exec=/usr/lib/zient/plasma/zient-plasma-setup
 Icon=preferences-desktop-theme
 Terminal=false
