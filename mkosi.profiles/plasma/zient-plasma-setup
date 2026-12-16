@@ -49,6 +49,50 @@ else
     say "WARNING: $theme is not installed, so nothing was applied"
 fi
 
+# Mac order for the window buttons: XIA is close, minimize, maximize. Set here
+# because the look-and-feel's own defaults just overwrote the seeded kwinrc with
+# the author's XAI, and a reconfigure makes the running KWin pick it up rather
+# than waiting for the next session.
+kwriteconfig6 --file "$config/kwinrc" --group org.kde.kdecoration2 --key ButtonsOnLeft XIA 2>/dev/null || true
+kwriteconfig6 --file "$config/kwinrc" --group org.kde.kdecoration2 --key ButtonsOnRight "" 2>/dev/null || true
+qdbus6 org.kde.KWin /KWin reconfigure >/dev/null 2>&1 || true
+say "window buttons: XIA (close, minimize, maximize), left - Mac order, not the theme's XAI"
+
+# The theme's own wallpaper. Applying the look-and-feel does not set one: its
+# contents/defaults carries no wallpaper key, so without this the frame shows
+# Plasma's default picture and not the theme's. The path is the one install.sh
+# lays down from the theme's own wallpapers directory.
+wallpaper=/usr/share/wallpapers/MacTahoe-Dark/contents/images/3840x2160.jpeg
+if [ -f "$wallpaper" ]; then
+    if plasma-apply-wallpaperimage "$wallpaper" >/dev/null 2>&1; then
+        say "wallpaper: the theme's own, $wallpaper"
+    else
+        say "WARNING: plasma-apply-wallpaperimage refused $wallpaper"
+    fi
+else
+    say "WARNING: the theme's wallpaper is not at $wallpaper"
+fi
+
+# The reference's face, as close as a redistributable font gets. The theme
+# ships no font, so without this the session is Plasma's default. Set here, after
+# the look-and-feel, because a font written before it is a font it overwrites.
+if fc-list 2>/dev/null | grep -qi 'inter:'; then
+    for key in font menuFont toolbarFont smallestReadableFont; do
+        kwriteconfig6 --file "$config/kdeglobals" --group General --key "$key" "Inter,10,-1,5,50,0,0,0,0,0" 2>/dev/null || true
+    done
+    kwriteconfig6 --file "$config/kdeglobals" --group General --key fixed "JetBrains Mono,10,-1,5,50,0,0,0,0,0" 2>/dev/null || true
+    say "font: Inter, resolved to $(fc-match -f '%{family}' Inter 2>/dev/null || echo unknown)"
+else
+    say "WARNING: Inter is not installed, so the session keeps Plasma's default font"
+fi
+
+# What the layout actually produced. A look-and-feel layout is applied by the
+# shell, not by us, and if it did not land there is no bar and no dock - which
+# is the difference between "the theme did not draw" and "the theme has no
+# shell to draw into". Counted here so the console answers it either way.
+panels=$(qdbus6 org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell.evaluateScript 'print(panels().length)' 2>/dev/null || echo unknown)
+say "panels in the session: $panels"
+
 # The one window on screen, at the geometry the KWin rule in the image fixes.
 if ! pgrep -f '^dolphin' >/dev/null 2>&1; then
     (dolphin "$HOME" >/dev/null 2>&1 &) || say "WARNING: dolphin did not start"
