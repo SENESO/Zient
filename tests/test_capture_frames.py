@@ -8,6 +8,7 @@ rule is tested on its own rather than through a guest that takes fourteen
 minutes.
 """
 
+import re
 import subprocess
 import sys
 import tempfile
@@ -92,6 +93,51 @@ class TheClickChecks(unittest.TestCase):
         result = self.run_diff(before, after, PANEL, "--inside-min", "4", "--outside-max", "2")
         self.assertEqual(1, result.returncode, result.stdout + result.stderr)
         self.assertIn("of the rest changed", result.stdout)
+
+    def percentages(self, result):
+        match = re.search(r"([0-9.]+)% of its own region changed, ([0-9.]+)% of the rest",
+                          result.stdout)
+        self.assertIsNotNone(match, result.stdout)
+        return float(match.group(1)), float(match.group(2))
+
+    def test_the_two_runs_that_taught_us_this_are_classified_with_margin(self):
+        # The bounds come from two measured frames, so both are fixtures here
+        # and the test asserts the margin rather than only the verdict. Run 192
+        # was a click that closed the menu: 0.3% of the dock row, 2.6% of the
+        # desktop. Run 194 was the grid opening: 63.8% and 60.8%.
+        miss_before = self.write("miss-before.ppm", frame([]))
+        # The panel is small here on purpose: on a 200x120 frame a menu-sized
+        # rectangle would be 7% of the screen, and the real one was 2.6%.
+        miss_after = self.write("miss-after.ppm", frame([((150, 10, 175, 28), b"\x10\x10\x10"),
+                                                         ((40, 60, 120, 68), b"\x90\x90\x90")]))
+        hit_before = self.write("hit-before.ppm", frame([]))
+        hit_after = self.write("hit-after.ppm", frame([((0, 0, WIDTH, HEIGHT), b"\x50\x50\x70")]))
+
+        miss = self.run_diff(miss_before, miss_after, DOCK, "--outside-min", "25", "--inside-min", "10")
+        hit = self.run_diff(hit_before, hit_after, DOCK, "--outside-min", "25", "--inside-min", "10")
+        self.assertEqual(1, miss.returncode, miss.stdout + miss.stderr)
+        self.assertEqual(0, hit.returncode, hit.stdout + hit.stderr)
+
+        miss_inside, miss_outside = self.percentages(miss)
+        hit_inside, hit_outside = self.percentages(hit)
+        self.assertLess(miss_outside, 10, "the miss is too close to the 25% bound")
+        self.assertLess(miss_inside, 5, "the miss is too close to the 10% bound")
+        self.assertGreater(hit_outside, 40, "the hit is too close to the 25% bound")
+        self.assertGreater(hit_inside, 20, "the hit is too close to the 10% bound")
+
+    def test_a_region_with_no_contents_fails_the_colour_floor(self):
+        # An overview that opens with nothing in it still changes the screen.
+        before = self.write("before.ppm", frame([]))
+        after = self.write("after.ppm", frame([((0, 0, WIDTH, HEIGHT), b"\x50\x50\x70")]))
+        flat = self.run_diff(before, after, DOCK, "--min-colours", "30")
+        self.assertEqual(1, flat.returncode, flat.stdout + flat.stderr)
+        self.assertIn("distinct colours in the region", flat.stdout)
+        busy = self.write("busy.ppm", frame([((0, 0, WIDTH, HEIGHT), b"\x50\x50\x70")]
+                                            + [((x, y, x + 4, y + 4), bytes((x % 251, y % 251, 77)))
+                                               for x in range(0, WIDTH, 8)
+                                               for y in range(0, HEIGHT, 8)]))
+        rich = self.run_diff(before, busy, DOCK, "--min-colours", "30")
+        self.assertEqual(0, rich.returncode, rich.stdout + rich.stderr)
 
     def test_a_frame_that_cannot_be_read_fails_rather_than_passes(self):
         good = self.write("good.ppm", frame([]))
