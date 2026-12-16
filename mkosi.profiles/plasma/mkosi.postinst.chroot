@@ -8,6 +8,11 @@
 # rather than a stripped-down system.
 set -eu
 say() { printf 'zient-plasma: %s\n' "$*"; }
+# Trace every command. The Actions log viewer renders only a window of lines and
+# no log archive is reachable from the machine reading this build, so a failure
+# is only diagnosable if the last commands before it are in the published tail.
+# Remove this once the image builds.
+set -x
 
 # --- the theme -------------------------------------------------------------
 # The tarball was fetched and pinned by the workflow and staged at
