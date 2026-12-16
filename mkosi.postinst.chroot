@@ -60,33 +60,53 @@ fi
 # built before that line existed.
 rm -rf "$R/etc/ubuntu-advantage" "$R/var/lib/ubuntu-advantage" 2>/dev/null || true
 
-# --- desktop defaults ------------------------------------------------------
-# The gschema override lands after dpkg's trigger has run, so compile again.
+# --- desktop defaults: the GSettings schemas --------------------------------
+# A schema exists for everything that can read it, and the image was making it
+# exist in one place only.
+#
+# dpkg's trigger compiles the system directory, and the gschema override lands
+# after that trigger, so it is compiled again here. A vendored extension's xml
+# is copied in by mkosi.extra rather than installed by dpkg, so it was never in
+# that directory at all: the compiled copy in the extension's own schemas
+# directory is the source the extension itself reads, and it is the only reader
+# that can see it. gsettings, dconf and the capture probe all read the default
+# source, which is why run 264's probe printed
+# "user-theme=No such schema org.gnome.shell.extensions.user-theme" with the
+# xml sitting in the extension's directory, and the same for blur-my-shell.
+# So the xml is installed into the system directory as well.
+#
+# Every vendored extension gets a line of its own either way. "The extension
+# did not load" is otherwise a silent absence in a log nobody reads.
 if command -v glib-compile-schemas >/dev/null 2>&1; then
-    glib-compile-schemas "$R/usr/share/glib-2.0/schemas"
-    say "compiled GSettings schemas"
+    system_schemas="$R/usr/share/glib-2.0/schemas"
+    install -d -m 0755 "$system_schemas"
+    registered=0
+    for dir in "$R"/usr/share/gnome-shell/extensions/*; do
+        [ -d "$dir" ] || continue
+        uuid=${dir##*/}
+        schemas="$dir/schemas"
+        set -- "$schemas"/*.gschema.xml
+        if [ ! -d "$schemas" ] || [ ! -f "$1" ]; then
+            say "extension $uuid: no schemas to compile"
+            continue
+        fi
+        for xml in "$schemas"/*.gschema.xml; do
+            install -m 0644 "$xml" "$system_schemas/${xml##*/}"
+            registered=$((registered + 1))
+        done
+        if glib-compile-schemas "$schemas"; then
+            say "extension $uuid: its own schemas compiled"
+        else
+            say "WARNING: extension $uuid: its own schemas did not compile"
+        fi
+    done
+    glib-compile-schemas "$system_schemas"
+    say "compiled GSettings schemas, with $registered extension schema file(s) registered in /usr/share/glib-2.0/schemas"
+else
+    say "WARNING: glib-compile-schemas is missing; extension settings fall back to defaults"
 fi
 if command -v fc-cache >/dev/null 2>&1; then
     fc-cache -f >/dev/null 2>&1 || true
-fi
-
-# --- shell extensions ------------------------------------------------------
-# Vendored extensions ship their gschema as source, the way
-# extensions.gnome.org packages do, and dpkg never sees it because mkosi.extra
-# is copied in, not installed. Without a compiled copy in the extension's own
-# schemas directory the shell reads every default and the dconf values in
-# /etc/dconf/db/local.d/10-zient-blur are ignored, so blur would be enabled and
-# configured to do nothing.
-if command -v glib-compile-schemas >/dev/null 2>&1; then
-    for ext in "$R"/usr/share/gnome-shell/extensions/*/schemas; do
-        [ -d "$ext" ] || continue
-        set -- "$ext"/*.gschema.xml
-        [ -f "$1" ] || continue
-        glib-compile-schemas "$ext"
-        say "compiled the extension schemas in ${ext#$R}"
-    done
-else
-    say "WARNING: glib-compile-schemas is missing; extension settings fall back to defaults"
 fi
 
 # --- file handlers ---------------------------------------------------------
