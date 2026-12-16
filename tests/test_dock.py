@@ -367,6 +367,25 @@ class TheIconAudit(unittest.TestCase):
         # And the audit says how many names it read and from which theme.
         self.assertIn("icon names read from the ${index.theme} theme on disk", text)
 
+    def test_the_app_info_is_asked_for_in_the_way_this_shell_answers(self):
+        # Run 49745531680 read 258 names off the disk and then logged
+        # "desktop=none icon=none resolved=no" on all 73 applications:
+        # app.app_info is undefined for every Shell.App on GNOME 50, so a correct
+        # index resolved nothing. The dock's mask read the same property, and the
+        # same run logged "no artwork found for org.gnome.Nautilus.desktop, drawn
+        # unmasked" 19 times. One helper, both callers, and the entry on disk is
+        # the answer of last resort.
+        text = self.body
+        self.assertIn("function appInfo(app)", text)
+        self.assertNotIn("const info = app.app_info;", text)
+        self.assertEqual(text.count("const info = appInfo(app);"), 2,
+                         text.count("const info = appInfo(app);"))
+        method = text.index("typeof app.get_app_info === 'function'")
+        prop = text.index("if (app.app_info)", method)
+        disk = text.index("Gio.DesktopAppInfo.new(app.get_id())", prop)
+        self.assertLess(method, prop)
+        self.assertLess(prop, disk)
+
     def test_the_audit_reads_the_names_from_disk_rather_than_asking_the_shell(self):
         # Two spellings of the shell's lookup API answered "none" on GNOME 50 -
         # run 49730943940 logged "theme from none" and "neither St.Settings nor

@@ -110,6 +110,40 @@ function lookupIcon(theme, name, size) {
     return null;
 }
 
+/* The desktop entry behind a Shell.App, by whichever spelling this shell answers.
+ *
+ * Run 49745531680 read 258 icon names off the disk and then logged
+ * "desktop=none icon=none resolved=no" on all 73 applications: app.app_info was
+ * undefined for every one of them on GNOME 50, so the audit could see the theme
+ * and still resolve nothing. The method spelling is tried first, the property
+ * second, and Gio.DesktopAppInfo over the app's own id last - the same desktop
+ * entry, without an API that moves. The dock's mask went through the same
+ * property, and 19 tiles logged "no artwork found ... drawn unmasked" in that
+ * run: one helper, both callers.
+ */
+function appInfo(app) {
+    try {
+        if (typeof app.get_app_info === 'function') {
+            const info = app.get_app_info();
+            if (info)
+                return info;
+        }
+    } catch (error) {
+        /* the property spelling may be the one this shell has */
+    }
+    try {
+        if (app.app_info)
+            return app.app_info;
+    } catch (error) {
+        /* fall through to the entry on disk */
+    }
+    try {
+        return Gio.DesktopAppInfo.new(app.get_id());
+    } catch (error) {
+        return null;
+    }
+}
+
 /* The icon names the session's theme actually carries, read from disk.
  *
  * Two spellings of the shell's lookup API have now answered "none" on GNOME 50 -
@@ -228,7 +262,7 @@ export default class ZientDockExtension extends Extension {
         try {
         for (const app of apps) {
             try {
-                const info = app.app_info;
+                const info = appInfo(app);
                 const gicon = info ? info.get_icon() : null;
                 let name = null;
                 let resolved = false;
@@ -573,7 +607,7 @@ class ZientDock {
     _maskedIcon(app, size) {
         const unmasked = () => app.create_icon_texture(size);
         try {
-            const info = app.app_info;
+            const info = appInfo(app);
             const gicon = info ? info.get_icon() : null;
             if (!gicon)
                 return unmasked();
