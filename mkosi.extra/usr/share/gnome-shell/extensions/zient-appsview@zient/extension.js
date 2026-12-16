@@ -55,8 +55,8 @@ class AppsView extends St.Widget {
             reactive: true,
             can_focus: true,
             visible: false,
-            x_expand: true,
-            y_expand: true,
+            x: 0,
+            y: 0,
         });
         this._open = false;
         this._filter = '';
@@ -334,6 +334,13 @@ class AppsView extends St.Widget {
         this._entry.set_text('');
         this._filter = '';
         this._fill();
+        /* The screen's size, explicitly. An actor added to the shell's uiGroup is
+         * not laid out by anything, so x_expand alone leaves it zero-sized and
+         * the window inside it invisible: run 237's launcher click changed 0.6%
+         * of the screen because there was nothing to draw. */
+        const monitor = Main.layoutManager.primaryMonitor;
+        this.set_position(monitor.x, monitor.y);
+        this.set_size(monitor.width, monitor.height);
         this.visible = true;
         this.grab_key_focus();
         this._entry.grab_key_focus();
