@@ -126,11 +126,59 @@ def edge_fraction(pixels, width, height, box, threshold):
     return 100.0 * edges / max(1, counted)
 
 
+def measure_frame(args):
+    """One frame on its own: what its contents region is actually drawing.
+
+    The published Apps view frame used to be judged only by the duplicate check,
+    and run 259 showed the hole in that: app-grid.png was the bare desktop and it
+    differed from the Files frame by a clock and one dock icon, so the check that
+    caught run 258 stayed quiet about a frame with no Apps view in it. A frame
+    that is published as a surface has to be measured for that surface.
+    """
+    try:
+        width, height, pixels = read_ppm(args.frame)
+    except (OSError, ValueError) as error:
+        print("frame-diff: cannot read the frame: %s" % error, file=sys.stderr)
+        return 2
+    box = args.contents_region or args.region
+    if not box:
+        print("frame-diff: --frame wants --contents-region or --region", file=sys.stderr)
+        return 2
+    try:
+        x0, y0, x1, y1 = [int(value) for value in box.split(",")]
+    except ValueError:
+        print("frame-diff: the region wants x0,y0,x1,y1, not %r" % box, file=sys.stderr)
+        return 2
+    colours = len({pixels[(y * width + x) * 3:(y * width + x) * 3 + 3]
+                   for y in range(max(0, y0), min(height, y1))
+                   for x in range(max(0, x0), min(width, x1))})
+    edges = edge_fraction(pixels, width, height, (x0, y0, x1, y1),
+                          args.edges_threshold)
+    print("frame-diff: %s: %d colours in the contents region, %.1f%% of it is edges"
+          % (args.label, colours, edges))
+    problems = []
+    if args.min_colours is not None and colours < args.min_colours:
+        problems.append("%d distinct colours in the region, wanted at least %d, so the "
+                        "region is not drawing its contents"
+                        % (colours, args.min_colours))
+    if args.edges_min is not None and edges < args.edges_min:
+        problems.append("%.1f%% of the contents region is edges, wanted at least %.1f%%, "
+                        "so the surface is drawing no contents of its own"
+                        % (edges, args.edges_min))
+    if problems:
+        print("frame-diff: FAILED: %s" % "; ".join(problems))
+        return 1
+    print("frame-diff: ok")
+    return 0
+
+
 def main(argv):
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("--before", required=True)
-    parser.add_argument("--after", required=True)
-    parser.add_argument("--region", required=True, help="x0,y0,x1,y1 in pixels")
+    parser.add_argument("--before", help="the frame before the action")
+    parser.add_argument("--after", help="the frame after it")
+    parser.add_argument("--frame",
+                        help="one frame, measured on its own for what its contents region draws")
+    parser.add_argument("--region", help="x0,y0,x1,y1 in pixels")
     parser.add_argument("--label", default="the frame")
     parser.add_argument("--min-colours", type=int,
                         help="distinct colours the after frame must draw in the contents region")
@@ -145,6 +193,25 @@ def main(argv):
     parser.add_argument("--edges-threshold", type=int, default=14,
                         help="luma difference that counts as an edge (default 14)")
     args = parser.parse_args(argv)
+
+    if args.frame:
+        if args.before or args.after:
+            print("frame-diff: --frame measures one frame on its own; drop --before and --after",
+                  file=sys.stderr)
+            return 2
+        if (args.inside_min is not None or args.inside_max is not None
+                or args.outside_min is not None or args.outside_max is not None):
+            print("frame-diff: --frame has nothing to compare, so it takes no inside or "
+                  "outside limits", file=sys.stderr)
+            return 2
+        return measure_frame(args)
+    if not args.before or not args.after:
+        print("frame-diff: two frames need --before and --after; one frame is --frame",
+              file=sys.stderr)
+        return 2
+    if not args.region:
+        print("frame-diff: --region is required for a before and after pair", file=sys.stderr)
+        return 2
 
     try:
         x0, y0, x1, y1 = [int(value) for value in args.region.split(",")]
