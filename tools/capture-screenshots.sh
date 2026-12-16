@@ -576,6 +576,18 @@ while [ "$SECONDS" -lt "$deadline" ]; do
                                         sleep 1
                                         grab_ppm "$menu_after" || true
                                         shot "app-menu.png" 1 1 || true
+                                        # The hovered item, which is the only
+                                        # way to photograph the highlight's
+                                        # colour: the reference's is the system
+                                        # accent at rgb(0,122,255), and ours had
+                                        # never been seen. The point is the
+                                        # button's centre, 40 across and 33 down,
+                                        # which is inside the first item of a
+                                        # menu that opens below it.
+                                        set -- $menu
+                                        pointer_move "$(( $1 + 40 ))" "$(( $2 + 33 ))" >/dev/null || true
+                                        sleep 1
+                                        shot "app-menu-hover.png" 1 1 || true
                                         if [ ! -s "$menu_after" ]; then
                                             say "FAILED: no frame after the app menu click, so the menu cannot be proved"
                                             : > "$OUT_DIR/.click-failed"
