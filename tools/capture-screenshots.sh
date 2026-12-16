@@ -680,15 +680,28 @@ while [ "$SECONDS" -lt "$deadline" ]; do
                                             sleep 3
                                             grab_ppm "$key_after" || true
                                             shot "app-grid-key.png" 1 1 || true
-                                            if [ -s "$key_after" ] && python3 "$HERE/frame-diff.py" \
-                                                    --before "$key_before" --after "$key_after" \
-                                                    --region 379,718,901,784 \
-                                                    --contents-region 260,140,1020,660 \
-                                                    --outside-min 20 --inside-min 8 --min-colours 1200 \
-                                                    --label "the Apps view from Super"; then
-                                                say "the Apps view opened from Super: the overview draws, so the launcher button is what does not act on a click"
-                                            else
-                                                say "the Apps view did not open from Super either: the overview itself does not draw, so the launcher button is not the fault"
+                                            if [ -s "$key_after" ]; then
+                                                # Three outcomes, not two, and the
+                                                # log has to say which one happened.
+                                                # Run 244 changed 80% of the screen
+                                                # and drew 489 colours: the surface
+                                                # opened with nothing in it. That is
+                                                # not "did not open", and the first
+                                                # wording here said it was.
+                                                key_out=$(python3 "$HERE/frame-diff.py" \
+                                                        --before "$key_before" --after "$key_after" \
+                                                        --region 379,718,901,784 \
+                                                        --contents-region 260,140,1020,660 \
+                                                        --outside-min 20 --inside-min 8 --min-colours 1200 \
+                                                        --label "the Apps view from Super" 2>&1) && key_ok=1 || key_ok=0
+                                                printf '%s\n' "$key_out"
+                                                if [ "$key_ok" = 1 ]; then
+                                                    say "the Apps view opened from Super with its contents: the overview draws, so the launcher click is a separate fault"
+                                                elif printf '%s' "$key_out" | grep -q 'distinct colours in the region, wanted'; then
+                                                    say "the Apps view opened from Super and drew no contents: the surface is on screen and its icon area is empty, so the launcher click and the missing tiles are two different faults"
+                                                else
+                                                    say "the Apps view did not open from Super either: nothing on screen changed, so the surface never appeared"
+                                                fi
                                             fi
                                         fi
                                         # No second page to photograph any more:
