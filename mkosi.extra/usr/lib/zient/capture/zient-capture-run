@@ -608,6 +608,15 @@ while [ "$waited" -lt 60 ] && [ ! -f "$SHARE/shot-odd-drawn.done" ]; do
 done
 echo "== odd-drawn photographed after ${waited}s" >> "$SHARE/capture-waits.txt" 2>/dev/null || true
 
+# The journal, before the smoke test rather than after it. The smoke test locks
+# the session, and every run since it was added has stopped there: stage.txt
+# ends at blur-smoke, so the journal stage never ran and the lines it would have
+# carried - including the dock's icon audit - have never been published. Read
+# what the session said while the session is still there to ask.
+stage "journal-early"
+journalctl --user -b --no-pager 2>/dev/null \
+    | grep -iE 'zient-|JS ERROR|ZIENT-' | tail -60 >> "$STAGE"
+
 # The blur smoke test: the four states a compositor effect can break.
 stage "blur-smoke"
 gnome-extensions info blur-my-shell@aunetx 2>&1 | head -2 >> "$STAGE"

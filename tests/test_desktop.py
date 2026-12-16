@@ -275,6 +275,15 @@ class TheWindowBehaviour(unittest.TestCase):
     def test_it_refuses_to_shrink_below_its_minimum(self):
         self.assertIn("window.set_size_request(560, 360)", self.WINDOW)
 
+    def test_the_journal_is_read_before_the_session_is_locked(self):
+        runner = (ROOT / "mkosi.extra/usr/lib/zient/capture/zient-capture-run").read_text(encoding="utf-8")
+        # Every run stops at blur-smoke, so the journal stage after it never ran
+        # and the dock's icon audit was never published.
+        self.assertIn('stage "journal-early"', runner)
+        self.assertLess(runner.index('stage "journal-early"'),
+                        runner.index('stage "blur-smoke"'))
+        self.assertIn("zient-|JS ERROR|ZIENT-", runner)
+
     def test_a_first_run_frame_that_is_the_desktop_frame_is_a_fault(self):
         runner = (ROOT / "mkosi.extra/usr/lib/zient/capture/zient-capture-run").read_text(encoding="utf-8")
         # The activate call's answer is kept, and two identical frames are named
