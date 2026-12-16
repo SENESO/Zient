@@ -104,6 +104,28 @@ def changed_blocks(before, after, width, height):
                 yield left, top
 
 
+def edge_fraction(pixels, width, height, box, threshold):
+    """Percent of the box's pixels that differ sharply from a right or lower neighbour.
+
+    A surface with contents in it has edges; a smooth one - a wallpaper, or a
+    window showing the wallpaper through itself - does not.
+    """
+    x0, y0, x1, y1 = box
+    counted = edges = 0
+    for y in range(max(0, y0), min(height - 1, y1)):
+        row = y * width
+        for x in range(max(0, x0), min(width - 1, x1)):
+            i = (row + x) * 3
+            value = (pixels[i] + pixels[i + 1] + pixels[i + 2]) // 3
+            right = i + 3
+            below = i + width * 3
+            counted += 1
+            if (abs(value - (pixels[right] + pixels[right + 1] + pixels[right + 2]) // 3) > threshold
+                    or abs(value - (pixels[below] + pixels[below + 1] + pixels[below + 2]) // 3) > threshold):
+                edges += 1
+    return 100.0 * edges / max(1, counted)
+
+
 def main(argv):
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--before", required=True)
@@ -118,6 +140,10 @@ def main(argv):
     parser.add_argument("--inside-max", type=float)
     parser.add_argument("--outside-min", type=float)
     parser.add_argument("--outside-max", type=float)
+    parser.add_argument("--edges-min", type=float,
+                        help="percent of the contents region that must be edge pixels")
+    parser.add_argument("--edges-threshold", type=int, default=14,
+                        help="luma difference that counts as an edge (default 14)")
     args = parser.parse_args(argv)
 
     try:
@@ -156,9 +182,11 @@ def main(argv):
     colours = len({after[(y * width + x) * 3:(y * width + x) * 3 + 3]
                    for y in range(max(0, cy0), min(height, cy1))
                    for x in range(max(0, cx0), min(width, cx1))})
+    edges = edge_fraction(after, width, height, (cx0, cy0, cx1, cy1),
+                          args.edges_threshold)
     print("frame-diff: %s: %.1f%% of its own region changed, %.1f%% of the rest, "
-          "%d colours in the contents region"
-          % (args.label, inside_pct, outside_pct, colours))
+          "%d colours in the contents region, %.1f%% of it is edges"
+          % (args.label, inside_pct, outside_pct, colours, edges))
 
     problems = []
     inside_ok = True
@@ -167,6 +195,17 @@ def main(argv):
         problems.append("%d distinct colours in the region, wanted at least %d, so the "
                         "region is not drawing its contents"
                         % (colours, args.min_colours))
+        inside_ok = False
+    if args.edges_min is not None and edges < args.edges_min:
+        # Colours are not a test of contents on this desktop: the wallpaper is
+        # colour-rich and a grid of icons is not. Run 255's Apps view was an
+        # empty window with the wallpaper showing through it and measured
+        # 51,265 colours, while the store window with its icons measured 2,250.
+        # Edges are the difference: 0.6% for a smooth surface, 5.8% for a drawn
+        # one. A window that lets the wallpaper through has no edges of its own.
+        problems.append("%.1f%% of the contents region is edges, wanted at least %.1f%%, "
+                        "so the surface is drawing no contents of its own"
+                        % (edges, args.edges_min))
         inside_ok = False
     if args.inside_min is not None and inside_pct < args.inside_min:
         problems.append("%.1f%% of it changed, wanted at least %.1f%%"
