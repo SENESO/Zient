@@ -271,3 +271,34 @@ class TheDockMasksItsOwnIcons(unittest.TestCase):
         source = self.SOURCE.read_text(encoding="utf-8")
         self.assertIn("drawn unmasked", source)
         self.assertIn("could not mask", source)
+
+class TheIconAudit(unittest.TestCase):
+    """The dock's icon audit has to leave evidence in two places.
+
+    Run 49711855874 reached journal-early before the lock and still published an
+    icons-journal.txt with zero lines, while the dock's other log lines were in
+    the journal: something between enable() and the audit's first line goes
+    missing, and a list that depends on one channel cannot say which. The audit
+    now says when it is scheduled and when it starts, and writes its lines to a
+    file in the capture share as well as to the journal.
+    """
+
+    def setUp(self):
+        self.body = (ROOT / "mkosi.extra/usr/share/gnome-shell/extensions/zient-dock@zient/extension.js"
+                     ).read_text(encoding="utf-8")
+
+    def test_it_says_that_it_was_scheduled_and_that_it_started(self):
+        self.assertIn("zient-icons: audit scheduled", self.body)
+        self.assertIn("zient-icons: audit running", self.body)
+        # Scheduled from enable(), so a missing "scheduled" line means the
+        # extension's own enable did not run, and a scheduled line without a
+        # running one means the timeout never fired.
+        enable = self.body.split("enable() {", 1)[1].split("this._dock = new ZientDock()", 1)[0]
+        self.assertIn("audit scheduled", enable)
+
+    def test_it_writes_the_lines_to_a_file_as_well_as_the_journal(self):
+        self.assertIn("icons-audit.txt", self.body)
+        self.assertIn("GLib.file_set_contents", self.body)
+        self.assertIn("/run/zient-share", self.body)
+        self.assertIn("lines.push(", self.body)
+        self.assertIn("resolved=${resolved ? 'yes' : 'no'}", self.body)

@@ -61,7 +61,9 @@ export default class ZientDockExtension extends Extension {
     enable() {
         /* Once, a moment after the session is up: the lists are for the capture
          * to read, not something a person waits for. */
+        log('zient-icons: audit scheduled');
         GLib.timeout_add(GLib.PRIORITY_DEFAULT, 4000, () => {
+            log('zient-icons: audit running');
             this._auditIcons();
             return GLib.SOURCE_REMOVE;
         });
@@ -467,6 +469,14 @@ class ZientDock {
             return;
         }
         let apps = [];
+        /* The same lines also go to a file, because the journal is not a
+         * reliable channel for them: run 49711855874 reached the journal stage
+         * with journal-early before the lock and still published an
+         * icons-journal.txt with zero lines, while the dock's other log lines
+         * were in the journal all along. A list that has to survive one
+         * consumer's silence is written to the share as well, where the capture
+         * copies it out whether or not the journal carries it. */
+        const lines = [];
         try {
             apps = Shell.AppSystem.get_default().get_installed();
         } catch (error) {
@@ -493,11 +503,24 @@ class ZientDock {
                     name = '(file icon)';
                     resolved = true;
                 }
-                log(`zient-icons: ${app.get_id()} desktop=${info ? info.get_id() : 'none'}` +
+                lines.push(`${app.get_id()} desktop=${info ? info.get_id() : 'none'}` +
                     ` icon=${name || 'none'} resolved=${resolved ? 'yes' : 'no'}`);
+                log(`zient-icons: ${lines[lines.length - 1]}`);
             } catch (error) {
                 log(`zient-icons: ${app.get_id()} audit failed: ${error}`);
             }
+        }
+        try {
+            for (const directory of ['/run/zient-share', GLib.get_home_dir()]) {
+                const path = GLib.build_filenamev([directory, 'icons-audit.txt']);
+                if (GLib.file_test(directory, GLib.FileTest.IS_DIR)) {
+                    GLib.file_set_contents(path, lines.join('\n') + '\n');
+                    log(`zient-icons: wrote ${lines.length} lines to ${path}`);
+                    break;
+                }
+            }
+        } catch (error) {
+            log(`zient-icons: could not write the audit: ${error}`);
         }
     }
 
