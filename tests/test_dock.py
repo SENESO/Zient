@@ -423,3 +423,20 @@ class TheIconAudit(unittest.TestCase):
         audit = text.split("_auditIcons() {", 1)[1].split("_addApp(app) {", 1)[0]
         self.assertIn("index.names.has(candidate)", audit)
         self.assertIn("index.names.size === 0", audit)
+
+    def test_the_plate_loads_the_file_when_the_shell_answers_nothing(self):
+        # Run 49752777790 fixed app_info and the audit resolved 60 of 73 names,
+        # while the dock still logged "no artwork found ... drawn unmasked" seven
+        # times: the names were right and lookupIcon() against the shell's St
+        # theme answered nothing. The files are on disk, so the plate loads one.
+        text = self.body
+        self.assertIn("function iconFileMap()", text)
+        self.assertIn("function iconFileFor(names)", text)
+        self.assertIn("iconFileFor(gicon.get_names())", text)
+        self.assertIn("GdkPixbuf.Pixbuf.new_from_file_at_scale(path, size, size, true)", text)
+        # A line per tile with the file it was drawn from, so the run proves it.
+        self.assertIn("plate from ${source}", text)
+        mask = text.split("_maskedIcon(app, size) {", 1)[1].split("_masked = ", 1)[0]
+        fallback = mask.index("iconFileFor(gicon.get_names())")
+        giveup = mask.index("no artwork found")
+        self.assertLess(fallback, giveup, "the disk has to be tried before giving up")

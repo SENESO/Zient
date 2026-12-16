@@ -689,3 +689,14 @@ class TheLightTrace(unittest.TestCase):
         drawn = body.split("def drawn():", 1)[1].split("GLib.timeout_add", 1)[0]
         self.assertIn("light %d drawn at", drawn)
         self.assertIn("get_allocation()", drawn)
+
+    def test_the_widget_tree_is_dumped_once_drawn(self):
+        # The store frame carries a dark circle with a white X half outside the
+        # window's top-left corner. Our lights draw no glyph at rest, by CSS, and
+        # it appears in no other window's frame, so it is this window's and has to
+        # be named before it is removed. The dump names it.
+        body = (STORE_DIR / "storewindow.py").read_text(encoding="utf-8")
+        self.assertIn("def _widget_tree(window, tag):", body)
+        self.assertIn("store-tree.txt", body)
+        drawn = body.split("def drawn():", 1)[1].split("GLib.timeout_add", 1)[0]
+        self.assertIn("_widget_tree(window,", drawn)

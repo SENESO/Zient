@@ -294,6 +294,72 @@ function writeOverviewTree(tag) {
         log(`zient-overview: ${line}`);
 }
 
+/* The icon files on disk, by name.
+ *
+ * Run 49752777790 fixed app_info and the audit resolved 60 of 73 names, while
+ * the dock still logged "no artwork found ... drawn unmasked" seven times: the
+ * names are right now, and lookupIcon() against the shell's St theme answers
+ * nothing. The audit's answer did not need the shell, and neither does this
+ * one - the files are on disk, so the plate loads the file.
+ */
+let iconFiles = null;
+
+function iconFileMap() {
+    if (iconFiles)
+        return iconFiles;
+    iconFiles = new Map();
+    let theme = 'Adwaita';
+    try {
+        theme = Gio.Settings.new('org.gnome.desktop.interface').get_string('icon-theme') || theme;
+    } catch (error) {
+        /* the default theme is a fine answer when the setting cannot be read */
+    }
+    const walk = (file, depth) => {
+        if (depth > 3)
+            return;
+        let children;
+        try {
+            children = file.enumerate_children('standard::name,standard::type',
+                Gio.FileQueryInfoFlags.NONE, null);
+        } catch (error) {
+            return;
+        }
+        let child;
+        while ((child = children.next_file(null)) !== null) {
+            const name = child.get_name();
+            if (child.get_file_type() === Gio.FileType.DIRECTORY) {
+                walk(file.get_child(name), depth + 1);
+                continue;
+            }
+            if (!name.endsWith('.svg') && !name.endsWith('.png'))
+                continue;
+            const base = name.replace(/\.(svg|png)$/, '');
+            const path = file.get_child(name).get_path();
+            /* The first theme wins, and within it a drawing beats a bitmap: an
+             * SVG scales to the tile without the softness of an upscaled PNG. */
+            const existing = iconFiles.get(base);
+            if (!existing || (existing.endsWith('.png') && path.endsWith('.svg')))
+                iconFiles.set(base, path);
+        }
+        children.close(null);
+    };
+    for (const root of [`/usr/share/icons/${theme}`, '/usr/share/icons/hicolor',
+        '/usr/share/pixmaps'])
+        walk(Gio.File.new_for_path(root), 0);
+    log(`zient-dock: ${iconFiles.size} icon files indexed for the plates`);
+    return iconFiles;
+}
+
+function iconFileFor(names) {
+    const files = iconFileMap();
+    for (const name of names ?? []) {
+        const path = files.get(name);
+        if (path)
+            return path;
+    }
+    return null;
+}
+
 export default class ZientDockExtension extends Extension {
     enable() {
         /* Once, a moment after the session is up: the lists are for the capture
@@ -745,10 +811,28 @@ class ZientDock {
                 const path = gicon.get_file().get_path();
                 pixbuf = GdkPixbuf.Pixbuf.new_from_file_at_scale(path, size, size, true);
             }
+            /* A line per tile with the file it was drawn from, so the run proves
+             * the plate rather than implying it: "plate from <path>" is the
+             * evidence, and a tile that falls through says which names it had. */
+            let source = null;
+            if (!pixbuf && gicon instanceof Gio.ThemedIcon) {
+                const path = iconFileFor(gicon.get_names());
+                if (path) {
+                    try {
+                        pixbuf = GdkPixbuf.Pixbuf.new_from_file_at_scale(path, size, size, true);
+                        source = path;
+                    } catch (error) {
+                        log(`zient-dock: ${path} did not load for ${app.get_id()}: ${error}`);
+                    }
+                }
+            }
             if (!pixbuf) {
-                log(`zient-dock: no artwork found for ${app.get_id()}, drawn unmasked`);
+                const names = gicon instanceof Gio.ThemedIcon ? gicon.get_names().join(',') : 'none';
+                log(`zient-dock: no artwork found for ${app.get_id()} (names ${names}), drawn unmasked`);
                 return unmasked();
             }
+            if (source)
+                log(`zient-dock: ${app.get_id()} plate from ${source}`);
             const cache = GLib.build_filenamev([GLib.get_user_cache_dir(),
                 'zient-dock-plates']);
             GLib.mkdir_with_parents(cache, 0o755);

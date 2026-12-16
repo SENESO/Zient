@@ -479,6 +479,56 @@ def window_size(display, fallback=(1000, 680)):
     return width, height
 
 
+def _widget_tree(window, tag):
+    """Every widget in the window, with its class and where it was put.
+
+    Run 49752777790's store frame carries a dark circle with a white X half
+    outside the window's top-left corner. It is not one of our three lights -
+    our lights draw no glyph at rest, by CSS - and it appears in no other
+    window's frame, so it belongs to this window and has to be named before
+    anything is removed. A dump of the widget tree names it: a widget that is a
+    Gtk.Button with a windowcontrols ancestor, or one whose allocation puts it
+    at that corner, is the answer, and the file is in the share where the
+    capture copies it out.
+    """
+    share = os.environ.get("ZIENT_SHARE", "/run/zient-share")
+    lines = [tag]
+
+    def walk(widget, depth, path):
+        if depth > 8:
+            return
+        try:
+            classes = " ".join(widget.get_css_classes())
+            name = type(widget).__name__
+            alloc = ""
+            if widget.get_mapped():
+                width = widget.get_width()
+                height = widget.get_height()
+                ok, rect = widget.compute_bounds(window)
+                if ok:
+                    alloc = " at=%d,%d %dx%d" % (rect.get_x(), rect.get_y(), width, height)
+                else:
+                    alloc = " %dx%d" % (width, height)
+            lines.append("%s%s[%s]%s" % ("  " * depth, name, classes, alloc))
+        except Exception:
+            return
+        child = widget.get_first_child()
+        while child is not None:
+            walk(child, depth + 1, path)
+            child = child.get_next_sibling()
+
+    try:
+        walk(window, 0, "")
+    except Exception as error:
+        lines.append("could not walk: %s" % error)
+    try:
+        os.makedirs(share, exist_ok=True)
+        with open(os.path.join(share, "store-tree.txt"), "a", encoding="utf-8") as fh:
+            fh.write("\n".join(lines) + "\n\n")
+    except OSError:
+        pass
+
+
 def _trace(message):
     """One line per startup step, on stderr, where the capture opener keeps it.
 
@@ -1269,6 +1319,14 @@ def run(argv=None, catalog_path=None, page=None):
                             allocation.width, allocation.height,
                             light.get_mapped(), light.get_visible(), where))
                     _geometry_note(window, "drawn")
+                    # And the whole widget tree once, so a control nobody can
+                    # account for in a frame can be named from the run's own
+                    # files instead of guessed at.
+                    try:
+                        _widget_tree(window, "store drawn %dx%d" % (
+                            window.get_width(), window.get_height()))
+                    except Exception as error:  # noqa: BLE001 - the trace is the point
+                        _trace("widget tree failed: %r" % error)
                     _ready_marker()
                     return False
 
