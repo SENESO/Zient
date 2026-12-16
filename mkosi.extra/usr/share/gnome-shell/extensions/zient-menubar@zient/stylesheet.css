@@ -111,7 +111,7 @@
   /* 11 of padding each side is 22 between two titles, which is the reference's
      gap. The panel-button class is named because the theme's own padding on it
      was adding to ours: the guest frame measured 32 between Zient and File. */
-  padding: 0 8px;
+  padding: 0 6px;
   margin: 0;
   min-width: 0;
   font-size: 12px;

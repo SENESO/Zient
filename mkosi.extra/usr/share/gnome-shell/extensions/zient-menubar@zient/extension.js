@@ -327,7 +327,11 @@ export default class ZientMenubarExtension extends Extension {
         // frame put the mark at 17 from the screen's edge when the stylesheet
         // asked for 21.
         this._mark.set_style('background-color: transparent; border: none; box-shadow: none; ' +
-            'margin-left: 3px; margin-right: 12px; padding: 0; min-width: 0;');
+            // Run 236 measured the ink 12 wide at 21 - the width and the inset
+            // right - but 44 from the mark to the application's name where the
+            // reference has 22. The panel's own spacing is 8 and the bearings are
+            // about 2, so the margin carries the rest: 0 rather than 12.
+            'margin-left: 3px; margin-right: 0; padding: 0; min-width: 0;');
 
         const path = '/usr/share/pixmaps/zient-mark.svg';
         const icon = new St.Icon({
@@ -532,7 +536,10 @@ export default class ZientMenubarExtension extends Extension {
         // titles, and the stylesheet's rule for it named a class this button
         // never had, so the gaps measured 32 and 27 instead.
         button.set_style('background-color: transparent; border: none; box-shadow: none; ' +
-            'padding: 0 8px; margin: 0; min-width: 0;');
+            // 6, not 8: run 236 measured 26 and 27 between titles with 8, and
+            // the panel's own spacing is 8 with about 2 of bearings, so 6 each
+            // side is the reference's 22.
+            'padding: 0 6px; margin: 0; min-width: 0;');
 
         const label = new St.Label({
             text: name,
