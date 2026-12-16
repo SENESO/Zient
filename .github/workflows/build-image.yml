@@ -361,7 +361,10 @@ jobs:
               # entry, which is the only place it says what it changed and which
               # names in its list were not on the image.
               printf '\n--- the other post-install tools ---\n'
-              grep -E '^(resolving the store catalogue|installing the Colloid|masking the installed|hiding the desktop entries|removed the build tools)' mkosi-build.log || true
+              # say() prints 'zient: <text>', so the invocation lines carry that
+              # prefix and the tool's own python output does not. Run 49720369354
+              # had every entry line and no say line for exactly that reason.
+              grep -E '^zient: (resolving the store catalogue|installing the Colloid|masking the installed|hiding the desktop entries|removed the build tools)' mkosi-build.log || true
               grep -E '^(hidden|overridden:[a-z]*|already|no-such-entry) +' mkosi-build.log || true
               grep -E '^[0-9]+ entries in the list, [0-9]+ changed$' mkosi-build.log || true
             else
