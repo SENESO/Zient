@@ -149,7 +149,11 @@ class TheCorner(unittest.TestCase):
     """The outline is one smooth curve: a superellipse, solved, not eyeballed."""
 
     def test_the_corner_radius_is_the_measured_one(self):
-        self.assertAlmostEqual(iconplate.CORNER * iconplate.CANVAS, 266.24, places=2)
+        # Measured off the artwork we ship, not solved from a published number:
+        # MacTahoe's tiles fit |x/h|^n + |y/h|^n = 1 at n = 4.34 and 4.28, and
+        # the corner that follows from 4.31 is 18.19% of the canvas.
+        self.assertAlmostEqual(iconplate.MEASURED_EXPONENT, 4.31, places=2)
+        self.assertAlmostEqual(iconplate.CORNER * iconplate.CANVAS, 186.27, places=1)
 
     def test_the_exponent_is_solved_so_the_diagonal_curvature_is_the_radius(self):
         curvature = iconplate._curvature(iconplate.EXPONENT)

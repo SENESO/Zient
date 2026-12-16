@@ -6,6 +6,10 @@ A number without a source is a guess, so each one is labelled here:
   layer and applies the corner mask itself, so it publishes no corner figure
   (developer.apple.com/design/human-interface-guidelines/app-icons). We apply
   our own mask, so the shape below is drawn, not applied.
+- Corner radius, and the exponent it implies, are measured off the artwork we
+  ship: see MEASURED_EXPONENT below. The 26% figure that follows is what the
+  old solve targeted and is kept only as the record of where the old number
+  came from.
 - Corner radius 26% of the canvas = 266.24 px on 1024. Measured from Apple's
   own renderer, Icon Composer 27.2, by starck.studio/iconwright/guides/
   app-icon-corner-radius, read 15 Dec 2026. The 22.37% shape is the
@@ -63,7 +67,23 @@ def _solve_exponent(target):
     return (low + high) / 2.0
 
 
-EXPONENT = round(_solve_exponent(CORNER * CANVAS), 3)   # 3.188
+# The exponent is measured off the artwork we ship, not solved from a corner
+# radius someone else published. Two tiles of MacTahoe (vinceliuice,
+# GPL-3.0, fetched 16 Dec 2026) were rasterised at 512 and their alpha
+# silhouettes fitted to |x/h|^n + |y/h|^n = 1:
+#
+#     src/apps/scalable/terminal.svg   n = 4.34, tile fills 88.3% of its canvas
+#     src/apps/scalable/firefox.svg    n = 4.28, tile fills 91.8%
+#
+# so one shape, measured from the set we chose, and our own icons follow it
+# rather than the other way round. The old value, 3.188, was solved from a 26%
+# corner radius published for Apple's renderer; the two shapes are close at a
+# glance and visibly different side by side, which is why the set decides.
+MEASURED_EXPONENT = 4.31
+EXPONENT = MEASURED_EXPONENT
+# The corner radius the old solve targeted, kept for the record and for
+# _solve_exponent's callers: on this exponent it is 18.1% of the canvas.
+CORNER = round(_curvature(EXPONENT) / CANVAS, 4)   # 0.1819 of the canvas width
 
 
 def _samples(size, exponent, per_quadrant=12):

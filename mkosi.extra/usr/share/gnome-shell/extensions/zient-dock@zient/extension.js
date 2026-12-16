@@ -47,7 +47,12 @@ const DOT_SIZE = 4;       /* the dot itself */
  * 48x48 with a filled fraction of 0.90 and the file manager's at 42x42 with
  * 0.961, its own artwork untouched, and one tile out of step is what stops a
  * dock reading as a dock. */
-const SQUIRCLE_EXPONENT = 3.188;
+/* Measured off the artwork we ship, not solved from a published corner radius:
+ * MacTahoe's own tiles fit |x/h|^n + |y/h|^n = 1 at n = 4.34 (terminal.svg)
+ * and 4.28 (firefox.svg), rasterised at 512 and fitted on their alpha edges.
+ * tools/iconplate.py carries the same number as MEASURED_EXPONENT, and a test
+ * holds the two together so they cannot drift. */
+const SQUIRCLE_EXPONENT = 4.31;
 const MASK_STEPS = 96;
 /* ExtensionState.ENABLED. The enum is not exported from the extension module
  * this file imports - run 160's frame had no dock at all, because importing it

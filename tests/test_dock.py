@@ -258,14 +258,17 @@ class TheDockMasksItsOwnIcons(unittest.TestCase):
         self.assertNotIn("const icon = app.create_icon_texture(BASE);", source)
 
     def test_the_plate_is_the_same_shape_as_the_icon_theme_plate(self):
-        import re
+        # One shape, measured from the artwork we ship: the dock's clip and the
+        # masker's plate are the same number, and this is what keeps them so.
+        import importlib.util, re
         source = self.SOURCE.read_text(encoding="utf-8")
         dock = float(re.search(r"SQUIRCLE_EXPONENT = ([\d.]+)", source).group(1))
-        plate = (ROOT / "tools/iconplate.py").read_text(encoding="utf-8")
-        self.assertIn("CORNER * CANVAS", plate)
-        # The value is solved at build time; the dock carries the same number and
-        # this is the test that keeps the two from drifting apart.
-        self.assertEqual(dock, 3.188)
+        spec = importlib.util.spec_from_file_location("iconplate", ROOT / "tools/iconplate.py")
+        plate = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(plate)
+        self.assertEqual(dock, plate.MEASURED_EXPONENT)
+        # Measured off MacTahoe's own tiles, and recorded there with the files.
+        self.assertAlmostEqual(plate.MEASURED_EXPONENT, 4.31, places=2)
 
     def test_an_icon_that_cannot_be_masked_says_so(self):
         source = self.SOURCE.read_text(encoding="utf-8")
