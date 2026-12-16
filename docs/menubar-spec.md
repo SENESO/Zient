@@ -136,11 +136,35 @@ And the panel's first row sits 5 below the panel's top with the highlight fillin
 24 of it, which is where the 24-point row height comes from rather than from the
 text's ink.
 
-**Ours is not captured yet.** No frame we have shows our own menu open, so every
-row above says `not captured` rather than being filled in from the stylesheet's
-intent - the bar's rows were wrong for exactly that reason once already. The next
-capture script run has to open the application menu and photograph it; the
-measurement then goes in this column the same way.
+**Ours, from run 234's `app-menu.png`.** The capture now clicks the application
+menu and photographs it, and the frame-diff proved the click (10.0% of the
+panel's own region changed, 0.0% of the rest of the screen). Ours has two items,
+New Window and Quit, so the rows that need a separator, a disabled item or a
+hovered one have no picture yet and stay `not captured`.
+
+| what | reference (pt) | ours (pt) | verdict |
+| --- | --- | --- | --- |
+| Panel's top edge | 31 from the screen's top, 7 below the bar | 30, so 6 below the bar | passes, 1 out |
+| Panel corner radius | 11.5 to 12 | 20.5 | fails: 9 too round |
+| Panel's own vertical padding | 5 | 5 (87 tall for two 38.5 rows) | passes |
+| Panel width | follows the widest item | 218 for "New Window" | not comparable |
+| Item height (row pitch) | 24 | 38.5 | fails: 14.5 too tall |
+| Highlight inset from the panel's edge | 5 | not captured: nothing was hovered | unmeasured |
+| Highlight colour | rgb(0, 122, 255) | not captured | unmeasured |
+| Text left inset | 16.5 | 18 | passes, 1.5 out |
+| Icon left inset, rows that have one | 19 | no icons in our menus | not applicable |
+| Shortcut's right edge | 18.5 to 19.5 | our items carry no shortcuts | not applicable |
+| Submenu chevron's right edge | 20.5 | our items carry no submenus | not applicable |
+| Separator | 1-point hairline 25 luminance below the fill, 16 in from each edge, in an 11-tall block | not captured: two items, no separator | unmeasured |
+| Enabled item ink | rgb(39, 37, 37) at its darkest | rgb(123, 124, 128) | fails: the shell's dimmed menu ink, not a menu's |
+| Disabled item ink | rgb(186, 176, 177) | not captured | unmeasured |
+| Panel fill | translucent, the backdrop visible through it | rgb(25, 27, 34), opaque to the eye over this wallpaper | unmeasured: one wallpaper, no proof either way |
+
+Two of these are one stylesheet away and two are not. The radius, the row height
+and the ink are the shell theme's `.popup-menu` rules, which we can override the
+same way the bar's were. The ink being 123 rather than near-black is the shell's
+dimmed menu colour; a menu whose text is grey reads as disabled, which is why it
+is in this table rather than in a note.
 
 **Where GTK draws the panel, not us.** The menus that drop from our bar are
 GNOME Shell popup menus (St widgets with the shell theme's `.popup-menu`
