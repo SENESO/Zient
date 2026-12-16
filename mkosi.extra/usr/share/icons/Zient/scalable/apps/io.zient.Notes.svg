@@ -19,6 +19,21 @@
     <stop offset="0.42" stop-color="#FFDE5C"/>
     <stop offset="1" stop-color="#E8B81B"/>
   </linearGradient>
+  <linearGradient id="obj-body" x1="0" y1="0" x2="0.25" y2="1">
+    <stop offset="0" stop-color="#6E767F"/>
+    <stop offset="0.5" stop-color="#4A5058"/>
+    <stop offset="1" stop-color="#2C3137"/>
+  </linearGradient>
+  <linearGradient id="obj-cardboard" x1="0" y1="0" x2="0.2" y2="1">
+    <stop offset="0" stop-color="#D8B183"/>
+    <stop offset="0.55" stop-color="#B98A5A"/>
+    <stop offset="1" stop-color="#8E6540"/>
+  </linearGradient>
+  <linearGradient id="obj-tile" x1="0" y1="0" x2="0.15" y2="1">
+    <stop offset="0" stop-color="#FFFFFF"/>
+    <stop offset="0.55" stop-color="#E7EAEE"/>
+    <stop offset="1" stop-color="#BFC6CF"/>
+  </linearGradient>
   <linearGradient id="obj-metal" x1="0" y1="0" x2="0.2" y2="1">
     <stop offset="0" stop-color="#F2F5F8"/>
     <stop offset="0.45" stop-color="#C2CAD3"/>

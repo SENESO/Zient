@@ -1,1 +1,60 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024"><title>io.zient.Update</title><defs><linearGradient id="plate-io-zient-Update" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#D47346"/><stop offset="1" stop-color="#B6542B"/></linearGradient></defs><g transform="translate(64.00,64.00)"><path d="M896.000,448.000 C896.000,514.136 895.491,602.923 894.463,646.407 C893.435,689.891 891.902,691.123 889.830,708.901 C887.759,726.680 885.181,739.977 882.034,753.080 C878.888,766.183 875.227,777.145 870.951,787.521 C866.676,797.896 861.871,806.916 856.380,815.330 C850.889,823.745 844.848,831.165 838.007,838.007 C831.165,844.848 823.745,850.889 815.330,856.380 C806.916,861.871 797.896,866.676 787.521,870.951 C777.145,875.227 766.183,878.888 753.080,882.034 C739.977,885.181 726.680,887.759 708.901,889.830 C691.123,891.902 689.891,893.435 646.407,894.463 C602.923,895.491 514.136,896.000 448.000,896.000 C381.864,896.000 293.077,895.491 249.593,894.463 C206.109,893.435 204.877,891.902 187.099,889.830 C169.320,887.759 156.023,885.181 142.920,882.034 C129.817,878.888 118.855,875.227 108.479,870.951 C98.104,866.676 89.084,861.871 80.670,856.380 C72.255,850.889 64.835,844.848 57.993,838.007 C51.152,831.165 45.111,823.745 39.620,815.330 C34.129,806.916 29.324,797.896 25.049,787.521 C20.773,777.145 17.112,766.183 13.966,753.080 C10.819,739.977 8.241,726.680 6.170,708.901 C4.098,691.123 2.565,689.891 1.537,646.407 C0.509,602.923 0.000,514.136 0.000,448.000 C0.000,381.865 0.509,293.077 1.537,249.593 C2.565,206.109 4.098,204.877 6.170,187.099 C8.241,169.320 10.819,156.023 13.966,142.920 C17.112,129.817 20.773,118.855 25.049,108.479 C29.324,98.104 34.129,89.084 39.620,80.670 C45.111,72.255 51.152,64.835 57.993,57.993 C64.835,51.152 72.255,45.111 80.670,39.620 C89.084,34.129 98.104,29.324 108.479,25.049 C118.855,20.773 129.817,17.112 142.920,13.966 C156.023,10.819 169.320,8.241 187.099,6.170 C204.877,4.098 206.109,2.565 249.593,1.537 C293.076,0.509 381.864,0.000 448.000,0.000 C514.135,-0.000 602.923,0.509 646.407,1.537 C689.891,2.565 691.123,4.098 708.901,6.170 C726.680,8.241 739.977,10.819 753.080,13.966 C766.183,17.112 777.145,20.773 787.521,25.049 C797.896,29.324 806.916,34.129 815.330,39.620 C823.745,45.111 831.165,51.152 838.007,57.993 C844.848,64.835 850.889,72.255 856.380,80.670 C861.871,89.084 866.676,98.104 870.951,108.479 C875.227,118.855 878.888,129.817 882.034,142.920 C885.181,156.023 887.759,169.320 889.830,187.099 C891.902,204.877 893.435,206.109 894.463,249.593 C895.491,293.077 896.000,381.864 896.000,448.000 Z" fill="url(#plate-io-zient-Update)"/></g><g transform="translate(136.53,136.53) scale(2.933333)" fill="#FFFFFF"><path d="M224,48V96a8,8,0,0,1-8,8H168a8,8,0,0,1-5.66-13.66L180.65,72a79.48,79.48,0,0,0-54.72-22.09h-.45A79.52,79.52,0,0,0,69.59,72.71,8,8,0,0,1,58.41,61.27,96,96,0,0,1,192,60.7l18.36-18.36A8,8,0,0,1,224,48ZM186.41,183.29A80,80,0,0,1,75.35,184l18.31-18.31A8,8,0,0,0,88,152H40a8,8,0,0,0-8,8v48a8,8,0,0,0,13.66,5.66L64,195.3a95.42,95.42,0,0,0,66,26.76h.53a95.36,95.36,0,0,0,67.07-27.33,8,8,0,0,0-11.18-11.44Z"/></g></svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024"><title>io.zient.Update</title><defs>
+  <linearGradient id="obj-paper" x1="0" y1="0" x2="0.25" y2="1">
+    <stop offset="0" stop-color="#FFFFFF"/>
+    <stop offset="0.62" stop-color="#FBFBF9"/>
+    <stop offset="1" stop-color="#EDEBE4"/>
+  </linearGradient>
+  <linearGradient id="obj-leather" x1="0" y1="0" x2="0.3" y2="1">
+    <stop offset="0" stop-color="#B27A3A"/>
+    <stop offset="0.42" stop-color="#7E4E22"/>
+    <stop offset="1" stop-color="#4A2C10"/>
+  </linearGradient>
+  <linearGradient id="obj-pencil" x1="0" y1="0" x2="0.1" y2="1">
+    <stop offset="0" stop-color="#FFDE7A"/>
+    <stop offset="0.4" stop-color="#F5C64F"/>
+    <stop offset="1" stop-color="#C99427"/>
+  </linearGradient>
+  <linearGradient id="obj-binding" x1="0" y1="0" x2="0.1" y2="1">
+    <stop offset="0" stop-color="#FFE98C"/>
+    <stop offset="0.42" stop-color="#FFDE5C"/>
+    <stop offset="1" stop-color="#E8B81B"/>
+  </linearGradient>
+  <linearGradient id="obj-body" x1="0" y1="0" x2="0.25" y2="1">
+    <stop offset="0" stop-color="#6E767F"/>
+    <stop offset="0.5" stop-color="#4A5058"/>
+    <stop offset="1" stop-color="#2C3137"/>
+  </linearGradient>
+  <linearGradient id="obj-cardboard" x1="0" y1="0" x2="0.2" y2="1">
+    <stop offset="0" stop-color="#D8B183"/>
+    <stop offset="0.55" stop-color="#B98A5A"/>
+    <stop offset="1" stop-color="#8E6540"/>
+  </linearGradient>
+  <linearGradient id="obj-tile" x1="0" y1="0" x2="0.15" y2="1">
+    <stop offset="0" stop-color="#FFFFFF"/>
+    <stop offset="0.55" stop-color="#E7EAEE"/>
+    <stop offset="1" stop-color="#BFC6CF"/>
+  </linearGradient>
+  <linearGradient id="obj-metal" x1="0" y1="0" x2="0.2" y2="1">
+    <stop offset="0" stop-color="#F2F5F8"/>
+    <stop offset="0.45" stop-color="#C2CAD3"/>
+    <stop offset="1" stop-color="#8E979F"/>
+  </linearGradient>
+  <filter id="obj-drop" x="-30%" y="-30%" width="180%" height="180%">
+    <feGaussianBlur in="SourceAlpha" stdDeviation="18" result="blur"/>
+    <feOffset in="blur" dx="8" dy="20" result="off"/>
+    <feComponentTransfer in="off" result="shade">
+      <feFuncA type="linear" slope="0.42"/>
+    </feComponentTransfer>
+    <feMerge><feMergeNode in="shade"/><feMergeNode in="SourceGraphic"/></feMerge>
+  </filter>
+  <filter id="obj-sheen" x="-25%" y="-25%" width="150%" height="150%">
+    <feGaussianBlur in="SourceAlpha" stdDeviation="4" result="blur"/>
+    <feSpecularLighting in="blur" surfaceScale="3" specularConstant="1.0"
+                        specularExponent="42" lighting-color="#FFF6E4" result="spec">
+      <fePointLight x="200" y="120" z="200"/>
+    </feSpecularLighting>
+    <feComposite in="spec" in2="SourceAlpha" operator="in" result="specclip"/>
+    <feComposite in="SourceGraphic" in2="specclip" operator="arithmetic"
+                 k1="0" k2="1" k3="0.45" k4="0"/>
+  </filter>
+</defs><g filter="url(#obj-drop)"><path d="M512,196 A316,316 0 1 1 300,286" stroke="url(#obj-metal)" stroke-width="112" stroke-linecap="round" fill="none"/></g><path d="M512,196 A316,316 0 1 1 300,286" stroke="#FFFFFF" stroke-width="22" stroke-linecap="round" fill="none" opacity="0.35"/><path d="M214,236 L336,214 L330,346 Z" fill="#4C525A"/><circle cx="512" cy="512" r="150" fill="#EFF1F4"/><circle cx="512" cy="512" r="150" fill="#000000" opacity="0.05"/><path d="M512,432 L512,584 M452,532 L512,592 L572,532" stroke="#3E6FB8" stroke-width="34" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>

@@ -63,3 +63,26 @@ Ten files, ten entries, all fetched 16 December 2026 and mapped in
 masked into our plate even when their entry is NoDisplay. An application whose
 artwork becomes MacTahoe's own plate must leave that list in the same commit, or
 the masker plates a plate. io.zient.Shot left it here.
+
+## The drawn objects, with their parents and their numbers
+
+Every icon below is the object itself, on the canvas, no plate. The numbers are
+fractions of the 1024 canvas, checked by `tools/appobjects.py check_fit()` at
+build time.
+
+| our app | macOS parent | measured? | extent w x h | margins l / t / r / b | optical centre |
+| --- | --- | --- | --- | --- | --- |
+| io.zient.Notes | Notes | **yes**, Apple Notes (macOS), 380 px: 0.845 x 0.982, margins 0.079 / 0.005 / 0.076 / 0.013 | 0.845 x 0.982 | 0.079 / 0.005 / 0.076 / 0.013 | 0.5015, 0.4960 |
+| io.zient.Preview | Preview | no - drawn to Preview's own shape (print plus loupe), proportions ours | 0.883 x 0.926 | 0.059 / 0.039 / 0.059 / 0.035 | 0.500, 0.500 |
+| io.zient.Phone | none; FaceTime is nearest, and it is a green plate with a device glyph, which is iOS lineage | no | 0.805 x 0.805 | 0.098 / 0.098 / 0.098 / 0.098 | 0.500, 0.500 |
+| io.zient.Files | Installer: an open box with the package inside | no - composition followed from the description, not measured | 0.727 x 0.641 | 0.137 / 0.322 / 0.137 / 0.037 | 0.500, 0.500 |
+| io.zient.Backup | Time Machine: a clock with an arrow around it | no | 0.656 x 0.684 | 0.172 / 0.172 / 0.172 / 0.145 | 0.500, 0.500 |
+| io.zient.Update | none as an app icon - macOS updates through System Settings and the App Store | no | 0.656 x 0.668 | 0.172 / 0.172 / 0.172 / 0.160 | 0.500, 0.500 |
+| io.zient.Launcher | Spotlight, which is a menu and not an app icon | no | 0.795 x 0.795 | 0.107 / 0.107 / 0.107 / 0.107 | 0.500, 0.500 |
+| io.zient.Shot | MacTahoe carries it: accessories-screenshot.svg, shipped unmodified | n/a | - | - | - |
+| io.zient.Store | App Store: a plate with a white composition | plate stays; not yet redrawn | - | - | - |
+| io.zient.Launchpad | no parent icon measured; the shell draws its own tile, which stays a plate | no | - | - | - |
+
+The `measured?` column is the honest one: only Notes has a parent whose numbers
+came off the artwork. The rest are drawn to their own proportions, and the rows
+say so rather than implying a measurement that does not exist.

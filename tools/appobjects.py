@@ -146,6 +146,21 @@ DEFS = """
     <stop offset="0.42" stop-color="#FFDE5C"/>
     <stop offset="1" stop-color="#E8B81B"/>
   </linearGradient>
+  <linearGradient id="obj-body" x1="0" y1="0" x2="0.25" y2="1">
+    <stop offset="0" stop-color="#6E767F"/>
+    <stop offset="0.5" stop-color="#4A5058"/>
+    <stop offset="1" stop-color="#2C3137"/>
+  </linearGradient>
+  <linearGradient id="obj-cardboard" x1="0" y1="0" x2="0.2" y2="1">
+    <stop offset="0" stop-color="#D8B183"/>
+    <stop offset="0.55" stop-color="#B98A5A"/>
+    <stop offset="1" stop-color="#8E6540"/>
+  </linearGradient>
+  <linearGradient id="obj-tile" x1="0" y1="0" x2="0.15" y2="1">
+    <stop offset="0" stop-color="#FFFFFF"/>
+    <stop offset="0.55" stop-color="#E7EAEE"/>
+    <stop offset="1" stop-color="#BFC6CF"/>
+  </linearGradient>
   <linearGradient id="obj-metal" x1="0" y1="0" x2="0.2" y2="1">
     <stop offset="0" stop-color="#F2F5F8"/>
     <stop offset="0.45" stop-color="#C2CAD3"/>
@@ -281,13 +296,247 @@ def check_fit(name, bbox=None, plate=False):
     }
 
 
-# What is drawn as an object today. Declared last, after every body, so the
-# binding cannot point at a body that was since rewritten.
-OBJECTS = {
-    "io.zient.Notes": notes,
+def preview():
+    """Preview: a photo print with a magnifier over it. macOS parent: Preview.
+
+    No measured parent yet (Wikipedia rate-limited the icon lookups), so the
+    proportions follow the print-with-a-loupe that Preview has carried since
+    Big Sur: a print at a slight angle, a white border, sky over a hill, and a
+    steel-rimmed loupe with real glass over its lower right corner.
+    """
+    parts = []
+    parts.append('<g transform="translate(512,512) rotate(-7) translate(-512,-512)">')
+    parts.append('<g filter="url(#obj-drop)">')
+    parts.append('<rect x="86" y="128" width="700" height="760" rx="26" fill="#FFFFFF"/>')
+    parts.append('</g>')
+    parts.append('<rect x="130" y="172" width="612" height="672" rx="12" fill="#8CC7EA"/>')
+    parts.append('<rect x="130" y="560" width="612" height="284" rx="12" fill="#5FAE72"/>')
+    parts.append('<path d="M130,600 C260,520 380,660 520,596 C620,548 680,620 742,588 '
+                 'L742,844 L130,844 Z" fill="#3E8B58"/>')
+    parts.append('<circle cx="600" cy="300" r="62" fill="#FFF3BE"/>')
+    parts.append('</g>')
+    # The loupe: a steel rim, glass with a tint and a specular streak, a handle.
+    parts.append('<g>')
+    parts.append('<circle cx="646" cy="700" r="196" fill="#000000" opacity="0.20" '
+                 'transform="translate(10,14)"/>')
+    parts.append('<circle cx="646" cy="700" r="196" fill="url(#obj-metal)"/>')
+    parts.append('<circle cx="646" cy="700" r="162" fill="#BFE0F2"/>')
+    parts.append('<circle cx="646" cy="700" r="162" fill="#FFFFFF" opacity="0.30"/>')
+    parts.append('<path d="M580,626 A92,92 0 0 1 682,596" stroke="#FFFFFF" stroke-width="22" '
+                 'stroke-linecap="round" fill="none" opacity="0.9"/>')
+    parts.append('<path d="M786,840 L906,960" stroke="url(#obj-metal)" stroke-width="72" '
+                 'stroke-linecap="round"/>')
+    parts.append('</g>')
+    return "".join(parts)
+
+
+def phone():
+    """Phone: a receiver. No macOS parent - macOS has no Phone app.
+
+    FaceTime is the nearest, and it is a green plate with a white device glyph;
+    a handset is iOS lineage, and the inventory row says so rather than implying
+    a Mac parent. Drawn bare, in graphite rather than metal: an arc for the
+    waist, a flattened cup at each end turned to follow the arc, the mouth end
+    larger than the ear end, and a grille in each - the silhouette that survives
+    32 px where two round lobes read as a bone and a metal tube reads as a pipe.
+    """
+    parts = []
+    parts.append('<g filter="url(#obj-drop)">')
+    parts.append('<path d="M330,694 C330,472 472,330 694,330" stroke="url(#obj-body)" '
+                 'stroke-width="146" stroke-linecap="round" fill="none"/>')
+    parts.append('</g>')
+    # The two cups, flattened and turned with the arc; the mouth end is larger.
+    parts.append('<g transform="rotate(45 330 694)">')
+    parts.append('<rect x="176" y="596" width="308" height="196" rx="86" fill="url(#obj-body)"/>')
+    parts.append('<rect x="212" y="628" width="236" height="132" rx="60" fill="#22262B" '
+                 'opacity="0.85"/>')
+    parts.append('</g>')
+    parts.append('<g transform="rotate(45 694 330)">')
+    parts.append('<rect x="566" y="254" width="256" height="152" rx="70" fill="url(#obj-body)"/>')
+    parts.append('<rect x="598" y="282" width="192" height="96" rx="46" fill="#22262B" '
+                 'opacity="0.85"/>')
+    parts.append('</g>')
+    # The lit edge along the top of the waist.
+    parts.append('<path d="M356,650 C380,486 486,380 650,356" stroke="#FFFFFF" '
+                 'stroke-width="18" stroke-linecap="round" fill="none" opacity="0.35"/>')
+    return "".join(parts)
+
+
+def files():
+    """Install a file: an open box with the package inside. macOS parent: Installer."""
+    parts = []
+    # The open flaps, laid back.
+    parts.append('<path d="M150,470 L420,372 L420,506 L150,604 Z" fill="#D9BE96"/>')
+    parts.append('<path d="M874,470 L604,372 L604,506 L874,604 Z" fill="#C9AC82"/>')
+    # The package inside, standing up, with a small mark on its face.
+    parts.append('<rect x="372" y="330" width="280" height="270" rx="16" fill="#F7F4EF"/>')
+    parts.append('<rect x="372" y="330" width="280" height="58" rx="16" fill="#E6E1D8"/>')
+    parts.append('<rect x="466" y="404" width="92" height="92" rx="18" fill="#6C63C7"/>')
+    parts.append('<path d="M490,432 L534,432 M512,410 L512,454" stroke="#FFFFFF" '
+                 'stroke-width="13" stroke-linecap="round"/>')
+    # The box, in front, lit from the left.
+    parts.append('<g filter="url(#obj-drop)">')
+    parts.append('<path d="M168,596 L512,672 L856,596 L856,900 L512,976 L168,900 Z" '
+                 'fill="url(#obj-cardboard)"/>')
+    parts.append('</g>')
+    parts.append('<path d="M168,596 L512,672 L512,976 L168,900 Z" fill="#D3A876"/>')
+    parts.append('<path d="M512,672 L856,596 L856,900 L512,976 Z" fill="#A97C4F"/>')
+    parts.append('<path d="M168,596 L512,520 L856,596 L512,672 Z" fill="#E4BE92"/>')
+    parts.append('<rect x="466" y="672" width="92" height="304" fill="#8E6540" opacity="0.45"/>')
+    return "".join(parts)
+
+
+def backup():
+    """Backup: a clock with an arrow around it. macOS parent: Time Machine."""
+    parts = []
+    parts.append('<g filter="url(#obj-drop)">')
+    parts.append('<circle cx="512" cy="540" r="336" fill="url(#obj-metal)"/>')
+    parts.append('</g>')
+    parts.append('<circle cx="512" cy="540" r="286" fill="#FBFBF9"/>')
+    parts.append('<circle cx="512" cy="540" r="286" fill="#000000" opacity="0.04"/>')
+    # Hour marks, then the two hands, then the arrow that makes it Time Machine.
+    for index in range(12):
+        import math
+        angle = index * math.pi / 6.0
+        x1 = 512 + 232 * math.sin(angle); y1 = 540 - 232 * math.cos(angle)
+        x2 = 512 + 258 * math.sin(angle); y2 = 540 - 258 * math.cos(angle)
+        parts.append('<path d="M%.1f,%.1f L%.1f,%.1f" stroke="#5A6068" stroke-width="18" '
+                     'stroke-linecap="round"/>' % (x1, y1, x2, y2))
+    parts.append('<path d="M512,540 L512,392" stroke="#2E3238" stroke-width="26" '
+                 'stroke-linecap="round"/>')
+    parts.append('<path d="M512,540 L636,600" stroke="#2E3238" stroke-width="26" '
+                 'stroke-linecap="round"/>')
+    parts.append('<circle cx="512" cy="540" r="26" fill="#2E3238"/>')
+    parts.append('<path d="M300,240 A300,300 0 0 0 200,420" stroke="#6C63C7" stroke-width="34" '
+                 'stroke-linecap="round" fill="none"/>')
+    parts.append('<path d="M300,240 l-96,26 l22,-98 Z" fill="#6C63C7"/>')
+    return "".join(parts)
+
+
+def update():
+    """Update: a circular arrow. No macOS parent as an app icon.
+
+    macOS updates through System Settings and the App Store; there is no
+    Software Update app icon to follow, so this row says so. Drawn as a metal
+    ring with a gap and an arrow head, lit from the top left.
+    """
+    parts = []
+    parts.append('<g filter="url(#obj-drop)">')
+    parts.append('<path d="M512,196 A316,316 0 1 1 300,286" stroke="url(#obj-metal)" '
+                 'stroke-width="112" stroke-linecap="round" fill="none"/>')
+    parts.append('</g>')
+    parts.append('<path d="M512,196 A316,316 0 1 1 300,286" stroke="#FFFFFF" '
+                 'stroke-width="22" stroke-linecap="round" fill="none" opacity="0.35"/>')
+    parts.append('<path d="M214,236 L336,214 L330,346 Z" fill="#4C525A"/>')
+    parts.append('<circle cx="512" cy="512" r="150" fill="#EFF1F4"/>')
+    parts.append('<circle cx="512" cy="512" r="150" fill="#000000" opacity="0.05"/>')
+    parts.append('<path d="M512,432 L512,584 M452,532 L512,592 L572,532" stroke="#3E6FB8" '
+                 'stroke-width="34" stroke-linecap="round" stroke-linejoin="round" fill="none"/>')
+    return "".join(parts)
+
+
+def launcher():
+    """Search: a magnifier. macOS parent: Spotlight, which is a menu, not an app.
+
+    The parent is Spotlight's magnifier rather than an app icon, and the row
+    says so. Glass with a tint, a steel rim, a lit streak.
+    """
+    parts = []
+    parts.append('<g filter="url(#obj-drop)">')
+    parts.append('<circle cx="470" cy="470" r="330" fill="url(#obj-metal)"/>')
+    parts.append('</g>')
+    parts.append('<circle cx="470" cy="470" r="272" fill="#CFE4F2"/>')
+    parts.append('<circle cx="470" cy="470" r="272" fill="#FFFFFF" opacity="0.35"/>')
+    parts.append('<path d="M352,368 A150,150 0 0 1 500,300" stroke="#FFFFFF" stroke-width="30" '
+                 'stroke-linecap="round" fill="none" opacity="0.9"/>')
+    parts.append('<path d="M690,690 L896,896" stroke="url(#obj-metal)" stroke-width="120" '
+                 'stroke-linecap="round"/>')
+    return "".join(parts)
+
+
+def launchpad_unused():
+    """Launchpad: nine tiles. No macOS parent icon measured.
+
+    macOS Launchpad is a shell surface rather than an application with a shipped
+    icon, so this row says there is no measured parent; it follows the shell's
+    own Launchpad tile: a grid of nine rounded squares, lit from the top left.
+    """
+    parts = []
+    parts.append('<g filter="url(#obj-drop)">')
+    for row in range(3):
+        for col in range(3):
+            x = 150 + col * 250
+            y = 150 + row * 250
+            parts.append('<rect x="%d" y="%d" width="200" height="200" rx="52" '
+                         'fill="url(#obj-tile)"/>' % (x, y))
+    parts.append('</g>')
+    for row in range(3):
+        for col in range(3):
+            x = 150 + col * 250
+            y = 150 + row * 250
+            parts.append('<rect x="%d" y="%d" width="200" height="26" rx="13" '
+                         'fill="#FFFFFF" opacity="0.55"/>' % (x + 10, y + 14))
+    return "".join(parts)
+
+
+# Every bare object's silhouette on the 1024 canvas. Measured off the macOS
+# parent where one could be measured; where it could not, the row in
+# docs/icons-inventory.md says so and these numbers are our choice, stated.
+BBOX = {
+    "io.zient.Notes": (80.9, 5.1, 80.9 + 865.3, 5.1 + 1005.6),
+    "io.zient.Preview": (60.0, 40.0, 964.0, 988.0),
+    "io.zient.Phone": (100.0, 100.0, 924.0, 924.0),
+    "io.zient.Files": (140.0, 330.0, 884.0, 986.0),
+    "io.zient.Backup": (176.0, 176.0, 848.0, 876.0),
+    "io.zient.Update": (176.0, 176.0, 848.0, 860.0),
+    "io.zient.Launcher": (110.0, 110.0, 924.0, 924.0),
 }
 
-# Preview, Shot, Phone, Store and Files have no body here yet: the flat drawings
-# they had were rejected, and each is drawn next against its own macOS parent,
-# bare, with its own recorded silhouette. The theme keeps their glyph icons until
-# then, which is honest about what has been measured and what has not.
+SAFE = 2.0 ** (-1.0 / 5.0)
+BARE_MARGIN = 0.004
+
+
+def check_fit(name, bbox=None, plate=False):
+    """Raise unless an object's silhouette sits inside what it is allowed to fill."""
+    bbox = bbox or BBOX.get(name)
+    if bbox is None:
+        raise ValueError("%s: no silhouette recorded, so its fit cannot be checked" % name)
+    if plate:
+        side = 1024 * 0.875
+        origin = (1024 - side) / 2.0
+        limit = side * SAFE
+        safe_origin = (1024 - limit) / 2.0
+        where = "its plate"
+    else:
+        origin = 0.0
+        safe_origin = 1024 * BARE_MARGIN
+        where = "the canvas"
+    x0, y0, x1, y1 = bbox
+    problems = []
+    if x0 < safe_origin:
+        problems.append("left margin %.1f px, needs %.1f" % (x0 - origin, safe_origin - origin))
+    if y0 < safe_origin:
+        problems.append("top margin %.1f px, needs %.1f" % (y0 - origin, safe_origin - origin))
+    if x1 > 1024 - safe_origin:
+        problems.append("right margin %.1f px, needs %.1f" % (1024 - origin - x1, safe_origin - origin))
+    if y1 > 1024 - safe_origin:
+        problems.append("bottom margin %.1f px, needs %.1f" % (1024 - origin - y1, safe_origin - origin))
+    if problems:
+        raise ValueError("%s does not fit %s: %s" % (name, where, "; ".join(problems)))
+    return {
+        "extent_w": (x1 - x0) / 1024,
+        "extent_h": (y1 - y0) / 1024,
+        "margins": (x0 / 1024, y0 / 1024, (1024 - x1) / 1024, (1024 - y1) / 1024),
+        "optical_centre": ((x0 + x1) / 2.0 / 1024, (y0 + y1) / 2.0 / 1024),
+    }
+
+
+OBJECTS = {
+    "io.zient.Notes": notes,
+    "io.zient.Preview": preview,
+    "io.zient.Phone": phone,
+    "io.zient.Files": files,
+    "io.zient.Backup": backup,
+    "io.zient.Update": update,
+    "io.zient.Launcher": launcher,
+}
