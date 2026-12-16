@@ -33,6 +33,7 @@ flat glyph and does not ship.
 | 9 | Third-party artwork is never recoloured or redrawn; it is masked only | our own rule from the icon work: a program's own identity is not ours to change | the masker keeps a program's artwork and applies the plate only | done, unphotographed | a third-party tile at 4x beside its original file |
 | 10 | Every entry the desktop shows resolves a real icon, not a fallback | measured on run 194's app grid: some tiles carry a plate and real artwork, others fall back to a symbolic glyph, and a fallback that happens to sit on a plate cannot be told from a set member by eye | the masker covered only the store's catalogue, so anything not in it kept the inherited theme's icon. It now masks every installed application's Icon= too, and names the desktop file for anything with no artwork. The dock writes every installed application to the journal with its icon name and whether it resolved: that is the two lists, from the machine | built, unphotographed | app-grid.png beside the journal's zient-icons lines, resolved against fallback |
 | 11 | One application is one tile | measured on the same frame: two entries both labelled KDE Conn..., both carrying the same artwork | two desktop files for one application are both visible, which is a packaging fault rather than a theme one; the audit names both files and the icon each asks for, and which of the three places - the Icon= line, the theme's index, or the masker's cache - maps the wrong key | unverified | the journal's zient-icons lines, then the grid with one entry |
+| 12 | An app folder is a tile holding a small grid of the apps inside it, not a different kind of object | reference: a macOS Launchpad folder is a rounded tile with a grid of the apps inside, and GNOME Shell draws the same idea - its app grid draws a 3x3 preview of the folder's contents | the shell draws it; we do not. A folder holding one app shows that app in the first cell, top-left, which reads as a shrunk glyph but is the preview working. Measured on run 49706947612's app-grid.png | done | app-grid.png at 4x on the Utilities tile |
 
 ## Who draws what
 
@@ -49,3 +50,11 @@ rest of the inherited set. They are not ours to draw and not a third party's
 artwork either: they are placeholders that came with the desktop, and they are
 what makes our dock look like a Linux dock. Replacing them is the work in
 `docs/icons-candidates.md`.
+
+## Wish list
+
+- A folder holding fewer than nine apps should centre the cells it uses rather
+  than fill from the top-left. That is a layout change inside GNOME Shell's own
+  app grid, not an icon, and it is not work for tonight: the shell draws the
+  preview, and the only lever the theme has is the folder icon itself, which
+  would replace the picture everywhere in the system rather than in that tile.
