@@ -265,7 +265,13 @@ function overviewTree() {
      * kept out - is answered by what the shell offers the grid, with should_show
      * beside it, since the grid filters on exactly that. */
     try {
-        const all = Shell.AppSystem.get_default().get_all();
+        /* get_installed, not get_all: this shell has no get_all, and run 233's
+         * dump answered "get_all is not a function" instead of listing the
+         * apps. get_installed is what the app grid itself builds from. */
+        const appSystem = Shell.AppSystem.get_default();
+        const all = typeof appSystem.get_installed === 'function'
+            ? appSystem.get_installed()
+            : appSystem.get_all();
         const shown = all.filter(app => {
             try {
                 return app.should_show();
