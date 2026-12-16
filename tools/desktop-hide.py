@@ -79,6 +79,19 @@ def main(argv):
         return 1
     results = {}
     for name, reason in wanted(pathlib.Path(options.list)):
+        # A name with a glob in it is expanded against the image, so a rule like
+        # "*-panel.desktop" covers every Settings panel the packages ship, present
+        # and future, without a list that goes stale the moment one is added.
+        if any(character in name for character in "*?["):
+            matches = sorted(path.stem for path in directory.glob(name))
+            if not matches:
+                results.setdefault("no-match", []).append(name)
+                print("%-16s %s%s" % ("no-match", name, ("  (%s)" % reason) if reason else ""))
+            for stem in matches:
+                result = hide(directory / (stem + ".desktop"), options.dry_run)
+                results.setdefault(result, []).append(stem)
+                print("%-16s %s%s" % (result, stem, ("  (%s)" % reason) if reason else ""))
+            continue
         result = hide(directory / (name + ".desktop"), options.dry_run)
         results.setdefault(result, []).append(name)
         print("%-16s %s%s" % (result, name, ("  (%s)" % reason) if reason else ""))

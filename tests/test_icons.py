@@ -331,6 +331,32 @@ class TheHideList(unittest.TestCase):
         self.assertNotIn("org.kde.kdeconnect.app", rows,
                          "the application itself must stay in the grid")
 
+    def test_a_glob_rule_covers_every_settings_panel(self):
+        # A panel is not an application: on the reference, System Settings'
+        # panels do not appear in Launchpad. Run 49716499647's masker.txt names 28
+        # gnome-*-panel entries, and Printers and Search show as white glyphs
+        # because those two entries ask for a -symbolic name.
+        import fnmatch, subprocess, tempfile
+        self.assertIn("*-panel.desktop", self.listed())
+        for name in ("gnome-printers-panel.desktop", "gnome-search-panel.desktop",
+                     "gnome-wifi-panel.desktop"):
+            self.assertTrue(fnmatch.fnmatch(name, "*-panel.desktop"), name)
+        # And it is expanded against the image rather than listed name by name.
+        with tempfile.TemporaryDirectory() as root:
+            apps = pathlib.Path(root) / "usr/share/applications"
+            apps.mkdir(parents=True)
+            for name in ("gnome-printers-panel.desktop", "gnome-search-panel.desktop",
+                         "org.gnome.Terminal.desktop"):
+                (apps / name).write_text("[Desktop Entry]\nName=X\n", encoding="utf-8")
+            out = subprocess.run([sys.executable, str(self.TOOL), "--root", root],
+                                 capture_output=True, text=True).stdout
+            self.assertIn("hidden (2): gnome-printers-panel gnome-search-panel", out)
+            for name in ("gnome-printers-panel.desktop", "gnome-search-panel.desktop"):
+                text = (apps / name).read_text(encoding="utf-8")
+                self.assertIn("NoDisplay=true", text)
+            # An application is not caught by the rule.
+            self.assertNotIn("NoDisplay", (apps / "org.gnome.Terminal.desktop").read_text(encoding="utf-8"))
+
     def test_it_hides_an_entry_rewrites_a_visible_one_and_is_idempotent(self):
         import subprocess, tempfile
         with tempfile.TemporaryDirectory() as root:

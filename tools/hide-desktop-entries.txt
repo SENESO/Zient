@@ -34,3 +34,13 @@ org.kde.kdeconnect.daemon	service entry: the daemon has no window
 org.kde.kdeconnect.handler	service entry: a URL handler, not an application
 org.kde.kdeconnect.nonplasma	service entry: the non-Plasma session integration
 org.kde.kdeconnect.sms	plugin entry: the SMS plugin opens inside the application
+
+# Every Settings panel. A panel is not an application: on the reference, System
+# Settings' panels do not appear in Launchpad at all - they live inside System
+# Settings. Evidence: run 49716499647's masker.txt names 28 gnome-*-panel
+# entries, and the frame shows Printers and Search as white glyphs on our plate
+# because those two entries ask for a -symbolic icon name, which is a
+# single-colour glyph by definition. Hiding the panels removes those tiles and
+# leaves the grey register to the apps whose own artwork really is dark.
+# A glob is expanded against the image, and each file it matches is named.
+*-panel.desktop	Settings panel: lives inside Settings, not in the app grid
