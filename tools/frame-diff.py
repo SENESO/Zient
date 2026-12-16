@@ -18,6 +18,11 @@ The region is pixels as x0,y0,x1,y1, half open like a range. Each percentage is
 of its own area, so "12% of the panel" and "0.4% of everything else" are both
 readable numbers rather than one number about the whole screen.
 
+A change is not the same as contents. An overview that opens with no icons in it
+would still change the screen, so --min-colours asks how many distinct colours
+the region is actually drawing. Run 194's grid has 3739 in its icon area and run
+192's window 1102, which is where the floor the capture passes comes from.
+
 Exit 0 when the change is the change that was asked for, 1 when it is not, and
 2 when the frames cannot be read: a check that cannot read its input must fail
 rather than pass.
@@ -72,6 +77,10 @@ def main(argv):
     parser.add_argument("--after", required=True)
     parser.add_argument("--region", required=True, help="x0,y0,x1,y1 in pixels")
     parser.add_argument("--label", default="the frame")
+    parser.add_argument("--min-colours", type=int,
+                        help="distinct colours the after frame must draw in the contents region")
+    parser.add_argument("--contents-region",
+                        help="where to count colours, as x0,y0,x1,y1; default the region")
     parser.add_argument("--inside-min", type=float)
     parser.add_argument("--inside-max", type=float)
     parser.add_argument("--outside-min", type=float)
@@ -101,10 +110,26 @@ def main(argv):
     outside_area = max(1, width * height - inside_area)
     inside_pct = 100.0 * inside / inside_area
     outside_pct = 100.0 * outside / outside_area
-    print("frame-diff: %s: %.1f%% of its own region changed, %.1f%% of the rest"
-          % (args.label, inside_pct, outside_pct))
+    cx0, cy0, cx1, cy1 = x0, y0, x1, y1
+    if args.contents_region:
+        try:
+            cx0, cy0, cx1, cy1 = [int(value) for value in args.contents_region.split(",")]
+        except ValueError:
+            print("frame-diff: --contents-region wants x0,y0,x1,y1, not %r" % args.contents_region,
+                  file=sys.stderr)
+            return 2
+    colours = len({after[(y * width + x) * 3:(y * width + x) * 3 + 3]
+                   for y in range(max(0, cy0), min(height, cy1))
+                   for x in range(max(0, cx0), min(width, cx1))})
+    print("frame-diff: %s: %.1f%% of its own region changed, %.1f%% of the rest, "
+          "%d colours in the contents region"
+          % (args.label, inside_pct, outside_pct, colours))
 
     problems = []
+    if args.min_colours is not None and colours < args.min_colours:
+        problems.append("%d distinct colours in the region, wanted at least %d, so the "
+                        "region is not drawing its contents"
+                        % (colours, args.min_colours))
     if args.inside_min is not None and inside_pct < args.inside_min:
         problems.append("%.1f%% of it changed, wanted at least %.1f%%"
                         % (inside_pct, args.inside_min))
