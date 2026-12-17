@@ -66,7 +66,7 @@ export default class ZientStatusExtension extends Extension {
             quick.hide();
         }
 
-        for (const item of ITEMS) {
+        for (const item of [...ITEMS].reverse()) {
             const button = new St.Button({
                 style_class: 'panel-button zient-status-item',
                 can_focus: true,
@@ -82,11 +82,14 @@ export default class ZientStatusExtension extends Extension {
              * menu, and handing it a St.Button throws while the cluster is being
              * built, which takes all five out at once. The probe read the
              * extension's State as ERROR, which is this throw and nothing else. */
-            /* Appended, not inserted at 0. Run 283's frame measured it: index 0
-             * is the leftmost slot, so inserting each button there produced the
-             * cluster in reverse and put the clock at the near end. Appending in
-             * ITEMS order reads left to right the way the reference does. */
-            Main.panel._rightBox.add_child(button);
+            /* Inserted at index 0 while walking the list backwards. Index 0 is
+             * the leftmost slot, so each item lands in front of the one before
+             * it and the walk order is reversed: the five end up reading Control
+             * Center, Wi-Fi, battery, sound, Spotlight, with the clock - which
+             * is never touched - to their right, where the reference has it.
+             * Run 284's frame is why the clock is no longer moved: removing and
+             * re-adding it put it at the left end of the box. */
+            Main.panel._rightBox.insert_child_at_index(button, 0);
             this._buttons.push(button);
         }
 
@@ -98,15 +101,6 @@ export default class ZientStatusExtension extends Extension {
          * the clock came out leftmost. The box counts from the right, so the
          * clock goes to index 0 and the five sit behind it in the order they
          * were inserted. */
-        const dateContainer = Main.panel.statusArea.dateMenu?.container ?? null;
-        if (dateContainer) {
-            /* Removed and appended rather than moved by index: run 283's journal
-             * logged clutter_actor_set_child_at_index asserting that the child
-             * was not already in this container, which is the re-parent path
-             * this avoids. */
-            Main.panel._rightBox.remove_child(dateContainer);
-            Main.panel._rightBox.add_child(dateContainer);
-        }
         log('zient-status: the cluster is Control Center, Wi-Fi, battery, sound, Spotlight, clock');
     }
 
