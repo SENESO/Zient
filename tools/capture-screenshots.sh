@@ -367,7 +367,12 @@ while [ ! -S "$MON" ]; do
 done
 
 say "monitor socket is up; guest run state: $(monitor_cmd 'info status' | tr '\n' ' ')"
-shot 0-boot.png 1 0 || true
+# Retried like every other frame, and for the same reason: one attempt at the
+# moment the monitor socket appears photographs whatever the guest happens to be
+# drawing, and a frame that is still black is thrown away as "never drew". Two
+# runs lost 0-boot.png that way (262 and 266, both "gave up after 1 attempts"),
+# while every other frame in this script has retried for years.
+shot 0-boot.png 8 2 || true
 
 # From here the guest does the work. A systemd unit inside it opens the wizard,
 # photographs it, opens the store, photographs that, records the clip and runs
@@ -530,7 +535,37 @@ while [ "$SECONDS" -lt "$deadline" ]; do
                             # window, wait_stage_done "2-desktop.png" goes in
                             # here - the function is written and unused until then.
                             coords=$(cat "$SHARE/status-geometry.txt" 2>/dev/null || true)
-                            say "control centre at ${coords:-unknown}"
+                            click_label="the control centre"
+                            if [ -n "${coords:-}" ]; then
+                                say "control centre at $coords, from the guest's own journal"
+                            else
+                                # The guest reads the button's centre out of zient-menubar's
+                                # journal line, and that extension is disabled now that the
+                                # bar is Unite's: the file arrives empty, the host said
+                                # "unknown" and no click happened, which is why
+                                # status-menu.png is missing from every run. So the position
+                                # comes off the frame instead - the bar's rightmost cluster
+                                # of ink, which is where the status icons are drawn. The
+                                # extent is printed with it: a cluster thirteen pixels wide
+                                # is a single icon and a hundred and thirty is the group, so
+                                # a wrong grouping is visible rather than silent, and the
+                                # frame is named for the cluster it actually clicked.
+                                cluster_frame="$OUT_DIR/.bar-cluster.ppm"
+                                cluster=""
+                                if grab_ppm "$cluster_frame"; then
+                                    cluster=$(python3 "$HERE/bar-cluster.py" "$cluster_frame" 2>&1 || true)
+                                fi
+                                case "$cluster" in
+                                    [0-9]*" "[0-9]*" "[0-9]*" "[0-9]*)
+                                        coords=$(printf '%s\n' "$cluster" | awk '{print $3, $4}')
+                                        click_label="the status cluster"
+                                        say "control centre at $coords, from the bar's right cluster (left right x y = $cluster); the guest gave no position"
+                                        ;;
+                                    *)
+                                        say "FAILED: no click position for the control centre: ${cluster:-the monitor wrote no frame}"
+                                        ;;
+                                esac
+                            fi
                             say "pointing devices: $(monitor_cmd 'info mice' | tr '\n' ' ')"
                             if [ -n "${coords:-}" ]; then
                                 if pointer_move $coords; then
@@ -557,8 +592,8 @@ while [ "$SECONDS" -lt "$deadline" ]; do
                                                 --before "$panel_before" --after "$panel_after" \
                                                 --region 870,28,1272,208 \
                                                 --inside-min 4 --outside-max 2 \
-                                                --label "the control centre"; then
-                                            say "the control centre opened: its own panel changed and the rest of the screen did not"
+                                                --label "$click_label"; then
+                                            say "$click_label opened: its own panel changed and the rest of the screen did not"
                                         else
                                             # frame-diff says which fault it was: 3 is
                                             # the panel changed and the rest of the
