@@ -849,6 +849,18 @@ journalctl --user -b --no-pager 2>/dev/null \
     | grep -iE 'zient-dock|zient-appsview' > "$SHARE/appsview-journal.txt" 2>&1 || true
 stage "apps view journal $(wc -l < "$SHARE/appsview-journal.txt" 2>/dev/null || echo 0) lines"
 
+# The shell's journal again, at the end this time. The earlier dump runs before
+# the wizard's stage, so every run's shell-journal.txt stops within a couple of
+# seconds of the shell starting: run 309's last gnome-shell line is 11:35:45,
+# the extension enabled at 11:35:43, and the wizard's window did not exist until
+# 11:35:52. Anything the shell says about a window after that was outside the
+# file, which is why the actor dump has never been readable. This one is taken
+# after every stage, so a report due four seconds in is in it.
+journalctl --user -b --no-pager 2>/dev/null \
+    | grep -iE 'gnome-shell|gjs|zient-status|firstrun|unmanag' \
+    > "$SHARE/shell-journal-late.txt" 2>>"$SHARE/trace.txt" || true
+stage "late shell journal $(wc -l < "$SHARE/shell-journal-late.txt" 2>/dev/null || echo 0) lines"
+
 stage "done"
 # A comparison that could not be made fails the capture, so the job goes red
 # with the reason instead of publishing a frame with no proof beside it.
