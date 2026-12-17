@@ -66,7 +66,14 @@ export default class ZientMenubarExtension extends Extension {
          * exactly as it did for the buttons. An actor's own style is the one
          * thing a theme cannot outrank. */
         this._panelStyle = Main.panel.get_style();
+        /* And the height, for the same reason. The stylesheet has asked for
+         * 24px since it was written and the extension's stylesheet was never
+         * loaded, so the bar has been the shell theme's 40px all along: rows 0
+         * to 39 of run 321's frame average 34 in brightness and row 40 jumps to
+         * 64, which is the wallpaper. Apple's menu bar is 24 pt, and this frame
+         * is 1x, so 24px. */
         Main.panel.set_style('background-color: transparent; box-shadow: none; border: none; ' +
+            'height: 24px; ' +
             (this._panelStyle ? this._panelStyle : ''));
         /* What the bar is actually made of, said out loud.
          *
