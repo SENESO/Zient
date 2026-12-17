@@ -390,12 +390,13 @@ shot 1-firstrun.png
 # login, so a frame taken nine seconds after the window maps is a frame of a
 # session that has not started drawing yet. It is retaken until it stops
 # matching the first one, and the frame that changed is the one kept.
-# Eight waits of eight seconds, because the gap is longer than a couple of
-# frames: run 314's frame at 14:35:39 showed nothing of three mapped windows,
-# and the first painted frame in that run is more than forty seconds after the
-# session starts. Thirty seconds of retakes would have stopped just short.
-for retake in 2 3 4 5 6 7 8 9; do
-    sleep 8
+# Five waits of six seconds, which is what caught the wizard in run 317 (on the
+# fifth). Widening it to eight waits of eight seconds cost run 318 its whole
+# sequence - the capture stopped after files-drawn with five stages and seven
+# frames missing - so the extra half minute is not free and thirty seconds is
+# what the run has room for.
+for retake in 2 3 4 5; do
+    sleep 6
     shot "1-firstrun-retake$retake.png" || continue
     if ! cmp -s "$SHARE/1-firstrun-retake$retake.png" "$SHARE/1-firstrun.png"; then
         cp "$SHARE/1-firstrun-retake$retake.png" "$SHARE/1-firstrun.png"
