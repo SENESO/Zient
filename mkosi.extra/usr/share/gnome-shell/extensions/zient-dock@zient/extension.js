@@ -33,10 +33,16 @@ import {Extension, gettext as _} from 'resource:///org/gnome/shell/extensions/ex
 
 import {magnified, stripWidth} from './magnify.js';
 
-const BASE = 48;          /* icon size at rest, study 5.4 */
+/* 44, not 48: the icon art in the Golden Gate capture spans 88 pixels of the
+ * 2816-wide 2x frame (y 1634..1721), which is 44 points. This was 48 from the
+ * written study; the picture says 44. */
+const BASE = 44;          /* icon size at rest, measured from the 2x reference */
 const GAP = 8;            /* space between icons */
 const PAD = 12;           /* the strip's own padding, horizontally */
-const BOTTOM = 12;        /* distance from the bottom edge of the screen */
+/* 20, not 12: in the same capture the icon art ends 40 pixels above the bottom
+ * of the 1762-tall frame, which is 20 points. Ours measured 11 in run 321's
+ * frame. */
+const BOTTOM = 20;        /* distance from the bottom edge of the screen */
 const VPAD = 8;           /* the strip's padding above and below the icons */
 const DOT = 9;            /* the room a running dot needs under an icon */
 const DOT_SIZE = 4;       /* the dot itself */
