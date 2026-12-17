@@ -31,7 +31,7 @@ import * as PanelMenu from 'resource:///org/gnome/shell/ui/panelMenu.js';
  * state and open the control centre when clicked, which the first button does,
  * so they are readouts here and the centre is the door. */
 const ITEMS = [
-    {name: 'zient-control-centre', icon: 'switch-on-symbolic', action: 'control-centre'},
+    {name: 'zient-control-centre', icon: 'io.zient.ControlCentre-symbolic', action: 'control-centre'},
     {name: 'zient-wifi', icon: 'network-wireless-symbolic', action: null},
     {name: 'zient-battery', icon: 'battery-symbolic', action: null},
     {name: 'zient-sound', icon: 'audio-volume-high-symbolic', action: null},
@@ -82,7 +82,11 @@ export default class ZientStatusExtension extends Extension {
              * menu, and handing it a St.Button throws while the cluster is being
              * built, which takes all five out at once. The probe read the
              * extension's State as ERROR, which is this throw and nothing else. */
-            Main.panel._rightBox.insert_child_at_index(button, 0);
+            /* Appended, not inserted at 0. Run 283's frame measured it: index 0
+             * is the leftmost slot, so inserting each button there produced the
+             * cluster in reverse and put the clock at the near end. Appending in
+             * ITEMS order reads left to right the way the reference does. */
+            Main.panel._rightBox.add_child(button);
             this._buttons.push(button);
         }
 
@@ -95,8 +99,14 @@ export default class ZientStatusExtension extends Extension {
          * clock goes to index 0 and the five sit behind it in the order they
          * were inserted. */
         const dateContainer = Main.panel.statusArea.dateMenu?.container ?? null;
-        if (dateContainer)
-            Main.panel._rightBox.set_child_at_index(dateContainer, 0);
+        if (dateContainer) {
+            /* Removed and appended rather than moved by index: run 283's journal
+             * logged clutter_actor_set_child_at_index asserting that the child
+             * was not already in this container, which is the re-parent path
+             * this avoids. */
+            Main.panel._rightBox.remove_child(dateContainer);
+            Main.panel._rightBox.add_child(dateContainer);
+        }
         log('zient-status: the cluster is Control Center, Wi-Fi, battery, sound, Spotlight, clock');
     }
 
@@ -115,7 +125,11 @@ export default class ZientStatusExtension extends Extension {
             const menu = Main.panel.statusArea.quickSettings?.menu ?? null;
             if (!menu)
                 return;
-            menu.setSourceActor(this._buttons[0]);
+            /* popupMenu.js sets sourceActor in its constructor and exposes no
+             * setter: menu.setSourceActor(...) threw before open(), which is why
+             * the click did nothing at all. The property is assigned instead. */
+            menu.sourceActor = this._buttons[0];
+            menu.focusActor = this._buttons[0];
             menu.open();
         } catch (error) {
             logError(error, 'zient-status: could not act');
