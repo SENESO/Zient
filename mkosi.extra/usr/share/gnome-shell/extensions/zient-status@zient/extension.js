@@ -168,11 +168,21 @@ export default class ZientStatusExtension extends Extension {
                     const frame = window.get_frame_rect();
                     const index = window.get_workspace()
                         ? window.get_workspace().index() : -1;
+                    // The compositor's own view of the surface, not the
+                    // client's: what kind of client made it, what kind of
+                    // window it is, whether its actor is visible and at what
+                    // opacity, and whether it is on every workspace. A window
+                    // that renders itself and never reaches the framebuffer has
+                    // to be wrong in one of these.
                     log(`zient-status: window ${window.get_wm_class() ?? '?'} ` +
                         `"${window.get_title() ?? ''}" at ${frame.x},${frame.y} ` +
                         `${frame.width}x${frame.height} workspace=${index} ` +
                         `monitor=${window.get_monitor()} ` +
-                        `mapped=${actor.visible} minimised=${window.minimized}`);
+                        `actor-visible=${actor.visible} opacity=${actor.opacity} ` +
+                        `client=${window.get_client_type()} ` +
+                        `type=${window.get_window_type()} ` +
+                        `all-workspaces=${window.is_on_all_workspaces()} ` +
+                        `minimised=${window.minimized}`);
                 }
             } catch (error) {
                 logError(error, 'zient-status: could not list the windows');

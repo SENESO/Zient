@@ -859,10 +859,22 @@ done
 # either frame - and it said it as a DUPLICATE line that reads like a
 # bookkeeping quirk. A duplicate here is the finding, so it is named as one and
 # the capture is incomplete because of it.
-if [ -s "$OUT_DIR/1-firstrun.png" ] && [ -s "$OUT_DIR/2-desktop.png" ] \
-        && cmp -s "$OUT_DIR/1-firstrun.png" "$OUT_DIR/2-desktop.png"; then
-    say "  firstrun: 1-firstrun.png is the same picture as 2-desktop.png, so no first-run window appeared in either frame"
-    incomplete="$incomplete firstrun(no-window)"
+# Byte identity is too weak a test: the clock in the bar moves between the two
+# frames, so they always differ by some bytes and run 321 passed with a bare
+# desktop in both. The window is 640x560 in the middle of a 1280x800 frame, so a
+# frame that really holds it differs by far more than a clock does. The count is
+# printed, so the threshold is a number in the log rather than a belief.
+if [ -s "$OUT_DIR/1-firstrun.png" ] && [ -s "$OUT_DIR/2-desktop.png" ]; then
+    differing=$(cmp -l "$OUT_DIR/1-firstrun.png" "$OUT_DIR/2-desktop.png" 2>/dev/null | wc -l)
+    say "  firstrun: the two frames differ by $differing bytes"
+    # The threshold is a heuristic, not a measurement: twenty thousand differing
+    # bytes is far below what a 640x560 window costs and far above what a clock
+    # costs, and the count is printed either way so a run that lands near the
+    # line shows its number instead of hiding it.
+    if [ "$differing" -lt 20000 ]; then
+        say "  firstrun: 1-firstrun.png and 2-desktop.png differ by $differing bytes, too few for a window, so no first-run window appeared in either frame"
+        incomplete="$incomplete firstrun(no-window)"
+    fi
 fi
 sort "$pairs" | awk 'NF == 2 { if ($1 == last) printf "  DUPLICATE: %s is the same picture as %s\n", $2, prev; last = $1; prev = $2 }' \
     | while IFS= read -r line; do say "$line"; done
