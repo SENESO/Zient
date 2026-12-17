@@ -65,9 +65,14 @@ export default class ZientStatusExtension extends Extension {
             this._buttons.push(button);
         }
 
-        /* The date menu is already in the box and must stay last, which it is:
-         * the buttons above are inserted at index 0, so they collect in front of
-         * it in the order they were added. */
+        /* The clock is last in the reference, and run 277's frame showed it
+         * first: our buttons landed to its right, so index 0 in the right box is
+         * the far end rather than the near one. Rather than guess the box's
+         * ordering twice, the date menu is moved to the end after the buttons go
+         * in, which is true whichever way the box counts. */
+        const dateContainer = Main.panel.statusArea.dateMenu?.container ?? null;
+        if (dateContainer)
+            Main.panel._rightBox.set_child_at_index(dateContainer, -1);
         log('zient-status: the cluster is Control Center, Wi-Fi, battery, sound, Spotlight, clock');
     }
 
