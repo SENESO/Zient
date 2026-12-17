@@ -282,7 +282,7 @@ print("%d %d" % best)
 PY
 }
 
-pointer_move() {  # x y - sends the move over QMP, then proves it from the frame
+pointer_move() {  # x y [what the position came from]
     px=$(( $1 * 32767 / 1279 ))
     py=$(( $2 * 32767 / 799 ))
     if ! grab_ppm "$OUT_DIR/.pointer-before.ppm"; then
@@ -298,7 +298,12 @@ pointer_move() {  # x y - sends the move over QMP, then proves it from the frame
         return 1
     fi
     got=$(pointer_moved_to "$OUT_DIR/.pointer-before.ppm" "$OUT_DIR/.pointer-after.ppm" "$1" "$2")
-    say "pointer at ${got:-unreadable}, asked for $1 $2"
+    # The note is what the position was read off, on the click's own line. Run
+    # 283's click came from the cluster's rightmost ink, which was the control
+    # centre's one-pixel glyph, and "the click changed nothing" then reads the
+    # same whether the aim was the button or a pixel beside it. The extent is
+    # printed above as well; this is the line a reader lands on first.
+    say "pointer at ${got:-unreadable}, asked for $1 $2${3:+ ($3)}"
     # Three pixels at 1280x800 is about a cursor's own tip. The hot spot sits a
     # little inside the arrowhead, so a move that reports two pixels off is the
     # cursor being drawn from a slightly different origin than the one I assumed,
@@ -536,8 +541,10 @@ while [ "$SECONDS" -lt "$deadline" ]; do
                             # here - the function is written and unused until then.
                             coords=$(cat "$SHARE/status-geometry.txt" 2>/dev/null || true)
                             click_label="the control centre"
+                            click_extent=""
                             if [ -n "${coords:-}" ]; then
                                 say "control centre at $coords, from the guest's own journal"
+                                click_extent="the guest's own journal line"
                             else
                                 # The guest reads the button's centre out of zient-menubar's
                                 # journal line, and that extension is disabled now that the
@@ -559,6 +566,8 @@ while [ "$SECONDS" -lt "$deadline" ]; do
                                     [0-9]*" "[0-9]*" "[0-9]*" "[0-9]*)
                                         coords=$(printf '%s\n' "$cluster" | awk '{print $3, $4}')
                                         click_label="the status cluster"
+                                        click_extent=$(printf '%s\n' "$cluster" \
+                                            | awk '{printf "the rightmost ink of the bar runs %s-%s", $1, $2}')
                                         say "control centre at $coords, from the bar's right cluster (left right x y = $cluster); the guest gave no position"
                                         ;;
                                     *)
@@ -568,7 +577,7 @@ while [ "$SECONDS" -lt "$deadline" ]; do
                             fi
                             say "pointing devices: $(monitor_cmd 'info mice' | tr '\n' ' ')"
                             if [ -n "${coords:-}" ]; then
-                                if pointer_move $coords; then
+                                if pointer_move $coords "$click_extent"; then
                                     # The click is judged against a still
                                     # screen. Run 195's guest opened the Files
                                     # window between the frame before the click
