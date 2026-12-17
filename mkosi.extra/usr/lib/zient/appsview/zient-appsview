@@ -300,7 +300,13 @@ class Window(Gtk.ApplicationWindow):
             theme = Gtk.IconTheme.get_for_display(self.get_display())
             found = []
             for name in ("system-search-symbolic", "open-menu-symbolic"):
-                path = theme.lookup_icon(name, round(self.icon * 0.40), 1, None, None)
+                # GTK4's signature is (name, fallbacks, size, scale, direction,
+                # flags): the five-argument form this first used threw
+                # "lookup_icon() takes exactly 7 arguments" in run 322 and the
+                # whole diagnostic died with it.
+                path = theme.lookup_icon(name, None, round(self.icon * 0.40), 1,
+                                         Gtk.TextDirection.NONE,
+                                         Gtk.IconLookupFlags.NONE)
                 found.append("%s=%s@%s" % (
                     name, theme.has_icon(name),
                     path.get_file().get_path() if path and path.get_file() else "none"))
