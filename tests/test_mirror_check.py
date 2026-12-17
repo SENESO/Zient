@@ -32,7 +32,12 @@ def run(args, env=None, timeout=40):
 
     environment = dict(os.environ)
     environment.update(env or {})
-    return subprocess.run([str(CHECK)] + list(args), capture_output=True,
+    # Through bash, not through the file's own mode: the repository carries
+    # tools/check-mirror.sh as 100644 because it was written through the web
+    # editor, which cannot set the executable bit, and the runner's checkout
+    # obeys that. Running it directly failed every test in this file with
+    # PermissionError while the same suite passed on a developer's machine.
+    return subprocess.run(["bash", str(CHECK)] + list(args), capture_output=True,
                           text=True, timeout=timeout, env=environment)
 
 
@@ -152,6 +157,16 @@ class TheWorkflow(unittest.TestCase):
         # And before the expensive preparation, which is the point of asking
         # early: the disk clear alone costs two minutes.
         self.assertLess(check, names.index("Free disk space"))
+
+    def test_the_check_runs_through_bash_and_its_failure_counts(self):
+        # Two ways this step was green while doing nothing in run 50038848356:
+        # the file is stored 100644 (the web editor cannot set the executable
+        # bit), so executing it directly fails on a fresh checkout; and without
+        # pipefail the step reports tee's exit status, not the check's.
+        step = self.steps[[s.get("name") for s in self.steps]
+                          .index("Check the pinned mirror answers")]
+        self.assertIn("bash tools/check-mirror.sh", step["run"])
+        self.assertIn("set -o pipefail", step["run"])
 
     def test_the_stamped_log_exists_before_the_build_starts(self):
         # 50014051301 was cancelled 27 minutes in and the always() publish step
