@@ -40,6 +40,15 @@ const ITEMS = [
 
 export default class ZientStatusExtension extends Extension {
     enable() {
+        try {
+            this._enable();
+        } catch (error) {
+            logError(error, 'zient-status: could not build the cluster');
+        }
+    }
+
+    _enable() {
+        log('zient-status: building the cluster');
         this._buttons = [];
         this._hidden = [];
 
@@ -67,13 +76,13 @@ export default class ZientStatusExtension extends Extension {
             button.set_accessible_name(item.name);
             if (item.action)
                 button.connect('clicked', () => this._act(item.action));
-            /* addToStatusArea rather than touching _rightBox: it is the panel's
-             * own API for placing a status item, it registers the role so the
-             * shell can lay the box out, and it is what the menubar extension
-             * used for the same job. Index 0 in the right box puts each new
-             * button in front of the ones already there, which is how the five
-             * end up in the reference's order with the clock last. */
-            Main.panel.addToStatusArea(item.name, button, 0, 'right');
+            /* A plain child of the right box, which is what drew in run 277.
+             * addToStatusArea was the tidier call and it is the one that made
+             * run 278 draw nothing at all: it expects a PanelMenu.Button with a
+             * menu, and handing it a St.Button throws while the cluster is being
+             * built, which takes all five out at once. The probe read the
+             * extension's State as ERROR, which is this throw and nothing else. */
+            Main.panel._rightBox.insert_child_at_index(button, 0);
             this._buttons.push(button);
         }
 
