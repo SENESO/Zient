@@ -217,6 +217,15 @@ class Window(Gtk.ApplicationWindow):
             min-height: {round(self.icon * 0.49) + 12}px;
             padding: 0 10px;
         }}
+        /* The theme's own icon rule outranks a widget's pixel-size property, so
+         * run 284 drew both of these as dots at the theme's default size. State
+         * the size here, where it wins. */
+        .appsview-search > image,
+        .appsview-menu > image {{
+            -gtk-icon-size: {max(12, round(self.icon * 0.40))}px;
+            min-width: {max(12, round(self.icon * 0.40))}px;
+            min-height: {max(12, round(self.icon * 0.40))}px;
+        }}
         .appsview-chip {{
             background-color: rgba(0, 0, 0, 0.13);
             color: rgba(0, 0, 0, 0.88);
@@ -263,6 +272,7 @@ class Window(Gtk.ApplicationWindow):
 
         menu = Gtk.MenuButton(icon_name="open-menu-symbolic")
         menu.add_css_class("flat")
+        menu.add_css_class("appsview-menu")
         row.append(menu)
         return row
 

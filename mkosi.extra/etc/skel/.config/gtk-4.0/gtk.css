@@ -12,7 +12,7 @@
  * points - from the window's own left edge.
  */
 
-@import url("file:///usr/share/themes/WhiteSur-Dark/gtk-4.0/gtk.css");
+@import url("file:///usr/share/themes/MacTahoe-Dark/gtk-4.0/gtk.css");
 @import url("file:///etc/gtk-4.0/zient-overrides-dark.css");
 
 /* Min and max together: run 239's frame came back with three ellipses, 24 wide
@@ -20,10 +20,11 @@
  * minimum was set. A circle needs both axes pinned. */
 windowcontrols > button,
 headerbar button.titlebutton {
+  /* GTK4 has no max-width/max-height: an unknown property is a parse error
+   * and takes the rest of this stylesheet with it, which is why the wizard
+   * never drew. Pin the square with the two minimums it does honour. */
   min-width: 13.5pt;
-  max-width: 13.5pt;
   min-height: 13.5pt;
-  max-height: 13.5pt;
   padding: 0;
   margin: 0 10pt 0 0;
   border: none;
