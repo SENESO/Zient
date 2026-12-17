@@ -1,0 +1,18 @@
+// A fetch that wedges has to fail and say so.
+//
+// apt's own defaults wait forever on a connection that has stopped sending.
+// Build 268 sat in "Build the image" for 55 minutes and build 269 for 38, both
+// with no line printed after the kvm status, against the 15 to 16 minutes the
+// same step takes when it works - a download that never returns looks exactly
+// like that, and a build that waits for it reports nothing.
+//
+// Three attempts of thirty seconds each is a wedged connection failing in ninety
+// seconds instead of never, and still enough for a slow mirror to finish. The
+// pipeline depth is off because a keep-alive connection the server has silently
+// dropped is the usual shape of this: apt reuses it and waits, and the request
+// never reaches a fresh socket.
+Acquire::Retries "3";
+Acquire::http::Timeout "30";
+Acquire::https::Timeout "30";
+Acquire::ftp::Timeout "30";
+Acquire::http::Pipeline-Depth "0";
