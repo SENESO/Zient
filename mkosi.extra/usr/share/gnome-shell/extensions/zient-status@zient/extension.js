@@ -91,6 +91,21 @@ export default class ZientStatusExtension extends Extension {
              * re-adding it put it at the left end of the box. */
             Main.panel._rightBox.insert_child_at_index(button, 0);
             this._buttons.push(button);
+
+            /* Where each glyph is, said out loud, the way the dock says where
+             * its launcher is: the capture clicks a position the extension
+             * published rather than one read off a photograph. Reading it off
+             * the frame got the control centre's click wrong in run 288 - the
+             * rightmost ink was the magnifier, so the click opened the Apps view
+             * instead of the panel. */
+            const report = () => {
+                if (!button.mapped)
+                    return;
+                const [x, y] = button.get_transformed_position();
+                log(`zient-status: ${item.name} at ${Math.round(x + button.width / 2)},` +
+                    `${Math.round(y + button.height / 2)}`);
+            };
+            button.connect('notify::allocation', report);
         }
 
         /* The clock is last in the reference, and run 277's frame showed it
