@@ -297,6 +297,17 @@ stage "session facts"
     echo "icons: $(ls /usr/share/icons 2>&1 | tr '\n' ' ')"
 } >> "$STAGE" 2>>"$SHARE/trace.txt"
 
+# The wizard's autostart entry as the guest actually has it. The delay was
+# raised from 4 to 20 and the wizard still launched a second after the shell,
+# which is either gnome-session ignoring the key or the image never carrying it
+# - and printing the file the guest has is the one line that tells them apart.
+{
+    echo "== /etc/xdg/autostart/io.zient.FirstRun.desktop as the guest has it"
+    cat /etc/xdg/autostart/io.zient.FirstRun.desktop 2>&1
+    echo "== gnome-session's own view"
+    ls -l /etc/xdg/autostart/io.zient.FirstRun.desktop 2>&1
+} > "$SHARE/firstrun-autostart.txt" 2>>"$SHARE/trace.txt"
+
 # The session bus comes up after this unit starts, so wait for it rather than
 # guessing: the first call that answers means the shell is there.
 for _ in $(seq 1 60); do
