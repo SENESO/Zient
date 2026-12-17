@@ -5,6 +5,6 @@ Comment=Every application in one window
 # No NoDisplay: this is Launchpad, and the reference keeps it in the Dock as an
 # application. Run 252's dock had no Apps tile for exactly that reason.
 Exec=zient-appsview
-Icon=Appstore
+Icon=io.zient.Launchpad
 Terminal=false
 Categories=System;

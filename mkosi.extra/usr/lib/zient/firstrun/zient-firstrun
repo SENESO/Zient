@@ -340,7 +340,7 @@ class Wizard(Gtk.ApplicationWindow):
         # More above the heading than below it: run 119's frame has the question
         # sitting on the toolbar with a third of the window empty underneath,
         # which reads bottom-heavy whatever is in between.
-        box.set_margin_top(48)
+        box.set_margin_top(24)
         heading = Gtk.Label(label=title)
         heading.add_css_class("title-1")
         heading.set_wrap(True)
@@ -380,8 +380,13 @@ class Wizard(Gtk.ApplicationWindow):
         footer.set_margin_end(32)
 
         page = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
+        # Run 317's frame: the question, the popup and the sentence sit in the
+        # top third and the rest of the window is empty, with the footer pinned
+        # to the bottom edge. The content is centred in the space between the
+        # toolbar and the footer instead, which is how a Mac setup assistant
+        # distributes it, and the footer keeps its place at the foot.
         box.set_vexpand(True)
-        box.set_valign(Gtk.Align.START)
+        box.set_valign(Gtk.Align.CENTER)
         page.append(box)
         page.append(footer)
         return page, box, footer, heading
