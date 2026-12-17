@@ -83,6 +83,12 @@ env:
   TOKEN: ${{ secrets.GITHUB_TOKEN }}
   REPOSITORY: ${{ github.repository }}
   RUN: ${{ github.run_number }}
+  # The whole build, measured on this runner, not the job's 350-minute ceiling.
+  # A healthy build has taken 15 to 16 minutes; the two that wedged tonight ran
+  # 55 and 38 before anyone stopped them. Forty-five minutes is three times a
+  # good build, so a build that reaches it is not slow, it is stuck, and it
+  # should say so by name instead of holding a runner until the job times out.
+  BUILD_BUDGET_SECONDS: 2700
 
 jobs:
   build:
@@ -317,9 +323,21 @@ jobs:
           # added to end. An empty file is still a file, and the publish step can
           # then say the log was empty rather than that it was never there.
           : > mkosi-build.log
-          ( sudo tools/build-image.sh 2>&1 \
-              | python3 tools/stamp-log.py --also mkosi-build.log \
-              ; echo "$?" > ci-facts/build-exit.txt ) &
+          # timeout is the budget: TERM first so mkosi can take its workspace
+          # down, KILL sixty seconds later if it will not. It exits 124, which
+          # the failure branch below names rather than reporting as a plain
+          # build error. --diagnose-mirror makes the stamper say when the
+          # archive is failing fetches and the build is crawling rather than
+          # hung, with the rate it measured.
+          # set +e inside the subshell: with set -e inherited, a failing
+          # pipeline killed the subshell before the echo, so build-exit.txt was
+          # never written and every failure was reported as "exited 1" - which
+          # would have thrown away timeout's own 124.
+          ( set +e
+            sudo timeout --signal=TERM --kill-after=60s "$BUILD_BUDGET_SECONDS" \
+                tools/build-image.sh 2>&1 \
+              | python3 tools/stamp-log.py --also mkosi-build.log --diagnose-mirror
+            echo "$?" > ci-facts/build-exit.txt ) &
           build_pid=$!
           while kill -0 "$build_pid" 2>/dev/null; do
             sample_tree
@@ -344,6 +362,25 @@ jobs:
                 } >> "${GITHUB_STEP_SUMMARY:-/dev/null}" 2>/dev/null || true
                 printf '::error::build-image.sh exited %s. Last lines: %s\n' \
                     "$build_code" "$(tail -3 mkosi-build.log | tr '\n' ' ' | cut -c1-400)"
+            fi
+            # What the log says about the archive, in one line, whichever way
+            # the build ended: a crawl and a wedge look the same in a tail.
+            if [ -s mkosi-build.log ]; then
+                {
+                    printf '\n### The build in one line\n\n'
+                    python3 tools/stamp-log.py --summarise mkosi-build.log || true
+                    printf '\n'
+                } >> "${GITHUB_STEP_SUMMARY:-/dev/null}" 2>/dev/null || true
+            fi
+            if [ "$build_code" = 124 ]; then
+                # Rounded up: a budget stated as 0 minutes reads as a mistake.
+                budget_minutes=$(( (BUILD_BUDGET_SECONDS + 59) / 60 ))
+                printf '%s\n' \
+                  "the build exceeded its ${budget_minutes}-minute budget and was stopped by timeout" \
+                  | tee -a mkosi-build.log >> "${GITHUB_STEP_SUMMARY:-/dev/null}" 2>/dev/null || true
+                printf '::error::the build exceeded its %s-minute budget and was stopped; that is a stuck build, not a slow one\n' \
+                  "$budget_minutes"
+                exit "$build_code"
             fi
             printf '::error::build-image.sh exited %s; the tree it built was sampled while it ran\n' "$build_code"
             exit "$build_code"
