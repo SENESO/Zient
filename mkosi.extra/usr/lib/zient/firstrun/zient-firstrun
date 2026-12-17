@@ -193,6 +193,20 @@ class Wizard(Gtk.ApplicationWindow):
 
         GLib.timeout_add(2000, report_window)
 
+        # A frame clock tick means the compositor is drawing this window. A
+        # window that reports mapped, visible and realized, has a surface with a
+        # buffer, and never ticks is one the compositor is not drawing at all -
+        # which is the difference between "invisible" and "not on screen".
+        ticks = {"n": 0}
+
+        def count_tick(widget, clock):
+            ticks["n"] += 1
+            return True
+
+        self.add_tick_callback(count_tick)
+        GLib.timeout_add(3000, lambda: print(
+            "ZIENT-TICKS %d" % ticks["n"], flush=True) and False)
+
         # One line of diagnosis, once per launch: what the header bar actually
         # contains, by CSS name and class. The third traffic light draws a white
         # square that no selector in the theme reaches, and two runs have now
