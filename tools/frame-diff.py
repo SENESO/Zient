@@ -382,6 +382,20 @@ def main(argv):
         outside_ok = False
     if problems:
         print("frame-diff: FAILED: %s" % "; ".join(problems))
+        # A region that did not change while the rest of the screen did is not
+        # the same fault as a click that changed nothing at all, and the two are
+        # indistinguishable from the exit code. Run 277's click opened the
+        # control centre and the panel drew in the top-left corner: the region
+        # under the button did not change, 11.3% of the rest did, and the run was
+        # reported as "the item is not wired" for a menu that was wired and
+        # misplaced. The numbers are already printed above; this line says what
+        # they mean, so the log does not have to be interpreted to find out.
+        if (not inside_ok and args.outside_max is not None
+                and outside_pct > args.outside_max):
+            print("frame-diff: something changed, but not in the region that was asked "
+                  "for: %.1f%% of the rest of the screen, so what opened is elsewhere - "
+                  "a panel in the wrong place, or a window under the click"
+                  % outside_pct)
         # 3 when the region did what was asked and it was the rest of the screen
         # that moved. Run 195's guest opened the Files window while the click
         # was in flight; "the panel changed and the screen moved" and "the panel
