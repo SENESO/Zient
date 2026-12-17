@@ -292,9 +292,21 @@ class Window(Gtk.ApplicationWindow):
         # name the theme resolves. A 19-pixel request that draws a 7-pixel dot
         # is a different bug from a 7-pixel request.
         def report_glyph():
-            print("ZIENT-APPSVIEW-ICON asked=%d glyph=%dx%d entry=%s" % (
+            # Which theme is in force, whether the name resolves at all, and the
+            # file it resolves to. Run 321 still draws a solid disc for both this
+            # glyph and the search entry's own icon, before and after the asset
+            # was redrawn with fills - so the question is no longer what the
+            # artwork looks like but whether this name is found at all.
+            theme = Gtk.IconTheme.get_for_display(self.get_display())
+            found = []
+            for name in ("system-search-symbolic", "open-menu-symbolic"):
+                path = theme.lookup_icon(name, round(self.icon * 0.40), 1, None, None)
+                found.append("%s=%s@%s" % (
+                    name, theme.has_icon(name),
+                    path.get_file().get_path() if path and path.get_file() else "none"))
+            print("ZIENT-APPSVIEW-ICON asked=%d glyph=%dx%d theme=%s %s" % (
                 round(self.icon * 0.36), glyph.get_width(), glyph.get_height(),
-                self._entry.get_icon_name() if hasattr(self._entry, "get_icon_name") else "?"),
+                theme.get_theme_name(), " ".join(found)),
                 flush=True)
             return False
 
