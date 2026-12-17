@@ -167,6 +167,15 @@ elif [ "$STAGE" = "--build-log" ]; then
     tail -400 mkosi-build.log > "$repo/build-tail.txt"
     line="build log tail only: $(wc -l < mkosi-build.log) lines in the log, published without frames"
 else
+    # The measured numbers, whatever exists by now.
+    line=""
+    for fact in ci-facts/*.txt; do
+        [ -e "$fact" ] || continue
+        line="$line $(tr '\n' ' ' < "$fact")"
+    done
+    last=$(tail -1 ci-status.txt 2>/dev/null || true)
+    [ -n "$last" ] && line="$line | last: $last"
+    [ -n "$line" ] || line="no measurements yet"
     # A stage's publish step runs under if: always(), so a run that died early
     # still runs every later publish step. Run 329 failed the mirror probe in
     # forty-five seconds and status.md still ended "run 329: build" - a stage
@@ -186,15 +195,6 @@ else
         say "this run never reached $STAGE: ci-status.txt has no start or done line for \"$stage_mark\", so it is published as not reached"
         STAGE="$STAGE (not reached)"
     fi
-    # The measured numbers, whatever exists by now.
-    line=""
-    for fact in ci-facts/*.txt; do
-        [ -e "$fact" ] || continue
-        line="$line $(tr '\n' ' ' < "$fact")"
-    done
-    last=$(tail -1 ci-status.txt 2>/dev/null || true)
-    [ -n "$last" ] && line="$line | last: $last"
-    [ -n "$line" ] || line="no measurements yet"
 fi
 
 {
