@@ -712,6 +712,20 @@ printf '%s shell-journal.txt holds %s lines\n' "$(date -u +%H:%M:%S)" \
     journalctl --user -b --no-pager 2>/dev/null \
         | grep -F -e 'zient-status' -e 'zient-menubar' || true
 } >> "$SHARE/shell-journal.txt" 2>>"$SHARE/trace.txt"
+# And the first-run wizard, which has shown no window in any frame this capture
+# has taken. firstrun.txt says the autostart entry is there and answers on
+# D-Bus, and the frame still shows the plain desktop, so the line that is
+# missing is the wizard's own: a GTK warning, a traceback, or the command that
+# is running at all. python3 is asked for by name because the wizard is a Python
+# app that logs nothing of its own, and a process list is the one line that
+# separates "the autostart never ran" from "it ran and drew nothing".
+{
+    printf '== first-run wizard lines\n'
+    printf 'processes: %s\n' \
+        "$(pgrep -af 'firstrun|zientfirstrun' 2>/dev/null | tr '\n' ' ' || echo none)"
+    journalctl --user -b --no-pager 2>/dev/null \
+        | grep -iE 'firstrun|first-run|python3' || true
+} >> "$SHARE/shell-journal.txt" 2>>"$SHARE/trace.txt"
 
 # And the window opened from the guest itself rather than from a click: a
 # button that draws nothing and an app that cannot start are the same
