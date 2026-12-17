@@ -189,7 +189,10 @@ export default class ZientStatusExtension extends Extension {
             passes += 1;
             return passes < 8;
         };
-        GLib.timeout_add_seconds(4, repeatWindows);
+        /* GJS wants the priority first: two arguments threw "At least 3
+         * arguments required" in run 313 and took the rest of _enable with it,
+         * which is why no actor dump has ever printed. */
+        GLib.timeout_add_seconds(GLib.PRIORITY_DEFAULT, 4, repeatWindows);
     }
 
     _act(action) {

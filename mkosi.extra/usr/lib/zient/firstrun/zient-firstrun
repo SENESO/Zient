@@ -189,6 +189,14 @@ class Wizard(Gtk.ApplicationWindow):
             # nobody is looking at photographs exactly like a window that never
             # drew, and present() is what asks the shell to show and focus it.
             self.present()
+            # Run 313 starts this window one second after the shell's first line
+            # - gnome-session does not honour X-GNOME-Autostart-Delay for this
+            # entry, whatever the guest's own copy says - so the window is
+            # created while the session is still coming up and is mapped by GTK
+            # into a compositor that never shows it. Hiding and presenting it
+            # again, after the session has settled, asks for a fresh map at a
+            # moment when the shell is not mid-startup.
+            GLib.timeout_add(300, self._remap)
             return False
 
         GLib.timeout_add(2000, report_window)
@@ -278,6 +286,16 @@ class Wizard(Gtk.ApplicationWindow):
         self.stack.add_named(self.page_network(), "network")
         self.stack.add_named(self.page_hardware(), "hardware")
         self.set_child(self.stack)
+
+    def _remap(self):
+        self.set_visible(False)
+        GLib.timeout_add(250, self._present_again)
+        return False
+
+    def _present_again(self):
+        self.present()
+        print("ZIENT-REMAP presented again", flush=True)
+        return False
 
     def window_controls(self):
         """Three traffic lights: close, minimise, maximise.
