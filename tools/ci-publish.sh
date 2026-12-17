@@ -167,6 +167,25 @@ elif [ "$STAGE" = "--build-log" ]; then
     tail -400 mkosi-build.log > "$repo/build-tail.txt"
     line="build log tail only: $(wc -l < mkosi-build.log) lines in the log, published without frames"
 else
+    # A stage's publish step runs under if: always(), so a run that died early
+    # still runs every later publish step. Run 329 failed the mirror probe in
+    # forty-five seconds and status.md still ended "run 329: build" - a stage
+    # the run never reached - and a reader waited forty minutes for a build that
+    # was already over. The marks are the run's own account of which stages it
+    # entered (the mark "start: ..." and "done: ..." lines in ci-status.txt), so
+    # a stage is published as reached only when its mark is there.
+    case $STAGE in
+        checkout) stage_mark="" ;;                # the first thing that runs
+        disk)     stage_mark="free disk space" ;;
+        mkosi)    stage_mark="install mkosi" ;;
+        kvm)      stage_mark="enable kvm" ;;
+        build)    stage_mark="build" ;;
+        *)        stage_mark="" ;;
+    esac
+    if [ -n "$stage_mark" ] && ! grep -qE "^(start|done): ${stage_mark}( |$)" ci-status.txt 2>/dev/null; then
+        say "this run never reached $STAGE: ci-status.txt has no start or done line for \"$stage_mark\", so it is published as not reached"
+        STAGE="$STAGE (not reached)"
+    fi
     # The measured numbers, whatever exists by now.
     line=""
     for fact in ci-facts/*.txt; do
