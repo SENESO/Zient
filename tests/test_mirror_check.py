@@ -158,6 +158,16 @@ class TheWorkflow(unittest.TestCase):
         # early: the disk clear alone costs two minutes.
         self.assertLess(check, names.index("Free disk space"))
 
+    def test_the_check_leaves_its_line_where_the_repository_can_read_it(self):
+        # The step summary needs a token, so "the pre-check passed" was a claim
+        # nobody could check from the repository. The line goes into ci-facts and
+        # ci-publish copies it to ci-results as mirror-check.txt.
+        step = self.steps[[s.get("name") for s in self.steps]
+                          .index("Check the pinned mirror answers")]
+        self.assertIn("ci-facts/mirror-check.txt", step["run"])
+        publish = (ROOT / "tools" / "ci-publish.sh").read_text(encoding="utf-8")
+        self.assertIn('cp ci-facts/mirror-check.txt "$repo/mirror-check.txt"', publish)
+
     def test_the_check_runs_through_bash_and_its_failure_counts(self):
         # Two ways this step was green while doing nothing in run 50038848356:
         # the file is stored 100644 (the web editor cannot set the executable
