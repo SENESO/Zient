@@ -148,3 +148,14 @@ class TheShellJournal(unittest.TestCase):
         self.assertIn("firstrun", segment)
         self.assertIn("python3", segment)
         self.assertNotIn("tail -", segment.split(">")[0])
+
+    def test_the_control_centres_position_comes_from_the_cluster_that_logs_it(self):
+        # The bar is zient-status's now, and it logs its own buttons' centres as
+        # it places them. The guest still knew only zient-menubar's line, so the
+        # position arrived empty and the host fell back to reading the frame -
+        # where the rightmost ink was the magnifier, and the click opened the
+        # Apps view instead of the panel.
+        body = self.GUEST.read_text(encoding="utf-8")
+        segment = body.split("status-geometry.txt")[0].rsplit("geometry=", 1)[1]
+        self.assertIn("zient-menubar: control-centre at", segment)
+        self.assertIn("zient-status: zient-control-centre at", segment)
