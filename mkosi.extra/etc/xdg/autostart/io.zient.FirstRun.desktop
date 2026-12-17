@@ -4,7 +4,14 @@ Name=Zient first run
 Name[ar]=أول تشغيل لـ Zient
 Comment=Language, network, and a plain-words hardware check
 Comment[ar]=اللغة والشبكة وفحص الهاردوير بكلام واضح
-Exec=/usr/lib/zient/firstrun/zient-firstrun
+# Run 323's compositor line says this window is a normal Wayland toplevel,
+# actor-visible, opacity 255, on the active workspace at 320,107 640x560 - and
+# the frame it was mapped for differs from the desktop by zero bytes. The guest's
+# GL stack fails to initialise for this process every run (ZINK cannot choose a
+# pdev, egl cannot create a dri2 screen), so the surface is committed with
+# nothing mutter can import. Rendering it with cairo is the test: if the window
+# appears, the GL path is the fault and this is the smallest way to prove it.
+Exec=env GSK_RENDERER=cairo /usr/lib/zient/firstrun/zient-firstrun
 Icon=zient-logo
 Terminal=false
 NoDisplay=true
