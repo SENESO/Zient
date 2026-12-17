@@ -167,10 +167,28 @@ class Wizard(Gtk.ApplicationWindow):
         # is: a mapped window that never appears is off-screen, zero-sized or
         # unpainted, and only its own numbers tell which.
         def report_window():
-            print("ZIENT-WINDOW %dx%d mapped=%s visible=%s realized=%s" % (
-                self.get_width(), self.get_height(),
-                self.get_mapped(), self.get_visible(), self.get_realized()),
-                flush=True)
+            display = Gdk.Display.get_default()
+            monitors = display.get_monitors() if display else None
+            where = []
+            if monitors:
+                for index in range(monitors.get_n_items()):
+                    monitor = monitors.get_item(index)
+                    geometry = monitor.get_geometry()
+                    where.append("%d:%dx%d+%d+%d" % (index, geometry.width,
+                                                     geometry.height,
+                                                     geometry.x, geometry.y))
+            surface = self.get_surface()
+            print("ZIENT-WINDOW %dx%d mapped=%s visible=%s realized=%s "
+                  "surface=%s monitors=%s" % (
+                      self.get_width(), self.get_height(),
+                      self.get_mapped(), self.get_visible(), self.get_realized(),
+                      "%dx%d" % (surface.get_width(), surface.get_height())
+                      if surface else "none",
+                      " ".join(where) or "none"), flush=True)
+            # Raise it once it is on screen. A window that maps onto a surface
+            # nobody is looking at photographs exactly like a window that never
+            # drew, and present() is what asks the shell to show and focus it.
+            self.present()
             return False
 
         GLib.timeout_add(2000, report_window)
