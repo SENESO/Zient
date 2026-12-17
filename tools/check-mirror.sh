@@ -53,6 +53,15 @@ fi
 codename=$(sed -n 's/^[[:space:]]*Release=\([^[:space:]]*\).*$/\1/p' "$conf" | tail -1)
 codename=${codename:-resolute}
 
+# The build does not read one index, it reads one per suite: run 331's log has
+# "resolving against ... for resolute, resolute-updates, resolute-security" and
+# then "cannot read .../dists/resolute-updates/main/binary-amd64/Packages.gz
+# (HTTP Error 500)". Checking only the codename's index said the archive was
+# healthy in 1.4 seconds while the index the build needs next was 500ing, so the
+# gate passes and the build dies eighty seconds later. Every suite the build
+# resolves is checked here, and the one that is not serving is named.
+suite_list=${CHECK_MIRROR_SUITES:-"$codename $codename-updates $codename-security"}
+
 url="${mirror%/}/dists/${codename}/main/binary-amd64/Packages.xz"
 
 if [ "$print_url" = 1 ]; then
@@ -69,24 +78,41 @@ timeout=${CHECK_MIRROR_TIMEOUT:-30}
 # -L because the pin is written http:// and the service redirects to https://;
 # apt follows that redirect, so a check that did not would call a healthy mirror
 # broken. The time measured is the whole chain, which is what apt pays too.
-result=$(curl -sSL -o /dev/null -w '%{http_code} %{time_total} %{size_download}\n' \
-    --max-time "$timeout" "$url" 2>/dev/null || true)
-code=$(printf '%s\n' "$result" | awk 'NF {print $1}' | tail -1)
-seconds=$(printf '%s\n' "$result" | awk 'NF {print $2}' | tail -1)
-bytes=$(printf '%s\n' "$result" | awk 'NF {print $3}' | tail -1)
-code=${code:-000}
-seconds=${seconds:-0}
+degraded=0
+for suite in $suite_list; do
+    url="${mirror%/}/dists/${suite}/main/binary-amd64/Packages.xz"
+    result=$(curl -sSL -o /dev/null -w '%{http_code} %{time_total} %{size_download}\n' \
+        --max-time "$timeout" "$url" 2>/dev/null || true)
+    code=$(printf '%s\n' "$result" | awk 'NF {print $1}' | tail -1)
+    seconds=$(printf '%s\n' "$result" | awk 'NF {print $2}' | tail -1)
+    bytes=$(printf '%s\n' "$result" | awk 'NF {print $3}' | tail -1)
+    code=${code:-000}
+    seconds=${seconds:-0}
 
-# awk compares, because bash cannot do floating point and this has to say the
-# real number rather than a rounded one.
-too_slow=$(awk -v s="$seconds" -v b="$budget" 'BEGIN { print (s + 0 > b + 0) ? "yes" : "no" }')
+    # awk compares, because bash cannot do floating point and this has to say
+    # the real number rather than a rounded one.
+    too_slow=$(awk -v s="$seconds" -v b="$budget" 'BEGIN { print (s + 0 > b + 0) ? "yes" : "no" }')
 
-if [ "$code" != 200 ] || [ "$too_slow" = yes ] || [ "${bytes:-0}" -lt 1000 ]; then
-    printf 'check-mirror: %s answered %s in %ss (%s bytes), and the budget is %ss for it.\n' \
-        "$url" "$code" "$seconds" "${bytes:-0}" "$budget" >&2
+    if [ "$code" = 404 ]; then
+        # A pocket this snapshot does not carry is not an outage: the build's own
+        # package-list check decides what to do about it, and inventing a failure
+        # here would stop builds for something the archive never promised.
+        printf 'check-mirror: %s is not published on this snapshot (404), so it is not counted against the archive\n' "$suite"
+        continue
+    fi
+
+    if [ "$code" != 200 ] || [ "$too_slow" = yes ] || [ "${bytes:-0}" -lt 1000 ]; then
+        printf 'check-mirror: %s answered %s in %ss (%s bytes), and the budget is %ss for it.\n' \
+            "$url" "$code" "$seconds" "${bytes:-0}" "$budget" >&2
+        degraded=1
+        break
+    fi
+
+    printf 'check-mirror: %s answered 200 in %ss, %s bytes, inside the %ss budget\n' \
+        "$url" "$seconds" "$bytes" "$budget"
+done
+
+if [ "$degraded" = 1 ]; then
     printf 'check-mirror: the pinned snapshot is degraded, not merely slow, so no build can run until it serves again. Nothing in the repository is wrong and nothing here should be changed to work around it.\n' >&2
     exit 1
 fi
-
-printf 'check-mirror: %s answered 200 in %ss, %s bytes, inside the %ss budget\n' \
-    "$url" "$seconds" "$bytes" "$budget"
