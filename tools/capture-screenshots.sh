@@ -864,7 +864,25 @@ done
 # desktop in both. The window is 640x560 in the middle of a 1280x800 frame, so a
 # frame that really holds it differs by far more than a clock does. The count is
 # printed, so the threshold is a number in the log rather than a belief.
-if [ -s "$OUT_DIR/1-firstrun.png" ] && [ -s "$OUT_DIR/2-desktop.png" ]; then
+# The wizard's own rect, from the compositor's actor line: 320,107 640x560 at
+# this resolution. At the moment 2-desktop.png is taken the wizard has quit and
+# nothing else has opened - Nautilus comes in 3-files and the Store after it - so
+# that region is the same background in both frames unless the wizard was
+# painted. Comparing whole frames does not test that: run 326 passed with
+# 913142 bytes of difference and a bare desktop in 1-firstrun.png.
+if command -v magick >/dev/null 2>&1 || command -v convert >/dev/null 2>&1; then
+    IM=$(command -v magick || command -v convert)
+    if [ -s "$OUT_DIR/1-firstrun.png" ] && [ -s "$OUT_DIR/2-desktop.png" ]; then
+        "$IM" "$OUT_DIR/1-firstrun.png" -crop 640x560+320+107 +repage /tmp/fr-with.png 2>/dev/null
+        "$IM" "$OUT_DIR/2-desktop.png" -crop 640x560+320+107 +repage /tmp/fr-without.png 2>/dev/null
+        region_diff=$("$IM" compare -metric AE /tmp/fr-with.png /tmp/fr-without.png null: 2>&1 | tr -dc '0-9')
+        say "  firstrun: the wizard's rect differs by ${region_diff:-0} pixels between the two frames"
+        if [ "${region_diff:-0}" -lt 5000 ]; then
+            say "  firstrun: the wizard's rect is the same background in both frames, so the first-run window was not painted"
+            incomplete="$incomplete firstrun(no-window)"
+        fi
+    fi
+elif [ -s "$OUT_DIR/1-firstrun.png" ] && [ -s "$OUT_DIR/2-desktop.png" ]; then
     differing=$(cmp -l "$OUT_DIR/1-firstrun.png" "$OUT_DIR/2-desktop.png" 2>/dev/null | wc -l)
     say "  firstrun: the two frames differ by $differing bytes"
     # The threshold is a heuristic, not a measurement: twenty thousand differing
