@@ -386,6 +386,22 @@ shot 1-firstrun.png
 # The same moment, photographed from inside the guest: the screendump above and
 # this one differ if the window is painted somewhere the screendump cannot see.
 guest_shot guest-1-firstrun.png
+# And retaken, because run 314's actor list says the compositor had three
+# windows mapped - the wizard at 320,107 640x560 among them - while the frame
+# was bare wallpaper. The session paints nothing for the first seconds after
+# login, so a frame taken nine seconds after the window maps is a frame of a
+# session that has not started drawing yet. It is retaken until it stops
+# matching the first one, and the frame that changed is the one kept.
+for retake in 2 3 4 5; do
+    sleep 6
+    shot "1-firstrun-retake$retake.png" || continue
+    if ! cmp -s "$SHARE/1-firstrun-retake$retake.png" "$SHARE/1-firstrun.png"; then
+        cp "$SHARE/1-firstrun-retake$retake.png" "$SHARE/1-firstrun.png"
+        stage "1-firstrun.png retaken after ${retake} waits: the frame changed"
+        guest_shot guest-1-firstrun-retaken.png
+        break
+    fi
+done
 
 stage "quit-wizard"
 timeout 10 gdbus call --session --dest io.zient.FirstRun --object-path /io/zient/FirstRun \
