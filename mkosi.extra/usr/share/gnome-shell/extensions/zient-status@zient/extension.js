@@ -20,6 +20,7 @@
  */
 
 import Gio from 'gi://Gio';
+import GLib from 'gi://GLib';
 import St from 'gi://St';
 
 import {Extension} from 'resource:///org/gnome/shell/extensions/extension.js';
@@ -143,6 +144,42 @@ export default class ZientStatusExtension extends Extension {
             logError(error, 'zient-status: could not move the clock');
         }
         log('zient-status: the cluster is Control Center, Wi-Fi, battery, sound, Spotlight, clock');
+
+        /* Run 301 settled everything a client can say about the first-run
+         * wizard: 638x558, mapped, visible, realized, a surface with a buffer,
+         * every child allocated, and eight frame-clock ticks - the compositor is
+         * drawing it - while every photograph is byte-identical to the desktop.
+         * On Wayland a client does not know where its window is, so the one
+         * place that can say is here: each window actor's position, size and
+         * workspace, against the active workspace and the monitor. A window on
+         * another workspace or outside the output is a different fix from one
+         * sitting in plain sight that nobody composites. */
+        const reportWindows = () => {
+            try {
+                const workspace = global.workspace_manager.get_active_workspace_index();
+                const monitor = Main.layoutManager.primaryMonitor;
+                log(`zient-status: windows active-workspace=${workspace} ` +
+                    `monitor=${monitor.x},${monitor.y} ` +
+                    `${monitor.width}x${monitor.height}`);
+                for (const actor of global.get_window_actors()) {
+                    const window = actor.meta_window;
+                    if (!window)
+                        continue;
+                    const frame = window.get_frame_rect();
+                    const index = window.get_workspace()
+                        ? window.get_workspace().index() : -1;
+                    log(`zient-status: window ${window.get_wm_class() ?? '?'} ` +
+                        `"${window.get_title() ?? ''}" at ${frame.x},${frame.y} ` +
+                        `${frame.width}x${frame.height} workspace=${index} ` +
+                        `monitor=${window.get_monitor()} ` +
+                        `mapped=${actor.visible} minimised=${window.minimized}`);
+                }
+            } catch (error) {
+                logError(error, 'zient-status: could not list the windows');
+            }
+            return false;
+        };
+        GLib.timeout_add_seconds(8, reportWindows);
     }
 
     _act(action) {
