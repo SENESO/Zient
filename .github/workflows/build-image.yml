@@ -57,6 +57,9 @@ on:
       # old one.
       - "tools/frame-diff.py"
       - "tools/ci-publish.sh"
+      # The mirror check decides whether a build starts at all, so an edit to it
+      # has to be the thing that proves it runs.
+      - "tools/check-mirror.sh"
       # Staged into the image by ExtraTrees (mkosi.conf) and run there at
       # post-install: the catalogue resolver, the icon masker, the plate
       # geometry it imports, and the Colloid installer with its pin. They are
@@ -101,6 +104,18 @@ jobs:
       - name: Publish status (checkout)
         if: always()
         run: tools/ci-publish.sh checkout
+
+      # The pinned archive is the first thing the build needs, and finding out it
+      # is not answering costs a runner and a queue slot. Run 50010202078 died
+      # twenty seconds into "Build the image" on an HTTP 503 from
+      # snapshot.ubuntu.com, and 50014051301 then sat in the same step for 27
+      # minutes because the mirror answered when it was dispatched and had gone
+      # away by the time apt asked it for packages. Ten seconds here says which
+      # of those it is, by name, before the disk is cleared or mkosi is installed.
+      - name: Check the pinned mirror answers
+        run: |
+          set -eu
+          tools/check-mirror.sh | tee -a "$GITHUB_STEP_SUMMARY"
 
       - name: Disk space before
         run: |
@@ -295,6 +310,13 @@ jobs:
           # 15 to 16, and nothing in the log said where they stopped. The stamp
           # makes the last line before a stall a time and a gap rather than an
           # absence, and the file it also writes is the one published.
+          # The file exists before the pipeline does. Run 50014051301 was
+          # cancelled 27 minutes in and the always() publish step found no
+          # mkosi-build.log, so it said there was nothing to publish and the
+          # branch kept the previous run's tail - the same blindness the step was
+          # added to end. An empty file is still a file, and the publish step can
+          # then say the log was empty rather than that it was never there.
+          : > mkosi-build.log
           ( sudo tools/build-image.sh 2>&1 \
               | python3 tools/stamp-log.py --also mkosi-build.log \
               ; echo "$?" > ci-facts/build-exit.txt ) &
