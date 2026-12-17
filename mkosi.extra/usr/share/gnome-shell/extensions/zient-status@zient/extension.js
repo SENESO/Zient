@@ -98,14 +98,19 @@ export default class ZientStatusExtension extends Extension {
              * the frame got the control centre's click wrong in run 288 - the
              * rightmost ink was the magnifier, so the click opened the Apps view
              * instead of the panel. */
+            /* Run 292 is why this listens to mapped as well as allocation: an
+             * allocation lands before the button is mapped, the guard below
+             * returned, and the capture logged "the guest gave no position" -
+             * the publication never happened at all. */
             const report = () => {
-                if (!button.mapped)
+                if (!button.mapped || !button.width)
                     return;
                 const [x, y] = button.get_transformed_position();
                 log(`zient-status: ${item.name} at ${Math.round(x + button.width / 2)},` +
                     `${Math.round(y + button.height / 2)}`);
             };
             button.connect('notify::allocation', report);
+            button.connect('notify::mapped', report);
         }
 
         /* The clock is last in the reference, and run 277's frame showed it
@@ -116,6 +121,20 @@ export default class ZientStatusExtension extends Extension {
          * the clock came out leftmost. The box counts from the right, so the
          * clock goes to index 0 and the five sit behind it in the order they
          * were inserted. */
+        /* Run 292's frame settles where the clock actually lives: the bar read
+         * "Thu Dec 17 4:20 AM" and then the five glyphs to its right, so the
+         * clock is not in the right box at all - it is the right end of the
+         * centre box, and the buttons went into the box beside it. Appending it
+         * to the right box puts it past the five, which is where the reference
+         * has it. (Run 277's attempt at index 0 put it at the near end, which is
+         * why the clock is not moved again until a frame shows this working.) */
+        try {
+            const clock = Main.panel.statusArea.dateMenu?.container ?? null;
+            if (clock)
+                Main.panel._rightBox.insert_child_at_index(clock, -1);
+        } catch (error) {
+            logError(error, 'zient-status: could not move the clock');
+        }
         log('zient-status: the cluster is Control Center, Wi-Fi, battery, sound, Spotlight, clock');
     }
 
