@@ -121,7 +121,14 @@ jobs:
       - name: Check the pinned mirror answers
         run: |
           set -eu
-          tools/check-mirror.sh | tee -a "$GITHUB_STEP_SUMMARY"
+          # pipefail, because without it this step reports tee's exit status and
+          # passes whatever the check says. The check itself runs through bash:
+          # the file is stored 100644 (written through the web editor, which
+          # cannot set the executable bit), so executing it directly fails on a
+          # fresh checkout - which is exactly how this step looked green while
+          # doing nothing, in run 50038848356.
+          set -o pipefail
+          bash tools/check-mirror.sh | tee -a "$GITHUB_STEP_SUMMARY"
 
       - name: Disk space before
         run: |
