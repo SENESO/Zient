@@ -105,3 +105,23 @@ class TheCapture(unittest.TestCase):
         # other frame in the script retried.
         self.assertIn("shot 0-boot.png 8 2", self.capture)
         self.assertNotIn("shot 0-boot.png 1 0", self.capture)
+
+class TheShellJournal(unittest.TestCase):
+    """The shell's own lines get an uncut file of their own.
+
+    Run 278 lost the battery, the wifi and the control centre from the bar
+    between two runs, and no published file said why: the guest's journal dump
+    is filtered to our own prefixes and cut to sixty lines, which the store fills
+    by itself. A dump that asks for the shell's own names, and is not cut, is the
+    change that would have answered it.
+    """
+
+    GUEST = ROOT / "mkosi.extra/usr/lib/zient/capture/zient-capture-run"
+
+    def test_the_shells_lines_are_published_without_the_prefix_filter(self):
+        body = self.GUEST.read_text(encoding="utf-8")
+        self.assertIn("shell-journal.txt", body)
+        segment = body.split("shell-journal.txt")[0].rsplit("journalctl", 1)[1]
+        self.assertIn("gnome-shell", segment)
+        self.assertIn("unite", segment)
+        self.assertNotIn("tail -", segment.split(">")[0])
