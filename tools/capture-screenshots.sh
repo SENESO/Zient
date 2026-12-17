@@ -605,7 +605,13 @@ while [ "$SECONDS" -lt "$deadline" ]; do
                                             if [ "$verdict" = 3 ]; then
                                                 say "FAILED: the control centre's own panel changed, but the screen moved under the click, so the menu is not proved"
                                             else
-                                                say "FAILED: the control centre click did not change its own panel, so the item is not wired"
+                                                # "Not wired" is one cause and a
+                                                # panel that opened elsewhere is
+                                                # another: run 277's control centre
+                                                # opened in the top-left corner, so
+                                                # the line above this one says what
+                                                # changed instead of this one guessing.
+                                                say "FAILED: the control centre click did not change its own panel, so the menu is not proved where the button is"
                                             fi
                                             : > "$OUT_DIR/.click-failed"
                                         fi
