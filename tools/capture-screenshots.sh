@@ -594,12 +594,21 @@ while [ "$SECONDS" -lt "$deadline" ]; do
                                         sleep 1
                                         grab_ppm "$panel_after" || true
                                         shot "status-menu.png" 1 1 || true
+                                        # The region is the panel's own box, not the
+                                        # button's. It was 870,28,1272,208 and run
+                                        # 285 measured the control centre at 837-1246
+                                        # by 48-283: the two toggles at the bottom sat
+                                        # outside the region, so a panel that opened
+                                        # exactly where it should have read as 4.6% of
+                                        # the screen moving. With the panel's own box
+                                        # the same two frames read 74.3% inside and
+                                        # 0.3% outside.
                                         if [ ! -s "$panel_after" ]; then
                                             say "FAILED: no frame after the control centre click, so the menu cannot be proved"
                                             : > "$OUT_DIR/.click-failed"
                                         elif python3 "$HERE/frame-diff.py" \
                                                 --before "$panel_before" --after "$panel_after" \
-                                                --region 870,28,1272,208 \
+                                                --region 820,26,1276,300 \
                                                 --inside-min 4 --outside-max 2 \
                                                 --label "$click_label"; then
                                             say "$click_label opened: its own panel changed and the rest of the screen did not"
