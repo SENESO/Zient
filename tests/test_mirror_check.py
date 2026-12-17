@@ -148,6 +148,15 @@ class TheBudget(unittest.TestCase):
         self.addCleanup(server.server_close)
         return "http://127.0.0.1:%d/ubuntu/pin" % server.server_address[1]
 
+    def test_the_budget_is_twenty_seconds_by_default(self):
+        # Ten was set against a 1.4-second index; the same file at the same size
+        # now takes eight to eleven seconds in a slow hour, and a gate that stops
+        # every build for that protects nothing. Twenty still catches the
+        # thirty-second hang and the dead service.
+        result = run(["--help"])
+        self.assertEqual(0, result.returncode, result.stderr)
+        self.assertIn("default 20", result.stdout)
+
     def test_a_pocket_that_is_not_serving_is_named_and_fails(self):
         # Run 331: resolute answered 200 in 1.4 seconds and resolute-updates was
         # 500ing, so the old check passed and the build died eighty seconds
@@ -174,13 +183,16 @@ class TheBudget(unittest.TestCase):
         self.assertEqual(0, result.returncode, result.stdout + result.stderr)
         self.assertIn("inside the 5s budget", result.stdout)
 
-    def test_an_index_that_answers_too_slowly_is_degraded(self):
+    def test_an_index_that_answers_too_slowly_is_called_slow_not_broken(self):
         # Three seconds against a one-second budget: a real number, measured.
+        # It still stops the build, but it must not say "degraded" - an archive
+        # answering 200 with the whole index is slow, and a message that sends
+        # the next reader looking for an outage is worse than no message.
         result = self.check(self.serve(delay=3.0), {"CHECK_MIRROR_SECONDS": "1",
                                                    "CHECK_MIRROR_TIMEOUT": "10"})
         self.assertEqual(1, result.returncode, result.stdout + result.stderr)
-        self.assertIn("the budget is 1s", result.stderr)
-        self.assertIn("degraded, not merely slow", result.stderr)
+        self.assertIn("over the 1s budget: the archive is slow, not broken", result.stderr)
+        self.assertNotIn("degraded", result.stderr)
 
     def test_a_five_hundred_is_degraded_even_though_it_answered(self):
         # The exact failure of run 50020468387: an answer, and not a package.
