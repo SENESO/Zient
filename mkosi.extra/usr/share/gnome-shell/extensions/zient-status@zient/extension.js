@@ -43,6 +43,11 @@ export default class ZientStatusExtension extends Extension {
         this._buttons = [];
         this._hidden = [];
 
+        this._theme = St.ThemeContext.get_for_stage(global.stage).get_theme();
+        this._css = Gio.File.new_for_path(
+            `${this.path}/stylesheet.css`);
+        this._theme.load_stylesheet(this._css);
+
         /* The bell and the power glyph live in the quick settings button, and
          * the reference has neither. The whole cluster goes rather than being
          * covered: the control centre button below is the way in. */
@@ -89,13 +94,25 @@ export default class ZientStatusExtension extends Extension {
                 Gio.Subprocess.new(['zient-appsview'], Gio.SubprocessFlags.NONE);
                 return;
             }
-            Main.panel.statusArea.quickSettings?.menu?.toggle();
+            /* The control centre is the shell's own quick settings menu, and
+             * run 277's frame is what opening it without a source actor costs:
+             * it landed in the screen's top-left corner instead of hanging under
+             * the glyph that was clicked. The menu is told which actor it comes
+             * from before it opens, so it anchors to our button the way it would
+             * anchor to the bell it replaced. */
+            const menu = Main.panel.statusArea.quickSettings?.menu ?? null;
+            if (!menu)
+                return;
+            menu.setSourceActor(this._buttons[0]);
+            menu.open();
         } catch (error) {
             logError(error, 'zient-status: could not act');
         }
     }
 
     disable() {
+        if (this._theme && this._css)
+            this._theme.unload_stylesheet(this._css);
         for (const button of this._buttons ?? [])
             button.destroy();
         this._buttons = [];

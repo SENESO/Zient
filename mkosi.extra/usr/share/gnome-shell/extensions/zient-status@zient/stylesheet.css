@@ -1,0 +1,9 @@
+/* The bar's own glyphs. Run 277's frame drew the control centre's icon as a
+   single one-pixel column while its hit area worked: the icon had no size of
+   its own and the panel's button CSS left it nothing to draw in. The size is
+   stated here as well as on the actor, because the theme's own rule for a
+   status icon outranks an extension's actor property. */
+.zient-status-item .system-status-icon {
+    icon-size: 16px;
+    padding: 0 3px;
+}
