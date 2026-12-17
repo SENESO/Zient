@@ -128,7 +128,13 @@ jobs:
           # fresh checkout - which is exactly how this step looked green while
           # doing nothing, in run 50038848356.
           set -o pipefail
-          bash tools/check-mirror.sh | tee -a "$GITHUB_STEP_SUMMARY"
+          # Into ci-facts as well as the summary: the summary needs a token to
+          # read, so the one line that says whether the archive is serving was
+          # invisible from the repository. ci-publish copies this file to
+          # ci-results as mirror-check.txt, next to firstrun-autostart.txt.
+          bash tools/check-mirror.sh 2>&1 \
+            | tee ci-facts/mirror-check.txt \
+            | tee -a "$GITHUB_STEP_SUMMARY"
 
       - name: Disk space before
         run: |
