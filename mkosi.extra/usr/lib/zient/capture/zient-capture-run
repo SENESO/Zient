@@ -688,6 +688,31 @@ journalctl --user -b --no-pager 2>/dev/null \
 printf '%s appsview-journal.txt holds %s lines\n' "$(date -u +%H:%M:%S)" \
     "$(wc -l < "$SHARE/appsview-journal.txt" 2>/dev/null || echo 0)" >> "$SHARE/trace.txt"
 
+# The shell's own lines, and not filtered by our prefixes. The dump above asks
+# for zient-|JS ERROR|ZIENT- and is cut to sixty lines, and the store alone
+# fills sixty by the time this stage runs, so no run has ever published a
+# gnome-shell line. Run 278 is what that costs: the bar's right end lost the
+# battery, the wifi and the control centre between two runs, the frame shows
+# only the clock, and there is nothing anywhere to read that says why. This one
+# asks for the shell's own names - gnome-shell, Gjs, Unite, Clutter, the St
+# widgets - and it is not cut, so a warning at the moment a menu opens is in
+# the file rather than off the end of a tail.
+journalctl --user -b --no-pager 2>/dev/null \
+    | grep -iE 'gnome-shell|gjs|unite|clutter|st-widget|anchor' \
+    > "$SHARE/shell-journal.txt" 2>>"$SHARE/trace.txt" || true
+printf '%s shell-journal.txt holds %s lines\n' "$(date -u +%H:%M:%S)" \
+    "$(wc -l < "$SHARE/shell-journal.txt" 2>/dev/null || echo 0)" >> "$SHARE/trace.txt"
+# And the status cluster's own lines, filtered and uncut. The sixty-line cut on
+# the first dump is what lost run 278's error: our line was written early in the
+# session and the store's chatter pushed it off the end. A pass that keeps
+# zient-status and zient-menubar answers the next regression about the cluster
+# without another build, and it costs one journalctl.
+{
+    printf '== zient-status and zient-menubar lines\n'
+    journalctl --user -b --no-pager 2>/dev/null \
+        | grep -F -e 'zient-status' -e 'zient-menubar' || true
+} >> "$SHARE/shell-journal.txt" 2>>"$SHARE/trace.txt"
+
 # And the window opened from the guest itself rather than from a click: a
 # button that draws nothing and an app that cannot start are the same
 # photograph, and only one of them is the button's fault. The list is the app's
