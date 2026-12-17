@@ -150,7 +150,14 @@ elif [ "$STAGE" = "--build-log" ]; then
     # This mode publishes the tail of the log and touches nothing else, so the
     # pictures a previous run took are still there afterwards.
     if [ ! -f mkosi-build.log ]; then
-        say "there is no build log yet, so there is nothing to publish"
+        say "there is no build log file at all, so there is nothing to publish: the build step never started"
+        exit 0
+    fi
+    if [ ! -s mkosi-build.log ]; then
+        # A file with nothing in it is a different answer from a file that is
+        # not there: the build step started and produced no line before it was
+        # cancelled, which is a finding rather than an absence.
+        say "mkosi-build.log exists and is empty: the build step started and printed nothing before the run ended"
         exit 0
     fi
     tail -400 mkosi-build.log > "$repo/build-tail.txt"
