@@ -55,7 +55,13 @@ export default class ZientStatusExtension extends Extension {
             button.set_accessible_name(item.name);
             if (item.action)
                 button.connect('clicked', () => this._act(item.action));
-            Main.panel._rightBox.insert_child_at_index(button, 0);
+            /* addToStatusArea rather than touching _rightBox: it is the panel's
+             * own API for placing a status item, it registers the role so the
+             * shell can lay the box out, and it is what the menubar extension
+             * used for the same job. Index 0 in the right box puts each new
+             * button in front of the ones already there, which is how the five
+             * end up in the reference's order with the clock last. */
+            Main.panel.addToStatusArea(item.name, button, 0, 'right');
             this._buttons.push(button);
         }
 
