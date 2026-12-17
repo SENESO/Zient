@@ -47,8 +47,12 @@ class TheArchiveItAsks(unittest.TestCase):
                   if line.startswith("Mirror=")][-1]
         codename = [line.split("=", 1)[1] for line in body.splitlines()
                     if line.startswith("Release=")][-1]
-        self.assertEqual("%s/dists/%s/Release" % (mirror.rstrip("/"), codename),
-                         result.stdout.strip())
+        # Packages.xz, not the Release file: the Release file answered 200 in a
+        # second while the same service was 500ing on the packages the build
+        # needs, so the index is the thing that has to answer.
+        self.assertEqual(
+            "%s/dists/%s/main/binary-amd64/Packages.xz" % (mirror.rstrip("/"), codename),
+            result.stdout.strip())
 
     def test_a_config_without_a_mirror_says_so(self):
         with tempfile.TemporaryDirectory() as where:
@@ -69,9 +73,69 @@ class WhenTheArchiveIsNotThere(unittest.TestCase):
                             encoding="utf-8")
             result = run([str(conf)], env={"CHECK_MIRROR_TIMEOUT": "2"})
         self.assertEqual(1, result.returncode, result.stdout + result.stderr)
-        self.assertIn("not 200", result.stderr)
+        self.assertIn("degraded, not merely slow", result.stderr)
         self.assertIn("Nothing in the repository is wrong", result.stderr)
-        self.assertIn("/dists/resolute/Release", result.stderr)
+        self.assertIn("/dists/resolute/main/binary-amd64/Packages.xz", result.stderr)
+
+
+class TheBudget(unittest.TestCase):
+    """Serving is the question, and serving inside a budget of seconds.
+
+    The archive that broke three runs answered the Release file in a second and
+    then took half a minute per package, so "it answered" was never the test.
+    These run a real HTTP server on loopback: no network, no flakiness, and the
+    thing being measured is the time the request actually took.
+    """
+
+    def serve(self, body=b"x" * 4096, delay=0.0, code=200):
+        import http.server
+        import threading
+
+        class Handler(http.server.BaseHTTPRequestHandler):
+            def do_GET(self):
+                if delay:
+                    import time as _time
+                    _time.sleep(delay)
+                self.send_response(code)
+                self.send_header("Content-Length", str(len(body)))
+                self.end_headers()
+                self.wfile.write(body)
+
+            def log_message(self, *args):
+                pass
+
+        server = http.server.HTTPServer(("127.0.0.1", 0), Handler)
+        thread = threading.Thread(target=server.serve_forever, daemon=True)
+        thread.start()
+        self.addCleanup(server.shutdown)
+        self.addCleanup(server.server_close)
+        return "http://127.0.0.1:%d/ubuntu/pin" % server.server_address[1]
+
+    def check(self, mirror, env):
+        with tempfile.TemporaryDirectory() as where:
+            conf = Path(where) / "mkosi.conf"
+            conf.write_text("Mirror=%s\nRelease=resolute\n" % mirror, encoding="utf-8")
+            return run([str(conf)], env=env)
+
+    def test_an_index_served_inside_the_budget_passes(self):
+        result = self.check(self.serve(), {"CHECK_MIRROR_SECONDS": "5"})
+        self.assertEqual(0, result.returncode, result.stdout + result.stderr)
+        self.assertIn("inside the 5s budget", result.stdout)
+
+    def test_an_index_that_answers_too_slowly_is_degraded(self):
+        # Three seconds against a one-second budget: a real number, measured.
+        result = self.check(self.serve(delay=3.0), {"CHECK_MIRROR_SECONDS": "1",
+                                                   "CHECK_MIRROR_TIMEOUT": "10"})
+        self.assertEqual(1, result.returncode, result.stdout + result.stderr)
+        self.assertIn("the budget is 1s", result.stderr)
+        self.assertIn("degraded, not merely slow", result.stderr)
+
+    def test_a_five_hundred_is_degraded_even_though_it_answered(self):
+        # The exact failure of run 50020468387: an answer, and not a package.
+        result = self.check(self.serve(body=b"nope", code=503),
+                            {"CHECK_MIRROR_SECONDS": "5"})
+        self.assertEqual(1, result.returncode, result.stdout + result.stderr)
+        self.assertIn("answered 503", result.stderr)
 
 
 class TheWorkflow(unittest.TestCase):
@@ -95,6 +159,24 @@ class TheWorkflow(unittest.TestCase):
         # tail. An empty file lets the publish step say the log was empty.
         build = self.steps[[step.get("name") for step in self.steps].index("Build the image")]
         self.assertIn(": > mkosi-build.log", build["run"])
+
+    def test_the_build_has_a_time_budget_of_its_own(self):
+        # The job's 350-minute ceiling is not a budget: a build that reaches it
+        # has held a runner for six hours. Forty-five minutes is three times a
+        # healthy build, and timeout names it when it fires.
+        build = self.steps[[step.get("name") for step in self.steps].index("Build the image")]
+        self.assertIn("BUILD_BUDGET_SECONDS", self.workflow["env"])
+        self.assertIn("timeout --signal=TERM --kill-after=60s", build["run"])
+        self.assertIn('"$build_code" = 124', build["run"])
+        self.assertIn("exceeded its", build["run"])
+
+    def test_the_build_says_when_the_archive_is_failing(self):
+        # A crawl and a wedge look the same in a tail; the rate is the
+        # difference, and it has to be printed while the build runs and again
+        # when it ends.
+        build = self.steps[[step.get("name") for step in self.steps].index("Build the image")]
+        self.assertIn("--diagnose-mirror", build["run"])
+        self.assertIn("--summarise mkosi-build.log", build["run"])
 
 
 if __name__ == "__main__":
