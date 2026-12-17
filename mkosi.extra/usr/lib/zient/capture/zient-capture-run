@@ -169,13 +169,13 @@ shot() {
         sleep 3
     done
     geometry after "$name"
-    # Not "MISSING": the guest's own screenshot API is expected to decline in
-    # GNOME 50, and the host photographs this stage from the monitor regardless.
-    # A MISSING marker here said the stage had no picture while the kept file
-    # plainly held one - run 317 ended green with six of those lines in it. What
-    # is missing, when something is, is the file: that is the host's own
-    # summary and the frame comparison, not this line.
-    stage "guest-api-declined $name"
+    # The wording is load-bearing: the host strips the "MISSING " prefix and
+    # photographs the stage into <name>. Renaming it to something more honest -
+    # "guest-api-declined", which is what it really means - made the host stop
+    # saving the frames at all, and run 319 lost 1-firstrun.png, 2-desktop.png
+    # and five more to it. The contradiction is answered by the kept line the
+    # retake writes, not by changing this one.
+    stage "MISSING $name"
     return 1
 }
 
