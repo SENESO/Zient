@@ -120,6 +120,10 @@ if [ "$FINAL" -eq 1 ]; then
     # What the icon masker did, which the 200-line build tail never reaches: it
     # runs early in the post-install and the log ends at repart.
     [ -f ci-facts/masker.txt ] && cp ci-facts/masker.txt "$repo/masker.txt"
+    # What the pinned mirror said before the build spent a runner on it. The
+    # step's summary needs a token; this file is readable from the repository,
+    # so "the pre-check passed" can be quoted instead of believed.
+    [ -f ci-facts/mirror-check.txt ] && cp ci-facts/mirror-check.txt "$repo/mirror-check.txt"
     [ -f screenshots/vm.log ] && tail -200 screenshots/vm.log > "$repo/vm-tail.txt"
     [ -f screenshots/console.log ] && tail -200 screenshots/console.log > "$repo/console-tail.txt"
     # The capture script's own account of where it got to. Without it a run
