@@ -281,6 +281,19 @@ class Window(Gtk.ApplicationWindow):
         menu.add_css_class("flat")
         menu.add_css_class("appsview-menu")
         row.append(menu)
+
+        # Two runs have now guessed at these two glyphs. Say what they actually
+        # are: the size asked for, the size the widget was given, and the icon
+        # name the theme resolves. A 19-pixel request that draws a 7-pixel dot
+        # is a different bug from a 7-pixel request.
+        def report_glyph():
+            print("ZIENT-APPSVIEW-ICON asked=%d glyph=%dx%d entry=%s" % (
+                round(self.icon * 0.36), glyph.get_width(), glyph.get_height(),
+                self._entry.get_icon_name() if hasattr(self._entry, "get_icon_name") else "?"),
+                flush=True)
+            return False
+
+        GLib.timeout_add(1500, report_glyph)
         return row
 
     def _chip_text(self):
