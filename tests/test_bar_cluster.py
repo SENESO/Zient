@@ -106,6 +106,17 @@ class TheCapture(unittest.TestCase):
         self.assertIn("shot 0-boot.png 8 2", self.capture)
         self.assertNotIn("shot 0-boot.png 1 0", self.capture)
 
+    def test_the_click_line_says_what_the_aim_was_read_from(self):
+        # Run 283's click used the cluster's rightmost ink, which was the control
+        # centre's one-pixel glyph, and "the click changed nothing" then reads
+        # the same whether the aim was the button or a pixel beside it. The
+        # extent goes on the click's own line as well as on the position line:
+        # once the glyph draws, the extent is the whole button, and the next
+        # regression says which of the two it hit.
+        self.assertIn("asked for $1 $2${3:+ ($3)}", self.capture)
+        self.assertIn('pointer_move $coords "$click_extent"', self.capture)
+        self.assertIn("the rightmost ink of the bar runs", self.capture)
+
 class TheShellJournal(unittest.TestCase):
     """The shell's own lines get an uncut file of their own.
 
@@ -124,4 +135,16 @@ class TheShellJournal(unittest.TestCase):
         segment = body.split("shell-journal.txt")[0].rsplit("journalctl", 1)[1]
         self.assertIn("gnome-shell", segment)
         self.assertIn("unite", segment)
+        self.assertNotIn("tail -", segment.split(">")[0])
+
+    def test_the_first_run_wizard_is_asked_for_its_own_lines(self):
+        # The wizard has shown no window in any frame this capture has taken,
+        # and firstrun.txt already proves the autostart entry answers on D-Bus.
+        # What no run has published is the wizard's own output, so a process
+        # list and the journal lines for the app go into the same uncut file.
+        body = self.GUEST.read_text(encoding="utf-8")
+        segment = body.split("first-run wizard lines", 1)[1].split("shell-journal.txt")[0]
+        self.assertIn("pgrep -af", segment)
+        self.assertIn("firstrun", segment)
+        self.assertIn("python3", segment)
         self.assertNotIn("tail -", segment.split(">")[0])
