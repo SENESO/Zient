@@ -51,7 +51,7 @@ class TheCaptureImage(unittest.TestCase):
         workflow = WORKFLOW.read_text(encoding="utf-8")
         self.assertIn("install -m 0644 ci/autostart/*.desktop mkosi.extra/etc/xdg/autostart/", workflow)
         # Before the build, not after it.
-        self.assertLess(workflow.index("ci/autostart/*.desktop"), workflow.index("sudo tools/build-image.sh"))
+        self.assertLess(workflow.index("ci/autostart/*.desktop"), workflow.index("tools/build-image.sh 2>&1"))
 
     def test_the_host_asks_for_a_capture(self):
         self.assertIn("-fw_cfg name=opt/zient/capture,string=1",
