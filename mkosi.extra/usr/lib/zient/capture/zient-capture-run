@@ -127,14 +127,7 @@ geometry() {
     fi
 }
 
-# The guest's own screenshot, beside the host's. Every frame this capture
-# publishes is the host's QEMU screendump of the monitor, because GNOME 50
-# answers the shell's Screenshot method with AccessDenied. A window the guest
-# composites into a plane the screendump does not read looks exactly like a
-# window that was never drawn - which is what the first-run wizard has looked
-# like for a dozen runs - so the same moment is also photographed from inside
-# the guest, with whichever tool the image has.
-guest_shot() {
+shot() {
     name=$1
     # The unit's environment is not the session's: grim needs the Wayland socket
     # and a runtime dir, and neither is exported here.
@@ -176,7 +169,13 @@ shot() {
         sleep 3
     done
     geometry after "$name"
-    stage "MISSING $name"
+    # Not "MISSING": the guest's own screenshot API is expected to decline in
+    # GNOME 50, and the host photographs this stage from the monitor regardless.
+    # A MISSING marker here said the stage had no picture while the kept file
+    # plainly held one - run 317 ended green with six of those lines in it. What
+    # is missing, when something is, is the file: that is the host's own
+    # summary and the frame comparison, not this line.
+    stage "guest-api-declined $name"
     return 1
 }
 
@@ -385,20 +384,22 @@ sleep 3
 shot 1-firstrun.png
 # The same moment, photographed from inside the guest: the screendump above and
 # this one differ if the window is painted somewhere the screendump cannot see.
-guest_shot guest-1-firstrun.png
 # And retaken, because run 314's actor list says the compositor had three
 # windows mapped - the wizard at 320,107 640x560 among them - while the frame
 # was bare wallpaper. The session paints nothing for the first seconds after
 # login, so a frame taken nine seconds after the window maps is a frame of a
 # session that has not started drawing yet. It is retaken until it stops
 # matching the first one, and the frame that changed is the one kept.
-for retake in 2 3 4 5; do
-    sleep 6
+# Eight waits of eight seconds, because the gap is longer than a couple of
+# frames: run 314's frame at 14:35:39 showed nothing of three mapped windows,
+# and the first painted frame in that run is more than forty seconds after the
+# session starts. Thirty seconds of retakes would have stopped just short.
+for retake in 2 3 4 5 6 7 8 9; do
+    sleep 8
     shot "1-firstrun-retake$retake.png" || continue
     if ! cmp -s "$SHARE/1-firstrun-retake$retake.png" "$SHARE/1-firstrun.png"; then
         cp "$SHARE/1-firstrun-retake$retake.png" "$SHARE/1-firstrun.png"
-        stage "1-firstrun.png retaken after ${retake} waits: the frame changed"
-        guest_shot guest-1-firstrun-retaken.png
+        stage "1-firstrun.png kept from retake ${retake}: the frame changed"
         break
     fi
 done
