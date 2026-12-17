@@ -204,6 +204,35 @@ class Wizard(Gtk.ApplicationWindow):
             return True
 
         self.add_tick_callback(count_tick)
+
+        # The header dump only walks the header bar. A window that is mapped,
+        # sized and buffered and still draws nothing is often a window whose
+        # content is empty or zero-sized, and the content side of the tree is
+        # the only place that shows it. So this walks the window itself, every
+        # child, with the numbers that make an empty child visible.
+        def dump_chain(widget, depth=0):
+            try:
+                allocation = widget.get_allocation()
+                box = "%dx%d+%d+%d" % (widget.get_width(), widget.get_height(),
+                                       allocation.x, allocation.y)
+            except Exception:  # pragma: no cover - allocation is best effort
+                box = "?"
+            print("ZIENT-CHAIN %s%s[%s] %s visible=%s mapped=%s child=%s" % (
+                "  " * depth, type(widget).__name__,
+                " ".join(widget.get_css_classes()), box,
+                widget.get_visible(), widget.get_mapped(),
+                widget.get_first_child() is not None), flush=True)
+            child = widget.get_first_child()
+            while child is not None:
+                dump_chain(child, depth + 1)
+                child = child.get_next_sibling()
+
+        def report_chain():
+            dump_chain(self)
+            return False
+
+        GLib.timeout_add(2500, report_chain)
+
         GLib.timeout_add(3000, lambda: print(
             "ZIENT-TICKS %d" % ticks["n"], flush=True) and False)
 
