@@ -271,8 +271,13 @@ class Wizard(Gtk.ApplicationWindow):
 
         GLib.timeout_add(2500, report_chain)
 
-        GLib.timeout_add(3000, lambda: print(
-            "ZIENT-TICKS %d" % ticks["n"], flush=True) and False)
+        # Ticks at three points, not one. A surface the compositor never drives
+        # gets no frame callbacks at all, and one report cannot tell "it ticked
+        # once at startup" from "it is still ticking". If the count stops rising
+        # the compositor is not asking this surface for frames.
+        for _at in (3000, 8000, 13000):
+            GLib.timeout_add(_at, lambda at=_at: print(
+                "ZIENT-TICKS %d at %dms" % (ticks["n"], at), flush=True) and False)
 
         # One line of diagnosis, once per launch: what the header bar actually
         # contains, by CSS name and class. The third traffic light draws a white
