@@ -122,6 +122,53 @@ class TheBudget(unittest.TestCase):
             conf.write_text("Mirror=%s\nRelease=resolute\n" % mirror, encoding="utf-8")
             return run([str(conf)], env=env)
 
+    def serve_paths(self, routes, default=(200, b"x" * 4096)):
+        """An archive that answers each suite differently, by path."""
+        import http.server
+        import threading
+
+        class Handler(http.server.BaseHTTPRequestHandler):
+            def do_GET(self):
+                code, body = default
+                for fragment, answer in routes.items():
+                    if fragment in self.path:
+                        code, body = answer
+                        break
+                self.send_response(code)
+                self.send_header("Content-Length", str(len(body)))
+                self.end_headers()
+                self.wfile.write(body)
+
+            def log_message(self, *args):
+                pass
+
+        server = http.server.HTTPServer(("127.0.0.1", 0), Handler)
+        threading.Thread(target=server.serve_forever, daemon=True).start()
+        self.addCleanup(server.shutdown)
+        self.addCleanup(server.server_close)
+        return "http://127.0.0.1:%d/ubuntu/pin" % server.server_address[1]
+
+    def test_a_pocket_that_is_not_serving_is_named_and_fails(self):
+        # Run 331: resolute answered 200 in 1.4 seconds and resolute-updates was
+        # 500ing, so the old check passed and the build died eighty seconds
+        # later at its package list. The suite that is not serving has to be the
+        # one named.
+        mirror = self.serve_paths({"/dists/resolute-updates/": (503, b"nope")})
+        result = self.check(mirror, {"CHECK_MIRROR_SECONDS": "5"})
+        self.assertEqual(1, result.returncode, result.stdout + result.stderr)
+        self.assertIn("/dists/resolute-updates/main/binary-amd64/Packages.xz", result.stderr)
+        self.assertIn("answered 503", result.stderr)
+        self.assertIn("degraded, not merely slow", result.stderr)
+
+    def test_a_pocket_the_snapshot_does_not_carry_is_not_an_outage(self):
+        # A 404 means the snapshot never had that pocket. Inventing a failure
+        # here would stop builds for something the archive did not promise, and
+        # the build's own package list decides what to do about it.
+        mirror = self.serve_paths({"/dists/resolute-security/": (404, b"no")})
+        result = self.check(mirror, {"CHECK_MIRROR_SECONDS": "5"})
+        self.assertEqual(0, result.returncode, result.stdout + result.stderr)
+        self.assertIn("is not published on this snapshot", result.stdout)
+
     def test_an_index_served_inside_the_budget_passes(self):
         result = self.check(self.serve(), {"CHECK_MIRROR_SECONDS": "5"})
         self.assertEqual(0, result.returncode, result.stdout + result.stderr)
