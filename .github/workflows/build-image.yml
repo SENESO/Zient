@@ -290,7 +290,14 @@ jobs:
                 mv ci-facts/rootfs-du.txt.sample ci-facts/rootfs-du.txt
             done' || true
           }
-          ( sudo tools/build-image.sh 2>&1 | tee mkosi-build.log; echo "$?" > ci-facts/build-exit.txt ) &
+          # Every line stamped, and a heartbeat when the output stops: two builds
+          # wedged tonight for 55 and 38 minutes in this step against the usual
+          # 15 to 16, and nothing in the log said where they stopped. The stamp
+          # makes the last line before a stall a time and a gap rather than an
+          # absence, and the file it also writes is the one published.
+          ( sudo tools/build-image.sh 2>&1 \
+              | python3 tools/stamp-log.py --also mkosi-build.log \
+              ; echo "$?" > ci-facts/build-exit.txt ) &
           build_pid=$!
           while kill -0 "$build_pid" 2>/dev/null; do
             sample_tree
@@ -411,6 +418,15 @@ jobs:
           MEMORY=4096 CPUS=2 tools/capture-screenshots.sh screenshots
           mark "done: boot and capture"
           ls -l screenshots/ > ci-facts/image.txt 2>&1 || true
+
+      - name: Publish the build log even when the run was cancelled
+        if: always()
+        # A cancelled build has no frames, and --final refuses to publish without
+        # them so the last good pictures stay on the branch. That refusal threw
+        # away the one thing a stalled build leaves - its log - which is why runs
+        # 268 and 269 left nothing to read. This publishes the log tail and
+        # touches no picture.
+        run: tools/ci-publish.sh --build-log
 
       - name: Publish the screenshots and the log tails
         if: always()
