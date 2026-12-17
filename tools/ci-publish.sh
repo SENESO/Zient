@@ -8,6 +8,8 @@
 #
 #   tools/ci-publish.sh disk        append what the stage measured
 #   tools/ci-publish.sh --final     add the screenshots and the log tail
+#   tools/ci-publish.sh --build-log the log tail alone, for a run that was
+#                                   cancelled before it took any pictures
 #
 # Three cases, and they are not the same thing:
 #
@@ -140,6 +142,19 @@ if [ "$FINAL" -eq 1 ]; then
             | sed 's/\x1b\][^\x07]*\x07//g' > "$repo/console-session.txt"
     fi
     line="final: $(ls -1 screenshots/*.png 2>/dev/null | wc -l) screenshots, build log tail $( [ -f mkosi-build.log ] && wc -l < mkosi-build.log || echo 0) lines"
+elif [ "$STAGE" = "--build-log" ]; then
+    # A build that was cancelled or killed has no frames, and --final refuses to
+    # publish without them so the last good pictures stay where they are. That
+    # refusal also threw away the one thing a stalled build does leave: its log.
+    # Builds 268 and 269 both left nothing readable for exactly this reason.
+    # This mode publishes the tail of the log and touches nothing else, so the
+    # pictures a previous run took are still there afterwards.
+    if [ ! -f mkosi-build.log ]; then
+        say "there is no build log yet, so there is nothing to publish"
+        exit 0
+    fi
+    tail -400 mkosi-build.log > "$repo/build-tail.txt"
+    line="build log tail only: $(wc -l < mkosi-build.log) lines in the log, published without frames"
 else
     # The measured numbers, whatever exists by now.
     line=""
