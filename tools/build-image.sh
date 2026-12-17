@@ -91,6 +91,13 @@ fi
 # failure that is worth trying again rather than reporting. At most two extra
 # attempts, each one announced, because a silent second attempt would hide a
 # mirror that is persistently broken.
+# mkosi is a python program, and python buffers its output when it is writing to
+# a pipe - which it is here, because the job console and the published log are
+# both pipes. A wedged build then shows its last line as the one before the
+# buffer filled, not the one it stopped on. This is the cheapest way to make
+# every line appear as it is written.
+export PYTHONUNBUFFERED=1
+
 attempt=1
 attempt_log=$(mktemp)
 while :; do
