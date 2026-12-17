@@ -162,6 +162,19 @@ class Wizard(Gtk.ApplicationWindow):
 
         GLib.timeout_add(1500, report_sizes)
 
+        # The lights said they were mapped and 18x23 at 0,0 in run 296, and the
+        # frame showed no window at all. So the window itself has to say where it
+        # is: a mapped window that never appears is off-screen, zero-sized or
+        # unpainted, and only its own numbers tell which.
+        def report_window():
+            print("ZIENT-WINDOW %dx%d mapped=%s visible=%s realized=%s" % (
+                self.get_width(), self.get_height(),
+                self.get_mapped(), self.get_visible(), self.get_realized()),
+                flush=True)
+            return False
+
+        GLib.timeout_add(2000, report_window)
+
         # One line of diagnosis, once per launch: what the header bar actually
         # contains, by CSS name and class. The third traffic light draws a white
         # square that no selector in the theme reaches, and two runs have now

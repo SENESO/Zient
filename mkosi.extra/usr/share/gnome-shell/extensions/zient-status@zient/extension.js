@@ -128,10 +128,17 @@ export default class ZientStatusExtension extends Extension {
          * to the right box puts it past the five, which is where the reference
          * has it. (Run 277's attempt at index 0 put it at the near end, which is
          * why the clock is not moved again until a frame shows this working.) */
+        /* Run 296 refused the move with "child->priv->parent == NULL", which is
+         * the whole answer: the date menu's container still had a parent, and an
+         * insert is not a reparent. Take it off whatever holds it first, then
+         * add it - no index, the append is the point. */
         try {
             const clock = Main.panel.statusArea.dateMenu?.container ?? null;
-            if (clock)
-                Main.panel._rightBox.insert_child_at_index(clock, -1);
+            const holder = clock ? clock.get_parent() : null;
+            if (clock && holder && holder !== Main.panel._rightBox)
+                holder.remove_child(clock);
+            if (clock && clock.get_parent() !== Main.panel._rightBox)
+                Main.panel._rightBox.add_child(clock);
         } catch (error) {
             logError(error, 'zient-status: could not move the clock');
         }
