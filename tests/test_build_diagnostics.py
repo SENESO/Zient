@@ -98,3 +98,78 @@ class TheFetchTimeouts(unittest.TestCase):
         # mkosi is python and buffers when its output is a pipe, which it is.
         body = (ROOT / "tools" / "build-image.sh").read_text(encoding="utf-8")
         self.assertIn("export PYTHONUNBUFFERED=1", body)
+
+class TheMirrorDiagnosis(unittest.TestCase):
+    """A crawl and a wedge look the same in a tail; the rate is the difference.
+
+    Run 50020468387 spoke every thirty seconds for thirty minutes and was called
+    stuck. It was crawling: 29 packages fetched against 214 "Ign:" lines, 500s
+    and a timeout from snapshot.ubuntu.com itself. The stamper now says that
+    while the build runs, with the numbers it measured, and again in one line
+    when the build ends.
+    """
+
+    # A clock that starts near zero, like a fresh runner's: the first diagnosis
+    # has to be allowed to speak at once. It was not, because the "last said"
+    # time started at 0.0 and was compared with a monotonic clock that also
+    # starts near zero, which muted the line for the first five minutes of every
+    # build - exactly the window where a crawl needs naming.
+    FRESH_CLOCK = (
+        "import importlib.util, sys, time\n"
+        "spec = importlib.util.spec_from_file_location('stamp', sys.argv[1])\n"
+        "module = importlib.util.module_from_spec(spec)\n"
+        "spec.loader.exec_module(module)\n"
+        "clock = [100.0]\n"
+        "time.monotonic = lambda: clock[0]\n"
+        "sys.exit(module.main(sys.argv[2:]))\n")
+
+    def run_stamp(self, lines, *args):
+        result = subprocess.run(
+            [sys.executable, "-c", self.FRESH_CLOCK, str(STAMP)] + list(args),
+            input="\n".join(lines) + "\n", capture_output=True, text=True, timeout=60)
+        return result.stdout + result.stderr
+
+    @staticmethod
+    def crawl(fetches, failures):
+        lines = []
+        for index in range(fetches):
+            lines.append("Get:%d http://snapshot.ubuntu.com/ubuntu/pin resolute/main amd64 pkg%d" % (index, index))
+            if index < failures:
+                lines.append("   500  Internal Server Error [IP: 185.125.189.36 443]")
+        return lines
+
+    def test_a_crawling_build_is_named_with_its_rate(self):
+        out = self.run_stamp(self.crawl(8, 5), "--diagnose-mirror", "--mirror-failures", "3")
+        self.assertIn("the pinned mirror is degraded", out)
+        self.assertIn("This build is crawling, not hung", out)
+        self.assertRegex(out, r"\d+ fetch failures in the last \d+ minutes and \d+ packages fetched, [\d.]+ a minute")
+
+    def test_a_healthy_archive_says_nothing_about_degradation(self):
+        out = self.run_stamp(self.crawl(40, 0), "--diagnose-mirror")
+        self.assertNotIn("degraded", out)
+
+    def test_it_says_it_once_not_on_every_failing_line(self):
+        out = self.run_stamp(self.crawl(12, 12), "--diagnose-mirror", "--mirror-failures", "2")
+        self.assertEqual(1, out.count("the pinned mirror is degraded"), out)
+
+    def test_the_line_is_off_unless_it_is_asked_for(self):
+        # The stamper is also the thing that makes any log readable; a build
+        # log full of diagnosis lines would be its own problem.
+        out = self.run_stamp(self.crawl(8, 5), "--mirror-failures", "3")
+        self.assertNotIn("degraded", out)
+
+    def test_a_finished_log_summarises_its_rate(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            log = Path(tmp) / "build.log"
+            log.write_text("\n".join([
+                "10:00:00 Get:1 http://snapshot.ubuntu.com/ubuntu/pin pkg1",
+                "10:00:30    500  Internal Server Error [IP: 185.125.189.36 443]",
+                "10:01:00 Get:2 http://snapshot.ubuntu.com/ubuntu/pin pkg2",
+                "10:02:00 Get:3 http://snapshot.ubuntu.com/ubuntu/pin pkg3",
+            ]) + "\n", encoding="utf-8")
+            out = self.run_stamp([], "--summarise", str(log))
+        self.assertIn("3 packages fetched, 1 fetch failures in 2.0 minutes (1.5 packages a minute)", out)
+
+    def test_a_log_that_is_not_there_says_so(self):
+        out = self.run_stamp([], "--summarise", "/nonexistent/mkosi-build.log")
+        self.assertIn("there is no readable log", out)
