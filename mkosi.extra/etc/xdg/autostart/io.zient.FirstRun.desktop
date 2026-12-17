@@ -17,6 +17,16 @@ StartupNotify=false
 # this one commits its first frame, so it is dropped and never drawn - mapped,
 # visible and realized from GTK's side, absent from every photograph. Starting
 # the wizard after the session has settled is what avoids that second.
-X-GNOME-Autostart-Delay=4
+#
+# Four seconds was not long enough. Run 50030380657: gnome-shell's first line at
+# 10:47:00, this entry launched at 10:47:01, and the wizard's own report at
+# 10:47:10 was "ZIENT-WINDOW 638x558 mapped=True visible=True realized=True
+# surface=730x650 monitors=0:1280x800+0+0" - while the frame taken at 10:48 was
+# byte-identical to the desktop. In the same session, from the same directory,
+# the store's entry (X-GNOME-Autostart-Delay=20) drew completely at 10:49. The
+# delay is the one variable between them, so this asks for the store's twenty.
+# Twenty is a value to test, not to keep: once the wizard draws, walk it down to
+# the smallest delay that still does.
+X-GNOME-Autostart-Delay=20
 X-GNOME-Autostart-enabled=true
 OnlyShowIn=GNOME;
