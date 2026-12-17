@@ -158,7 +158,11 @@ class TheWorkflow(unittest.TestCase):
         # of drift between the two then fails the build, which is what happened
         # on run 36 ("need 123 GB, this has 122").
         self.assertNotIn('--min-free-gb "$FREE_GB"', body)
-        self.assertIn("tee mkosi-build.log", body)
+        # The build's output has to reach mkosi-build.log, because the failure
+        # summary and the published tail both read that file. It goes through
+        # the stamper rather than tee, so every line carries a time and a
+        # silence prints one; the file is the stamper's --also.
+        self.assertIn("--also mkosi-build.log", body)
 
     def publishes(self):
         return [(i, step) for i, step in enumerate(self.steps)
