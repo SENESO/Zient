@@ -262,6 +262,20 @@ class Wizard(Gtk.ApplicationWindow):
                 print("ZIENT-SELF failed: %s" % error, flush=True)
             return False
 
+        # A forced repaint over the window's own region: grow it by a pixel and
+        # put it back. Run 324 showed the compositor driving this surface's frame
+        # clock 101 times while its pixels never reached the scanout, which is a
+        # damage-tracking problem rather than a drawing one. If a resize makes it
+        # appear, the workaround and the bug report are both different from what
+        # they would be if it does not.
+        def force_damage():
+            print("ZIENT-DAMAGE resize and back", flush=True)
+            self.set_default_size(641, 561)
+            GLib.timeout_add(200, self._restore_size)
+            return False
+
+        GLib.timeout_add(9000, force_damage)
+
         GLib.timeout_add(4000, self_snapshot)
         GLib.timeout_add(12000, self_snapshot)
 
@@ -321,6 +335,11 @@ class Wizard(Gtk.ApplicationWindow):
         self.stack.add_named(self.page_network(), "network")
         self.stack.add_named(self.page_hardware(), "hardware")
         self.set_child(self.stack)
+
+    def _restore_size(self):
+        self.set_default_size(640, 560)
+        print("ZIENT-DAMAGE restored", flush=True)
+        return False
 
     def _remap(self):
         self.set_visible(False)
