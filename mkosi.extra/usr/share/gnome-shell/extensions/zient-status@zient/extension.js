@@ -8,6 +8,12 @@
  * icon theme already carries by name, and this file only places them and
  * removes the two the reference does not have.
  *
+ * The names are the theme's own, checked against the vendored tree rather than
+ * assumed: status/symbolic carries switch-on/off, network-wireless, battery and
+ * audio-volume-high; actions/symbolic carries the magnifier as
+ * category-search-symbolic, because the theme has no system-search-symbolic and
+ * asking for that name drew the shell's own icon instead (run 277's frame).
+ *
  * Nothing here draws an icon. If a name is missing from the theme the icon
  * falls back to the stock symbolic and the frame shows a gap rather than a
  * shape of ours - which is the report the design asks for.
@@ -29,7 +35,7 @@ const ITEMS = [
     {name: 'zient-wifi', icon: 'network-wireless-symbolic', action: null},
     {name: 'zient-battery', icon: 'battery-symbolic', action: null},
     {name: 'zient-sound', icon: 'audio-volume-high-symbolic', action: null},
-    {name: 'zient-spotlight', icon: 'system-search-symbolic', action: 'apps-view'},
+    {name: 'zient-spotlight', icon: 'category-search-symbolic', action: 'apps-view'},
 ];
 
 export default class ZientStatusExtension extends Extension {
@@ -50,7 +56,8 @@ export default class ZientStatusExtension extends Extension {
             const button = new St.Button({
                 style_class: 'panel-button zient-status-item',
                 can_focus: true,
-                child: new St.Icon({icon_name: item.icon, style_class: 'system-status-icon'}),
+                child: new St.Icon({icon_name: item.icon, icon_size: 16,
+                    style_class: 'system-status-icon'}),
             });
             button.set_accessible_name(item.name);
             if (item.action)
