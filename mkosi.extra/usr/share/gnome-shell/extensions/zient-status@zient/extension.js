@@ -70,7 +70,7 @@ export default class ZientStatusExtension extends Extension {
             const button = new St.Button({
                 style_class: 'panel-button zient-status-item',
                 can_focus: true,
-                child: new St.Icon({icon_name: item.icon, icon_size: 16,
+                child: new St.Icon({icon_name: item.icon, icon_size: 18,
                     style_class: 'system-status-icon'}),
             });
             button.set_accessible_name(item.name);
@@ -90,10 +90,13 @@ export default class ZientStatusExtension extends Extension {
          * first: our buttons landed to its right, so index 0 in the right box is
          * the far end rather than the near one. Rather than guess the box's
          * ordering twice, the date menu is moved to the end after the buttons go
-         * in, which is true whichever way the box counts. */
+         * in. Run 279's frame shows index -1 is the near end, not the far one:
+         * the clock came out leftmost. The box counts from the right, so the
+         * clock goes to index 0 and the five sit behind it in the order they
+         * were inserted. */
         const dateContainer = Main.panel.statusArea.dateMenu?.container ?? null;
         if (dateContainer)
-            Main.panel._rightBox.set_child_at_index(dateContainer, -1);
+            Main.panel._rightBox.set_child_at_index(dateContainer, 0);
         log('zient-status: the cluster is Control Center, Wi-Fi, battery, sound, Spotlight, clock');
     }
 
