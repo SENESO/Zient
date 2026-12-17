@@ -126,6 +126,10 @@ headerbar.zient-header .title, headerbar.zient-header label { color: @zient-text
   border: 1px solid @zient-border-strong;
   border-radius: 8px;
   padding: 8px 16px;
+  /* Apple's default control size is 28 x 28 pt and the minimum is 20
+     (HIG, Designing for macOS). Run 313's widget chain measured this button at
+     24, so it gets the floor the HIG names. */
+  min-height: 28px;
 }
 .zient-popup-button:hover { background-color: @zient-control-bg-hover; }
 .zient-popup-list row { padding: 4px 8px; border-radius: 8px; }
