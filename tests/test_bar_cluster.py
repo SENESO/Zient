@@ -159,3 +159,13 @@ class TheShellJournal(unittest.TestCase):
         segment = body.split("status-geometry.txt")[0].rsplit("geometry=", 1)[1]
         self.assertIn("zient-menubar: control-centre at", segment)
         self.assertIn("zient-status: zient-control-centre at", segment)
+
+    def test_the_checked_region_is_the_panels_box_not_the_buttons(self):
+        # Run 285 measured the control centre at 837-1246 by 48-283. The region
+        # was 870,28,1272,208, so the two toggles at the bottom of the panel sat
+        # outside it and a panel that opened exactly where it should read as 4.6%
+        # of the screen moving. The region has to hold the whole panel: the same
+        # two frames read 74.3% inside and 0.3% outside once it does.
+        capture = (ROOT / "tools/capture-screenshots.sh").read_text(encoding="utf-8")
+        self.assertIn("--region 820,26,1276,300", capture)
+        self.assertNotIn("--region 870,28,1272,208", capture)
