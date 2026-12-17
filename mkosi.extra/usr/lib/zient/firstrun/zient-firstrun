@@ -235,6 +235,36 @@ class Wizard(Gtk.ApplicationWindow):
                 dump_chain(child, depth + 1)
                 child = child.get_next_sibling()
 
+        # The wizard's own picture of itself. The capture photographs the
+        # monitor, and that path has shown this window in one run and a bare
+        # desktop in the next with the same code, so the one thing that can be
+        # held constant is what our own widget tree renders. It is not evidence
+        # about the compositor; it is the control beside it.
+        def self_snapshot():
+            try:
+                paintable = Gtk.WidgetPaintable.new(self)
+                width = paintable.get_intrinsic_width()
+                height = paintable.get_intrinsic_height()
+                snapshot = Gtk.Snapshot()
+                paintable.snapshot(snapshot, width, height)
+                node = snapshot.to_node()
+                native = self.get_native()
+                renderer = native.get_renderer() if native else None
+                if node is None or renderer is None:
+                    print("ZIENT-SELF no node or no renderer", flush=True)
+                    return False
+                texture = renderer.render_texture(node, None)
+                share = os.environ.get("ZIENT_SHARE", "/run/zient-share")
+                path = os.path.join(share, "firstrun-self.png")
+                texture.save_to_png(path)
+                print("ZIENT-SELF %dx%d -> %s" % (width, height, path), flush=True)
+            except Exception as error:  # pragma: no cover - needs a desktop
+                print("ZIENT-SELF failed: %s" % error, flush=True)
+            return False
+
+        GLib.timeout_add(4000, self_snapshot)
+        GLib.timeout_add(12000, self_snapshot)
+
         def report_chain():
             dump_chain(self)
             return False
