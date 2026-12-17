@@ -1,0 +1,107 @@
+"""The control centre's position comes off the frame, not off a disabled extension.
+
+The click that photographs the control centre needs two numbers. They used to
+come from zient-menubar's journal line, and that extension is disabled now that
+the bar is Unite's, so status-geometry.txt arrives empty and the click never
+happens: status-menu.png has been missing from every run. The fallback reads the
+position off the frame, and these tests hold it to the two things that matter -
+it finds the group of icons and not the clock beside it, and it says so instead
+of clicking when the bar's right end draws nothing.
+
+The frames here are synthetic and the numbers are the measured ones from run
+266's 2-desktop.png: the clock's ink ends at x=1160, the status icons start at
+1188 and run to 1265, and the gaps inside the group are 20 and 25 pixels against
+27 between the clock and the group.
+"""
+
+import subprocess
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+BAR_CLUSTER = ROOT / "tools/bar-cluster.py"
+
+WIDTH, HEIGHT = 400, 60
+BAR = b"\x20\x2a\x40"
+INK = b"\xf0\xf0\xf0"
+
+
+def frame(marks):
+    """A bar-coloured frame with the given column ranges drawn in ink."""
+    pixels = bytearray(BAR * (WIDTH * HEIGHT))
+    for left, right in marks:
+        for x in range(left, right + 1):
+            for y in range(6, 38):
+                offset = (y * WIDTH + x) * 3
+                pixels[offset:offset + 3] = INK
+    return bytes(pixels)
+
+
+class TheRightCluster(unittest.TestCase):
+    def setUp(self):
+        self.dir = Path(tempfile.mkdtemp())
+
+    def write(self, name, pixels):
+        path = self.dir / name
+        path.write_bytes(b"P6\n%d %d\n255\n" % (WIDTH, HEIGHT) + pixels)
+        return path
+
+    def scan(self, path, *args):
+        return subprocess.run([sys.executable, str(BAR_CLUSTER), str(path)] + list(args),
+                              capture_output=True, text=True)
+
+    def test_it_picks_the_group_of_icons_and_not_the_clock_beside_it(self):
+        # The clock is the wide run on the left; the three icons are the group on
+        # the right, with the real gaps between them.
+        frame_path = self.write("bar.ppm", frame([(250, 290), (318, 333), (354, 357), (383, 395)]))
+        result = self.scan(frame_path)
+        self.assertEqual(0, result.returncode, result.stdout + result.stderr)
+        left, right, x, y = [int(value) for value in result.stdout.split()]
+        self.assertEqual((318, 395), (left, right), result.stdout)
+        self.assertEqual((left + right) // 2, x)
+        self.assertEqual(22, y)
+
+    def test_a_bar_whose_right_end_draws_nothing_is_said_rather_than_clicked(self):
+        # The finding behind the missing frame, in the shape it would arrive: the
+        # cluster is not drawn, and a click at a guessed position would photograph
+        # something else and call it the menu.
+        frame_path = self.write("empty.ppm", frame([]))
+        result = self.scan(frame_path)
+        self.assertEqual(1, result.returncode, result.stdout + result.stderr)
+        self.assertIn("nothing is drawn", result.stderr)
+
+    def test_a_single_icon_is_reported_as_a_single_icon(self):
+        # The extent is what tells a reader whether the group was found or one
+        # glyph of it: thirteen pixels is one icon.
+        frame_path = self.write("one.ppm", frame([(383, 395)]))
+        result = self.scan(frame_path)
+        self.assertEqual(0, result.returncode, result.stdout + result.stderr)
+        left, right = [int(value) for value in result.stdout.split()[:2]]
+        self.assertEqual(12, right - left)
+
+    def test_a_frame_it_cannot_read_fails_rather_than_passes(self):
+        broken = self.dir / "broken.ppm"
+        broken.write_bytes(b"not a frame")
+        result = self.scan(broken)
+        self.assertEqual(2, result.returncode, result.stdout + result.stderr)
+
+
+class TheCapture(unittest.TestCase):
+    """The script has to use it, and has to keep retrying the boot frame."""
+
+    CAPTURE = ROOT / "tools/capture-screenshots.sh"
+
+    def setUp(self):
+        self.capture = self.CAPTURE.read_text(encoding="utf-8")
+
+    def test_the_position_falls_back_to_the_frame_when_the_guest_gives_none(self):
+        self.assertIn('python3 "$HERE/bar-cluster.py"', self.capture)
+        self.assertIn("status-geometry.txt", self.capture)
+
+    def test_the_boot_frame_is_retried(self):
+        # 262 and 266 both lost it with "gave up after 1 attempts" while every
+        # other frame in the script retried.
+        self.assertIn("shot 0-boot.png 8 2", self.capture)
+        self.assertNotIn("shot 0-boot.png 1 0", self.capture)
