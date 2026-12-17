@@ -11,5 +11,12 @@ NoDisplay=true
 # No startup notification: the shell turns a slow launch into a "X is ready"
 # banner, and the first-run wizard is exactly a slow launch.
 StartupNotify=false
+# Run 298's journal puts the wizard's window on screen in the same second the
+# shell reloads the user theme, and mutter answers with
+# warn_on_incorrectly_unmanaged_window: the shell is re-managing windows while
+# this one commits its first frame, so it is dropped and never drawn - mapped,
+# visible and realized from GTK's side, absent from every photograph. Starting
+# the wizard after the session has settled is what avoids that second.
+X-GNOME-Autostart-Delay=4
 X-GNOME-Autostart-enabled=true
 OnlyShowIn=GNOME;
