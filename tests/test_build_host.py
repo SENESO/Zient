@@ -153,7 +153,12 @@ class TheWorkflow(unittest.TestCase):
 
     def test_the_build_runs_as_root_with_the_measured_disk(self):
         body = self.step("Build the image")
-        self.assertIn("sudo tools/build-image.sh", body)
+        # sudo runs timeout, not the script directly, and that order matters:
+        # timeout signals the child's whole process group, and only root can
+        # signal the root-owned mkosi and apt processes the budget has to stop.
+        # The script still runs as root, which is what this checks.
+        self.assertIn('sudo timeout --signal=TERM --kill-after=60s "$BUILD_BUDGET_SECONDS"', body)
+        self.assertIn("tools/build-image.sh", body)
         # It must not ask for exactly the space it just measured: a gigabyte
         # of drift between the two then fails the build, which is what happened
         # on run 36 ("need 123 GB, this has 122").
