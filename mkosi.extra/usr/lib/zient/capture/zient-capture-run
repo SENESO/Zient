@@ -127,6 +127,36 @@ geometry() {
     fi
 }
 
+# The guest's own screenshot, beside the host's. Every frame this capture
+# publishes is the host's QEMU screendump of the monitor, because GNOME 50
+# answers the shell's Screenshot method with AccessDenied. A window the guest
+# composites into a plane the screendump does not read looks exactly like a
+# window that was never drawn - which is what the first-run wizard has looked
+# like for a dozen runs - so the same moment is also photographed from inside
+# the guest, with whichever tool the image has.
+guest_shot() {
+    name=$1
+    # The unit's environment is not the session's: grim needs the Wayland socket
+    # and a runtime dir, and neither is exported here.
+    WAYLAND_DISPLAY=${WAYLAND_DISPLAY:-wayland-0}
+    XDG_RUNTIME_DIR=${XDG_RUNTIME_DIR:-/run/user/1000}
+    export WAYLAND_DISPLAY XDG_RUNTIME_DIR
+    for tool in grim gnome-screenshot spectacle; do
+        command -v "$tool" >/dev/null 2>&1 || continue
+        case "$tool" in
+            grim) timeout 15 grim "$SHARE/$name" >/dev/null 2>>"$SHARE/trace.txt" || true ;;
+            gnome-screenshot) timeout 15 gnome-screenshot -f "$SHARE/$name" >/dev/null 2>>"$SHARE/trace.txt" || true ;;
+            spectacle) timeout 15 spectacle -b -n -o "$SHARE/$name" >/dev/null 2>>"$SHARE/trace.txt" || true ;;
+        esac
+        if [ -s "$SHARE/$name" ]; then
+            stage "guest shot $name with $tool"
+            return 0
+        fi
+    done
+    stage "MISSING guest $name: no screenshot tool answered"
+    return 1
+}
+
 shot() {
     name=$1
     geometry before "$name"
@@ -353,6 +383,9 @@ fi
 wait_for_bus io.zient.FirstRun 20 >> "$SHARE/firstrun.txt" 2>&1 || true
 sleep 3
 shot 1-firstrun.png
+# The same moment, photographed from inside the guest: the screendump above and
+# this one differ if the window is painted somewhere the screendump cannot see.
+guest_shot guest-1-firstrun.png
 
 stage "quit-wizard"
 timeout 10 gdbus call --session --dest io.zient.FirstRun --object-path /io/zient/FirstRun \
