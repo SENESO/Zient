@@ -172,6 +172,18 @@ class TheClickChecks(unittest.TestCase):
         self.assertEqual(3, result.returncode, result.stdout + result.stderr)
         self.assertIn("of the rest changed", result.stdout)
 
+    def test_a_panel_that_opened_somewhere_else_says_so(self):
+        # Run 277: the click opened the control centre and it drew in the
+        # top-left corner, so the region under the button did not change and
+        # 11.3% of the rest of the screen did. The verdict is still a failure,
+        # but the log has to say what happened rather than call a wired menu
+        # unwired - the frame's own numbers alone read as "the click did nothing".
+        before = self.write("before.ppm", frame([]))
+        after = self.write("after.ppm", frame([((0, 55, 160, 110), b"\x90\x90\xa0")]))
+        result = self.run_diff(before, after, PANEL, "--inside-min", "4", "--outside-max", "2")
+        self.assertEqual(1, result.returncode, result.stdout + result.stderr)
+        self.assertIn("something changed, but not in the region that was asked for", result.stdout)
+
     def test_a_panel_that_did_not_change_is_its_own_verdict(self):
         before = self.write("before.ppm", frame([]))
         after = self.write("after.ppm", frame([((0, 55, 160, 110), b"\x90\x90\xa0")]))
