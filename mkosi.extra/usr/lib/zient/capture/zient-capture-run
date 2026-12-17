@@ -714,6 +714,7 @@ stage "apps-view-probe"
     # ENABLED, ERROR or OUT OF DATE - has still never been in a published file.
     gnome-extensions info unite@hardpixel.eu 2>&1 | grep -E '^  (Name|State):' | tr '\n' ' '; echo
     gnome-extensions info blur-my-shell@aunetx 2>&1 | grep -E '^  (Name|State):' | tr '\n' ' '; echo
+    gnome-extensions info zient-status@zient 2>&1 | grep -E '^  (Name|State):' | tr '\n' ' '; echo
     # Whether the shell theme is selected and whether the extension that makes
     # it selectable is running. One run has to answer "the theme did not take
     # effect" or "the theme is on and its cluster is still GNOME's", and these
