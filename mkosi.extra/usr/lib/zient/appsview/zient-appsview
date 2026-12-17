@@ -259,6 +259,11 @@ class Window(Gtk.ApplicationWindow):
 
         glyph = Gtk.Image.new_from_icon_name("system-search-symbolic")
         glyph.set_pixel_size(round(self.icon * 0.36))
+        # Run 306 printed asked=19 glyph=21x62: the row stretched the image to
+        # its full height, so the icon sat in a tall box. Pin it square and
+        # centred, and let the row's own height stay the row's business.
+        glyph.set_valign(Gtk.Align.CENTER)
+        glyph.set_size_request(round(self.icon * 0.40), round(self.icon * 0.40))
         row.append(glyph)
 
         chip = Gtk.Label(label=self._chip_text())

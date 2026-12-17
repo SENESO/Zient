@@ -179,7 +179,17 @@ export default class ZientStatusExtension extends Extension {
             }
             return false;
         };
-        GLib.timeout_add_seconds(8, reportWindows);
+        /* Run 306's journal ends five seconds after the shell starts - the
+         * capture collects it early - so a single report eight seconds in never
+         * reached it. It says the same thing every four seconds for half a
+         * minute instead, and the first line that survives is enough. */
+        let passes = 0;
+        const repeatWindows = () => {
+            reportWindows();
+            passes += 1;
+            return passes < 8;
+        };
+        GLib.timeout_add_seconds(4, repeatWindows);
     }
 
     _act(action) {
