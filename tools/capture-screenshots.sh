@@ -870,29 +870,35 @@ done
 # that region is the same background in both frames unless the wizard was
 # painted. Comparing whole frames does not test that: run 326 passed with
 # 913142 bytes of difference and a bare desktop in 1-firstrun.png.
-if command -v magick >/dev/null 2>&1 || command -v convert >/dev/null 2>&1; then
-    IM=$(command -v magick || command -v convert)
-    if [ -s "$OUT_DIR/1-firstrun.png" ] && [ -s "$OUT_DIR/2-desktop.png" ]; then
-        "$IM" "$OUT_DIR/1-firstrun.png" -crop 640x560+320+107 +repage /tmp/fr-with.png 2>/dev/null
-        "$IM" "$OUT_DIR/2-desktop.png" -crop 640x560+320+107 +repage /tmp/fr-without.png 2>/dev/null
-        region_diff=$("$IM" compare -metric AE /tmp/fr-with.png /tmp/fr-without.png null: 2>&1 | tr -dc '0-9')
-        say "  firstrun: the wizard's rect differs by ${region_diff:-0} pixels between the two frames"
-        if [ "${region_diff:-0}" -lt 5000 ]; then
-            say "  firstrun: the wizard's rect is the same background in both frames, so the first-run window was not painted"
+# The comparison is tools/frame-diff.py, not ImageMagick. magick and convert are
+# not installed by build-image.yml and the harness never leans on them anywhere
+# else - vm-screenshot.sh writes its PNGs in Python for the same reason - so a
+# check behind "command -v magick" is a check that silently does not run, and the
+# fallback underneath it was the whole-frame cmp that passed run 326 with a bare
+# desktop. frame-diff.py is stdlib python3 and reads PNG, so it runs wherever the
+# rest of this script runs.
+#
+# Its exit code is the verdict: 0 the rect changed as asked, 1 it did not, 3 it
+# did and the rest of the screen moved too, 2 the frames could not be read. Only
+# 1 and 2 fail this capture. 3 is not a fault here: the clock in the bar moves
+# between the two frames and the dock repaints, so the rest of the screen moving
+# is expected and is not what this check is about.
+if [ -s "$OUT_DIR/1-firstrun.png" ] && [ -s "$OUT_DIR/2-desktop.png" ]; then
+    region_line=$(python3 "$HERE/frame-diff.py" \
+        --before "$OUT_DIR/1-firstrun.png" \
+        --after "$OUT_DIR/2-desktop.png" \
+        --region 320,107,960,667 \
+        --label "the wizard's rect" \
+        --inside-min 5 2>&1)
+    region_status=$?
+    printf '%s\n' "$region_line" | while IFS= read -r line; do say "  firstrun: $line"; done
+    case "$region_status" in
+        0|3) ;;
+        *)
+            say "  firstrun: the wizard's rect is the same background in both frames (frame-diff exit $region_status), so the first-run window was not painted"
             incomplete="$incomplete firstrun(no-window)"
-        fi
-    fi
-elif [ -s "$OUT_DIR/1-firstrun.png" ] && [ -s "$OUT_DIR/2-desktop.png" ]; then
-    differing=$(cmp -l "$OUT_DIR/1-firstrun.png" "$OUT_DIR/2-desktop.png" 2>/dev/null | wc -l)
-    say "  firstrun: the two frames differ by $differing bytes"
-    # The threshold is a heuristic, not a measurement: twenty thousand differing
-    # bytes is far below what a 640x560 window costs and far above what a clock
-    # costs, and the count is printed either way so a run that lands near the
-    # line shows its number instead of hiding it.
-    if [ "$differing" -lt 20000 ]; then
-        say "  firstrun: 1-firstrun.png and 2-desktop.png differ by $differing bytes, too few for a window, so no first-run window appeared in either frame"
-        incomplete="$incomplete firstrun(no-window)"
-    fi
+            ;;
+    esac
 fi
 sort "$pairs" | awk 'NF == 2 { if ($1 == last) printf "  DUPLICATE: %s is the same picture as %s\n", $2, prev; last = $1; prev = $2 }' \
     | while IFS= read -r line; do say "$line"; done
