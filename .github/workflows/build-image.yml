@@ -132,9 +132,21 @@ jobs:
           # read, so the one line that says whether the archive is serving was
           # invisible from the repository. ci-publish copies this file to
           # ci-results as mirror-check.txt, next to firstrun-autostart.txt.
+          set +e
           bash tools/check-mirror.sh 2>&1 \
             | tee ci-facts/mirror-check.txt \
             | tee -a "$GITHUB_STEP_SUMMARY"
+          code=$?
+          set -e
+          # When this gate stops a run it also publishes nothing, because the
+          # publish that carries ci-facts needs frames and a gated run has none.
+          # So the reason goes into an annotation, which is readable without a
+          # token - the same way the run's other annotations are.
+          if [ "$code" != 0 ]; then
+            reason=$(grep -v '^[[:space:]]*$' ci-facts/mirror-check.txt 2>/dev/null | head -1)
+            printf '::error title=zient-ci::the gate stopped this run: %s\n' "${reason:-the check said nothing}"
+          fi
+          exit "$code"
 
       - name: Disk space before
         run: |
