@@ -33,8 +33,18 @@ PYTHON
     fi
 }
 
+# A tarball the runner already has, from the workflow's cache. The checksum is
+# checked the same way a download is, so a corrupt cache is caught here rather
+# than unpacked, and it falls through to the fetch when it does not match.
+if [ -n "${ZIENT_COLLOID_TARBALL:-}" ] && [ -f "${ZIENT_COLLOID_TARBALL}" ] \
+   && echo "${SHA256}  ${ZIENT_COLLOID_TARBALL}" | sha256sum -c - >/dev/null 2>&1; then
+    echo "colloid: using the cached ${VERSION} tarball"
+    cp "${ZIENT_COLLOID_TARBALL}" "$WORK/colloid.tar.gz"
+    break_out=1
+fi
+
 attempt=1
-while :; do
+while [ -z "${break_out:-}" ]; do
     if fetch_once; then
         if echo "${SHA256}  $WORK/colloid.tar.gz" | sha256sum -c - >/dev/null 2>&1; then
             break
@@ -50,6 +60,12 @@ while :; do
     attempt=$((attempt + 1))
     sleep $((attempt * 2))
 done
+
+# Keep the bytes for the next build when the runner offers a cache directory.
+if [ -n "${ZIENT_COLLOID_CACHE:-}" ] && [ ! -f "${ZIENT_COLLOID_CACHE}" ]; then
+    mkdir -p "$(dirname "${ZIENT_COLLOID_CACHE}")" 2>/dev/null || true
+    cp "$WORK/colloid.tar.gz" "${ZIENT_COLLOID_CACHE}" 2>/dev/null || true
+fi
 echo "${SHA256}  $WORK/colloid.tar.gz" | sha256sum -c - >/dev/null
 
 tar xzf "$WORK/colloid.tar.gz" -C "$WORK"

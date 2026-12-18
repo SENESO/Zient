@@ -342,7 +342,21 @@ jobs:
         if: always()
         run: tools/ci-publish.sh kvm
 
+      # 52 MB fetched from GitHub on every build, for a tarball that changes
+      # only when the pinned version does. The key carries the version and the
+      # checksum from install.sh, so a new pin is a miss and a corrupted cache
+      # is caught by the same checksum the download is checked against.
+      - name: Restore the Colloid tarball
+        id: colloid-cache
+        uses: actions/cache/restore@v4
+        with:
+          path: ~/.cache/zient/colloid
+          key: colloid-${{ hashFiles('tools/colloid/install.sh') }}
+
       - name: Build the image
+        env:
+          ZIENT_COLLOID_TARBALL: ~/.cache/zient/colloid/colloid.tar.gz
+          ZIENT_COLLOID_CACHE: ~/.cache/zient/colloid/colloid.tar.gz
         run: |
           set -eu
           mark() { printf '%s %s\n' "$*" "$(date -u +%H:%M:%S)" >> ci-status.txt; }
@@ -488,6 +502,13 @@ jobs:
           fi
           mark "done: build"
           ls -l mkosi.output/ > ci-facts/image.txt 2>&1 || printf 'mkosi.output is empty\n' > ci-facts/image.txt
+
+      - name: Save the Colloid tarball
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: ~/.cache/zient/colloid
+          key: colloid-${{ hashFiles('tools/colloid/install.sh') }}
 
       - name: Publish status (build)
         if: always()
