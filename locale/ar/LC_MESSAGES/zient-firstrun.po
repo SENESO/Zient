@@ -10,7 +10,7 @@ msgstr ""
 msgid "Check again"
 msgstr "تحقق مرة أخرى"
 
-msgid "Choose your language"
+msgid "Language"
 msgstr "اختر لغتك"
 
 msgid "Continue"
@@ -51,9 +51,6 @@ msgstr "هذا الجهاز يعمل، لكن جزءًا منه يحتاج خط�
 
 msgid "Welcome to Zient"
 msgstr "مرحبًا بك في Zient"
-
-msgid "You can change this later in Settings."
-msgstr "يمكنك تغيير هذا لاحقًا من الإعدادات."
 
 msgid "You can continue without a network; updates will wait."
 msgstr "يمكنك المتابعة بدون شبكة؛ التحديثات ستنتظر."

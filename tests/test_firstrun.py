@@ -274,8 +274,8 @@ class TheWindowControlColours(unittest.TestCase):
 
     def test_the_wizard_controls_are_exact_size_textures(self):
         self.assertIn("class TrafficLight(Gtk.Image)", self.source)
-        self.assertIn("self.normal = svg_texture(12, 12, circle)", self.source)
-        self.assertIn("self.hovered = svg_texture(12, 12, circle + mark)", self.source)
+        self.assertIn("self.normal = svg_texture(13, 13, circle)", self.source)
+        self.assertIn("self.hovered = svg_texture(13, 13, circle + mark)", self.source)
         self.assertIn('motion.connect("leave",', self.source)
         self.assertIn("min-height: 47px; padding: 0 16px", self.source)
 

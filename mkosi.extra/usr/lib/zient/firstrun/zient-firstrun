@@ -94,12 +94,12 @@ class TrafficLight(Gtk.Image):
     def __init__(self, action, colour, handler):
         super().__init__()
         self.action = action
-        circle = f'<circle cx="6" cy="6" r="6" fill="{colour}"/>'
+        circle = f'<circle cx="6.5" cy="6.5" r="6.2" fill="{colour}"/>'
         mark = (f'<path d="{self.MARKS[action]}" fill="none" stroke="#241C16" '
                 'stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>')
-        self.normal = svg_texture(12, 12, circle)
-        self.hovered = svg_texture(12, 12, circle + mark)
-        self.set_pixel_size(12)
+        self.normal = svg_texture(13, 13, circle)
+        self.hovered = svg_texture(13, 13, circle + mark)
+        self.set_pixel_size(13)
         self.set_from_paintable(self.normal)
         self.add_css_class("zient-wizard-light-%s" % action)
         self.set_tooltip_text(action.capitalize())
@@ -111,6 +111,11 @@ class TrafficLight(Gtk.Image):
         motion.connect("enter", lambda *_args: self.set_from_paintable(self.hovered))
         motion.connect("leave", lambda *_args: self.set_from_paintable(self.normal))
         self.add_controller(motion)
+
+
+GLOBE = ('<circle cx="24" cy="24" r="20" fill="none" stroke="#0A84FF" stroke-width="2.6"/>'
+         '<ellipse cx="24" cy="24" rx="9" ry="20" fill="none" stroke="#0A84FF" stroke-width="2.2"/>'
+         '<path d="M4.6 18h38.8M4.6 30h38.8" fill="none" stroke="#0A84FF" stroke-width="2.2"/>')
 
 
 class Wizard(Gtk.ApplicationWindow):
@@ -139,6 +144,9 @@ class Wizard(Gtk.ApplicationWindow):
         # white square through every selector written for it - and the honest
         # answer to a widget that fights the theme is not to use that widget.
         header.set_show_title_buttons(False)
+        # Setup Assistant has no title in the bar. An empty title widget is what
+        # takes GTK's centred label out; a window title alone still draws it.
+        header.set_title_widget(Gtk.Box())
         header.pack_start(self.window_controls())
         # Attach it. Without this the bar below is built, filled, dumped into
         # the capture share and then thrown away, and the window keeps GTK's own
@@ -402,7 +410,7 @@ class Wizard(Gtk.ApplicationWindow):
         Painted, not styled. See TrafficLight: five runs of stylesheet work came
         back grey, so these do not ask the theme for anything.
         """
-        box = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=8)
+        box = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=6)
         box.add_css_class("zient-window-controls")
         box.set_valign(Gtk.Align.CENTER)
         colours, _ = zientfirstrun.window_control_colours()
@@ -501,62 +509,78 @@ class Wizard(Gtk.ApplicationWindow):
         return button
 
     def page_language(self):
-        page, box, footer, _heading = self._page(
-            _("Choose your language"), _("You can change this later in Settings."), step=1)
+        """The language step, built to the reference rather than to a form.
+
+        Measured on real Setup Assistant captures of macOS 11 and macOS 13,
+        which are the same design: a globe nine per cent of the screen's height,
+        the single word "Language" beneath it, a narrow centred list - a quarter
+        of the width - whose chosen row is a full-width blue highlight, and one
+        circular arrow at the bottom right. No title, no counter, no dropdown.
+        """
         languages = zientfirstrun.languages()
         self.language_codes = [code for code, _name in languages]
-        # Pre-selected from the region, never applied from it: the list opens
-        # on the likely answer and the person changes it if it is wrong.
+        # Pre-selected from the region, never applied from it: the list opens on
+        # the likely answer and the person changes it if it is wrong.
         suggested = zientfirstrun.suggested_language()
         self.language_selected = (
             self.language_codes.index(suggested) if suggested in self.language_codes else 0)
 
-        # A popup button, not a combo box. macOS draws the current choice as a
-        # button with a chevron that opens a list; run 119's frame has a combo
-        # with a caret inside the field, which reads as a form control.
-        popup = Gtk.MenuButton()
-        popup.add_css_class("zient-popup-button")
-        # A popup button is as wide as its longest choice, not as wide as the
-        # page: a field that spans the window reads as a form.
-        popup.set_halign(Gtk.Align.START)
-        popup_width = 320
-        popup.set_size_request(popup_width, -1)
-        current = Gtk.Label(label=languages[self.language_selected][1], xalign=0)
-        current.set_hexpand(True)
-        current.set_ellipsize(Pango.EllipsizeMode.END)
-        face = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=8)
-        # GtkMenuButton centres its child at natural width; reserve the face
-        # width so the chevrons reach the right edge rather than the label.
-        face.set_size_request(popup_width - 18, -1)
-        face.append(current)
-        chevrons = Gtk.Image.new_from_paintable(svg_texture(10, 12,
-            '<path d="M2 4.5L5 1.5L8 4.5M2 7.5L5 10.5L8 7.5" fill="none" '
-            'stroke="#888" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>'))
-        chevrons.set_pixel_size(12)
-        face.append(chevrons)
-        popup.set_child(face)
+        page = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
+        page.add_css_class("zient-language-page")
+        content = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
+        content.set_halign(Gtk.Align.CENTER)
+        content.set_vexpand(True)
 
-        popover = Gtk.Popover()
-        choices = Gtk.ListBox()
-        choices.add_css_class("zient-popup-list")
-        choices.set_selection_mode(Gtk.SelectionMode.SINGLE)
+        globe = Gtk.Image.new_from_paintable(svg_texture(48, 48, GLOBE))
+        globe.set_pixel_size(48)
+        globe.set_margin_top(92)
+        content.append(globe)
 
-        def choose(row):
-            self.language_selected = row.zient_index
-            current.set_text(languages[row.zient_index][1])
-            popover.popdown()
+        heading = Gtk.Label(label=_("Language"))
+        heading.add_css_class("zient-language-heading")
+        heading.set_margin_top(16)
+        content.append(heading)
 
+        rows = Gtk.ListBox()
+        rows.add_css_class("zient-language-list")
+        rows.set_selection_mode(Gtk.SelectionMode.SINGLE)
         for index, (_code, name) in enumerate(languages):
             row = Gtk.ListBoxRow()
             row.zient_index = index
-            row.set_child(Gtk.Label(label=name, xalign=0))
-            choices.append(row)
-        choices.connect("row-activated", lambda _list, row: choose(row))
-        popover.set_child(choices)
-        popup.set_popover(popover)
-        box.append(popup)
-        self.language_popup = popup
-        footer.append(self._next_button(_("Continue"), "network"))
+            label = Gtk.Label(label=name)
+            label.add_css_class("zient-language-row")
+            row.set_child(label)
+            rows.append(row)
+
+        def chosen(_list, row):
+            if row is not None:
+                self.language_selected = row.zient_index
+
+        rows.connect("row-selected", chosen)
+        rows.select_row(rows.get_row_at_index(self.language_selected))
+        scroller = Gtk.ScrolledWindow()
+        scroller.add_css_class("zient-language-scroller")
+        scroller.set_policy(Gtk.PolicyType.NEVER, Gtk.PolicyType.AUTOMATIC)
+        scroller.set_size_request(168, 210)
+        scroller.set_margin_top(12)
+        scroller.set_child(rows)
+        content.append(scroller)
+        page.append(content)
+
+        # The one action on the step is the arrow, exactly as the reference has
+        # it: a circle at the bottom right, no Back and no counter on a first
+        # screen where there is nothing to go back to.
+        arrow = Gtk.Button()
+        arrow.add_css_class("zient-language-next")
+        arrow_glyph = Gtk.Image.new_from_paintable(svg_texture(18, 18,
+            '<path d="M3 9h11M9.6 4.2L14.4 9l-4.8 4.8" fill="none" stroke="#F2F3F7" '
+            'stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>'))
+        arrow.set_child(arrow_glyph)
+        arrow.set_halign(Gtk.Align.END)
+        arrow.set_margin_end(22)
+        arrow.set_margin_bottom(18)
+        arrow.connect("clicked", lambda _b: self.stack.set_visible_child_name("network"))
+        page.append(arrow)
         return page
 
     def page_network(self):
@@ -671,6 +695,21 @@ class WizardApplication(Gtk.Application):
                 min-height: 26px; padding-top: 6px; padding-bottom: 6px;
             }
             .zient-page-footer .zient-back:disabled label { color: @zient-text-dim; }
+            .zient-language-heading { font-size: 20px; font-weight: 700; }
+            .zient-language-list {
+                background: rgba(255, 255, 255, 0.05);
+                border-radius: 8px;
+                padding: 2px;
+            }
+            .zient-language-list row { padding: 1px 0; border-radius: 5px; }
+            .zient-language-list row label.zient-language-row { font-size: 12px; }
+            .zient-language-list row:selected { background-color: #0A84FF; }
+            .zient-language-list row:selected label { color: #ffffff; }
+            .zient-language-next {
+                min-width: 34px; min-height: 34px; padding: 0;
+                border-radius: 17px; background: rgba(255, 255, 255, 0.12);
+                box-shadow: none;
+            }
         """)
         Gtk.StyleContext.add_provider_for_display(
             Gdk.Display.get_default(), chrome, Gtk.STYLE_PROVIDER_PRIORITY_USER + 1)
