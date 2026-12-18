@@ -17,18 +17,39 @@ WORK=$(mktemp -d)
 trap 'rm -rf "$WORK"' EXIT
 
 echo "colloid: fetching ${VERSION}"
-# Whatever the build sandbox has. mkosi's sandbox is minimal, so none of these
-# can be assumed to be there.
-if command -v curl >/dev/null 2>&1; then
-    curl -fsSL -o "$WORK/colloid.tar.gz" "$URL"
-elif command -v wget >/dev/null 2>&1; then
-    wget -q -O "$WORK/colloid.tar.gz" "$URL"
-else
-    python3 - "$URL" "$WORK/colloid.tar.gz" <<'PYTHON'
+# A single reset cost run 367 a whole build. Five attempts, a few seconds apart,
+# and the checksum below is what decides whether the bytes are the right ones:
+# a truncated download that still unpacks is worse than a failed one.
+fetch_once() {
+    if command -v curl >/dev/null 2>&1; then
+        curl -fsSL --retry 0 -o "$WORK/colloid.tar.gz" "$URL"
+    elif command -v wget >/dev/null 2>&1; then
+        wget -q -O "$WORK/colloid.tar.gz" "$URL"
+    else
+        python3 - "$URL" "$WORK/colloid.tar.gz" <<'PYTHON'
 import sys, urllib.request
 urllib.request.urlretrieve(sys.argv[1], sys.argv[2])
 PYTHON
-fi
+    fi
+}
+
+attempt=1
+while :; do
+    if fetch_once; then
+        if echo "${SHA256}  $WORK/colloid.tar.gz" | sha256sum -c - >/dev/null 2>&1; then
+            break
+        fi
+        echo "colloid: attempt ${attempt} downloaded the wrong bytes" >&2
+    else
+        echo "colloid: attempt ${attempt} failed to download" >&2
+    fi
+    if [ "$attempt" -ge 5 ]; then
+        echo "colloid: giving up after five attempts" >&2
+        exit 1
+    fi
+    attempt=$((attempt + 1))
+    sleep $((attempt * 2))
+done
 echo "${SHA256}  $WORK/colloid.tar.gz" | sha256sum -c - >/dev/null
 
 tar xzf "$WORK/colloid.tar.gz" -C "$WORK"
