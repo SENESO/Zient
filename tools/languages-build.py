@@ -26,9 +26,20 @@ SUPPORTED = [
 ]
 
 
+# Where CLDR's own-locale name is not what a speaker calls the language, the
+# override wins. "Indonesia" is the country; the language is Bahasa Indonesia,
+# which is both what Apple's setup shows and what an Indonesian reads.
+OVERRIDES = {
+    "id": "Bahasa Indonesia",
+    # CLDR's own-locale name for traditional Chinese is a locale label; the
+    # script's own name is what the list should say.
+    "zh_Hant": "繁體中文",
+}
+
+
 def entry(code):
     locale = Locale.parse(code)
-    name = locale.get_display_name(code) or code
+    name = OVERRIDES.get(code) or locale.get_display_name(code) or code
     return {"code": code.split("_")[0], "name": name}
 
 
