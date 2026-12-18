@@ -83,12 +83,17 @@ env:
   TOKEN: ${{ secrets.GITHUB_TOKEN }}
   REPOSITORY: ${{ github.repository }}
   RUN: ${{ github.run_number }}
-  # The whole build, measured on this runner, not the job's 350-minute ceiling.
-  # A healthy build has taken 15 to 16 minutes; the two that wedged tonight ran
-  # 55 and 38 before anyone stopped them. Forty-five minutes is three times a
-  # good build, so a build that reaches it is not slow, it is stuck, and it
-  # should say so by name instead of holding a runner until the job times out.
-  BUILD_BUDGET_SECONDS: 2700
+  # A wall clock cannot tell a stuck build from a slow one. Run 50192477008 ran
+  # 45 minutes at 14.5 packages a minute with zero fetch failures - slow, and
+  # stopped by the budget anyway - while the builds that really wedged in runs
+  # 268 and 269 printed nothing at all. So the budget is gone: the build is
+  # stopped when it stops making progress, and this backstop only catches
+  # something that trickles for ever.
+  BUILD_BACKSTOP_SECONDS: 5400
+  # Ten minutes of complete silence is a wedge. A build that is fetching prints a
+  # Get line per package; one that is installing prints mkosi's own lines; one
+  # that prints nothing for ten minutes is not thinking, it is stuck.
+  BUILD_STALL_SECONDS: 600
 
 jobs:
   build:
@@ -348,24 +353,54 @@ jobs:
           # added to end. An empty file is still a file, and the publish step can
           # then say the log was empty rather than that it was never there.
           : > mkosi-build.log
-          # timeout is the budget: TERM first so mkosi can take its workspace
-          # down, KILL sixty seconds later if it will not. It exits 124, which
-          # the failure branch below names rather than reporting as a plain
-          # build error. --diagnose-mirror makes the stamper say when the
-          # archive is failing fetches and the build is crawling rather than
-          # hung, with the rate it measured.
+          # timeout is the backstop, not the budget: TERM first so mkosi can
+          # take its workspace down, KILL sixty seconds later if it will not. It
+          # exits 124, which the failure branch names as the backstop rather than
+          # reporting as a plain build error. --diagnose-mirror makes the stamper
+          # say when the archive is failing fetches and the build is crawling
+          # rather than hung, with the rate it measured.
           # set +e inside the subshell: with set -e inherited, a failing
           # pipeline killed the subshell before the echo, so build-exit.txt was
           # never written and every failure was reported as "exited 1" - which
           # would have thrown away timeout's own 124.
           ( set +e
-            sudo timeout --signal=TERM --kill-after=60s "$BUILD_BUDGET_SECONDS" \
+            sudo timeout --signal=TERM --kill-after=60s "$BUILD_BACKSTOP_SECONDS" \
                 tools/build-image.sh 2>&1 \
               | python3 tools/stamp-log.py --also mkosi-build.log --diagnose-mirror
             echo "$?" > ci-facts/build-exit.txt ) &
           build_pid=$!
+          # Progress, not the clock. The log grows while the build is working -
+          # a Get line per package, mkosi's own lines between them - so a log
+          # that has stopped growing has stopped working. Ten silent minutes is
+          # the wedge that cost runs 268 and 269 fifty-five and thirty-eight
+          # minutes; a slow archive is not a wedge and must be allowed to finish.
+          last_size=$(wc -c < mkosi-build.log 2>/dev/null || echo 0)
+          last_progress=$(date +%s)
           while kill -0 "$build_pid" 2>/dev/null; do
             sample_tree
+            size=$(wc -c < mkosi-build.log 2>/dev/null || echo 0)
+            now=$(date +%s)
+            if [ "$size" != "$last_size" ]; then
+              last_size=$size
+              last_progress=$now
+            fi
+            if [ $((now - last_progress)) -ge "$BUILD_STALL_SECONDS" ]; then
+              stall_minutes=$(( (BUILD_STALL_SECONDS + 59) / 60 ))
+              last_line=$(tail -1 mkosi-build.log 2>/dev/null | cut -c1-300 || true)
+              printf '%s\n' \
+                "the build printed nothing for ${stall_minutes} minutes, so it is stuck rather than slow; the last line it printed was: ${last_line}" \
+                | tee -a mkosi-build.log > ci-facts/build-stall.txt 2>/dev/null || true
+              printf '::error::the build printed nothing for %s minutes and was stopped; the last line it printed was: %s\n' \
+                "$stall_minutes" "${last_line:-nothing}"
+              # TERM the build tree, then KILL it: mkosi first, so the wrapper
+              # sees its child die and the pipeline ends on its own.
+              sudo pkill -TERM -f 'mkosi ' || true
+              sudo pkill -TERM -f 'tools/build-image.sh' || true
+              sleep 20
+              sudo pkill -KILL -f 'mkosi ' || true
+              sudo pkill -KILL -f 'tools/build-image.sh' || true
+              break
+            fi
             sleep 20
           done
           wait "$build_pid" || true
@@ -397,14 +432,20 @@ jobs:
                     printf '\n'
                 } >> "${GITHUB_STEP_SUMMARY:-/dev/null}" 2>/dev/null || true
             fi
+            # A stall is its own answer and it is already in the log: the line
+            # written when the watchdog fired names the last thing the build
+            # said. Saying "exited 1" on top of it would bury it.
+            if [ -s ci-facts/build-stall.txt ]; then
+                cat ci-facts/build-stall.txt >> "${GITHUB_STEP_SUMMARY:-/dev/null}" 2>/dev/null || true
+                exit "$build_code"
+            fi
             if [ "$build_code" = 124 ]; then
-                # Rounded up: a budget stated as 0 minutes reads as a mistake.
-                budget_minutes=$(( (BUILD_BUDGET_SECONDS + 59) / 60 ))
+                backstop_minutes=$(( (BUILD_BACKSTOP_SECONDS + 59) / 60 ))
                 printf '%s\n' \
-                  "the build exceeded its ${budget_minutes}-minute budget and was stopped by timeout" \
+                  "the build hit its ${backstop_minutes}-minute backstop and was stopped by timeout; it was still printing, so this is the absolute limit rather than a stall" \
                   | tee -a mkosi-build.log >> "${GITHUB_STEP_SUMMARY:-/dev/null}" 2>/dev/null || true
-                printf '::error::the build exceeded its %s-minute budget and was stopped; that is a stuck build, not a slow one\n' \
-                  "$budget_minutes"
+                printf '::error::the build hit its %s-minute backstop and was stopped; that is the absolute limit, not a stall\n' \
+                  "$backstop_minutes"
                 exit "$build_code"
             fi
             printf '::error::build-image.sh exited %s; the tree it built was sampled while it ran\n' "$build_code"
