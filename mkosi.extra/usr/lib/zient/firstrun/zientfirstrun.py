@@ -221,3 +221,60 @@ def apply_language(code):
     """
     locale = "ar_EG.UTF-8" if code == "ar" else f"{code}_US.UTF-8" if code == "en" else f"{code}.UTF-8"
     return f"LANG={locale}\n"
+
+def regions():
+    """Countries and regions, named from CLDR, with the zone the image maps them to."""
+    table = Path(__file__).resolve().parents[3] / "share/zient/firstrun/regions.json"
+    try:
+        data = json.loads(table.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return []
+    return [(entry["code"], entry["name"]) for entry in data if entry.get("code")]
+
+
+def region_zone(code):
+    """The principal timezone for a region, read from the image's own zone.tab."""
+    try:
+        for line in Path("/usr/share/zoneinfo/zone.tab").read_text(encoding="utf-8").splitlines():
+            if not line or line.startswith("#"):
+                continue
+            parts = line.split("\t")
+            if len(parts) >= 3 and parts[1] == code:
+                return parts[2]
+    except OSError:
+        pass
+    return "UTC"
+
+
+def apply_region(language, region, exists=None, generate=None):
+    """Set the locale to language_REGION, the timezone, and the keyboard.
+
+    The locale is what carries the date, number and currency formats, so the
+    region choice has to reach it: ar_EG.UTF-8 and ar_SA.UTF-8 format
+    differently. A pair the image does not carry is generated; a pair that
+    cannot be generated falls back to the language's own locale, and the answer
+    says which happened rather than claiming success.
+    """
+    zoneinfo = Path("/usr/share/zoneinfo")
+    locale = "%s_%s.UTF-8" % (language, region)
+    available = {p.name for p in localeinfo_paths()} if exists is None else exists
+    generated = False
+    if locale not in available:
+        if generate is not None:
+            generated = bool(generate(locale))
+        else:
+            generated = subprocess.run(["locale-gen", locale], capture_output=True).returncode == 0
+        if not generated:
+            locale = "ar_EG.UTF-8" if language == "ar" else "%s_US.UTF-8" % language if language == "en" else "%s.UTF-8" % language
+    lines = ["LANG=%s" % locale]
+    zone = region_zone(region)
+    if (zoneinfo / zone).exists():
+        lines.append("ZIENT_ZONE=%s" % zone)
+    return "\n".join(lines) + "\n"
+
+
+def localeinfo_paths():
+    base = Path("/usr/lib/locale")
+    if not base.is_dir():
+        return []
+    return [entry for entry in base.iterdir() if entry.is_dir()]

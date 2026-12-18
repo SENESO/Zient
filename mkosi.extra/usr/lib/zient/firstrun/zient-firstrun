@@ -395,6 +395,7 @@ class Wizard(Gtk.ApplicationWindow):
         self.stack = Gtk.Stack()
         self.stack.set_transition_type(Gtk.StackTransitionType.SLIDE_LEFT)
         self.stack.add_named(self.page_language(), "language")
+        self.stack.add_named(self.page_region(), "region")
         self.stack.add_named(self.page_network(), "network")
         self.stack.add_named(self.page_hardware(), "hardware")
         self.set_child(self.stack)
@@ -579,9 +580,67 @@ class Wizard(Gtk.ApplicationWindow):
         arrow.set_halign(Gtk.Align.END)
         arrow.set_margin_end(22)
         arrow.set_margin_bottom(18)
-        arrow.connect("clicked", lambda _b: self.stack.set_visible_child_name("network"))
+        arrow.connect("clicked", lambda _b: self.stack.set_visible_child_name("region"))
         page.append(arrow)
         return page
+
+    def page_region(self):
+        """Select Your Country or Region, to the same reference as the language step."""
+        page = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
+        content = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
+        content.set_halign(Gtk.Align.CENTER)
+        content.set_vexpand(True)
+        globe = Gtk.Image.new_from_paintable(svg_texture(48, 48, GLOBE))
+        globe.set_pixel_size(48)
+        globe.set_margin_top(84)
+        content.append(globe)
+        heading = Gtk.Label(label=_("Select Your Country or Region"))
+        heading.add_css_class("zient-language-heading")
+        heading.set_margin_top(14)
+        content.append(heading)
+        rows = Gtk.ListBox()
+        rows.add_css_class("zient-language-list")
+        rows.set_selection_mode(Gtk.SelectionMode.SINGLE)
+        self.region_codes = []
+        for index, (code, name) in enumerate(zientfirstrun.regions()):
+            row = Gtk.ListBoxRow()
+            row.zient_index = index
+            label = Gtk.Label(label=name)
+            label.add_css_class("zient-language-row")
+            row.set_child(label)
+            rows.append(row)
+            self.region_codes.append(code)
+        self.region_selected = 0
+        rows.select_row(rows.get_row_at_index(0))
+        rows.connect("row-selected", lambda _l, r: setattr(self, "region_selected", r.zient_index if r else 0))
+        scroller = Gtk.ScrolledWindow()
+        scroller.set_policy(Gtk.PolicyType.NEVER, Gtk.PolicyType.AUTOMATIC)
+        scroller.set_size_request(200, 300)
+        scroller.set_margin_top(10)
+        scroller.set_child(rows)
+        content.append(scroller)
+        page.append(content)
+        arrow = Gtk.Button()
+        arrow.add_css_class("zient-language-next")
+        glyph = Gtk.Image.new_from_paintable(svg_texture(18, 18,
+            '<path d="M3 9h11M9.6 4.2L14.4 9l-4.8 4.8" fill="none" stroke="#F2F3F7" '
+            'stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>'))
+        arrow.set_child(glyph)
+        arrow.set_halign(Gtk.Align.END)
+        arrow.set_margin_end(22)
+        arrow.set_margin_bottom(18)
+        arrow.connect("clicked", self.on_region_chosen)
+        page.append(arrow)
+        return page
+
+    def on_region_chosen(self, _button):
+        index = getattr(self, "region_selected", 0)
+        codes = getattr(self, "region_codes", [])
+        region = codes[index] if index < len(codes) else "US"
+        language = self.language_codes[getattr(self, "language_selected", 0)] if self.language_codes else "en"
+        self.region = region
+        self.locale_conf = zientfirstrun.apply_region(language, region)
+        self.stack.set_visible_child_name("network")
 
     def page_network(self):
         connected, description = zientfirstrun.network_state()

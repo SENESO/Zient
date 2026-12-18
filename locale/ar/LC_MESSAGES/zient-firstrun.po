@@ -85,3 +85,6 @@ msgid "%d of %d"
 msgstr "%d من %d"
 msgid "Back"
 msgstr "رجوع"
+
+msgid "Select Your Country or Region"
+msgstr "اختر بلدك أو منطقتك"
