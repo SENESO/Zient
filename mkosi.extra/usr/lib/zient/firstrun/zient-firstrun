@@ -239,8 +239,17 @@ class Wizard(Gtk.ApplicationWindow):
         def reassert_frame(widget, clock):
             if not painted["reported"] and painted["mapped_at"] is not None:
                 painted["reported"] = True
-                print("ZIENT-PAINT map-to-frame=%dms" % round(
-                    (time.monotonic() - painted["mapped_at"]) * 1000), flush=True)
+                elapsed = round((time.monotonic() - painted["mapped_at"]) * 1000)
+                print("ZIENT-PAINT map-to-frame=%dms" % elapsed, flush=True)
+                # Into the capture's share as well as the journal: the journal
+                # the capture publishes did not carry it, and a number nobody
+                # can read is not a measurement.
+                try:
+                    with open(os.path.join(os.environ.get("ZIENT_SHARE", "/run/zient-share"),
+                                           "paint.txt"), "w", encoding="utf-8") as fh:
+                        fh.write("map-to-frame=%dms pid=%d\n" % (elapsed, os.getpid()))
+                except OSError:
+                    pass
             if reassert["left"] <= 0:
                 return False
             reassert["left"] -= 1
