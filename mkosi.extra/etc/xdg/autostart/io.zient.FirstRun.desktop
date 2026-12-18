@@ -4,14 +4,20 @@ Name=Zient first run
 Name[ar]=أول تشغيل لـ Zient
 Comment=Language, network, and a plain-words hardware check
 Comment[ar]=اللغة والشبكة وفحص الهاردوير بكلام واضح
-# Run 323's compositor line says this window is a normal Wayland toplevel,
-# actor-visible, opacity 255, on the active workspace at 320,107 640x560 - and
-# the frame it was mapped for differs from the desktop by zero bytes. The guest's
-# GL stack fails to initialise for this process every run (ZINK cannot choose a
-# pdev, egl cannot create a dri2 screen), so the surface is committed with
-# nothing mutter can import. Rendering it with cairo is the test: if the window
-# appears, the GL path is the fault and this is the smallest way to prove it.
-Exec=env GSK_RENDERER=cairo /usr/lib/zient/firstrun/zient-firstrun
+# This ran under GSK_RENDERER=cairo for five runs, from 435dc5ef at 20:30 on 17
+# December, to test whether the GL stack was losing the window: run 323 had it
+# mapped, actor-visible and at opacity 255 with a zero-byte frame, and this
+# process's EGL could not create a dri2 screen. The test failed. Run 336, with
+# the hide-and-present cycle gone, is the clean case: the widget tree is mapped
+# and allocated (638x558, every child sized), the window renders itself correctly
+# to firstrun-self.png, and the screen at 320,107 is bare wallpaper in all five
+# frames. The last run that photographed this window, 317 at 17:21, was before
+# this line existed and was drawing with the default renderer.
+#
+# So cairo is not the fix, it is the difference. Back to the default, which is
+# the configuration that last painted this window. If a black window returns, the
+# GL path is back in play and this line goes back on with a run that shows it.
+Exec=/usr/lib/zient/firstrun/zient-firstrun
 Icon=zient-logo
 Terminal=false
 NoDisplay=true
