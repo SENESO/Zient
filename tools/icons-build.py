@@ -188,6 +188,15 @@ SESSION_INK = {
 }
 
 APPS.update(SESSION_TILES)
+# This is our artwork for the compatibility layer, not a Windows logo or the
+# Wine project's own mark. Keep the desktop ID and its existing Icon= binding.
+APPS["winetricks"] = ("stack", "#803D79", "#52254F")
+ORIGINAL_INK = {
+    **SESSION_INK,
+    "winetricks": '<path d="M50 6L98 30L50 54L2 30Z '
+                  'M13 43L50 62L87 43L98 49L50 73L2 49Z '
+                  'M13 63L50 82L87 63L98 69L50 93L2 69Z"/>',
+}
 
 # The glyph names, for tools/phosphor-vendor.py, which vendors every name the
 # two generators ask for. The mark is not Phosphor: it is our own letter.
@@ -217,8 +226,8 @@ def render_app(name, glyph, light, dark):
     if glyph == "logo":
         return iconplate.render(light, dark, LOGO, APP_LOGO_BOX, name,
                                 "plate-%s" % name.replace(".", "-"))
-    if name in SESSION_INK:
-        bbox, body = (0, 0, 100, 100), SESSION_INK[name]
+    if name in ORIGINAL_INK:
+        bbox, body = (0, 0, 100, 100), ORIGINAL_INK[name]
     else:
         bbox, body = phosphor_fill.GLYPHS[glyph]
     return iconplate.render(light, dark, body, bbox, name,
@@ -407,7 +416,7 @@ def build():
         # than a blank box. WhiteSur's icon theme is deliberately not used,
         # because it redraws Apple's icons and the GPL covers the author's work,
         # not Apple's trade dress.
-        "Inherits=MacTahoe-dark,WhiteSur-dark,Colloid-Dark,Papirus-Dark,Adwaita,hicolor\n"
+        "Inherits=Colloid-Dark,Papirus-Dark,Adwaita,hicolor\n"
         "Directories=%s\n\n" % ",".join(
             ["scalable/" + c for c in categories]
             + ["%d/apps" % size for size in MASKED_SIZES])

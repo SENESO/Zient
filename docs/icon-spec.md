@@ -128,7 +128,7 @@ Each is a shape that exists in the set above.
 ## 7. What this spec does not cover
 
 **Third-party icons keep their own artwork.** Firefox, Terminal, Help, Printers,
-Language Support, Winetricks and the rest are other people's icons, and macOS
+Language Support and the rest are other people's icons, and macOS
 shows Firefox's real icon among Apple's for the same reason. They are not
 restyled, not recoloured and not plated to match ours; the dock's optical box
 normalisation is the only thing applied to them, and that is a size rule, not a
@@ -148,3 +148,6 @@ paragraph.
 - The measurement frame (footprint, perspective, shadow) is produced by
   `tools/icon-audit.py --spec` and travels with the report that claims an icon
   meets this document.
+
+Winetricks is an exception: its Zient tile depicts the compatibility layer
+with an original stacked-layer glyph, not a Windows logo.

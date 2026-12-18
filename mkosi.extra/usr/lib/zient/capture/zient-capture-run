@@ -326,6 +326,30 @@ stage "session facts"
     echo "icons: $(ls /usr/share/icons 2>&1 | tr '\n' ' ')"
 } >> "$STAGE" 2>>"$SHARE/trace.txt"
 
+# Account for the exact assets removed from the image. The CI reference
+# remains available only through the host share used to take comparisons.
+{
+    for path in \
+        /usr/share/zient/reference \
+        /usr/share/backgrounds/zient/mactahoe-day.jpeg \
+        /usr/share/backgrounds/zient/mactahoe-night.jpeg \
+        /usr/share/zient/vendor/mactahoe/MacTahoe-icons.tar.xz \
+        /usr/share/zient/vendor/mactahoe/wine.svg \
+        /usr/share/zient/vendor/whitesur/WhiteSur-icons.tar.xz \
+        /usr/share/icons/MacTahoe /usr/share/icons/MacTahoe-dark \
+        /usr/share/icons/WhiteSur-dark /usr/share/icons/WhiteSur-light; do
+        if [ -e "$path" ] || [ -L "$path" ]; then
+            printf 'present %s\n' "$path"
+        else
+            printf 'absent %s\n' "$path"
+        fi
+    done
+    if [ -r "$SHARE/reference/finder-window.png" ]; then
+        printf 'capture share supplies Finder reference\n'
+    fi
+    sha256sum /usr/share/icons/Zient/scalable/apps/winetricks.svg
+} > "$SHARE/asset-audit.txt" 2>> "$SHARE/trace.txt"
+
 # The wizard's autostart entry as the guest actually has it. The delay was
 # raised from 4 to 20 and the wizard still launched a second after the shell,
 # which is either gnome-session ignoring the key or the image never carrying it
@@ -630,7 +654,7 @@ if [ -s "$store_frame" ] && [ -x /usr/lib/zient/capture/zient-compare ]; then
     # dark frame.
     /usr/lib/zient/capture/zient-compare \
         --frame "$store_frame" --geometry "$SHARE/store-geometry.txt" \
-        --reference /usr/share/zient/reference/finder-window.png \
+        --reference "$SHARE/reference/finder-window.png" \
         --label "ours: the store window" \
         --reference-label "reference: macOS 27 Golden Gate Finder" \
         --theme light --reference-theme light \

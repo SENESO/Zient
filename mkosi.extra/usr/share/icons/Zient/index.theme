@@ -1,7 +1,7 @@
 [Icon Theme]
 Name=Zient
 Comment=Zient's own icons
-Inherits=MacTahoe-dark,WhiteSur-dark,Colloid-Dark,Papirus-Dark,Adwaita,hicolor
+Inherits=Colloid-Dark,Papirus-Dark,Adwaita,hicolor
 Directories=scalable/actions,scalable/apps,scalable/categories,scalable/mimetypes,scalable/places,scalable/status,512/apps,256/apps,128/apps,64/apps,48/apps,32/apps
 
 [scalable/actions]

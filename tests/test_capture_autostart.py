@@ -78,6 +78,14 @@ class TheCaptureSequence(unittest.TestCase):
         self.assertNotIn("ZIENT_MAXIMIZE=1 zient-store gui", self.RUN)
         self.assertIn("/io/zient/Store/window/1 maximize", self.RUN)
 
+    def test_capture_reference_is_host_only(self):
+        self.assertTrue((ROOT / "ci/reference/finder-window.png").is_file())
+        self.assertFalse((ROOT / "mkosi.extra/usr/share/zient/reference").exists())
+        host = (ROOT / "tools/capture-screenshots.sh").read_text(encoding="utf-8")
+        self.assertIn('"$ROOT/ci/reference/finder-window.png" "$SHARE/reference/finder-window.png"', host)
+        self.assertIn('--reference "$SHARE/reference/finder-window.png"', self.RUN)
+        self.assertNotIn("--reference /usr/share/zient/reference", self.RUN)
+
     def test_capture_observes_the_normal_login_wizard(self):
         autostart = self.WIZARD_AUTOSTART.read_text(encoding="utf-8")
         self.assertIn("Exec=systemd-run --user --collect --unit=zient-first-run "

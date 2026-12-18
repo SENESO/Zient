@@ -4,12 +4,7 @@
 # Button layout is close/minimize/maximize on the left, per the product brief
 # (docs/decisions.md, decision 2).
 
-# The wallpaper is MacTahoe's own, vendored (vendor/mactahoe, GPL-3.0):
-# 3840x2160, day for light and night for dark. It is not Apple's artwork and
-# it is not our gradient either - a flat ramp behind a translucent bar has
-# nothing to show through, so the bar read as solid black however much blur
-# the shell was applying. The generated dawn/midnight/dune renders stay on
-# disk and in the picker; this is only which one the desktop starts on.
+# The shipped default is Zient's Midnight artwork in both appearances.
 [org.gnome.desktop.background]
 picture-uri='file:///usr/share/backgrounds/zient/midnight.png'
 picture-uri-dark='file:///usr/share/backgrounds/zient/midnight.png'
@@ -32,10 +27,8 @@ primary-color='#0B0E17'
 # from Apple's artwork; WhiteSur's icon theme is deliberately not used, because
 # it redraws Apple's icons.
 gtk-theme='WhiteSur-Dark'
-# Ours by name, MacTahoe's artwork underneath: he judged our drawn set flat
-# beside the reference and asked for ready-made Mac icons, so the Zient theme
-# inherits MacTahoe-dark and keeps only the applications we ship. Selecting
-# MacTahoe directly is what dropped our applications' icons in run 79.
+# Our icons first; standard desktop themes fill the gaps. The Mac-themed
+# icon archives are no longer installed.
 icon-theme='Zient'
 cursor-theme='Zient'
 cursor-size=24

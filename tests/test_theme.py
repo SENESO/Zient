@@ -413,12 +413,15 @@ class TheVendoredTheme(unittest.TestCase):
             self.assertTrue(archive.is_file(), name)
             self.assertLess(archive.stat().st_size, 1024 * 1024, name)
 
-    def test_the_icons_and_cursors_are_vendored_too(self):
-        # The dock's first icon was a blank page until these were in the image.
-        for name in ("WhiteSur-icons.tar.xz", "WhiteSur-cursors.tar.xz"):
-            archive = self.VENDOR / name
-            self.assertTrue(archive.is_file(), name)
-            self.assertLess(archive.stat().st_size, 4 * 1024 * 1024, name)
+    def test_only_the_cursor_pack_is_vendored(self):
+        archive = self.VENDOR / "WhiteSur-cursors.tar.xz"
+        self.assertTrue(archive.is_file())
+        self.assertLess(archive.stat().st_size, 4 * 1024 * 1024)
+        self.assertFalse((self.VENDOR / "WhiteSur-icons.tar.xz").exists())
+        self.assertFalse((self.VENDOR.parent / "mactahoe/MacTahoe-icons.tar.xz").exists())
+        postinst = self.POSTINST.read_text(encoding="utf-8")
+        self.assertNotIn("WhiteSur-icons.tar.xz", postinst)
+        self.assertNotIn("MacTahoe-icons.tar.xz", postinst)
 
     def test_the_licence_and_the_pin_travel_with_it(self):
         self.assertTrue((self.VENDOR / "COPYING").is_file())

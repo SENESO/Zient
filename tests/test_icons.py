@@ -72,12 +72,9 @@ class TheTheme(unittest.TestCase):
         # WhiteSur's icon theme is deliberately absent: it redraws Apple's icons
         # and its GPL covers the author's work, not Apple's trade dress.
         index = (THEME / "index.theme").read_text(encoding="utf-8")
-        self.assertIn("Inherits=MacTahoe-dark,WhiteSur-dark,Colloid-Dark,Papirus-Dark,Adwaita,hicolor", index)
-        # WhiteSur used to be deliberately absent here, because its icon theme
-        # redraws Apple's icons and its licence covers the author's work rather
-        # than Apple's trade dress. The same is true of MacTahoe's, and he asked
-        # for ready-made Mac icons anyway: that decision is his, and it is
-        # recorded here so nobody later reads the chain as an accident.
+        self.assertIn("Inherits=Colloid-Dark,Papirus-Dark,Adwaita,hicolor", index)
+        self.assertNotIn("MacTahoe-dark", index)
+        self.assertNotIn("WhiteSur-dark", index)
 
     def test_every_category_directory_is_declared(self):
         index = (THEME / "index.theme").read_text(encoding="utf-8")
@@ -109,7 +106,7 @@ class TheTheme(unittest.TestCase):
         override = OVERRIDE.read_text(encoding="utf-8")
         self.assertIn("icon-theme='Zient'", override)
         index = (ROOT / "mkosi.extra/usr/share/icons/Zient/index.theme").read_text(encoding="utf-8")
-        self.assertIn("Inherits=MacTahoe-dark,WhiteSur-dark,Colloid-Dark,Papirus-Dark,Adwaita,hicolor", index)
+        self.assertIn("Inherits=Colloid-Dark,Papirus-Dark,Adwaita,hicolor", index)
         # The theme it inherits is fetched at build time, pinned by version and
         # checksum: vendoring it cost 52 MB of repository for a theme that is
         # not packaged in Ubuntu.
@@ -208,8 +205,8 @@ class TheAppIcons(unittest.TestCase):
         for name, (glyph, _, _) in icons_build.APPS.items():
             if name in self.OBJECTS:
                 continue
-            if name in icons_build.SESSION_INK:
-                box, body = (0, 0, 100, 100), icons_build.SESSION_INK[name]
+            if name in icons_build.ORIGINAL_INK:
+                box, body = (0, 0, 100, 100), icons_build.ORIGINAL_INK[name]
             else:
                 box, body = phosphor_fill.GLYPHS[glyph]
             text = (self.APPS_DIR / (name + ".svg")).read_text(encoding="utf-8")

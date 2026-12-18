@@ -57,20 +57,4 @@
     <pcolor>#0E0C0B</pcolor>
     <scolor>#2E2218</scolor>
   </wallpaper>
-  <wallpaper deleted="false">
-    <name>MacTahoe Day</name>
-    <filename>/usr/share/backgrounds/zient/mactahoe-day.jpeg</filename>
-    <options>zoom</options>
-    <shade_type>solid</shade_type>
-    <pcolor>#0B0E17</pcolor>
-    <scolor>#1A2034</scolor>
-  </wallpaper>
-  <wallpaper deleted="false">
-    <name>MacTahoe Night</name>
-    <filename>/usr/share/backgrounds/zient/mactahoe-night.jpeg</filename>
-    <options>zoom</options>
-    <shade_type>solid</shade_type>
-    <pcolor>#0B0E17</pcolor>
-    <scolor>#1A2034</scolor>
-  </wallpaper>
 </wallpapers>

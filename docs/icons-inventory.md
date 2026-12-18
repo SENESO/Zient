@@ -19,7 +19,6 @@ Ten files, ten entries, all fetched 16 December 2026 and mapped in
 | help.svg | org.gnome.Yelp.svg | org.gnome.Yelp.desktop |
 | preferences-kde-connect.svg | kdeconnect.svg | org.kde.kdeconnect.app.desktop |
 | printer.svg | printer.svg | system-config-printer.desktop |
-| wine.svg | winetricks.svg | winetricks.desktop |
 | preferences-desktop-locale.svg | preferences-desktop-locale.svg | gnome-language-selector.desktop |
 | firefox.svg | firefox.svg | firefox.desktop |
 

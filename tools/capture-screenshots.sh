@@ -56,6 +56,10 @@ mkdir -p "$SHARE"
 # then not writable by it, which is one of the two reasons a run can end with
 # "the guest wrote no stage markers at all".
 chmod 0777 "$SHARE"
+# Reference art belongs to the capture host, not the image. The guest only
+# sees it on the temporary 9p share when taking comparison screenshots.
+mkdir -p "$SHARE/reference"
+install -m 0644 "$ROOT/ci/reference/finder-window.png" "$SHARE/reference/finder-window.png"
 # The guest appends to these from several processes; created here, world
 # writable, so the guest never has to create them itself.
 : > "$SHARE/stage.txt"; chmod 0666 "$SHARE/stage.txt"
