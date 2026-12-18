@@ -11,7 +11,14 @@
 // pipeline depth is off because a keep-alive connection the server has silently
 // dropped is the usual shape of this: apt reuses it and waits, and the request
 // never reaches a fresh socket.
-Acquire::Retries "3";
+//
+// Six, not three, and the reason is run 50201845581. The archive answered 503
+// for sixteen package files and apt spent all three attempts on each of them
+// inside the same bad minute, because apt retries immediately: the retries have
+// to span the outage rather than fit inside it. Six attempts with the pause
+// tools/build-image.sh now takes between whole attempts gives the archive about
+// a minute of chances per file instead of a few seconds.
+Acquire::Retries "6";
 Acquire::http::Timeout "30";
 Acquire::https::Timeout "30";
 Acquire::ftp::Timeout "30";
