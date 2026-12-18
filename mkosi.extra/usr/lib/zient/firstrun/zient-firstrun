@@ -817,6 +817,18 @@ class WizardApplication(Gtk.Application):
                 border: none; box-shadow: none;
             }
             .zient-language-next:hover { background-color: #3395FF; }
+            /* Focus is a ring, never a change of fill: the button still reads
+               as the primary action, and a keyboard user can see where they
+               are. "Focus gets no fill" must not become "focus is invisible". */
+            .zient-language-next:focus-visible {
+                outline: none;
+                box-shadow: 0 0 0 3px rgba(10, 132, 255, 0.55);
+            }
+            window.zient-window button:focus-visible,
+            window.zient-window entry:focus-visible {
+                outline: 2px solid rgba(10, 132, 255, 0.65);
+                outline-offset: 2px;
+            }
         """)
         Gtk.StyleContext.add_provider_for_display(
             Gdk.Display.get_default(), chrome, Gtk.STYLE_PROVIDER_PRIORITY_USER + 1)
