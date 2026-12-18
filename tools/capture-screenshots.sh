@@ -472,6 +472,16 @@ while [ "$SECONDS" -lt "$deadline" ]; do
                 # client cannot be given a pointer by a script. It is the
                 # crudest real activation there is, and the one a person makes.
                 case "$name" in
+                    click-region-arrow*)
+                        centre=$(cat "$SHARE/region-arrow.txt" 2>/dev/null || true)
+                        case "${centre:-}" in
+                            [0-9]*" "[0-9]*)
+                                say "advancing the wizard at $centre"
+                                pointer_move $centre "the wizard's arrow" && { pointer_click >/dev/null; sleep 2; }
+                                ;;
+                            *) say "FAILED: no arrow position to click (the guest wrote '${centre:-nothing}')" ;;
+                        esac
+                        ;;
                     click-login*)
                         centre=$(cat "$SHARE/login-window-centre.txt" 2>/dev/null || true)
                         case "${centre:-}" in
