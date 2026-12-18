@@ -258,14 +258,46 @@ jobs:
             sudo udevadm control --reload-rules
             sudo udevadm trigger --name-match=kvm
             sudo chmod 666 /dev/kvm 2>/dev/null || true
-            TOOLS="qemu-system-x86 ovmf debian-archive-keyring ubuntu-keyring
+            # ovmf-generic, not ovmf. In 26.04 ovmf is a 6.8 kB metapackage that
+            # Depends on ovmf-amdsev, ovmf-generic, ovmf-inteltdx and ubuntu-virt,
+            # so asking for it downloads three firmware images nobody here boots
+            # and gives any one of them the power to fail the install. The file
+            # the VM actually needs, /usr/share/OVMF/OVMF_CODE_4M.secboot.fd, is
+            # in ovmf-generic alone (5.4 MB), so that is what is asked for.
+            TOOLS="qemu-system-x86 ovmf-generic debian-archive-keyring ubuntu-keyring
               systemd-boot-tools systemd-ukify systemd-repart mtools dosfstools
               e2fsprogs erofs-utils squashfs-tools sbsigntool python3-virt-firmware
               python3-pefile virtiofsd"
+            # apt's own words go to a file the publish step carries, because
+            # "could not install ovmf" is a package name and not a reason. Run
+            # 50216083512 failed its capture for want of this firmware and the
+            # only evidence was that warning, so whether it was a 503 or a
+            # resolution failure could not be told afterwards.
+            : > ci-facts/apt-install.txt
             for p in $TOOLS; do
-              sudo apt-get install -y --fix-missing "$p" \
-                || printf '::warning::could not install %s\n' "$p"
+              if ! sudo apt-get install -y --fix-missing "$p" >> ci-facts/apt-install.txt 2>&1; then
+                printf '::warning::could not install %s\n' "$p"
+                printf '\n==== %s ====\n' "$p" >> ci-facts/apt-install.txt
+              fi
             done
+            # The firmware is a hard requirement, and it is checked here rather
+            # than four minutes into capture: without it tools/run-vm.sh has no
+            # firmware to boot the image with and the run dies after the build
+            # has already spent an hour.
+            OVMF_CODE=""
+            for candidate in /usr/share/OVMF/OVMF_CODE_4M.secboot.fd \
+                             /usr/share/OVMF/OVMF_CODE.secboot.fd \
+                             /usr/share/edk2/ovmf/OVMF_CODE.fd \
+                             /usr/share/qemu/OVMF.fd; do
+              [ -f "$candidate" ] && { OVMF_CODE=$candidate; break; }
+            done
+            if [ -z "$OVMF_CODE" ]; then
+              printf 'ovmf_code=none\n' >> ci-facts/kvm.txt
+              printf '::error title=zient-ci::no OVMF firmware on the runner, so the image cannot be booted. apt said: %s\n' \
+                "$(grep -iE '^(E:|Err:)' ci-facts/apt-install.txt | tail -3 | tr '\n' ' ' | cut -c1-400)"
+              exit 1
+            fi
+            printf 'ovmf_code=%s\n' "$OVMF_CODE" >> ci-facts/kvm.txt
             # qemu is not optional: the whole point of this job is to boot the
             # image. The amd64v3 mirror gap makes the plain install fail
             # intermittently, so fall back to the explicit amd64 build and then
