@@ -25,7 +25,9 @@ try:
 
     gi.require_version("Gtk", "4.0")
     gi.require_version("Adw", "1")
-    from gi.repository import Adw, Gdk, Gio, GLib, Gtk
+    gi.require_version("GdkPixbuf", "2.0")
+    gi.require_version("Pango", "1.0")
+    from gi.repository import Adw, Gdk, GdkPixbuf, Gio, GLib, Gtk, Pango
 except (ImportError, ValueError) as error:  # pragma: no cover - needs a desktop
     print(zientfirstrun._("the first-run wizard needs GTK4 and libadwaita: %s") % error, file=sys.stderr)
     sys.exit(2)
@@ -46,71 +48,40 @@ def _report_control(action, state):
         pass
 
 
-class TrafficLight(Gtk.Label):
-    """One window control: a coloured dot, drawn as text.
+def svg_texture(width, height, body):
+    """Make an exact-size texture rather than relying on a font's glyph box."""
+    svg = (f'<svg xmlns="http://www.w3.org/2000/svg" width="{width}" '
+           f'height="{height}" viewBox="0 0 {width} {height}">{body}</svg>')
+    stream = Gio.MemoryInputStream.new_from_bytes(GLib.Bytes.new(svg.encode("utf-8")))
+    return Gdk.Texture.new_for_pixbuf(GdkPixbuf.Pixbuf.new_from_stream(stream, None))
 
-    The history of this widget is worth keeping. It began as a Gtk.Button the
-    theme could not colour, then a button with a provider on it, then a button
-    with a provider on the display, then a drawing surface with a draw function.
-    Run 97 settled the drawing surface: the widget was allocated 14 by 14 at a
-    real position, mapped, and its draw callback never ran once, so the title
-    bar stayed empty.
 
-    What does render is text: the window's own title label proves it every
-    frame. So each light is a label holding a coloured bullet, with a click
-    gesture for the action and a darker shade on hover. Nothing here depends on
-    a stylesheet, a draw callback or a theme.
-    """
+class TrafficLight(Gtk.Image):
+    """A 12px circle with a second, hover-only texture for the action."""
 
-    def __init__(self, action, colour, handler, diameter=14):
+    MARKS = {"close": "M4 4l4 4M8 4L4 8", "minimize": "M3.5 6h5",
+             "maximize": "M4 7V4h3M8 5v3H5"}
+
+    def __init__(self, action, colour, handler):
         super().__init__()
         self.action = action
-        self.colour = colour
-        self.handler = handler
-        self.hover = False
-        self.diameter = diameter
-        self.add_css_class("zient-light")
-        self.add_css_class("zient-light-%s" % action)
+        circle = f'<circle cx="6" cy="6" r="6" fill="{colour}"/>'
+        mark = (f'<path d="{self.MARKS[action]}" fill="none" stroke="#241C16" '
+                'stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>')
+        self.normal = svg_texture(12, 12, circle)
+        self.hovered = svg_texture(12, 12, circle + mark)
+        self.set_pixel_size(12)
+        self.set_from_paintable(self.normal)
+        self.add_css_class("zient-wizard-light-%s" % action)
         self.set_tooltip_text(action.capitalize())
         self.set_valign(Gtk.Align.CENTER)
-        self.paint()
         click = Gtk.GestureClick()
-        click.connect("pressed", lambda *_args: self.handler())
+        click.connect("pressed", lambda *_args: handler())
         self.add_controller(click)
         motion = Gtk.EventControllerMotion()
-        motion.connect("enter", self._on_enter)
-        motion.connect("leave", self._on_leave)
+        motion.connect("enter", lambda *_args: self.set_from_paintable(self.hovered))
+        motion.connect("leave", lambda *_args: self.set_from_paintable(self.normal))
         self.add_controller(motion)
-
-    def paint(self):
-        colour = self.colour
-        if self.hover:
-            colour = _darker(colour)
-        try:
-            self.set_markup('<span foreground="%s" font_size="%d">\u25cf</span>'
-                            % (colour, int(self.diameter * 1024)))
-            _report_control(self.action, "painted %s" % colour)
-        except Exception as error:  # noqa: BLE001 - a control must never break the wizard
-            _report_control(self.action, "paint-error %s" % error)
-
-    def _on_enter(self, *_args):
-        self.hover = True
-        self.paint()
-
-    def _on_leave(self, *_args):
-        self.hover = False
-        self.paint()
-
-
-def _darker(colour, factor=0.8):
-    """The same colour, a shade darker, for hover."""
-    try:
-        red = int(colour[1:3], 16)
-        green = int(colour[3:5], 16)
-        blue = int(colour[5:7], 16)
-        return "#%02X%02X%02X" % (int(red * factor), int(green * factor), int(blue * factor))
-    except (ValueError, IndexError):
-        return colour
 
 
 class Wizard(Gtk.ApplicationWindow):
@@ -132,6 +103,7 @@ class Wizard(Gtk.ApplicationWindow):
 
         header = Gtk.HeaderBar()
         header.add_css_class("zient-header")
+        header.add_css_class("zient-wizard-header")
         # No window controls from GTK: ours are packed at the start of the bar,
         # with our own classes and our own colours. Adwaita's controls carry
         # state rules the theme cannot outrank - the third one kept drawing a
@@ -354,14 +326,14 @@ class Wizard(Gtk.ApplicationWindow):
         box = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=8)
         box.add_css_class("zient-window-controls")
         box.set_valign(Gtk.Align.CENTER)
-        colours, diameter = zientfirstrun.window_control_colours()
+        colours, _ = zientfirstrun.window_control_colours()
         self.lights = []
         for action, handler in (
             ("close", self.close),
             ("minimize", self.minimize),
             ("maximize", self.toggle_maximized),
         ):
-            light = TrafficLight(action, colours[action], handler, diameter)
+            light = TrafficLight(action, colours[action], handler)
             self.lights.append(light)
             box.append(light)
             _report_control(action, "painted")
@@ -468,14 +440,20 @@ class Wizard(Gtk.ApplicationWindow):
         # A popup button is as wide as its longest choice, not as wide as the
         # page: a field that spans the window reads as a form.
         popup.set_halign(Gtk.Align.START)
-        popup.set_size_request(320, -1)
-        try:
-            popup.set_always_show_arrow(True)
-        except AttributeError:  # GTK older than 4.4
-            pass
+        popup_width = 320
+        popup.set_size_request(popup_width, -1)
         current = Gtk.Label(label=languages[self.language_selected][1], xalign=0)
         current.set_hexpand(True)
-        popup.set_child(current)
+        current.set_ellipsize(Pango.EllipsizeMode.END)
+        face = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=8)
+        # GtkMenuButton centres its child at natural width; reserve the face
+        # width so the chevrons reach the right edge rather than the label.
+        face.set_size_request(popup_width - 22, -1)
+        face.append(current)
+        face.append(Gtk.Image.new_from_paintable(svg_texture(10, 12,
+            '<path d="M2 4.5L5 1.5L8 4.5M2 7.5L5 10.5L8 7.5" fill="none" '
+            'stroke="#888" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>')))
+        popup.set_child(face)
 
         popover = Gtk.Popover()
         choices = Gtk.ListBox()
@@ -580,6 +558,23 @@ class WizardApplication(Gtk.Application):
         self.add_action(quit_action)
         # The hardware page is a libadwaita list; the window around it is not.
         Adw.init()
+        chrome = Gtk.CssProvider()
+        chrome.load_from_data(b"""
+            headerbar.zient-wizard-header {
+                min-height: 47px; padding: 0 16px;
+            }
+            menubutton.zient-popup-button,
+            menubutton.zient-popup-button:hover {
+                background: none; border: none; padding: 0; margin: 0;
+                box-shadow: none; min-height: 0;
+            }
+            menubutton.zient-popup-button > button {
+                min-height: 26px; padding: 0 10px;
+                border-radius: 8px; box-shadow: none;
+            }
+        """)
+        Gtk.StyleContext.add_provider_for_display(
+            Gdk.Display.get_default(), chrome, Gtk.STYLE_PROVIDER_PRIORITY_USER + 1)
         # One file per process. Run 90 published an empty header-tree.txt even
         # though the window was on screen, which is what two instances sharing
         # one file looks like; a pid in the name makes that impossible and says

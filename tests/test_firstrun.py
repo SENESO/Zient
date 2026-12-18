@@ -210,7 +210,7 @@ class TheWindowControls(unittest.TestCase):
         self.assertIn("self.set_titlebar(header)", self.source)
 
     def test_three_of_our_own_are_packed(self):
-        self.assertIn('self.add_css_class("zient-light-%s" % action)', self.source)
+        self.assertIn('self.add_css_class("zient-wizard-light-%s" % action)', self.source)
         for action in ("close", "minimize", "maximize"):
             self.assertIn('("%s"' % action, self.source)
         self.assertIn("toggle_maximized", self.source)
@@ -240,14 +240,12 @@ class TheWindowControlColours(unittest.TestCase):
             self.assertIn("min-width: %s" % self.controls["diameter"], css)
             self.assertIn("border-radius: %s" % self.controls["radius"], css)
 
-    def test_the_controls_are_text_not_a_styled_button(self):
-        # Runs 75 to 96 came back grey from stylesheet work, and the drawing
-        # surface never had its draw callback called at all. A label renders,
-        # because the window title is a label and it renders every frame.
-        self.assertIn("class TrafficLight(Gtk.Label)", self.source)
-        self.assertIn("set_markup(", self.source)
-        self.assertNotIn("button.get_style_context().add_provider(", self.source)
-        self.assertNotIn("class TrafficLight(Gtk.DrawingArea)", self.source)
+    def test_the_wizard_controls_are_exact_size_textures(self):
+        self.assertIn("class TrafficLight(Gtk.Image)", self.source)
+        self.assertIn("self.normal = svg_texture(12, 12, circle)", self.source)
+        self.assertIn("self.hovered = svg_texture(12, 12, circle + mark)", self.source)
+        self.assertIn('motion.connect("leave",', self.source)
+        self.assertIn("min-height: 47px; padding: 0 16px", self.source)
 
     def test_the_painted_colours_come_from_the_tokens(self):
         colours, diameter = fr.window_control_colours(self.TOKENS)

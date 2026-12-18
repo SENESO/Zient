@@ -8,14 +8,7 @@
     padding: 0 3px;
 }
 
-/* The dock's plate. Dash to Dock draws a flat rounded rectangle and has no key
- * for an edge, so the one thing the reference's plate has that ours cannot be
- * configured into - a 1px specular line along the top - is drawn here. This
- * file is loaded into the shell theme by the extension, so it applies over the
- * theme's own rules; the bottom falloff is left to the fill and the blur.
- * If the shell's CSS engine refuses inset, the border-top is the fallback, and
- * the frame decides which of the two landed. */
-#dashtodockContainer {
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45);
-  border-top: 1px solid rgba(255, 255, 255, 0.18);
+/* Only the plate, never the full-width Dash to Dock container. */
+#dashtodockContainer #dash .dash-background {
+  border-top: 1px solid rgba(255, 255, 255, 0.30);
 }
