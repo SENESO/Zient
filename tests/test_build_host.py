@@ -155,10 +155,19 @@ class TheWorkflow(unittest.TestCase):
         body = self.step("Build the image")
         # sudo runs timeout, not the script directly, and that order matters:
         # timeout signals the child's whole process group, and only root can
-        # signal the root-owned mkosi and apt processes the budget has to stop.
-        # The script still runs as root, which is what this checks.
-        self.assertIn('sudo timeout --signal=TERM --kill-after=60s "$BUILD_BUDGET_SECONDS"', body)
+        # signal the root-owned mkosi and apt processes it has to stop. The
+        # script still runs as root, which is what this checks. The limit is
+        # the backstop, not a budget: the stall watchdog stops a wedged build,
+        # and timeout only catches something that prints forever.
+        self.assertIn('sudo timeout --signal=TERM --kill-after=60s "$BUILD_BACKSTOP_SECONDS"', body)
         self.assertIn("tools/build-image.sh", body)
+        # The watchdog is what stops a stuck build: it samples the log's size
+        # and, when it has not grown for BUILD_STALL_SECONDS, names the last
+        # line the build printed before stopping it.
+        self.assertIn('wc -c < mkosi-build.log', body)
+        self.assertIn('"$BUILD_STALL_SECONDS"', body)
+        self.assertIn("the last line it printed was", body)
+        self.assertIn("ci-facts/build-stall.txt", body)
         # It must not ask for exactly the space it just measured: a gigabyte
         # of drift between the two then fails the build, which is what happened
         # on run 36 ("need 123 GB, this has 122").
