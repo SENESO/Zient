@@ -200,3 +200,6 @@ say "next: tools/run-vm.sh --image $image"
 
 # Capture repeat 3 of 3 for the first-run paint check. No functional change:
 # this line exists only to trigger the workflow on a tree that already passed.
+
+# Retry after run 364 failed in the runner's KVM/qemu step, before the build:
+# no change to the image.
