@@ -54,14 +54,21 @@ class ThePreconditions(unittest.TestCase):
         self.assertIn("MIN_FREE_GB=60", body)
         self.assertIn('--min-free-gb', body)
         # The build has to refuse when it cannot reach the archive it will
-        # actually download from. That host is read from mkosi.conf now, because
-        # the archive is pinned to a snapshot date and a check naming the live
-        # mirror would pass while the build talked to a different host.
+        # actually download from. That host is read from mkosi.conf, so a check
+        # naming one archive would pass while the build talked to another.
         self.assertIn("mirror_host", body)
         self.assertIn("no DNS for $mirror_host", body)
+        # Two halves, and both matter. Iteration builds use the live archive
+        # (it is the one the runner's apt uses, and the snapshot's slow hours
+        # cost runs); a release build flips the one line back to the pinned
+        # snapshot, so the release line has to stay in the comment ready to
+        # swap in. Losing either half is the failure this protects against: no
+        # default, no fast builds; no pin, no reproducible release.
         conf = (ROOT / "mkosi.conf").read_text(encoding="utf-8")
-        self.assertRegex(conf, r"(?m)^Mirror=http://snapshot\.ubuntu\.com/ubuntu/\d{8}T\d{6}Z$",
-                         "mkosi.conf must pin the archive to a snapshot date, not the live mirror")
+        self.assertRegex(conf, r"(?m)^Mirror=http://archive\.ubuntu\.com/ubuntu$",
+                         "the default build uses the live archive")
+        self.assertRegex(conf, r"(?m)^#\s+Mirror=http://snapshot\.ubuntu\.com/ubuntu/\d{8}T\d{6}Z$",
+                         "the release line in the comment must still name the pinned snapshot")
 
     def test_the_vm_refuses_without_kvm_memory_or_firmware(self):
         body = RUN.read_text(encoding="utf-8")
