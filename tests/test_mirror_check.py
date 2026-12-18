@@ -244,15 +244,34 @@ class TheWorkflow(unittest.TestCase):
         build = self.steps[[step.get("name") for step in self.steps].index("Build the image")]
         self.assertIn(": > mkosi-build.log", build["run"])
 
-    def test_the_build_has_a_time_budget_of_its_own(self):
-        # The job's 350-minute ceiling is not a budget: a build that reaches it
-        # has held a runner for six hours. Forty-five minutes is three times a
-        # healthy build, and timeout names it when it fires.
+    def test_the_build_is_stopped_for_stalling_not_for_taking_long(self):
+        # The job's 350-minute ceiling is not a limit anyone should reach: a
+        # build that gets there has held a runner for six hours. But a wall
+        # clock is the wrong instrument, and run 50192477008 proved it - 378
+        # packages at 14.5 a minute with no fetch failure is a slow archive,
+        # not a stuck build, and the 45-minute budget killed it and called it
+        # stuck. What separates the two is progress: the log grows while the
+        # build works and stops growing when it wedges. So the build is
+        # stopped on ten silent minutes, and timeout is only the backstop for
+        # something that prints forever without finishing.
         build = self.steps[[step.get("name") for step in self.steps].index("Build the image")]
-        self.assertIn("BUILD_BUDGET_SECONDS", self.workflow["env"])
+        self.assertIn("BUILD_STALL_SECONDS", self.workflow["env"])
+        self.assertIn("BUILD_BACKSTOP_SECONDS", self.workflow["env"])
+        self.assertNotIn("BUILD_BUDGET_SECONDS", self.workflow["env"])
+        # The backstop is well above any real build, so it cannot fire on a
+        # slow one; the stall window is the one that has to be short enough to
+        # save the runner and long enough to outlast a slow package fetch.
+        self.assertGreaterEqual(int(self.workflow["env"]["BUILD_BACKSTOP_SECONDS"]), 3600)
+        self.assertGreaterEqual(int(self.workflow["env"]["BUILD_STALL_SECONDS"]), 300)
         self.assertIn("timeout --signal=TERM --kill-after=60s", build["run"])
+        self.assertIn('"$BUILD_STALL_SECONDS"', build["run"])
         self.assertIn('"$build_code" = 124', build["run"])
-        self.assertIn("exceeded its", build["run"])
+        # Each way of ending says which way it ended: a stall names the last
+        # line the build printed, and 124 says it hit the backstop instead of
+        # calling that a stall too.
+        self.assertIn("stuck rather than slow", build["run"])
+        self.assertIn("backstop", build["run"])
+        self.assertNotIn("exceeded its", build["run"])
 
     def test_the_build_says_when_the_archive_is_failing(self):
         # A crawl and a wedge look the same in a tail; the rate is the
