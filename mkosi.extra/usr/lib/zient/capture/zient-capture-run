@@ -377,7 +377,9 @@ pkill -f nautilus 2>/dev/null || true
 # Observe the normal login instance. Do not start it, restart it, or call
 # Activate: a frame of a capture-launched instance cannot prove login works.
 {
-    wait_for_bus io.zient.FirstRun 20 || true
+    if ! wait_for_bus io.zient.FirstRun 20; then
+        stage "FAILED the normal-login wizard did not register on the session bus"
+    fi
     systemctl --user show zient-first-run.service -p ActiveState -p SubState -p MainPID || true
 } > "$SHARE/firstrun.txt" 2>&1
 sleep 3

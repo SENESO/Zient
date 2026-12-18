@@ -448,11 +448,13 @@ class Wizard(Gtk.ApplicationWindow):
         face = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=8)
         # GtkMenuButton centres its child at natural width; reserve the face
         # width so the chevrons reach the right edge rather than the label.
-        face.set_size_request(popup_width - 22, -1)
+        face.set_size_request(popup_width - 18, -1)
         face.append(current)
-        face.append(Gtk.Image.new_from_paintable(svg_texture(10, 12,
+        chevrons = Gtk.Image.new_from_paintable(svg_texture(10, 12,
             '<path d="M2 4.5L5 1.5L8 4.5M2 7.5L5 10.5L8 7.5" fill="none" '
-            'stroke="#888" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>')))
+            'stroke="#888" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>'))
+        chevrons.set_pixel_size(12)
+        face.append(chevrons)
         popup.set_child(face)
 
         popover = Gtk.Popover()
@@ -569,9 +571,16 @@ class WizardApplication(Gtk.Application):
                 box-shadow: none; min-height: 0;
             }
             menubutton.zient-popup-button > button {
-                min-height: 26px; padding: 0 10px;
+                min-height: 26px; padding: 0 6px 0 10px;
                 border-radius: 8px; box-shadow: none;
             }
+            menubutton.zient-popup-button:dir(rtl) > button {
+                padding: 0 10px 0 6px;
+            }
+            .zient-page-footer button {
+                min-height: 26px; padding-top: 6px; padding-bottom: 6px;
+            }
+            .zient-page-footer .zient-back:disabled label { color: @zient-text-dim; }
         """)
         Gtk.StyleContext.add_provider_for_display(
             Gdk.Display.get_default(), chrome, Gtk.STYLE_PROVIDER_PRIORITY_USER + 1)

@@ -393,10 +393,10 @@ class TheWindowBehaviour(unittest.TestCase):
 
     def test_a_first_run_frame_that_is_the_desktop_frame_is_a_fault(self):
         runner = (ROOT / "mkosi.extra/usr/lib/zient/capture/zient-capture-run").read_text(encoding="utf-8")
-        # The activate call's answer is kept, and two identical frames are named
-        # rather than published under two names.
+        # Observe normal login. A missing bus owner is named, and the frame
+        # check still rejects a visible desktop without the wizard.
         self.assertIn("firstrun.txt", runner)
-        self.assertIn("FAILED the first-run wizard could not be activated", runner)
+        self.assertIn("FAILED the normal-login wizard did not register on the session bus", runner)
         self.assertIn("the first-run frame is the desktop frame", runner)
         self.assertNotIn("--method org.freedesktop.Application.Activate '{}' >/dev/null 2>&1", runner)
 
