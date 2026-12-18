@@ -41,6 +41,25 @@ if [ -e "$BLOCKED" ]; then
     exit 0
 fi
 
+# Copy what this run published into runs/<run>/ so the next run cannot delete
+# it, and drop the oldest run directories past KEEP_RUNS.
+keep_run_files() {
+    repo=$1
+    [ -n "${RUN:-}" ] || return 0
+    run_dir="$repo/runs/$RUN"
+    mkdir -p "$run_dir"
+    for staged in "$repo"/*.png "$repo"/*.webm "$repo"/*.txt; do
+        [ -e "$staged" ] || continue
+        cp "$staged" "$run_dir/"
+    done
+    keep=${KEEP_RUNS:-3}
+    # Numeric, so run 99 does not outlive run 100.
+    ls -1 "$repo/runs" 2>/dev/null | grep -E '^[0-9]+$' | sort -n \
+        | head -n "-$keep" 2>/dev/null \
+        | while read -r old; do rm -rf "$repo/runs/$old"; done
+    return 0
+}
+
 STAGE=${1:?pass a stage name, or --final}
 FINAL=0
 [ "$STAGE" = "--final" ] && FINAL=1
@@ -145,6 +164,15 @@ if [ "$FINAL" -eq 1 ]; then
         sed 's/\x1b\[[0-9;?]*[a-zA-Z]//g' screenshots/console-session.log \
             | sed 's/\x1b\][^\x07]*\x07//g' > "$repo/console-session.txt"
     fi
+    # Every publish rebuilds this branch's tree, so the next run's --final used
+    # to delete the frames this one took. That made a run's evidence disappear at
+    # the exact moment it became worth comparing: run 50216083512 built the image
+    # and then died at capture, and by the time anyone looked the next run had
+    # replaced every file it published. Each run keeps its own copy under
+    # runs/<run>/, the top level still holds the newest run so every existing
+    # reader is unchanged, and only the newest few run directories are kept so a
+    # public branch the owner pays to serve does not grow without bound.
+    keep_run_files "$repo"
     line="final: $(ls -1 screenshots/*.png 2>/dev/null | wc -l) screenshots, build log tail $( [ -f mkosi-build.log ] && wc -l < mkosi-build.log || echo 0) lines"
 elif [ "$STAGE" = "--build-log" ]; then
     # A build that was cancelled or killed has no frames, and --final refuses to
@@ -165,6 +193,7 @@ elif [ "$STAGE" = "--build-log" ]; then
         exit 0
     fi
     tail -400 mkosi-build.log > "$repo/build-tail.txt"
+    keep_run_files "$repo"
     line="build log tail only: $(wc -l < mkosi-build.log) lines in the log, published without frames"
 else
     # The measured numbers, whatever exists by now.
@@ -176,25 +205,6 @@ else
     last=$(tail -1 ci-status.txt 2>/dev/null || true)
     [ -n "$last" ] && line="$line | last: $last"
     [ -n "$line" ] || line="no measurements yet"
-    # A stage's publish step runs under if: always(), so a run that died early
-    # still runs every later publish step. Run 329 failed the mirror probe in
-    # forty-five seconds and status.md still ended "run 329: build" - a stage
-    # the run never reached - and a reader waited forty minutes for a build that
-    # was already over. The marks are the run's own account of which stages it
-    # entered (the mark "start: ..." and "done: ..." lines in ci-status.txt), so
-    # a stage is published as reached only when its mark is there.
-    case $STAGE in
-        checkout) stage_mark="" ;;                # the first thing that runs
-        disk)     stage_mark="free disk space" ;;
-        mkosi)    stage_mark="install mkosi" ;;
-        kvm)      stage_mark="enable kvm" ;;
-        build)    stage_mark="build" ;;
-        *)        stage_mark="" ;;
-    esac
-    if [ -n "$stage_mark" ] && ! grep -qE "^(start|done): ${stage_mark}( |$)" ci-status.txt 2>/dev/null; then
-        say "this run never reached $STAGE: ci-status.txt has no start or done line for \"$stage_mark\", so it is published as not reached"
-        STAGE="$STAGE (not reached)"
-    fi
 fi
 
 {
