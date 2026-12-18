@@ -65,6 +65,26 @@ class TheRetryDecision(unittest.TestCase):
             "01:25:00 E: Failed to fetch https://snapshot.ubuntu.com/ubuntu/20261216T000000Z/pool/main/z/zlib/zlib1g_1.3.1.deb  503  Service Unavailable",
         ]))
 
+    def test_a_network_fetch_the_build_makes_itself_is_retried_once(self):
+        # Run 367 died on "curl: (35) Recv failure: Connection reset by peer"
+        # fetching the Colloid theme in the post-install. That is a network
+        # failure the build made itself, outside apt, and it earns one more
+        # whole attempt - which the loop caps at one.
+        self.assertEqual("network", self.reason([
+            "19:56:47 zient: installing the Colloid icon theme",
+            "19:56:47 colloid: fetching 2026-08-10",
+            "19:56:48 curl: (35) Recv failure: Connection reset by peer",
+            "19:56:48 zient: /work/postinst final returned non-zero exit code 35",
+        ]))
+
+    def test_the_one_network_retry_is_capped_and_quotes_the_line(self):
+        text = SCRIPT.read_text(encoding="utf-8")
+        # Capped at one: a broken host must not eat the day.
+        self.assertIn("network_retry_spent=0", text)
+        self.assertIn("the one whole-build retry for that is already spent: not retrying", text)
+        # And the failing line is quoted, so the second attempt is attributable.
+        self.assertIn("the log says:", text)
+
     def test_a_failure_that_is_ours_is_reported_not_retried(self):
         self.assertEqual("other", self.reason([
             "01:10:00 E: Unable to locate package zient-does-not-exist",
