@@ -6,7 +6,10 @@ Comment=Language, network, and a plain-words hardware check
 Comment[ar]=اللغة والشبكة وفحص الهاردوير بكلام واضح
 # The transient user service uses the same launch path as the instance that
 # painted in run 347, rather than inheriting the autostart client's environment.
-Exec=systemd-run --user --collect --unit=zient-first-run /usr/lib/zient/firstrun/zient-firstrun
+# Timing test only: run 348 started around 9s after Shell; the hand-launched
+# instance in run 347 painted after a +25s launch. Keep the launch path and
+# capture unchanged, and add only the 16s between those measurements.
+Exec=systemd-run --user --collect --unit=zient-first-run "--property=ExecStartPre=/usr/bin/sleep 16" /usr/lib/zient/firstrun/zient-firstrun
 Icon=zient-logo
 Terminal=false
 NoDisplay=true

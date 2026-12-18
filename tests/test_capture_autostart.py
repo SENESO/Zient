@@ -88,8 +88,13 @@ class TheCaptureSequence(unittest.TestCase):
 
     def test_capture_observes_the_normal_login_wizard(self):
         autostart = self.WIZARD_AUTOSTART.read_text(encoding="utf-8")
-        self.assertIn("Exec=systemd-run --user --collect --unit=zient-first-run "
-                      "/usr/lib/zient/firstrun/zient-firstrun", autostart)
+        import shlex
+        command = next(line.removeprefix("Exec=") for line in autostart.splitlines()
+                       if line.startswith("Exec="))
+        self.assertEqual(shlex.split(command), [
+            "systemd-run", "--user", "--collect", "--unit=zient-first-run",
+            "--property=ExecStartPre=/usr/bin/sleep 16", "/usr/lib/zient/firstrun/zient-firstrun",
+        ])
         before_photo = self.RUN.split('stage "raise-wizard"', 1)[1].split(
             'shot 1-firstrun.png', 1)[0]
         self.assertIn("wait_for_bus io.zient.FirstRun", before_photo)
