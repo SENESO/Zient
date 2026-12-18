@@ -221,7 +221,10 @@ jobs:
             sudo apt-get install -y python3-venv git
             sudo python3 -m venv /opt/mkosi-venv
             sudo /opt/mkosi-venv/bin/pip install --upgrade pip
-            sudo /opt/mkosi-venv/bin/pip install "git+https://github.com/systemd/mkosi@v27.1"
+            # Pinned by commit, not by the v27.1 tag: a tag can be moved, and a moved
+            # tag means two builds of the same Zient commit are not the same build.
+            # ecf7f570 is the commit v27.1 points at today.
+            sudo /opt/mkosi-venv/bin/pip install "git+https://github.com/systemd/mkosi@ecf7f5702bb2052b7a69cab3fe7d37bc3b9ad77b"
             sudo ln -sf /opt/mkosi-venv/bin/mkosi /usr/local/bin/mkosi
             source="git tag v27.1"
           fi
