@@ -358,6 +358,33 @@ pointer_click() {  # press and release, apart, because one instant is not a clic
 # that compared it against a stage - the copy under the plain name, the store's
 # copy, and the control centre's click - quietly stopped matching. Three runs
 # of "the step never ran" came from this one line.
+firstrun_until_painted() {  # stage name - poll the wizard's rect, keep a frame with contents
+    polled=$1
+    attempt=0
+    while [ "$attempt" -lt 15 ]; do
+        attempt=$((attempt + 1))
+        candidate="$OUT_DIR/.firstrun-poll-$attempt.png"
+        if ! shot "$candidate" 1 1; then
+            say "the monitor wrote no login frame on attempt $attempt"
+            sleep 1
+            continue
+        fi
+        if python3 "$HERE/frame-diff.py" --frame "$candidate" \
+                --contents-region 320,99,960,659 --edges-min 2 \
+                --label "the login wizard's rect, attempt $attempt"; then
+            cp "$candidate" "$OUT_DIR/$polled"
+            cp "$candidate" "$OUT_DIR/stage-$polled"
+            say "the login wizard is on screen at attempt $attempt; that frame is kept"
+            rm -f "$OUT_DIR/.firstrun-poll-"*.png
+            return 0
+        fi
+        sleep 1
+    done
+    say "the login wizard's rect never gained contents in fifteen seconds; the frame taken at the stage line stands"
+    rm -f "$OUT_DIR/.firstrun-poll-"*.png
+    return 1
+}
+
 shot() {
     local shot_name=$1
     local shot_retry=${2:-6}
@@ -462,6 +489,16 @@ while [ "$SECONDS" -lt "$deadline" ]; do
                 esac
                 say "stage: $name"
                 shot "stage-$name.png" 1 1 || true
+                # The login frame is not judged on one shot. The wizard's own
+                # rect is watched for up to fifteen seconds and the frame kept
+                # is the one that has contents in it: a slow paint recorded as a
+                # failure is the same lie as a green run that proved nothing,
+                # and six runs went on that. The rect is the window the shell
+                # reports, 320,99 640x560; a painted wizard measures 3.8% edges
+                # there and a bare wallpaper 0.0%.
+                case "$name" in
+                    1-firstrun*) firstrun_until_painted "$name" ;;
+                esac
                 # The handshake. A stage the guest wants photographed in a
                 # particular state says so by waiting for this file, so the
                 # picture is of the state that was asked for rather than of

@@ -204,6 +204,17 @@ class TheWindowControls(unittest.TestCase):
     def test_gtk_draws_none_of_them(self):
         self.assertIn("header.set_show_title_buttons(False)", self.source)
 
+    def test_a_dropped_first_commit_is_answered_with_bounded_represents(self):
+        body = self.source.split("def on_map", 1)[1].split("def count_tick", 1)[0] \
+            if "def on_map" in self.source else ""
+        self.assertIn('self.connect("map", on_map)', self.source)
+        self.assertIn("widget.queue_draw()", body)
+        self.assertIn("self.present()", body)
+        # A budget, not a loop: five ticks, then the callback stops itself.
+        self.assertIn('reassert = {"left": 5}', self.source)
+        self.assertIn('return reassert["left"] > 0', self.source)
+        self.assertIn('if reassert["left"] <= 0:', self.source)
+
     def test_instance_diagnostics_observe_without_requesting_the_bus_name(self):
         probe = self.source.split("def bus_owner_before_registration", 1)[1].split("\ndef ", 1)[0]
         self.assertIn('query("GetNameOwner"', probe)

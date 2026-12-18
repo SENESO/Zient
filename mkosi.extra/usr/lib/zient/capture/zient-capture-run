@@ -469,6 +469,11 @@ sleep 3
 login_wizard_pid=$(firstrun_owner_pid)
 record_firstrun_context normal-login "$login_wizard_pid" > "$SHARE/firstrun-ab.txt" 2>&1 || true
 shot 1-firstrun.png
+# The host watches the wizard's rect for up to fifteen seconds before it keeps
+# the login frame, so wait for its acknowledgement rather than running the
+# retakes underneath it. A poll that finds nothing changes nothing: the frame
+# the stage line produced stands, and the gate judges that one.
+wait_host_ack 1-firstrun.png 45 || true
 # The same moment, photographed from inside the guest: the screendump above and
 # this one differ if the window is painted somewhere the screendump cannot see.
 # And retaken, because run 314's actor list says the compositor had three

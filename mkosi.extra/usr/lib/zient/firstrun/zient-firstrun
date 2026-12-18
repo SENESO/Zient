@@ -218,6 +218,34 @@ class Wizard(Gtk.ApplicationWindow):
 
         self.add_tick_callback(count_tick)
 
+        # Insurance against a first commit the compositor drops. The window has
+        # painted in some runs and not in others with identical environments and
+        # a live surface, so one present is a bet, not a guarantee: on map, and
+        # on each of the first few frame-clock ticks after it, ask for a redraw
+        # and present again. It is bounded - five ticks and then nothing - so it
+        # cannot become a redraw loop, and it is idempotent: a session that
+        # painted on the first commit sees four extra presents and no difference.
+        reassert = {"left": 5}
+
+        def reassert_frame(widget, clock):
+            if reassert["left"] <= 0:
+                return False
+            reassert["left"] -= 1
+            widget.queue_draw()
+            self.present()
+            print("ZIENT-REASSERT tick %d left, drew and presented" % reassert["left"],
+                  flush=True)
+            return reassert["left"] > 0
+
+        def on_map(widget):
+            widget.queue_draw()
+            self.present()
+            print("ZIENT-REASSERT mapped, drew and presented", flush=True)
+            self.add_tick_callback(reassert_frame)
+            return False
+
+        self.connect("map", on_map)
+
         # The header dump only walks the header bar. A window that is mapped,
         # sized and buffered and still draws nothing is often a window whose
         # content is empty or zero-sized, and the content side of the tree is

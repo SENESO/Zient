@@ -109,6 +109,20 @@ class TheCaptureSequence(unittest.TestCase):
         self.assertIn("org.freedesktop.DBus.GetConnectionUnixProcessID", stage)
         self.assertNotIn("org.freedesktop.Application.Activate", stage)
 
+    def test_the_login_frame_is_polled_before_it_is_kept(self):
+        guest = self.RUN.split("shot 1-firstrun.png", 1)[1].split(
+            "stage \"present-login\"", 1)[0]
+        self.assertIn("wait_host_ack 1-firstrun.png", guest)
+        host = (ROOT / "tools/capture-screenshots.sh").read_text(encoding="utf-8")
+        poll = host.split("firstrun_until_painted() {", 1)[1].split("\nshot() {", 1)[0]
+        self.assertIn("--contents-region 320,99,960,659", poll)
+        self.assertIn("--edges-min 2", poll)
+        self.assertIn('while [ "$attempt" -lt 15 ]', poll)
+        # It runs before the stage is acknowledged, so the guest's retakes wait
+        # for it instead of photographing underneath it.
+        self.assertLess(host.index('case "$name" in\n                    1-firstrun*) firstrun_until_painted'),
+                        host.index(': > "$SHARE/shot-$name.done"'))
+
     def test_the_login_window_is_asked_to_present_then_really_clicked(self):
         gate = self.RUN.index("shot 1-firstrun.png")
         present = self.RUN.index('stage "present-login"')
