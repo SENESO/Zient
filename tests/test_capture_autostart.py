@@ -93,7 +93,10 @@ class TheCaptureSequence(unittest.TestCase):
                        if line.startswith("Exec="))
         self.assertEqual(shlex.split(command), [
             "systemd-run", "--user", "--collect", "--unit=zient-first-run",
-            "--property=ExecStartPre=/usr/bin/sleep 16", "/usr/lib/zient/firstrun/zient-firstrun",
+            "--property=Restart=on-failure", "--property=RestartSec=1",
+            "--property=StartLimitBurst=3", "--property=StartLimitIntervalSec=60",
+            "--property=ExecStartPre=/usr/bin/sleep 16",
+            "/usr/lib/zient/firstrun/zient-firstrun",
         ])
         before_photo = self.RUN.split('stage "raise-wizard"', 1)[1].split(
             'shot 1-firstrun.png', 1)[0]

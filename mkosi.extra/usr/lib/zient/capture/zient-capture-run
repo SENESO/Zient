@@ -487,7 +487,10 @@ wait_host_ack 1-firstrun.png 45 || true
 # sequence - the capture stopped after files-drawn with five stages and seven
 # frames missing - so the extra half minute is not free and thirty seconds is
 # what the run has room for.
-for retake in 2 3 4 5; do
+# Two retakes, not four: the host now polls the wizard's rect for fifteen
+# seconds before it keeps the login frame, so a third of the waits this used to
+# spend are already covered and the sequence has room for them.
+for retake in 2 3; do
     sleep 6
     shot "1-firstrun-retake$retake.png" || continue
     if ! cmp -s "$SHARE/1-firstrun-retake$retake.png" "$SHARE/1-firstrun.png"; then

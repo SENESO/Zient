@@ -204,6 +204,18 @@ class TheWindowControls(unittest.TestCase):
     def test_gtk_draws_none_of_them(self):
         self.assertIn("header.set_show_title_buttons(False)", self.source)
 
+    def test_an_instance_with_no_frame_clock_leaves_for_a_restart(self):
+        self.assertIn("GLib.timeout_add(8000, give_up_if_no_clock)", self.source)
+        body = self.source.split("def give_up_if_no_clock", 1)[1].split("GLib.timeout_add(8000", 1)[0]
+        self.assertIn('if ticks["n"] > 0:', body)
+        self.assertIn("ZIENT-NO-CLOCK", body)
+        self.assertIn("application.no_clock = True", body)
+        self.assertIn("application.quit()", body)
+        # The status the unit acts on, and the attempt number in the log.
+        self.assertIn('if getattr(app, "no_clock", False):', self.source)
+        self.assertIn("result = 3", self.source)
+        self.assertIn('print("ZIENT-ATTEMPT %d of 3" % _attempt_number()', self.source)
+
     def test_a_dropped_first_commit_is_answered_with_bounded_represents(self):
         body = self.source.split("def on_map", 1)[1].split("def count_tick", 1)[0] \
             if "def on_map" in self.source else ""

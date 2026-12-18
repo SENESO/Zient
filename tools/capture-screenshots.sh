@@ -363,17 +363,21 @@ firstrun_until_painted() {  # stage name - poll the wizard's rect, keep a frame 
     attempt=0
     while [ "$attempt" -lt 15 ]; do
         attempt=$((attempt + 1))
-        candidate="$OUT_DIR/.firstrun-poll-$attempt.png"
+        # A bare name: shot() prepends $OUT_DIR itself, and passing a path wrote
+        # to screenshots/screenshots/... in run 356, where every attempt failed
+        # and the fifteen wasted seconds cost the sequence its later frames.
+        candidate=".firstrun-poll-$attempt.png"
         if ! shot "$candidate" 1 1; then
             say "the monitor wrote no login frame on attempt $attempt"
-            sleep 1
             continue
         fi
-        if python3 "$HERE/frame-diff.py" --frame "$candidate" \
+        if python3 "$HERE/frame-diff.py" --frame "$OUT_DIR/$candidate" \
                 --contents-region 320,99,960,659 --edges-min 2 \
                 --label "the login wizard's rect, attempt $attempt"; then
-            cp "$candidate" "$OUT_DIR/$polled"
-            cp "$candidate" "$OUT_DIR/stage-$polled"
+            cp "$OUT_DIR/$candidate" "$OUT_DIR/$polled"
+            # The name the copy arm below reads, so the frame kept here is the
+            # one that survives it rather than the bare stage frame.
+            cp "$OUT_DIR/$candidate" "$OUT_DIR/stage-$polled.png"
             say "the login wizard is on screen at attempt $attempt; that frame is kept"
             rm -f "$OUT_DIR/.firstrun-poll-"*.png
             return 0

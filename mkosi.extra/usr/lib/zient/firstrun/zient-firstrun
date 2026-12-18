@@ -326,6 +326,28 @@ class Wizard(Gtk.ApplicationWindow):
             GLib.timeout_add(_at, lambda at=_at: print(
                 "ZIENT-TICKS %d at %dms" % (ticks["n"], at), flush=True) and False)
 
+        # A window the compositor never starts drawing gets no frame clock at
+        # all, and the runs that showed a bare desktop with a live surface and a
+        # ticking clock are the other case. Eight seconds is long enough for a
+        # session that is merely slow and short enough to cost a boot almost
+        # nothing, so zero ticks here means this instance is not going to paint:
+        # leave with a status the unit treats as a failure, and let the restart
+        # produce the fresh primary that has painted every time it was tried.
+        def give_up_if_no_clock():
+            if ticks["n"] > 0:
+                print("ZIENT-CLOCK ticks=%d at 8000ms, keeping this instance"
+                      % ticks["n"], flush=True)
+                return False
+            print("ZIENT-NO-CLOCK ticks=0 at 8000ms; exiting with status 3 so the "
+                  "unit can start a fresh instance", flush=True)
+            application = self.get_application()
+            if application is not None:
+                application.no_clock = True
+                application.quit()
+            return False
+
+        GLib.timeout_add(8000, give_up_if_no_clock)
+
         # One line of diagnosis, once per launch: what the header bar actually
         # contains, by CSS name and class. The third traffic light draws a white
         # square that no selector in the theme reaches, and two runs have now
@@ -605,6 +627,7 @@ class WizardApplication(Gtk.Application):
     def __init__(self):
         super().__init__(application_id=APP_ID)
         self._registration = "not-registered"
+        self.no_clock = False
         self.connect("notify::is-registered", self._record_registration)
         self.window = None
 
@@ -682,8 +705,29 @@ class WizardApplication(Gtk.Application):
         self.window.present()
 
 
+def _attempt_number():
+    """How many times this unit has started the wizard, counted on disk.
+
+    systemd's restart is what produces the fresh instance, and its journal says
+    a restart happened but not which one this is. A small counter in the runtime
+    directory makes the attempt number readable in the log, and it is per boot:
+    the directory it lives in is cleared at logout.
+    """
+    path = Path(os.environ.get("XDG_RUNTIME_DIR", "/tmp")) / "zient-firstrun-attempt"
+    try:
+        count = int(path.read_text(encoding="utf-8").strip() or "0") + 1
+    except (OSError, ValueError):
+        count = 1
+    try:
+        path.write_text("%d\n" % count, encoding="utf-8")
+    except OSError:
+        pass
+    return count
+
+
 def main():
     instance_log("process-start", f"application={APP_ID}")
+    print("ZIENT-ATTEMPT %d of 3" % _attempt_number(), flush=True)
     # Finishing the setup suppresses future login runs. Unlike the bus name,
     # this marker is completion state, not a lock shared by live processes.
     if (Path.home() / ".config" / "zient" / "firstrun.done").exists():
@@ -693,6 +737,8 @@ def main():
     instance_log("guard-before-register", bus_owner_before_registration())
     app = WizardApplication()
     result = app.run([sys.argv[0]])
+    if getattr(app, "no_clock", False):
+        result = 3
     instance_log("exit", f"role={app._registration} status={result}")
     return result
 
