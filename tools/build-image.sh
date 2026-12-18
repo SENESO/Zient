@@ -197,3 +197,6 @@ say "next: tools/run-vm.sh --image $image"
 
 # Capture repeat 2 of 3 for the first-run paint check. No functional change:
 # this line exists only to trigger the workflow on a tree that already passed.
+
+# Capture repeat 3 of 3 for the first-run paint check. No functional change:
+# this line exists only to trigger the workflow on a tree that already passed.
