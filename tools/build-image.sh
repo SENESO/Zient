@@ -194,3 +194,6 @@ fi
 say "image readable by: $(stat -c '%U:%G %a' "$image" 2>/dev/null || echo unknown)"
 say "image: $(pwd)/$image"
 say "next: tools/run-vm.sh --image $image"
+
+# Capture repeat 2 of 3 for the first-run paint check. No functional change:
+# this line exists only to trigger the workflow on a tree that already passed.
