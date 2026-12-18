@@ -232,6 +232,42 @@ def regions():
     return [(entry["code"], entry["name"]) for entry in data if entry.get("code")]
 
 
+def collation_key(name):
+    """A sort key in the reader's own order, as far as Python can give one.
+
+    Without ICU the honest approximation is case-folded text with accents
+    stripped for the Latin lists; Arabic sorts by code point, which is the
+    order an Arabic reader expects for the first letter.
+    """
+    import unicodedata
+    folded = unicodedata.normalize("NFKD", name.casefold())
+    return "".join(ch for ch in folded if not unicodedata.combining(ch))
+
+
+def suggested_region():
+    """The region the machine thinks it is in, or None when it does not know."""
+    zone = os.environ.get("ZIENT_ZONE") or ""
+    if not zone:
+        try:
+            link = os.readlink("/etc/localtime")
+            if "zoneinfo/" in link:
+                zone = link.split("zoneinfo/", 1)[1]
+        except OSError:
+            zone = ""
+    if not zone:
+        return None
+    try:
+        for line in Path("/usr/share/zoneinfo/zone.tab").read_text(encoding="utf-8").splitlines():
+            if not line or line.startswith("#"):
+                continue
+            parts = line.split("\t")
+            if len(parts) >= 3 and parts[2] == zone:
+                return parts[1]
+    except OSError:
+        pass
+    return None
+
+
 def region_zone(code):
     """The principal timezone for a region, read from the image's own zone.tab."""
     try:

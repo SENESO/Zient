@@ -10,6 +10,7 @@ import math
 import os
 import subprocess
 import sys
+import time
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -236,6 +237,10 @@ class Wizard(Gtk.ApplicationWindow):
         reassert = {"left": 5}
 
         def reassert_frame(widget, clock):
+            if not painted["reported"] and painted["mapped_at"] is not None:
+                painted["reported"] = True
+                print("ZIENT-PAINT map-to-frame=%dms" % round(
+                    (time.monotonic() - painted["mapped_at"]) * 1000), flush=True)
             if reassert["left"] <= 0:
                 return False
             reassert["left"] -= 1
@@ -245,7 +250,10 @@ class Wizard(Gtk.ApplicationWindow):
                   flush=True)
             return reassert["left"] > 0
 
+        painted = {"mapped_at": None, "reported": False}
+
         def on_map(widget):
+            painted["mapped_at"] = time.monotonic()
             widget.queue_draw()
             self.present()
             print("ZIENT-REASSERT mapped, drew and presented", flush=True)
@@ -602,7 +610,12 @@ class Wizard(Gtk.ApplicationWindow):
         rows.add_css_class("zient-language-list")
         rows.set_selection_mode(Gtk.SelectionMode.SINGLE)
         self.region_codes = []
-        for index, (code, name) in enumerate(zientfirstrun.regions()):
+        # By the name the person reads, in their own language's order - not by
+        # ISO code, which puts Ascension Island first and the United Arab
+        # Emirates third.
+        region_rows = sorted(zientfirstrun.regions(),
+                             key=lambda row: zientfirstrun.collation_key(row[1]))
+        for index, (code, name) in enumerate(region_rows):
             row = Gtk.ListBoxRow()
             row.zient_index = index
             label = Gtk.Label(label=name)
@@ -610,12 +623,21 @@ class Wizard(Gtk.ApplicationWindow):
             row.set_child(label)
             rows.append(row)
             self.region_codes.append(code)
+        # The machine's own guess, and nothing at all when it has none: a
+        # default of the first row is a default of Ascension Island.
         self.region_selected = 0
-        rows.select_row(rows.get_row_at_index(0))
+        guessed = zientfirstrun.suggested_region()
+        if guessed:
+            for position, (code, _name) in enumerate(region_rows):
+                if code == guessed:
+                    self.region_selected = position
+                    break
+        if guessed:
+            rows.select_row(rows.get_row_at_index(self.region_selected))
         rows.connect("row-selected", lambda _l, r: setattr(self, "region_selected", r.zient_index if r else 0))
         scroller = Gtk.ScrolledWindow()
         scroller.set_policy(Gtk.PolicyType.NEVER, Gtk.PolicyType.AUTOMATIC)
-        scroller.set_size_request(200, 300)
+        scroller.set_size_request(210, 372)
         scroller.set_margin_top(10)
         scroller.set_child(rows)
         content.append(scroller)
