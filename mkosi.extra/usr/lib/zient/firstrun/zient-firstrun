@@ -10,6 +10,7 @@ import math
 import os
 import subprocess
 import sys
+from datetime import datetime, timezone
 from pathlib import Path
 
 # Files this process writes into the capture share are created world-writable:
@@ -35,6 +36,34 @@ except (ImportError, ValueError) as error:  # pragma: no cover - needs a desktop
 _ = zientfirstrun._
 
 TOKENS_PATH = zientfirstrun.TOKENS_PATH
+APP_ID = "io.zient.FirstRun"
+
+
+def instance_log(phase, details):
+    wall = datetime.now(timezone.utc).isoformat(timespec="milliseconds")
+    print(f"ZIENT-INSTANCE phase={phase} utc={wall} pid={os.getpid()} "
+          f"ppid={os.getppid()} {details}", flush=True)
+
+
+def bus_owner_before_registration():
+    """Observe the single-instance guard; never request the name ourselves."""
+    owner = None
+    try:
+        bus = Gio.bus_get_sync(Gio.BusType.SESSION, None)
+
+        def query(method, signature, value):
+            return bus.call_sync("org.freedesktop.DBus", "/org/freedesktop/DBus",
+                                 "org.freedesktop.DBus", method, GLib.Variant(signature, (value,)),
+                                 None, Gio.DBusCallFlags.NO_AUTO_START, 1000, None).unpack()[0]
+
+        owner = query("GetNameOwner", "(s)", APP_ID)
+        pid = query("GetConnectionUnixProcessID", "(s)", owner)
+        return f"owner={owner} owner_pid={pid} prior_instance=present"
+    except GLib.Error as error:
+        reason = Gio.DBusError.get_remote_error(error) or "bus-unavailable"
+        if reason == "org.freedesktop.DBus.Error.NameHasNoOwner":
+            return "owner=none prior_instance=absent"
+        return f"owner={owner or 'unknown'} prior_instance=unknown reason={reason}"
 
 
 def _report_control(action, state):
@@ -546,10 +575,20 @@ class Wizard(Gtk.ApplicationWindow):
 
 class WizardApplication(Gtk.Application):
     def __init__(self):
-        super().__init__(application_id="io.zient.FirstRun")
+        super().__init__(application_id=APP_ID)
+        self._registration = "not-registered"
+        self.connect("notify::is-registered", self._record_registration)
         self.window = None
 
+    def _record_registration(self, _app, _property):
+        if not self.get_is_registered():
+            return
+        self._registration = "remote" if self.get_is_remote() else "primary"
+        behavior = "forward-activation" if self.get_is_remote() else "own-activation"
+        instance_log("register", f"application={APP_ID} role={self._registration} action={behavior}")
+
     def do_startup(self):
+        instance_log("startup", "role=primary")
         Gtk.Application.do_startup(self)
         # A way to close the wizard that another program can call. GTK's own
         # "quit" action is only there when the application has a menu, so the
@@ -606,31 +645,28 @@ class WizardApplication(Gtk.Application):
             pass
 
     def do_activate(self):
-        # One window, always. A Gtk.Application is single instance per id, so a
-        # second launch, a D-Bus activation or the session starting the
-        # autostart entry again all arrive back here, in this process - and a
-        # fresh window each time is what put two wizards on screen in run 86.
-        # When this process began, against the shell's own start. The window is
-        # mapped and laid out and the app can render itself to a texture while
-        # the compositor never receives a frame, and one cause of that is a
-        # surface created before the shell was ready, or orphaned by a shell
-        # restart. Printing the wall clock here is what lets the run's own log
-        # put this process and gnome-shell in order.
-        print("ZIENT-START %s pid=%d" % (
-            subprocess.run(["date", "+%Y-%m-%dT%H:%M:%S.%3N"], capture_output=True,
-                           text=True).stdout.strip(), os.getpid()), flush=True)
         if self.window is not None:
+            instance_log("activate", "role=primary action=present-existing-window")
             self.window.present()
             return
+        instance_log("activate", "role=primary action=create-window")
         self.window = Wizard(self)
         self.window.present()
 
 
 def main():
-    # Started from /etc/xdg/autostart on every login; it does its work once.
+    instance_log("process-start", f"application={APP_ID}")
+    # Finishing the setup suppresses future login runs. Unlike the bus name,
+    # this marker is completion state, not a lock shared by live processes.
     if (Path.home() / ".config" / "zient" / "firstrun.done").exists():
+        instance_log("completion-marker", "exists=yes action=exit-without-registering")
         return 0
-    return WizardApplication().run([sys.argv[0]])
+    instance_log("completion-marker", "exists=no action=continue")
+    instance_log("guard-before-register", bus_owner_before_registration())
+    app = WizardApplication()
+    result = app.run([sys.argv[0]])
+    instance_log("exit", f"role={app._registration} status={result}")
+    return result
 
 
 if __name__ == "__main__":

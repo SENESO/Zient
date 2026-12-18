@@ -102,6 +102,13 @@ class TheCaptureSequence(unittest.TestCase):
         self.assertNotIn("org.freedesktop.Application.Activate", before_photo)
         self.assertNotIn("pkill -f zient-firstrun", before_photo)
 
+    def test_raise_stage_reports_pids_without_launching_an_instance(self):
+        stage = self.RUN.split('stage "raise-wizard"', 1)[1].split('shot 1-firstrun.png', 1)[0]
+        self.assertIn("started_by_stage=none", stage)
+        self.assertIn("wizard_alive_at_raise pid=", stage)
+        self.assertIn("org.freedesktop.DBus.GetConnectionUnixProcessID", stage)
+        self.assertNotIn("org.freedesktop.Application.Activate", stage)
+
     def test_the_wizard_is_quit_through_an_action(self):
         # org.freedesktop.Application has no Quit method; run 109's trace says so.
         self.assertNotIn("org.freedesktop.Application.Quit", self.RUN)

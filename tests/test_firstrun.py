@@ -204,6 +204,15 @@ class TheWindowControls(unittest.TestCase):
     def test_gtk_draws_none_of_them(self):
         self.assertIn("header.set_show_title_buttons(False)", self.source)
 
+    def test_instance_diagnostics_observe_without_requesting_the_bus_name(self):
+        probe = self.source.split("def bus_owner_before_registration", 1)[1].split("\ndef ", 1)[0]
+        self.assertIn('query("GetNameOwner"', probe)
+        self.assertIn('query("GetConnectionUnixProcessID"', probe)
+        self.assertIn("NO_AUTO_START", probe)
+        self.assertNotIn("RequestName", probe)
+        self.assertIn('notify::is-registered', self.source)
+        self.assertIn('action=exit-without-registering', self.source)
+
     def test_the_header_bar_is_attached_to_the_window(self):
         # A header bar that is built and never attached leaves GTK's own title
         # bar on screen. That is what runs 75 to 94 photographed.

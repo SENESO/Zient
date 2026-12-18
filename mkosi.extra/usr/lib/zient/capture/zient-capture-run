@@ -390,6 +390,19 @@ stage "windows-at-login"
 # The first-run wizard owns the first session. Nothing is closed to photograph
 # it; it is simply what is on screen.
 stage "raise-wizard"
+# Snapshot who exists at stage entry, before any waits. Only the exact wizard
+# script is matched; process arguments themselves are not published.
+{
+    printf 'raise-wizard utc=%s started_by_stage=none\n' "$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+    ps -eo pid=,ppid=,args= | awk '
+        $3 == "/usr/lib/zient/firstrun/zient-firstrun" ||
+        $4 == "/usr/lib/zient/firstrun/zient-firstrun" {
+            printf "wizard_alive_at_raise pid=%s ppid=%s\n", $1, $2
+            found=1
+        }
+        END { if (!found) print "wizard_alive_at_raise=none" }
+    '
+} > "$SHARE/first-run-instance-stage.txt" 2>> "$SHARE/trace.txt"
 # The store's own autostart entry fires 20 seconds after login, which can beat
 # this stage: run 118's wizard frame is the store. Close the store first, so the
 # wizard is what the camera sees; the open-store stage starts it again.
@@ -405,6 +418,9 @@ pkill -f nautilus 2>/dev/null || true
         stage "FAILED the normal-login wizard did not register on the session bus"
     fi
     systemctl --user show zient-first-run.service -p ActiveState -p SubState -p MainPID || true
+    printf 'wizard_bus_owner_pid='
+    timeout 3 gdbus call --session --dest org.freedesktop.DBus --object-path /org/freedesktop/DBus \
+        --method org.freedesktop.DBus.GetConnectionUnixProcessID io.zient.FirstRun || true
 } > "$SHARE/firstrun.txt" 2>&1
 sleep 3
 shot 1-firstrun.png
