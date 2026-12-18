@@ -204,15 +204,32 @@ class TheAppIcons(unittest.TestCase):
     import appobjects
     OBJECTS = tuple(sorted(list(appobjects.OBJECTS) + list(appobjects.PLATE_OBJECTS)))
 
-    def test_the_glyph_comes_from_the_vendored_phosphor_set(self):
-        # One set for the whole system: the store's icons and these draw the
-        # same glyphs, from tools/phosphor_fill.py, at the same size.
+    def test_glyphs_use_their_declared_artwork_and_optical_scale(self):
         for name, (glyph, _, _) in icons_build.APPS.items():
             if name in self.OBJECTS:
                 continue
+            if name in icons_build.SESSION_INK:
+                box, body = (0, 0, 100, 100), icons_build.SESSION_INK[name]
+            else:
+                box, body = phosphor_fill.GLYPHS[glyph]
             text = (self.APPS_DIR / (name + ".svg")).read_text(encoding="utf-8")
-            self.assertIn(phosphor_fill.GLYPHS[glyph][1], text, name)
-            self.assertIn("scale(%.6f)" % iconplate.place(phosphor_fill.GLYPHS[glyph][0])[0], text, name)
+            self.assertIn(body, text, name)
+            self.assertIn("scale(%.6f)" % iconplate.place(box)[0], text, name)
+
+    def test_session_tiles_match_the_pinned_desktop_entries(self):
+        defaults = ROOT / "mkosi.extra/etc/dconf/db/local.d/20-zient-desktop"
+        favorites = next(line for line in defaults.read_text().splitlines()
+                         if line.startswith("favorite-apps="))
+        desktop_dir = ROOT / "mkosi.extra/usr/share/applications"
+        used = set()
+        for desktop_id in re.findall(r"'([^']+)[.]desktop'", favorites):
+            if desktop_id == "org.gnome.Nautilus":
+                used.add(desktop_id)
+            else:
+                entry = (desktop_dir / (desktop_id + ".desktop")).read_text()
+                used.add(re.search(r"^Icon=(.+)$", entry, re.M).group(1))
+        self.assertEqual(used, set(icons_build.SESSION_TILES))
+        self.assertEqual(used, set(icons_build.SESSION_INK))
 
     def test_nothing_but_white_is_drawn_on_the_mark(self):
         for name in icons_build.APPS:

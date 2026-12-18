@@ -148,6 +148,47 @@ APPS = {
     "io.zient.Update": ("arrows-clockwise", "#D47346", "#B6542B"),
 }
 
+# The pinned Zient session apps get the same squircle and the same optical
+# weight at 40px. These names point at original silhouettes drawn below,
+# not the older object artwork or any vendor app icon. Files
+# is the system file door; its new folder artwork replaces our old theme
+# override while leaving Nautilus's desktop identity and actions intact.
+SESSION_TILES = {
+    "io.zient.Tile.Apps": ("squares-four", "#556178", "#303949"),
+    "org.gnome.Nautilus": ("folder", "#246DB1", "#1A4579"),
+    "io.zient.Tile.Store": ("storefront", "#6552AC", "#423578"),
+    "io.zient.Tile.Notes": ("notebook", "#AC6A13", "#704407"),
+    "io.zient.Tile.Preview": ("file-image", "#1C817A", "#16534F"),
+    "io.zient.Tile.Phone": ("phone", "#347B4C", "#215333"),
+    "io.zient.Tile.Shot": ("camera", "#AA4F6B", "#73374C"),
+}
+# Incised details are actual cutouts rather than a second ink colour. Keep them
+# wide enough to survive a 40px raster, especially the ruled book and lens.
+SESSION_INK = {
+    "io.zient.Tile.Apps": '<path d="M0 8Q0 0 8 0H32Q40 0 40 8V32Q40 40 32 40H8Q0 40 0 32Z '
+                          'M60 8Q60 0 68 0H92Q100 0 100 8V32Q100 40 92 40H68Q60 40 60 32Z '
+                          'M0 68Q0 60 8 60H32Q40 60 40 68V92Q40 100 32 100H8Q0 100 0 92Z '
+                          'M60 68Q60 60 68 60H92Q100 60 100 68V92Q100 100 92 100H68Q60 100 60 92Z"/>',
+    "org.gnome.Nautilus": '<path d="M0 22Q0 14 9 14H34L46 27H91Q100 27 100 36V83Q100 92 91 92H9 '
+                             'Q0 92 0 83Z M14 44H85V51H14Z" fill-rule="evenodd"/>',
+    "io.zient.Tile.Store": '<path d="M6 44H94L86 89Q85 94 79 94H21Q15 94 14 89Z '
+                            'M35 38H26V30Q26 7 50 7T74 30V38H65V30Q65 16 50 16T35 30Z '
+                            'M34 62V70H66V62Z" fill-rule="evenodd"/>',
+    "io.zient.Tile.Notes": '<path d="M13 0H79Q88 0 88 9V91Q88 100 79 100H13Z '
+                            'M22 0H29V100H22Z M41 24H76V31H41Z M41 46H76V53H41Z '
+                            'M41 68H66V75H41Z" fill-rule="evenodd"/>',
+    "io.zient.Tile.Preview": '<path d="M5 12H95Q100 12 100 18V82Q100 88 95 88H5Q0 88 0 82V18Q0 12 5 12Z '
+                              'M8 75L31 48L50 66L68 45L92 75V79H8Z '
+                              'M32 24A9 9 0 1 0 32.1 24Z" fill-rule="evenodd"/>',
+    "io.zient.Tile.Phone": '<path d="M12 3Q21 0 27 8L39 28Q43 36 35 42L30 45Q36 61 54 70L61 62 '
+                             'Q66 57 73 60L93 72Q101 77 98 86Q94 99 81 99 '
+                             'C41 97 3 58 2 20Q1 8 12 3Z"/>',
+    "io.zient.Tile.Shot": '<path d="M9 23H27L35 13H65L73 23H91Q100 23 100 32V78Q100 87 91 87H9 '
+                            'Q0 87 0 78V32Q0 23 9 23Z M50 36A19 19 0 1 0 50.1 36Z" fill-rule="evenodd"/>',
+}
+
+APPS.update(SESSION_TILES)
+
 # The glyph names, for tools/phosphor-vendor.py, which vendors every name the
 # two generators ask for. The mark is not Phosphor: it is our own letter.
 APP_PHOSPHOR = {name: glyph for name, (glyph, _, _) in APPS.items()}
@@ -176,7 +217,10 @@ def render_app(name, glyph, light, dark):
     if glyph == "logo":
         return iconplate.render(light, dark, LOGO, APP_LOGO_BOX, name,
                                 "plate-%s" % name.replace(".", "-"))
-    bbox, body = phosphor_fill.GLYPHS[glyph]
+    if name in SESSION_INK:
+        bbox, body = (0, 0, 100, 100), SESSION_INK[name]
+    else:
+        bbox, body = phosphor_fill.GLYPHS[glyph]
     return iconplate.render(light, dark, body, bbox, name,
                             "plate-%s" % name.replace(".", "-"))
 
