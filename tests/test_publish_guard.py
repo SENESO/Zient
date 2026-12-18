@@ -128,6 +128,36 @@ class TheThreePublishOutcomes(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         self.assertIn("push", pushes)
 
+    def test_a_log_only_publish_does_not_copy_the_previous_runs_pictures(self):
+        # Run 356's runs/356/ held run 355's frames byte for byte, because the
+        # build-log mode copied whatever pictures happened to be at the top
+        # level and those were the run before's. A run that has no frames of its
+        # own must not publish someone else's under its number.
+        tmp = Path(tempfile.mkdtemp())
+        (tmp / "mkosi-build.log").write_text("10:00:00 Get:1 something\n", encoding="utf-8")
+        (tmp / "0-boot.png").write_bytes(PNG)          # the previous run's frame
+        (tmp / "build-tail.txt").write_text("old tail\n", encoding="utf-8")
+        bindir = tmp / "bin"
+        bindir.mkdir()
+        (bindir / "git").write_text(STUB, encoding="utf-8")
+        (bindir / "git").chmod(0o755)
+        workdir = tmp / "work"
+        workdir.mkdir()
+        seed = Path(tempfile.mkdtemp())
+        (seed / "0-boot.png").write_bytes(PNG)         # what the branch already holds
+        env = dict(os.environ, TOKEN="t", REPOSITORY="o/r", RUN="356",
+                   RUNNER_TEMP=str(tmp), TMPDIR=str(workdir), STUB_SEED=str(seed),
+                   PUSH_LOG=str(tmp / "pushes.txt"), PUSH_RETRY_SLEEP="0",
+                   PATH="%s:%s" % (bindir, os.environ.get("PATH", "")))
+        result = subprocess.run(["sh", str(PUBLISH), "--build-log"], cwd=tmp, env=env,
+                                capture_output=True, text=True)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        repo = list(workdir.glob("*/repo"))[0]
+        self.assertFalse((repo / "runs" / "356" / "0-boot.png").exists(),
+                         "the previous run's picture was filed under this run")
+        self.assertTrue((repo / "runs" / "356" / "build-tail.txt").exists(),
+                        sorted(p.name for p in (repo / "runs" / "356").iterdir()))
+
     def publish_with_seed(self, run, seed=None, keep=None):
         """Publish --final with a known TMPDIR so the cloned tree can be read."""
         tmp = Path(tempfile.mkdtemp())
