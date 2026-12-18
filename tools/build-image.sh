@@ -85,18 +85,48 @@ if [ -n "$profile" ]; then
 else
     python3 tools/package-list.py || exit 1
 fi
-# mkosi has no retry of its own. A package index the archive is still writing
-# kills the build about four minutes in, before anything of ours has run, and
-# the message it leaves ("Some index files failed to download") is the one
-# failure that is worth trying again rather than reporting. At most two extra
-# attempts, each one announced, because a silent second attempt would hide a
-# mirror that is persistently broken.
+# mkosi has no retry of its own. Two failures are worth another attempt rather
+# than a report: a package index the archive is still writing ("Some index files
+# failed to download"), and the archive answering 5xx for the packages
+# themselves, which is what run 50201845581 died of eighty-five minutes in -
+# apt exit 100, sixteen "503  Service Unavailable" lines, and not one package
+# installed. At most two extra attempts, each one announced, because a silent
+# second attempt would hide a mirror that is persistently broken.
+#
+# What is not retried is a build that had started installing packages: apt
+# fetches every archive before it unpacks the first, so a failure after
+# "Unpacking" is not a fetch the archive can be asked for again, and a second
+# attempt would throw away everything that got that far and start from an empty
+# workspace.
 # mkosi is a python program, and python buffers its output when it is writing to
 # a pipe - which it is here, because the job console and the published log are
 # both pipes. A wedged build then shows its last line as the one before the
 # buffer filled, not the one it stopped on. This is the cheapest way to make
 # every line appear as it is written.
 export PYTHONUNBUFFERED=1
+
+# Which failure, if any, is worth another attempt. One word, because the
+# caller says the sentence: "index" for an index the archive was still writing,
+# "download" for 5xx on the packages themselves before anything was installed,
+# "installed" for the same 5xx after packages had begun to go in, and "other"
+# for everything a retry would only repeat. Read from the log, never from the
+# exit code: apt answers 100 for every one of them.
+retry_reason() {
+    log=$1
+    if grep -q "Some index files failed to download" "$log" 2>/dev/null; then
+        printf 'index\n'
+        return 0
+    fi
+    if grep -qE "Failed to fetch|503  Service Unavailable|HTTP Error 50[0-9]" "$log" 2>/dev/null; then
+        if grep -qE "Unpacking |Setting up " "$log" 2>/dev/null; then
+            printf 'installed\n'
+        else
+            printf 'download\n'
+        fi
+        return 0
+    fi
+    printf 'other\n'
+}
 
 attempt=1
 attempt_log=$(mktemp)
@@ -115,13 +145,26 @@ while :; do
         rm -f "$attempt_log"
         exit "$code"
     fi
-    if ! grep -q "Some index files failed to download" "$attempt_log" 2>/dev/null; then
-        say "mkosi failed on attempt $attempt, and not on a package index: not retrying"
-        rm -f "$attempt_log"
-        exit "$code"
-    fi
+    case $(retry_reason "$attempt_log") in
+        index)
+            say "attempt $attempt failed on a package index the archive was still writing"
+            ;;
+        download)
+            say "attempt $attempt failed on package downloads the archive answered with 5xx"
+            ;;
+        installed)
+            say "mkosi failed on attempt $attempt fetching packages after packages had begun to install: not retrying, because a second attempt would start from an empty workspace and lose the work that got this far"
+            rm -f "$attempt_log"
+            exit "$code"
+            ;;
+        *)
+            say "mkosi failed on attempt $attempt, and not on a package index or a failed package download: not retrying"
+            rm -f "$attempt_log"
+            exit "$code"
+            ;;
+    esac
     attempt=$((attempt + 1))
-    say "attempt $((attempt - 1)) failed on a package index the archive was still writing; attempt $attempt of 3 follows"
+    say "attempt $attempt of 3 follows"
     sleep 15
 done
 rm -f "$attempt_log"
