@@ -435,6 +435,31 @@ while [ "$SECONDS" -lt "$deadline" ]; do
                 name=$(printf '%s\n' "$line" | awk '{ $1 = ""; sub(/^ /, ""); print }' \
                        | sed 's/^MISSING //' | tr ' /:' '___' | cut -c1-40)
                 [ -n "$name" ] || continue
+                # The login window's activation test. The guest writes the
+                # window's own centre, as its shell reported it, and announces
+                # this stage; the click is the monitor's, because a Wayland
+                # client cannot be given a pointer by a script. It is the
+                # crudest real activation there is, and the one a person makes.
+                case "$name" in
+                    click-login*)
+                        centre=$(cat "$SHARE/login-window-centre.txt" 2>/dev/null || true)
+                        case "${centre:-}" in
+                            [0-9]*" "[0-9]*)
+                                say "clicking the login window at $centre, from the shell's own window line"
+                                if pointer_move $centre "the login window's centre"; then
+                                    pointer_click >/dev/null
+                                    sleep 2
+                                    say "the click on the login window has been sent"
+                                else
+                                    say "FAILED: the pointer never reached the login window, so it was never clicked"
+                                fi
+                                ;;
+                            *)
+                                say "FAILED: no login window centre to click (the guest wrote '${centre:-nothing}')"
+                                ;;
+                        esac
+                        ;;
+                esac
                 say "stage: $name"
                 shot "stage-$name.png" 1 1 || true
                 # The handshake. A stage the guest wants photographed in a

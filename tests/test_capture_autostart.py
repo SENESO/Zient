@@ -109,6 +109,24 @@ class TheCaptureSequence(unittest.TestCase):
         self.assertIn("org.freedesktop.DBus.GetConnectionUnixProcessID", stage)
         self.assertNotIn("org.freedesktop.Application.Activate", stage)
 
+    def test_the_login_window_is_asked_to_present_then_really_clicked(self):
+        gate = self.RUN.index("shot 1-firstrun.png")
+        present = self.RUN.index('stage "present-login"')
+        click = self.RUN.index('stage "click-login"')
+        quit_at = self.RUN.index('stage "quit-wizard"')
+        self.assertLess(gate, present)
+        self.assertLess(present, click)
+        self.assertLess(click, quit_at)
+        before_quit = self.RUN[gate:quit_at]
+        # The app's own present path, and then a click the guest cannot send
+        # itself: the host reads the window's centre from the guest's file.
+        self.assertIn("org.freedesktop.Application.Activate", before_quit)
+        self.assertIn("login-window-centre.txt", before_quit)
+        self.assertIn("zient-status: window io\\.zient\\.FirstRun", before_quit)
+        # Neither test may become the login frame the gate reads.
+        for stage in ("present-login", "click-login", "clicked-login"):
+            self.assertNotIn('shot 1-firstrun.png', self.RUN[present:quit_at].split('stage "%s"' % stage, 1)[1][:400])
+
     def test_the_fresh_primary_is_after_the_login_frames_and_a_separate_photo(self):
         normal_shot = self.RUN.index("shot 1-firstrun.png")
         desktop_shot = self.RUN.index("shot 2-desktop.png")

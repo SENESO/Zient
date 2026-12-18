@@ -257,6 +257,21 @@ class TheClickChecks(unittest.TestCase):
         self.assertIn("not a binary PPM", result.stderr)
 
 
+class TheLoginClickIsSentBeforeTheFrame(unittest.TestCase):
+    def test_the_host_clicks_the_login_window_before_photographing_it(self):
+        source = (Path(__file__).resolve().parent.parent
+                  / "tools" / "capture-screenshots.sh").read_text(encoding="utf-8")
+        loop = source.split('say "stage: $name"', 1)[0].rsplit("while ", 1)[-1]
+        self.assertIn("click-login*", loop)
+        self.assertIn("login-window-centre.txt", loop)
+        self.assertIn("pointer_move $centre", loop)
+        self.assertIn("pointer_click", loop)
+        # The click is part of the stage handling, ahead of the frame the loop
+        # takes for that stage, so the picture is of the window after the click.
+        self.assertLess(source.index("pointer_click >/dev/null\n                                    sleep 2"),
+                        source.index('shot "stage-$name.png" 1 1 || true'))
+
+
 class ThePublishedFrameIsMeasured(unittest.TestCase):
     """A frame published as a surface is measured for that surface.
 

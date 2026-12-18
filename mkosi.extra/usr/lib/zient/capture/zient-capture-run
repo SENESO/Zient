@@ -492,6 +492,48 @@ for retake in 2 3 4 5; do
     fi
 done
 
+# Two activation tests on the login instance, before it is quit. Both frames are
+# diagnostic; neither is an input to the gate above, which is already decided by
+# the frames that were taken. Run 354 proved the same binary paints as a fresh
+# primary in this session, so the question here is only what the login window
+# needs in order to present: being asked to present, or a real activation.
+login_pid_now=$(firstrun_owner_pid)
+login_geometry=$(journalctl --user -b --no-pager 2>/dev/null \
+    | sed -n 's/.*zient-status: window io\.zient\.FirstRun .* at \([0-9][0-9]*\),\([0-9][0-9]*\) \([0-9][0-9]*\)x\([0-9][0-9]*\).*/\1 \2 \3 \4/p' \
+    | tail -1)
+{
+    printf 'login instance pid=%s geometry=%s\n' "${login_pid_now:-none}" "${login_geometry:-none}"
+} > "$SHARE/login-window.txt"
+# Test 1: the app's own present path - the same call a second launch makes. It
+# carries no compositor-issued token, so it is not what a person's click sends;
+# it is the app being asked to present the window it already has.
+if [ -n "${login_pid_now:-}" ]; then
+    printf 'activate reply: ' >> "$SHARE/login-window.txt"
+    timeout 8 gdbus call --session --dest io.zient.FirstRun \
+        --object-path /io/zient/FirstRun --method org.freedesktop.Application.Activate '{}' \
+        >> "$SHARE/login-window.txt" 2>&1 || true
+    printf '\n' >> "$SHARE/login-window.txt"
+fi
+sleep 3
+stage "present-login"
+wait_host_ack present-login 20 || true
+# Test 2: a real activation, from the host's click at the window's own centre,
+# which is the position the shell itself reported for that window.
+case "${login_geometry:-}" in
+    [0-9]*" "*" "*" "*)
+        printf '%s\n' "$(printf '%s\n' "$login_geometry" \
+            | awk '{printf "%d %d", $1 + $3 / 2, $2 + $4 / 2}')" > "$SHARE/login-window-centre.txt"
+        ;;
+    *)
+        printf 'none\n' > "$SHARE/login-window-centre.txt"
+        ;;
+esac
+stage "click-login"
+wait_host_ack click-login 25 || true
+sleep 2
+stage "clicked-login"
+wait_host_ack clicked-login 15 || true
+
 stage "quit-wizard"
 timeout 10 gdbus call --session --dest io.zient.FirstRun --object-path /io/zient/FirstRun \
     --method org.gtk.Actions.Activate quit '[]' '{}' 2>>"$SHARE/trace.txt"
