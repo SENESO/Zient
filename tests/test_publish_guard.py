@@ -28,6 +28,7 @@ case "$1" in
     clone)
         for last; do :; done
         mkdir -p "$last"
+        [ -n "${STUB_SEED:-}" ] && cp -r "$STUB_SEED"/. "$last"/ 2>/dev/null
         exit 0
         ;;
     -C)
@@ -126,3 +127,54 @@ class TheThreePublishOutcomes(unittest.TestCase):
         result, pushes = self.run_publish({"0-boot.png": PNG, "5-store.png": PNG}, LOG)
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         self.assertIn("push", pushes)
+
+    def publish_with_seed(self, run, seed=None, keep=None):
+        """Publish --final with a known TMPDIR so the cloned tree can be read."""
+        tmp = Path(tempfile.mkdtemp())
+        (tmp / "screenshots").mkdir()
+        for name in ("0-boot.png", "5-store.png"):
+            (tmp / "screenshots" / name).write_bytes(PNG)
+        (tmp / "screenshots" / "capture.log").write_text(LOG, encoding="utf-8")
+        bindir = tmp / "bin"
+        bindir.mkdir()
+        (bindir / "git").write_text(STUB, encoding="utf-8")
+        (bindir / "git").chmod(0o755)
+        workdir = tmp / "work"
+        workdir.mkdir()
+        env = dict(os.environ, TOKEN="t", REPOSITORY="o/r", RUN=str(run),
+                   RUNNER_TEMP=str(tmp), TMPDIR=str(workdir),
+                   PUSH_LOG=str(tmp / "pushes.txt"), PUSH_RETRY_SLEEP="0",
+                   PATH="%s:%s" % (bindir, os.environ.get("PATH", "")))
+        if seed is not None:
+            env["STUB_SEED"] = str(seed)
+        if keep is not None:
+            env["KEEP_RUNS"] = str(keep)
+        result = subprocess.run(["sh", str(PUBLISH), "--final"], cwd=tmp, env=env,
+                                capture_output=True, text=True)
+        repos = list(workdir.glob("*/repo"))
+        return result, (repos[0] if repos else None)
+
+    def test_each_run_keeps_its_own_copy_so_the_next_one_cannot_delete_it(self):
+        # Run 50216083512 built the image and died at capture; by the time anyone
+        # looked, the next run had replaced every file it published. The newest
+        # run stays at the top level, and every run also keeps a copy under
+        # runs/<run>/.
+        result, repo = self.publish_with_seed(7)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIsNotNone(repo)
+        self.assertTrue((repo / "runs" / "7" / "0-boot.png").exists(),
+                        sorted(p.name for p in repo.iterdir()))
+        self.assertTrue((repo / "runs" / "7" / "5-store.png").exists())
+        self.assertTrue((repo / "0-boot.png").exists(), "the newest run left the top level")
+
+    def test_old_run_directories_are_dropped_numerically(self):
+        # Bounded growth, and bounded by run number rather than by name: run 99
+        # must not outlive run 100.
+        seed = Path(tempfile.mkdtemp())
+        for old in ("8", "99", "100"):
+            (seed / "runs" / old).mkdir(parents=True)
+            (seed / "runs" / old / "0-boot.png").write_bytes(PNG)
+        result, repo = self.publish_with_seed(101, seed=seed, keep=2)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        kept = sorted((p.name for p in (repo / "runs").iterdir()), key=int)
+        self.assertEqual(["100", "101"], kept, kept)
