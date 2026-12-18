@@ -606,6 +606,15 @@ class WizardApplication(Gtk.Application):
         # second launch, a D-Bus activation or the session starting the
         # autostart entry again all arrive back here, in this process - and a
         # fresh window each time is what put two wizards on screen in run 86.
+        # When this process began, against the shell's own start. The window is
+        # mapped and laid out and the app can render itself to a texture while
+        # the compositor never receives a frame, and one cause of that is a
+        # surface created before the shell was ready, or orphaned by a shell
+        # restart. Printing the wall clock here is what lets the run's own log
+        # put this process and gnome-shell in order.
+        print("ZIENT-START %s pid=%d" % (
+            subprocess.run(["date", "+%Y-%m-%dT%H:%M:%S.%3N"], capture_output=True,
+                           text=True).stdout.strip(), os.getpid()), flush=True)
         if self.window is not None:
             self.window.present()
             return
