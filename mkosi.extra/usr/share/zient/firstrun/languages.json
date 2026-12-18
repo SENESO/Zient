@@ -1,0 +1,82 @@
+[
+  {
+    "code": "en",
+    "name": "English"
+  },
+  {
+    "code": "ar",
+    "name": "العربية"
+  },
+  {
+    "code": "de",
+    "name": "Deutsch"
+  },
+  {
+    "code": "es",
+    "name": "español"
+  },
+  {
+    "code": "fr",
+    "name": "français"
+  },
+  {
+    "code": "hi",
+    "name": "हिन्दी"
+  },
+  {
+    "code": "id",
+    "name": "Indonesia"
+  },
+  {
+    "code": "it",
+    "name": "italiano"
+  },
+  {
+    "code": "ja",
+    "name": "日本語"
+  },
+  {
+    "code": "ko",
+    "name": "한국어"
+  },
+  {
+    "code": "nl",
+    "name": "Nederlands"
+  },
+  {
+    "code": "pl",
+    "name": "polski"
+  },
+  {
+    "code": "pt",
+    "name": "português"
+  },
+  {
+    "code": "ru",
+    "name": "русский"
+  },
+  {
+    "code": "tr",
+    "name": "Türkçe"
+  },
+  {
+    "code": "uk",
+    "name": "українська"
+  },
+  {
+    "code": "ur",
+    "name": "اردو"
+  },
+  {
+    "code": "fa",
+    "name": "فارسی"
+  },
+  {
+    "code": "zh",
+    "name": "中文 (简体)"
+  },
+  {
+    "code": "zh",
+    "name": "中文 (繁體)"
+  }
+]

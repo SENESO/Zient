@@ -75,23 +75,19 @@ def window_control_css(action, path=TOKENS_PATH):
 
 
 def languages():
-    """The languages the image actually carries, English always first."""
-    found = []
-    for base in (Path("/usr/share/locale"),):
-        if not base.is_dir():
-            continue
-        for entry in sorted(base.iterdir()):
-            if entry.is_dir() and (entry / "LC_MESSAGES").is_dir():
-                found.append(entry.name)
-    ordered = ["en"] + [name for name in found if name != "en"]
-    names = {
-        "en": "English",
-        "ar": "العربية",
-        "de": "Deutsch",
-        "fr": "Français",
-        "es": "Español",
-    }
-    return [(code, names.get(code, code)) for code in ordered]
+    """The languages the installer offers, each named in its own language.
+
+    Read from the table CLDR generated at build time (tools/languages-build.py).
+    The directory listing of /usr/share/locale is not a choice of languages -
+    it is every package that ships a translation - and a hand-written table of
+    names goes stale and turns endonyms into English exonyms.
+    """
+    table = Path(__file__).resolve().parents[3] / "share/zient/firstrun/languages.json"
+    try:
+        data = json.loads(table.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return [("en", "English")]
+    return [(entry["code"], entry["name"]) for entry in data if entry.get("code")]
 
 
 # Timezones whose region is mostly Arabic-speaking. Used only to pre-select a

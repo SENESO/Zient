@@ -561,7 +561,7 @@ class Wizard(Gtk.ApplicationWindow):
         scroller = Gtk.ScrolledWindow()
         scroller.add_css_class("zient-language-scroller")
         scroller.set_policy(Gtk.PolicyType.NEVER, Gtk.PolicyType.AUTOMATIC)
-        scroller.set_size_request(168, 210)
+        scroller.set_size_request(184, 330)
         scroller.set_margin_top(12)
         scroller.set_child(rows)
         content.append(scroller)
@@ -697,19 +697,19 @@ class WizardApplication(Gtk.Application):
             .zient-page-footer .zient-back:disabled label { color: @zient-text-dim; }
             .zient-language-heading { font-size: 20px; font-weight: 700; }
             .zient-language-list {
-                background: rgba(255, 255, 255, 0.05);
-                border-radius: 8px;
-                padding: 2px;
+                background: none; border: none; box-shadow: none; padding: 0;
             }
-            .zient-language-list row { padding: 1px 0; border-radius: 5px; }
-            .zient-language-list row label.zient-language-row { font-size: 12px; }
+            .zient-language-list row { padding: 5px 6px; border-radius: 6px; }
+            .zient-language-list row label.zient-language-row { font-size: 14px; }
+            .zient-language-list row:hover { background: rgba(255, 255, 255, 0.07); }
             .zient-language-list row:selected { background-color: #0A84FF; }
             .zient-language-list row:selected label { color: #ffffff; }
             .zient-language-next {
-                min-width: 34px; min-height: 34px; padding: 0;
-                border-radius: 17px; background: rgba(255, 255, 255, 0.12);
-                box-shadow: none;
+                min-width: 38px; min-height: 38px; padding: 0;
+                border-radius: 19px; background-color: #0A84FF;
+                border: none; box-shadow: none;
             }
+            .zient-language-next:hover { background-color: #3395FF; }
         """)
         Gtk.StyleContext.add_provider_for_display(
             Gdk.Display.get_default(), chrome, Gtk.STYLE_PROVIDER_PRIORITY_USER + 1)
