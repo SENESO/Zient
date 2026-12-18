@@ -164,8 +164,12 @@ while :; do
             ;;
     esac
     attempt=$((attempt + 1))
-    say "attempt $attempt of 3 follows"
-    sleep 15
+    # Sixty seconds, not fifteen. apt's own retries are immediate and were all
+    # spent inside one bad minute of the archive (run 50201845581); the pause
+    # between whole attempts is the only delay there is, so it has to outlast a
+    # bad minute rather than sit inside it.
+    say "attempt $attempt of 3 follows in 60 seconds"
+    sleep 60
 done
 rm -f "$attempt_log"
 
