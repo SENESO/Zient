@@ -109,6 +109,19 @@ class TheCaptureSequence(unittest.TestCase):
         self.assertIn("org.freedesktop.DBus.GetConnectionUnixProcessID", stage)
         self.assertNotIn("org.freedesktop.Application.Activate", stage)
 
+    def test_the_fresh_primary_is_after_the_login_frames_and_a_separate_photo(self):
+        normal_shot = self.RUN.index("shot 1-firstrun.png")
+        desktop_shot = self.RUN.index("shot 2-desktop.png")
+        diagnostic = self.RUN.index("fresh_wizard()")
+        self.assertLess(normal_shot, desktop_shot)
+        self.assertLess(desktop_shot, diagnostic)
+        body = self.RUN[diagnostic:].split("\nfresh_wizard >>", 1)[0]
+        self.assertIn("firstrun_bus_is_free", body)
+        self.assertIn('"$fresh_pid" = "$fresh_main"', body)
+        self.assertIn('"$fresh_pid" != "$login_wizard_pid"', body)
+        self.assertIn('stage "firstrun-fresh-primary"', body)
+        self.assertNotIn("shot 1-firstrun.png", body)
+
     def test_the_wizard_is_quit_through_an_action(self):
         # org.freedesktop.Application has no Quit method; run 109's trace says so.
         self.assertNotIn("org.freedesktop.Application.Quit", self.RUN)

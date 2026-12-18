@@ -187,6 +187,49 @@ activate() {
         --method org.gtk.Actions.Activate "$3" '[]' '{}' 2>>"$SHARE/trace.txt"
 }
 
+# Read only the display/bus and seat context needed for the A/B, not a full
+# environment that could contain credentials. Neither helper changes the bus.
+firstrun_owner_pid() {
+    timeout 3 gdbus call --session --dest org.freedesktop.DBus --object-path /org/freedesktop/DBus \
+        --method org.freedesktop.DBus.GetConnectionUnixProcessID io.zient.FirstRun 2>/dev/null \
+        | sed -n 's/^(uint32 \([0-9][0-9]*\),)$/\1/p'
+}
+
+firstrun_bus_is_free() {
+    timeout 3 gdbus call --session --dest org.freedesktop.DBus --object-path /org/freedesktop/DBus \
+        --method org.freedesktop.DBus.NameHasOwner io.zient.FirstRun 2>/dev/null | grep -qx '(false,)'
+}
+
+record_firstrun_context() {
+    context_label=$1
+    context_pid=$2
+    printf '== %s utc=%s pid=%s\n' "$context_label" "$(date -u +%FT%TZ)" "${context_pid:-unknown}"
+    case "$context_pid" in ''|*[!0-9]*|0) printf 'process not available\n'; return 1 ;; esac
+    ps -p "$context_pid" -o pid=,ppid=,uid=,user=,sid=,tty= || return 1
+    grep '^Groups:' "/proc/$context_pid/status" 2>/dev/null || true
+    for proc_entry in sessionid cgroup; do
+        printf '%s: ' "$proc_entry"
+        cat "/proc/$context_pid/$proc_entry" 2>/dev/null || printf 'unreadable\n'
+    done
+    if [ -r "/proc/$context_pid/environ" ]; then
+        tr '\0' '\n' < "/proc/$context_pid/environ" \
+            | grep -E '^(WAYLAND_DISPLAY|DISPLAY|DBUS_SESSION_BUS_ADDRESS|XDG_RUNTIME_DIR|XDG_SESSION_ID|XDG_SESSION_TYPE|XDG_SEAT|GSK_RENDERER|GDK_BACKEND|LIBGL_ALWAYS_SOFTWARE|MESA_LOADER_DRIVER_OVERRIDE)=' \
+            | sort
+    else
+        printf 'environment unreadable\n'
+    fi
+    drm_seen=no
+    fd_count=0
+    for context_fd in "/proc/$context_pid/fd/"*; do
+        context_target=$(readlink "$context_fd" 2>/dev/null) || continue
+        fd_count=$((fd_count + 1))
+        case "$context_target" in
+            /dev/dri/*) printf 'drm-fd %s -> %s\n' "${context_fd##*/}" "$context_target"; drm_seen=yes ;;
+        esac
+    done
+    printf 'readable_fd_count=%s drm_fd_seen=%s\n' "$fd_count" "$drm_seen"
+}
+
 windows() {
     # The raw answer, not a filtered one: run 100 published an empty list because
     # the filter kept nothing, and an empty list cannot say whether the call
@@ -423,6 +466,8 @@ pkill -f nautilus 2>/dev/null || true
         --method org.freedesktop.DBus.GetConnectionUnixProcessID io.zient.FirstRun || true
 } > "$SHARE/firstrun.txt" 2>&1
 sleep 3
+login_wizard_pid=$(firstrun_owner_pid)
+record_firstrun_context normal-login "$login_wizard_pid" > "$SHARE/firstrun-ab.txt" 2>&1 || true
 shot 1-firstrun.png
 # The same moment, photographed from inside the guest: the screendump above and
 # this one differ if the window is painted somewhere the screendump cannot see.
@@ -504,6 +549,59 @@ for _ in $(seq 1 40); do
     [ -f "$SHARE/desktop-extra.done" ] && break
     sleep 1
 done
+
+# The login frame and its desktop baseline already exist. This second window
+# is a diagnostic only: its separate stage name is never a gate input.
+fresh_wizard() {
+    if [ ! -f "$SHARE/desktop-extra.done" ]; then
+        printf 'fresh-primary skipped: host is still using the desktop\n'
+        return 1
+    fi
+    # The existing quit action normally stops the login instance. If it is
+    # still alive, stop that exact unit before asking for a fresh primary.
+    if [ -n "$login_wizard_pid" ] && kill -0 "$login_wizard_pid" 2>/dev/null; then
+        printf 'stopping remaining login unit before fresh start\n'
+        timeout 5 systemctl --user stop zient-first-run.service || return 1
+    fi
+    for _ in 1 2 3 4 5; do
+        if firstrun_bus_is_free && { [ -z "$login_wizard_pid" ] || ! kill -0 "$login_wizard_pid" 2>/dev/null; }; then
+            break
+        fi
+        sleep 1
+    done
+    if ! firstrun_bus_is_free || { [ -n "$login_wizard_pid" ] && kill -0 "$login_wizard_pid" 2>/dev/null; }; then
+        printf 'fresh-primary skipped: login process or bus owner still present\n'
+        return 1
+    fi
+    if [ -s "$SHARE/firstrun-self.png" ]; then
+        mv "$SHARE/firstrun-self.png" "$SHARE/firstrun-self-login.png"
+    fi
+    printf 'fresh-primary launch utc=%s bus_owner_before=none\n' "$(date -u +%FT%TZ)"
+    systemd-run --user --collect --unit=zient-capture-firstrun /usr/lib/zient/firstrun/zient-firstrun || return 1
+    if wait_for_bus io.zient.FirstRun 8; then
+        fresh_pid=$(firstrun_owner_pid)
+        fresh_main=$(systemctl --user show zient-capture-firstrun.service -p MainPID --value)
+        printf 'fresh-primary bus_owner_pid=%s unit_MainPID=%s\n' "$fresh_pid" "$fresh_main"
+        if [ -n "$fresh_pid" ] && [ "$fresh_pid" = "$fresh_main" ] && [ "$fresh_pid" != "$login_wizard_pid" ]; then
+            sleep 4
+            record_firstrun_context fresh-primary "$fresh_pid" || true
+            stage "firstrun-fresh-primary"
+            wait_host_ack firstrun-fresh-primary 12 || true
+        else
+            printf 'fresh-primary not proven: bus owner and fresh service did not match\n'
+        fi
+    else
+        printf 'fresh-primary did not register on the session bus\n'
+    fi
+    timeout 5 systemctl --user stop zient-capture-firstrun.service || true
+}
+fresh_wizard >> "$SHARE/firstrun-ab.txt" 2>&1 || true
+if [ -s "$SHARE/firstrun-self.png" ] && [ -s "$SHARE/firstrun-self-login.png" ]; then
+    mv "$SHARE/firstrun-self.png" "$SHARE/firstrun-self-fresh.png"
+fi
+if [ -s "$SHARE/firstrun-self-login.png" ]; then
+    cp "$SHARE/firstrun-self-login.png" "$SHARE/firstrun-self.png"
+fi
 
 # The Apps view, launched here rather than clicked in a dock. The dock is
 # Ubuntu's Dash to Dock now and our own strip is retired, so there is no
