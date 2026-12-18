@@ -374,34 +374,12 @@ pkill -f 'zient-store gui' 2>/dev/null || true
 # behind the wizard in run 120's frame. The wizard's picture is of the wizard.
 nautilus --quit >/dev/null 2>&1 || true
 pkill -f nautilus 2>/dev/null || true
-# Started the way the store is started, from this script under systemd-run
-# --user, instead of by the session's autostart entry. The wizard is mapped,
-# realised and visible, its widget tree is laid out, it can render itself to a
-# texture, and it cannot open a DRM device - while the store, started here,
-# paints in the same session. That makes the launch path and the binary the two
-# things left to separate, and this separates them in one run: same script, same
-# environment, same unit type as the store. The autostart entry is left alone, so
-# if this one paints, the entry is the fault and the fix lives there.
-pkill -f zient-firstrun 2>/dev/null || true
-sleep 1
-systemd-run --user --collect --unit=zient-capture-firstrun \
-    /usr/lib/zient/firstrun/zient-firstrun >> "$SHARE/firstrun.txt" 2>&1 || true
-sleep 3
-# The call's answer goes to a file rather than to /dev/null: run 197 and 198
-# both published a 1-firstrun.png byte-identical to 2-desktop.png, and a call
-# whose failure is thrown away cannot say whether the wizard never appeared or
-# appeared and changed nothing.
-if timeout 10 gdbus call --session --dest io.zient.FirstRun \
-        --object-path /io/zient/FirstRun \
-        --method org.freedesktop.Application.Activate '{}' \
-        >>"$SHARE/firstrun.txt" 2>&1; then
-    printf '== activate answered\n' >> "$SHARE/firstrun.txt"
-else
-    printf '== activate FAILED, so the wizard was not asked to show itself\n' \
-        >> "$SHARE/firstrun.txt"
-    stage "FAILED the first-run wizard could not be activated"
-fi
-wait_for_bus io.zient.FirstRun 20 >> "$SHARE/firstrun.txt" 2>&1 || true
+# Observe the normal login instance. Do not start it, restart it, or call
+# Activate: a frame of a capture-launched instance cannot prove login works.
+{
+    wait_for_bus io.zient.FirstRun 20 || true
+    systemctl --user show zient-first-run.service -p ActiveState -p SubState -p MainPID || true
+} > "$SHARE/firstrun.txt" 2>&1
 sleep 3
 shot 1-firstrun.png
 # The same moment, photographed from inside the guest: the screendump above and

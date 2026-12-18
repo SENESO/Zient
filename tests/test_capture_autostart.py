@@ -78,6 +78,17 @@ class TheCaptureSequence(unittest.TestCase):
         self.assertNotIn("ZIENT_MAXIMIZE=1 zient-store gui", self.RUN)
         self.assertIn("/io/zient/Store/window/1 maximize", self.RUN)
 
+    def test_capture_observes_the_normal_login_wizard(self):
+        autostart = self.WIZARD_AUTOSTART.read_text(encoding="utf-8")
+        self.assertIn("Exec=systemd-run --user --collect --unit=zient-first-run "
+                      "/usr/lib/zient/firstrun/zient-firstrun", autostart)
+        before_photo = self.RUN.split('stage "raise-wizard"', 1)[1].split(
+            'shot 1-firstrun.png', 1)[0]
+        self.assertIn("wait_for_bus io.zient.FirstRun", before_photo)
+        self.assertNotIn("systemd-run", before_photo)
+        self.assertNotIn("org.freedesktop.Application.Activate", before_photo)
+        self.assertNotIn("pkill -f zient-firstrun", before_photo)
+
     def test_the_wizard_is_quit_through_an_action(self):
         # org.freedesktop.Application has no Quit method; run 109's trace says so.
         self.assertNotIn("org.freedesktop.Application.Quit", self.RUN)
