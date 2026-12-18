@@ -125,10 +125,20 @@ retry_reason() {
         fi
         return 0
     fi
+    # A fetch the build makes itself, outside apt: the Colloid theme, and
+    # anything else a post-install script pulls. Run 367 died on
+    # "curl: (35) Recv failure: Connection reset by peer" while fetching the
+    # theme, which is the archive's bad minutes reaching a different host, not a
+    # build error. Worth one more whole attempt, and the caller caps it at one.
+    if grep -qE "curl: \((28|35|56)\)|Connection reset by peer|Recv failure|Could not resolve host" "$log" 2>/dev/null; then
+        printf 'network\n'
+        return 0
+    fi
     printf 'other\n'
 }
 
 attempt=1
+network_retry_spent=0
 attempt_log=$(mktemp)
 while :; do
     status_file=$(mktemp)
@@ -151,6 +161,18 @@ while :; do
             ;;
         download)
             say "attempt $attempt failed on package downloads the archive answered with 5xx"
+            ;;
+        network)
+            if [ "$network_retry_spent" -eq 1 ]; then
+                say "attempt $attempt failed on a network fetch again, and the one whole-build retry for that is already spent: not retrying"
+                rm -f "$attempt_log"
+                exit "$code"
+            fi
+            network_retry_spent=1
+            # The line is quoted so the second attempt is attributable: a retry
+            # that does not say what it is retrying is indistinguishable from a
+            # build that silently ran twice.
+            say "attempt $attempt failed on a network fetch, not on the build; the log says: $(grep -E 'curl: \((28|35|56)\)|Connection reset by peer|Recv failure|Could not resolve host' "$attempt_log" 2>/dev/null | tail -1 | cut -c1-200)"
             ;;
         installed)
             say "mkosi failed on attempt $attempt fetching packages after packages had begun to install: not retrying, because a second attempt would start from an empty workspace and lose the work that got this far"
@@ -194,12 +216,3 @@ fi
 say "image readable by: $(stat -c '%U:%G %a' "$image" 2>/dev/null || echo unknown)"
 say "image: $(pwd)/$image"
 say "next: tools/run-vm.sh --image $image"
-
-# Capture repeat 2 of 3 for the first-run paint check. No functional change:
-# this line exists only to trigger the workflow on a tree that already passed.
-
-# Capture repeat 3 of 3 for the first-run paint check. No functional change:
-# this line exists only to trigger the workflow on a tree that already passed.
-
-# Retry after run 364 failed in the runner's KVM/qemu step, before the build:
-# no change to the image.
