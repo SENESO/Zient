@@ -2181,7 +2181,13 @@ StEntry StLabel.hint-text {
   font-weight: 500;
   color: white;
   transition-duration: 250ms;
-  height: 40px !important;
+  /* 24, not 40, and this is the line that decides it: measured off run 338's
+   * 2-desktop.png the bar's fill runs from y=0 to y=39, so 40 is what is drawn
+   * whatever any other stylesheet says. The reference's bar is 24 with 16-point
+   * icons. Changing the value here rather than adding another !important
+   * somewhere else is deliberate - a second rule would be a fight, and the
+   * theme is the thing that actually sets it. */
+  height: 24px !important;
   background-color: transparent;
 }
 

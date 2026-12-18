@@ -32,11 +32,10 @@ import * as PanelMenu from 'resource:///org/gnome/shell/ui/panelMenu.js';
  * state and open the control centre when clicked, which the first button does,
  * so they are readouts here and the centre is the door. */
 const ITEMS = [
-    {name: 'zient-control-centre', icon: 'io.zient.ControlCentre-symbolic', action: 'control-centre'},
-    {name: 'zient-wifi', icon: 'network-wireless-symbolic', action: null},
     {name: 'zient-battery', icon: 'battery-symbolic', action: null},
-    {name: 'zient-sound', icon: 'audio-volume-high-symbolic', action: null},
+    {name: 'zient-wifi', icon: 'network-wireless-symbolic', action: null},
     {name: 'zient-spotlight', icon: 'category-search-symbolic', action: 'apps-view'},
+    {name: 'zient-control-centre', icon: 'io.zient.ControlCentre-symbolic', action: 'control-centre'},
 ];
 
 export default class ZientStatusExtension extends Extension {
