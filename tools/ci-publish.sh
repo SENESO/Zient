@@ -45,10 +45,20 @@ fi
 # it, and drop the oldest run directories past KEEP_RUNS.
 keep_run_files() {
     repo=$1
+    only=${2:-all}
     [ -n "${RUN:-}" ] || return 0
     run_dir="$repo/runs/$RUN"
     mkdir -p "$run_dir"
-    for staged in "$repo"/*.png "$repo"/*.webm "$repo"/*.txt; do
+    # "log" copies the text this mode actually wrote and nothing else. A run that
+    # published no frames must not hand the next run's directory a copy of the
+    # previous run's pictures: that happened to run 356, whose runs/356/ held run
+    # 355's frames byte for byte because the top-level files were still 355's.
+    if [ "$only" = log ]; then
+        set -- "$repo"/*.txt
+    else
+        set -- "$repo"/*.png "$repo"/*.webm "$repo"/*.txt
+    fi
+    for staged in "$@"; do
         [ -e "$staged" ] || continue
         cp "$staged" "$run_dir/"
     done
@@ -193,7 +203,7 @@ elif [ "$STAGE" = "--build-log" ]; then
         exit 0
     fi
     tail -400 mkosi-build.log > "$repo/build-tail.txt"
-    keep_run_files "$repo"
+    keep_run_files "$repo" log
     line="build log tail only: $(wc -l < mkosi-build.log) lines in the log, published without frames"
 else
     # The measured numbers, whatever exists by now.
