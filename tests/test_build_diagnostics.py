@@ -89,7 +89,10 @@ class TheFetchTimeouts(unittest.TestCase):
     def test_both_trees_carry_the_timeouts(self):
         for path in self.FILES:
             body = path.read_text(encoding="utf-8")
-            self.assertIn('Acquire::Retries "3"', body, path)
+            # Six, not three: apt's retries are immediate, and three of them
+            # were all spent inside one bad minute of the archive in run
+            # 50201845581. The setting has to span the outage, not fit inside it.
+            self.assertIn('Acquire::Retries "6"', body, path)
             self.assertIn('Acquire::http::Timeout "30"', body, path)
             self.assertIn('Acquire::https::Timeout "30"', body, path)
             self.assertIn('Acquire::http::Pipeline-Depth "0"', body, path)
