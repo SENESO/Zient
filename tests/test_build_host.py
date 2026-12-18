@@ -239,10 +239,19 @@ class TheWorkflow(unittest.TestCase):
         # twice, which is what the marker file is for.
         self.assertIn("ci-push-blocked", body)
 
-    def test_the_branch_stays_small(self):
+    def test_the_branch_keeps_each_run_but_stays_small(self):
+        # The branch went from 6 MB to 207 MB by keeping every run's pictures in
+        # its history, which is why each publish rebuilds the tree as one commit.
+        # That fix had a cost nobody saw until run 50216083512: the tree only
+        # holds the newest run, so a run's evidence vanished the moment the next
+        # one published. Now each run is copied under runs/<run>/, the top level
+        # still holds the newest one for every existing reader, and the number of
+        # run directories is bounded so the tree cannot grow without limit.
         body = PUBLISH.read_text(encoding="utf-8")
         self.assertIn("status.md", body)
-        self.assertNotIn("runs/", body)
+        self.assertIn('runs/$RUN', body)
+        self.assertIn("KEEP_RUNS", body)
+        self.assertIn('head -n "-$keep"', body)
         # Screenshots and log tails only arrive at the end.
         final_block = body[body.index("if [ \"$FINAL\" -eq 1 ]"):body.index("else\n    # The measured numbers")]
         self.assertIn("screenshots/*.png", final_block)
