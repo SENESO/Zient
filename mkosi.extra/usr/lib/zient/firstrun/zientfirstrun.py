@@ -244,6 +244,19 @@ def collation_key(name):
     return "".join(ch for ch in folded if not unicodedata.combining(ch))
 
 
+def region_zone_source():
+    """The zone the guess was made from, for the log."""
+    zone = os.environ.get("ZIENT_ZONE") or ""
+    if not zone:
+        try:
+            link = os.readlink("/etc/localtime")
+            if "zoneinfo/" in link:
+                zone = link.split("zoneinfo/", 1)[1]
+        except OSError:
+            zone = ""
+    return zone or "unknown"
+
+
 def suggested_region():
     """The region the machine thinks it is in, or None when it does not know."""
     zone = os.environ.get("ZIENT_ZONE") or ""
