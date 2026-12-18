@@ -50,3 +50,10 @@ gtk-application-prefer-dark-theme=true
 # The theme the session selects. The gschema override carries the same value as
 # the vendor default; this is what a running session reads.
 gtk-theme='WhiteSur-Dark'
+# Inter, not the default sans. The reference sets its interface in SF Pro, which
+# is not ours to ship; Inter is the closest free face in the same genre and it is
+# already in the package list. Both keys, because a window's title bar reads its
+# own and would otherwise stay DejaVu while the rest changed.
+font-name='Inter 11'
+document-font-name='Inter 11'
+titlebar-font='Inter Bold 11'

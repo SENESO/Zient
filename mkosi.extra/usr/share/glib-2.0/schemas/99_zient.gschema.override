@@ -11,8 +11,8 @@
 # the shell was applying. The generated dawn/midnight/dune renders stay on
 # disk and in the picker; this is only which one the desktop starts on.
 [org.gnome.desktop.background]
-picture-uri='file:///usr/share/backgrounds/zient/mactahoe-day.jpeg'
-picture-uri-dark='file:///usr/share/backgrounds/zient/mactahoe-night.jpeg'
+picture-uri='file:///usr/share/backgrounds/zient/midnight.png'
+picture-uri-dark='file:///usr/share/backgrounds/zient/midnight.png'
 primary-color='#0B0E17'
 
 [org.gnome.desktop.interface]

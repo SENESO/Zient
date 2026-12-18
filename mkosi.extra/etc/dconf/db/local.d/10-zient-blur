@@ -9,12 +9,13 @@
 # tests/test_menubar.py checks the menu bar's uuid the same way.
 # tools/preflight.py cannot see the package, so the check is on the list itself.
 #
-# ubuntu-dock@ubuntu.com is the one entry deliberately left out. It is Ubuntu's
-# Dash to Dock, and it draws a dock of its own; with it enabled beside ours, run
-# 101's frame showed two strips, one inside the other. Our dock used to hide it
-# at startup with dash-to-dock's manualhide key, which is a fallback that only
-# works when the key exists and the setting lands before the dash draws. One
-# dock, ours, and no setting to get wrong.
+# ubuntu-dock@ubuntu.com is in the list below, and it is the dock on screen: it is
+# Ubuntu's Dash to Dock, it magnifies, draws running dots and takes a material,
+# and our own strip is disabled further down. (An older version of this comment
+# said ubuntu-dock was "the one entry deliberately left out" - it was written
+# when our dock drew the strip, and it outlived that decision by a day. Run 336's
+# session dump is the record: dconf-enabled holds ubuntu-dock, dconf-disabled
+# holds zient-dock.)
 #
 # A user who turns blur off in Tweaks writes their own dconf value, which beats
 # this default. Nothing here is locked.
@@ -60,9 +61,16 @@ magnification-scale=1.6
 magnification-mode='LOGARITHMIC'
 running-indicator-style='DOTS'
 running-indicator-dominant-color=false
+# The plate, set to read as a mac dock rather than Ubuntu's. A fixed low opacity
+# rather than DYNAMIC: the reference's dock keeps one fill whether or not a window
+# is near it, and DYNAMIC turns the dock nearly solid the moment one is, which is
+# the opposite of the glass the brief asks for. blur-my-shell's dash-to-dock
+# section does the blurring; this is the fill over it.
 transparency-mode='FIXED'
-background-opacity=0.55
+background-opacity=0.35
 custom-theme-shrink=true
+corner-radius=18
+unity-backlit-items=false
 custom-background-color=false
 show-show-apps-button=false
 show-trash=true
