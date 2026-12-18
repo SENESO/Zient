@@ -124,7 +124,12 @@ class TheWorkflow(unittest.TestCase):
         self.assertIn("MinimumVersion=26", (ROOT / "mkosi.conf").read_text(encoding="utf-8"))
         self.assertIn("-ge 26", body)
         # mkosi is not on PyPI; it is installed from a git tag into a venv.
-        self.assertIn("git+https://github.com/systemd/mkosi@v", body)
+        # Pinned by commit, not by a tag: a tag can be moved, and a moved tag
+        # means two builds of the same Zient commit are not the same build. The
+        # log recording the version afterwards is not the same as preventing it.
+        self.assertRegex(body, r"git\+https://github\.com/systemd/mkosi@[0-9a-f]{40}\"",
+                         "mkosi must be pinned by commit, not by a tag")
+        self.assertNotRegex(body, r"mkosi@v\d")
         self.assertIn("git ls-remote --tags", body)
         self.assertIn('installed=$(mkosi --version', body)
         self.assertNotIn("--quiet", body)
