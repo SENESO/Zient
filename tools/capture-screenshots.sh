@@ -884,13 +884,19 @@ done
 # between the two frames and the dock repaints, so the rest of the screen moving
 # is expected and is not what this check is about.
 if [ -s "$OUT_DIR/1-firstrun.png" ] && [ -s "$OUT_DIR/2-desktop.png" ]; then
+    # The status has to be caught with || , not read from $? afterwards: this
+    # script runs under set -e, and frame-diff exits 1 when the rect did not
+    # change - which is the answer this check exists to report. Run 336 is what
+    # that costs: the assignment failed, set -e ended the capture on the spot,
+    # and the gate printed no line at all while the run died with "failed at:
+    # start: boot and capture".
+    region_status=0
     region_line=$(python3 "$HERE/frame-diff.py" \
         --before "$OUT_DIR/1-firstrun.png" \
         --after "$OUT_DIR/2-desktop.png" \
         --region 320,107,960,667 \
         --label "the wizard's rect" \
-        --inside-min 5 2>&1)
-    region_status=$?
+        --inside-min 5 2>&1) || region_status=$?
     printf '%s\n' "$region_line" | while IFS= read -r line; do say "  firstrun: $line"; done
     case "$region_status" in
         0|3) ;;
