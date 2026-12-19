@@ -272,6 +272,36 @@ class TheLoginClickIsSentBeforeTheFrame(unittest.TestCase):
                         source.index('shot "stage-$name.png" 1 1 || true'))
 
 
+class TheSettingsStagesAreHeldToTheWindow(unittest.TestCase):
+    """A settings stage that photographs the frame before it is a failed stage.
+
+    Run 396 published the Files window under all five settings stage names and
+    every one of them passed: the bar's clock ticks, so the frames were not
+    byte-identical and the duplicate check stayed quiet, and nothing asked what
+    the window's own rect showed. The app's output was thrown away by the launch
+    line as well, so the run could not say why the window was missing. Both are
+    checked here, because a gate the next edit to the same block can drop is the
+    fault it was written for.
+    """
+
+    def setUp(self):
+        root = Path(__file__).resolve().parent.parent
+        self.host = (root / "tools" / "capture-screenshots.sh").read_text(encoding="utf-8")
+        self.guest = (root / "mkosi.extra" / "usr/lib/zient/capture"
+                      / "zient-capture-run").read_text(encoding="utf-8")
+
+    def test_every_settings_stage_is_measured_in_the_windows_rect(self):
+        arm = re.search(r'case "\$name" in\s*\n\s*settings-\*\)(.*?);;', self.host, re.S)
+        self.assertIsNotNone(arm, "the settings stages are not held to a frame check")
+        self.assertIn("frame-diff.py", arm.group(1))
+        self.assertIn("--region 300,110,1080,650", arm.group(1))
+        self.assertIn("--inside-min", arm.group(1))
+
+    def test_the_settings_app_is_launched_with_its_output_kept(self):
+        self.assertIn('zient-settings --pane wifi', self.guest)
+        self.assertIn('>> "$SHARE/settings-stderr.txt"', self.guest)
+
+
 class ThePublishedFrameIsMeasured(unittest.TestCase):
     """A frame published as a surface is measured for that surface.
 
