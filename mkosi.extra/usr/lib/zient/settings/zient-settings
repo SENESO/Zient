@@ -1,0 +1,532 @@
+#!/usr/bin/env python3
+"""Settings: the reference's System Settings shape, with Zient's own panes.
+
+The shape is the reference's, measured on a capture of macOS 13 Ventura's
+System Settings in dark mode: traffic lights inside the sidebar's top-left, a
+search field under them, the account row, then the category rows with a
+coloured square glyph each and the selected row filled in the accent. On the
+right a large pane title, then boxed row groups with their section headers
+outside the cards.
+
+The panes are ours and they are real: the Wi-Fi pane reads NetworkManager, and
+a pane appears in the sidebar only in the change that makes it work. Nothing
+here is a mock, and no Apple asset is used - the glyphs are drawn, the same way
+the wizard's globe and keyboard are drawn.
+
+    zient-settings                  open the window
+    zient-settings --pane wifi      open it on one pane
+    zient-settings --print          print what the panes would say, for a test
+"""
+
+import json
+import os
+import subprocess
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import zientsettings  # noqa: E402
+
+# Every string the window shows goes through the same catalogue as the rest of
+# the system, so the Arabic build covers it too.
+_ = zientsettings._
+
+
+def _print_state():
+    """What the window would say, without a display. Answered before GTK is
+    imported, so it works on a machine that has no desktop at all."""
+    print("panes: %s" % ", ".join(zientsettings.pane_titles()))
+    print("radio: %s" % zientsettings.wifi_radio())
+    print("status: %s" % zientsettings.status_sentence())
+    print("active: %s" % (zientsettings.active_ssid() or "none"))
+    print("known: %s" % ", ".join(zientsettings.known_networks()))
+    print("other: %s" % ", ".join(name for name, _s, _c in zientsettings.other_networks()))
+    account = zientsettings.account()
+    print("account: %s (%s)" % (account["name"], account["detail"]))
+    return 0
+
+
+if "--print" in sys.argv:
+    sys.exit(_print_state())
+
+import gi  # noqa: E402
+
+gi.require_version("Gtk", "4.0")
+gi.require_version("Gdk", "4.0")
+gi.require_version("GdkPixbuf", "2.0")
+from gi.repository import Gdk, GdkPixbuf, Gio, GLib, Gtk  # noqa: E402
+
+APP_ID = "io.zient.Settings"
+TOKENS_PATH = os.environ.get("ZIENT_TOKENS", "/usr/share/zient/theme/tokens.json")
+
+SIDEBAR_WIDTH = 258
+ROW_HEIGHT = 30
+ACCENT = "#0A84FF"
+
+# The reference's own numbers, read off the capture at 1135 px wide: the lights
+# sit 20 px in and 20 px down, the search field is 28 px high with an 8 px
+# radius, a category row is 30 px high with a 6 px radius, the pane title is
+# 20 px bold, a section header is 13 px semibold, and a row is 13 px.
+LIGHT_DIAMETER = 12
+SEARCH_HEIGHT = 28
+CARD_RADIUS = 10
+
+WINDOW_CONTROL_FALLBACK = {"close": "#FF625A", "minimize": "#F6BD43", "maximize": "#48C95F"}
+
+# Our own square glyph tiles, drawn rather than borrowed: a rounded square in a
+# colour with a white mark inside, which is the reference's shape and not its
+# artwork.
+TILE = ('<rect x="1" y="1" width="26" height="26" rx="7" fill="{colour}"/>'
+        '{mark}')
+
+WIFI_MARK = ('<path d="M7 12.6a10 10 0 0 1 14 0" fill="none" stroke="#FFFFFF" '
+             'stroke-width="2.1" stroke-linecap="round"/>'
+             '<path d="M9.6 16a6.4 6.4 0 0 1 8.8 0" fill="none" stroke="#FFFFFF" '
+             'stroke-width="2.1" stroke-linecap="round"/>'
+             '<circle cx="14" cy="20" r="1.7" fill="#FFFFFF"/>')
+
+LOCK_MARK = ('<rect x="7" y="12" width="14" height="11" rx="2.4" fill="none" '
+             'stroke="#C9CBD2" stroke-width="1.6"/>'
+             '<path d="M10 12V9.6a4 4 0 0 1 8 0V12" fill="none" stroke="#C9CBD2" '
+             'stroke-width="1.6"/>')
+
+CHECK_MARK = ('<path d="M5 12.4l3.4 3.4L15 7.6" fill="none" stroke="#F2F3F7" '
+              'stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>')
+
+
+def svg_texture(width, height, body):
+    """An exact-size texture, rather than a font glyph's box."""
+    svg = ('<svg xmlns="http://www.w3.org/2000/svg" width="%d" height="%d" '
+           'viewBox="0 0 %d %d">%s</svg>' % (width, height, width, height, body))
+    stream = Gio.MemoryInputStream.new_from_bytes(GLib.Bytes.new(svg.encode("utf-8")))
+    return Gdk.Texture.new_for_pixbuf(GdkPixbuf.Pixbuf.new_from_stream(stream, None))
+
+
+def signal_texture(strength):
+    """Three bars, filled by strength: the reference's shape, our drawing."""
+    filled = max(1, min(3, int((strength + 33) / 34)))
+    bars = []
+    for index in range(3):
+        height = 4 + index * 4
+        # fill-opacity rather than an rgba() colour: the SVG is read by
+        # librsvg, and a hex with an opacity attribute is the form it always
+        # understands.
+        opacity = "1" if index < filled else "0.28"
+        bars.append('<rect x="%d" y="%d" width="3" height="%d" rx="1.2" '
+                    'fill="#E8E9EE" fill-opacity="%s"/>'
+                    % (2 + index * 5, 14 - height, height, opacity))
+    return svg_texture(18, 16, "".join(bars))
+
+
+def window_control_colours(path=TOKENS_PATH):
+    try:
+        with open(path, encoding="utf-8") as handle:
+            controls = json.load(handle)["window-controls"]
+        return {action: controls[action] for action in WINDOW_CONTROL_FALLBACK}
+    except (OSError, ValueError, KeyError, TypeError):
+        return dict(WINDOW_CONTROL_FALLBACK)
+
+
+class Settings(Gtk.ApplicationWindow):
+    """One window, a sidebar on the left and a pane on the right."""
+
+    def __init__(self, application, pane=None):
+        super().__init__(application=application, title=_title())
+        self.wanted_pane = pane
+        self.set_default_size(900, 620)
+        self.add_css_class("zient-window")
+        # No GTK titlebar: the reference's lights live inside the sidebar, so
+        # the window's own bar is an empty box and the drag comes from the
+        # window handle around the sidebar's top strip.
+        self.set_titlebar(Gtk.Box())
+
+        self.rows = {}
+        layout = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL)
+        layout.append(self.sidebar())
+        self.panes = Gtk.Stack()
+        self.panes.set_transition_type(Gtk.StackTransitionType.CROSSFADE)
+        self.panes.set_hexpand(True)
+        self.panes.set_vexpand(True)
+        self.panes.add_named(self.wifi_pane(), "wifi")
+        layout.append(self.panes)
+        self.set_child(layout)
+        self._install_css()
+        if self.wanted_pane in self.rows:
+            self.rows_widget.select_row(self.rows[self.wanted_pane])
+
+    # -- the sidebar -------------------------------------------------------
+
+    def sidebar(self):
+        column = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
+        column.add_css_class("zient-settings-sidebar")
+        column.set_size_request(SIDEBAR_WIDTH, -1)
+
+        strip = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=8)
+        strip.set_margin_top(20)
+        strip.set_margin_start(20)
+        strip.set_margin_end(16)
+        strip.set_margin_bottom(14)
+        for action, colour in window_control_colours().items():
+            strip.append(self.light(action, colour))
+        handle = Gtk.WindowHandle()
+        handle.set_child(strip)
+        column.append(handle)
+
+        search = Gtk.SearchEntry()
+        search.set_placeholder_text(_("Search"))
+        search.add_css_class("zient-settings-search")
+        search.set_margin_start(12)
+        search.set_margin_end(12)
+        search.set_margin_bottom(10)
+        search.connect("search-changed", self.on_search)
+        column.append(search)
+        self.search = search
+
+        account = zientsettings.account()
+        account_row = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=10)
+        account_row.add_css_class("zient-settings-account")
+        account_row.set_margin_start(14)
+        account_row.set_margin_end(14)
+        account_row.set_margin_bottom(12)
+        avatar = Gtk.Label(label=account["initials"] or "?")
+        avatar.add_css_class("zient-settings-avatar")
+        avatar.set_size_request(30, 30)
+        if account["picture"]:
+            picture = Gtk.Image.new_from_file(account["picture"])
+            picture.set_pixel_size(30)
+            picture.add_css_class("zient-settings-avatar")
+            account_row.append(picture)
+        else:
+            account_row.append(avatar)
+        text = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=1)
+        name = Gtk.Label(label=account["name"], xalign=0)
+        name.add_css_class("zient-settings-account-name")
+        detail = Gtk.Label(label=account["detail"], xalign=0)
+        detail.add_css_class("zient-settings-account-detail")
+        text.append(name)
+        text.append(detail)
+        account_row.append(text)
+        column.append(account_row)
+
+        rows = Gtk.ListBox()
+        rows.add_css_class("zient-settings-rows")
+        rows.set_selection_mode(Gtk.SelectionMode.SINGLE)
+        rows.connect("row-selected", self.on_row_selected)
+        for key, title in zientsettings.PANES:
+            row = Gtk.ListBoxRow()
+            row.zient_key = key
+            row.zient_title = title
+            box = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=10)
+            box.set_margin_start(10)
+            box.set_margin_end(10)
+            tile = Gtk.Image.new_from_paintable(svg_texture(28, 28, TILE.format(
+                colour=ACCENT, mark=WIFI_MARK)))
+            tile.set_pixel_size(20)
+            box.append(tile)
+            label = Gtk.Label(label=title, xalign=0)
+            label.add_css_class("zient-settings-row-label")
+            box.append(label)
+            row.set_child(box)
+            rows.append(row)
+            self.rows[key] = row
+        scroller = Gtk.ScrolledWindow()
+        scroller.set_policy(Gtk.PolicyType.NEVER, Gtk.PolicyType.AUTOMATIC)
+        scroller.set_child(rows)
+        scroller.set_vexpand(True)
+        column.append(scroller)
+        self.rows_widget = rows
+        rows.select_row(rows.get_row_at_index(0))
+        return column
+
+    def light(self, action, colour):
+        button = Gtk.Button()
+        button.add_css_class("zient-light")
+        image = Gtk.Image.new_from_paintable(svg_texture(
+            LIGHT_DIAMETER, LIGHT_DIAMETER,
+            '<circle cx="%d" cy="%d" r="%d" fill="%s"/>'
+            % (LIGHT_DIAMETER // 2, LIGHT_DIAMETER // 2, LIGHT_DIAMETER // 2, colour)))
+        button.set_child(image)
+        if action == "close":
+            button.connect("clicked", lambda _b: self.close())
+        return button
+
+    def on_row_selected(self, _rows, row):
+        if row is None:
+            return
+        self.panes.set_visible_child_name(row.zient_key)
+
+    def on_search(self, entry):
+        wanted = entry.get_text().strip().lower()
+        for key, row in self.rows.items():
+            row.set_visible(not wanted or wanted in row.zient_title.lower())
+
+    # -- the panes ---------------------------------------------------------
+
+    def pane(self, title):
+        page = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
+        page.set_margin_top(20)
+        page.set_margin_start(24)
+        page.set_margin_end(24)
+        page.set_margin_bottom(24)
+        heading = Gtk.Label(label=title, xalign=0)
+        heading.add_css_class("zient-settings-title")
+        page.append(heading)
+        body = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
+        body.set_margin_top(16)
+        page.append(body)
+        return page, body
+
+    def card(self):
+        box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
+        box.add_css_class("zient-settings-card")
+        return box
+
+    def wifi_pane(self):
+        page, body = self.pane(_("Wi-Fi"))
+        enabled = zientsettings.wifi_enabled()
+
+        card = self.card()
+        row = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=10)
+        row.set_margin_top(8)
+        row.set_margin_bottom(8)
+        row.set_margin_start(10)
+        row.set_margin_end(10)
+        tile = Gtk.Image.new_from_paintable(svg_texture(28, 28, TILE.format(
+            colour=ACCENT, mark=WIFI_MARK)))
+        tile.set_pixel_size(22)
+        row.append(tile)
+        label = Gtk.Label(label=_("Wi-Fi"), xalign=0)
+        label.add_css_class("zient-settings-card-title")
+        label.set_hexpand(True)
+        row.append(label)
+        switch = Gtk.Switch()
+        switch.set_active(enabled)
+        switch.connect("state-set", self.on_wifi_switch)
+        row.append(switch)
+        card.append(row)
+
+        status = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=8)
+        status.set_margin_top(8)
+        status.set_margin_bottom(8)
+        status.set_margin_start(10)
+        status.set_margin_end(10)
+        dot = Gtk.Image.new_from_paintable(svg_texture(
+            8, 8, '<circle cx="4" cy="4" r="4" fill="%s"/>'
+            % ("#2ECC71" if enabled else "#8A8C93")))
+        status.append(dot)
+        sentence = Gtk.Label(label=zientsettings.status_sentence(), xalign=0)
+        sentence.add_css_class("zient-settings-row-label")
+        sentence.set_hexpand(True)
+        status.append(sentence)
+        details = Gtk.Button(label=_("Details…"))
+        details.add_css_class("zient-settings-quiet")
+        details.connect("clicked", self.on_details)
+        status.append(details)
+        card.append(Gtk.Separator(orientation=Gtk.Orientation.HORIZONTAL))
+        card.append(status)
+        body.append(card)
+
+        if not enabled:
+            off = Gtk.Label(label=_("Wi-Fi is off."), xalign=0)
+            off.add_css_class("zient-settings-row-label")
+            off.set_margin_top(16)
+            body.append(off)
+            return page
+
+        known = zientsettings.known_networks()
+        body.append(self.section(_("Known Networks")))
+        known_card = self.card()
+        if known:
+            active = zientsettings.active_ssid()
+            for name in known:
+                known_card.append(self.network_row(name, active == name, secured=True))
+        else:
+            known_card.append(self.empty_row(_("No networks saved yet")))
+        body.append(known_card)
+
+        others = zientsettings.other_networks()
+        body.append(self.section(_("Other Networks")))
+        other_card = self.card()
+        if others:
+            for name, strength, secured in others:
+                other_card.append(self.network_row(name, False, secured, strength))
+        else:
+            other_card.append(self.empty_row(_("No networks in range")))
+        body.append(other_card)
+        return page
+
+    def section(self, title):
+        label = Gtk.Label(label=title, xalign=0)
+        label.add_css_class("zient-settings-section")
+        label.set_margin_top(18)
+        label.set_margin_bottom(8)
+        return label
+
+    def network_row(self, name, active, secured, strength=None):
+        row = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=8)
+        row.add_css_class("zient-settings-row")
+        row.set_margin_start(10)
+        row.set_margin_end(10)
+        if active:
+            check = Gtk.Image.new_from_paintable(svg_texture(20, 20, CHECK_MARK))
+            check.set_pixel_size(16)
+            row.append(check)
+        else:
+            spacer = Gtk.Box()
+            spacer.set_size_request(16, -1)
+            row.append(spacer)
+        label = Gtk.Label(label=name, xalign=0)
+        label.add_css_class("zient-settings-row-label")
+        label.set_hexpand(True)
+        row.append(label)
+        if secured:
+            lock = Gtk.Image.new_from_paintable(svg_texture(24, 28, LOCK_MARK))
+            lock.set_pixel_size(14)
+            row.append(lock)
+        if strength is not None:
+            bars = Gtk.Image.new_from_paintable(signal_texture(strength))
+            bars.set_pixel_size(18)
+            row.append(bars)
+        return row
+
+    def empty_row(self, text):
+        label = Gtk.Label(label=text, xalign=0)
+        label.add_css_class("zient-settings-empty")
+        label.set_margin_start(10)
+        label.set_margin_end(10)
+        label.set_margin_top(8)
+        label.set_margin_bottom(8)
+        return label
+
+    # -- actions -----------------------------------------------------------
+
+    def on_wifi_switch(self, _switch, state):
+        try:
+            subprocess.run([zientsettings.NMCLI, "radio", "wifi", "on" if state else "off"],
+                           capture_output=True, timeout=10)
+        except (OSError, subprocess.SubprocessError):
+            return False
+        # Rebuilt on the next idle pass, not inside the switch's own handler:
+        # destroying the widget that is emitting a signal is how a settings
+        # window takes the whole session down.
+        GLib.idle_add(lambda: (self.reload(), False)[1])
+        return False
+
+    def on_details(self, button):
+        popover = Gtk.Popover()
+        box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4)
+        box.set_margin_top(10)
+        box.set_margin_bottom(10)
+        box.set_margin_start(12)
+        box.set_margin_end(12)
+        ssid = zientsettings.active_ssid()
+        box.append(Gtk.Label(label=ssid or _("No wireless connection"), xalign=0))
+        address = _ipv4_address()
+        if address:
+            box.append(Gtk.Label(label=address, xalign=0))
+        popover.set_child(box)
+        popover.set_parent(button)
+        popover.popup()
+
+    def reload(self):
+        window = self.get_application()
+        self.panes.remove(self.panes.get_child_by_name("wifi"))
+        self.panes.add_named(self.wifi_pane(), "wifi")
+        self.panes.set_visible_child_name("wifi")
+        if window is not None:
+            window.window = self
+
+    # -- the stylesheet ----------------------------------------------------
+
+    def _install_css(self):
+        css = Gtk.CssProvider()
+        css.load_from_string("""
+            window.zient-window { background-color: #1E1F22; }
+            .zient-settings-sidebar {
+                background-color: rgba(255, 255, 255, 0.045);
+                border-right: 1px solid rgba(255, 255, 255, 0.07);
+            }
+            .zient-light {
+                min-width: 12px; min-height: 12px; padding: 0; margin: 0;
+                border: none; border-radius: 6px; background: none; box-shadow: none;
+            }
+            .zient-settings-search { min-height: 28px; border-radius: 8px; }
+            .zient-settings-account-name { font-size: 13px; font-weight: 700; }
+            .zient-settings-account-detail { font-size: 11px; color: #9A9CA3; }
+            .zient-settings-avatar {
+                border-radius: 15px; background-color: #3A3C42;
+                font-size: 12px; font-weight: 700;
+            }
+            .zient-settings-rows { background: none; }
+            .zient-settings-rows row {
+                min-height: 30px; padding: 0; border-radius: 6px; margin: 1px 8px;
+            }
+            .zient-settings-rows row:hover { background-color: rgba(255, 255, 255, 0.06); }
+            .zient-settings-rows row:selected { background-color: #0A84FF; }
+            .zient-settings-rows row:selected .zient-settings-row-label { color: #FFFFFF; }
+            .zient-settings-row-label { font-size: 13px; }
+            .zient-settings-title { font-size: 20px; font-weight: 700; }
+            .zient-settings-section { font-size: 13px; font-weight: 700; color: #C9CBD2; }
+            .zient-settings-card {
+                background-color: rgba(255, 255, 255, 0.06);
+                border-radius: 10px; padding: 4px 0;
+            }
+            .zient-settings-card-title { font-size: 13px; font-weight: 700; }
+            .zient-settings-row { min-height: 30px; }
+            .zient-settings-empty { font-size: 13px; color: #9A9CA3; }
+            .zient-settings-quiet {
+                min-height: 24px; padding: 2px 10px; border-radius: 6px;
+                font-size: 12px; font-weight: 400;
+                background-color: rgba(255, 255, 255, 0.10); border: none; box-shadow: none;
+            }
+            .zient-settings-quiet:hover { background-color: rgba(255, 255, 255, 0.16); }
+        """)
+        Gtk.StyleContext.add_provider_for_display(
+            Gdk.Display.get_default(), css, Gtk.STYLE_PROVIDER_PRIORITY_USER + 1)
+
+
+def _title():
+    return _("Settings")
+
+
+def _ipv4_address():
+    try:
+        out = subprocess.run([zientsettings.NMCLI, "-t", "-e", "no", "-f",
+                              "IP4.ADDRESS", "device", "show"],
+                             capture_output=True, text=True, timeout=10).stdout or ""
+    except (OSError, subprocess.SubprocessError):
+        return None
+    for line in out.splitlines():
+        if ":" in line:
+            return line.split(":", 1)[1].strip()
+    return None
+
+
+class SettingsApplication(Gtk.Application):
+    def __init__(self, pane=None):
+        super().__init__(application_id=APP_ID)
+        self.window = None
+        self.pane = pane
+
+    def do_activate(self):
+        if self.window is not None:
+            self.window.present()
+            return
+        self.window = Settings(self, pane=self.pane)
+        self.window.present()
+
+
+def main(argv):
+    # --pane opens the window on one pane, which is how a capture photographs a
+    # pane without clicking the sidebar: the same mechanism every pane after
+    # Wi-Fi needs, and the reason the window's own selection is a stack call.
+    pane = None
+    if "--pane" in argv:
+        index = argv.index("--pane")
+        if index + 1 < len(argv):
+            pane = argv[index + 1]
+    return SettingsApplication(pane=pane).run([argv[0]])
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv))

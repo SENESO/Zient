@@ -1,0 +1,51 @@
+# Arabic for the Settings window.
+msgid ""
+msgstr ""
+"Project-Id-Version: zient\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language: ar\n"
+
+msgid "Wi-Fi"
+msgstr "Wi-Fi"
+
+msgid "Zient Account"
+msgstr "حساب Zient"
+
+msgid "Off"
+msgstr "متوقف"
+
+msgid "Connected to %s"
+msgstr "متصل بـ%s"
+
+msgid "Connected by cable"
+msgstr "متصل بكابل"
+
+msgid "Not connected"
+msgstr "غير متصل"
+
+msgid "Search"
+msgstr "بحث"
+
+msgid "Details…"
+msgstr "التفاصيل…"
+
+msgid "Wi-Fi is off."
+msgstr "‏Wi-Fi متوقف."
+
+msgid "Known Networks"
+msgstr "الشبكات المعروفة"
+
+msgid "No networks saved yet"
+msgstr "لا توجد شبكات محفوظة بعد"
+
+msgid "Other Networks"
+msgstr "شبكات أخرى"
+
+msgid "No networks in range"
+msgstr "لا توجد شبكات في المدى"
+
+msgid "No wireless connection"
+msgstr "لا يوجد اتصال لاسلكي"
+
+msgid "Settings"
+msgstr "الإعدادات"

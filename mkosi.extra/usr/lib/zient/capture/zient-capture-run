@@ -1091,41 +1091,28 @@ shot 8-fullscreen.png
 activate io.zient.Store /io/zient/Store/window/1 fullscreen
 sleep 2
 
-# Settings' Appearance panel, because a name cannot answer the question a frame
-# can: does a theme row read the theme's Name field, or its directory name? Our
-# display name is ours ("Zient Dark") and the directory is the vendored one
-# ("MacTahoe-Dark"), so the row decides whether the old name still reaches a
-# person. Nothing here changes a setting; it opens the panel and photographs it.
-gnome-control-center appearance >/dev/null 2>&1 &
-sleep 2
+# Settings, which is ours now: the window and the Wi-Fi pane, photographed so
+# the shape can be judged against the reference rather than described. --pane is
+# how a pane is opened without clicking the sidebar, and every pane after Wi-Fi
+# is photographed the same way.
+/usr/lib/zient/settings/zient-settings --pane wifi >/dev/null 2>&1 &
+sleep 3
 waited=0
 while [ "$waited" -lt 25 ]; do
     if timeout 5 gdbus call --session --dest org.freedesktop.DBus \
             --object-path /org/freedesktop/DBus \
-            --method org.freedesktop.DBus.NameHasOwner org.gnome.Settings 2>/dev/null \
+            --method org.freedesktop.DBus.NameHasOwner io.zient.Settings 2>/dev/null \
             | grep -q true; then
         break
     fi
     sleep 1
     waited=$((waited + 1))
 done
-printf 'appearance-panel: settings bus after %ss\n' "$waited" >> "$SHARE/trace.txt" 2>/dev/null || true
-# The command line argument is not enough: run 388's frame is Settings opened on
-# the Network panel, because the panel id on the command line was dropped. Ask
-# the application to switch with its own action as well, and write both answers
-# down so the next reader knows which one worked.
-{
-    printf 'cli: gnome-control-center appearance\n'
-    printf 'launch-panel reply: '
-    timeout 10 gdbus call --session --dest org.gnome.Settings \
-        --object-path /org/gnome/Settings \
-        --method org.gtk.Actions.Activate launch-panel "[<'appearance'>]" "{}" 2>&1 || true
-    printf '\n'
-} > "$SHARE/appearance-panel-command.txt" 2>&1
+printf 'settings-window: bus after %ss\n' "$waited" >> "$SHARE/trace.txt" 2>/dev/null || true
 sleep 5
-stage "appearance-panel"
-wait_host_ack appearance-panel 20 || true
-pkill -f 'gnome-control-center' 2>/dev/null || true
+stage "settings-window"
+wait_host_ack settings-window 20 || true
+pkill -f 'zient-settings' 2>/dev/null || true
 sleep 2
 
 # The completion marker, and the one thing it is allowed to mean: every stage

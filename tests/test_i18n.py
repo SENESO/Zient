@@ -51,6 +51,10 @@ SOURCES = {
         ROOT / "mkosi.extra/usr/lib/zient/launcher/zient-launcher",
         ROOT / "mkosi.extra/usr/lib/zient/launcher/window.py",
     ],
+    "zient-settings": [
+        ROOT / "mkosi.extra/usr/lib/zient/settings/zientsettings.py",
+        ROOT / "mkosi.extra/usr/lib/zient/settings/zient-settings",
+    ],
     "zient-keys": [
         ROOT / "mkosi.extra/usr/lib/zient/keys/zientkeys.py",
         ROOT / "mkosi.extra/usr/lib/zient/keys/zient-keys",

@@ -1,0 +1,15 @@
+[Desktop Entry]
+Type=Application
+Name=Settings
+Comment=Wi-Fi, sound, displays and the rest of this machine
+Exec=zient-settings
+Icon=preferences-system
+Terminal=false
+Categories=Settings;DesktopSettings;
+Keywords=settings;preferences;control;panel;wifi;network;
+StartupNotify=true
+# Hidden until this app covers the panes a person opens Settings for. Ubuntu's
+# Settings stays the default and stays reachable; two entries called Settings in
+# one grid is worse than one, and an entry that opens a window with one pane in
+# it is worse than both. Remove this line in the change that makes it complete.
+NoDisplay=true

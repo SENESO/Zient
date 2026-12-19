@@ -104,7 +104,7 @@ def check_files(report):
         "zient-hwd", "zient-firstboot", "zient-wine", "zient-files", "zient-firstrun",
         "zient-update", "zient-snapshot", "zient-rollback", "zient-store", "zient-preview",
         "zient-launcher", "zient-notes", "zient-backup", "zient-shot", "zient-phone",
-        "zient-keys", "zient-system-monitor",
+        "zient-keys", "zient-system-monitor", "zient-settings",
     ]
     not_executable = []
     for program in programs:

@@ -63,7 +63,7 @@ odd-types	required
 journal-early	required
 apps-view-probe
 fullscreen
-appearance-panel
+settings-window
 sequence-complete	required marker
 blur-smoke	required ends-session
 suspend	ends-session

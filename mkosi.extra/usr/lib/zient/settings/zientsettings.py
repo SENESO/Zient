@@ -1,0 +1,139 @@
+"""The decisions behind Settings, without any widgets.
+
+A pane is in the sidebar only when there is something real behind it: a row that
+opens an empty pane is worse than a row that is not there. This module says
+which panes exist and reads what they show - the wireless radio and its
+networks from NetworkManager, and the local account the sidebar carries at its
+top. The GTK window (zient-settings) only draws these answers.
+"""
+
+import gettext
+import os
+import pwd
+import subprocess
+from pathlib import Path
+
+DOMAIN = "zient-settings"
+LOCALEDIR = os.environ.get("ZIENT_LOCALEDIR", "/usr/share/locale")
+_ = gettext.translation(DOMAIN, localedir=LOCALEDIR, fallback=True).gettext
+
+NMCLI = os.environ.get("ZIENT_NMCLI", "nmcli")
+
+# The panes that exist, in the order the reference puts them. Each entry is
+# (key, title). A pane is added here only in the change that makes it work.
+# Screen Time and Siri are not here and will not be: there is nothing behind
+# them on this image, and the reference's row list is not the target - its
+# layout is.
+PANES = [
+    ("wifi", _("Wi-Fi")),
+]
+
+ACCOUNT_LABEL = _("Zient Account")
+
+
+def _run(args, run=subprocess.run):
+    """One command's stdout, or "" - a settings window must never crash on a
+    missing daemon."""
+    try:
+        result = run(args, capture_output=True, text=True, timeout=10)
+    except (OSError, subprocess.SubprocessError):
+        return ""
+    return result.stdout or ""
+
+
+def wifi_radio(run=subprocess.run):
+    """"enabled", "disabled", or "unknown" when NetworkManager will not say."""
+    answer = _run([NMCLI, "radio", "wifi"], run).strip()
+    return answer or "unknown"
+
+
+def wifi_enabled(run=subprocess.run):
+    return wifi_radio(run) == "enabled"
+
+
+def general_state(run=subprocess.run):
+    answer = _run([NMCLI, "-t", "-e", "no", "-f", "STATE", "general"], run).strip()
+    return answer or "unknown"
+
+
+def active_ssid(run=subprocess.run):
+    """The network the wireless device is on, or None."""
+    for line in _run([NMCLI, "-t", "-e", "no", "-f", "ACTIVE,SSID", "device", "wifi"],
+                     run).splitlines():
+        active, _, ssid = line.partition(":")
+        if active.strip() == "yes" and ssid.strip():
+            return ssid.strip()
+    return None
+
+
+def status_sentence(run=subprocess.run):
+    """What the row under the switch says. Three answers, never a guess."""
+    if wifi_radio(run) == "disabled":
+        return _("Off")
+    ssid = active_ssid(run)
+    if ssid:
+        return _("Connected to %s") % ssid
+    if general_state(run) == "connected":
+        return _("Connected by cable")
+    return _("Not connected")
+
+
+def known_networks(run=subprocess.run):
+    """The wireless connections this machine has been told about, by name."""
+    names = []
+    for line in _run([NMCLI, "-t", "-e", "no", "-f", "NAME,TYPE", "connection", "show"],
+                     run).splitlines():
+        name, _, kind = line.rpartition(":")
+        if kind.strip() == "802-11-wireless" and name.strip():
+            names.append(name.strip())
+    return names
+
+
+def other_networks(run=subprocess.run):
+    """The access points in range: (ssid, signal 0-100, secured).
+
+    Read from the device's own list, which is what the person is looking for
+    when they open this pane. A hidden network has no name and is not shown: a
+    blank row with a signal bar is not something anyone can choose.
+    """
+    found = []
+    seen = set()
+    for line in _run([NMCLI, "-t", "-e", "no", "-f", "IN-USE,SSID,SIGNAL,SECURITY",
+                      "device", "wifi", "list"], run).splitlines():
+        parts = line.split(":")
+        if len(parts) < 4:
+            continue
+        in_use, ssid, signal, security = parts[0], parts[1], parts[2], ":".join(parts[3:])
+        ssid = ssid.strip()
+        if not ssid or ssid in seen:
+            continue
+        seen.add(ssid)
+        try:
+            strength = int(signal.strip())
+        except ValueError:
+            strength = 0
+        found.append((ssid, strength, bool(security.strip()) and security.strip() != "--"))
+    found.sort(key=lambda item: -item[1])
+    return found
+
+
+def account():
+    """The local user the sidebar shows: name, and a picture if there is one."""
+    try:
+        entry = pwd.getpwuid(os.getuid())
+    except KeyError:  # pragma: no cover - the user always exists
+        return {"name": "", "detail": "", "picture": None, "initials": ""}
+    full = (entry.pw_gecos or "").split(",")[0].strip()
+    name = full or entry.pw_name
+    initials = "".join(word[0] for word in name.split()[:2]).upper() or name[:1].upper()
+    picture = None
+    for candidate in (Path.home() / ".face",
+                      Path("/var/lib/AccountsService/icons") / entry.pw_name):
+        if candidate.is_file():
+            picture = str(candidate)
+            break
+    return {"name": name, "detail": ACCOUNT_LABEL, "picture": picture, "initials": initials}
+
+
+def pane_titles():
+    return [title for _key, title in PANES]
