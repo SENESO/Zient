@@ -192,9 +192,9 @@ def hardware_report(facts):
     dmi = facts.get("dmi") or {}
     model = " ".join(part for part in (dmi.get("vendor"), dmi.get("product")) if part)
     if model:
-        details.append((_("machine"), model))
-    details.append((_("kernel"), facts.get("host", {}).get("kernel", "?")))
-    details.append((_("profiles"), ", ".join(profiles) or _("none")))
+        details.append((_("Machine"), model))
+    details.append((_("Kernel"), facts.get("host", {}).get("kernel", "?")))
+    details.append((_("Profiles"), ", ".join(profiles) or _("none")))
 
     return {
         "verdict": verdict,
@@ -321,22 +321,40 @@ def layout_descriptions(path=XKB_RULES):
     return names
 
 
-def input_sources(language, descriptions=None):
-    """The input sources this image offers for a language, named as xkb names them.
+# What macOS calls an input source, where that is not what xkb calls it. The
+# reference screen shows "ABC" and "Urdu", not "English (US)" and "Urdu
+# (Pakistan)", and it calls the traditional Chinese layout "Chinese,
+# Traditional" - a name that is the input source's, not a place's.
+MACOS_INPUT_NAMES = {
+    "us": "ABC", "gb": "British", "cn": "Chinese, Simplified",
+    "tw": "Chinese, Traditional", "jp": "Japanese", "kr": "Korean",
+    "in": "Hindi", "pk": "Urdu", "ara": "Arabic", "ir": "Persian",
+    "ua": "Ukrainian", "de": "German", "fr": "French", "es": "Spanish",
+    "it": "Italian", "nl": "Dutch", "pl": "Polish", "pt": "Portuguese",
+    "ru": "Russian", "tr": "Turkish", "id": "Indonesian",
+}
 
-    The language's own layout and, unless it is already that one, the US layout
-    beside it: the same two rows a Mac shows, and the second one is what makes a
-    non-Latin layout usable for a password.
+
+def input_source_name(code, descriptions=None):
+    """One input source's own name: macOS's if it has one, otherwise xkb's."""
+    if code in MACOS_INPUT_NAMES:
+        return MACOS_INPUT_NAMES[code]
+    descriptions = layout_descriptions() if descriptions is None else descriptions
+    return descriptions.get(code) or code
+
+
+def input_sources(language, descriptions=None):
+    """The input sources this image offers for a language, by their own names.
+
+    ABC first and the language's layout beside it, which is what the reference
+    screen lists and what makes a non-Latin layout usable for a password.
     """
     descriptions = layout_descriptions() if descriptions is None else descriptions
-    codes = []
+    codes = ["us"]
     preferred = LAYOUT_FOR_LANGUAGE.get(language)
-    if preferred:
+    if preferred and preferred != "us":
         codes.append(preferred)
-    if "us" not in codes:
-        codes.append("us")
-    names = [descriptions[code] for code in codes if code in descriptions]
-    return names or ["English (US)"]
+    return [input_source_name(code, descriptions) for code in codes]
 
 
 def region_zone(code):

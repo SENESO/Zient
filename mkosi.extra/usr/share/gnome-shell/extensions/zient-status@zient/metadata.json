@@ -1,6 +1,6 @@
 {
   "name": "Zient Status",
-  "description": "The reference's right-hand cluster: Control Center, Wi-Fi, battery, sound, Spotlight, then the clock.",
+  "description": "The right-hand cluster: Control Center, Wi-Fi, battery, sound, search, then the clock.",
   "uuid": "zient-status@zient",
   "shell-version": [
     "46",

@@ -36,15 +36,15 @@ pv = load("zientpreview", PREVIEW_DIR / "zientpreview.py")
 
 class Profiles(unittest.TestCase):
     def test_there_are_two_profiles_and_windows_is_the_default(self):
-        self.assertEqual(keys.profiles(), ["mac", "windows"])
+        self.assertEqual(keys.profiles(), ["command", "windows"])
         self.assertEqual(keys.DEFAULT_PROFILE, "windows")
         self.assertEqual(keys.current(), "windows")
 
     def test_both_profiles_define_the_same_actions(self):
         windows = json.loads((PROFILE_DIR / "windows.json").read_text())
-        mac = json.loads((PROFILE_DIR / "mac.json").read_text())
-        self.assertEqual(sorted(windows["app"]), sorted(mac["app"]))
-        self.assertEqual(sorted(windows["desktop"]), sorted(mac["desktop"]))
+        command = json.loads((PROFILE_DIR / "command.json").read_text())
+        self.assertEqual(sorted(windows["app"]), sorted(command["app"]))
+        self.assertEqual(sorted(windows["desktop"]), sorted(command["desktop"]))
 
     def test_no_shortcut_is_defined_twice_in_a_profile(self):
         for name in keys.profiles():
@@ -79,8 +79,8 @@ class Profiles(unittest.TestCase):
 
     def test_the_mac_profile_uses_command_for_app_actions(self):
         for action in ("edit.copy", "edit.paste", "edit.undo", "file.open", "file.save"):
-            self.assertTrue(keys.accel(action, "mac").startswith("Cmd+"), action)
-        self.assertEqual(keys.accel("edit.undo", "mac"), "Cmd+Z")
+            self.assertTrue(keys.accel(action, "command").startswith("Cmd+"), action)
+        self.assertEqual(keys.accel("edit.undo", "command"), "Cmd+Z")
 
     def test_an_unknown_action_or_profile_says_so(self):
         with self.assertRaises(KeyError):
@@ -112,10 +112,10 @@ class DesktopDefaults(unittest.TestCase):
 
     def test_the_mac_profile_moves_the_desktop_keys_too(self):
         windows = keys.load("windows")["desktop"]
-        mac = keys.load("mac")["desktop"]
-        self.assertEqual(sorted(windows), sorted(mac),
+        command = keys.load("command")["desktop"]
+        self.assertEqual(sorted(windows), sorted(command),
                          "both profiles have to bind the same desktop actions")
-        self.assertNotEqual(windows, mac)
+        self.assertNotEqual(windows, command)
 
 
 class Complete(unittest.TestCase):
@@ -125,7 +125,7 @@ class Complete(unittest.TestCase):
         def actions(name):
             data = keys.load(name)
             return set(data["app"]) | set(data["desktop"]) | set(data.get("unavailable", {}))
-        self.assertEqual(actions("windows"), actions("mac"))
+        self.assertEqual(actions("windows"), actions("command"))
 
     def test_the_input_source_combos_are_reserved(self):
         """Windows switches language with Alt+Shift and layout with Super+Space.
@@ -147,9 +147,9 @@ class Complete(unittest.TestCase):
         self.assertEqual(windows["desktop.input-source"], ["Alt+Shift", "Super+Space"])
         self.assertEqual(windows["desktop.input-source-backward"],
                          ["Shift+Alt", "Shift+Super+Space"])
-        self.assertEqual(keys.load("mac")["desktop"]["desktop.input-source"], ["Ctrl+Space"])
+        self.assertEqual(keys.load("command")["desktop"]["desktop.input-source"], ["Ctrl+Space"])
         self.assertEqual(keys.load("windows")["app"]["launcher.open"], "Super")
-        self.assertEqual(keys.load("mac")["app"]["launcher.open"], "Cmd+Space")
+        self.assertEqual(keys.load("command")["app"]["launcher.open"], "Cmd+Space")
 
     def test_no_key_is_bound_twice_in_a_profile(self):
         for name in keys.profiles():
@@ -197,7 +197,7 @@ class Complete(unittest.TestCase):
         self.assertEqual(app["view.refresh"], "F5")
 
     def test_the_mac_bindings_he_listed_are_all_there(self):
-        data = keys.load("mac")
+        data = keys.load("command")
         self.assertEqual(data["app"]["launcher.open"], "Cmd+Space")
         expected = {"desktop.switch-apps": "Cmd+Tab",
                     "desktop.task-view": "Ctrl+Up", "desktop.close-window": "Cmd+W",
@@ -225,9 +225,9 @@ class Menus(unittest.TestCase):
 
     def test_the_same_menu_serves_both_profiles(self):
         windows = {(menu["label"], item["id"]): item["keys"] for menu in pv.menus("windows") for item in menu["items"]}
-        mac = {(menu["label"], item["id"]): item["keys"] for menu in pv.menus("mac") for item in menu["items"]}
-        self.assertEqual(sorted(windows), sorted(mac))
-        self.assertNotEqual(windows[("Edit", "undo")], mac[("Edit", "undo")])
+        command = {(menu["label"], item["id"]): item["keys"] for menu in pv.menus("command") for item in menu["items"]}
+        self.assertEqual(sorted(windows), sorted(command))
+        self.assertNotEqual(windows[("Edit", "undo")], command[("Edit", "undo")])
 
     def test_preview_actions_all_exist_in_the_profiles(self):
         for menu in pv.menus():
@@ -253,10 +253,10 @@ class CommandLine(unittest.TestCase):
         self.assertEqual(self.run_cli("get", "desktop.run").stdout.strip(), "Super+R")
 
     def test_use_prints_the_dconf_it_would_write(self):
-        result = self.run_cli("use", "mac", "--dry-run")
+        result = self.run_cli("use", "command", "--dry-run")
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertIn("would write /etc/dconf/db/local.d/00-zient-keys", result.stdout)
-        self.assertIn("mac.json", result.stdout)
+        self.assertIn("command.json", result.stdout)
 
     def test_an_unknown_profile_is_refused(self):
         result = self.run_cli("use", "plan9", "--dry-run")

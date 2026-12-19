@@ -1,7 +1,7 @@
 {
     "uuid": "zient-dock@zient",
     "name": "Zient dock",
-    "description": "The dock the way macOS has it: a translucent strip with squircle-friendly icons, magnification under the pointer with a cosine falloff, dots for running applications, and the application launcher at the left end. Ubuntu Dock stays installed and comes back if this one is switched off.",
+    "description": "The dock: a translucent strip with squircle-friendly icons, magnification under the pointer with a cosine falloff, dots for running applications, and the application launcher at the left end. Ubuntu Dock stays installed and comes back if this one is switched off.",
     "shell-version": ["46", "47", "48", "49", "50", "51"],
     "session-modes": ["user"],
     "gettext-domain": "zient-dock"

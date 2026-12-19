@@ -4,7 +4,7 @@
     zient-keys list                 the two profiles, and which one is in force
     zient-keys show                 every shortcut in the current profile
     zient-keys get ACTION           one shortcut, for a script or a test
-    zient-keys use windows|mac      switch, and apply it to the desktop
+    zient-keys use windows|command      switch, and apply it to the desktop
     zient-keys apply                re-apply the current profile
 
 The app shortcuts come from /usr/share/zient/keys/profiles. The desktop ones
@@ -31,7 +31,7 @@ def cmd_list(args):
         marker = "*" if name == current else " "
         print("%s %s" % (marker, name))
     print()
-    print(_("switch with: zient-keys use mac"))
+    print(_("switch with: zient-keys use command"))
     return 0
 
 

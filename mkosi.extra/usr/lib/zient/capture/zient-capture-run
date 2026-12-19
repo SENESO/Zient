@@ -1091,6 +1091,31 @@ shot 8-fullscreen.png
 activate io.zient.Store /io/zient/Store/window/1 fullscreen
 sleep 2
 
+# Settings' Appearance panel, because a name cannot answer the question a frame
+# can: does a theme row read the theme's Name field, or its directory name? Our
+# display name is ours ("Zient Dark") and the directory is the vendored one
+# ("MacTahoe-Dark"), so the row decides whether the old name still reaches a
+# person. Nothing here changes a setting; it opens the panel and photographs it.
+gnome-control-center appearance >/dev/null 2>&1 &
+sleep 2
+waited=0
+while [ "$waited" -lt 25 ]; do
+    if timeout 5 gdbus call --session --dest org.freedesktop.DBus \
+            --object-path /org/freedesktop/DBus \
+            --method org.freedesktop.DBus.NameHasOwner org.gnome.Settings 2>/dev/null \
+            | grep -q true; then
+        break
+    fi
+    sleep 1
+    waited=$((waited + 1))
+done
+printf 'appearance-panel: settings bus after %ss\n' "$waited" >> "$SHARE/trace.txt" 2>/dev/null || true
+sleep 6
+stage "appearance-panel"
+wait_host_ack appearance-panel 20 || true
+pkill -f 'gnome-control-center' 2>/dev/null || true
+sleep 2
+
 # The completion marker, and the one thing it is allowed to mean: every stage
 # that produces a frame has run, and the host has saved the last one. It is
 # written here rather than after the smoke test because nothing after the lock

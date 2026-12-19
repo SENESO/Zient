@@ -277,7 +277,7 @@ here.
 ## 13. Keyboard shortcuts: two profiles, and Windows is the default
 
 **Decision:** there are two shortcut profiles in `/usr/share/zient/keys/profiles`:
-`windows` (default) and `mac`. Switching is `zient-keys use mac`, and the profile
+`windows` (default) and `command`. Switching is `zient-keys use command`, and the profile
 applies to the desktop (dconf) and to our own apps (which read it at runtime).
 
 **Why:** most people coming to Zient come from Windows, and a shortcut that is not

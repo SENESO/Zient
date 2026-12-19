@@ -55,10 +55,10 @@ msgstr "واجهة شبكة متصلة"
 msgid "connected"
 msgstr "متصل"
 
-msgid "kernel"
+msgid "Kernel"
 msgstr "النواة"
 
-msgid "machine"
+msgid "Machine"
 msgstr "الجهاز"
 
 msgid "none"
@@ -67,7 +67,7 @@ msgstr "لا يوجد"
 msgid "not connected"
 msgstr "غير متصل"
 
-msgid "profiles"
+msgid "Profiles"
 msgstr "البروفايلات"
 
 msgid "the first-run wizard needs GTK4 and libadwaita: %s"
@@ -82,7 +82,7 @@ msgstr "اختر بلدك أو منطقتك"
 msgid "Written and Spoken Languages"
 msgstr "اللغات المكتوبة والمنطوقة"
 
-msgid "These are the languages this Mac will use. You can change them later in Settings."
+msgid "These are the languages this computer will use. You can change them later in Settings."
 msgstr "هذه هي اللغات التي سيستخدمها هذا الجهاز. يمكنك تغييرها لاحقًا من الإعدادات."
 
 msgid "Preferred Languages"

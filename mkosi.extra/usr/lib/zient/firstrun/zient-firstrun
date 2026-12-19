@@ -126,6 +126,13 @@ CHIP = ('<rect x="13" y="13" width="22" height="22" rx="4" fill="none" stroke="#
         '<path d="M18 13V7M24 13V7M30 13V7M18 35v6M24 35v6M30 35v6M13 18H7M13 24H7M13 30H7M35 18h6M35 24h6M35 30h6" '
         'fill="none" stroke="#0A84FF" stroke-width="2" stroke-linecap="round"/>')
 
+# The globe the group rows use, drawn on its own 28-unit grid. The 48-unit globe
+# scaled into a 28-unit viewBox is clipped at the right and the bottom, and the
+# quarter that survived read as an "A" in run 385's frame.
+GLOBE_SMALL = ('<circle cx="14" cy="14" r="11" fill="none" stroke="#0A84FF" stroke-width="2"/>'
+               '<ellipse cx="14" cy="14" rx="5" ry="11" fill="none" stroke="#0A84FF" stroke-width="1.8"/>'
+               '<path d="M3.4 10.6h21.2M3.4 17.4h21.2" fill="none" stroke="#0A84FF" stroke-width="1.8"/>')
+
 KEYBOARD = ('<rect x="2" y="7" width="24" height="14" rx="2.5" fill="none" stroke="#0A84FF" '
             'stroke-width="2"/>'
             '<path d="M6 11h2M11 11h2M16 11h2M21 11h1M6 16h14" stroke="#0A84FF" stroke-width="2" '
@@ -765,7 +772,7 @@ class Wizard(Gtk.ApplicationWindow):
         heading.add_css_class("zient-language-heading")
         heading.set_margin_top(14)
         content.append(heading)
-        note = Gtk.Label(label=_("These are the languages this Mac will use. You can change them later in Settings."))
+        note = Gtk.Label(label=_("These are the languages this computer will use. You can change them later in Settings."))
         note.set_wrap(True)
         note.set_justify(Gtk.Justification.CENTER)
         note.set_max_width_chars(46)
@@ -775,24 +782,36 @@ class Wizard(Gtk.ApplicationWindow):
         language = self.language_codes[getattr(self, "language_selected", 0)] if getattr(
             self, "language_codes", None) else "en"
         names = dict(zientfirstrun.languages())
-        groups = [(GLOBE, _("Preferred Languages"), [names.get(language, language)]),
+        groups = [(GLOBE_SMALL, _("Preferred Languages"), [names.get(language, language)]),
                   (KEYBOARD, _("Input Sources"), zientfirstrun.input_sources(language))]
+        # One column, centred once. Every row used to be centred on itself, which
+        # put the keyboard icon 26px right of the globe and the two labels 23px
+        # apart: on the reference the icons share one x and the labels share
+        # another, so the groups read as one column.
+        column = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=24)
+        column.set_halign(Gtk.Align.CENTER)
+        column.set_margin_top(26)
         for icon_svg, title, values in groups:
             row = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=14)
-            row.set_margin_top(18)
-            row.set_halign(Gtk.Align.CENTER)
+            row.set_halign(Gtk.Align.START)
             glyph = Gtk.Image.new_from_paintable(svg_texture(28, 28, icon_svg))
             glyph.set_pixel_size(28)
             glyph.set_valign(Gtk.Align.START)
             row.append(glyph)
             text = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2)
+            text.set_valign(Gtk.Align.START)
             title_label = Gtk.Label(label=title, xalign=0)
+            # Bold, so it reads as a label over its values rather than as the
+            # first value of the group.
             title_label.add_css_class("zient-group-title")
             text.append(title_label)
             for value in values:
-                text.append(Gtk.Label(label=value, xalign=0))
+                value_label = Gtk.Label(label=value, xalign=0)
+                value_label.add_css_class("zient-group-value")
+                text.append(value_label)
             row.append(text)
-            content.append(row)
+            column.append(row)
+        content.append(column)
         page.append(content)
 
         arrow = Gtk.Button()
@@ -1018,6 +1037,8 @@ class WizardApplication(Gtk.Application):
             }
             .zient-language-next:hover { background-color: #3395FF; }
             .zient-step-body { font-size: 14px; }
+            .zient-group-title { font-size: 14px; font-weight: 700; }
+            .zient-group-value { font-size: 14px; font-weight: 400; }
             /* The step's own control, quiet on purpose: the arrow is the one
                primary action on this design, and a second blue button beside
                the column would read as a second way forward. */

@@ -95,7 +95,7 @@ def check_files(report):
         "mkosi.extra/usr/share/zient/store/schema/catalog-1.json",
         "mkosi.extra/usr/share/zient/hardware/devices.json",
         "mkosi.extra/usr/share/zient/keys/profiles/windows.json",
-        "mkosi.extra/usr/share/zient/keys/profiles/mac.json",
+        "mkosi.extra/usr/share/zient/keys/profiles/command.json",
     ]
     missing = [name for name in required if not (ROOT / name).exists()]
     report.add("files the config names exist", not missing, ", ".join(missing), fatal=True)

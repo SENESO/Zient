@@ -167,8 +167,11 @@ class HardwareReport(unittest.TestCase):
 
     def test_details_carry_the_machine(self):
         details = dict(fr.hardware_report(facts(["default"]))["details"])
-        self.assertIn("LENOVO", details[fr._("machine")])
-        self.assertEqual(details[fr._("kernel")], "7.0.0-14-generic")
+        # The rows read as labels, not as lower-case keys: the frame shows them
+        # above their values, the way a table's headings do.
+        self.assertIn("LENOVO", details["Machine"])
+        self.assertEqual(details["Kernel"], "7.0.0-14-generic")
+        self.assertIn("Profiles", details)
 
     def test_notes_are_used_when_no_profile_sentence_fits(self):
         report = fr.hardware_report(facts(["default"], notes=["Nothing special here."]))
@@ -307,17 +310,26 @@ class TheInputSources(unittest.TestCase):
     list, printed as it came, because nothing turned a code into a name.
     """
 
-    def test_a_layout_is_named_the_way_xkb_names_it(self):
-        self.assertEqual(fr.input_sources("en", {"us": "English (US)"}), ["English (US)"])
-        self.assertEqual(fr.input_sources("ar", {"ara": "Arabic", "us": "English (US)"}),
-                         ["Arabic", "English (US)"])
+    def test_an_input_source_is_named_the_way_the_reference_names_it(self):
+        # The reference screen lists "ABC" and "Urdu", not "English (US)" and
+        # "Urdu (Pakistan)": the row shows the input source's own name.
+        self.assertEqual(fr.input_sources("en", {}), ["ABC"])
+        self.assertEqual(fr.input_sources("ar", {}), ["ABC", "Arabic"])
+        self.assertEqual(fr.input_sources("ur", {}), ["ABC", "Urdu"])
 
-    def test_a_language_with_no_layout_of_its_own_gets_the_us_one(self):
-        self.assertEqual(fr.input_sources("xx", {"us": "English (US)"}), ["English (US)"])
+    def test_a_politically_loaded_xkb_name_is_not_shipped(self):
+        self.assertEqual(fr.input_source_name("tw"), "Chinese, Traditional")
+        self.assertEqual(fr.input_source_name("cn"), "Chinese, Simplified")
+
+    def test_a_language_with_no_layout_of_its_own_gets_abc(self):
+        self.assertEqual(fr.input_sources("xx", {}), ["ABC"])
 
     def test_a_missing_rules_file_is_not_a_crash(self):
         self.assertEqual(fr.layout_descriptions(ROOT / "no-such-evdev.xml"), {})
-        self.assertEqual(fr.input_sources("en", {}), ["English (US)"])
+        self.assertEqual(fr.input_sources("en", {}), ["ABC"])
+
+    def test_a_name_xkb_does_not_carry_falls_back_to_its_code(self):
+        self.assertEqual(fr.input_source_name("zz", {"zz": "Zed"}), "Zed")
 
 
 class TheStepOrder(unittest.TestCase):
@@ -364,6 +376,37 @@ class TheStepOrder(unittest.TestCase):
             self.assertIn(stage, order)
         self.assertIn("network-step-page.txt", capture)
         self.assertIn("hardware-step-page.txt", capture)
+
+    def test_the_group_rows_share_one_column(self):
+        # Each row used to be centred on itself: the keyboard icon sat 26px right
+        # of the globe and the labels started 23px apart. One column, centred
+        # once, with the rows left-aligned inside it.
+        body = self.source.split("def page_languages(", 1)[1].split("\n    def ", 1)[0]
+        self.assertIn("column.set_halign(Gtk.Align.CENTER)", body)
+        self.assertIn("row.set_halign(Gtk.Align.START)", body)
+        self.assertNotIn("row.set_halign(Gtk.Align.CENTER)", body)
+        self.assertIn("spacing=24", body)
+
+    def test_the_group_label_is_bold_and_its_values_are_not(self):
+        body = self.source.split("def page_languages(", 1)[1].split("\n    def ", 1)[0]
+        self.assertIn('title_label.add_css_class("zient-group-title")', body)
+        self.assertIn('value_label.add_css_class("zient-group-value")', body)
+        self.assertIn(".zient-group-title { font-size: 14px; font-weight: 700; }", self.source)
+        self.assertIn(".zient-group-value { font-size: 14px; font-weight: 400; }", self.source)
+
+    def test_the_small_globe_is_drawn_on_its_own_grid(self):
+        # A 48-unit globe inside a 28-unit viewBox is clipped, and the quarter
+        # that survived read as an "A" in run 385's frame.
+        self.assertIn("GLOBE_SMALL = (", self.source)
+        body = self.source.split("def page_languages(", 1)[1].split("\n    def ", 1)[0]
+        self.assertIn('(GLOBE_SMALL, _("Preferred Languages")', body)
+        self.assertIn('svg_texture(28, 28, icon_svg)', body)
+
+    def test_the_note_says_this_computer_not_this_mac(self):
+        # It is Zient, not macOS, and the copy is deliberately about the language
+        # chosen in step one rather than about a region.
+        self.assertNotIn("this Mac", self.source)
+        self.assertIn("These are the languages this computer will use.", self.source)
 
     def test_the_window_says_which_page_it_is_on(self):
         # A photograph cannot say which page it is, and a frame named for a step

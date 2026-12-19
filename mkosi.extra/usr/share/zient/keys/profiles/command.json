@@ -1,7 +1,7 @@
 {
   "schema": 2,
-  "profile": "mac",
-  "about": "Mac-style shortcuts: Command where Windows used Control.",
+  "profile": "command",
+  "about": "Command-key shortcuts: Command where Windows used Control.",
   "app": {
     "file.new": "Cmd+N",
     "file.open": "Cmd+O",

@@ -37,8 +37,8 @@ msgstr "الملف: %s"
 msgid "shortcut profile: %s"
 msgstr "ملف الاختصارات: %s"
 
-msgid "switch with: zient-keys use mac"
-msgstr "للتبديل: zient-keys use mac"
+msgid "switch with: zient-keys use command"
+msgstr "للتبديل: zient-keys use command"
 
 msgid "the %s profile is not a version this build understands"
 msgstr "ملف %s ليس إصدارًا يفهمه هذا البناء"
