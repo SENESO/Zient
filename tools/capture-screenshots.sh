@@ -493,34 +493,31 @@ while [ "$SECONDS" -lt "$deadline" ]; do
                     tab-region*)
                         say "sending one Tab: $(monitor_cmd 'sendkey tab' | tr '\n' ' ')"
                         ;;
-                    click-region-arrow*)
-                        centre=$(cat "$SHARE/region-arrow.txt" 2>/dev/null || true)
+                    click-region-arrow*|click-languages-arrow*|click-network-arrow*|click-hardware-arrow*)
+                        case "$name" in
+                            click-region-arrow*) arrow_file=region-arrow.txt ;;
+                            click-languages-arrow*) arrow_file=languages-arrow.txt ;;
+                            click-network-arrow*) arrow_file=network-arrow.txt ;;
+                            click-hardware-arrow*) arrow_file=hardware-arrow.txt ;;
+                        esac
+                        centre=$(cat "$SHARE/$arrow_file" 2>/dev/null || true)
                         case "${centre:-}" in
                             [0-9]*" "[0-9]*)
+                                # Step the pointer clear of the arrow first. On
+                                # every click after the first it is still sitting
+                                # where the last one left it, and a move to where
+                                # the cursor already is changes no pixel - run 383
+                                # refused its click for exactly that reason and
+                                # failed the run.
+                                arrow_x=${centre%% *}
+                                arrow_y=${centre##* }
+                                say "stepping the pointer clear of the arrow before this click"
+                                pointer_move $(( arrow_x - 120 )) $(( arrow_y - 90 )) \
+                                    "a point clear of the arrow" || true
                                 say "advancing the wizard at $centre"
                                 pointer_move $centre "the wizard's arrow" && { pointer_click >/dev/null; sleep 2; }
                                 ;;
-                            *) say "FAILED: no arrow position to click (the guest wrote '${centre:-nothing}')" ;;
-                        esac
-                        ;;
-                    click-languages-arrow*)
-                        centre=$(cat "$SHARE/languages-arrow.txt" 2>/dev/null || true)
-                        case "${centre:-}" in
-                            [0-9]*" "[0-9]*)
-                                # The pointer is still sitting on the arrow from the
-                                # previous click, and a move to where the cursor
-                                # already is changes no pixel - run 383 refused this
-                                # click for exactly that reason and failed the run.
-                                # Move it clear first, so both moves can be proved.
-                                arrow_x=${centre%% *}
-                                arrow_y=${centre##* }
-                                say "stepping the pointer clear of the arrow before the second click"
-                                pointer_move $(( arrow_x - 120 )) $(( arrow_y - 90 )) \
-                                    "a point clear of the arrow" || true
-                                say "advancing the wizard to its third step at $centre"
-                                pointer_move $centre "the wizard's arrow" && { pointer_click >/dev/null; sleep 2; }
-                                ;;
-                            *) say "FAILED: no arrow position to click for the languages step (the guest wrote '${centre:-nothing}')" ;;
+                            *) say "FAILED: no arrow position to click ($arrow_file holds '${centre:-nothing}')" ;;
                         esac
                         ;;
                     click-login*)

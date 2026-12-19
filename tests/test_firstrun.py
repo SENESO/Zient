@@ -300,6 +300,26 @@ class TheWindowControlColours(unittest.TestCase):
         self.assertIsNone(fr.window_control_css("close", ROOT / "no-such-tokens.json"))
 
 
+class TheInputSources(unittest.TestCase):
+    """A list of layout codes is not a list of input sources.
+
+    Run 385's frame says "Input Sources: af": the first code in localectl's
+    list, printed as it came, because nothing turned a code into a name.
+    """
+
+    def test_a_layout_is_named_the_way_xkb_names_it(self):
+        self.assertEqual(fr.input_sources("en", {"us": "English (US)"}), ["English (US)"])
+        self.assertEqual(fr.input_sources("ar", {"ara": "Arabic", "us": "English (US)"}),
+                         ["Arabic", "English (US)"])
+
+    def test_a_language_with_no_layout_of_its_own_gets_the_us_one(self):
+        self.assertEqual(fr.input_sources("xx", {"us": "English (US)"}), ["English (US)"])
+
+    def test_a_missing_rules_file_is_not_a_crash(self):
+        self.assertEqual(fr.layout_descriptions(ROOT / "no-such-evdev.xml"), {})
+        self.assertEqual(fr.input_sources("en", {}), ["English (US)"])
+
+
 class TheStepOrder(unittest.TestCase):
     """Each arrow goes to the step after it, and nothing is skipped.
 
@@ -320,8 +340,30 @@ class TheStepOrder(unittest.TestCase):
         body = self.source.split("def page_languages", 1)[1].split("def page_network", 1)[0]
         self.assertIn('set_visible_child_name("network")', body)
 
-    def test_back_from_the_network_check_returns_to_the_languages_step(self):
-        self.assertIn('{2: "languages", 3: "network"}', self.source)
+    def test_the_network_and_hardware_steps_wear_the_shared_chrome(self):
+        # The reference has no step counter and no footer strip anywhere, so the
+        # last two steps lose "2 of 3", Back and Continue and get the card, the
+        # centred column and the one arrow at the bottom right.
+        self.assertNotIn("%d of %d", self.source)
+        self.assertNotIn("zient-page-footer", self.source)
+        self.assertNotIn("self._page(", self.source)
+        self.assertNotIn("_next_button", self.source)
+        for page, target in (("page_network", "network"), ("page_hardware", "hardware")):
+            body = self.source.split("def %s(" % page, 1)[1]
+            body = body.split("\n    def ", 1)[0]
+            self.assertIn('add_css_class("zient-language-next")', body)
+            self.assertIn('self._focus_on_map("%s", arrow)' % target, body)
+            self.assertNotIn("zient-page-footer", body)
+            self.assertNotIn("zient-step\"", body)
+
+    def test_the_two_new_steps_are_photographed(self):
+        capture = (ROOT / "mkosi.extra/usr/lib/zient/capture/zient-capture-run").read_text(encoding="utf-8")
+        order = (ROOT / "mkosi.extra/usr/lib/zient/capture/stage-order.txt").read_text(encoding="utf-8")
+        for stage in ("click-network-arrow", "network-step", "click-hardware-arrow", "hardware-step"):
+            self.assertIn('stage "%s"' % stage, capture)
+            self.assertIn(stage, order)
+        self.assertIn("network-step-page.txt", capture)
+        self.assertIn("hardware-step-page.txt", capture)
 
     def test_the_window_says_which_page_it_is_on(self):
         # A photograph cannot say which page it is, and a frame named for a step

@@ -281,19 +281,62 @@ def suggested_region():
     return None
 
 
-def input_sources(language):
-    """The keyboard layouts the image offers for a language, from its own xkb list."""
+XKB_RULES = Path("/usr/share/X11/xkb/rules/evdev.xml")
+
+# The layout each offered language wants, by xkb's own code. Only the layouts
+# that exist in xkb's list are named here; anything else falls back to us.
+LAYOUT_FOR_LANGUAGE = {
+    "en": "us", "ar": "ara", "de": "de", "es": "es", "fr": "fr", "hi": "in",
+    "id": "id", "it": "it", "ja": "jp", "ko": "kr", "nl": "nl", "pl": "pl",
+    "pt": "pt", "ru": "ru", "tr": "tr", "uk": "ua", "ur": "pk", "fa": "ir",
+    "zh": "cn", "zh_Hans": "cn", "zh_Hant": "tw",
+}
+
+
+def layout_descriptions(path=XKB_RULES):
+    """xkb's own names for its layouts: "us" is "English (US)", not "us".
+
+    Read from the rules file the image already carries. The first version of
+    this asked localectl for the list of layouts and printed what it got back,
+    which is a list of codes: run 385's frame says "Input Sources: af", because
+    "af" is the first code in the list and nothing turned it into a name.
+    """
+    import xml.etree.ElementTree as ElementTree
     try:
-        text = subprocess.run(["localectl", "list-x11-keymap-layouts"], capture_output=True,
-                              text=True, timeout=5).stdout
-    except (OSError, subprocess.SubprocessError):
-        text = ""
-    layouts = [line.strip() for line in text.splitlines() if line.strip()]
-    preferred = {"ar": "Arabic", "en": "English (US)", "de": "German", "fr": "French",
-                 "es": "Spanish", "ru": "Russian", "tr": "Turkish"}.get(language)
-    if preferred and preferred in layouts:
-        return [preferred]
-    return layouts[:1] or ["English (US)"]
+        root = ElementTree.parse(str(path)).getroot()
+    except (OSError, ElementTree.ParseError):
+        return {}
+    names = {}
+    layouts = root.find("layoutList")
+    if layouts is None:
+        return names
+    for layout in layouts.findall("layout"):
+        item = layout.find("configItem")
+        if item is None:
+            continue
+        code = item.findtext("name")
+        description = item.findtext("description")
+        if code and description and code not in names:
+            names[code] = description
+    return names
+
+
+def input_sources(language, descriptions=None):
+    """The input sources this image offers for a language, named as xkb names them.
+
+    The language's own layout and, unless it is already that one, the US layout
+    beside it: the same two rows a Mac shows, and the second one is what makes a
+    non-Latin layout usable for a password.
+    """
+    descriptions = layout_descriptions() if descriptions is None else descriptions
+    codes = []
+    preferred = LAYOUT_FOR_LANGUAGE.get(language)
+    if preferred:
+        codes.append(preferred)
+    if "us" not in codes:
+        codes.append("us")
+    names = [descriptions[code] for code in codes if code in descriptions]
+    return names or ["English (US)"]
 
 
 def region_zone(code):

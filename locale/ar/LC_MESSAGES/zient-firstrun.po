@@ -13,9 +13,6 @@ msgstr "تحقق مرة أخرى"
 msgid "Language"
 msgstr "اختر لغتك"
 
-msgid "Continue"
-msgstr "متابعة"
-
 msgid "Everything Zient needs to drive this machine is included."
 msgstr "كل ما يحتاجه Zient لتشغيل هذا الجهاز موجود."
 
@@ -36,9 +33,6 @@ msgstr "الشبكة"
 
 msgid "Part of this machine is not supported yet."
 msgstr "جزء من هذا الجهاز غير مدعوم بعد."
-
-msgid "Start using Zient"
-msgstr "ابدأ استخدام Zient"
 
 msgid "The hardware check did not finish: %s"
 msgstr "لم يكتمل فحص الهاردوير: %s"
@@ -81,10 +75,6 @@ msgstr "معالج أول تشغيل يحتاج GTK4 وlibadwaita: %s"
 
 msgid "unknown"
 msgstr "غير معروف"
-msgid "%d of %d"
-msgstr "%d من %d"
-msgid "Back"
-msgstr "رجوع"
 
 msgid "Select Your Country or Region"
 msgstr "اختر بلدك أو منطقتك"

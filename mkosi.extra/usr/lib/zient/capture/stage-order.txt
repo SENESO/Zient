@@ -44,6 +44,10 @@ tab-region
 region-step-tabbed
 click-languages-arrow	changes
 languages-step
+click-network-arrow	changes
+network-step
+click-hardware-arrow	changes
+hardware-step
 quit-wizard
 shot 2-desktop.png
 apps-view-window

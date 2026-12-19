@@ -545,9 +545,16 @@ wait_host_ack clicked-login 15 || true
 # Advance the wizard one step so page two is photographed too. The arrow sits
 # 22px from the window's right edge and 18px from its bottom, 38px across, so
 # its centre is a known distance from the window's own geometry.
+# The arrow sits in the same place on every page of this design - 22px from the
+# window's right edge, 18px from its bottom, 38px across - so one position
+# advances the wizard page by page. Written for each step it has to advance, so
+# a step that never got its file is a line the host can report.
 if [ -n "${login_geometry:-}" ]; then
-    printf '%s\n' "$(printf '%s\n' "$login_geometry" \
-        | awk '{printf "%d %d", $1 + $3 - 41, $2 + $4 - 37}')" > "$SHARE/region-arrow.txt"
+    arrow_centre=$(printf '%s\n' "$login_geometry" \
+        | awk '{printf "%d %d", $1 + $3 - 41, $2 + $4 - 37}')
+    for which in region languages network hardware; do
+        printf '%s\n' "$arrow_centre" > "$SHARE/$which-arrow.txt"
+    done
 fi
 stage "click-region-arrow"
 wait_host_ack click-region-arrow 20 || true
@@ -573,12 +580,6 @@ wait_host_ack region-step-tabbed 15 || true
 # no frame at all. The arrow sits in the same place on every page of this
 # design - 22px from the window's right edge, 18px from its bottom, 38px across
 # - so the same computed centre advances it a second time.
-if [ -n "${login_geometry:-}" ]; then
-    printf '%s\n' "$(printf '%s\n' "$login_geometry" \
-        | awk '{printf "%d %d", $1 + $3 - 41, $2 + $4 - 37}')" > "$SHARE/languages-arrow.txt"
-else
-    printf 'none\n' > "$SHARE/languages-arrow.txt"
-fi
 stage "click-languages-arrow"
 wait_host_ack click-languages-arrow 20 || true
 sleep 2
@@ -586,6 +587,24 @@ stage "languages-step"
 wait_host_ack languages-step 15 || true
 printf '%s\n' "$(journalctl --user -b --no-pager 2>/dev/null \
     | sed -n 's/.*ZIENT-PAGE //p' | tail -1)" > "$SHARE/languages-step-page.txt"
+
+# The two steps after it, which had never been photographed on the shared
+# chrome either: the network check and what this machine is.
+stage "click-network-arrow"
+wait_host_ack click-network-arrow 20 || true
+sleep 2
+stage "network-step"
+wait_host_ack network-step 15 || true
+printf '%s\n' "$(journalctl --user -b --no-pager 2>/dev/null \
+    | sed -n 's/.*ZIENT-PAGE //p' | tail -1)" > "$SHARE/network-step-page.txt"
+
+stage "click-hardware-arrow"
+wait_host_ack click-hardware-arrow 20 || true
+sleep 2
+stage "hardware-step"
+wait_host_ack hardware-step 15 || true
+printf '%s\n' "$(journalctl --user -b --no-pager 2>/dev/null \
+    | sed -n 's/.*ZIENT-PAGE //p' | tail -1)" > "$SHARE/hardware-step-page.txt"
 
 stage "quit-wizard"
 timeout 10 gdbus call --session --dest io.zient.FirstRun --object-path /io/zient/FirstRun \

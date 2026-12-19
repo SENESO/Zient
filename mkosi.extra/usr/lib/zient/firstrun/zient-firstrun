@@ -116,6 +116,16 @@ class TrafficLight(Gtk.Image):
 
 ARROW = ('<path d="M3 9h11M9.6 4.2L14.4 9l-4.8 4.8" fill="none" stroke="#F2F3F7" '
          'stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>')
+WIFI = ('<path d="M9 22a26 26 0 0 1 30 0" fill="none" stroke="#0A84FF" stroke-width="2.6" stroke-linecap="round"/>'
+        '<path d="M15 29a17 17 0 0 1 18 0" fill="none" stroke="#0A84FF" stroke-width="2.4" stroke-linecap="round"/>'
+        '<path d="M21 36a8 8 0 0 1 6 0" fill="none" stroke="#0A84FF" stroke-width="2.2" stroke-linecap="round"/>'
+        '<circle cx="24" cy="41" r="2.4" fill="#0A84FF"/>')
+
+CHIP = ('<rect x="13" y="13" width="22" height="22" rx="4" fill="none" stroke="#0A84FF" stroke-width="2.4"/>'
+        '<rect x="19" y="19" width="10" height="10" rx="2" fill="none" stroke="#0A84FF" stroke-width="2"/>'
+        '<path d="M18 13V7M24 13V7M30 13V7M18 35v6M24 35v6M30 35v6M13 18H7M13 24H7M13 30H7M35 18h6M35 24h6M35 30h6" '
+        'fill="none" stroke="#0A84FF" stroke-width="2" stroke-linecap="round"/>')
+
 KEYBOARD = ('<rect x="2" y="7" width="24" height="14" rx="2.5" fill="none" stroke="#0A84FF" '
             'stroke-width="2"/>'
             '<path d="M6 11h2M11 11h2M16 11h2M21 11h1M6 16h14" stroke="#0A84FF" stroke-width="2" '
@@ -562,82 +572,6 @@ class Wizard(Gtk.ApplicationWindow):
         else:
             self.maximize()
 
-    def _page(self, title, body, step=None, total=3):
-        """A page: what it says at the top, and its one action at the bottom.
-
-        Run 119's wizard frame is a 560-tall window with a heading, a menu and a
-        button in its top third and an empty half underneath. The action belongs
-        at the foot of the window, where a setup assistant keeps it, and the
-        space between the question and the action is the page breathing rather
-        than a hole.
-        """
-        box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=18)
-        for margin in ("set_margin_bottom", "set_margin_start", "set_margin_end"):
-            getattr(box, margin)(32)
-        # More above the heading than below it: run 119's frame has the question
-        # sitting on the toolbar with a third of the window empty underneath,
-        # which reads bottom-heavy whatever is in between.
-        box.set_margin_top(24)
-        heading = Gtk.Label(label=title)
-        heading.add_css_class("title-1")
-        heading.set_wrap(True)
-        heading.set_xalign(0)
-        box.append(heading)
-        if body:
-            label = Gtk.Label(label=body)
-            label.set_wrap(True)
-            label.set_xalign(0)
-            box.append(label)
-
-        footer = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=8)
-        footer.add_css_class("zient-page-footer")
-        footer.set_halign(Gtk.Align.FILL)
-        if step:
-            # Quiet, at the far end from the action: a setup assistant says where
-            # you are without turning it into a progress bar.
-            counter = Gtk.Label(label=_("%d of %d") % (step, total))
-            counter.add_css_class("zient-step")
-            counter.set_xalign(0)
-            counter.set_hexpand(True)
-            counter.set_valign(Gtk.Align.CENTER)
-            footer.append(counter)
-        # Back is always there and only insensitive on the first page, so the
-        # action beside it keeps the same place from page to page.
-        back = Gtk.Button(label=_("Back"))
-        back.add_css_class("zient-back")
-        back.set_sensitive(bool(step and step > 1))
-        if step and step > 1:
-            previous = {2: "languages", 3: "network"}.get(step)
-            if previous:
-                back.connect("clicked", lambda _b: self.stack.set_visible_child_name(previous))
-        footer.append(back)
-        footer.set_margin_top(12)
-        footer.set_margin_bottom(20)
-        footer.set_margin_start(32)
-        footer.set_margin_end(32)
-
-        page = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
-        # Run 317's frame: the question, the popup and the sentence sit in the
-        # top third and the rest of the window is empty, with the footer pinned
-        # to the bottom edge. The content is centred in the space between the
-        # toolbar and the footer instead, which is how a Mac setup assistant
-        # distributes it, and the footer keeps its place at the foot.
-        box.set_vexpand(True)
-        box.set_valign(Gtk.Align.CENTER)
-        page.append(box)
-        page.append(footer)
-        return page, box, footer, heading
-
-    def _next_button(self, label, target):
-        button = Gtk.Button(label=label)
-        button.add_css_class("suggested-action")
-        # Bottom-right of the window, where a Mac keeps the primary action: the
-        # footer fills the width and the counter's expansion pushes this to the
-        # trailing end.
-        button.set_halign(Gtk.Align.END)
-        button.connect("clicked", lambda _b: self.stack.set_visible_child_name(target))
-        return button
-
     def page_language(self):
         """The language step, built to the reference rather than to a form.
 
@@ -874,18 +808,61 @@ class Wizard(Gtk.ApplicationWindow):
         return page
 
     def page_network(self):
+        """The network check, on the same chrome as the three steps before it.
+
+        The reference has no step counter anywhere and no footer strip, so the
+        "2 of 3" line and the Back and Continue buttons are gone from this step
+        and the one after it: a card, a centred column and one arrow at the
+        bottom right are the whole of it. Nothing is renumbered, because there
+        is no longer a number to be wrong.
+        """
         connected, description = zientfirstrun.network_state()
-        page, box, footer, _heading = self._page(_("Network"), description, step=2)
+        page = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
+        content = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
+        content.set_halign(Gtk.Align.CENTER)
+        content.set_vexpand(True)
+        icon = Gtk.Image.new_from_paintable(svg_texture(48, 48, WIFI))
+        icon.set_pixel_size(48)
+        icon.set_margin_top(84)
+        content.append(icon)
+        heading = Gtk.Label(label=_("Network"))
+        heading.add_css_class("zient-language-heading")
+        heading.set_margin_top(14)
+        content.append(heading)
+        state = Gtk.Label(label=description)
+        state.add_css_class("zient-step-body")
+        state.set_margin_top(8)
+        content.append(state)
         if not connected:
+            # The one control this step has of its own: a quiet button in the
+            # column, not a primary action in a footer, because the arrow is the
+            # only primary action on this design.
             retry = Gtk.Button(label=_("Check again"))
+            retry.add_css_class("zient-quiet-action")
+            retry.set_halign(Gtk.Align.CENTER)
+            retry.set_margin_top(16)
             retry.connect("clicked", self.on_retry)
-            box.append(retry)
+            content.append(retry)
             note = Gtk.Label(label=_("You can continue without a network; updates will wait."))
             note.set_wrap(True)
+            note.set_justify(Gtk.Justification.CENTER)
+            note.set_max_width_chars(46)
+            note.set_margin_top(10)
+            note.add_css_class("zient-step-body")
             note.add_css_class("dim-label")
-            note.set_xalign(0)
-            box.append(note)
-        footer.append(self._next_button(_("Continue"), "hardware"))
+            content.append(note)
+        page.append(content)
+        arrow = Gtk.Button()
+        arrow.add_css_class("zient-language-next")
+        glyph = Gtk.Image.new_from_paintable(svg_texture(18, 18, ARROW))
+        arrow.set_child(glyph)
+        arrow.set_halign(Gtk.Align.END)
+        arrow.set_margin_end(22)
+        arrow.set_margin_bottom(18)
+        arrow.set_focus_on_click(True)
+        arrow.connect("clicked", lambda _b: self.stack.set_visible_child_name("hardware"))
+        self._focus_on_map("network", arrow)
+        page.append(arrow)
         return page
 
     def on_retry(self, _button):
@@ -894,6 +871,7 @@ class Wizard(Gtk.ApplicationWindow):
             self.stack.set_visible_child_name("hardware")
 
     def page_hardware(self):
+        """What this machine is, on the same chrome as the step before it."""
         try:
             facts = zientfirstrun.load_facts()
             report = zientfirstrun.hardware_report(facts)
@@ -904,24 +882,56 @@ class Wizard(Gtk.ApplicationWindow):
                 "details": [],
             }
 
-        page, box, footer, _heading = self._page(_("This machine"), report["verdict"], step=3)
+        page = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
+        content = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
+        content.set_halign(Gtk.Align.CENTER)
+        content.set_vexpand(True)
+        icon = Gtk.Image.new_from_paintable(svg_texture(48, 48, CHIP))
+        icon.set_pixel_size(48)
+        icon.set_margin_top(76)
+        content.append(icon)
+        heading = Gtk.Label(label=_("This machine"))
+        heading.add_css_class("zient-language-heading")
+        heading.set_margin_top(14)
+        content.append(heading)
+        verdict = Gtk.Label(label=report["verdict"])
+        verdict.set_wrap(True)
+        verdict.set_justify(Gtk.Justification.CENTER)
+        verdict.set_max_width_chars(46)
+        verdict.add_css_class("zient-step-body")
+        verdict.set_margin_top(8)
+        content.append(verdict)
         for sentence in report["sentences"]:
             label = Gtk.Label(label=sentence)
             label.set_wrap(True)
-            label.set_xalign(0)
-            box.append(label)
+            label.set_justify(Gtk.Justification.CENTER)
+            label.set_max_width_chars(46)
+            label.add_css_class("zient-step-body")
+            label.set_margin_top(6)
+            content.append(label)
 
         if report["details"]:
             group = Adw.PreferencesGroup()
+            group.set_margin_top(16)
+            group.set_size_request(420, -1)
             for label, value in report["details"]:
                 group.add(Adw.ActionRow(title=str(label), subtitle=str(value)))
-            box.append(group)
+            content.append(group)
 
-        finish = Gtk.Button(label=_("Start using Zient"))
-        finish.add_css_class("suggested-action")
-        finish.set_halign(Gtk.Align.END)
-        finish.connect("clicked", self.on_finish)
-        footer.append(finish)
+        page.append(content)
+        # The last step's action is the same arrow as every other step's: the
+        # footer that carried "Start using Zient" is gone with the counter.
+        arrow = Gtk.Button()
+        arrow.add_css_class("zient-language-next")
+        glyph = Gtk.Image.new_from_paintable(svg_texture(18, 18, ARROW))
+        arrow.set_child(glyph)
+        arrow.set_halign(Gtk.Align.END)
+        arrow.set_margin_end(22)
+        arrow.set_margin_bottom(18)
+        arrow.set_focus_on_click(True)
+        arrow.connect("clicked", self.on_finish)
+        self._focus_on_map("hardware", arrow)
+        page.append(arrow)
         return page
 
     def on_finish(self, _button):
@@ -981,10 +991,6 @@ class WizardApplication(Gtk.Application):
             menubutton.zient-popup-button:dir(rtl) > button {
                 padding: 0 10px 0 6px;
             }
-            .zient-page-footer button {
-                min-height: 26px; padding-top: 6px; padding-bottom: 6px;
-            }
-            .zient-page-footer .zient-back:disabled label { color: @zient-text-dim; }
             .zient-language-heading { font-size: 20px; font-weight: 700; }
             .zient-language-list {
                 background: none; border: none; box-shadow: none; padding: 0;
@@ -1011,6 +1017,17 @@ class WizardApplication(Gtk.Application):
                 border: none; box-shadow: none;
             }
             .zient-language-next:hover { background-color: #3395FF; }
+            .zient-step-body { font-size: 14px; }
+            /* The step's own control, quiet on purpose: the arrow is the one
+               primary action on this design, and a second blue button beside
+               the column would read as a second way forward. */
+            .zient-quiet-action {
+                min-height: 26px; padding: 6px 14px; border-radius: 8px;
+                background-color: rgba(255, 255, 255, 0.10);
+                border: none; box-shadow: none; color: #E8E9EE;
+            }
+            .zient-quiet-action:hover { background-color: rgba(255, 255, 255, 0.16); }
+            .zient-quiet-action:focus-visible { outline: 2px solid rgba(10, 132, 255, 0.65); outline-offset: 2px; }
             /* Focus is a ring, never a change of fill: the button still reads
                as the primary action, and a keyboard user can see where they
                are. "Focus gets no fill" must not become "focus is invisible". */
