@@ -286,6 +286,32 @@ class Wizard(Gtk.ApplicationWindow):
         keys.connect("key-pressed", on_key)
         self.add_controller(keys)
 
+        def on_arrow(_controller, keyval, _code, _state):
+            # Up and Down move the choice on whichever list is on screen, which
+            # is what the reference does; the list itself stays out of the Tab
+            # order so a Tab can never select anything.
+            delta = {Gdk.KEY_Up: -1, Gdk.KEY_Down: 1}.get(keyval)
+            if delta is None:
+                return False
+            for rows_widget, index_name in ((getattr(self, "_language_rows", None), "language_selected"),
+                                            (getattr(self, "_region_rows", None), "region_selected")):
+                if rows_widget is None or rows_widget.get_root() is None:
+                    continue
+                parent = rows_widget.get_ancestor(Gtk.ScrolledWindow)
+                if parent is None or not parent.get_mapped():
+                    continue
+                current = getattr(self, index_name, 0)
+                target = max(0, min(rows_widget.get_row_at_index(0) is not None and
+                                    len(list(rows_widget)) - 1 or 0, current + delta))
+                rows_widget.select_row(rows_widget.get_row_at_index(target))
+                setattr(self, index_name, target)
+                return True
+            return False
+
+        arrow_keys = Gtk.EventControllerKey()
+        arrow_keys.connect("key-pressed", on_arrow)
+        self.add_controller(arrow_keys)
+
         # The header dump only walks the header bar. A window that is mapped,
         # sized and buffered and still draws nothing is often a window whose
         # content is empty or zero-sized, and the content side of the tree is
@@ -580,6 +606,10 @@ class Wizard(Gtk.ApplicationWindow):
         for index, (_code, name) in enumerate(languages):
             row = Gtk.ListBoxRow()
             row.zient_index = index
+            # Not a Tab stop: on the reference Tab moves between controls and
+            # the arrow keys move the choice, and a list that takes focus from a
+            # Tab then selects the row it lands on chooses a country by itself.
+            row.set_focusable(False)
             label = Gtk.Label(label=name)
             label.add_css_class("zient-language-row")
             row.set_child(label)
@@ -590,6 +620,7 @@ class Wizard(Gtk.ApplicationWindow):
                 self.language_selected = row.zient_index
 
         rows.connect("row-selected", chosen)
+        self._language_rows = rows
         rows.select_row(rows.get_row_at_index(self.language_selected))
         scroller = Gtk.ScrolledWindow()
         scroller.add_css_class("zient-language-scroller")
@@ -642,6 +673,7 @@ class Wizard(Gtk.ApplicationWindow):
         for index, (code, name) in enumerate(region_rows):
             row = Gtk.ListBoxRow()
             row.zient_index = index
+            row.set_focusable(False)
             label = Gtk.Label(label=name)
             label.add_css_class("zient-language-row")
             row.set_child(label)
@@ -667,6 +699,7 @@ class Wizard(Gtk.ApplicationWindow):
                 lambda: (rows.unselect_all(), False)[1])))
         print("ZIENT-REGION guess=%s zone=%s" % (
             guessed or "none", zientfirstrun.region_zone_source()), flush=True)
+        self._region_rows = rows
         rows.connect("row-selected", lambda _l, r: setattr(self, "region_selected", r.zient_index if r else 0))
         scroller = Gtk.ScrolledWindow()
         scroller.set_policy(Gtk.PolicyType.NEVER, Gtk.PolicyType.AUTOMATIC)
@@ -692,7 +725,7 @@ class Wizard(Gtk.ApplicationWindow):
         # Focus starts on the list, not on the arrow: from the arrow a Tab wraps
         # backwards into a list the person has already passed, and no row is lit
         # until one is chosen.
-        GLib.idle_add(lambda: (scroller.grab_focus(), False)[1])
+        GLib.idle_add(lambda: (arrow.grab_focus(), False)[1])
         page.append(arrow)
         return page
 
