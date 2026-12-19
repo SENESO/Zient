@@ -26,7 +26,12 @@ on:
         type: boolean
         default: true
   push:
-    branches: [main]
+    # zient-shell is the branch where the shell that replaces gnome-shell is
+    # built. It is here so a push to it starts its own image with no API token
+    # anywhere: the agent that designs the shell has no GitHub credentials in
+    # its sandbox, and the account that owns this repository pushes its branch
+    # for it. A run on that branch proves that branch; main is untouched.
+    branches: [main, zient-shell]
     paths:
       - "mkosi.conf"
       - "mkosi.conf.d/**"
