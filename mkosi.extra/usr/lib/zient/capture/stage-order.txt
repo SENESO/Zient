@@ -68,6 +68,7 @@ settings-appearance
 settings-displays
 settings-sound
 settings-notifications
+settings-network
 sequence-complete	required marker
 blur-smoke	required ends-session
 suspend	ends-session

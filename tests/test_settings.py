@@ -323,6 +323,7 @@ class ThePaneList(unittest.TestCase):
         self.assertIn("wifi", keys)
         self.assertIn("sound", keys)
         self.assertIn("notifications", keys)
+        self.assertIn("network", keys)
         # The reference's rows for things this image does not have are not here,
         # and neither is a pane that would open empty.
         titles = " ".join(zs.pane_titles()).lower()
@@ -339,6 +340,30 @@ class ThePaneList(unittest.TestCase):
         source = WINDOW.read_text(encoding="utf-8")
         for key, _title in zs.PANES:
             self.assertIn('add_named(self.%s_pane()' % key, source)
+
+
+class TheNetwork(unittest.TestCase):
+    def test_only_the_wired_devices_are_rows(self):
+        run = FakeRun({"device status":
+                       "ens3:ethernet:connected:Wired connection 1\n"
+                       "lo:loopback:unmanaged:\n"
+                       "wlan0:wifi:disconnected:\n"})
+        self.assertEqual(zs.wired_devices(run),
+                         [{"device": "ens3", "state": "connected",
+                           "connection": "Wired connection 1"}])
+
+    def test_a_connection_reports_its_address_and_gateway(self):
+        run = FakeRun({"connection show":
+                       "IP4.ADDRESS[1]:192.168.1.24/24\nIP4.GATEWAY:192.168.1.1\n"})
+        self.assertEqual(zs.connection_addresses("Wired connection 1", run),
+                         ("192.168.1.24", "192.168.1.1"))
+        self.assertEqual(zs.connection_addresses("", run), ("", ""))
+
+    def test_only_the_vpn_profiles_are_named(self):
+        run = FakeRun({"connection show":
+                       "Wired connection 1:802-3-ethernet\nHome VPN:vpn\n"})
+        self.assertEqual(zs.vpn_connections(run), ["Home VPN"])
+        self.assertEqual(zs.vpn_connections(FakeRun({})), [])
 
 
 class TheNotifications(unittest.TestCase):

@@ -146,12 +146,18 @@ BELL_MARK = ('<path d="M12 4.2a5.4 5.4 0 0 0-5.4 5.4c0 4-1.6 5.2-1.6 5.2h14s-1.6
              '<path d="M10.2 18.2a1.9 1.9 0 0 0 3.6 0" fill="none" stroke="#FFFFFF" '
              'stroke-width="1.8" stroke-linecap="round"/>')
 
+NETWORK_MARK = ('<circle cx="12" cy="12" r="8.2" fill="none" stroke="#FFFFFF" stroke-width="1.7"/>'
+                '<path d="M3.8 12h16.4M12 3.8c2.4 2.4 3.6 5.2 3.6 8.2s-1.2 5.8-3.6 8.2'
+                'c-2.4-2.4-3.6-5.2-3.6-8.2s1.2-5.8 3.6-8.2z" fill="none" stroke="#FFFFFF" '
+                'stroke-width="1.5"/>')
+
 PANE_TILES = {
     "wifi": (ACCENT, WIFI_MARK),
     "appearance": ("#5A5C63", APPEARANCE_MARK),
     "displays": ("#3D7BFF", MONITOR_MARK),
     "sound": ("#D9564F", SPEAKER_MARK),
     "notifications": ("#E0A03C", BELL_MARK),
+    "network": ("#3FA06A", NETWORK_MARK),
 }
 
 
@@ -283,6 +289,7 @@ class Settings(Gtk.ApplicationWindow):
         self.panes.add_named(self.displays_pane(), "displays")
         self.panes.add_named(self.sound_pane(), "sound")
         self.panes.add_named(self.notifications_pane(), "notifications")
+        self.panes.add_named(self.network_pane(), "network")
         layout.append(self.panes)
         self.set_child(layout)
         self._install_css()
@@ -952,6 +959,79 @@ class Settings(Gtk.ApplicationWindow):
         zientsettings.set_notification_app_enabled(app_id, not state)
         return False
 
+    def network_pane(self):
+        """Network: the wired connections and the VPN profiles, as NetworkManager has them."""
+        page, body = self.pane(_("Network"))
+        body.append(self.section(_("Wired")))
+        try:
+            devices = zientsettings.wired_devices()
+        except Exception as error:  # noqa: BLE001 - a pane must not crash the window
+            body.append(self.empty_note(
+                _("The network settings could not be read: %s") % error))
+            return page
+        if not devices:
+            body.append(self.empty_note(_("No wired connection.")))
+        else:
+            card = self.card()
+            for index, device in enumerate(devices):
+                if index:
+                    card.append(Gtk.Separator(orientation=Gtk.Orientation.HORIZONTAL))
+                card.append(self.connection_row(device))
+            body.append(card)
+
+        body.append(self.section(_("VPN")))
+        vpns = zientsettings.vpn_connections()
+        if not vpns:
+            body.append(self.empty_note(_("No VPN is set up.")))
+        else:
+            card = self.card()
+            for index, name in enumerate(vpns):
+                if index:
+                    card.append(Gtk.Separator(orientation=Gtk.Orientation.HORIZONTAL))
+                row = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=10)
+                row.add_css_class("zient-settings-row")
+                row.set_margin_start(10)
+                row.set_margin_end(10)
+                label = Gtk.Label(label=name, xalign=0)
+                label.add_css_class("zient-settings-row-label")
+                label.set_hexpand(True)
+                row.append(label)
+                card.append(row)
+            body.append(card)
+        return page
+
+    def connection_row(self, device):
+        """One wired device: the connection's name, then its state and address."""
+        row = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=8)
+        row.add_css_class("zient-settings-row")
+        row.set_margin_start(10)
+        row.set_margin_end(10)
+        connected = device["state"] == "connected"
+        if connected:
+            check = Gtk.Image.new_from_paintable(svg_texture(20, 20, CHECK_MARK))
+            check.set_pixel_size(16)
+            row.append(check)
+        else:
+            spacer = Gtk.Box()
+            spacer.set_size_request(16, -1)
+            row.append(spacer)
+        text = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2)
+        text.set_hexpand(True)
+        name = Gtk.Label(label=device["connection"] or device["device"], xalign=0)
+        name.add_css_class("zient-settings-row-label")
+        text.append(name)
+        address, gateway = zientsettings.connection_addresses(device["connection"])
+        detail = device["state"]
+        if address:
+            detail += " · " + address
+        if gateway:
+            detail += _(" · gateway %s") % gateway
+        note = Gtk.Label(label=detail, xalign=0)
+        note.add_css_class("zient-settings-empty")
+        text.append(note)
+        row.append(text)
+        return row
+
     def toast(self, message):
         label = Gtk.Label(label=message, xalign=0)
         label.add_css_class("zient-settings-empty")
@@ -1063,7 +1143,8 @@ class Settings(Gtk.ApplicationWindow):
     def rebuild(self, key):
         builders = {"wifi": self.wifi_pane, "appearance": self.appearance_pane,
                     "displays": self.displays_pane, "sound": self.sound_pane,
-                    "notifications": self.notifications_pane}
+                    "notifications": self.notifications_pane,
+                    "network": self.network_pane}
         builder = builders.get(key)
         if builder is None:
             return

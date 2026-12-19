@@ -30,6 +30,7 @@ PANES = [
     ("displays", _("Displays")),
     ("sound", _("Sound")),
     ("notifications", _("Notifications")),
+    ("network", _("Network")),
 ]
 
 ACCOUNT_LABEL = _("Zient Account")
@@ -152,6 +153,46 @@ def _setting(schema, key, run=subprocess.run):
 
 def _write_setting(schema, key, value, run=subprocess.run):
     run([GSETTINGS, "set", schema, key, value], capture_output=True, text=True, timeout=10)
+
+
+def wired_devices(run=subprocess.run):
+    """The wired devices NetworkManager knows, and what each one is doing."""
+    out = _run([NMCLI, "-t", "-e", "no", "-f", "DEVICE,TYPE,STATE,CONNECTION",
+                "device", "status"], run)
+    devices = []
+    for line in out.splitlines():
+        parts = line.split(":")
+        if len(parts) < 4 or parts[1] != "ethernet":
+            continue
+        devices.append({"device": parts[0], "state": parts[2], "connection": parts[3]})
+    return devices
+
+
+def connection_addresses(name, run=subprocess.run):
+    """(address, gateway) of one connection, empty when it has none."""
+    if not name:
+        return "", ""
+    out = _run([NMCLI, "-t", "-e", "no", "-f", "IP4.ADDRESS,IP4.GATEWAY",
+                "connection", "show", name], run)
+    address = gateway = ""
+    for line in out.splitlines():
+        key, _, value = line.partition(":")
+        if key.startswith("IP4.ADDRESS"):
+            address = value.split("/")[0]
+        elif key.startswith("IP4.GATEWAY"):
+            gateway = value
+    return address, gateway
+
+
+def vpn_connections(run=subprocess.run):
+    """The VPN profiles that exist. An empty list is a machine with no VPN set up."""
+    out = _run([NMCLI, "-t", "-e", "no", "-f", "NAME,TYPE", "connection", "show"], run)
+    names = []
+    for line in out.splitlines():
+        name, _, kind = line.rpartition(":")
+        if kind == "vpn" and name:
+            names.append(name)
+    return names
 
 
 def notifications_enabled(run=subprocess.run):

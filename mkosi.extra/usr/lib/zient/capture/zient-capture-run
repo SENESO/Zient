@@ -1191,6 +1191,15 @@ printf '\n' >> "$SHARE/trace.txt" 2>/dev/null || true
 sleep 3
 stage "settings-notifications"
 wait_host_ack settings-notifications 20 || true
+printf 'settings pane network: ' >> "$SHARE/trace.txt" 2>/dev/null || true
+timeout 10 gdbus call --session --dest io.zient.Settings \
+    --object-path /io/zient/Settings \
+    --method org.gtk.Actions.Activate pane "[<'network'>]" "{}" \
+    >> "$SHARE/trace.txt" 2>&1 || true
+printf '\n' >> "$SHARE/trace.txt" 2>/dev/null || true
+sleep 3
+stage "settings-network"
+wait_host_ack settings-network 20 || true
 pkill -f 'zient-settings' 2>/dev/null || true
 sleep 2
 

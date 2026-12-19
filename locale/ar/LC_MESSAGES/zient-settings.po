@@ -145,3 +145,24 @@ msgstr "لا يوجد ميكروفون موصول."
 
 msgid "No speakers are connected."
 msgstr "لا توجد سماعات موصولة."
+
+msgid "Network"
+msgstr "الشبكة"
+
+msgid "Wired"
+msgstr "السلكي"
+
+msgid "VPN"
+msgstr "VPN"
+
+msgid "No wired connection."
+msgstr "لا يوجد اتصال سلكي."
+
+msgid "No VPN is set up."
+msgstr "لا يوجد VPN مُعد."
+
+msgid " · gateway %s"
+msgstr " · البوابة %s"
+
+msgid "The network settings could not be read: %s"
+msgstr "تعذّرت قراءة إعدادات الشبكة: %s"
