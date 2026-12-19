@@ -570,6 +570,31 @@ while [ "$SECONDS" -lt "$deadline" ] && [ "$SECONDS" -lt "$give_up" ]; do
                             printf '%s\n' "$name" > "$OUT_DIR/.frame-identical"
                         fi
                     fi
+                    # The Settings stages are judged on the window itself, not
+                    # on the file's name. Run 396 photographed the Files window
+                    # for all five of them and every stage passed: the frames
+                    # were not byte-identical because the bar's clock ticks, so
+                    # the check above stayed quiet. What is asked here is the
+                    # thing the stage is named for - a change in the rect the
+                    # Settings window occupies - so a stage that shows the frame
+                    # before it is a failed stage rather than a picture of a
+                    # pane nobody saw. The rect sits inside the window a real
+                    # Settings frame draws: 240,70 to 1140,690 in run 394.
+                    case "$name" in
+                        settings-*)
+                            if [ -n "${last_name:-}" ] && [ -s "$OUT_DIR/stage-$last_name.png" ]; then
+                                if ! python3 "$HERE/frame-diff.py" \
+                                        --before "$OUT_DIR/stage-$last_name.png" \
+                                        --after "$OUT_DIR/stage-$name.png" \
+                                        --region 300,110,1080,650 \
+                                        --inside-min 8 \
+                                        --label "the Settings window at $name"; then
+                                    say "FAILED: $name shows no Settings window: the window's rect is the same as in $last_name, so nothing of Settings reached the screen"
+                                    printf '%s\n' "$name" > "$OUT_DIR/.frame-identical"
+                                fi
+                            fi
+                            ;;
+                    esac
                     last2_digest=${last_digest:-}
                     last2_name=${last_name:-}
                     last_digest=$digest
