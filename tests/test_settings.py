@@ -9,6 +9,7 @@ fault this window is meant not to have.
 
 import importlib.machinery
 import re
+import tempfile
 import importlib.util
 import subprocess
 import sys
@@ -373,6 +374,54 @@ class TheNotifications(unittest.TestCase):
                          "org.gnome.desktop.notifications.application:"
                          "/org/gnome/desktop/notifications/application/firefox.desktop/")
         self.assertEqual(written[-1][-1], "false")
+
+
+class TheWallpaperThumbnail(unittest.TestCase):
+    """The row's box is fixed; the picture inside it is the whole picture.
+
+    midnight.png in this image is about 17 by 12 - the real file, not a bug -
+    and drawing it at its own size put a 17-pixel patch in a 100-pixel box,
+    which reads as a broken row. It is fitted inside the box instead: whole,
+    its own aspect, on the card's fill.
+    """
+
+    def setUp(self):
+        try:
+            import gi
+            gi.require_version("GdkPixbuf", "2.0")
+            from gi.repository import GdkPixbuf
+        except (ImportError, ValueError):  # pragma: no cover - depends on the host
+            self.skipTest("GdkPixbuf is not installed here")
+        self.GdkPixbuf = GdkPixbuf
+        source = WINDOW.read_text(encoding="utf-8")
+        start = source.index("def _inside_rounded(")
+        end = source.index("def window_control_colours(")
+        namespace = {"GdkPixbuf": GdkPixbuf,
+                     "GLib": __import__("gi.repository", fromlist=["GLib"]).GLib,
+                     "os": __import__("os")}
+        exec(compile(source[start:end], "zient-settings", "exec"), namespace)
+        self.thumbnail = namespace["wallpaper_thumbnail"]
+        self.tmp = tempfile.mkdtemp()
+
+    def write(self, width, height, colour):
+        pixbuf = self.GdkPixbuf.Pixbuf.new(self.GdkPixbuf.Colorspace.RGB, True, 8,
+                                           width, height)
+        pixbuf.fill((colour[0] << 24) | (colour[1] << 16) | (colour[2] << 8) | 0xFF)
+        path = Path(self.tmp) / ("%dx%d.png" % (width, height))
+        pixbuf.savev(str(path), "png", [], [])
+        return path
+
+    def test_a_tiny_wallpaper_is_fitted_and_not_left_as_a_patch(self):
+        thumb = self.thumbnail(self.write(17, 12, (20, 24, 60)))
+        self.assertEqual((thumb.get_width(), thumb.get_height()), (100, 60))
+        # Fitted, not stretched: the picture touches the top and bottom of the
+        # box and is letterboxed left and right, in the card's own colour.
+        self.assertEqual(thumb.get_pixels()[0:4], bytes([0x2A, 0x2C, 0x31, 0]),
+                         "the letterbox is the card's fill, and the corner is cut")
+
+    def test_a_large_wallpaper_fills_the_same_box(self):
+        thumb = self.thumbnail(self.write(2560, 1440, (30, 40, 90)))
+        self.assertEqual((thumb.get_width(), thumb.get_height()), (100, 60))
 
 
 class TheDesktopEntry(unittest.TestCase):

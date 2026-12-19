@@ -219,20 +219,32 @@ def round_corners(pixbuf, radius):
         width, height, stride)
 
 
-def wallpaper_thumbnail(path, width=100, height=60, radius=6):
-    """The wallpaper at the size the row shows it: filled, not squashed."""
+def wallpaper_thumbnail(path, width=100, height=60, radius=6, background=(0x2A, 0x2C, 0x31)):
+    """The wallpaper inside a fixed box: the whole picture, its own aspect, on the card's fill.
+
+    Fit, not fill. A wallpaper is a picture someone chose, and cropping it to
+    the box shows a part of it; the reference letterboxes instead. The box is
+    the same size whatever the file is, so a 17-pixel placeholder and a 2560
+    wide photograph both read as the same row, and neither is stretched.
+    """
     try:
+        path = os.fspath(path)
         _format, source_width, source_height = GdkPixbuf.Pixbuf.get_file_info(path)
         if source_width <= 0 or source_height <= 0:
             return None
-        scale = max(width / source_width, height / source_height)
+        scale = min(width / source_width, height / source_height)
+        inner_width = max(1, min(width, round(source_width * scale)))
+        inner_height = max(1, min(height, round(source_height * scale)))
         scaled = GdkPixbuf.Pixbuf.new_from_file_at_scale(
-            path, max(width, round(source_width * scale)),
-            max(height, round(source_height * scale)), False)
-        left = max(0, (scaled.get_width() - width) // 2)
-        top = max(0, (scaled.get_height() - height) // 2)
-        cropped = scaled.new_subpixbuf(left, top, width, height)
-        return round_corners(cropped.add_alpha(False, 0, 0, 0), radius)
+            path, inner_width, inner_height, False)
+        canvas = GdkPixbuf.Pixbuf.new(GdkPixbuf.Colorspace.RGB, True, 8, width, height)
+        canvas.fill((background[0] << 24) | (background[1] << 16)
+                    | (background[2] << 8) | 0xFF)
+        left = (width - inner_width) // 2
+        top = (height - inner_height) // 2
+        scaled.composite(canvas, left, top, inner_width, inner_height, left, top,
+                         1.0, 1.0, GdkPixbuf.InterpType.BILINEAR, 255)
+        return round_corners(canvas, radius)
     except (GLib.Error, ValueError, TypeError):
         return None
 
