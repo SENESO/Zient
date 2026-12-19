@@ -2,18 +2,16 @@
 Type=Application
 Name=Settings
 Comment=Wi-Fi, sound, displays and the rest of this machine
-Exec=zient-settings
+Exec=/usr/lib/zient/settings/zient-settings
 Icon=preferences-system
 Terminal=false
 Categories=Settings;DesktopSettings;
 Keywords=settings;preferences;control;panel;wifi;network;
 StartupNotify=true
-# The bar names a window by its desktop entry. This entry is hidden from the
-# grid, and the shell's lookup then falls back to the window's class, which is
-# the application id - so run 391's bar says "io.zient.Settings" where it should
-# say "Settings". StartupWMClass is the entry's own statement of the class its
-# window reports, and it is what the bar's fallback matches on.
-StartupWMClass=io.zient.Settings
+# Exec names the command the entry opens. It was "zient-settings" with no such
+# command installed, which is how the bar came to show the application id: the
+# image now makes the /usr/bin link and the entry names the absolute path, so
+# what it says it opens is what it opens.
 # Hidden until this app covers the panes a person opens Settings for. Ubuntu's
 # Settings stays the default and stays reachable; two entries called Settings in
 # one grid is worse than one, and an entry that opens a window with one pane in

@@ -1109,6 +1109,15 @@ while [ "$waited" -lt 25 ]; do
     waited=$((waited + 1))
 done
 printf 'settings-window: bus after %ss\n' "$waited" >> "$SHARE/trace.txt" 2>/dev/null || true
+# The entry and the command it names, because a bar that shows the application
+# id instead of "Settings" means the shell could not tie this window to its
+# entry - and an Exec that resolves to nothing is the first thing to rule out.
+printf 'settings entry: ' >> "$SHARE/trace.txt" 2>/dev/null || true
+sed -n 's/^Exec=//p' /usr/share/applications/io.zient.Settings.desktop \
+    >> "$SHARE/trace.txt" 2>/dev/null || true
+printf ' -> ' >> "$SHARE/trace.txt" 2>/dev/null || true
+command -v zient-settings >> "$SHARE/trace.txt" 2>&1 || printf 'not on PATH' >> "$SHARE/trace.txt"
+printf '\n' >> "$SHARE/trace.txt" 2>/dev/null || true
 sleep 5
 stage "settings-window"
 wait_host_ack settings-window 20 || true
@@ -1133,6 +1142,40 @@ printf '\n' >> "$SHARE/trace.txt" 2>/dev/null || true
 sleep 3
 stage "settings-displays"
 wait_host_ack settings-displays 20 || true
+# The one number on that pane a person will trust, proved two ways: what the
+# compositor says the screen is in, and how big the frame this run just took
+# actually is. A pane that shows a resolution the framebuffer is not in is
+# showing a preferred mode, and the two files below are how that is caught
+# rather than argued about.
+{
+    printf 'compositor says:\n'
+    timeout 10 gdbus call --session --dest org.gnome.Mutter.DisplayConfig \
+        --object-path /org/gnome/Mutter/DisplayConfig \
+        --method org.gnome.Mutter.DisplayConfig.GetCurrentState 2>&1 || true
+    printf '\nthe pane reads:\n'
+    timeout 20 /usr/lib/zient/settings/zient-settings --print 2>&1 \
+        | sed -n 's/^displays: /  /p' || true
+    printf '\nthe frame is:\n'
+    python3 - "$SHARE/stage-settings-displays.png" 2>&1 <<'FRAME' || true
+import struct
+import sys
+try:
+    head = open(sys.argv[1], "rb").read(33)
+    width, height = struct.unpack(">II", head[16:24])
+    print("  %d x %d" % (width, height))
+except Exception as error:  # noqa: BLE001 - a diagnostic must not fail a run
+    print("  unreadable (%s)" % error)
+FRAME
+} >> "$SHARE/displays-state.txt" 2>&1 || true
+printf 'settings pane sound: ' >> "$SHARE/trace.txt" 2>/dev/null || true
+timeout 10 gdbus call --session --dest io.zient.Settings \
+    --object-path /io/zient/Settings \
+    --method org.gtk.Actions.Activate pane "[<'sound'>]" "{}" \
+    >> "$SHARE/trace.txt" 2>&1 || true
+printf '\n' >> "$SHARE/trace.txt" 2>/dev/null || true
+sleep 3
+stage "settings-sound"
+wait_host_ack settings-sound 20 || true
 pkill -f 'zient-settings' 2>/dev/null || true
 sleep 2
 

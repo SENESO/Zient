@@ -28,6 +28,7 @@ PANES = [
     ("wifi", _("Wi-Fi")),
     ("appearance", _("Appearance")),
     ("displays", _("Displays")),
+    ("sound", _("Sound")),
 ]
 
 ACCOUNT_LABEL = _("Zient Account")

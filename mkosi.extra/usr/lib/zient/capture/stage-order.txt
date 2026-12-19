@@ -66,6 +66,7 @@ fullscreen
 settings-window
 settings-appearance
 settings-displays
+settings-sound
 sequence-complete	required marker
 blur-smoke	required ends-session
 suspend	ends-session

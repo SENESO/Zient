@@ -97,3 +97,24 @@ msgstr "المقياس"
 
 msgid "That did not work: %s"
 msgstr "لم ينجح ذلك: %s"
+
+msgid "Sound"
+msgstr "الصوت"
+
+msgid "Output"
+msgstr "الخرج"
+
+msgid "Input"
+msgstr "الدخل"
+
+msgid "Mute"
+msgstr "كتم"
+
+msgid "The sound settings could not be read: %s"
+msgstr "تعذّرت قراءة إعدادات الصوت: %s"
+
+msgid "No sound devices are connected."
+msgstr "لا توجد أجهزة صوت موصولة."
+
+msgid "The compositor did not report the current mode."
+msgstr "لم يبلّغ مدير العرض عن الوضع الحالي."

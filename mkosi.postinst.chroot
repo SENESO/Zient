@@ -215,6 +215,7 @@ for pair in "zient-files:/usr/lib/zient/files/zient-files" \
             "zient-backup:/usr/lib/zient/backup/zient-backup" \
             "zient-shot:/usr/lib/zient/shot/zient-shot" \
             "zient-phone:/usr/lib/zient/phone/zient-phone" \
+            "zient-settings:/usr/lib/zient/settings/zient-settings" \
             "zient-keys:/usr/lib/zient/keys/zient-keys" \
             "zient-system-monitor:/usr/lib/zient/keys/zient-system-monitor" \
             "zient-bootguard:/usr/lib/zient/boot/zient-bootguard" \

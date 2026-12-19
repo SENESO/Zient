@@ -8,6 +8,7 @@ fault this window is meant not to have.
 """
 
 import importlib.machinery
+import re
 import importlib.util
 import subprocess
 import sys
@@ -17,6 +18,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 MODULE = ROOT / "mkosi.extra/usr/lib/zient/settings/zientsettings.py"
 DISPLAYS = ROOT / "mkosi.extra/usr/lib/zient/settings/zientdisplays.py"
+SOUND = ROOT / "mkosi.extra/usr/lib/zient/settings/zientsound.py"
 WINDOW = ROOT / "mkosi.extra/usr/lib/zient/settings/zient-settings"
 
 
@@ -185,6 +187,16 @@ class TheDisplays(unittest.TestCase):
                          [(1920, 1080), (1280, 800)])
         self.assertEqual(screen["modes"][0]["rates"], [60, 50])
 
+    def test_a_screen_with_no_reported_mode_says_so_instead_of_guessing(self):
+        state = a_state()
+        # The compositor listed the monitor but named no mode for it.
+        monitors = state[1]
+        logical = [tuple(list(entry[:5]) + [[(monitors[0][0][0], "", {})]])
+                   for entry in state[2]]
+        screens = self.module.displays(FakeProxy((state[0], monitors, logical, state[3])))
+        self.assertIsNone(screens[0]["current"])
+        self.assertIn("not listed", self.module.summarise(screens))
+
     def test_the_summary_names_the_screen_and_what_it_is_set_to(self):
         screens = self.module.displays(FakeProxy(a_state()))
         self.assertIn("Virtual-1", self.module.summarise(screens))
@@ -201,10 +213,61 @@ class TheDisplays(unittest.TestCase):
         self.assertEqual(logical[0][5][0][1], "1280x800@60")
 
 
+class TheSound(unittest.TestCase):
+    def setUp(self):
+        self.module = load_module("zientsound", SOUND)
+
+    def test_a_volume_is_the_average_of_its_channels(self):
+        self.assertEqual(self.module.percent_of(
+            {"front-left": {"value_percent": "40%"}, "front-right": {"value_percent": "60%"}}),
+            50)
+        self.assertEqual(self.module.percent_of({}), 0)
+
+    def test_the_default_device_is_marked_and_a_monitor_is_not_a_microphone(self):
+        listed = {
+            ("sinks",): [{"name": "alsa.out", "description": "Speakers",
+                          "volume": {"a": {"value_percent": "55%"}}, "mute": False},
+                         {"name": "hdmi.out", "description": "Screen",
+                          "volume": {}, "mute": True}],
+            ("sources",): [{"name": "alsa.in", "description": "Microphone",
+                            "volume": {"a": {"value_percent": "30%"}}, "mute": False},
+                           {"name": "alsa.out.monitor", "description": "Monitor of Speakers",
+                            "monitor_of_sink": "0", "volume": {}, "mute": False}],
+        }
+        info = {"default_sink_name": "alsa.out", "default_source_name": "alsa.in"}
+        self.module._json = lambda *args: (
+            info if args[:2] == ("--format=json", "info")
+            else listed.get((args[2],), []))
+        outputs, inputs = self.module.devices()
+        self.assertEqual([device["name"] for device in outputs], ["alsa.out", "hdmi.out"])
+        self.assertTrue(outputs[0]["default"])
+        self.assertFalse(outputs[1]["default"])
+        self.assertEqual(outputs[0]["volume"], 55)
+        self.assertEqual([device["name"] for device in inputs], ["alsa.in"])
+
+    def test_a_volume_is_set_on_the_device_that_was_chosen(self):
+        sent = []
+        self.module._ok = lambda *args: sent.append(args) or True
+        self.module.set_volume("sinks", "alsa.out", 42)
+        self.assertEqual(sent, [("set-sink-volume", "alsa.out", "42%")])
+        self.module.set_mute("sources", "alsa.in", True)
+        self.assertEqual(sent[1], ("set-source-mute", "alsa.in", "1"))
+        self.module.set_default("sinks", "hdmi.out")
+        self.assertEqual(sent[2], ("set-default-sink", "hdmi.out"))
+
+    def test_a_device_nobody_chose_reads_as_one_line(self):
+        self.assertEqual(self.module.describe(None), "none")
+        self.assertEqual(self.module.describe({"description": "Speakers", "mute": True,
+                                               "volume": 40}), "Speakers (muted)")
+        self.assertEqual(self.module.describe({"description": "Speakers", "mute": False,
+                                               "volume": 40}), "Speakers (40%)")
+
+
 class ThePaneList(unittest.TestCase):
     def test_only_panes_that_work_are_listed(self):
         keys = [key for key, _title in zs.PANES]
         self.assertIn("wifi", keys)
+        self.assertIn("sound", keys)
         # The reference's rows for things this image does not have are not here,
         # and neither is a pane that would open empty.
         titles = " ".join(zs.pane_titles()).lower()
@@ -221,6 +284,48 @@ class ThePaneList(unittest.TestCase):
         source = WINDOW.read_text(encoding="utf-8")
         for key, _title in zs.PANES:
             self.assertIn('add_named(self.%s_pane()' % key, source)
+
+
+class TheDesktopEntry(unittest.TestCase):
+    """An entry whose command does not exist opens nothing.
+
+    Run 391's bar showed io.zient.Settings instead of Settings because the
+    entry said Exec=zient-settings and no such command was installed: the app
+    lives under /usr/lib, and the build's table of /usr/bin links never named
+    it. This checks every entry the same way, so the next one cannot slip in.
+    """
+
+    def entries(self):
+        return sorted((ROOT / "mkosi.extra/usr/share/applications").glob("io.zient.*.desktop"))
+
+    def links(self):
+        text = (ROOT / "mkosi.postinst.chroot").read_text(encoding="utf-8")
+        return set(re.findall(r'"([a-z0-9-]+):(/usr/lib/[^"]+)"', text))
+
+    def test_every_entry_names_a_command_that_exists(self):
+        linked = dict(self.links())
+        for entry in self.entries():
+            text = entry.read_text(encoding="utf-8")
+            match = re.search(r"(?m)^Exec=(\S+)", text)
+            self.assertIsNotNone(match, "%s has no Exec" % entry.name)
+            command = match.group(1)
+            if command.startswith("/"):
+                self.assertTrue((ROOT / "mkosi.extra" / command.lstrip("/")).exists(),
+                                "%s runs %s, which is not in the tree" % (entry.name, command))
+            else:
+                self.assertIn(command, linked,
+                              "%s runs %r, which no /usr/bin link provides" % (entry.name, command))
+                target = linked[command]
+                self.assertTrue((ROOT / "mkosi.extra" / target.lstrip("/")).exists(),
+                                "%s links %s, which is not in the tree" % (entry.name, target))
+
+    def test_the_settings_entry_opens_the_settings_app(self):
+        entry = ROOT / "mkosi.extra/usr/share/applications/io.zient.Settings.desktop"
+        text = entry.read_text(encoding="utf-8")
+        self.assertIn("Exec=/usr/lib/zient/settings/zient-settings", text)
+        # The window's own class is the application id, which is how the bar
+        # finds this entry; a class line in the file is not what it reads.
+        self.assertNotIn("StartupWMClass", text)
 
 
 class TheWindow(unittest.TestCase):

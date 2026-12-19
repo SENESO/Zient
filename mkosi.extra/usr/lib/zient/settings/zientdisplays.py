@@ -46,7 +46,12 @@ def _modes(monitor):
         key = (int(width), int(height))
         entry = seen.setdefault(key, {"mode_id": mode_id, "rates": set(), "preferred": False})
         entry["rates"].add(round(float(refresh)))
-        if mode[4]:
+        # The mode tuple is (id, width, height, refresh, preferred_scale,
+        # supported_scales, properties): mode[4] is a scale, not a flag, so
+        # reading it as "preferred" marked every mode. The flag is in the
+        # properties, under the name mutter gives it.
+        properties = mode[6] if len(mode) > 6 and isinstance(mode[6], dict) else {}
+        if properties.get("is-preferred"):
             entry["preferred"] = True
     choices = []
     for (width, height), entry in seen.items():
@@ -86,6 +91,10 @@ def displays(proxy=None):
             "name": product or connector,
             "modes": choices,
             "current": current,
+            # The id mutter reported, kept even when it is not in the list: a
+            # pane that shows the biggest mode instead of the current one is
+            # showing a number the machine is not in.
+            "current_mode_id": current_mode,
             "scale": scale if scale is not None else 1.0,
             "primary": primary,
             "scales": [float(value) for value in monitor[2].get("supported-scales", [1.0])]
@@ -137,6 +146,11 @@ def summarise(found):
         sentence = screen["name"]
         if screen["current"] is not None:
             sentence += " — " + describe(screen["current"])
+        else:
+            # The raw id, so a trace says what the compositor answered even
+            # when that answer is not one of the modes it listed.
+            sentence += " — current mode not listed (%s)" % (
+                screen.get("current_mode_id") or "not reported")
         if screen["scale"] and screen["scale"] != 1.0:
             sentence += " at %d%%" % round(screen["scale"] * 100)
         parts.append(sentence)

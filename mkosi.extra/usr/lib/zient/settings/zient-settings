@@ -43,6 +43,18 @@ def _print_state():
     print("other: %s" % ", ".join(name for name, _s, _c in zientsettings.other_networks()))
     account = zientsettings.account()
     print("account: %s (%s)" % (account["name"], account["detail"]))
+    # The sound devices, so a run's trace says what the pane had to draw even
+    # when the frame is unreadable.
+    try:
+        import zientdisplays
+        print("displays: %s" % zientdisplays.summarise(zientdisplays.displays()))
+    except Exception as error:  # noqa: BLE001 - a print must not fail a build
+        print("displays: unreadable (%s)" % error)
+    try:
+        import zientsound
+        print("sound: %s" % zientsound.summarise(*zientsound.devices()))
+    except Exception as error:  # noqa: BLE001 - a print must not fail a build
+        print("sound: unreadable (%s)" % error)
     return 0
 
 
@@ -110,10 +122,20 @@ MONITOR_MARK = ('<rect x="5" y="6" width="18" height="12" rx="2" fill="none" '
                 '<path d="M11 21h6M14 18v3" stroke="#FFFFFF" stroke-width="1.8" '
                 'stroke-linecap="round"/>')
 
+SPEAKER_MARK = ('<path d="M4 9.5h3.2L11.6 5v10L7.2 10.5H4z" fill="#E6E7EA"/>'
+                '<path d="M14.2 8.4a4.6 4.6 0 0 1 0 5.2M16.4 6.4a7.6 7.6 0 0 1 0 9.2" '
+                'fill="none" stroke="#E6E7EA" stroke-width="1.5" '
+                'stroke-linecap="round"/>')
+
+SPEAKER_MUTED_MARK = ('<path d="M4 9.5h3.2L11.6 5v10L7.2 10.5H4z" fill="#9A9CA3"/>'
+                      '<path d="M14.4 9.4l4.4 4.4M18.8 9.4l-4.4 4.4" stroke="#9A9CA3" '
+                      'stroke-width="1.6" stroke-linecap="round"/>')
+
 PANE_TILES = {
     "wifi": (ACCENT, WIFI_MARK),
     "appearance": ("#5A5C63", APPEARANCE_MARK),
     "displays": ("#3D7BFF", MONITOR_MARK),
+    "sound": ("#D9564F", SPEAKER_MARK),
 }
 
 
@@ -139,6 +161,55 @@ def signal_texture(strength):
                     'fill="#E8E9EE" fill-opacity="%s"/>'
                     % (2 + index * 5, 14 - height, height, opacity))
     return svg_texture(18, 16, "".join(bars))
+
+
+def _inside_rounded(x, y, width, height, radius):
+    """Whether a point is inside a rounded rectangle, for the corner mask."""
+    nearest_x = min(max(x, radius), width - radius)
+    nearest_y = min(max(y, radius), height - radius)
+    return (x - nearest_x) ** 2 + (y - nearest_y) ** 2 <= radius * radius
+
+
+def round_corners(pixbuf, radius):
+    """Clear what falls outside a rounded rectangle, four samples per pixel.
+
+    Gtk.Image draws its pixbuf as it is, so a CSS border-radius does nothing to
+    it. The corners are cut here instead, in the pixbuf's own alpha.
+    """
+    radius = max(0, min(radius, pixbuf.get_width() // 2, pixbuf.get_height() // 2))
+    width, height = pixbuf.get_width(), pixbuf.get_height()
+    stride = pixbuf.get_rowstride()
+    data = bytearray(pixbuf.get_pixels())
+    for y in range(height):
+        for x in range(width):
+            covered = 0
+            for sample_x in (0.25, 0.75):
+                for sample_y in (0.25, 0.75):
+                    if _inside_rounded(x + sample_x, y + sample_y, width, height, radius):
+                        covered += 1
+            if covered < 4:
+                data[y * stride + x * 4 + 3] = covered * 63
+    return GdkPixbuf.Pixbuf.new_from_bytes(
+        GLib.Bytes.new(bytes(data)), pixbuf.get_colorspace(), True, 8,
+        width, height, stride)
+
+
+def wallpaper_thumbnail(path, width=100, height=60, radius=6):
+    """The wallpaper at the size the row shows it: filled, not squashed."""
+    try:
+        _format, source_width, source_height = GdkPixbuf.Pixbuf.get_file_info(path)
+        if source_width <= 0 or source_height <= 0:
+            return None
+        scale = max(width / source_width, height / source_height)
+        scaled = GdkPixbuf.Pixbuf.new_from_file_at_scale(
+            path, max(width, round(source_width * scale)),
+            max(height, round(source_height * scale)), False)
+        left = max(0, (scaled.get_width() - width) // 2)
+        top = max(0, (scaled.get_height() - height) // 2)
+        cropped = scaled.new_subpixbuf(left, top, width, height)
+        return round_corners(cropped.add_alpha(False, 0, 0, 0), radius)
+    except (GLib.Error, ValueError, TypeError):
+        return None
 
 
 def window_control_colours(path=TOKENS_PATH):
@@ -173,6 +244,7 @@ class Settings(Gtk.ApplicationWindow):
         self.panes.add_named(self.wifi_pane(), "wifi")
         self.panes.add_named(self.appearance_pane(), "appearance")
         self.panes.add_named(self.displays_pane(), "displays")
+        self.panes.add_named(self.sound_pane(), "sound")
         layout.append(self.panes)
         self.set_child(layout)
         self._install_css()
@@ -491,23 +563,32 @@ class Settings(Gtk.ApplicationWindow):
         body.append(accent_card)
 
         wallpaper_card = self.card()
+        # 12 rather than the 8 a text row uses: a 60-pixel thumbnail needs the
+        # same optical inset from the card's edge as a line of text does, and
+        # 8 leaves it sitting 4 pixels closer than the rows above it.
         wallpaper_row = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=12)
-        wallpaper_row.set_margin_top(8)
-        wallpaper_row.set_margin_bottom(8)
+        wallpaper_row.set_margin_top(12)
+        wallpaper_row.set_margin_bottom(12)
         wallpaper_row.set_margin_start(10)
         wallpaper_row.set_margin_end(10)
         picture = zientsettings.wallpaper()
-        # Gtk.Picture, not Gtk.Image: an image asked for a 100x60 box keeps its
-        # own size and leaves a sliver, which is what run 391's frame shows. A
-        # picture fills the box it is given.
-        preview = Gtk.Picture()
+        # A thumbnail cut to 100 by 60, not a widget asked to shrink into a box.
+        # Gtk.Image ignores the request and shows a sliver (run 391); Gtk.Picture
+        # fills the box but takes the picture's own width as its natural size and
+        # swallowed the whole card (run 393). A pixbuf at the exact size has
+        # nothing to negotiate.
+        thumbnail = None
+        if picture and Path(picture).suffix.lower() in (".png", ".jpg", ".jpeg", ".webp"):
+            thumbnail = wallpaper_thumbnail(picture)
+        if thumbnail is not None:
+            preview = Gtk.Image.new_from_pixbuf(thumbnail)
+        else:
+            preview = Gtk.Image()
         preview.add_css_class("zient-settings-wallpaper")
         preview.set_size_request(100, 60)
-        preview.set_can_shrink(True)
-        preview.set_content_fit(Gtk.ContentFit.COVER)
-        if picture and Path(picture).suffix.lower() in (".png", ".jpg", ".jpeg", ".webp"):
-            preview.set_filename(picture)
-        wallpaper_row.append(preview)
+        preview.set_valign(Gtk.Align.CENTER)
+        # The label first, so it sits on the same x as every other row label in
+        # the window; the thumbnail and the button follow at the right edge.
         text = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2)
         title = Gtk.Label(label=_("Wallpaper"), xalign=0)
         title.add_css_class("zient-settings-card-title")
@@ -518,8 +599,10 @@ class Settings(Gtk.ApplicationWindow):
             text.append(name)
         text.set_hexpand(True)
         wallpaper_row.append(text)
+        wallpaper_row.append(preview)
         choose = Gtk.Button(label=_("Choose…"))
         choose.add_css_class("zient-settings-quiet")
+        choose.set_valign(Gtk.Align.CENTER)
         choose.connect("clicked", self.on_choose_wallpaper)
         wallpaper_row.append(choose)
         wallpaper_card.append(wallpaper_row)
@@ -571,10 +654,14 @@ class Settings(Gtk.ApplicationWindow):
                 drop = Gtk.DropDown.new_from_strings(
                     [zientdisplays.describe(choice) for choice in choices])
                 drop.add_css_class("zient-settings-dropdown")
-                current_index = 0
+                current_index = Gtk.INVALID_LIST_POSITION
                 for index, choice in enumerate(choices):
                     if screen["current"] and choice["mode_id"] == screen["current"]["mode_id"]:
                         current_index = index
+                # Nothing selected when the compositor did not report a mode it
+                # also listed. Selecting the first entry would print a
+                # resolution the machine is not in, on the one row a person
+                # reads to find out what it is in.
                 drop.set_selected(current_index)
                 drop.connect("notify::selected", self.on_resolution, screen["connector"], choices)
                 resolution_row.append(drop)
@@ -582,6 +669,13 @@ class Settings(Gtk.ApplicationWindow):
                 resolution_row.append(Gtk.Label(label=_("Not offered")))
             card.append(Gtk.Separator(orientation=Gtk.Orientation.HORIZONTAL))
             card.append(resolution_row)
+            if screen["current"] is None and choices:
+                note = self.empty_note(
+                    _("The compositor did not report the current mode."))
+                note.set_margin_start(10)
+                note.set_margin_end(10)
+                note.set_margin_bottom(8)
+                card.append(note)
 
             if screen["scales"] and len(screen["scales"]) > 1:
                 scale_row = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=10)
@@ -629,6 +723,123 @@ class Settings(Gtk.ApplicationWindow):
             self.toast(_("That did not work: %s") % error)
             return
         GLib.idle_add(lambda: (self.rebuild("displays"), False)[1])
+
+    def sound_pane(self):
+        """Sound: the devices the session is using, and the volume it plays at."""
+        page, body = self.pane(_("Sound"))
+        try:
+            import zientsound
+            outputs, inputs = zientsound.devices()
+        except Exception as error:  # noqa: BLE001 - a pane must not crash the window
+            body.append(self.empty_note(
+                _("The sound settings could not be read: %s") % error))
+            return page
+        if not outputs and not inputs:
+            body.append(self.empty_note(_("No sound devices are connected.")))
+            return page
+
+        for kind, title, devices in (("sinks", _("Output"), outputs),
+                                     ("sources", _("Input"), inputs)):
+            if not devices:
+                continue
+            body.append(self.section(title))
+            card = self.card()
+            chosen = next((device for device in devices if device["default"]), devices[0])
+            for device in devices:
+                card.append(self.sound_row(kind, device))
+            card.append(Gtk.Separator(orientation=Gtk.Orientation.HORIZONTAL))
+            card.append(self.volume_row(kind, chosen))
+            body.append(card)
+        return page
+
+    def sound_row(self, kind, device):
+        """One device: its name, and a tick when the session is using it."""
+        row = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=8)
+        row.add_css_class("zient-settings-row")
+        row.set_margin_start(10)
+        row.set_margin_end(10)
+        if device["default"]:
+            check = Gtk.Image.new_from_paintable(svg_texture(20, 20, CHECK_MARK))
+            check.set_pixel_size(16)
+            row.append(check)
+        else:
+            spacer = Gtk.Box()
+            spacer.set_size_request(16, -1)
+            row.append(spacer)
+        label = Gtk.Label(label=device["description"], xalign=0)
+        label.add_css_class("zient-settings-row-label")
+        label.set_hexpand(True)
+        row.append(label)
+        click = Gtk.GestureClick()
+        click.connect("released", self.on_sound_device, kind, device)
+        row.add_controller(click)
+        return row
+
+    def volume_row(self, kind, device):
+        """The chosen device's volume, and a speaker that mutes it."""
+        row = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=10)
+        row.set_margin_top(8)
+        row.set_margin_bottom(8)
+        row.set_margin_start(10)
+        row.set_margin_end(10)
+
+        mute = Gtk.ToggleButton()
+        mute.add_css_class("zient-settings-mute")
+        mute.set_active(not device["mute"])
+        mute.set_tooltip_text(_("Mute"))
+        mark = SPEAKER_MUTED_MARK if device["mute"] else SPEAKER_MARK
+        glyph = Gtk.Image.new_from_paintable(svg_texture(24, 20, mark))
+        glyph.set_pixel_size(20)
+        mute.set_child(glyph)
+        mute.connect("toggled", self.on_sound_mute, kind, device)
+        row.append(mute)
+
+        scale = Gtk.Scale.new_with_range(Gtk.Orientation.HORIZONTAL, 0, 100, 5)
+        scale.add_css_class("zient-settings-scale")
+        scale.set_value(device["volume"])
+        scale.set_draw_value(False)
+        scale.set_hexpand(True)
+        scale.set_sensitive(not device["mute"])
+        scale.connect("value-changed", self.on_sound_volume, kind, device)
+        row.append(scale)
+        return row
+
+    def on_sound_device(self, _gesture, _n_press, _x, _y, kind, device):
+        try:
+            import zientsound
+            zientsound.set_default(kind, device["name"])
+        except Exception as error:  # noqa: BLE001
+            self.toast(_("That did not work: %s") % error)
+            return
+        GLib.idle_add(lambda: (self.reload(), False)[1])
+
+    def on_sound_mute(self, button, kind, device):
+        muted = not button.get_active()
+        try:
+            import zientsound
+            zientsound.set_mute(kind, device["name"], muted)
+        except Exception as error:  # noqa: BLE001
+            self.toast(_("That did not work: %s") % error)
+            return
+        GLib.idle_add(lambda: (self.reload(), False)[1])
+
+    def on_sound_volume(self, scale, kind, device):
+        # A slider emits on every pixel of a drag, and each step here is a
+        # process. The last value within a fifth of a second is the one sent.
+        if getattr(self, "_volume_timer", None):
+            GLib.source_remove(self._volume_timer)
+        value = round(scale.get_value())
+        self._volume_timer = GLib.timeout_add(
+            200, self._send_volume, kind, device["name"], value)
+
+    def _send_volume(self, kind, name, value):
+        self._volume_timer = None
+        try:
+            import zientsound
+            zientsound.set_volume(kind, name, value)
+        except Exception as error:  # noqa: BLE001
+            self.toast(_("That did not work: %s") % error)
+        return False
 
     def toast(self, message):
         label = Gtk.Label(label=message, xalign=0)
@@ -740,7 +951,7 @@ class Settings(Gtk.ApplicationWindow):
 
     def rebuild(self, key):
         builders = {"wifi": self.wifi_pane, "appearance": self.appearance_pane,
-                    "displays": self.displays_pane}
+                    "displays": self.displays_pane, "sound": self.sound_pane}
         builder = builders.get(key)
         if builder is None:
             return
@@ -764,6 +975,11 @@ class Settings(Gtk.ApplicationWindow):
                 min-width: 12px; min-height: 12px; padding: 0; margin: 0;
                 border: none; border-radius: 6px; background: none; box-shadow: none;
             }
+            .zient-settings-mute {
+                background: none; border: none; box-shadow: none;
+                min-width: 24px; min-height: 24px; padding: 0;
+            }
+            .zient-settings-scale trough { min-height: 4px; border-radius: 2px; }
             .zient-settings-search {
                 min-height: 28px; border-radius: 8px; padding: 0 8px;
                 background-color: rgba(255, 255, 255, 0.08);

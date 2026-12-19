@@ -637,6 +637,15 @@ export default class ZientMenubarExtension extends Extension {
         const applicationId = window?.get_gtk_application_id?.();
         if (applicationId)
             candidates.push(applicationId);
+        // The window's own class is the application id a Wayland client
+        // reports, and it is the only one of the three that is always there:
+        // get_gtk_application_id() is set from an X11 property GTK never sends
+        // on Wayland, and a window-backed app has no id at all. Without this
+        // the entry was never looked up, and the bar showed
+        // "io.zient.Settings" over a window whose entry says "Settings".
+        const windowClass = window?.get_wm_class?.();
+        if (windowClass && !candidates.includes(windowClass))
+            candidates.push(windowClass);
         for (const candidate of candidates) {
             const info = Gio.DesktopAppInfo.new(`${candidate}.desktop`);
             if (info)
