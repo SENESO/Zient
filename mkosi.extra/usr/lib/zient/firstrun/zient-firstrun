@@ -441,6 +441,9 @@ class Wizard(Gtk.ApplicationWindow):
         except OSError:
             pass
 
+        # Which control takes the focus on each page, by page name. Focus is
+        # given when a page actually reaches the screen; see _focus_page.
+        self._focus_targets = {}
         self.stack = Gtk.Stack()
         self.stack.set_transition_type(Gtk.StackTransitionType.SLIDE_LEFT)
         self.stack.add_named(self.page_language(), "language")
@@ -449,6 +452,44 @@ class Wizard(Gtk.ApplicationWindow):
         self.stack.add_named(self.page_network(), "network")
         self.stack.add_named(self.page_hardware(), "hardware")
         self.set_child(self.stack)
+        # A page becomes able to take focus when the stack switches to it, not
+        # when it was built. The grab used to run from an idle callback during
+        # construction, while the page was still a hidden stack child, and a
+        # hidden child refuses focus - so :focus never matched and the ring
+        # around the arrow was never drawn in any run.
+        self.stack.connect(
+            "notify::visible-child",
+            lambda *_args: self._focus_page(self.stack.get_visible_child_name()))
+
+    def _focus_page(self, name):
+        """Give the keyboard focus to the page's own action, once it is mapped."""
+        target = self._focus_targets.get(name)
+        if target is None or not target.get_mapped():
+            return
+        target.grab_focus()
+        # The run has to be able to read the answer rather than infer it: a ring
+        # that is not drawn looks the same whether focus never arrived or
+        # arrived and the rule never matched.
+        line = "page=%s mapped=%s focus=%s" % (
+            name, target.get_mapped(), target.has_focus())
+        print("ZIENT-FOCUS %s" % line, flush=True)
+        try:
+            with open(os.path.join(os.environ.get("ZIENT_SHARE", "/run/zient-share"),
+                                   "focus.txt"), "a", encoding="utf-8") as fh:
+                fh.write("pid=%d %s\n" % (os.getpid(), line))
+        except OSError:
+            pass
+
+    def _focus_on_map(self, name, widget):
+        """Register the control that takes focus on this page.
+
+        Both moments are needed: the first page is already the visible child
+        when it is built, so no switch will announce it, and a later page is
+        not mapped yet at the moment the switch does.
+        """
+        self._focus_targets[name] = widget
+        widget.connect("map", lambda _target: (self._focus_page(name), False)[1])
+        return widget
 
     def _restore_size(self):
         self.set_default_size(640, 560)
@@ -636,6 +677,7 @@ class Wizard(Gtk.ApplicationWindow):
         arrow.set_margin_end(22)
         arrow.set_margin_bottom(18)
         arrow.connect("clicked", lambda _b: self.stack.set_visible_child_name("region"))
+        self._focus_on_map("language", arrow)
         page.append(arrow)
         return page
 
@@ -714,10 +756,7 @@ class Wizard(Gtk.ApplicationWindow):
         # a focused row exactly like a chosen one, so the screen said
         # "Afghanistan" while the state said nothing.
         arrow.set_focus_on_click(True)
-        # Focus starts on the list, not on the arrow: from the arrow a Tab wraps
-        # backwards into a list the person has already passed, and no row is lit
-        # until one is chosen.
-        GLib.idle_add(lambda: (arrow.grab_focus(), False)[1])
+        self._focus_on_map("region", arrow)
         page.append(arrow)
         return page
 
@@ -788,7 +827,7 @@ class Wizard(Gtk.ApplicationWindow):
         arrow.set_margin_end(22)
         arrow.set_margin_bottom(18)
         arrow.connect("clicked", lambda _b: self.stack.set_visible_child_name("network"))
-        GLib.idle_add(lambda: (arrow.grab_focus(), False)[1])
+        self._focus_on_map("languages", arrow)
         page.append(arrow)
         return page
 

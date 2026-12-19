@@ -31,6 +31,12 @@ session facts
 windows-at-login
 raise-wizard
 shot 1-firstrun.png
+click-region-arrow
+region-step
+tab-region
+region-step-tabbed
+click-languages-arrow
+languages-step
 quit-wizard
 shot 2-desktop.png
 apps-view-window

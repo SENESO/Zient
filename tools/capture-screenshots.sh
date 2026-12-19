@@ -485,6 +485,16 @@ while [ "$SECONDS" -lt "$deadline" ]; do
                             *) say "FAILED: no arrow position to click (the guest wrote '${centre:-nothing}')" ;;
                         esac
                         ;;
+                    click-languages-arrow*)
+                        centre=$(cat "$SHARE/languages-arrow.txt" 2>/dev/null || true)
+                        case "${centre:-}" in
+                            [0-9]*" "[0-9]*)
+                                say "advancing the wizard to its third step at $centre"
+                                pointer_move $centre "the wizard's arrow" && { pointer_click >/dev/null; sleep 2; }
+                                ;;
+                            *) say "FAILED: no arrow position to click for the languages step (the guest wrote '${centre:-nothing}')" ;;
+                        esac
+                        ;;
                     click-login*)
                         centre=$(cat "$SHARE/login-window-centre.txt" 2>/dev/null || true)
                         case "${centre:-}" in

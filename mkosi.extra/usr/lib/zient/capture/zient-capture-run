@@ -563,6 +563,23 @@ sleep 1
 stage "region-step-tabbed"
 wait_host_ack region-step-tabbed 15 || true
 
+# The third step, which no run has ever photographed: the sequence stopped on
+# the country list, so the page that names the written and spoken languages had
+# no frame at all. The arrow sits in the same place on every page of this
+# design - 22px from the window's right edge, 18px from its bottom, 38px across
+# - so the same computed centre advances it a second time.
+if [ -n "${login_geometry:-}" ]; then
+    printf '%s\n' "$(printf '%s\n' "$login_geometry" \
+        | awk '{printf "%d %d", $1 + $3 - 41, $2 + $4 - 37}')" > "$SHARE/languages-arrow.txt"
+else
+    printf 'none\n' > "$SHARE/languages-arrow.txt"
+fi
+stage "click-languages-arrow"
+wait_host_ack click-languages-arrow 20 || true
+sleep 2
+stage "languages-step"
+wait_host_ack languages-step 15 || true
+
 stage "quit-wizard"
 timeout 10 gdbus call --session --dest io.zient.FirstRun --object-path /io/zient/FirstRun \
     --method org.gtk.Actions.Activate quit '[]' '{}' 2>>"$SHARE/trace.txt"
