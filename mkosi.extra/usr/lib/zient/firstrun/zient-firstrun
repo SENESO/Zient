@@ -245,6 +245,11 @@ class Wizard(Gtk.ApplicationWindow):
         def reassert_frame(widget, clock):
             if not painted["reported"] and painted["mapped_at"] is not None:
                 painted["reported"] = True
+                # The first frame is the first moment the window is certainly
+                # able to hold the keyboard: the grab that ran at map time was
+                # answered with focus=False because the compositor had not
+                # activated the window yet.
+                self._focus_page(self.stack.get_visible_child_name())
                 elapsed = round((time.monotonic() - painted["mapped_at"]) * 1000)
                 print("ZIENT-PAINT map-to-frame=%dms" % elapsed, flush=True)
                 # Into the capture's share as well as the journal: the journal
@@ -441,9 +446,11 @@ class Wizard(Gtk.ApplicationWindow):
         except OSError:
             pass
 
-        # Which control takes the focus on each page, by page name. Focus is
-        # given when a page actually reaches the screen; see _focus_page.
+        # Which control takes the focus on each page, by page name, and which
+        # pages have actually taken it. Focus is given when a page reaches the
+        # screen; see _focus_page.
         self._focus_targets = {}
+        self._focus_settled = set()
         self.stack = Gtk.Stack()
         self.stack.set_transition_type(Gtk.StackTransitionType.SLIDE_LEFT)
         self.stack.add_named(self.page_language(), "language")
@@ -457,21 +464,42 @@ class Wizard(Gtk.ApplicationWindow):
         # construction, while the page was still a hidden stack child, and a
         # hidden child refuses focus - so :focus never matched and the ring
         # around the arrow was never drawn in any run.
-        self.stack.connect(
-            "notify::visible-child",
-            lambda *_args: self._focus_page(self.stack.get_visible_child_name()))
+        self.stack.connect("notify::visible-child", self._on_page_shown)
+        # The window is mapped before the compositor gives it the keyboard, and
+        # a widget in a window without keyboard focus cannot take it: the first
+        # page's grab in run 383 was answered with focus=False. So the same grab
+        # is tried again once the window has drawn its first frame, and once it
+        # is told it is active.
+        self.connect("notify::is-active", self._on_active)
+
+    def _on_page_shown(self, _stack, _property):
+        name = self.stack.get_visible_child_name()
+        # A page that is being shown again gets its focus back, the way a
+        # reference setup assistant returns to the control it was on.
+        self._focus_settled.discard(name)
+        self._focus_page(name)
+
+    def _on_active(self, window, _property):
+        if window.get_property("is-active"):
+            self._focus_page(self.stack.get_visible_child_name())
 
     def _focus_page(self, name):
-        """Give the keyboard focus to the page's own action, once it is mapped."""
+        """Give the keyboard focus to the page's own action, once it is mapped.
+
+        Skipped for a page that has already taken focus, so returning to the
+        window does not pull the keyboard off whatever the person was on.
+        """
         target = self._focus_targets.get(name)
-        if target is None or not target.get_mapped():
+        if target is None or not target.get_mapped() or name in self._focus_settled:
             return
-        target.grab_focus()
+        grabbed = target.grab_focus()
+        if target.has_focus():
+            self._focus_settled.add(name)
         # The run has to be able to read the answer rather than infer it: a ring
         # that is not drawn looks the same whether focus never arrived or
         # arrived and the rule never matched.
-        line = "page=%s mapped=%s focus=%s" % (
-            name, target.get_mapped(), target.has_focus())
+        line = "page=%s mapped=%s grab=%s focus=%s" % (
+            name, target.get_mapped(), grabbed, target.has_focus())
         print("ZIENT-FOCUS %s" % line, flush=True)
         try:
             with open(os.path.join(os.environ.get("ZIENT_SHARE", "/run/zient-share"),

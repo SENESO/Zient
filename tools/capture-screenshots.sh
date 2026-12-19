@@ -489,6 +489,16 @@ while [ "$SECONDS" -lt "$deadline" ]; do
                         centre=$(cat "$SHARE/languages-arrow.txt" 2>/dev/null || true)
                         case "${centre:-}" in
                             [0-9]*" "[0-9]*)
+                                # The pointer is still sitting on the arrow from the
+                                # previous click, and a move to where the cursor
+                                # already is changes no pixel - run 383 refused this
+                                # click for exactly that reason and failed the run.
+                                # Move it clear first, so both moves can be proved.
+                                arrow_x=${centre%% *}
+                                arrow_y=${centre##* }
+                                say "stepping the pointer clear of the arrow before the second click"
+                                pointer_move $(( arrow_x - 120 )) $(( arrow_y - 90 )) \
+                                    "a point clear of the arrow" || true
                                 say "advancing the wizard to its third step at $centre"
                                 pointer_move $centre "the wizard's arrow" && { pointer_click >/dev/null; sleep 2; }
                                 ;;
