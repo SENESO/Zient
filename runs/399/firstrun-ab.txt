@@ -1,0 +1,401 @@
++ context_label=normal-login
++ context_pid=3059
++ date -u +%FT%TZ
++ printf == %s utc=%s pid=%s\n normal-login 2026-12-19T10:36:20Z 3059
+== normal-login utc=2026-12-19T10:36:20Z pid=3059
++ ps -p 3059 -o pid=,ppid=,uid=,user=,sid=,tty=
+   3059     983  1000 zient       3059 ?
++ grep ^Groups: /proc/3059/status
+Groups:	27 29 44 46 990 994 1000 
++ printf %s:  sessionid
+sessionid: + cat /proc/3059/sessionid
+2+ printf %s:  cgroup
+cgroup: + cat /proc/3059/cgroup
+0::/user.slice/user-1000.slice/user@1000.service/app.slice/zient-first-run.service
++ [ -r /proc/3059/environ ]
++ tr \0+ +  \n
+grep -Esort ^(WAYLAND_DISPLAY|DISPLAY|DBUS_SESSION_BUS_ADDRESS|XDG_RUNTIME_DIR|XDG_SESSION_ID|XDG_SESSION_TYPE|XDG_SEAT|GSK_RENDERER|GDK_BACKEND|LIBGL_ALWAYS_SOFTWARE|MESA_LOADER_DRIVER_OVERRIDE)=
+
+DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/1000/bus
+DISPLAY=:0
+WAYLAND_DISPLAY=wayland-0
+XDG_RUNTIME_DIR=/run/user/1000
+XDG_SESSION_TYPE=wayland
++ drm_seen=no
++ fd_count=0
++ readlink /proc/3059/fd/0
++ context_target=/dev/null
++ fd_count=1
++ readlink /proc/3059/fd/1
++ context_target=socket:[38364]
++ fd_count=2
++ readlink /proc/3059/fd/10
++ context_target=socket:[38380]
++ fd_count=3
++ readlink /proc/3059/fd/11
++ context_target=anon_inode:[eventfd]
++ fd_count=4
++ readlink /proc/3059/fd/12
++ context_target=anon_inode:[eventpoll]
++ fd_count=5
++ readlink /proc/3059/fd/13
++ context_target=socket:[38381]
++ fd_count=6
++ readlink /proc/3059/fd/14
++ context_target=anon_inode:[eventfd]
++ fd_count=7
++ readlink /proc/3059/fd/15
++ context_target=anon_inode:[timerfd]
++ fd_count=8
++ readlink /proc/3059/fd/16
++ context_target=/home/zient/.local/share/gvfs-metadata/root
++ fd_count=9
++ readlink /proc/3059/fd/17
++ context_target=socket:[38407]
++ fd_count=10
++ readlink /proc/3059/fd/18
++ context_target=/home/zient/.local/share/gvfs-metadata/root-afc86a00.log
++ fd_count=11
++ readlink /proc/3059/fd/19
++ context_target=/dev/udmabuf
++ fd_count=12
++ readlink /proc/3059/fd/2
++ context_target=socket:[38364]
++ fd_count=13
++ readlink /proc/3059/fd/20
++ context_target=/memfd:lp_dma_buf (deleted)
++ fd_count=14
++ readlink /proc/3059/fd/21
++ context_target=/dmabuf:
++ fd_count=15
++ readlink /proc/3059/fd/22
++ context_target=pipe:[38410]
++ fd_count=16
++ readlink /proc/3059/fd/23
++ context_target=anon_inode:sync_file
++ fd_count=17
++ readlink /proc/3059/fd/24
++ context_target=pipe:[38411]
++ fd_count=18
++ readlink /proc/3059/fd/25
++ context_target=/memfd:allocation fd (deleted)
++ fd_count=19
++ readlink /proc/3059/fd/26
++ context_target=socket:[38450]
++ fd_count=20
++ readlink /proc/3059/fd/27
++ context_target=/memfd:mesa-shared (deleted)
++ fd_count=21
++ readlink /proc/3059/fd/28
++ context_target=/dev/udmabuf
++ fd_count=22
++ readlink /proc/3059/fd/29
++ context_target=/memfd:lp_dma_buf (deleted)
++ fd_count=23
++ readlink /proc/3059/fd/3
++ context_target=/usr/lib/x86_64-linux-gnu/libffi.so.8.2.0
++ fd_count=24
++ readlink /proc/3059/fd/30
++ context_target=/dmabuf:
++ fd_count=25
++ readlink /proc/3059/fd/31
++ context_target=anon_inode:sync_file
++ fd_count=26
++ readlink /proc/3059/fd/32
++ context_target=/memfd:allocation fd (deleted)
++ fd_count=27
++ readlink /proc/3059/fd/33
++ context_target=/memfd:lp_dma_buf (deleted)
++ fd_count=28
++ readlink /proc/3059/fd/34
++ context_target=/dmabuf:
++ fd_count=29
++ readlink /proc/3059/fd/35
++ context_target=/dmabuf:
++ fd_count=30
++ readlink /proc/3059/fd/36
++ context_target=/memfd:mesa-shared (deleted)
++ fd_count=31
++ readlink /proc/3059/fd/38
++ context_target=/dmabuf:
++ fd_count=32
++ readlink /proc/3059/fd/4
++ context_target=anon_inode:[eventfd]
++ fd_count=33
++ readlink /proc/3059/fd/40
++ context_target=/memfd:mesa-shared (deleted)
++ fd_count=34
++ readlink /proc/3059/fd/41
++ context_target=socket:[38458]
++ fd_count=35
++ readlink /proc/3059/fd/43
++ context_target=/memfd:mesa-shared (deleted)
++ fd_count=36
++ readlink /proc/3059/fd/5
++ context_target=anon_inode:[eventfd]
++ fd_count=37
++ readlink /proc/3059/fd/6
++ context_target=socket:[38373]
++ fd_count=38
++ readlink /proc/3059/fd/7
++ context_target=anon_inode:[eventfd]
++ fd_count=39
++ readlink /proc/3059/fd/8
++ context_target=socket:[38371]
++ fd_count=40
++ readlink /proc/3059/fd/9
++ context_target=socket:[38379]
++ fd_count=41
++ printf readable_fd_count=%s drm_fd_seen=%s\n 41 no
+readable_fd_count=41 drm_fd_seen=no
++ [ ! -f /run/zient-share/desktop-extra.done ]
++ [ -n 3059 ]
++ kill -0 3059
++ firstrun_bus_is_free
++ + timeout 3grep -qx gdbus call (false,)
+ --session --dest org.freedesktop.DBus --object-path /org/freedesktop/DBus --method org.freedesktop.DBus.NameHasOwner io.zient.FirstRun
++ [ -z 3059 ]
++ kill -0 3059
++ break
++ firstrun_bus_is_free
++ + timeout 3grep gdbus call -qx (false,) --session --dest
+ org.freedesktop.DBus --object-path /org/freedesktop/DBus --method org.freedesktop.DBus.NameHasOwner io.zient.FirstRun
++ [ -n 3059 ]
++ kill -0 3059
++ [ -s /run/zient-share/firstrun-self.png ]
++ mv /run/zient-share/firstrun-self.png /run/zient-share/firstrun-self-login.png
++ date -u +%FT%TZ
++ printf fresh-primary launch utc=%s bus_owner_before=none\n 2026-12-19T10:39:41Z
+fresh-primary launch utc=2026-12-19T10:39:41Z bus_owner_before=none
++ systemd-run --user --collect --unit=zient-capture-firstrun /usr/lib/zient/firstrun/zient-firstrun
+Running as unit: zient-capture-firstrun.service; invocation ID: 19d3d0bd36b84b16a9564fc4abfaad81
++ wait_for_bus io.zient.FirstRun 8
++ name=io.zient.FirstRun
++ limit=8
++ waited=0
++ [ 0 -lt 8 ]
++ + timeoutgrep 5 -q gdbus true call
+ --session --dest org.freedesktop.DBus --object-path /org/freedesktop/DBus --method org.freedesktop.DBus.NameHasOwner io.zient.FirstRun
++ sleep 1
++ waited=1
++ [ 1 -lt 8 ]
++ timeout+  5grep gdbus -q call true --session
+ --dest org.freedesktop.DBus --object-path /org/freedesktop/DBus --method org.freedesktop.DBus.NameHasOwner io.zient.FirstRun
++ printf bus %s after %ss io.zient.FirstRun 1
+bus io.zient.FirstRun after 1s+ return 0
++ firstrun_owner_pid
++ timeout+ sed 3 gdbus -n s/^(uint32 \([0-9][0-9]*\),)$/\1/p call --session
+ --dest org.freedesktop.DBus --object-path /org/freedesktop/DBus --method org.freedesktop.DBus.GetConnectionUnixProcessID io.zient.FirstRun
++ fresh_pid=3727
++ systemctl --user show zient-capture-firstrun.service -p MainPID --value
++ fresh_main=3727
++ printf fresh-primary bus_owner_pid=%s unit_MainPID=%s\n 3727 3727
+fresh-primary bus_owner_pid=3727 unit_MainPID=3727
++ [ -n 3727 ]
++ [ 3727 = 3727 ]
++ [ 3727 != 3059 ]
++ sleep 4
++ record_firstrun_context fresh-primary 3727
++ context_label=fresh-primary
++ context_pid=3727
++ date -u +%FT%TZ
++ printf == %s utc=%s pid=%s\n fresh-primary 2026-12-19T10:39:46Z 3727
+== fresh-primary utc=2026-12-19T10:39:46Z pid=3727
++ ps -p 3727 -o pid=,ppid=,uid=,user=,sid=,tty=
+   3727     983  1000 zient       3727 ?
++ grep ^Groups: /proc/3727/status
+Groups:	27 29 44 46 990 994 1000 
++ printf %s:  sessionid
+sessionid: + cat /proc/3727/sessionid
+2+ printf %s:  cgroup
+cgroup: + cat /proc/3727/cgroup
+0::/user.slice/user-1000.slice/user@1000.service/app.slice/zient-capture-firstrun.service
++ [ -r /proc/3727/environ ]
++ + + sorttr \0grep -E
+ \n
+ ^(WAYLAND_DISPLAY|DISPLAY|DBUS_SESSION_BUS_ADDRESS|XDG_RUNTIME_DIR|XDG_SESSION_ID|XDG_SESSION_TYPE|XDG_SEAT|GSK_RENDERER|GDK_BACKEND|LIBGL_ALWAYS_SOFTWARE|MESA_LOADER_DRIVER_OVERRIDE)=
+DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/1000/bus
+DISPLAY=:0
+WAYLAND_DISPLAY=wayland-0
+XDG_RUNTIME_DIR=/run/user/1000
+XDG_SESSION_TYPE=wayland
++ drm_seen=no
++ fd_count=0
++ readlink /proc/3727/fd/0
++ context_target=/dev/null
++ fd_count=1
++ readlink /proc/3727/fd/1
++ context_target=socket:[39359]
++ fd_count=2
++ readlink /proc/3727/fd/10
++ context_target=socket:[40337]
++ fd_count=3
++ readlink /proc/3727/fd/11
++ context_target=anon_inode:[eventfd]
++ fd_count=4
++ readlink /proc/3727/fd/12
++ context_target=anon_inode:[eventpoll]
++ fd_count=5
++ readlink /proc/3727/fd/13
++ context_target=socket:[40338]
++ fd_count=6
++ readlink /proc/3727/fd/14
++ context_target=anon_inode:[eventfd]
++ fd_count=7
++ readlink /proc/3727/fd/15
++ context_target=anon_inode:[timerfd]
++ fd_count=8
++ readlink /proc/3727/fd/16
++ context_target=/home/zient/.local/share/gvfs-metadata/root
++ fd_count=9
++ readlink /proc/3727/fd/17
++ context_target=socket:[40412]
++ fd_count=10
++ readlink /proc/3727/fd/18
++ context_target=/home/zient/.local/share/gvfs-metadata/root-ea257243.log
++ fd_count=11
++ readlink /proc/3727/fd/19
++ context_target=/dev/udmabuf
++ fd_count=12
++ readlink /proc/3727/fd/2
++ context_target=socket:[39359]
++ fd_count=13
++ readlink /proc/3727/fd/20
++ context_target=/memfd:lp_dma_buf (deleted)
++ fd_count=14
++ readlink /proc/3727/fd/21
++ context_target=/dmabuf:
++ fd_count=15
++ readlink /proc/3727/fd/22
++ context_target=pipe:[40415]
++ fd_count=16
++ readlink /proc/3727/fd/23
++ context_target=anon_inode:sync_file
++ fd_count=17
++ readlink /proc/3727/fd/24
++ context_target=pipe:[40416]
++ fd_count=18
++ readlink /proc/3727/fd/25
++ context_target=/memfd:allocation fd (deleted)
++ fd_count=19
++ readlink /proc/3727/fd/26
++ context_target=socket:[39404]
++ fd_count=20
++ readlink /proc/3727/fd/27
++ context_target=/memfd:mesa-shared (deleted)
++ fd_count=21
++ readlink /proc/3727/fd/28
++ context_target=/dev/udmabuf
++ fd_count=22
++ readlink /proc/3727/fd/29
++ context_target=/memfd:lp_dma_buf (deleted)
++ fd_count=23
++ readlink /proc/3727/fd/3
++ context_target=/usr/lib/x86_64-linux-gnu/libffi.so.8.2.0
++ fd_count=24
++ readlink /proc/3727/fd/30
++ context_target=/dmabuf:
++ fd_count=25
++ readlink /proc/3727/fd/31
++ context_target=anon_inode:sync_file
++ fd_count=26
++ readlink /proc/3727/fd/32
++ context_target=/memfd:allocation fd (deleted)
++ fd_count=27
++ readlink /proc/3727/fd/33
++ context_target=/memfd:lp_dma_buf (deleted)
++ fd_count=28
++ readlink /proc/3727/fd/34
++ context_target=/dmabuf:
++ fd_count=29
++ readlink /proc/3727/fd/35
++ context_target=/dmabuf:
++ fd_count=30
++ readlink /proc/3727/fd/36
++ context_target=/memfd:mesa-shared (deleted)
++ fd_count=31
++ readlink /proc/3727/fd/38
++ context_target=/dmabuf:
++ fd_count=32
++ readlink /proc/3727/fd/4
++ context_target=anon_inode:[eventfd]
++ fd_count=33
++ readlink /proc/3727/fd/40
++ context_target=/memfd:mesa-shared (deleted)
++ fd_count=34
++ readlink /proc/3727/fd/41
++ context_target=socket:[39412]
++ fd_count=35
++ readlink /proc/3727/fd/43
++ context_target=/memfd:mesa-shared (deleted)
++ fd_count=36
++ readlink /proc/3727/fd/5
++ context_target=anon_inode:[eventfd]
++ fd_count=37
++ readlink /proc/3727/fd/6
++ context_target=socket:[40333]
++ fd_count=38
++ readlink /proc/3727/fd/7
++ context_target=anon_inode:[eventfd]
++ fd_count=39
++ readlink /proc/3727/fd/8
++ context_target=socket:[40332]
++ fd_count=40
++ readlink /proc/3727/fd/9
++ context_target=socket:[40336]
++ fd_count=41
++ printf readable_fd_count=%s drm_fd_seen=%s\n 41 no
+readable_fd_count=41 drm_fd_seen=no
++ stage firstrun-fresh-primary
++ date -u +%H:%M:%S
++ printf %s %s\n 10:39:46 firstrun-fresh-primary
++ wait_host_ack firstrun-fresh-primary 12
++ acked=0
++ [ 0 -lt 12 ]
++ [ -f /run/zient-share/shot-firstrun-fresh-primary.done ]
++ sleep 1
++ acked=1
++ [ 1 -lt 12 ]
++ [ -f /run/zient-share/shot-firstrun-fresh-primary.done ]
++ sleep 1
++ acked=2
++ [ 2 -lt 12 ]
++ [ -f /run/zient-share/shot-firstrun-fresh-primary.done ]
++ sleep 1
++ acked=3
++ [ 3 -lt 12 ]
++ [ -f /run/zient-share/shot-firstrun-fresh-primary.done ]
++ sleep 1
++ acked=4
++ [ 4 -lt 12 ]
++ [ -f /run/zient-share/shot-firstrun-fresh-primary.done ]
++ sleep 1
++ acked=5
++ [ 5 -lt 12 ]
++ [ -f /run/zient-share/shot-firstrun-fresh-primary.done ]
++ sleep 1
++ acked=6
++ [ 6 -lt 12 ]
++ [ -f /run/zient-share/shot-firstrun-fresh-primary.done ]
++ sleep 1
++ acked=7
++ [ 7 -lt 12 ]
++ [ -f /run/zient-share/shot-firstrun-fresh-primary.done ]
++ sleep 1
++ acked=8
++ [ 8 -lt 12 ]
++ [ -f /run/zient-share/shot-firstrun-fresh-primary.done ]
++ sleep 1
++ acked=9
++ [ 9 -lt 12 ]
++ [ -f /run/zient-share/shot-firstrun-fresh-primary.done ]
++ sleep 1
++ acked=10
++ [ 10 -lt 12 ]
++ [ -f /run/zient-share/shot-firstrun-fresh-primary.done ]
++ sleep 1
++ acked=11
++ [ 11 -lt 12 ]
++ [ -f /run/zient-share/shot-firstrun-fresh-primary.done ]
++ return 0
++ timeout 5 systemctl --user stop zient-capture-firstrun.service

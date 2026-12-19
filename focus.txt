@@ -1,0 +1,14 @@
+pid=3059 page=language mapped=True grab=True focus=False
+pid=3059 page=language mapped=True grab=True focus=False
+pid=3059 page=language mapped=True grab=True focus=True
+pid=3059 page=region mapped=True grab=True focus=True
+pid=3059 page=region mapped=True grab=True focus=True
+pid=3059 page=languages mapped=True grab=True focus=True
+pid=3059 page=languages mapped=True grab=True focus=True
+pid=3059 page=network mapped=True grab=True focus=True
+pid=3059 page=network mapped=True grab=True focus=True
+pid=3059 page=hardware mapped=True grab=True focus=True
+pid=3059 page=hardware mapped=True grab=True focus=True
+pid=3727 page=language mapped=True grab=True focus=False
+pid=3727 page=language mapped=True grab=True focus=False
+pid=3727 page=language mapped=True grab=True focus=True

@@ -1,0 +1,42 @@
+pid=2876 argv=/usr/lib/zient/firstrun/zient-firstrun
+$ gnome-extensions list --enabled
+ding@rastersoft.com
+user-theme@gnome-shell-extensions.gcampax.github.com
+snapd-prompting@canonical.com
+ubuntu-dock@ubuntu.com
+ubuntu-appindicators@ubuntu.com
+blur-my-shell@aunetx
+unite@hardpixel.eu
+zient-status@zient
+web-search-provider@ubuntu.com
+tiling-assistant@ubuntu.com
+snapd-search-provider@canonical.com
+
+$ gnome-extensions info blur-my-shell@aunetx
+blur-my-shell@aunetx
+  Name: Blur my Shell
+  Description: Adds blur to GNOME Shell: the top panel, the dash and overview, menus and notifications, the lock screen, and the windows of your applications. Every blur is made of effects you can tune, from a simple blur to Liquid Glass.
+
+Please report bugs on GitHub instead of in the reviews, as reviews aren't checked for bug reports.
+  Path: /usr/share/gnome-shell/extensions/blur-my-shell@aunetx
+  URL: https://github.com/aunetx/blur-my-shell
+  Enabled: Yes
+  State: ACTIVE
+
+control close painted
+control minimize painted
+control maximize painted
+tokens=/usr/share/zient/theme/tokens.json exists=True
+ZIENT-HEADER headerbar[titlebar zient-header zient-wizard-header]
+ZIENT-HEADER   windowhandle[]
+ZIENT-HEADER     box[]
+ZIENT-HEADER       box[start horizontal]
+ZIENT-HEADER         box[horizontal zient-window-controls]
+ZIENT-HEADER           image[zient-wizard-light-close]
+ZIENT-HEADER           image[zient-wizard-light-minimize]
+ZIENT-HEADER           image[zient-wizard-light-maximize]
+ZIENT-HEADER       box[horizontal]
+ZIENT-HEADER       box[horizontal end]
+control close alloc=13x13 at=0,0 mapped=True
+control minimize alloc=13x13 at=19,0 mapped=True
+control maximize alloc=13x13 at=38,0 mapped=True

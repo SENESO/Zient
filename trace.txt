@@ -1,0 +1,1756 @@
++ cp /usr/lib/zient/capture/stage-order.txt /run/zient-share/stage-order.txt
++ stage start
++ date -u +%H:%M:%S
++ printf %s %s\n 10:35:54 start
++ waited=0
++ [ ! -S /run/user/1000/bus ]
++ [ 0 -lt 120 ]
++ sleep 2
++ waited=2
++ [ ! -S /run/user/1000/bus ]
++ [ -d /run/user/1000 ]
++ echo yes
++ [ -S /run/user/1000/bus ]
++ echo yes
++ stage session-runtime waited=2s dir=yes bus=yes
++ date -u +%H:%M:%S
++ printf %s %s\n 10:35:56 session-runtime waited=2s dir=yes bus=yes
++ stage session facts
++ date -u +%H:%M:%S
++ printf %s %s\n 10:36:07 session facts
++ grep -E ^AutomaticLogin /etc/gdm3/custom.conf
++ tr \n  
++ echo autologin: AutomaticLoginEnable=true AutomaticLogin=zient 
++ + loginctltr list-sessions \n --no-legend  
+
++ echo sessions: 1 1000 zient seat0 975 user    tty2 no - 2 1000 zient -     983 manager -    no - 
++ + loginctltr show-session \n none   -p
+ Type -p Active -p State -p Class
++ echo this session: 
++ gsettings get org.gnome.desktop.interface gtk-theme
++ echo gtk-theme: 'WhiteSur-Dark'
++ gsettings get org.gnome.desktop.interface icon-theme
++ echo icon-theme: 'Zient'
++ gsettings get org.gnome.desktop.interface cursor-theme
++ echo cursor-theme: 'Zient'
++ + lstr /usr/share/themes \n
+  
++ echo themes: Default Emacs MacTahoe-Dark WhiteSur-Dark WhiteSur-Light Yaru Yaru-dark 
++ + lstr /usr/share/icons \n
+  
++ echo icons: Adwaita Colloid-Dark Papirus Papirus-Dark Papirus-Light WhiteSur-cursors Zient cab_extract.png cab_view.png default gnome-logo-text-dark.svg gnome-logo-text.svg hicolor 
++ [ -e /usr/share/zient/reference ]
++ [ -L /usr/share/zient/reference ]
++ printf absent %s\n /usr/share/zient/reference
++ [ -e /usr/share/backgrounds/zient/mactahoe-day.jpeg ]
++ [ -L /usr/share/backgrounds/zient/mactahoe-day.jpeg ]
++ printf absent %s\n /usr/share/backgrounds/zient/mactahoe-day.jpeg
++ [ -e /usr/share/backgrounds/zient/mactahoe-night.jpeg ]
++ [ -L /usr/share/backgrounds/zient/mactahoe-night.jpeg ]
++ printf absent %s\n /usr/share/backgrounds/zient/mactahoe-night.jpeg
++ [ -e /usr/share/zient/vendor/mactahoe/MacTahoe-icons.tar.xz ]
++ [ -L /usr/share/zient/vendor/mactahoe/MacTahoe-icons.tar.xz ]
++ printf absent %s\n /usr/share/zient/vendor/mactahoe/MacTahoe-icons.tar.xz
++ [ -e /usr/share/zient/vendor/mactahoe/wine.svg ]
++ [ -L /usr/share/zient/vendor/mactahoe/wine.svg ]
++ printf absent %s\n /usr/share/zient/vendor/mactahoe/wine.svg
++ [ -e /usr/share/zient/vendor/whitesur/WhiteSur-icons.tar.xz ]
++ [ -L /usr/share/zient/vendor/whitesur/WhiteSur-icons.tar.xz ]
++ printf absent %s\n /usr/share/zient/vendor/whitesur/WhiteSur-icons.tar.xz
++ [ -e /usr/share/icons/MacTahoe ]
++ [ -L /usr/share/icons/MacTahoe ]
++ printf absent %s\n /usr/share/icons/MacTahoe
++ [ -e /usr/share/icons/MacTahoe-dark ]
++ [ -L /usr/share/icons/MacTahoe-dark ]
++ printf absent %s\n /usr/share/icons/MacTahoe-dark
++ [ -e /usr/share/icons/WhiteSur-dark ]
++ [ -L /usr/share/icons/WhiteSur-dark ]
++ printf absent %s\n /usr/share/icons/WhiteSur-dark
++ [ -e /usr/share/icons/WhiteSur-light ]
++ [ -L /usr/share/icons/WhiteSur-light ]
++ printf absent %s\n /usr/share/icons/WhiteSur-light
++ [ -r /run/zient-share/reference/finder-window.png ]
++ printf capture share supplies Finder reference\n
++ sha256sum /usr/share/icons/Zient/scalable/apps/winetricks.svg
++ echo == /etc/xdg/autostart/io.zient.FirstRun.desktop as the guest has it
++ cat /etc/xdg/autostart/io.zient.FirstRun.desktop
++ echo == gnome-session's own view
++ ls -l /etc/xdg/autostart/io.zient.FirstRun.desktop
++ pgrep -x gnome-shell
++ head -1
++ ps -o pid=,lstart= -p 1089
++ echo gnome-shell:    1089 Sat Dec 19 10:35:54 2026
++ + pgrephead -f -1 zient-firstrun
+
++ ps -o pid=,lstart= -p 1218
++ echo firstrun:    1218 Sat Dec 19 10:35:55 2026
++ + journalctlgrep -b -c -o GNOME Shell cat
+ --no-pager
++ echo shell starts this boot: 4
++ seq 1 60
++ timeout 10 gdbus call --session --dest org.gnome.Shell --object-path /org/gnome/Shell --method org.freedesktop.DBus.Peer.Ping
++ break
++ stage session-bus-ready
++ date -u +%H:%M:%S
++ printf %s %s\n 10:36:07 session-bus-ready
++ sleep 10
++ stage windows-at-login
++ date -u +%H:%M:%S
++ printf %s %s\n 10:36:17 windows-at-login
++ echo == at-login
++ windows
++ + + timeouttrhead 10 , -40 gdbus \n
+ call --session
+ --dest org.gnome.Shell.Introspect --object-path /org/gnome/Shell/Introspect --method org.gnome.Shell.Introspect.GetWindows
++ stage raise-wizard
++ date -u +%H:%M:%S
++ printf %s %s\n 10:36:17 raise-wizard
++ date -u +%Y-%m-%dT%H:%M:%SZ
++ printf raise-wizard utc=%s started_by_stage=none\n 2026-12-19T10:36:17Z
++ + psawk -eo 
+        $3 == "/usr/lib/zient/firstrun/zient-firstrun" ||
+        $4 == "/usr/lib/zient/firstrun/zient-firstrun" {
+            printf "wizard_alive_at_raise pid=%s ppid=%s\n", $1, $2
+            found=1
+        }
+        END { if (!found) print "wizard_alive_at_raise=none" }
+     pid=,ppid=,args=
+
++ pkill -f zient-store gui
++ nautilus --quit
++ true
++ pkill -f nautilus
++ sleep 3
++ firstrun_owner_pid
++ timeout+  3 gdbussed call --session -n s/^(uint32 \([0-9][0-9]*\),)$/\1/p --dest org.freedesktop.DBus
+ --object-path /org/freedesktop/DBus --method org.freedesktop.DBus.GetConnectionUnixProcessID io.zient.FirstRun
++ login_wizard_pid=3059
++ record_firstrun_context normal-login 3059
++ shot 1-firstrun.png
++ name=1-firstrun.png
++ geometry before 1-firstrun.png
++ when=before
++ name=1-firstrun.png
++ [ -f /run/zient-share/store-geometry.txt ]
++ date -u +%H:%M:%S
++ tail -1 /run/zient-share/store-geometry.txt
++ printf %s %s %s %s\n 10:36:20 1-firstrun.png before 10:36:05 pid 1259 drawn width 1078 height 568 maximized False scale 1
++ timeout 10 gdbus call --session --dest org.gnome.Shell.Screenshot --object-path /org/gnome/Shell/Screenshot --method org.gnome.Shell.Screenshot.Screenshot true false /run/zient-share/1-firstrun.png
+Error: GDBus.Error:org.freedesktop.DBus.Error.AccessDenied: Screenshot is not allowed
++ sleep 3
++ geometry after 1-firstrun.png
++ when=after
++ name=1-firstrun.png
++ [ -f /run/zient-share/store-geometry.txt ]
++ date -u +%H:%M:%S
++ tail -1 /run/zient-share/store-geometry.txt
++ printf %s %s %s %s\n 10:36:23 1-firstrun.png after 10:36:05 pid 1259 drawn width 1078 height 568 maximized False scale 1
++ stage MISSING 1-firstrun.png
++ date -u +%H:%M:%S
++ printf %s %s\n 10:36:23 MISSING 1-firstrun.png
++ return 1
++ wait_host_ack 1-firstrun.png 45
++ acked=0
++ [ 0 -lt 45 ]
++ [ -f /run/zient-share/shot-1-firstrun.png.done ]
++ sleep 1
++ acked=1
++ [ 1 -lt 45 ]
++ [ -f /run/zient-share/shot-1-firstrun.png.done ]
++ sleep 1
++ acked=2
++ [ 2 -lt 45 ]
++ [ -f /run/zient-share/shot-1-firstrun.png.done ]
++ sleep 1
++ acked=3
++ [ 3 -lt 45 ]
++ [ -f /run/zient-share/shot-1-firstrun.png.done ]
++ sleep 1
++ acked=4
++ [ 4 -lt 45 ]
++ [ -f /run/zient-share/shot-1-firstrun.png.done ]
++ sleep 1
++ acked=5
++ [ 5 -lt 45 ]
++ [ -f /run/zient-share/shot-1-firstrun.png.done ]
++ sleep 1
++ acked=6
++ [ 6 -lt 45 ]
++ [ -f /run/zient-share/shot-1-firstrun.png.done ]
++ sleep 1
++ acked=7
++ [ 7 -lt 45 ]
++ [ -f /run/zient-share/shot-1-firstrun.png.done ]
++ sleep 1
++ acked=8
++ [ 8 -lt 45 ]
++ [ -f /run/zient-share/shot-1-firstrun.png.done ]
++ sleep 1
++ acked=9
++ [ 9 -lt 45 ]
++ [ -f /run/zient-share/shot-1-firstrun.png.done ]
++ sleep 1
++ acked=10
++ [ 10 -lt 45 ]
++ [ -f /run/zient-share/shot-1-firstrun.png.done ]
++ sleep 1
++ acked=11
++ [ 11 -lt 45 ]
++ [ -f /run/zient-share/shot-1-firstrun.png.done ]
++ sleep 1
++ acked=12
++ [ 12 -lt 45 ]
++ [ -f /run/zient-share/shot-1-firstrun.png.done ]
++ sleep 1
++ acked=13
++ [ 13 -lt 45 ]
++ [ -f /run/zient-share/shot-1-firstrun.png.done ]
++ sleep 1
++ acked=14
++ [ 14 -lt 45 ]
++ [ -f /run/zient-share/shot-1-firstrun.png.done ]
++ sleep 1
++ acked=15
++ [ 15 -lt 45 ]
++ [ -f /run/zient-share/shot-1-firstrun.png.done ]
++ sleep 1
++ acked=16
++ [ 16 -lt 45 ]
++ [ -f /run/zient-share/shot-1-firstrun.png.done ]
++ sleep 1
++ acked=17
++ [ 17 -lt 45 ]
++ [ -f /run/zient-share/shot-1-firstrun.png.done ]
++ sleep 1
++ acked=18
++ [ 18 -lt 45 ]
++ [ -f /run/zient-share/shot-1-firstrun.png.done ]
++ sleep 1
++ acked=19
++ [ 19 -lt 45 ]
++ [ -f /run/zient-share/shot-1-firstrun.png.done ]
++ sleep 1
++ acked=20
++ [ 20 -lt 45 ]
++ [ -f /run/zient-share/shot-1-firstrun.png.done ]
++ sleep 1
++ acked=21
++ [ 21 -lt 45 ]
++ [ -f /run/zient-share/shot-1-firstrun.png.done ]
++ sleep 1
++ acked=22
++ [ 22 -lt 45 ]
++ [ -f /run/zient-share/shot-1-firstrun.png.done ]
++ sleep 1
++ acked=23
++ [ 23 -lt 45 ]
++ [ -f /run/zient-share/shot-1-firstrun.png.done ]
++ sleep 1
++ acked=24
++ [ 24 -lt 45 ]
++ [ -f /run/zient-share/shot-1-firstrun.png.done ]
++ sleep 1
++ acked=25
++ [ 25 -lt 45 ]
++ [ -f /run/zient-share/shot-1-firstrun.png.done ]
++ sleep 1
++ acked=26
++ [ 26 -lt 45 ]
++ [ -f /run/zient-share/shot-1-firstrun.png.done ]
++ sleep 1
++ acked=27
++ [ 27 -lt 45 ]
++ [ -f /run/zient-share/shot-1-firstrun.png.done ]
++ sleep 1
++ acked=28
++ [ 28 -lt 45 ]
++ [ -f /run/zient-share/shot-1-firstrun.png.done ]
++ sleep 1
++ acked=29
++ [ 29 -lt 45 ]
++ [ -f /run/zient-share/shot-1-firstrun.png.done ]
++ sleep 1
++ acked=30
++ [ 30 -lt 45 ]
++ [ -f /run/zient-share/shot-1-firstrun.png.done ]
++ sleep 1
++ acked=31
++ [ 31 -lt 45 ]
++ [ -f /run/zient-share/shot-1-firstrun.png.done ]
++ sleep 1
++ acked=32
++ [ 32 -lt 45 ]
++ [ -f /run/zient-share/shot-1-firstrun.png.done ]
++ sleep 1
++ acked=33
++ [ 33 -lt 45 ]
++ [ -f /run/zient-share/shot-1-firstrun.png.done ]
++ sleep 1
++ acked=34
++ [ 34 -lt 45 ]
++ [ -f /run/zient-share/shot-1-firstrun.png.done ]
++ sleep 1
++ acked=35
++ [ 35 -lt 45 ]
++ [ -f /run/zient-share/shot-1-firstrun.png.done ]
++ sleep 1
++ acked=36
++ [ 36 -lt 45 ]
++ [ -f /run/zient-share/shot-1-firstrun.png.done ]
++ sleep 1
++ acked=37
++ [ 37 -lt 45 ]
++ [ -f /run/zient-share/shot-1-firstrun.png.done ]
++ sleep 1
++ acked=38
++ [ 38 -lt 45 ]
++ [ -f /run/zient-share/shot-1-firstrun.png.done ]
++ sleep 1
++ acked=39
++ [ 39 -lt 45 ]
++ [ -f /run/zient-share/shot-1-firstrun.png.done ]
++ sleep 1
++ acked=40
++ [ 40 -lt 45 ]
++ [ -f /run/zient-share/shot-1-firstrun.png.done ]
++ sleep 1
++ acked=41
++ [ 41 -lt 45 ]
++ [ -f /run/zient-share/shot-1-firstrun.png.done ]
++ sleep 1
++ acked=42
++ [ 42 -lt 45 ]
++ [ -f /run/zient-share/shot-1-firstrun.png.done ]
++ sleep 1
++ acked=43
++ [ 43 -lt 45 ]
++ [ -f /run/zient-share/shot-1-firstrun.png.done ]
++ sleep 1
++ acked=44
++ [ 44 -lt 45 ]
++ [ -f /run/zient-share/shot-1-firstrun.png.done ]
++ sleep 1
++ acked=45
++ [ 45 -lt 45 ]
++ date +%s
++ date -u +%H:%M:%S
++ printf %s %s %s the host never acknowledged the frame after %ss\n 1-firstrun.png 1797676629 10:37:09 45
++ return 1
++ true
++ sleep 6
++ shot 1-firstrun-retake2.png
++ name=1-firstrun-retake2.png
++ geometry before 1-firstrun-retake2.png
++ when=before
++ name=1-firstrun-retake2.png
++ [ -f /run/zient-share/store-geometry.txt ]
++ date -u +%H:%M:%S
++ tail -1 /run/zient-share/store-geometry.txt
++ printf %s %s %s %s\n 10:37:15 1-firstrun-retake2.png before 10:36:05 pid 1259 drawn width 1078 height 568 maximized False scale 1
++ timeout 10 gdbus call --session --dest org.gnome.Shell.Screenshot --object-path /org/gnome/Shell/Screenshot --method org.gnome.Shell.Screenshot.Screenshot true false /run/zient-share/1-firstrun-retake2.png
+Error: GDBus.Error:org.freedesktop.DBus.Error.AccessDenied: Screenshot is not allowed
++ sleep 3
++ geometry after 1-firstrun-retake2.png
++ when=after
++ name=1-firstrun-retake2.png
++ [ -f /run/zient-share/store-geometry.txt ]
++ date -u +%H:%M:%S
++ tail -1 /run/zient-share/store-geometry.txt
++ printf %s %s %s %s\n 10:37:18 1-firstrun-retake2.png after 10:36:05 pid 1259 drawn width 1078 height 568 maximized False scale 1
++ stage MISSING 1-firstrun-retake2.png
++ date -u +%H:%M:%S
++ printf %s %s\n 10:37:18 MISSING 1-firstrun-retake2.png
++ return 1
++ continue
++ sleep 6
++ shot 1-firstrun-retake3.png
++ name=1-firstrun-retake3.png
++ geometry before 1-firstrun-retake3.png
++ when=before
++ name=1-firstrun-retake3.png
++ [ -f /run/zient-share/store-geometry.txt ]
++ date -u +%H:%M:%S
++ tail -1 /run/zient-share/store-geometry.txt
++ printf %s %s %s %s\n 10:37:24 1-firstrun-retake3.png before 10:36:05 pid 1259 drawn width 1078 height 568 maximized False scale 1
++ timeout 10 gdbus call --session --dest org.gnome.Shell.Screenshot --object-path /org/gnome/Shell/Screenshot --method org.gnome.Shell.Screenshot.Screenshot true false /run/zient-share/1-firstrun-retake3.png
+Error: GDBus.Error:org.freedesktop.DBus.Error.AccessDenied: Screenshot is not allowed
++ sleep 3
++ geometry after 1-firstrun-retake3.png
++ when=after
++ name=1-firstrun-retake3.png
++ [ -f /run/zient-share/store-geometry.txt ]
++ date -u +%H:%M:%S
++ tail -1 /run/zient-share/store-geometry.txt
++ printf %s %s %s %s\n 10:37:27 1-firstrun-retake3.png after 10:36:05 pid 1259 drawn width 1078 height 568 maximized False scale 1
++ stage MISSING 1-firstrun-retake3.png
++ date -u +%H:%M:%S
++ printf %s %s\n 10:37:27 MISSING 1-firstrun-retake3.png
++ return 1
++ continue
++ firstrun_owner_pid
++ timeout+  3 gdbussed call --session -n s/^(uint32 \([0-9][0-9]*\),)$/\1/p --dest org.freedesktop.DBus
+ --object-path /org/freedesktop/DBus --method org.freedesktop.DBus.GetConnectionUnixProcessID io.zient.FirstRun
++ login_pid_now=3059
++ + + tailjournalctl --usersed -1
+ -b --no-pager
+ -n s/.*zient-status: window io\.zient\.FirstRun .* at \([0-9][0-9]*\),\([0-9][0-9]*\) \([0-9][0-9]*\)x\([0-9][0-9]*\).*/\1 \2 \3 \4/p
++ login_geometry=320 44 640 671
++ printf login instance pid=%s geometry=%s\n 3059 320 44 640 671
++ [ -n 3059 ]
++ printf activate reply: 
++ timeout 8 gdbus call --session --dest io.zient.FirstRun --object-path /io/zient/FirstRun --method org.freedesktop.Application.Activate {}
++ printf \n
++ sleep 3
++ stage present-login
++ date -u +%H:%M:%S
++ printf %s %s\n 10:37:30 present-login
++ wait_host_ack present-login 20
++ acked=0
++ [ 0 -lt 20 ]
++ [ -f /run/zient-share/shot-present-login.done ]
++ sleep 1
++ acked=1
++ [ 1 -lt 20 ]
++ [ -f /run/zient-share/shot-present-login.done ]
++ sleep 1
++ acked=2
++ [ 2 -lt 20 ]
++ [ -f /run/zient-share/shot-present-login.done ]
++ sleep 1
++ acked=3
++ [ 3 -lt 20 ]
++ [ -f /run/zient-share/shot-present-login.done ]
++ sleep 1
++ acked=4
++ [ 4 -lt 20 ]
++ [ -f /run/zient-share/shot-present-login.done ]
++ sleep 1
++ acked=5
++ [ 5 -lt 20 ]
++ [ -f /run/zient-share/shot-present-login.done ]
++ sleep 1
++ acked=6
++ [ 6 -lt 20 ]
++ [ -f /run/zient-share/shot-present-login.done ]
++ sleep 1
++ acked=7
++ [ 7 -lt 20 ]
++ [ -f /run/zient-share/shot-present-login.done ]
++ return 0
++ + printf %s\nawk {printf "%d %d", $1 + $3 / 2, $2 + $4 / 2} 320 44 640 671
+
++ printf %s\n 640 379
++ stage click-login
++ date -u +%H:%M:%S
++ printf %s %s\n 10:37:37 click-login
++ wait_host_ack click-login 25
++ acked=0
++ [ 0 -lt 25 ]
++ [ -f /run/zient-share/shot-click-login.done ]
++ sleep 1
++ acked=1
++ [ 1 -lt 25 ]
++ [ -f /run/zient-share/shot-click-login.done ]
++ sleep 1
++ acked=2
++ [ 2 -lt 25 ]
++ [ -f /run/zient-share/shot-click-login.done ]
++ sleep 1
++ acked=3
++ [ 3 -lt 25 ]
++ [ -f /run/zient-share/shot-click-login.done ]
++ sleep 1
++ acked=4
++ [ 4 -lt 25 ]
++ [ -f /run/zient-share/shot-click-login.done ]
++ sleep 1
++ acked=5
++ [ 5 -lt 25 ]
++ [ -f /run/zient-share/shot-click-login.done ]
++ sleep 1
++ acked=6
++ [ 6 -lt 25 ]
++ [ -f /run/zient-share/shot-click-login.done ]
++ sleep 1
++ acked=7
++ [ 7 -lt 25 ]
++ [ -f /run/zient-share/shot-click-login.done ]
++ sleep 1
++ acked=8
++ [ 8 -lt 25 ]
++ [ -f /run/zient-share/shot-click-login.done ]
++ sleep 1
++ acked=9
++ [ 9 -lt 25 ]
++ [ -f /run/zient-share/shot-click-login.done ]
++ return 0
++ sleep 2
++ stage clicked-login
++ date -u +%H:%M:%S
++ printf %s %s\n 10:37:48 clicked-login
++ wait_host_ack clicked-login 15
++ acked=0
++ [ 0 -lt 15 ]
++ [ -f /run/zient-share/shot-clicked-login.done ]
++ sleep 1
++ acked=1
++ [ 1 -lt 15 ]
++ [ -f /run/zient-share/shot-clicked-login.done ]
++ sleep 1
++ acked=2
++ [ 2 -lt 15 ]
++ [ -f /run/zient-share/shot-clicked-login.done ]
++ sleep 1
++ acked=3
++ [ 3 -lt 15 ]
++ [ -f /run/zient-share/shot-clicked-login.done ]
++ sleep 1
++ acked=4
++ [ 4 -lt 15 ]
++ [ -f /run/zient-share/shot-clicked-login.done ]
++ return 0
++ [ -n 320 44 640 671 ]
++ + printf %s\nawk {printf "%d %d", $1 + $3 - 41, $2 + $4 - 37} 320 44 640 671
+
++ arrow_centre=919 678
++ printf %s\n 919 678
++ printf %s\n 919 678
++ printf %s\n 919 678
++ printf %s\n 919 678
++ stage click-region-arrow
++ date -u +%H:%M:%S
++ printf %s %s\n 10:37:52 click-region-arrow
++ wait_host_ack click-region-arrow 20
++ acked=0
++ [ 0 -lt 20 ]
++ [ -f /run/zient-share/shot-click-region-arrow.done ]
++ sleep 1
++ acked=1
++ [ 1 -lt 20 ]
++ [ -f /run/zient-share/shot-click-region-arrow.done ]
++ sleep 1
++ acked=2
++ [ 2 -lt 20 ]
++ [ -f /run/zient-share/shot-click-region-arrow.done ]
++ sleep 1
++ acked=3
++ [ 3 -lt 20 ]
++ [ -f /run/zient-share/shot-click-region-arrow.done ]
++ sleep 1
++ acked=4
++ [ 4 -lt 20 ]
++ [ -f /run/zient-share/shot-click-region-arrow.done ]
++ sleep 1
++ acked=5
++ [ 5 -lt 20 ]
++ [ -f /run/zient-share/shot-click-region-arrow.done ]
++ sleep 1
++ acked=6
++ [ 6 -lt 20 ]
++ [ -f /run/zient-share/shot-click-region-arrow.done ]
++ sleep 1
++ acked=7
++ [ 7 -lt 20 ]
++ [ -f /run/zient-share/shot-click-region-arrow.done ]
++ sleep 1
++ acked=8
++ [ 8 -lt 20 ]
++ [ -f /run/zient-share/shot-click-region-arrow.done ]
++ sleep 1
++ acked=9
++ [ 9 -lt 20 ]
++ [ -f /run/zient-share/shot-click-region-arrow.done ]
++ sleep 1
++ acked=10
++ [ 10 -lt 20 ]
++ [ -f /run/zient-share/shot-click-region-arrow.done ]
++ return 0
++ sleep 2
++ stage region-step
++ date -u +%H:%M:%S
++ printf %s %s\n 10:38:04 region-step
++ wait_host_ack region-step 15
++ acked=0
++ [ 0 -lt 15 ]
++ [ -f /run/zient-share/shot-region-step.done ]
++ sleep 1
++ acked=1
++ [ 1 -lt 15 ]
++ [ -f /run/zient-share/shot-region-step.done ]
++ sleep 1
++ acked=2
++ [ 2 -lt 15 ]
++ [ -f /run/zient-share/shot-region-step.done ]
++ sleep 1
++ acked=3
++ [ 3 -lt 15 ]
++ [ -f /run/zient-share/shot-region-step.done ]
++ sleep 1
++ acked=4
++ [ 4 -lt 15 ]
++ [ -f /run/zient-share/shot-region-step.done ]
++ return 0
++ + + tailjournalctl --usersed -n -1
+ -b --no-pager
+ s/.*ZIENT-PAGE //p
++ printf %s\n region
++ stage tab-region
++ date -u +%H:%M:%S
++ printf %s %s\n 10:38:08 tab-region
++ wait_host_ack tab-region 15
++ acked=0
++ [ 0 -lt 15 ]
++ [ -f /run/zient-share/shot-tab-region.done ]
++ sleep 1
++ acked=1
++ [ 1 -lt 15 ]
++ [ -f /run/zient-share/shot-tab-region.done ]
++ sleep 1
++ acked=2
++ [ 2 -lt 15 ]
++ [ -f /run/zient-share/shot-tab-region.done ]
++ sleep 1
++ acked=3
++ [ 3 -lt 15 ]
++ [ -f /run/zient-share/shot-tab-region.done ]
++ sleep 1
++ acked=4
++ [ 4 -lt 15 ]
++ [ -f /run/zient-share/shot-tab-region.done ]
++ sleep 1
++ acked=5
++ [ 5 -lt 15 ]
++ [ -f /run/zient-share/shot-tab-region.done ]
++ return 0
++ sleep 1
++ stage region-step-tabbed
++ date -u +%H:%M:%S
++ printf %s %s\n 10:38:14 region-step-tabbed
++ wait_host_ack region-step-tabbed 15
++ acked=0
++ [ 0 -lt 15 ]
++ [ -f /run/zient-share/shot-region-step-tabbed.done ]
++ sleep 1
++ acked=1
++ [ 1 -lt 15 ]
++ [ -f /run/zient-share/shot-region-step-tabbed.done ]
++ sleep 1
++ acked=2
++ [ 2 -lt 15 ]
++ [ -f /run/zient-share/shot-region-step-tabbed.done ]
++ sleep 1
++ acked=3
++ [ 3 -lt 15 ]
++ [ -f /run/zient-share/shot-region-step-tabbed.done ]
++ sleep 1
++ acked=4
++ [ 4 -lt 15 ]
++ [ -f /run/zient-share/shot-region-step-tabbed.done ]
++ return 0
++ stage click-languages-arrow
++ date -u +%H:%M:%S
++ printf %s %s\n 10:38:18 click-languages-arrow
++ wait_host_ack click-languages-arrow 20
++ acked=0
++ [ 0 -lt 20 ]
++ [ -f /run/zient-share/shot-click-languages-arrow.done ]
++ sleep 1
++ acked=1
++ [ 1 -lt 20 ]
++ [ -f /run/zient-share/shot-click-languages-arrow.done ]
++ sleep 1
++ acked=2
++ [ 2 -lt 20 ]
++ [ -f /run/zient-share/shot-click-languages-arrow.done ]
++ sleep 1
++ acked=3
++ [ 3 -lt 20 ]
++ [ -f /run/zient-share/shot-click-languages-arrow.done ]
++ sleep 1
++ acked=4
++ [ 4 -lt 20 ]
++ [ -f /run/zient-share/shot-click-languages-arrow.done ]
++ sleep 1
++ acked=5
++ [ 5 -lt 20 ]
++ [ -f /run/zient-share/shot-click-languages-arrow.done ]
++ sleep 1
++ acked=6
++ [ 6 -lt 20 ]
++ [ -f /run/zient-share/shot-click-languages-arrow.done ]
++ sleep 1
++ acked=7
++ [ 7 -lt 20 ]
++ [ -f /run/zient-share/shot-click-languages-arrow.done ]
++ sleep 1
++ acked=8
++ [ 8 -lt 20 ]
++ [ -f /run/zient-share/shot-click-languages-arrow.done ]
++ sleep 1
++ acked=9
++ [ 9 -lt 20 ]
++ [ -f /run/zient-share/shot-click-languages-arrow.done ]
++ return 0
++ sleep 2
++ stage languages-step
++ date -u +%H:%M:%S
++ printf %s %s\n 10:38:29 languages-step
++ wait_host_ack languages-step 15
++ acked=0
++ [ 0 -lt 15 ]
++ [ -f /run/zient-share/shot-languages-step.done ]
++ sleep 1
++ acked=1
++ [ 1 -lt 15 ]
++ [ -f /run/zient-share/shot-languages-step.done ]
++ sleep 1
++ acked=2
++ [ 2 -lt 15 ]
++ [ -f /run/zient-share/shot-languages-step.done ]
++ sleep 1
++ acked=3
++ [ 3 -lt 15 ]
++ [ -f /run/zient-share/shot-languages-step.done ]
++ sleep 1
++ acked=4
++ [ 4 -lt 15 ]
++ [ -f /run/zient-share/shot-languages-step.done ]
++ sleep 1
++ acked=5
++ [ 5 -lt 15 ]
++ [ -f /run/zient-share/shot-languages-step.done ]
++ return 0
++ + journalctl --user+ tailsed -n -b --no-pager -1
+ s/.*ZIENT-PAGE //p
+
++ printf %s\n languages
++ stage click-network-arrow
++ date -u +%H:%M:%S
++ printf %s %s\n 10:38:35 click-network-arrow
++ wait_host_ack click-network-arrow 20
++ acked=0
++ [ 0 -lt 20 ]
++ [ -f /run/zient-share/shot-click-network-arrow.done ]
++ sleep 1
++ acked=1
++ [ 1 -lt 20 ]
++ [ -f /run/zient-share/shot-click-network-arrow.done ]
++ sleep 1
++ acked=2
++ [ 2 -lt 20 ]
++ [ -f /run/zient-share/shot-click-network-arrow.done ]
++ sleep 1
++ acked=3
++ [ 3 -lt 20 ]
++ [ -f /run/zient-share/shot-click-network-arrow.done ]
++ sleep 1
++ acked=4
++ [ 4 -lt 20 ]
++ [ -f /run/zient-share/shot-click-network-arrow.done ]
++ sleep 1
++ acked=5
++ [ 5 -lt 20 ]
++ [ -f /run/zient-share/shot-click-network-arrow.done ]
++ sleep 1
++ acked=6
++ [ 6 -lt 20 ]
++ [ -f /run/zient-share/shot-click-network-arrow.done ]
++ sleep 1
++ acked=7
++ [ 7 -lt 20 ]
++ [ -f /run/zient-share/shot-click-network-arrow.done ]
++ sleep 1
++ acked=8
++ [ 8 -lt 20 ]
++ [ -f /run/zient-share/shot-click-network-arrow.done ]
++ sleep 1
++ acked=9
++ [ 9 -lt 20 ]
++ [ -f /run/zient-share/shot-click-network-arrow.done ]
++ return 0
++ sleep 2
++ stage network-step
++ date -u +%H:%M:%S
++ printf %s %s\n 10:38:46 network-step
++ wait_host_ack network-step 15
++ acked=0
++ [ 0 -lt 15 ]
++ [ -f /run/zient-share/shot-network-step.done ]
++ sleep 1
++ acked=1
++ [ 1 -lt 15 ]
++ [ -f /run/zient-share/shot-network-step.done ]
++ sleep 1
++ acked=2
++ [ 2 -lt 15 ]
++ [ -f /run/zient-share/shot-network-step.done ]
++ sleep 1
++ acked=3
++ [ 3 -lt 15 ]
++ [ -f /run/zient-share/shot-network-step.done ]
++ sleep 1
++ acked=4
++ [ 4 -lt 15 ]
++ [ -f /run/zient-share/shot-network-step.done ]
++ sleep 1
++ acked=5
++ [ 5 -lt 15 ]
++ [ -f /run/zient-share/shot-network-step.done ]
++ return 0
++ journalctl+ +  --user -bsed -ntail -1 --no-pager
+ s/.*ZIENT-PAGE //p
+
++ printf %s\n network
++ stage click-hardware-arrow
++ date -u +%H:%M:%S
++ printf %s %s\n 10:38:51 click-hardware-arrow
++ wait_host_ack click-hardware-arrow 20
++ acked=0
++ [ 0 -lt 20 ]
++ [ -f /run/zient-share/shot-click-hardware-arrow.done ]
++ sleep 1
++ acked=1
++ [ 1 -lt 20 ]
++ [ -f /run/zient-share/shot-click-hardware-arrow.done ]
++ sleep 1
++ acked=2
++ [ 2 -lt 20 ]
++ [ -f /run/zient-share/shot-click-hardware-arrow.done ]
++ sleep 1
++ acked=3
++ [ 3 -lt 20 ]
++ [ -f /run/zient-share/shot-click-hardware-arrow.done ]
++ sleep 1
++ acked=4
++ [ 4 -lt 20 ]
++ [ -f /run/zient-share/shot-click-hardware-arrow.done ]
++ sleep 1
++ acked=5
++ [ 5 -lt 20 ]
++ [ -f /run/zient-share/shot-click-hardware-arrow.done ]
++ sleep 1
++ acked=6
++ [ 6 -lt 20 ]
++ [ -f /run/zient-share/shot-click-hardware-arrow.done ]
++ sleep 1
++ acked=7
++ [ 7 -lt 20 ]
++ [ -f /run/zient-share/shot-click-hardware-arrow.done ]
++ sleep 1
++ acked=8
++ [ 8 -lt 20 ]
++ [ -f /run/zient-share/shot-click-hardware-arrow.done ]
++ sleep 1
++ acked=9
++ [ 9 -lt 20 ]
++ [ -f /run/zient-share/shot-click-hardware-arrow.done ]
++ sleep 1
++ acked=10
++ [ 10 -lt 20 ]
++ [ -f /run/zient-share/shot-click-hardware-arrow.done ]
++ return 0
++ sleep 2
++ stage hardware-step
++ date -u +%H:%M:%S
++ printf %s %s\n 10:39:03 hardware-step
++ wait_host_ack hardware-step 15
++ acked=0
++ [ 0 -lt 15 ]
++ [ -f /run/zient-share/shot-hardware-step.done ]
++ sleep 1
++ acked=1
++ [ 1 -lt 15 ]
++ [ -f /run/zient-share/shot-hardware-step.done ]
++ sleep 1
++ acked=2
++ [ 2 -lt 15 ]
++ [ -f /run/zient-share/shot-hardware-step.done ]
++ sleep 1
++ acked=3
++ [ 3 -lt 15 ]
++ [ -f /run/zient-share/shot-hardware-step.done ]
++ sleep 1
++ acked=4
++ [ 4 -lt 15 ]
++ [ -f /run/zient-share/shot-hardware-step.done ]
++ return 0
++ + sed+ tailjournalctl --user -n s/.*ZIENT-PAGE //p -1
+ -b --no-pager
+
++ printf %s\n hardware
++ stage quit-wizard
++ date -u +%H:%M:%S
++ printf %s %s\n 10:39:07 quit-wizard
++ timeout 10 gdbus call --session --dest io.zient.FirstRun --object-path /io/zient/FirstRun --method org.gtk.Actions.Activate quit [] {}
++ sleep 4
++ + + tailjournalctl --usersed -n -1
+ -b -e --no-pager s/.*zient-menubar: control-centre at \([0-9][0-9]*\),\([0-9][0-9]*\).*/\1 \2/p
+ -e s/.*zient-status: zient-control-centre at \([0-9][0-9]*\),\([0-9][0-9]*\).*/\1 \2/p
++ geometry=1075 12
++ printf %s\n 1075 12
++ + + journalctl --usertail -1sed -n -b --no-pager
+ s/.*zient-menubar: app-menu at \([0-9][0-9]*\),\([0-9][0-9]*\).*/\1 \2/p
+
++ menu=
++ printf %s\n 
++ + journalctl --user+ tailsed -n -b --no-pager -1
+ s/.*zient-dock: launchpad at \([0-9][0-9]*\),\([0-9][0-9]*\).*/\1 \2/p
+
++ dockgeometry=
++ printf %s\n 
++ shot 2-desktop.png
++ name=2-desktop.png
++ geometry before 2-desktop.png
++ when=before
++ name=2-desktop.png
++ [ -f /run/zient-share/store-geometry.txt ]
++ date -u +%H:%M:%S
++ tail -1 /run/zient-share/store-geometry.txt
++ printf %s %s %s %s\n 10:39:11 2-desktop.png before 10:36:05 pid 1259 drawn width 1078 height 568 maximized False scale 1
++ timeout 10 gdbus call --session --dest org.gnome.Shell.Screenshot --object-path /org/gnome/Shell/Screenshot --method org.gnome.Shell.Screenshot.Screenshot true false /run/zient-share/2-desktop.png
+Error: GDBus.Error:org.freedesktop.DBus.Error.AccessDenied: Screenshot is not allowed
++ sleep 3
++ geometry after 2-desktop.png
++ when=after
++ name=2-desktop.png
++ [ -f /run/zient-share/store-geometry.txt ]
++ date -u +%H:%M:%S
++ tail -1 /run/zient-share/store-geometry.txt
++ printf %s %s %s %s\n 10:39:14 2-desktop.png after 10:36:05 pid 1259 drawn width 1078 height 568 maximized False scale 1
++ stage MISSING 2-desktop.png
++ date -u +%H:%M:%S
++ printf %s %s\n 10:39:14 MISSING 2-desktop.png
++ return 1
++ date -u +%H:%M:%S
++ stage_done 2-desktop.png 10:39:14 desktop frame written
++ date +%s
++ date -u +%H:%M:%S
++ printf %s %s %s %s\n 2-desktop.png 1797676754 10:39:14 10:39:14 desktop frame written
++ [ -s /run/zient-share/1-firstrun.png ]
++ wait_host_ack 2-desktop.png 90
++ acked=0
++ [ 0 -lt 90 ]
++ [ -f /run/zient-share/shot-2-desktop.png.done ]
++ sleep 1
++ acked=1
++ [ 1 -lt 90 ]
++ [ -f /run/zient-share/shot-2-desktop.png.done ]
++ sleep 1
++ acked=2
++ [ 2 -lt 90 ]
++ [ -f /run/zient-share/shot-2-desktop.png.done ]
++ sleep 1
++ acked=3
++ [ 3 -lt 90 ]
++ [ -f /run/zient-share/shot-2-desktop.png.done ]
++ sleep 1
++ acked=4
++ [ 4 -lt 90 ]
++ [ -f /run/zient-share/shot-2-desktop.png.done ]
++ sleep 1
++ acked=5
++ [ 5 -lt 90 ]
++ [ -f /run/zient-share/shot-2-desktop.png.done ]
++ sleep 1
++ acked=6
++ [ 6 -lt 90 ]
++ [ -f /run/zient-share/shot-2-desktop.png.done ]
++ sleep 1
++ acked=7
++ [ 7 -lt 90 ]
++ [ -f /run/zient-share/shot-2-desktop.png.done ]
++ sleep 1
++ acked=8
++ [ 8 -lt 90 ]
++ [ -f /run/zient-share/shot-2-desktop.png.done ]
++ sleep 1
++ acked=9
++ [ 9 -lt 90 ]
++ [ -f /run/zient-share/shot-2-desktop.png.done ]
++ sleep 1
++ acked=10
++ [ 10 -lt 90 ]
++ [ -f /run/zient-share/shot-2-desktop.png.done ]
++ sleep 1
++ acked=11
++ [ 11 -lt 90 ]
++ [ -f /run/zient-share/shot-2-desktop.png.done ]
++ sleep 1
++ acked=12
++ [ 12 -lt 90 ]
++ [ -f /run/zient-share/shot-2-desktop.png.done ]
++ sleep 1
++ acked=13
++ [ 13 -lt 90 ]
++ [ -f /run/zient-share/shot-2-desktop.png.done ]
++ sleep 1
++ acked=14
++ [ 14 -lt 90 ]
++ [ -f /run/zient-share/shot-2-desktop.png.done ]
++ sleep 1
++ acked=15
++ [ 15 -lt 90 ]
++ [ -f /run/zient-share/shot-2-desktop.png.done ]
++ sleep 1
++ acked=16
++ [ 16 -lt 90 ]
++ [ -f /run/zient-share/shot-2-desktop.png.done ]
++ sleep 1
++ acked=17
++ [ 17 -lt 90 ]
++ [ -f /run/zient-share/shot-2-desktop.png.done ]
++ sleep 1
++ acked=18
++ [ 18 -lt 90 ]
++ [ -f /run/zient-share/shot-2-desktop.png.done ]
++ sleep 1
++ acked=19
++ [ 19 -lt 90 ]
++ [ -f /run/zient-share/shot-2-desktop.png.done ]
++ sleep 1
++ acked=20
++ [ 20 -lt 90 ]
++ [ -f /run/zient-share/shot-2-desktop.png.done ]
++ sleep 1
++ acked=21
++ [ 21 -lt 90 ]
++ [ -f /run/zient-share/shot-2-desktop.png.done ]
++ sleep 1
++ acked=22
++ [ 22 -lt 90 ]
++ [ -f /run/zient-share/shot-2-desktop.png.done ]
++ sleep 1
++ acked=23
++ [ 23 -lt 90 ]
++ [ -f /run/zient-share/shot-2-desktop.png.done ]
++ sleep 1
++ acked=24
++ [ 24 -lt 90 ]
++ [ -f /run/zient-share/shot-2-desktop.png.done ]
++ sleep 1
++ acked=25
++ [ 25 -lt 90 ]
++ [ -f /run/zient-share/shot-2-desktop.png.done ]
++ sleep 1
++ acked=26
++ [ 26 -lt 90 ]
++ [ -f /run/zient-share/shot-2-desktop.png.done ]
++ sleep 1
++ acked=27
++ [ 27 -lt 90 ]
++ [ -f /run/zient-share/shot-2-desktop.png.done ]
++ return 0
++ seq 1 40
++ [ -f /run/zient-share/desktop-extra.done ]
++ break
++ fresh_wizard
++ [ -s /run/zient-share/firstrun-self.png ]
++ [ -s /run/zient-share/firstrun-self-login.png ]
++ mv /run/zient-share/firstrun-self.png /run/zient-share/firstrun-self-fresh.png
++ [ -s /run/zient-share/firstrun-self-login.png ]
++ cp /run/zient-share/firstrun-self-login.png /run/zient-share/firstrun-self.png
++ systemctl+  --usersed show-environment -n
+ s/^\([A-Z_][A-Z0-9_]*\)=\(.*\)$/export \1=\2/p
++ eval export HOME=/home/zient
+export LANG=en_US.UTF-8
+export LOGNAME=zient
+export PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/usr/games:/usr/local/games:/snap/bin
+export SHELL=/bin/bash
+export USER=zient
+export XDG_DATA_DIRS=/usr/share/ubuntu:/usr/share/gnome:/home/zient/.local/share/flatpak/exports/share:/var/lib/flatpak/exports/share:/usr/local/share/:/usr/share/
+export XDG_RUNTIME_DIR=/run/user/1000
+export QT_ACCESSIBILITY=1
+export DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/1000/bus
+export DESKTOP_SESSION=ubuntu
+export DISPLAY=:0
+export GDMSESSION=ubuntu
+export GNOME_DESKTOP_SESSION_ID=this-is-deprecated
+export GNOME_SETUP_DISPLAY=unix:/tmp/.X11-unix/X1
+export PWD=/home/zient
+export SHLVL=0
+export SSH_AUTH_SOCK=/run/user/1000/gcr/ssh
+export USERNAME=zient
+export WAYLAND_DISPLAY=wayland-0
+export XAUTHORITY=/run/user/1000/.mutter-Xwaylandauth.0A3Q03
+export XDG_CONFIG_DIRS=/etc/xdg/xdg-ubuntu:/etc/xdg
+export XDG_CURRENT_DESKTOP=ubuntu:GNOME
+export XDG_MENU_PREFIX=gnome-
+export XDG_SESSION_CLASS=user
+export XDG_SESSION_DESKTOP=ubuntu
+export XDG_SESSION_EXTRA_DEVICE_ACCESS=render:accel
+export XDG_SESSION_TYPE=wayland
++ sleep 5
++ setsid /usr/bin/zient-appsview
++ printf display=%s wayland=%s runtime=%s\n :0 wayland-0 /run/user/1000
++ pgrep -c zient-appsview
++ echo 0
++ printf alive=%s\n 0
+0
++ stage apps-view-window
++ date -u +%H:%M:%S
++ printf %s %s\n 10:40:03 apps-view-window
++ seq 1 25
++ [ -f /run/zient-share/shot-apps-view-window.done ]
++ sleep 1
++ [ -f /run/zient-share/shot-apps-view-window.done ]
++ sleep 1
++ [ -f /run/zient-share/shot-apps-view-window.done ]
++ sleep 1
++ [ -f /run/zient-share/shot-apps-view-window.done ]
++ break
++ pkill -f zient-appsview
++ sleep 1
++ pkill -f ^nautilus
++ true
++ sleep 2
++ wait_for_bus org.gnome.Nautilus 30
++ GSK_RENDERER=cairo+  LIBGL_ALWAYS_SOFTWARE=1 nautilusname=org.gnome.Nautilus
+ --new-window /home/zient+ 
+limit=30
++ waited=0
++ [ 0 -lt 30 ]
++ + timeoutgrep 5 -q gdbus true call
+ --session --dest org.freedesktop.DBus --object-path /org/freedesktop/DBus --method org.freedesktop.DBus.NameHasOwner org.gnome.Nautilus
++ sleep 1
++ waited=1
++ [ 1 -lt 30 ]
++ timeout+ grep 5 gdbus -q true call --session
+ --dest org.freedesktop.DBus --object-path /org/freedesktop/DBus --method org.freedesktop.DBus.NameHasOwner org.gnome.Nautilus
++ printf bus %s after %ss org.gnome.Nautilus 1
++ return 0
++ observed=bus org.gnome.Nautilus after 1s
++ stage open-files-early
++ date -u +%H:%M:%S
++ printf %s %s\n 10:40:10 open-files-early
++ stage_done open-files-early bus org.gnome.Nautilus after 1s
++ date +%s
++ date -u +%H:%M:%S
++ printf %s %s %s %s\n open-files-early 1797676810 10:40:10 bus org.gnome.Nautilus after 1s
++ wait_host_ack open-files-early 60
++ acked=0
++ [ 0 -lt 60 ]
++ [ -f /run/zient-share/shot-open-files-early.done ]
++ sleep 1
++ acked=1
++ [ 1 -lt 60 ]
++ [ -f /run/zient-share/shot-open-files-early.done ]
++ sleep 1
++ acked=2
++ [ 2 -lt 60 ]
++ [ -f /run/zient-share/shot-open-files-early.done ]
++ sleep 1
++ acked=3
++ [ 3 -lt 60 ]
++ [ -f /run/zient-share/shot-open-files-early.done ]
++ sleep 1
++ acked=4
++ [ 4 -lt 60 ]
++ [ -f /run/zient-share/shot-open-files-early.done ]
++ sleep 1
++ acked=5
++ [ 5 -lt 60 ]
++ [ -f /run/zient-share/shot-open-files-early.done ]
++ return 0
++ shot 3-files.png
++ name=3-files.png
++ geometry before 3-files.png
++ when=before
++ name=3-files.png
++ [ -f /run/zient-share/store-geometry.txt ]
++ date -u +%H:%M:%S
++ tail -1 /run/zient-share/store-geometry.txt
++ printf %s %s %s %s\n 10:40:15 3-files.png before 10:36:05 pid 1259 drawn width 1078 height 568 maximized False scale 1
++ timeout 10 gdbus call --session --dest org.gnome.Shell.Screenshot --object-path /org/gnome/Shell/Screenshot --method org.gnome.Shell.Screenshot.Screenshot true false /run/zient-share/3-files.png
+Error: GDBus.Error:org.freedesktop.DBus.Error.AccessDenied: Screenshot is not allowed
++ sleep 3
++ geometry after 3-files.png
++ when=after
++ name=3-files.png
++ [ -f /run/zient-share/store-geometry.txt ]
++ date -u +%H:%M:%S
++ tail -1 /run/zient-share/store-geometry.txt
++ printf %s %s %s %s\n 10:40:18 3-files.png after 10:36:05 pid 1259 drawn width 1078 height 568 maximized False scale 1
++ stage MISSING 3-files.png
++ date -u +%H:%M:%S
++ printf %s %s\n 10:40:18 MISSING 3-files.png
++ return 1
++ echo == windows at the file manager frame
++ windows
++ + + trtimeout 10head -40 , \n gdbus
+
+ call --session --dest org.gnome.Shell.Introspect --object-path /org/gnome/Shell/Introspect --method org.gnome.Shell.Introspect.GetWindows
++ pkill -f ^nautilus
++ sleep 2
++ stage open-store
++ date -u +%H:%M:%S
++ printf %s %s\n 10:40:20 open-store
++ pkill -f zient-store gui
++ true
++ sleep 1
++ rm -f /run/zient-share/store-ready
++ systemd-run --user --collect --unit=zient-capture-store zient-store gui
++ waited=0
++ [ 0 -lt 180 ]
++ [ ! -f /run/zient-share/store-ready ]
++ sleep 1
++ waited=1
++ [ 1 -lt 180 ]
++ [ ! -f /run/zient-share/store-ready ]
++ sleep 1
++ waited=2
++ [ 2 -lt 180 ]
++ [ ! -f /run/zient-share/store-ready ]
++ sleep 1
++ waited=3
++ [ 3 -lt 180 ]
++ [ ! -f /run/zient-share/store-ready ]
++ echo == store-ready after 3s
++ tail -1 /run/zient-share/store-geometry.txt
++ stage_done store-ready 10:40:23 pid 4141 drawn width 1078 height 568 maximized False scale 1
++ date +%s
++ date -u +%H:%M:%S
++ printf %s %s %s %s\n store-ready 1797676824 10:40:24 10:40:23 pid 4141 drawn width 1078 height 568 maximized False scale 1
++ timeout 10 gdbus call --session --dest io.zient.FirstRun --object-path /io/zient/FirstRun --method org.gtk.Actions.Activate quit [] {}
+Error: GDBus.Error:org.freedesktop.DBus.Error.ServiceUnknown: The name io.zient.FirstRun was not provided by any .service files
++ true
++ sleep 2
++ timeout 10 gdbus call --session --dest io.zient.Store --object-path /io/zient/Store --method org.freedesktop.Application.Activate {}
++ sleep 2
++ nautilus --quit
++ true
++ pkill -f nautilus
++ true
++ sleep 2
++ pgrep -af zient-store
++ echo == after-store
++ windows
++ timeout 10+ tr+  gdbus call , \nhead -40 --session --dest
+
+ org.gnome.Shell.Introspect --object-path /org/gnome/Shell/Introspect --method org.gnome.Shell.Introspect.GetWindows
++ echo == windows before the store frame
++ windows
++ + + timeout 10tr ,head -40 gdbus call \n
+
+ --session --dest org.gnome.Shell.Introspect --object-path /org/gnome/Shell/Introspect --method org.gnome.Shell.Introspect.GetWindows
++ grep -c WINDOW-CONTROLS-WRONG /run/zient-share/store-trace.txt
++ true
++ controls=0
++ store_ready=no
++ [ -f /run/zient-share/store-ready ]
++ store_ready=yes
++ store_alive=no
++ pgrep -f zient-store gui
++ store_alive=yes
++ store_frame=no
++ [ yes = yes ]
++ [ yes = yes ]
++ [ 0 -eq 0 ]
++ store_frame=yes
++ stage store-drawn
++ date -u +%H:%M:%S
++ printf %s %s\n 10:40:30 store-drawn
++ waited=0
++ [ 0 -lt 60 ]
++ [ yes = yes ]
++ [ ! -f /run/zient-share/shot-store-drawn.done ]
++ sleep 1
++ waited=1
++ [ 1 -lt 60 ]
++ [ yes = yes ]
++ [ ! -f /run/zient-share/shot-store-drawn.done ]
++ sleep 1
++ waited=2
++ [ 2 -lt 60 ]
++ [ yes = yes ]
++ [ ! -f /run/zient-share/shot-store-drawn.done ]
++ sleep 1
++ waited=3
++ [ 3 -lt 60 ]
++ [ yes = yes ]
++ [ ! -f /run/zient-share/shot-store-drawn.done ]
++ echo == store-drawn photographed after 3s
++ stage compare
++ date -u +%H:%M:%S
++ printf %s %s\n 10:40:33 compare
++ compare_out=/run/zient-share/compare-store.png
++ store_frame=/run/zient-share/5-store.png
++ [ -s /run/zient-share/5-store.png ]
++ store_frame=/run/zient-share/fallback-5-store.png
++ [ -s /run/zient-share/fallback-5-store.png ]
++ echo == no store frame under 5-store.png or fallback-5-store.png, so there is nothing to compare
++ stage MISSING compare-store.png
++ date -u +%H:%M:%S
++ printf %s %s\n 10:40:33 MISSING compare-store.png
++ compare_failed=yes
++ stage blur-over-window
++ date -u +%H:%M:%S
++ printf %s %s\n 10:40:33 blur-over-window
++ activate io.zient.Store /io/zient/Store/window/1 maximize
++ timeout 10 gdbus call --session --dest io.zient.Store --object-path /io/zient/Store/window/1 --method org.gtk.Actions.Activate maximize [] {}
++ sleep 4
++ pgrep -af zient-store
++ stage blur-window-up
++ date -u +%H:%M:%S
++ printf %s %s\n 10:40:37 blur-window-up
++ sleep 10
++ shot 8-blur-over-window.png
++ name=8-blur-over-window.png
++ geometry before 8-blur-over-window.png
++ when=before
++ name=8-blur-over-window.png
++ [ -f /run/zient-share/store-geometry.txt ]
++ date -u +%H:%M:%S
++ tail -1 /run/zient-share/store-geometry.txt
++ printf %s %s %s %s\n 10:40:47 8-blur-over-window.png before 10:40:34 pid 4141 resized width 1278 height 709 maximized True scale 1
++ timeout 10 gdbus call --session --dest org.gnome.Shell.Screenshot --object-path /org/gnome/Shell/Screenshot --method org.gnome.Shell.Screenshot.Screenshot true false /run/zient-share/8-blur-over-window.png
+Error: GDBus.Error:org.freedesktop.DBus.Error.AccessDenied: Screenshot is not allowed
++ sleep 3
++ geometry after 8-blur-over-window.png
++ when=after
++ name=8-blur-over-window.png
++ [ -f /run/zient-share/store-geometry.txt ]
++ date -u +%H:%M:%S
++ tail -1 /run/zient-share/store-geometry.txt
++ printf %s %s %s %s\n 10:40:51 8-blur-over-window.png after 10:40:34 pid 4141 resized width 1278 height 709 maximized True scale 1
++ stage MISSING 8-blur-over-window.png
++ date -u +%H:%M:%S
++ printf %s %s\n 10:40:51 MISSING 8-blur-over-window.png
++ return 1
++ stage blur-over-window-done
++ date -u +%H:%M:%S
++ printf %s %s\n 10:40:51 blur-over-window-done
++ stage motion
++ date -u +%H:%M:%S
++ printf %s %s\n 10:40:51 motion
++ MOTION=4298+ 
++ zient-motion-record 10sleep 2 /run/zient-share/6-motion.webm
+
++ sleep+  4zient-notes
+ view
++ + wait/usr/lib/zient/files/zient-files-gui 4298
+
++ wc -c
++ stage motion-done 71300 bytes
++ date -u +%H:%M:%S
++ printf %s %s\n 10:41:01 motion-done 71300 bytes
++ stage open-files
++ date -u +%H:%M:%S
++ printf %s %s\n 10:41:01 open-files
++ pkill -f ^nautilus
++ true
++ sleep 2
++ sleep 10+ GSK_RENDERER=cairo
+ LIBGL_ALWAYS_SOFTWARE=1 nautilus --new-window /home/zient
++ stage files-drawn
++ date -u +%H:%M:%S
++ printf %s %s\n 10:41:13 files-drawn
++ waited=0
++ [ 0 -lt 60 ]
++ [ ! -f /run/zient-share/shot-files-drawn.done ]
++ sleep 1
++ waited=1
++ [ 1 -lt 60 ]
++ [ ! -f /run/zient-share/shot-files-drawn.done ]
++ sleep 1
++ waited=2
++ [ 2 -lt 60 ]
++ [ ! -f /run/zient-share/shot-files-drawn.done ]
++ sleep 1
++ waited=3
++ [ 3 -lt 60 ]
++ [ ! -f /run/zient-share/shot-files-drawn.done ]
++ sleep 1
++ waited=4
++ [ 4 -lt 60 ]
++ [ ! -f /run/zient-share/shot-files-drawn.done ]
++ sleep 1
++ waited=5
++ [ 5 -lt 60 ]
++ [ ! -f /run/zient-share/shot-files-drawn.done ]
++ echo == files-drawn photographed after 5s
++ stage odd-types
++ date -u +%H:%M:%S
++ printf %s %s\n 10:41:18 odd-types
++ ODD=/home/zient/Odd files
++ mkdir -p /home/zient/Odd files
++ [ -f /home/zient/Odd files/report.qxp ]
++ printf zient\n
++ [ -f /home/zient/Odd files/photo.heic ]
++ printf zient\n
++ [ -f /home/zient/Odd files/archive.7z ]
++ printf zient\n
++ [ -f /home/zient/Odd files/sheet.parquet ]
++ printf zient\n
++ [ -f /home/zient/Odd files/drawing.dwg ]
++ printf zient\n
++ [ -f /home/zient/Odd files/track.flac ]
++ printf zient\n
++ [ -f /home/zient/Odd files/book.epub ]
++ printf zient\n
++ [ -f /home/zient/Odd files/model.stl ]
++ printf zient\n
++ [ -f /home/zient/Odd files/font.woff2 ]
++ printf zient\n
++ [ -f /home/zient/Odd files/calendar.ics ]
++ printf zient\n
++ [ -f /home/zient/Odd files/bundle.tar.zst ]
++ printf zient\n
++ [ -f /home/zient/Odd files/notes.md ]
++ printf zient\n
++ [ -f /home/zient/Odd files/data.hdf5 ]
++ printf zient\n
++ [ -f /home/zient/Odd files/scan.tiff ]
++ printf zient\n
++ [ -f /home/zient/Odd files/map.osm ]
++ printf zient\n
++ pkill -f ^nautilus
++ sleep 2
++ sleep 10
++ GSK_RENDERER=cairo LIBGL_ALWAYS_SOFTWARE=1 nautilus --new-window /home/zient/Odd files
++ stage odd-drawn
++ date -u +%H:%M:%S
++ printf %s %s\n 10:41:30 odd-drawn
++ waited=0
++ [ 0 -lt 60 ]
++ [ ! -f /run/zient-share/shot-odd-drawn.done ]
++ sleep 1
++ waited=1
++ [ 1 -lt 60 ]
++ [ ! -f /run/zient-share/shot-odd-drawn.done ]
++ sleep 1
++ waited=2
++ [ 2 -lt 60 ]
++ [ ! -f /run/zient-share/shot-odd-drawn.done ]
++ sleep 1
++ waited=3
++ [ 3 -lt 60 ]
++ [ ! -f /run/zient-share/shot-odd-drawn.done ]
++ sleep 1
++ waited=4
++ [ 4 -lt 60 ]
++ [ ! -f /run/zient-share/shot-odd-drawn.done ]
++ echo == odd-drawn photographed after 4s
++ stage journal-early
++ date -u +%H:%M:%S
++ printf %s %s\n 10:41:34 journal-early
++ journalctl+ grep --user -b+  -iE zient-|JS ERROR|ZIENT- --no-pager
+tail -60
+
++ journalctl --user -b --no-pager+ 
+grep -F -e zient-icons: -e zient-dock -e JS ERROR
++ true
++ date -u +%H:%M:%S
++ wc -l
++ printf %s icons-journal.txt holds %s lines\n 10:41:34 0
+10:41:34 icons-journal.txt holds 0 lines
++ journalctl --user -b --no-pager+ 
+grep -iE zient-dock|zient-appsview|JS ERROR
++ true
++ date -u +%H:%M:%S
++ wc -l
++ printf %s appsview-journal.txt holds %s lines\n 10:41:34 0
+10:41:34 appsview-journal.txt holds 0 lines
++ journalctl --user -b --no-pager
++ grep -iE gnome-shell|gjs|unite|clutter|st-widget|anchor
++ date -u +%H:%M:%S
++ wc -l
++ printf %s shell-journal.txt holds %s lines\n 10:41:34 99
+10:41:34 shell-journal.txt holds 99 lines
++ printf == zient-status and zient-menubar lines\n
++ journalctl+  --user -bgrep --no-pager
+ -F -e zient-status -e zient-menubar
++ printf == first-run wizard lines\n
++ pgrep+  -af firstrun|zientfirstruntr
+ \n  
++ printf processes: %s\n 
++ + journalctl --usergrep -iE -b firstrun|first-run|python3
+ --no-pager
++ stage apps-view-probe
++ date -u +%H:%M:%S
++ printf %s %s\n 10:41:34 apps-view-probe
++ wc -l
++ stage apps view probe 84 lines
++ date -u +%H:%M:%S
++ printf %s %s\n 10:41:35 apps view probe 84 lines
++ stage fullscreen
++ date -u +%H:%M:%S
++ printf %s %s\n 10:41:35 fullscreen
++ activate io.zient.Store /io/zient/Store/window/1 fullscreen
++ timeout 10 gdbus call --session --dest io.zient.Store --object-path /io/zient/Store/window/1 --method org.gtk.Actions.Activate fullscreen [] {}
++ sleep 4
++ shot 8-fullscreen.png
++ name=8-fullscreen.png
++ geometry before 8-fullscreen.png
++ when=before
++ name=8-fullscreen.png
++ [ -f /run/zient-share/store-geometry.txt ]
++ date -u +%H:%M:%S
++ tail -1 /run/zient-share/store-geometry.txt
++ printf %s %s %s %s\n 10:41:39 8-fullscreen.png before 10:41:36 pid 4141 resized width 1278 height 798 maximized True scale 1
++ timeout 10 gdbus call --session --dest org.gnome.Shell.Screenshot --object-path /org/gnome/Shell/Screenshot --method org.gnome.Shell.Screenshot.Screenshot true false /run/zient-share/8-fullscreen.png
+Error: GDBus.Error:org.freedesktop.DBus.Error.AccessDenied: Screenshot is not allowed
++ sleep 3
++ geometry after 8-fullscreen.png
++ when=after
++ name=8-fullscreen.png
++ [ -f /run/zient-share/store-geometry.txt ]
++ date -u +%H:%M:%S
++ tail -1 /run/zient-share/store-geometry.txt
++ printf %s %s %s %s\n 10:41:42 8-fullscreen.png after 10:41:36 pid 4141 resized width 1278 height 798 maximized True scale 1
++ stage MISSING 8-fullscreen.png
++ date -u +%H:%M:%S
++ printf %s %s\n 10:41:42 MISSING 8-fullscreen.png
++ return 1
++ activate io.zient.Store /io/zient/Store/window/1 fullscreen
++ timeout 10 gdbus call --session --dest io.zient.Store --object-path /io/zient/Store/window/1 --method org.gtk.Actions.Activate fullscreen [] {}
++ sleep 2
++ pkill -f zient-store gui
++ systemctl --user stop zient-capture-store
++ sleep 2
++ sleep 3+ /usr/lib/zient/settings/zient-settings
+ --pane wifi
++ waited=0
++ [ 0 -lt 25 ]
++ + timeout 5grep -q gdbus call true
+ --session --dest org.freedesktop.DBus --object-path /org/freedesktop/DBus --method org.freedesktop.DBus.NameHasOwner io.zient.Settings
++ break
++ printf settings-window: bus after %ss\n 0
+settings-window: bus after 0s
++ focused=0
++ [ 0 -lt 15 ]
++ grep -q ^active=True /run/zient-share/settings-focus.txt
++ break
++ tail -1 /run/zient-share/settings-focus.txt
++ printf settings-window: active after %ss (%s)\n 0 active=True mapped=True
+settings-window: active after 0s (active=True mapped=True)
++ [ 0 -ge 15 ]
++ printf settings entry: 
+settings entry: + sed -n s/^Exec=//p /usr/share/applications/io.zient.Settings.desktop
+/usr/lib/zient/settings/zient-settings
++ printf  -> 
+ -> + command -v zient-settings
+/usr/bin/zient-settings
++ printf \n
+
++ sleep 5
++ stage settings-window
++ date -u +%H:%M:%S
++ printf %s %s\n 10:41:54 settings-window
++ wait_host_ack settings-window 20
++ acked=0
++ [ 0 -lt 20 ]
++ [ -f /run/zient-share/shot-settings-window.done ]
++ sleep 1
++ acked=1
++ [ 1 -lt 20 ]
++ [ -f /run/zient-share/shot-settings-window.done ]
++ sleep 1
++ acked=2
++ [ 2 -lt 20 ]
++ [ -f /run/zient-share/shot-settings-window.done ]
++ sleep 1
++ acked=3
++ [ 3 -lt 20 ]
++ [ -f /run/zient-share/shot-settings-window.done ]
++ sleep 1
++ acked=4
++ [ 4 -lt 20 ]
++ [ -f /run/zient-share/shot-settings-window.done ]
++ sleep 1
++ acked=5
++ [ 5 -lt 20 ]
++ [ -f /run/zient-share/shot-settings-window.done ]
++ return 0
++ printf settings pane appearance: 
+settings pane appearance: + timeout 10 gdbus call --session --dest io.zient.Settings --object-path /io/zient/Settings --method org.gtk.Actions.Activate pane [<'appearance'>] {}
+()
++ printf \n
+
++ sleep 3
++ stage settings-appearance
++ date -u +%H:%M:%S
++ printf %s %s\n 10:42:02 settings-appearance
++ wait_host_ack settings-appearance 20
++ acked=0
++ [ 0 -lt 20 ]
++ [ -f /run/zient-share/shot-settings-appearance.done ]
++ sleep 1
++ acked=1
++ [ 1 -lt 20 ]
++ [ -f /run/zient-share/shot-settings-appearance.done ]
++ sleep 1
++ acked=2
++ [ 2 -lt 20 ]
++ [ -f /run/zient-share/shot-settings-appearance.done ]
++ sleep 1
++ acked=3
++ [ 3 -lt 20 ]
++ [ -f /run/zient-share/shot-settings-appearance.done ]
++ return 0
++ printf settings pane displays: 
+settings pane displays: + timeout 10 gdbus call --session --dest io.zient.Settings --object-path /io/zient/Settings --method org.gtk.Actions.Activate pane [<'displays'>] {}
+()
++ printf \n
+
++ sleep 3
++ stage settings-displays
++ date -u +%H:%M:%S
++ printf %s %s\n 10:42:08 settings-displays
++ wait_host_ack settings-displays 20
++ acked=0
++ [ 0 -lt 20 ]
++ [ -f /run/zient-share/shot-settings-displays.done ]
++ sleep 1
++ acked=1
++ [ 1 -lt 20 ]
++ [ -f /run/zient-share/shot-settings-displays.done ]
++ sleep 1
++ acked=2
++ [ 2 -lt 20 ]
++ [ -f /run/zient-share/shot-settings-displays.done ]
++ sleep 1
++ acked=3
++ [ 3 -lt 20 ]
++ [ -f /run/zient-share/shot-settings-displays.done ]
++ return 0
++ printf settings pane sound: 
+settings pane sound: + timeout 10 gdbus call --session --dest io.zient.Settings --object-path /io/zient/Settings --method org.gtk.Actions.Activate pane [<'sound'>] {}
+()
++ printf \n
+
++ sleep 3
++ stage settings-sound
++ date -u +%H:%M:%S
++ printf %s %s\n 10:42:15 settings-sound
++ wait_host_ack settings-sound 20
++ acked=0
++ [ 0 -lt 20 ]
++ [ -f /run/zient-share/shot-settings-sound.done ]
++ sleep 1
++ acked=1
++ [ 1 -lt 20 ]
++ [ -f /run/zient-share/shot-settings-sound.done ]
++ sleep 1
++ acked=2
++ [ 2 -lt 20 ]
++ [ -f /run/zient-share/shot-settings-sound.done ]
++ sleep 1
++ acked=3
++ [ 3 -lt 20 ]
++ [ -f /run/zient-share/shot-settings-sound.done ]
++ sleep 1
++ acked=4
++ [ 4 -lt 20 ]
++ [ -f /run/zient-share/shot-settings-sound.done ]
++ return 0
++ printf settings pane notifications: 
+settings pane notifications: + timeout 10 gdbus call --session --dest io.zient.Settings --object-path /io/zient/Settings --method org.gtk.Actions.Activate pane [<'notifications'>] {}
+()
++ printf \n
+
++ sleep 3
++ stage settings-notifications
++ date -u +%H:%M:%S
++ printf %s %s\n 10:42:22 settings-notifications
++ wait_host_ack settings-notifications 20
++ acked=0
++ [ 0 -lt 20 ]
++ [ -f /run/zient-share/shot-settings-notifications.done ]
++ sleep 1
++ acked=1
++ [ 1 -lt 20 ]
++ [ -f /run/zient-share/shot-settings-notifications.done ]
++ sleep 1
++ acked=2
++ [ 2 -lt 20 ]
++ [ -f /run/zient-share/shot-settings-notifications.done ]
++ sleep 1
++ acked=3
++ [ 3 -lt 20 ]
++ [ -f /run/zient-share/shot-settings-notifications.done ]
++ return 0
++ printf settings pane network: 
+settings pane network: + timeout 10 gdbus call --session --dest io.zient.Settings --object-path /io/zient/Settings --method org.gtk.Actions.Activate pane [<'network'>] {}
+()
++ printf \n
+
++ sleep 3
++ stage settings-network
++ date -u +%H:%M:%S
++ printf %s %s\n 10:42:28 settings-network
++ wait_host_ack settings-network 20
++ acked=0
++ [ 0 -lt 20 ]
++ [ -f /run/zient-share/shot-settings-network.done ]
++ sleep 1
++ acked=1
++ [ 1 -lt 20 ]
++ [ -f /run/zient-share/shot-settings-network.done ]
++ sleep 1
++ acked=2
++ [ 2 -lt 20 ]
++ [ -f /run/zient-share/shot-settings-network.done ]
++ sleep 1
++ acked=3
++ [ 3 -lt 20 ]
++ [ -f /run/zient-share/shot-settings-network.done ]
++ return 0
++ pkill -f zient-settings
++ sleep 2
++ waited=0
++ [ 0 -lt 60 ]
++ [ ! -f /run/zient-share/shot-fullscreen.done ]
++ [ -f /run/zient-share/shot-fullscreen.done ]
++ date -u +%H:%M:%S
++ printf %s every stage that produces a frame has run; the next act locks the session\n 10:42:33
++ journalctl --user -b --no-pager
++ grep -iE gnome-shell|gjs|zient-status|firstrun|unmanag
++ wc -l
++ stage late shell journal 1567 lines
++ date -u +%H:%M:%S
++ printf %s %s\n 10:42:33 late shell journal 1567 lines
++ date -u +%H:%M:%S
++ printf %s blur-smoke locks the session: nothing after this stage runs\n 10:42:33
+10:42:33 blur-smoke locks the session: nothing after this stage runs
++ stage blur-smoke
++ date -u +%H:%M:%S
++ printf %s %s\n 10:42:33 blur-smoke
++ gnome-extensions info blur-my-shell@aunetx+ 
+head -2
++ loginctl lock-session
++ sleep 4
++ + loginctl list-sessionsawk NR==1{print $1} --no-legend
+
++ loginctl show-session 1 -p LockedHint
++ gdbus call --session --dest org.gnome.ScreenSaver --object-path /org/gnome/ScreenSaver --method org.gnome.ScreenSaver.SetActive false
++ sleep 4
++ loginctl+  list-sessions --no-legendawk NR==1{print $1}
+
++ loginctl show-session 1 -p LockedHint
++ stage suspend
++ date -u +%H:%M:%S
++ printf %s %s\n 10:42:41 suspend
++ systemctl suspend
++ uptime
++ stage resumed  10:42:41 up 6 min,  1 user,  load average: 0.12, 0.14, 0.07
++ date -u +%H:%M:%S
++ printf %s %s\n 10:42:41 resumed  10:42:41 up 6 min,  1 user,  load average: 0.12, 0.14, 0.07
++ + + journalctl --usertail -1sed -n -b --no-pager
+ s/.*zient-dock: launchpad at \([0-9][0-9]*\),\([0-9][0-9]*\).*/\1 \2/p
+
++ dockgeometry=
++ [ -n  ]
++ journalctl --user -b --no-pager
++ grep -iE zient-dock|zient-appsview
++ true
++ wc -l
++ stage apps view journal 0 lines
++ date -u +%H:%M:%S
++ printf %s %s\n 10:42:41 apps view journal 0 lines
++ stage done
++ date -u +%H:%M:%S
++ printf %s %s\n 10:42:41 done
++ [ yes = yes ]
++ echo zient: the comparison could not be made (see compare.txt)
+zient: the comparison could not be made (see compare.txt)
++ exit 1

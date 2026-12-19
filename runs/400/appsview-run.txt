@@ -1,0 +1,11 @@
+
+(zient-appsview:3948): Gdk-WARNING **: 10:39:58.491: Vulkan: ../src/intel/vulkan/anv_physical_device.c:2836: Unable to open device : No such file or directory (VK_ERROR_INCOMPATIBLE_DRIVER)
+MESA-EGL: warning: failed to get driver name for fd -1
+MESA-EGL: warning: MESA-LOADER: failed to retrieve device information
+MESA-EGL: warning: failed to get driver name for fd -1
+MESA: error: ZINK: failed to choose pdev
+MESA-EGL: warning: egl: failed to create dri2 screen
+ZIENT-APPSVIEW-ICON asked=19 glyph=21x21 theme=Zient system-search-symbolic=True@/usr/share/icons/Zient/scalable/actions/system-search-symbolic.svg open-menu-symbolic=True@/usr/share/icons/Colloid-Dark/actions@2x/22/open-menu-symbolic.svg
+display=:0 wayland=wayland-0 runtime=/run/user/1000
+alive=0
+0

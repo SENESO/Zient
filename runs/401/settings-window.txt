@@ -1,0 +1,7 @@
+app-name=Settings
+window=898x618
+active=False
+mapped=True
+light close size=12x12 at=0,0 mapped=True
+light minimize size=12x12 at=20,0 mapped=True
+light maximize size=12x12 at=40,0 mapped=True

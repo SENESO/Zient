@@ -1,0 +1,242 @@
+store drawn 1078x568
+ApplicationWindow[background csd zient-window] at=-1,-1 1078x568
+  Box[horizontal zient-window-body] at=0,0 1078x568
+    Paned[horizontal zient-split] at=0,0 1078x568
+      Box[vertical zient-sidebar-column] at=0,0 202x568
+        WindowHandle[] at=0,0 202x57
+          Box[horizontal zient-sidebar-top] at=19,18 66x16
+            Box[horizontal zient-window-controls] at=19,18 66x16
+              Button[image-button zient-light zient-light-close] at=19,18 14x14
+                Image[] at=20,19 14x14
+              Button[image-button zient-light zient-light-minimize] at=44,18 14x14
+                Image[] at=45,19 14x14
+              Button[image-button zient-light zient-light-maximize] at=69,18 14x14
+                Image[] at=70,19 14x14
+        ScrolledWindow[zient-sidebar-pane] at=0,57 201x511
+          Viewport[] at=0,57 201x511
+            ListBox[navigation-sidebar zient-sidebar] at=0,57 189x572
+              ListBoxRow[activatable] at=14,67 157x36
+                Box[horizontal zient-sidebar-row] at=22,67 141x28
+              ListBoxRow[zient-sidebar-header-row] at=14,111 157x36
+                Label[zient-sidebar-header] at=22,111 157x36
+              ListBoxRow[activatable] at=14,155 157x36
+                Box[horizontal zient-sidebar-row] at=22,155 141x28
+              ListBoxRow[activatable] at=14,199 157x36
+                Box[horizontal zient-sidebar-row] at=22,199 141x28
+              ListBoxRow[zient-sidebar-header-row] at=14,243 157x36
+                Label[zient-sidebar-header] at=22,243 157x36
+              ListBoxRow[activatable] at=14,287 157x36
+                Box[horizontal zient-sidebar-row] at=22,287 141x28
+              ListBoxRow[activatable] at=14,331 157x36
+                Box[horizontal zient-sidebar-row] at=22,331 141x28
+              ListBoxRow[activatable] at=14,375 157x36
+                Box[horizontal zient-sidebar-row] at=22,375 141x28
+              ListBoxRow[activatable] at=14,419 157x36
+                Box[horizontal zient-sidebar-row] at=22,419 141x28
+              ListBoxRow[activatable] at=14,463 157x36
+                Box[horizontal zient-sidebar-row] at=22,463 141x28
+              ListBoxRow[activatable] at=14,507 157x36
+                Box[horizontal zient-sidebar-row] at=22,507 141x28
+              ListBoxRow[activatable] at=14,551 157x36
+                Box[horizontal zient-sidebar-row] at=22,551 141x28
+              ListBoxRow[activatable] at=14,595 157x36
+                Box[horizontal zient-sidebar-row] at=22,595 141x28
+          Scrollbar[horizontal bottom overlay-indicator]
+            Range[horizontal]
+              GtkGizmo[]
+                GtkGizmo[]
+          Scrollbar[vertical right overlay-indicator] at=191,57 10x511
+            Range[vertical] at=191,57 10x511
+              GtkGizmo[] at=191,57 10x511
+                GtkGizmo[] at=194,60 4x441
+      GtkPanedHandle[] at=203,0 1x568
+      Box[vertical zient-content-column] at=204,0 874x568
+        WindowHandle[] at=204,0 874x52
+          Box[horizontal zient-toolbar] at=216,0 850x52
+            Box[horizontal zient-nav-capsule] at=216,13 52x26
+              Button[image-button zient-toolbar-button zient-nav-back] at=216,13 24x24
+                Image[] at=217,18 24x16
+              Button[image-button zient-toolbar-button zient-nav-forward] at=242,13 24x24
+                Image[] at=243,18 24x16
+            Label[zient-title] at=276,17 57x18
+            Box[horizontal] at=341,0 517x52
+            Entry[zient-search] at=866,7 182x28
+              Text[] at=875,12 182x28
+                Label[] at=875,12 182x28
+        Stack[zient-content-stack] at=204,52 874x516
+          ScrolledWindow[zient-content-pane] at=204,52 874x516
+            Viewport[] at=204,52 874x516
+              Box[vertical] at=220,62 842x2832
+                Box[horizontal] at=220,62 842x236
+                Box[horizontal] at=220,304 842x112
+                Box[horizontal] at=220,422 842x112
+                Box[horizontal] at=220,540 842x112
+                Box[horizontal] at=220,658 842x112
+                Box[horizontal] at=220,776 842x112
+                Box[horizontal] at=220,894 842x112
+                Box[horizontal] at=220,1012 842x112
+                Box[horizontal] at=220,1130 842x112
+                Box[horizontal] at=220,1248 842x112
+                Box[horizontal] at=220,1366 842x112
+                Box[horizontal] at=220,1484 842x112
+                Box[horizontal] at=220,1602 842x112
+                Box[horizontal] at=220,1720 842x112
+                Box[horizontal] at=220,1838 842x112
+                Box[horizontal] at=220,1956 842x112
+                Box[horizontal] at=220,2074 842x112
+                Box[horizontal] at=220,2192 842x112
+                Box[horizontal] at=220,2310 842x112
+                Box[horizontal] at=220,2428 842x112
+                Box[horizontal] at=220,2546 842x112
+                Box[horizontal] at=220,2664 842x112
+                Box[horizontal] at=220,2782 842x112
+            Scrollbar[horizontal bottom overlay-indicator]
+              Range[horizontal]
+                GtkGizmo[]
+            Scrollbar[vertical right overlay-indicator] at=1068,52 10x516
+              Range[vertical] at=1068,52 10x516
+                GtkGizmo[] at=1068,52 10x516
+          ScrolledWindow[zient-content-pane]
+            Viewport[]
+              Box[vertical]
+                Label[dim-label]
+            Scrollbar[horizontal bottom]
+              Range[horizontal]
+                GtkGizmo[]
+            Scrollbar[vertical right]
+              Range[vertical]
+                GtkGizmo[]
+          ScrolledWindow[zient-content-pane]
+            Viewport[]
+              Box[vertical]
+            Scrollbar[horizontal bottom]
+              Range[horizontal]
+                GtkGizmo[]
+            Scrollbar[vertical right]
+              Range[vertical]
+                GtkGizmo[]
+  Box[titlebar horizontal] at=0,0 1078x0
+
+store drawn 1078x568
+ApplicationWindow[background csd zient-window] at=-1,-1 1078x568
+  Box[horizontal zient-window-body] at=0,0 1078x568
+    Paned[horizontal zient-split] at=0,0 1078x568
+      Box[vertical zient-sidebar-column] at=0,0 202x568
+        WindowHandle[] at=0,0 202x57
+          Box[horizontal zient-sidebar-top] at=19,18 66x16
+            Box[horizontal zient-window-controls] at=19,18 66x16
+              Button[image-button zient-light zient-light-close] at=19,18 14x14
+                Image[] at=20,19 14x14
+              Button[image-button zient-light zient-light-minimize] at=44,18 14x14
+                Image[] at=45,19 14x14
+              Button[image-button zient-light zient-light-maximize] at=69,18 14x14
+                Image[] at=70,19 14x14
+        ScrolledWindow[zient-sidebar-pane] at=0,57 201x511
+          Viewport[] at=0,57 201x511
+            ListBox[navigation-sidebar zient-sidebar] at=0,57 189x572
+              ListBoxRow[activatable] at=14,67 157x36
+                Box[horizontal zient-sidebar-row] at=22,67 141x28
+              ListBoxRow[zient-sidebar-header-row] at=14,111 157x36
+                Label[zient-sidebar-header] at=22,111 157x36
+              ListBoxRow[activatable] at=14,155 157x36
+                Box[horizontal zient-sidebar-row] at=22,155 141x28
+              ListBoxRow[activatable] at=14,199 157x36
+                Box[horizontal zient-sidebar-row] at=22,199 141x28
+              ListBoxRow[zient-sidebar-header-row] at=14,243 157x36
+                Label[zient-sidebar-header] at=22,243 157x36
+              ListBoxRow[activatable] at=14,287 157x36
+                Box[horizontal zient-sidebar-row] at=22,287 141x28
+              ListBoxRow[activatable] at=14,331 157x36
+                Box[horizontal zient-sidebar-row] at=22,331 141x28
+              ListBoxRow[activatable] at=14,375 157x36
+                Box[horizontal zient-sidebar-row] at=22,375 141x28
+              ListBoxRow[activatable] at=14,419 157x36
+                Box[horizontal zient-sidebar-row] at=22,419 141x28
+              ListBoxRow[activatable] at=14,463 157x36
+                Box[horizontal zient-sidebar-row] at=22,463 141x28
+              ListBoxRow[activatable] at=14,507 157x36
+                Box[horizontal zient-sidebar-row] at=22,507 141x28
+              ListBoxRow[activatable] at=14,551 157x36
+                Box[horizontal zient-sidebar-row] at=22,551 141x28
+              ListBoxRow[activatable] at=14,595 157x36
+                Box[horizontal zient-sidebar-row] at=22,595 141x28
+          Scrollbar[horizontal bottom overlay-indicator]
+            Range[horizontal]
+              GtkGizmo[]
+                GtkGizmo[]
+          Scrollbar[vertical right overlay-indicator] at=191,57 10x511
+            Range[vertical] at=191,57 10x511
+              GtkGizmo[] at=191,57 10x511
+                GtkGizmo[] at=194,60 4x441
+      GtkPanedHandle[] at=203,0 1x568
+      Box[vertical zient-content-column] at=204,0 874x568
+        WindowHandle[] at=204,0 874x52
+          Box[horizontal zient-toolbar] at=216,0 850x52
+            Box[horizontal zient-nav-capsule] at=216,13 52x26
+              Button[image-button zient-toolbar-button zient-nav-back] at=216,13 24x24
+                Image[] at=217,18 24x16
+              Button[image-button zient-toolbar-button zient-nav-forward] at=242,13 24x24
+                Image[] at=243,18 24x16
+            Label[zient-title] at=276,17 57x18
+            Box[horizontal] at=341,0 517x52
+            Entry[zient-search] at=866,7 182x28
+              Text[] at=875,12 182x28
+                Label[] at=875,12 182x28
+        Stack[zient-content-stack] at=204,52 874x516
+          ScrolledWindow[zient-content-pane] at=204,52 874x516
+            Viewport[] at=204,52 874x516
+              Box[vertical] at=220,62 842x2832
+                Box[horizontal] at=220,62 842x236
+                Box[horizontal] at=220,304 842x112
+                Box[horizontal] at=220,422 842x112
+                Box[horizontal] at=220,540 842x112
+                Box[horizontal] at=220,658 842x112
+                Box[horizontal] at=220,776 842x112
+                Box[horizontal] at=220,894 842x112
+                Box[horizontal] at=220,1012 842x112
+                Box[horizontal] at=220,1130 842x112
+                Box[horizontal] at=220,1248 842x112
+                Box[horizontal] at=220,1366 842x112
+                Box[horizontal] at=220,1484 842x112
+                Box[horizontal] at=220,1602 842x112
+                Box[horizontal] at=220,1720 842x112
+                Box[horizontal] at=220,1838 842x112
+                Box[horizontal] at=220,1956 842x112
+                Box[horizontal] at=220,2074 842x112
+                Box[horizontal] at=220,2192 842x112
+                Box[horizontal] at=220,2310 842x112
+                Box[horizontal] at=220,2428 842x112
+                Box[horizontal] at=220,2546 842x112
+                Box[horizontal] at=220,2664 842x112
+                Box[horizontal] at=220,2782 842x112
+            Scrollbar[horizontal bottom overlay-indicator]
+              Range[horizontal]
+                GtkGizmo[]
+            Scrollbar[vertical right overlay-indicator] at=1068,52 10x516
+              Range[vertical] at=1068,52 10x516
+                GtkGizmo[] at=1068,52 10x516
+          ScrolledWindow[zient-content-pane]
+            Viewport[]
+              Box[vertical]
+                Label[dim-label]
+            Scrollbar[horizontal bottom]
+              Range[horizontal]
+                GtkGizmo[]
+            Scrollbar[vertical right]
+              Range[vertical]
+                GtkGizmo[]
+          ScrolledWindow[zient-content-pane]
+            Viewport[]
+              Box[vertical]
+            Scrollbar[horizontal bottom]
+              Range[horizontal]
+                GtkGizmo[]
+            Scrollbar[vertical right]
+              Range[vertical]
+                GtkGizmo[]
+  Box[titlebar horizontal] at=0,0 1078x0
+  GtkTooltipWindow[background]
+    Box[horizontal]
+      Image[]
+      Label[]
+

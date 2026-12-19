@@ -1,0 +1,400 @@
+11:05:28 No diversion 'diversion of /usr/bin/rm to /usr/bin/rm.remove-bak by coreutils-switch', none removed.
+11:05:28 No diversion 'diversion of /usr/bin/rmdir to /usr/bin/rmdir.remove-bak by coreutils-switch', none removed.
+11:05:28 No diversion 'diversion of /usr/bin/runcon to /usr/bin/runcon.remove-bak by coreutils-switch', none removed.
+11:05:28 No diversion 'diversion of /usr/bin/seq to /usr/bin/seq.remove-bak by coreutils-switch', none removed.
+11:05:28 No diversion 'diversion of /usr/bin/sha1sum to /usr/bin/sha1sum.remove-bak by coreutils-switch', none removed.
+11:05:28 No diversion 'diversion of /usr/bin/sha224sum to /usr/bin/sha224sum.remove-bak by coreutils-switch', none removed.
+11:05:28 No diversion 'diversion of /usr/bin/sha256sum to /usr/bin/sha256sum.remove-bak by coreutils-switch', none removed.
+11:05:28 No diversion 'diversion of /usr/bin/sha3-224sum to /usr/bin/sha3-224sum.remove-bak by coreutils-switch', none removed.
+11:05:28 No diversion 'diversion of /usr/bin/sha3-256sum to /usr/bin/sha3-256sum.remove-bak by coreutils-switch', none removed.
+11:05:28 No diversion 'diversion of /usr/bin/sha3-384sum to /usr/bin/sha3-384sum.remove-bak by coreutils-switch', none removed.
+11:05:28 No diversion 'diversion of /usr/bin/sha3-512sum to /usr/bin/sha3-512sum.remove-bak by coreutils-switch', none removed.
+11:05:28 No diversion 'diversion of /usr/bin/sha384sum to /usr/bin/sha384sum.remove-bak by coreutils-switch', none removed.
+11:05:28 No diversion 'diversion of /usr/bin/sha3sum to /usr/bin/sha3sum.remove-bak by coreutils-switch', none removed.
+11:05:28 No diversion 'diversion of /usr/bin/sha512sum to /usr/bin/sha512sum.remove-bak by coreutils-switch', none removed.
+11:05:28 No diversion 'diversion of /usr/bin/shake128sum to /usr/bin/shake128sum.remove-bak by coreutils-switch', none removed.
+11:05:28 No diversion 'diversion of /usr/bin/shake256sum to /usr/bin/shake256sum.remove-bak by coreutils-switch', none removed.
+11:05:28 No diversion 'diversion of /usr/bin/shred to /usr/bin/shred.remove-bak by coreutils-switch', none removed.
+11:05:28 No diversion 'diversion of /usr/bin/shuf to /usr/bin/shuf.remove-bak by coreutils-switch', none removed.
+11:05:28 No diversion 'diversion of /usr/bin/sleep to /usr/bin/sleep.remove-bak by coreutils-switch', none removed.
+11:05:28 No diversion 'diversion of /usr/bin/sort to /usr/bin/sort.remove-bak by coreutils-switch', none removed.
+11:05:28 No diversion 'diversion of /usr/bin/split to /usr/bin/split.remove-bak by coreutils-switch', none removed.
+11:05:28 No diversion 'diversion of /usr/bin/stat to /usr/bin/stat.remove-bak by coreutils-switch', none removed.
+11:05:28 No diversion 'diversion of /usr/bin/stdbuf to /usr/bin/stdbuf.remove-bak by coreutils-switch', none removed.
+11:05:28 No diversion 'diversion of /usr/bin/stty to /usr/bin/stty.remove-bak by coreutils-switch', none removed.
+11:05:28 No diversion 'diversion of /usr/bin/sum to /usr/bin/sum.remove-bak by coreutils-switch', none removed.
+11:05:28 No diversion 'diversion of /usr/bin/sync to /usr/bin/sync.remove-bak by coreutils-switch', none removed.
+11:05:28 No diversion 'diversion of /usr/bin/tac to /usr/bin/tac.remove-bak by coreutils-switch', none removed.
+11:05:28 No diversion 'diversion of /usr/bin/tail to /usr/bin/tail.remove-bak by coreutils-switch', none removed.
+11:05:28 No diversion 'diversion of /usr/bin/tee to /usr/bin/tee.remove-bak by coreutils-switch', none removed.
+11:05:28 No diversion 'diversion of /usr/bin/test to /usr/bin/test.remove-bak by coreutils-switch', none removed.
+11:05:28 No diversion 'diversion of /usr/bin/timeout to /usr/bin/timeout.remove-bak by coreutils-switch', none removed.
+11:05:28 No diversion 'diversion of /usr/bin/touch to /usr/bin/touch.remove-bak by coreutils-switch', none removed.
+11:05:28 No diversion 'diversion of /usr/bin/tr to /usr/bin/tr.remove-bak by coreutils-switch', none removed.
+11:05:28 No diversion 'diversion of /usr/bin/true to /usr/bin/true.remove-bak by coreutils-switch', none removed.
+11:05:28 No diversion 'diversion of /usr/bin/truncate to /usr/bin/truncate.remove-bak by coreutils-switch', none removed.
+11:05:28 No diversion 'diversion of /usr/bin/tsort to /usr/bin/tsort.remove-bak by coreutils-switch', none removed.
+11:05:28 No diversion 'diversion of /usr/bin/tty to /usr/bin/tty.remove-bak by coreutils-switch', none removed.
+11:05:28 No diversion 'diversion of /usr/bin/uname to /usr/bin/uname.remove-bak by coreutils-switch', none removed.
+11:05:28 No diversion 'diversion of /usr/bin/unexpand to /usr/bin/unexpand.remove-bak by coreutils-switch', none removed.
+11:05:28 No diversion 'diversion of /usr/bin/uniq to /usr/bin/uniq.remove-bak by coreutils-switch', none removed.
+11:05:28 No diversion 'diversion of /usr/bin/unlink to /usr/bin/unlink.remove-bak by coreutils-switch', none removed.
+11:05:28 No diversion 'diversion of /usr/bin/users to /usr/bin/users.remove-bak by coreutils-switch', none removed.
+11:05:28 No diversion 'diversion of /usr/bin/vdir to /usr/bin/vdir.remove-bak by coreutils-switch', none removed.
+11:05:28 No diversion 'diversion of /usr/bin/wc to /usr/bin/wc.remove-bak by coreutils-switch', none removed.
+11:05:28 No diversion 'diversion of /usr/bin/who to /usr/bin/who.remove-bak by coreutils-switch', none removed.
+11:05:28 No diversion 'diversion of /usr/bin/whoami to /usr/bin/whoami.remove-bak by coreutils-switch', none removed.
+11:05:28 No diversion 'diversion of /usr/bin/yes to /usr/bin/yes.remove-bak by coreutils-switch', none removed.
+11:05:28 No diversion 'diversion of /usr/share/man/man1/arch.1.gz to /usr/share/man/man1/arch.1.gz.remove-bak by coreutils-switch', none removed.
+11:05:28 No diversion 'diversion of /usr/share/man/man1/base32.1.gz to /usr/share/man/man1/base32.1.gz.remove-bak by coreutils-switch', none removed.
+11:05:28 No diversion 'diversion of /usr/share/man/man1/base64.1.gz to /usr/share/man/man1/base64.1.gz.remove-bak by coreutils-switch', none removed.
+11:05:28 No diversion 'diversion of /usr/share/man/man1/basename.1.gz to /usr/share/man/man1/basename.1.gz.remove-bak by coreutils-switch', none removed.
+11:05:28 No diversion 'diversion of /usr/share/man/man1/basenc.1.gz to /usr/share/man/man1/basenc.1.gz.remove-bak by coreutils-switch', none removed.
+11:05:28 No diversion 'diversion of /usr/share/man/man1/cat.1.gz to /usr/share/man/man1/cat.1.gz.remove-bak by coreutils-switch', none removed.
+11:05:28 No diversion 'diversion of /usr/share/man/man1/chcon.1.gz to /usr/share/man/man1/chcon.1.gz.remove-bak by coreutils-switch', none removed.
+11:05:28 No diversion 'diversion of /usr/share/man/man1/chgrp.1.gz to /usr/share/man/man1/chgrp.1.gz.remove-bak by coreutils-switch', none removed.
+11:05:28 No diversion 'diversion of /usr/share/man/man1/chmod.1.gz to /usr/share/man/man1/chmod.1.gz.remove-bak by coreutils-switch', none removed.
+11:05:28 No diversion 'diversion of /usr/share/man/man1/chown.1.gz to /usr/share/man/man1/chown.1.gz.remove-bak by coreutils-switch', none removed.
+11:05:28 No diversion 'diversion of /usr/share/man/man1/chroot.1.gz to /usr/share/man/man1/chroot.1.gz.remove-bak by coreutils-switch', none removed.
+11:05:28 No diversion 'diversion of /usr/share/man/man1/cksum.1.gz to /usr/share/man/man1/cksum.1.gz.remove-bak by coreutils-switch', none removed.
+11:05:28 No diversion 'diversion of /usr/share/man/man1/comm.1.gz to /usr/share/man/man1/comm.1.gz.remove-bak by coreutils-switch', none removed.
+11:05:28 No diversion 'diversion of /usr/share/man/man1/coreutils.1.gz to /usr/share/man/man1/coreutils.1.gz.remove-bak by coreutils-switch', none removed.
+11:05:28 No diversion 'diversion of /usr/share/man/man1/cp.1.gz to /usr/share/man/man1/cp.1.gz.remove-bak by coreutils-switch', none removed.
+11:05:28 No diversion 'diversion of /usr/share/man/man1/csplit.1.gz to /usr/share/man/man1/csplit.1.gz.remove-bak by coreutils-switch', none removed.
+11:05:28 No diversion 'diversion of /usr/share/man/man1/cut.1.gz to /usr/share/man/man1/cut.1.gz.remove-bak by coreutils-switch', none removed.
+11:05:28 No diversion 'diversion of /usr/share/man/man1/date.1.gz to /usr/share/man/man1/date.1.gz.remove-bak by coreutils-switch', none removed.
+11:05:28 No diversion 'diversion of /usr/share/man/man1/dd.1.gz to /usr/share/man/man1/dd.1.gz.remove-bak by coreutils-switch', none removed.
+11:05:28 No diversion 'diversion of /usr/share/man/man1/df.1.gz to /usr/share/man/man1/df.1.gz.remove-bak by coreutils-switch', none removed.
+11:05:28 No diversion 'diversion of /usr/share/man/man1/dir.1.gz to /usr/share/man/man1/dir.1.gz.remove-bak by coreutils-switch', none removed.
+11:05:28 No diversion 'diversion of /usr/share/man/man1/dircolors.1.gz to /usr/share/man/man1/dircolors.1.gz.remove-bak by coreutils-switch', none removed.
+11:05:28 No diversion 'diversion of /usr/share/man/man1/dirname.1.gz to /usr/share/man/man1/dirname.1.gz.remove-bak by coreutils-switch', none removed.
+11:05:28 No diversion 'diversion of /usr/share/man/man1/du.1.gz to /usr/share/man/man1/du.1.gz.remove-bak by coreutils-switch', none removed.
+11:05:28 No diversion 'diversion of /usr/share/man/man1/echo.1.gz to /usr/share/man/man1/echo.1.gz.remove-bak by coreutils-switch', none removed.
+11:05:28 No diversion 'diversion of /usr/share/man/man1/env.1.gz to /usr/share/man/man1/env.1.gz.remove-bak by coreutils-switch', none removed.
+11:05:28 No diversion 'diversion of /usr/share/man/man1/expand.1.gz to /usr/share/man/man1/expand.1.gz.remove-bak by coreutils-switch', none removed.
+11:05:28 No diversion 'diversion of /usr/share/man/man1/expr.1.gz to /usr/share/man/man1/expr.1.gz.remove-bak by coreutils-switch', none removed.
+11:05:28 No diversion 'diversion of /usr/share/man/man1/factor.1.gz to /usr/share/man/man1/factor.1.gz.remove-bak by coreutils-switch', none removed.
+11:05:28 No diversion 'diversion of /usr/share/man/man1/false.1.gz to /usr/share/man/man1/false.1.gz.remove-bak by coreutils-switch', none removed.
+11:05:28 No diversion 'diversion of /usr/share/man/man1/fmt.1.gz to /usr/share/man/man1/fmt.1.gz.remove-bak by coreutils-switch', none removed.
+11:05:28 No diversion 'diversion of /usr/share/man/man1/fold.1.gz to /usr/share/man/man1/fold.1.gz.remove-bak by coreutils-switch', none removed.
+11:05:28 No diversion 'diversion of /usr/share/man/man1/groups.1.gz to /usr/share/man/man1/groups.1.gz.remove-bak by coreutils-switch', none removed.
+11:05:28 No diversion 'diversion of /usr/share/man/man1/hashsum.1.gz to /usr/share/man/man1/hashsum.1.gz.remove-bak by coreutils-switch', none removed.
+11:05:28 No diversion 'diversion of /usr/share/man/man1/head.1.gz to /usr/share/man/man1/head.1.gz.remove-bak by coreutils-switch', none removed.
+11:05:28 No diversion 'diversion of /usr/share/man/man1/hostid.1.gz to /usr/share/man/man1/hostid.1.gz.remove-bak by coreutils-switch', none removed.
+11:05:28 No diversion 'diversion of /usr/share/man/man1/id.1.gz to /usr/share/man/man1/id.1.gz.remove-bak by coreutils-switch', none removed.
+11:05:28 No diversion 'diversion of /usr/share/man/man1/install.1.gz to /usr/share/man/man1/install.1.gz.remove-bak by coreutils-switch', none removed.
+11:05:28 No diversion 'diversion of /usr/share/man/man1/join.1.gz to /usr/share/man/man1/join.1.gz.remove-bak by coreutils-switch', none removed.
+11:05:28 No diversion 'diversion of /usr/share/man/man1/link.1.gz to /usr/share/man/man1/link.1.gz.remove-bak by coreutils-switch', none removed.
+11:05:28 No diversion 'diversion of /usr/share/man/man1/ln.1.gz to /usr/share/man/man1/ln.1.gz.remove-bak by coreutils-switch', none removed.
+11:05:28 No diversion 'diversion of /usr/share/man/man1/logname.1.gz to /usr/share/man/man1/logname.1.gz.remove-bak by coreutils-switch', none removed.
+11:05:28 No diversion 'diversion of /usr/share/man/man1/ls.1.gz to /usr/share/man/man1/ls.1.gz.remove-bak by coreutils-switch', none removed.
+11:05:28 No diversion 'diversion of /usr/share/man/man1/mkdir.1.gz to /usr/share/man/man1/mkdir.1.gz.remove-bak by coreutils-switch', none removed.
+11:05:28 No diversion 'diversion of /usr/share/man/man1/mkfifo.1.gz to /usr/share/man/man1/mkfifo.1.gz.remove-bak by coreutils-switch', none removed.
+11:05:28 No diversion 'diversion of /usr/share/man/man1/mknod.1.gz to /usr/share/man/man1/mknod.1.gz.remove-bak by coreutils-switch', none removed.
+11:05:28 No diversion 'diversion of /usr/share/man/man1/mktemp.1.gz to /usr/share/man/man1/mktemp.1.gz.remove-bak by coreutils-switch', none removed.
+11:05:28 No diversion 'diversion of /usr/share/man/man1/mv.1.gz to /usr/share/man/man1/mv.1.gz.remove-bak by coreutils-switch', none removed.
+11:05:28 No diversion 'diversion of /usr/share/man/man1/nice.1.gz to /usr/share/man/man1/nice.1.gz.remove-bak by coreutils-switch', none removed.
+11:05:28 No diversion 'diversion of /usr/share/man/man1/nl.1.gz to /usr/share/man/man1/nl.1.gz.remove-bak by coreutils-switch', none removed.
+11:05:28 No diversion 'diversion of /usr/share/man/man1/nohup.1.gz to /usr/share/man/man1/nohup.1.gz.remove-bak by coreutils-switch', none removed.
+11:05:28 No diversion 'diversion of /usr/share/man/man1/nproc.1.gz to /usr/share/man/man1/nproc.1.gz.remove-bak by coreutils-switch', none removed.
+11:05:28 No diversion 'diversion of /usr/share/man/man1/numfmt.1.gz to /usr/share/man/man1/numfmt.1.gz.remove-bak by coreutils-switch', none removed.
+11:05:28 No diversion 'diversion of /usr/share/man/man1/od.1.gz to /usr/share/man/man1/od.1.gz.remove-bak by coreutils-switch', none removed.
+11:05:28 No diversion 'diversion of /usr/share/man/man1/paste.1.gz to /usr/share/man/man1/paste.1.gz.remove-bak by coreutils-switch', none removed.
+11:05:28 No diversion 'diversion of /usr/share/man/man1/pathchk.1.gz to /usr/share/man/man1/pathchk.1.gz.remove-bak by coreutils-switch', none removed.
+11:05:28 No diversion 'diversion of /usr/share/man/man1/pinky.1.gz to /usr/share/man/man1/pinky.1.gz.remove-bak by coreutils-switch', none removed.
+11:05:28 No diversion 'diversion of /usr/share/man/man1/pr.1.gz to /usr/share/man/man1/pr.1.gz.remove-bak by coreutils-switch', none removed.
+11:05:28 No diversion 'diversion of /usr/share/man/man1/printenv.1.gz to /usr/share/man/man1/printenv.1.gz.remove-bak by coreutils-switch', none removed.
+11:05:28 No diversion 'diversion of /usr/share/man/man1/printf.1.gz to /usr/share/man/man1/printf.1.gz.remove-bak by coreutils-switch', none removed.
+11:05:28 No diversion 'diversion of /usr/share/man/man1/ptx.1.gz to /usr/share/man/man1/ptx.1.gz.remove-bak by coreutils-switch', none removed.
+11:05:28 No diversion 'diversion of /usr/share/man/man1/pwd.1.gz to /usr/share/man/man1/pwd.1.gz.remove-bak by coreutils-switch', none removed.
+11:05:28 No diversion 'diversion of /usr/share/man/man1/readlink.1.gz to /usr/share/man/man1/readlink.1.gz.remove-bak by coreutils-switch', none removed.
+11:05:28 No diversion 'diversion of /usr/share/man/man1/realpath.1.gz to /usr/share/man/man1/realpath.1.gz.remove-bak by coreutils-switch', none removed.
+11:05:28 No diversion 'diversion of /usr/share/man/man1/rm.1.gz to /usr/share/man/man1/rm.1.gz.remove-bak by coreutils-switch', none removed.
+11:05:28 No diversion 'diversion of /usr/share/man/man1/rmdir.1.gz to /usr/share/man/man1/rmdir.1.gz.remove-bak by coreutils-switch', none removed.
+11:05:28 No diversion 'diversion of /usr/share/man/man1/runcon.1.gz to /usr/share/man/man1/runcon.1.gz.remove-bak by coreutils-switch', none removed.
+11:05:28 No diversion 'diversion of /usr/share/man/man1/seq.1.gz to /usr/share/man/man1/seq.1.gz.remove-bak by coreutils-switch', none removed.
+11:05:28 No diversion 'diversion of /usr/share/man/man1/shred.1.gz to /usr/share/man/man1/shred.1.gz.remove-bak by coreutils-switch', none removed.
+11:05:28 No diversion 'diversion of /usr/share/man/man1/shuf.1.gz to /usr/share/man/man1/shuf.1.gz.remove-bak by coreutils-switch', none removed.
+11:05:28 No diversion 'diversion of /usr/share/man/man1/sleep.1.gz to /usr/share/man/man1/sleep.1.gz.remove-bak by coreutils-switch', none removed.
+11:05:28 No diversion 'diversion of /usr/share/man/man1/sort.1.gz to /usr/share/man/man1/sort.1.gz.remove-bak by coreutils-switch', none removed.
+11:05:28 No diversion 'diversion of /usr/share/man/man1/split.1.gz to /usr/share/man/man1/split.1.gz.remove-bak by coreutils-switch', none removed.
+11:05:28 No diversion 'diversion of /usr/share/man/man1/stat.1.gz to /usr/share/man/man1/stat.1.gz.remove-bak by coreutils-switch', none removed.
+11:05:28 No diversion 'diversion of /usr/share/man/man1/stdbuf.1.gz to /usr/share/man/man1/stdbuf.1.gz.remove-bak by coreutils-switch', none removed.
+11:05:28 No diversion 'diversion of /usr/share/man/man1/stty.1.gz to /usr/share/man/man1/stty.1.gz.remove-bak by coreutils-switch', none removed.
+11:05:28 No diversion 'diversion of /usr/share/man/man1/sum.1.gz to /usr/share/man/man1/sum.1.gz.remove-bak by coreutils-switch', none removed.
+11:05:28 No diversion 'diversion of /usr/share/man/man1/sync.1.gz to /usr/share/man/man1/sync.1.gz.remove-bak by coreutils-switch', none removed.
+11:05:28 No diversion 'diversion of /usr/share/man/man1/tac.1.gz to /usr/share/man/man1/tac.1.gz.remove-bak by coreutils-switch', none removed.
+11:05:28 No diversion 'diversion of /usr/share/man/man1/tail.1.gz to /usr/share/man/man1/tail.1.gz.remove-bak by coreutils-switch', none removed.
+11:05:28 No diversion 'diversion of /usr/share/man/man1/tee.1.gz to /usr/share/man/man1/tee.1.gz.remove-bak by coreutils-switch', none removed.
+11:05:28 No diversion 'diversion of /usr/share/man/man1/test.1.gz to /usr/share/man/man1/test.1.gz.remove-bak by coreutils-switch', none removed.
+11:05:28 No diversion 'diversion of /usr/share/man/man1/timeout.1.gz to /usr/share/man/man1/timeout.1.gz.remove-bak by coreutils-switch', none removed.
+11:05:28 No diversion 'diversion of /usr/share/man/man1/touch.1.gz to /usr/share/man/man1/touch.1.gz.remove-bak by coreutils-switch', none removed.
+11:05:28 No diversion 'diversion of /usr/share/man/man1/tr.1.gz to /usr/share/man/man1/tr.1.gz.remove-bak by coreutils-switch', none removed.
+11:05:28 No diversion 'diversion of /usr/share/man/man1/true.1.gz to /usr/share/man/man1/true.1.gz.remove-bak by coreutils-switch', none removed.
+11:05:28 No diversion 'diversion of /usr/share/man/man1/truncate.1.gz to /usr/share/man/man1/truncate.1.gz.remove-bak by coreutils-switch', none removed.
+11:05:28 No diversion 'diversion of /usr/share/man/man1/tsort.1.gz to /usr/share/man/man1/tsort.1.gz.remove-bak by coreutils-switch', none removed.
+11:05:28 No diversion 'diversion of /usr/share/man/man1/tty.1.gz to /usr/share/man/man1/tty.1.gz.remove-bak by coreutils-switch', none removed.
+11:05:28 No diversion 'diversion of /usr/share/man/man1/uname.1.gz to /usr/share/man/man1/uname.1.gz.remove-bak by coreutils-switch', none removed.
+11:05:28 No diversion 'diversion of /usr/share/man/man1/unexpand.1.gz to /usr/share/man/man1/unexpand.1.gz.remove-bak by coreutils-switch', none removed.
+11:05:28 No diversion 'diversion of /usr/share/man/man1/uniq.1.gz to /usr/share/man/man1/uniq.1.gz.remove-bak by coreutils-switch', none removed.
+11:05:28 No diversion 'diversion of /usr/share/man/man1/unlink.1.gz to /usr/share/man/man1/unlink.1.gz.remove-bak by coreutils-switch', none removed.
+11:05:28 No diversion 'diversion of /usr/share/man/man1/users.1.gz to /usr/share/man/man1/users.1.gz.remove-bak by coreutils-switch', none removed.
+11:05:28 No diversion 'diversion of /usr/share/man/man1/vdir.1.gz to /usr/share/man/man1/vdir.1.gz.remove-bak by coreutils-switch', none removed.
+11:05:28 No diversion 'diversion of /usr/share/man/man1/wc.1.gz to /usr/share/man/man1/wc.1.gz.remove-bak by coreutils-switch', none removed.
+11:05:28 No diversion 'diversion of /usr/share/man/man1/who.1.gz to /usr/share/man/man1/who.1.gz.remove-bak by coreutils-switch', none removed.
+11:05:28 No diversion 'diversion of /usr/share/man/man1/whoami.1.gz to /usr/share/man/man1/whoami.1.gz.remove-bak by coreutils-switch', none removed.
+11:05:28 No diversion 'diversion of /usr/share/man/man1/yes.1.gz to /usr/share/man/man1/yes.1.gz.remove-bak by coreutils-switch', none removed.
+11:05:28 No diversion 'diversion of /usr/share/man/man1/[.1.gz to /usr/share/man/man1/[.1.gz.remove-bak by coreutils-switch', none removed.
+11:05:28 Unpacking coreutils-from-uutils (0.0.0~ubuntu25) ...
+11:05:28 Setting up coreutils-from-uutils (0.0.0~ubuntu25) ...
+11:05:28 Selecting previously unselected package coreutils.
+11:05:28 (Reading database ... 4588 files and directories currently installed.)
+11:05:28 Preparing to unpack .../coreutils_9.5-1ubuntu2+0.0.0~ubuntu25_all.deb ...
+11:05:28 Unpacking coreutils (9.5-1ubuntu2+0.0.0~ubuntu25) ...
+11:05:28 Selecting previously unselected package dash.
+11:05:28 Preparing to unpack .../dash_0.5.12-12ubuntu3_amd64.deb ...
+11:05:28 Unpacking dash (0.5.12-12ubuntu3) ...
+11:05:28 Selecting previously unselected package diffutils.
+11:05:28 Preparing to unpack .../diffutils_1%3a3.12-1ubuntu0.1_amd64.deb ...
+11:05:28 Unpacking diffutils (1:3.12-1ubuntu0.1) ...
+11:05:28 Selecting previously unselected package libbz2-1.0:amd64.
+11:05:28 Preparing to unpack .../libbz2-1.0_1.0.8-6ubuntu0.1_amd64.deb ...
+11:05:28 Unpacking libbz2-1.0:amd64 (1.0.8-6ubuntu0.1) ...
+11:05:28 Selecting previously unselected package liblzma5:amd64.
+11:05:28 Preparing to unpack .../liblzma5_5.8.3-1ubuntu0.1_amd64.deb ...
+11:05:28 Unpacking liblzma5:amd64 (5.8.3-1ubuntu0.1) ...
+11:05:28 Selecting previously unselected package libmd0:amd64.
+11:05:28 Preparing to unpack .../libmd0_1.1.0-2build4_amd64.deb ...
+11:05:28 Unpacking libmd0:amd64 (1.1.0-2build4) ...
+11:05:28 Selecting previously unselected package tar.
+11:05:28 Preparing to unpack .../tar_1.35+dfsg-4ubuntu0.5_amd64.deb ...
+11:05:28 Unpacking tar (1.35+dfsg-4ubuntu0.5) ...
+11:05:28 Setting up libbz2-1.0:amd64 (1.0.8-6ubuntu0.1) ...
+11:05:28 Setting up liblzma5:amd64 (5.8.3-1ubuntu0.1) ...
+11:05:28 Setting up libmd0:amd64 (1.1.0-2build4) ...
+11:05:28 Selecting previously unselected package dpkg.
+11:05:28 (Reading database ... 4652 files and directories currently installed.)
+11:05:28 Preparing to unpack .../dpkg_1.23.7ubuntu1.1_amd64.deb ...
+11:05:28 Unpacking dpkg (1.23.7ubuntu1.1) ...
+11:05:28 Selecting previously unselected package findutils.
+11:05:28 Preparing to unpack .../findutils_4.10.0-3build2_amd64.deb ...
+11:05:28 Unpacking findutils (4.10.0-3build2) ...
+11:05:28 Selecting previously unselected package grep.
+11:05:28 Preparing to unpack .../archives/grep_3.12-1_amd64.deb ...
+11:05:28 Unpacking grep (3.12-1) ...
+11:05:28 Selecting previously unselected package gzip.
+11:05:28 Preparing to unpack .../gzip_1.14-1~exp2ubuntu1.1_amd64.deb ...
+11:05:28 Unpacking gzip (1.14-1~exp2ubuntu1.1) ...
+11:05:28 Selecting previously unselected package hostname.
+11:05:28 Preparing to unpack .../hostname_3.25build1_amd64.deb ...
+11:05:28 Unpacking hostname (3.25build1) ...
+11:05:28 Selecting previously unselected package ncurses-bin.
+11:05:28 Preparing to unpack .../ncurses-bin_6.6+20251231-1_amd64.deb ...
+11:05:28 Unpacking ncurses-bin (6.6+20251231-1) ...
+11:05:28 Setting up libcrypt1:amd64 (1:4.5.1-1) ...
+11:05:28 Selecting previously unselected package perl-base.
+11:05:28 (Reading database ... 5000 files and directories currently installed.)
+11:05:28 Preparing to unpack .../perl-base_5.40.1-7ubuntu0.7_amd64.deb ...
+11:05:28 Unpacking perl-base (5.40.1-7ubuntu0.7) ...
+11:05:28 Selecting previously unselected package sed.
+11:05:28 Preparing to unpack .../sed_4.9-2ubuntu1_amd64.deb ...
+11:05:28 Unpacking sed (4.9-2ubuntu1) ...
+11:05:28 Selecting previously unselected package libaudit-common.
+11:05:28 Preparing to unpack .../libaudit-common_1%3a4.1.2-1ubuntu0.1_all.deb ...
+11:05:28 Unpacking libaudit-common (1:4.1.2-1ubuntu0.1) ...
+11:05:28 Selecting previously unselected package libcap-ng0:amd64.
+11:05:28 Preparing to unpack .../libcap-ng0_0.8.5-4build5_amd64.deb ...
+11:05:28 Unpacking libcap-ng0:amd64 (0.8.5-4build5) ...
+11:05:28 Selecting previously unselected package libaudit1:amd64.
+11:05:28 Preparing to unpack .../libaudit1_1%3a4.1.2-1ubuntu0.1_amd64.deb ...
+11:05:28 Unpacking libaudit1:amd64 (1:4.1.2-1ubuntu0.1) ...
+11:05:28 Selecting previously unselected package libdb5.3t64:amd64.
+11:05:28 Preparing to unpack .../libdb5.3t64_5.3.28+dfsg2-10ubuntu1_amd64.deb ...
+11:05:28 Unpacking libdb5.3t64:amd64 (5.3.28+dfsg2-10ubuntu1) ...
+11:05:28 Selecting previously unselected package debconf.
+11:05:28 Preparing to unpack .../debconf_1.5.92_all.deb ...
+11:05:28 Unpacking debconf (1.5.92) ...
+11:05:28 Selecting previously unselected package libpam0g:amd64.
+11:05:28 Preparing to unpack .../libpam0g_1.7.0-5ubuntu3.2_amd64.deb ...
+11:05:28 Unpacking libpam0g:amd64 (1.7.0-5ubuntu3.2) ...
+11:05:28 Selecting previously unselected package libpam-modules-bin.
+11:05:28 Preparing to unpack .../libpam-modules-bin_1.7.0-5ubuntu3.2_amd64.deb ...
+11:05:28 Unpacking libpam-modules-bin (1.7.0-5ubuntu3.2) ...
+11:05:28 Setting up libaudit-common (1:4.1.2-1ubuntu0.1) ...
+11:05:28 Setting up libcap-ng0:amd64 (0.8.5-4build5) ...
+11:05:28 Setting up libaudit1:amd64 (1:4.1.2-1ubuntu0.1) ...
+11:05:28 Setting up libdb5.3t64:amd64 (5.3.28+dfsg2-10ubuntu1) ...
+11:05:28 Setting up debconf (1.5.92) ...
+11:05:28 Use of uninitialized value in concatenation (.) or string at /usr/share/perl5/Debconf/Config.pm line 23.
+11:05:28 Setting up libpam0g:amd64 (1.7.0-5ubuntu3.2) ...
+11:05:28 Use of uninitialized value in concatenation (.) or string at /usr/share/perl5/Debconf/Config.pm line 23.
+11:05:28 Setting up libpam-modules-bin (1.7.0-5ubuntu3.2) ...
+11:05:28 Selecting previously unselected package libpam-modules:amd64.
+11:05:28 (Reading database ... 5954 files and directories currently installed.)
+11:05:28 Preparing to unpack .../libpam-modules_1.7.0-5ubuntu3.2_amd64.deb ...
+11:05:29 Use of uninitialized value in concatenation (.) or string at /usr/share/perl5/Debconf/Config.pm line 23.
+11:05:29 Unpacking libpam-modules:amd64 (1.7.0-5ubuntu3.2) ...
+11:05:29 Selecting previously unselected package libpam-runtime.
+11:05:29 Preparing to unpack .../libpam-runtime_1.7.0-5ubuntu3.2_all.deb ...
+11:05:29 Unpacking libpam-runtime (1.7.0-5ubuntu3.2) ...
+11:05:29 Selecting previously unselected package libblkid1:amd64.
+11:05:29 Preparing to unpack .../libblkid1_2.41.3-3ubuntu2.4_amd64.deb ...
+11:05:29 Unpacking libblkid1:amd64 (2.41.3-3ubuntu2.4) ...
+11:05:29 Selecting previously unselected package libmount1:amd64.
+11:05:29 Preparing to unpack .../libmount1_2.41.3-3ubuntu2.4_amd64.deb ...
+11:05:29 Unpacking libmount1:amd64 (2.41.3-3ubuntu2.4) ...
+11:05:29 Selecting previously unselected package libsmartcols1:amd64.
+11:05:29 Preparing to unpack .../libsmartcols1_2.41.3-3ubuntu2.4_amd64.deb ...
+11:05:29 Unpacking libsmartcols1:amd64 (2.41.3-3ubuntu2.4) ...
+11:05:29 Selecting previously unselected package libudev1:amd64.
+11:05:29 Preparing to unpack .../libudev1_259.9-0ubuntu0.1_amd64.deb ...
+11:05:29 Unpacking libudev1:amd64 (259.9-0ubuntu0.1) ...
+11:05:29 Selecting previously unselected package libuuid1:amd64.
+11:05:29 Preparing to unpack .../libuuid1_2.41.3-3ubuntu2.4_amd64.deb ...
+11:05:29 Unpacking libuuid1:amd64 (2.41.3-3ubuntu2.4) ...
+11:05:29 Setting up libpam-modules:amd64 (1.7.0-5ubuntu3.2) ...
+11:05:29 Setting up libpam-runtime (1.7.0-5ubuntu3.2) ...
+11:05:29 Use of uninitialized value in concatenation (.) or string at /usr/share/perl5/Debconf/Config.pm line 23.
+11:05:29 Setting up libblkid1:amd64 (2.41.3-3ubuntu2.4) ...
+11:05:29 Setting up libmount1:amd64 (2.41.3-3ubuntu2.4) ...
+11:05:29 Setting up libsmartcols1:amd64 (2.41.3-3ubuntu2.4) ...
+11:05:29 Setting up libudev1:amd64 (259.9-0ubuntu0.1) ...
+11:05:29 Setting up libuuid1:amd64 (2.41.3-3ubuntu2.4) ...
+11:05:29 Selecting previously unselected package util-linux.
+11:05:29 (Reading database ... 6146 files and directories currently installed.)
+11:05:29 Preparing to unpack .../util-linux_2.41.3-3ubuntu2.4_amd64.deb ...
+11:05:29 Unpacking util-linux (2.41.3-3ubuntu2.4) ...
+11:05:29 Selecting previously unselected package libdebconfclient0:amd64.
+11:05:29 Preparing to unpack .../libdebconfclient0_0.280ubuntu1_amd64.deb ...
+11:05:29 Unpacking libdebconfclient0:amd64 (0.280ubuntu1) ...
+11:05:29 Selecting previously unselected package base-passwd.
+11:05:29 Preparing to unpack .../base-passwd_3.6.8_amd64.deb ...
+11:05:29 Unpacking base-passwd (3.6.8) ...
+11:05:29 Selecting previously unselected package init-system-helpers.
+11:05:29 Preparing to unpack .../init-system-helpers_1.69_all.deb ...
+11:05:29 Unpacking init-system-helpers (1.69) ...
+11:05:29 Selecting previously unselected package libc-bin.
+11:05:29 Preparing to unpack .../libc-bin_2.43-2ubuntu2.8_amd64.deb ...
+11:05:29 Unpacking libc-bin (2.43-2ubuntu2.8) ...
+11:05:29 Selecting previously unselected package ncurses-base.
+11:05:29 Preparing to unpack .../ncurses-base_6.6+20251231-1_all.deb ...
+11:05:29 Unpacking ncurses-base (6.6+20251231-1) ...
+11:05:29 Selecting previously unselected package sysvinit-utils.
+11:05:29 Preparing to unpack .../sysvinit-utils_3.15-5ubuntu1_amd64.deb ...
+11:05:29 Unpacking sysvinit-utils (3.15-5ubuntu1) ...
+11:05:29 Setting up grep (3.12-1) ...
+11:05:29 Setting up tar (1.35+dfsg-4ubuntu0.5) ...
+11:05:29 update-alternatives: using /usr/sbin/rmt-tar to provide /usr/sbin/rmt (rmt) in auto mode
+11:05:29 update-alternatives: warning: skip creation of /usr/share/man/man8/rmt.8.gz because associated file /usr/share/man/man8/rmt-tar.8.gz (of link group rmt) does not exist
+11:05:29 Setting up libc-bin (2.43-2ubuntu2.8) ...
+11:05:29 Setting up ncurses-bin (6.6+20251231-1) ...
+11:05:29 Setting up coreutils (9.5-1ubuntu2+0.0.0~ubuntu25) ...
+11:05:29 Setting up diffutils (1:3.12-1ubuntu0.1) ...
+11:05:29 Setting up perl-base (5.40.1-7ubuntu0.7) ...
+11:05:29 Setting up hostname (3.25build1) ...
+11:05:29 Setting up ncurses-base (6.6+20251231-1) ...
+11:05:29 Setting up init-system-helpers (1.69) ...
+11:05:29 Setting up sed (4.9-2ubuntu1) ...
+11:05:29 Setting up gzip (1.14-1~exp2ubuntu1.1) ...
+11:05:29 Setting up util-linux (2.41.3-3ubuntu2.4) ...
+11:05:29 update-alternatives: using /bin/more to provide /usr/bin/pager (pager) in auto mode
+11:05:29 update-alternatives: warning: skip creation of /usr/share/man/man1/pager.1.gz because associated file /usr/share/man/man1/more.1.gz (of link group pager) does not exist
+11:05:29 Setting up dpkg (1.23.7ubuntu1.1) ...
+11:05:29 Setting up findutils (4.10.0-3build2) ...
+11:05:29 Setting up sysvinit-utils (3.15-5ubuntu1) ...
+11:05:29 Setting up debianutils (5.23.2build1) ...
+11:05:29 update-alternatives: using /usr/bin/which.debianutils to provide /usr/bin/which (which) in auto mode
+11:05:29 update-alternatives: warning: skip creation of /usr/share/man/man1/which.1.gz because associated file /usr/share/man/man1/which.debianutils.1.gz (of link group which) does not exist
+11:05:29 update-alternatives: warning: skip creation of /usr/share/man/de/man1/which.1.gz because associated file /usr/share/man/de/man1/which.debianutils.1.gz (of link group which) does not exist
+11:05:29 update-alternatives: warning: skip creation of /usr/share/man/es/man1/which.1.gz because associated file /usr/share/man/es/man1/which.debianutils.1.gz (of link group which) does not exist
+11:05:29 update-alternatives: warning: skip creation of /usr/share/man/fr/man1/which.1.gz because associated file /usr/share/man/fr/man1/which.debianutils.1.gz (of link group which) does not exist
+11:05:29 update-alternatives: warning: skip creation of /usr/share/man/it/man1/which.1.gz because associated file /usr/share/man/it/man1/which.debianutils.1.gz (of link group which) does not exist
+11:05:29 update-alternatives: warning: skip creation of /usr/share/man/ja/man1/which.1.gz because associated file /usr/share/man/ja/man1/which.debianutils.1.gz (of link group which) does not exist
+11:05:29 update-alternatives: warning: skip creation of /usr/share/man/pl/man1/which.1.gz because associated file /usr/share/man/pl/man1/which.debianutils.1.gz (of link group which) does not exist
+11:05:29 update-alternatives: warning: skip creation of /usr/share/man/sl/man1/which.1.gz because associated file /usr/share/man/sl/man1/which.debianutils.1.gz (of link group which) does not exist
+11:05:29 Setting up libdebconfclient0:amd64 (0.280ubuntu1) ...
+11:05:29 Setting up base-files (14ubuntu6.3) ...
+11:05:29 Setting up base-passwd (3.6.8) ...
+11:05:29 Setting up dash (0.5.12-12ubuntu3) ...
+11:05:29 Setting up bash (5.3-2ubuntu1) ...
+11:05:29 update-alternatives: error: alternative path /usr/share/man/man7/bash-builtins.7.gz does not exist
+11:05:29 Processing triggers for libc-bin (2.43-2ubuntu2.8) ...
+11:05:30 Reading package lists...
+11:05:30 Building dependency tree...
+11:05:30 Reading state information...
+11:05:31 bash is already the newest version (5.3-2ubuntu1).
+11:05:31 gzip is already the newest version (1.14-1~exp2ubuntu1.1).
+11:05:31 util-linux is already the newest version (2.41.3-3ubuntu2.4).
+11:05:31 Solving dependencies...
+11:05:31 The following additional packages will be installed:
+11:05:31   console-setup console-setup-linux fontconfig fontconfig-config
+11:05:31   fonts-dejavu-core fonts-dejavu-mono fonts-ubuntu keyboard-configuration
+11:05:31   libatomic1 libbrotli1 libcairo2 libcbor0.10 libcom-err2 libdatrie1
+11:05:31   libdevmapper1.02.1 libdrm-common libdrm2 libevdev2 libexpat1 libext2fs2t64
+11:05:31   libffi8 libfontconfig1 libfreetype6 libfribidi0 libglib2.0-0t64
+11:05:31   libgraphite2-3 libharfbuzz0b libjson-c5 libkmod2 liblocale-gettext-perl
+11:05:31   liblzo2-2 libncursesw6 libpango-1.0-0 libpangocairo-1.0-0 libpangoft2-1.0-0
+11:05:31   libpixman-1-0 libplymouth5 libpng16-16t64 libproc2-0 libss2
+11:05:31   libsystemd-shared libthai-data libthai0 libtss2-sys1t64 libtss2-tcti-cmd0t64
+11:05:31   libtss2-tcti-mssim0t64 libtss2-tcti-swtpm0t64 libx11-6 libx11-data libxau6
+11:05:31   libxcb-render0 libxcb-shm0 libxcb1 libxdmcp6 libxext6 libxkbcommon0
+11:05:31   libxrender1 logsave lsb-release plymouth-label plymouth-theme-spinner
+11:05:31   tpm-udev xkb-data
+11:05:31 Suggested packages:
+11:05:31   duperemove locales gpart parted fuse2fs e2fsck-static libarchive13t64
+11:05:31   low-memory-monitor libbpf1 libdw1t64 libelf1t64 libgcrypt20 libidn2-0
+11:05:31   liblz4-1 libp11-kit0 libpwquality1 libqrencode4 nfs-common desktop-base
+11:05:31   systemd-container systemd-homed systemd-userdbd systemd-boot polkitd
+11:05:31 Recommended packages:
+11:05:31   e2fsprogs-l10n libglib2.0-data shared-mime-info xdg-user-dirs libgpm2
+11:05:31   libapparmor1 psmisc linux-sysctl-defaults default-dbus-system-bus
+11:05:31   | dbus-system-bus login systemd-timesyncd | time-daemon systemd-resolved
+11:05:31   systemd-hwe-hwdb
+11:05:31 The following NEW packages will be installed:
+11:05:31   btrfs-progs console-setup console-setup-linux dmsetup dosfstools e2fsprogs
+11:05:31   fontconfig fontconfig-config fonts-dejavu-core fonts-dejavu-mono
+11:05:31   fonts-ubuntu kbd keyboard-configuration kmod less libatomic1 libbrotli1
+11:05:31   libcairo2 libcbor0.10 libcom-err2 libcryptsetup12 libdatrie1
+11:05:31   libdevmapper1.02.1 libdrm-common libdrm2 libevdev2 libexpat1 libext2fs2t64
+11:05:31   libfdisk1 libffi8 libfido2-1 libfontconfig1 libfreetype6 libfribidi0
+11:05:31   libglib2.0-0t64 libgraphite2-3 libharfbuzz0b libjson-c5 libkmod2
+11:05:31   liblocale-gettext-perl liblzo2-2 libncursesw6 libpango-1.0-0
+11:05:31   libpangocairo-1.0-0 libpangoft2-1.0-0 libpixman-1-0 libplymouth5
+11:05:31   libpng16-16t64 libproc2-0 libseccomp2 libss2 libsystemd-shared libthai-data
+11:05:31   libthai0 libtss2-esys-3.0.2-0t64 libtss2-mu-4.0.1-0t64 libtss2-rc0t64
+11:05:31   libtss2-sys1t64 libtss2-tcti-cmd0t64 libtss2-tcti-device0t64
+11:05:31   libtss2-tcti-mssim0t64 libtss2-tcti-swtpm0t64 libx11-6 libx11-data libxau6
+11:05:31   libxcb-render0 libxcb-shm0 libxcb1 libxdmcp6 libxext6 libxkbcommon0
+11:05:31   libxrender1 logsave lsb-release mount plymouth plymouth-label
+11:05:31   plymouth-theme-spinner plymouth-theme-ubuntu-text plymouth-themes procps
+11:05:31   systemd systemd-cryptsetup systemd-repart tpm-udev udev xkb-data
+11:05:31 0 upgraded, 87 newly installed, 0 to remove and 0 not upgraded.
+11:05:31 Need to get 28.9 MB of archives.
+11:05:31 After this operation, 89.7 MB of additional disk space will be used.
+11:05:31 Get:1 http://archive.ubuntu.com/ubuntu resolute/main amd64 libcom-err2 amd64 1.47.2-3ubuntu4 [27.8 kB]
+11:05:31 Get:2 http://archive.ubuntu.com/ubuntu resolute/main amd64 libext2fs2t64 amd64 1.47.2-3ubuntu4 [230 kB]
+11:05:32 Get:3 http://archive.ubuntu.com/ubuntu resolute/main amd64 libss2 amd64 1.47.2-3ubuntu4 [17.9 kB]
+11:05:32 Get:4 http://archive.ubuntu.com/ubuntu resolute/main amd64 logsave amd64 1.47.2-3ubuntu4 [27.6 kB]
+11:05:32 Get:5 http://archive.ubuntu.com/ubuntu resolute/main amd64 e2fsprogs amd64 1.47.2-3ubuntu4 [613 kB]
+11:05:32 Get:6 http://archive.ubuntu.com/ubuntu resolute-updates/main amd64 mount amd64 2.41.3-3ubuntu2.4 [136 kB]
+11:05:32 Get:7 http://archive.ubuntu.com/ubuntu resolute/main amd64 kbd amd64 2.7.1-2ubuntu2 [238 kB]
+11:05:33 Get:8 http://archive.ubuntu.com/ubuntu resolute/main amd64 liblocale-gettext-perl amd64 1.07-8 [15.8 kB]
+11:05:33 Get:9 http://archive.ubuntu.com/ubuntu resolute/main amd64 xkb-data all 2.46-2 [393 kB]
+11:05:33 Get:10 http://archive.ubuntu.com/ubuntu resolute-updates/main amd64 keyboard-configuration all 1.237ubuntu3.1 [211 kB]
+11:05:33 Get:11 http://archive.ubuntu.com/ubuntu resolute-updates/main amd64 console-setup-linux all 1.237ubuntu3.1 [6206 kB]
+11:05:33 Get:12 http://archive.ubuntu.com/ubuntu resolute-updates/main amd64 console-setup all 1.237ubuntu3.1 [103 kB]
+11:05:34 Get:13 http://archive.ubuntu.com/ubuntu resolute-updates/main amd64 libexpat1 amd64 2.7.4-1ubuntu0.5 [102 kB]
+11:05:34 Get:14 http://archive.ubuntu.com/ubuntu resolute-updates/main amd64 libsystemd-shared amd64 259.9-0ubuntu0.1 [2473 kB]
+11:05:34 Get:15 http://archive.ubuntu.com/ubuntu resolute-updates/main amd64 systemd amd64 259.9-0ubuntu0.1 [3137 kB]
+11:05:34 Get:16 http://archive.ubuntu.com/ubuntu resolute/main amd64 libncursesw6 amd64 6.6+20251231-1 [150 kB]
+11:05:34 Get:17 http://archive.ubuntu.com/ubuntu resolute/main amd64 libproc2-0 amd64 2:4.0.4-9ubuntu1 [59.4 kB]
+11:05:34 Get:18 http://archive.ubuntu.com/ubuntu resolute/main amd64 procps amd64 2:4.0.4-9ubuntu1 [710 kB]
+11:05:34 Get:19 http://archive.ubuntu.com/ubuntu resolute/main amd64 libdevmapper1.02.1 amd64 2:1.02.205-2ubuntu3 [142 kB]
+11:05:34 Get:20 http://archive.ubuntu.com/ubuntu resolute/main amd64 dmsetup amd64 2:1.02.205-2ubuntu3 [79.4 kB]
+11:05:35 Get:21 http://archive.ubuntu.com/ubuntu resolute/main amd64 libkmod2 amd64 34.2-2ubuntu2 [50.9 kB]
+11:05:35 Get:22 http://archive.ubuntu.com/ubuntu resolute/main amd64 kmod amd64 34.2-2ubuntu2 [101 kB]
+11:05:35 Get:23 http://archive.ubuntu.com/ubuntu resolute/main amd64 less amd64 668-1build1 [172 kB]
+11:05:35 Get:24 http://archive.ubuntu.com/ubuntu resolute-updates/main amd64 libatomic1 amd64 16-20260322-1ubuntu1.1 [11.4 kB]
+11:05:35 Get:25 http://archive.ubuntu.com/ubuntu resolute/main amd64 libjson-c5 amd64 0.18+ds-3 [35.9 kB]
+11:05:35 Get:26 http://archive.ubuntu.com/ubuntu resolute/main amd64 libcryptsetup12 amd64 2:2.8.4-1ubuntu4 [271 kB]
+11:05:35 Get:27 http://archive.ubuntu.com/ubuntu resolute/main amd64 libffi8 amd64 3.5.2-4 [26.3 kB]

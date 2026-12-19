@@ -1,0 +1,9 @@
++ printf cli: gnome-control-center appearance\n
+cli: gnome-control-center appearance
++ printf launch-panel reply: 
+launch-panel reply: + timeout 10 gdbus call --session --dest org.gnome.Settings --object-path /org/gnome/Settings --method org.gtk.Actions.Activate launch-panel [<'appearance'>] {}
+Error: GDBus.Error:org.freedesktop.DBus.Error.InvalidArgs: Invalid parameter for action ‘launch-panel’: expected type (sav) but got type s
+(According to introspection data, you need to pass 'sava{sv}')
++ true
++ printf \n
+

@@ -1,0 +1,16 @@
++ wait_for_bus io.zient.FirstRun 20
++ name=io.zient.FirstRun
++ limit=20
++ waited=0
++ [ 0 -lt 20 ]
++ + timeoutgrep 5 -q gdbus true call
+ --session --dest org.freedesktop.DBus --object-path /org/freedesktop/DBus --method org.freedesktop.DBus.NameHasOwner io.zient.FirstRun
++ printf bus %s after %ss io.zient.FirstRun 0
+bus io.zient.FirstRun after 0s+ return 0
++ systemctl --user show zient-first-run.service -p ActiveState -p SubState -p MainPID
+ActiveState=active
+SubState=running
+MainPID=3059
++ printf wizard_bus_owner_pid=
+wizard_bus_owner_pid=+ timeout 3 gdbus call --session --dest org.freedesktop.DBus --object-path /org/freedesktop/DBus --method org.freedesktop.DBus.GetConnectionUnixProcessID io.zient.FirstRun
+(uint32 3059,)

@@ -1,0 +1,12 @@
+absent /usr/share/zient/reference
+absent /usr/share/backgrounds/zient/mactahoe-day.jpeg
+absent /usr/share/backgrounds/zient/mactahoe-night.jpeg
+absent /usr/share/zient/vendor/mactahoe/MacTahoe-icons.tar.xz
+absent /usr/share/zient/vendor/mactahoe/wine.svg
+absent /usr/share/zient/vendor/whitesur/WhiteSur-icons.tar.xz
+absent /usr/share/icons/MacTahoe
+absent /usr/share/icons/MacTahoe-dark
+absent /usr/share/icons/WhiteSur-dark
+absent /usr/share/icons/WhiteSur-light
+capture share supplies Finder reference
+4323f3d7f01094e5ad4911a7fd2faed806a0d4ad7b97b5bd732e5728d9661d7d  /usr/share/icons/Zient/scalable/apps/winetricks.svg

@@ -1,0 +1,2 @@
+== files-drawn photographed after 5s
+== odd-drawn photographed after 4s

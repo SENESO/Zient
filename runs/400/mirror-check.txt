@@ -1,0 +1,3 @@
+check-mirror: http://archive.ubuntu.com/ubuntu/dists/resolute/main/binary-amd64/Packages.xz answered 200 in 1.339974s, 1480032 bytes, inside the 20s budget
+check-mirror: http://archive.ubuntu.com/ubuntu/dists/resolute-updates/main/binary-amd64/Packages.xz answered 200 in 0.921281s, 1019568 bytes, inside the 20s budget
+check-mirror: http://archive.ubuntu.com/ubuntu/dists/resolute-security/main/binary-amd64/Packages.xz answered 200 in 0.936059s, 862548 bytes, inside the 20s budget

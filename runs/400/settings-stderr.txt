@@ -1,0 +1,24 @@
+/usr/lib/zient/settings/zient-settings:174: DeprecationWarning: Gdk.Texture.new_for_pixbuf is deprecated
+  return Gdk.Texture.new_for_pixbuf(GdkPixbuf.Pixbuf.new_from_stream(stream, None))
+Traceback (most recent call last):
+  File "/usr/lib/zient/settings/zient-settings", line 467, in on_row_selected
+    self.panes.set_visible_child_name(row.zient_key)
+    ^^^^^^^^^^
+AttributeError: 'Settings' object has no attribute 'panes'. Did you mean: 'pane'?
+/usr/lib/zient/settings/zient-settings:196: PyGIDeprecationWarning: Gio.DesktopAppInfo is deprecated; use GioUnix.DesktopAppInfo instead
+  info = Gio.DesktopAppInfo.new(candidate)
+ZIENT-SETTINGS-PANE notifications: TypeError('constructor returned NULL')
+
+(zient-settings:4716): Gdk-WARNING **: 10:41:47.303: Vulkan: ../src/intel/vulkan/anv_physical_device.c:2836: Unable to open device : No such file or directory (VK_ERROR_INCOMPATIBLE_DRIVER)
+MESA-EGL: warning: failed to get driver name for fd -1
+MESA-EGL: warning: MESA-LOADER: failed to retrieve device information
+MESA-EGL: warning: failed to get driver name for fd -1
+MESA: error: ZINK: failed to choose pdev
+MESA-EGL: warning: egl: failed to create dri2 screen
+
+(zient-settings:4716): Gtk-WARNING **: 10:41:47.407: GtkImage 0x27767d80 reported baselines of minimum -2147483648 and natural -2147483648, but sizes of minimum 16 and natural 16. Baselines must be inside the widget size.
+
+(zient-settings:4716): Gtk-WARNING **: 10:41:47.408: GtkImage 0x277688a0 reported baselines of minimum -2147483648 and natural -2147483648, but sizes of minimum 16 and natural 16. Baselines must be inside the widget size.
+/usr/lib/zient/settings/zient-settings:441: DeprecationWarning: Gtk.Widget.get_allocation is deprecated
+  allocation = light.get_allocation()
+ZIENT-SETTINGS app-name=Settings; window=898x618; active=False; mapped=True; light close size=12x12 at=0,0 mapped=True; light minimize size=12x12 at=20,0 mapped=True; light maximize size=12x12 at=40,0 mapped=True

@@ -1,0 +1,14 @@
+10:36:20 1-firstrun.png before 10:36:05 pid 1259 drawn width 1078 height 568 maximized False scale 1
+10:36:23 1-firstrun.png after 10:36:05 pid 1259 drawn width 1078 height 568 maximized False scale 1
+10:37:15 1-firstrun-retake2.png before 10:36:05 pid 1259 drawn width 1078 height 568 maximized False scale 1
+10:37:18 1-firstrun-retake2.png after 10:36:05 pid 1259 drawn width 1078 height 568 maximized False scale 1
+10:37:24 1-firstrun-retake3.png before 10:36:05 pid 1259 drawn width 1078 height 568 maximized False scale 1
+10:37:27 1-firstrun-retake3.png after 10:36:05 pid 1259 drawn width 1078 height 568 maximized False scale 1
+10:39:11 2-desktop.png before 10:36:05 pid 1259 drawn width 1078 height 568 maximized False scale 1
+10:39:14 2-desktop.png after 10:36:05 pid 1259 drawn width 1078 height 568 maximized False scale 1
+10:40:15 3-files.png before 10:36:05 pid 1259 drawn width 1078 height 568 maximized False scale 1
+10:40:18 3-files.png after 10:36:05 pid 1259 drawn width 1078 height 568 maximized False scale 1
+10:40:47 8-blur-over-window.png before 10:40:34 pid 4141 resized width 1278 height 709 maximized True scale 1
+10:40:51 8-blur-over-window.png after 10:40:34 pid 4141 resized width 1278 height 709 maximized True scale 1
+10:41:39 8-fullscreen.png before 10:41:36 pid 4141 resized width 1278 height 798 maximized True scale 1
+10:41:42 8-fullscreen.png after 10:41:36 pid 4141 resized width 1278 height 798 maximized True scale 1

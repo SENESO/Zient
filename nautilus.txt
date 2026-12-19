@@ -1,0 +1,9 @@
+** Message: 10:40:09.216: Connecting to org.freedesktop.Tracker3.Miner.Files
+
+(org.gnome.Nautilus:4026): Gtk-WARNING **: 10:40:09.763: AdwTabBox 0x5b63eb00cbf0 (tabbox) reported min width -6, but sizes must be >= 0
+** Message: 10:41:03.558: Connecting to org.freedesktop.Tracker3.Miner.Files
+
+(org.gnome.Nautilus:4393): Gtk-WARNING **: 10:41:04.297: AdwTabBox 0x56680301c240 (tabbox) reported min width -6, but sizes must be >= 0
+** Message: 10:41:20.668: Connecting to org.freedesktop.Tracker3.Miner.Files
+
+(org.gnome.Nautilus:4483): Gtk-WARNING **: 10:41:21.222: AdwTabBox 0x59a36132c5d0 (tabbox) reported min width -6, but sizes must be >= 0

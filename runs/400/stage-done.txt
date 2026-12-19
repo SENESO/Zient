@@ -1,0 +1,4 @@
+1-firstrun.png 1797676629 10:37:09 the host never acknowledged the frame after 45s
+2-desktop.png 1797676754 10:39:14 10:39:14 desktop frame written
+open-files-early 1797676810 10:40:10 bus org.gnome.Nautilus after 1s
+store-ready 1797676824 10:40:24 10:40:23 pid 4141 drawn width 1078 height 568 maximized False scale 1

@@ -1,0 +1,4 @@
+pid=3059 page=region
+pid=3059 page=languages
+pid=3059 page=network
+pid=3059 page=hardware

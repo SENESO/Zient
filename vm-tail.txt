@@ -1,0 +1,11 @@
+zient: booting /home/runner/work/Zient/Zient/mkosi.output/zient.raw with 4096 MB, 2 cpus, /usr/share/OVMF/OVMF_CODE_4M.secboot.fd
+zient: monitor socket: screenshots/monitor.sock
+zient: screenshot of the running guest: tools/vm-screenshot.sh screenshots/monitor.sock out.png
+zient: shared directory: /home/runner/work/Zient/Zient/screenshots/share (mount_tag zientshare)
+zient: this boot is a capture: the guest's autostart entries will open windows
+zient: qmp socket: screenshots/qmp.sock
+zient: graphics: -vga std -display none -vnc none
+zient: guest console log: screenshots/console.log
+zient: guest console socket: screenshots/console.sock
+[W][11:23:12.179750] pw.conf      | [          conf.c: 1182 try_load_conf()] can't load config client.conf: No such file or directory
+[E][11:23:12.179834] pw.conf      | [          conf.c: 1215 pw_conf_load_conf_for_context()] can't load config client.conf: No such file or directory

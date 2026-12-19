@@ -1,0 +1,77 @@
+# The capture sequence, in the order it runs. One entry per line:
+#
+#     <what the stage line says>   <flags>
+#
+# The name is exactly what the runner writes after the timestamp, so a frame
+# the runner takes through shot() is listed as "shot 1-firstrun.png".
+#
+# Flags:
+#   required     the stage log must contain this line. A log without it stopped
+#                short of the evidence the job exists for.
+#   ends-session the stage locks or suspends the session. Nothing after it runs,
+#                so nothing required may come after it.
+#   marker       this is a file the guest writes into the share, not a stage
+#                line: the host photographs every stage line, and a marker that
+#                became a frame would be a picture of nothing.
+#   changes      this stage is meant to change what is on screen, so a frame
+#                byte-identical to the one before it - or to the one before the
+#                click - fails the run. Run 383 published a languages-step frame
+#                that was the country list, and it read as proof of a step
+#                nobody had seen. Stages without the flag are not held to it:
+#                boot, the store and the blur are legitimately the same picture
+#                twice.
+#
+# "done" is the last line the script would write, and it sits after the smoke
+# test, so it is never written and is not required: a required stage that can
+# never appear turns every run red for a reason that is not a fault. What the
+# check looks for instead is sequence-complete, written before the lock, which
+# means every stage that produces a frame has run and the host saved the last
+# one.
+#
+# This file is the one copy. The runner ships it into the share at the start of
+# every run, the host's completeness check reads the copy in the share, and the
+# tests read the copy in the repo. They used to each carry their own list, and
+# the journal stage sat after blur-smoke while the written order said before it
+# for every run, with nothing comparing the two.
+start
+session facts
+windows-at-login
+raise-wizard
+shot 1-firstrun.png
+click-region-arrow	changes
+region-step
+tab-region
+region-step-tabbed
+click-languages-arrow	changes
+languages-step
+click-network-arrow	changes
+network-step
+click-hardware-arrow	changes
+hardware-step
+quit-wizard
+shot 2-desktop.png
+apps-view-window
+open-files-early
+shot 3-files.png
+open-store
+store-drawn	required
+compare
+blur-over-window
+motion
+open-files
+odd-types	required
+journal-early	required
+apps-view-probe
+fullscreen
+settings-window
+settings-appearance
+settings-displays
+settings-sound
+settings-notifications
+settings-network
+sequence-complete	required marker
+blur-smoke	required ends-session
+suspend	ends-session
+resumed
+launcher
+done

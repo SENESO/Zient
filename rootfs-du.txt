@@ -1,0 +1,12 @@
+workspace /var/tmp/mkosi-workspace-g9uukncs
+920	/var/tmp/mkosi-workspace-g9uukncs/root
+907	/var/tmp/mkosi-workspace-g9uukncs/root/usr
+7	/var/tmp/mkosi-workspace-g9uukncs/root/efi
+6	/var/tmp/mkosi-workspace-g9uukncs/root/etc
+1	/var/tmp/mkosi-workspace-g9uukncs/root/sys
+1	/var/tmp/mkosi-workspace-g9uukncs/root/root
+1	/var/tmp/mkosi-workspace-g9uukncs/root/media
+1	/var/tmp/mkosi-workspace-g9uukncs/root/dev
+1	/var/tmp/mkosi-workspace-g9uukncs/root/.cache
+
+var/cache/apt/archives and var/lib/apt/lists

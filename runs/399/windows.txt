@@ -1,0 +1,10 @@
+== at-login
+Error: GDBus.Error:org.freedesktop.DBus.Error.AccessDenied: GetWindows is not allowed
+== windows at the file manager frame
+Error: GDBus.Error:org.freedesktop.DBus.Error.AccessDenied: GetWindows is not allowed
+4141 python3 /usr/bin/zient-store gui
+== after-store
+Error: GDBus.Error:org.freedesktop.DBus.Error.AccessDenied: GetWindows is not allowed
+== windows before the store frame
+Error: GDBus.Error:org.freedesktop.DBus.Error.AccessDenied: GetWindows is not allowed
+4141 python3 /usr/bin/zient-store gui

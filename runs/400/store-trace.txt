@@ -1,0 +1,108 @@
+1259 run start pid=1259
+1259 session scheme applied
+1259 theme loaded
+1259 catalog loaded
+1259 application created
+1259 running the application
+1259 activate
+1259 screen 1280x800 scale 1.00 -> 1280x800
+1259 window created
+1259 title set
+1259 icon All apps view-app-grid-symbolic ok
+1259 icon Installed system-software-install-symbolic ok
+1259 icon Updates software-update-available-symbolic ok
+1259 icon Graphics image-x-generic-symbolic ok
+1259 icon Sound and video media-playback-start-symbolic ok
+1259 icon Office text-x-generic-symbolic ok
+1259 icon Internet web-browser-symbolic ok
+1259 icon Development utilities-terminal-symbolic ok
+1259 icon Games applications-games-symbolic ok
+1259 icon Utilities applications-accessories-symbolic ok
+1259 icon Education accessories-dictionary-symbolic ok
+1259 icon missing gnome-sushi placeholder
+1259 icon missing gnome-shell-extension-manager placeholder
+1259 icon missing obs-studio placeholder
+1259 icon missing dotnet-sdk placeholder
+1259 icon missing python-tools placeholder
+1259 icon missing nodejs placeholder
+1259 icon missing rust-toolchain placeholder
+1259 icon missing go-toolchain placeholder
+1259 icon missing openjdk placeholder
+1259 icon missing podman placeholder
+1259 icon missing postgresql placeholder
+1259 icon missing gamemode placeholder
+1259 icon missing mangohud placeholder
+1259 icon missing openssh-server placeholder
+1259 icon missing tmux placeholder
+1259 icon missing zeroad placeholder
+1259 icon missing luanti placeholder
+1259 window built
+1259 content height 2906 (head 52 body 2854) -> window 1080x570
+1259 presenting the window
+1259 mapped 0x0 asked 1080x570 maximized=False fullscreen=False
+1259 content min 204x103 natural 561x103
+1259 window-controls lights=3 toolkit=0 
+1259 light 0 at -1,-1 2x2
+1259 light 1 at -1,-1 2x2
+1259 light 2 at -1,-1 2x2
+1259 window presented
+1259 drawn 1078x568
+1259 sidebar column at 0,0 203x568, paned position 203
+1259 light 0 drawn at 0,0 16x16 mapped=True visible=True 20,19 in the window
+1259 light 1 drawn at 25,0 16x16 mapped=True visible=True 45,19 in the window
+1259 light 2 drawn at 50,0 16x16 mapped=True visible=True 70,19 in the window
+4141 run start pid=4141
+4141 session scheme applied
+4141 theme loaded
+4141 catalog loaded
+4141 application created
+4141 running the application
+4141 activate
+4141 screen 1280x800 scale 1.00 -> 1280x800
+4141 window created
+4141 title set
+4141 icon All apps view-app-grid-symbolic ok
+4141 icon Installed system-software-install-symbolic ok
+4141 icon Updates software-update-available-symbolic ok
+4141 icon Graphics image-x-generic-symbolic ok
+4141 icon Sound and video media-playback-start-symbolic ok
+4141 icon Office text-x-generic-symbolic ok
+4141 icon Internet web-browser-symbolic ok
+4141 icon Development utilities-terminal-symbolic ok
+4141 icon Games applications-games-symbolic ok
+4141 icon Utilities applications-accessories-symbolic ok
+4141 icon Education accessories-dictionary-symbolic ok
+4141 icon missing gnome-sushi placeholder
+4141 icon missing gnome-shell-extension-manager placeholder
+4141 icon missing obs-studio placeholder
+4141 icon missing dotnet-sdk placeholder
+4141 icon missing python-tools placeholder
+4141 icon missing nodejs placeholder
+4141 icon missing rust-toolchain placeholder
+4141 icon missing go-toolchain placeholder
+4141 icon missing openjdk placeholder
+4141 icon missing podman placeholder
+4141 icon missing postgresql placeholder
+4141 icon missing gamemode placeholder
+4141 icon missing mangohud placeholder
+4141 icon missing openssh-server placeholder
+4141 icon missing tmux placeholder
+4141 icon missing zeroad placeholder
+4141 icon missing luanti placeholder
+4141 window built
+4141 content height 2906 (head 52 body 2854) -> window 1080x570
+4141 presenting the window
+4141 mapped 0x0 asked 1080x570 maximized=False fullscreen=False
+4141 content min 204x103 natural 561x103
+4141 window-controls lights=3 toolkit=0 
+4141 light 0 at -1,-1 2x2
+4141 light 1 at -1,-1 2x2
+4141 light 2 at -1,-1 2x2
+4141 window presented
+4141 drawn 1078x568
+4141 sidebar column at 0,0 203x568, paned position 203
+4141 light 0 drawn at 0,0 16x16 mapped=True visible=True 20,19 in the window
+4141 light 1 drawn at 25,0 16x16 mapped=True visible=True 45,19 in the window
+4141 light 2 drawn at 50,0 16x16 mapped=True visible=True 70,19 in the window
+4141 activate
+4141 already open, raised it

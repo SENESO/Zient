@@ -1,0 +1,2 @@
+== store-ready after 3s
+== store-drawn photographed after 3s

@@ -1,0 +1,25 @@
+== /etc/xdg/autostart/io.zient.FirstRun.desktop as the guest has it
+[Desktop Entry]
+Type=Application
+Name=Zient first run
+Name[ar]=أول تشغيل لـ Zient
+Comment=Language, network, and a plain-words hardware check
+Comment[ar]=اللغة والشبكة وفحص الهاردوير بكلام واضح
+# The transient user service uses the same launch path as the instance that
+# painted in run 347, rather than inheriting the autostart client's environment.
+# The wizard exits 3 when it has had no frame clock after eight seconds, which
+# is an instance that will not paint; the unit starts a fresh one, three times
+# at most. A fresh primary has painted every time it has been tried, and the
+# sixteen seconds between the autostart entry and the binary is the measurement
+# from run 347's hand-launched instance.
+Exec=systemd-run --user --collect --unit=zient-first-run --property=Restart=on-failure --property=RestartSec=1 --property=StartLimitBurst=3 --property=StartLimitIntervalSec=60 "--property=ExecStartPre=/usr/bin/sleep 16" /usr/lib/zient/firstrun/zient-firstrun
+Icon=zient-logo
+Terminal=false
+NoDisplay=true
+# No startup notification: the shell turns a slow launch into a "X is ready"
+# banner, and the first-run wizard is exactly a slow launch.
+StartupNotify=false
+X-GNOME-Autostart-enabled=true
+OnlyShowIn=GNOME;
+== gnome-session's own view
+-rw-r--r-- 1 root root 1263 Dec 19 10:29 /etc/xdg/autostart/io.zient.FirstRun.desktop

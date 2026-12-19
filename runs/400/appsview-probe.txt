@@ -1,0 +1,84 @@
++ command -v zient-appsview
++ printf binary=%s\n /usr/bin/zient-appsview
+binary=/usr/bin/zient-appsview
++ head -1 /usr/bin/zient-appsview
++ printf first-line=%s\n #!/usr/bin/env python3
+first-line=#!/usr/bin/env python3
++ + tailpython3 -1
+ -c import gi; gi.require_version("Gtk", "4.0"); print("ok")
++ printf gtk4=%s\n ok
+gtk4=ok
++ pgrep+ tr -af zient-appsview \n |
+
++ printf running=%s\n 
+running=
++ printf list:\n
+list:
++ + timeout 30head -24 zient-appsview --list
+
+Apps
+Backups
+Files
+Help
+Image Viewer
+KDE Connect
+Firefox
+Notes
+Phone
+Preview
+Screenshot
+Store
+Terminal
+Updates
+Winetricks
++ printf bar:\n
+bar:
++ gsettings+ head list-recursively org.gnome.shell.extensions.blur-my-shell.panel -12
+
+org.gnome.shell.extensions.blur-my-shell.panel blur true
+org.gnome.shell.extensions.blur-my-shell.panel brightness 0.59999999999999998
+org.gnome.shell.extensions.blur-my-shell.panel corner-radius 0
+org.gnome.shell.extensions.blur-my-shell.panel customize false
+org.gnome.shell.extensions.blur-my-shell.panel force-light-text false
+org.gnome.shell.extensions.blur-my-shell.panel gradient-panel false
+org.gnome.shell.extensions.blur-my-shell.panel gradient-panel-mode 0
+org.gnome.shell.extensions.blur-my-shell.panel match-theme-in-overview false
+org.gnome.shell.extensions.blur-my-shell.panel override-background true
+org.gnome.shell.extensions.blur-my-shell.panel override-background-dynamically false
+org.gnome.shell.extensions.blur-my-shell.panel override-background-dynamically-mode 1
+org.gnome.shell.extensions.blur-my-shell.panel pipeline 'pipeline_default'
++ gsettings get org.gnome.shell enabled-extensions
+['ding@rastersoft.com', 'ubuntu-appindicators@ubuntu.com', 'tiling-assistant@ubuntu.com', 'snapd-prompting@canonical.com', 'snapd-search-provider@canonical.com', 'blur-my-shell@aunetx', 'ubuntu-dock@ubuntu.com', 'unite@hardpixel.eu', 'user-theme@gnome-shell-extensions.gcampax.github.com', 'zient-status@zient']
++ gsettings get org.gnome.shell disabled-extensions
+['zient-dock@zient', 'zient-menubar@zient']
++ + + trgnome-extensions infogrep -E \n   unite@hardpixel.eu
+ ^  (Name|State):
+
+  Name: Unite   State: ACTIVE + echo
+
++ + trgnome-extensions info \n   blur-my-shell@aunetx
+
++ grep -E ^  (Name|State):
+  Name: Blur my Shell   State: ACTIVE + echo
+
++ + grepgnome-extensions info zient-status@zient+  -E ^  (Name|State):
+tr \n  
+
+  Name: Zient Status   State: ACTIVE + echo
+
++ gsettings get org.gnome.shell.extensions.user-theme name
++ printf user-theme=%s\n 'MacTahoe-Dark'
+user-theme='MacTahoe-Dark'
++ + gnome-extensionstr info \n user-theme@gnome-shell-extensions.gcampax.github.com  + 
+
+grep -E ^  (Name|State):
+  Name: User Themes   State: ACTIVE + echo
+
++ tr \n+ ls  
+ /usr/share/themes
++ printf themes-on-disk=%s\n Default Emacs MacTahoe-Dark WhiteSur-Dark WhiteSur-Light Yaru Yaru-dark 
+themes-on-disk=Default Emacs MacTahoe-Dark WhiteSur-Dark WhiteSur-Light Yaru Yaru-dark 
++ head -1
++ ls -l /usr/share/themes/MacTahoe-Dark/gnome-shell/gnome-shell.css
++ printf shell-theme-css=%s\n -rw-r--r-- 1 root root 134016 Dec 19 10:29 /usr/share/themes/MacTahoe-Dark/gnome-shell/gnome-shell.css
+shell-theme-css=-rw-r--r-- 1 root root 134016 Dec 19 10:29 /usr/share/themes/MacTahoe-Dark/gnome-shell/gnome-shell.css

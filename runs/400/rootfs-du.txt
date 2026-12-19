@@ -1,0 +1,12 @@
+workspace /var/tmp/mkosi-workspace-frk4f1o3
+252	/var/tmp/mkosi-workspace-frk4f1o3/root
+240	/var/tmp/mkosi-workspace-frk4f1o3/root/usr
+7	/var/tmp/mkosi-workspace-frk4f1o3/root/efi
+6	/var/tmp/mkosi-workspace-frk4f1o3/root/etc
+1	/var/tmp/mkosi-workspace-frk4f1o3/root/sys
+1	/var/tmp/mkosi-workspace-frk4f1o3/root/root
+1	/var/tmp/mkosi-workspace-frk4f1o3/root/media
+1	/var/tmp/mkosi-workspace-frk4f1o3/root/dev
+1	/var/tmp/mkosi-workspace-frk4f1o3/root/.cache
+
+var/cache/apt/archives and var/lib/apt/lists

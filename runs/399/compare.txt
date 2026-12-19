@@ -1,0 +1,1 @@
+== no store frame under 5-store.png or fallback-5-store.png, so there is nothing to compare
