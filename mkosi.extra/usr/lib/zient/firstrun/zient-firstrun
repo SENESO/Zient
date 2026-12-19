@@ -271,6 +271,21 @@ class Wizard(Gtk.ApplicationWindow):
 
         self.connect("map", on_map)
 
+        # Does the window hold keyboard focus, and do keys arrive at all? The
+        # ring is drawn for keyboard focus only, so a Tab that never reaches the
+        # window and a rule that never matches look identical in a frame.
+        self.connect("notify::is-active", lambda widget, _p: print(
+            "ZIENT-FOCUS active=%s" % widget.get_property("is-active"), flush=True))
+        keys = Gtk.EventControllerKey()
+
+        def on_key(_controller, keyval, _code, _state):
+            print("ZIENT-KEY keyval=%d name=%s" % (keyval, Gdk.keyval_name(keyval) or "?"),
+                  flush=True)
+            return False
+
+        keys.connect("key-pressed", on_key)
+        self.add_controller(keys)
+
         # The header dump only walks the header bar. A window that is mapped,
         # sized and buffered and still draws nothing is often a window whose
         # content is empty or zero-sized, and the content side of the tree is
