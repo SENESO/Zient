@@ -139,3 +139,9 @@ msgstr "التطبيقات"
 
 msgid "No application has sent a notification yet."
 msgstr "لم يرسل أي تطبيق تنبيهاً بعد."
+
+msgid "No microphone is connected."
+msgstr "لا يوجد ميكروفون موصول."
+
+msgid "No speakers are connected."
+msgstr "لا توجد سماعات موصولة."

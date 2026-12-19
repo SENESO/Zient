@@ -421,6 +421,15 @@ class TheWindow(unittest.TestCase):
     def setUp(self):
         self.source = WINDOW.read_text(encoding="utf-8")
 
+    def test_the_search_field_does_not_set_the_sidebar_width(self):
+        # A plain entry asks for a field's worth of characters as its natural
+        # width; between run 393 and 394 that made the sidebar 135 pixels
+        # wider and took the width out of the pane. One character of natural
+        # width, then hexpand, keeps the field filling its own box.
+        self.assertIn("entry.set_width_chars(1)", self.source)
+        self.assertNotIn("Gtk.SearchEntry()", self.source,
+                         "the theme's search icon is a dot in this icon theme")
+
     def test_it_does_not_use_libadwaita(self):
         # Adwaita draws its own header bar and its own controls whatever the
         # theme says; the wizard learned that the expensive way.

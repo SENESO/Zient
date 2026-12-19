@@ -318,6 +318,9 @@ class Settings(Gtk.ApplicationWindow):
         entry = Gtk.Entry()
         entry.set_placeholder_text(_("Search"))
         entry.add_css_class("zient-settings-search-entry")
+        # Natural width is one character: the entry fills the field it is in,
+        # and does not set the sidebar's width the way a full-size entry does.
+        entry.set_width_chars(1)
         entry.set_hexpand(True)
         entry.connect("changed", self.on_search)
         search.append(entry)
@@ -767,9 +770,13 @@ class Settings(Gtk.ApplicationWindow):
 
         for kind, title, devices in (("sinks", _("Output"), outputs),
                                      ("sources", _("Input"), inputs)):
-            if not devices:
-                continue
             body.append(self.section(title))
+            if not devices:
+                # A missing half of the pane reads as a pane that forgot it.
+                body.append(self.empty_note(
+                    _("No microphone is connected.") if kind == "sources"
+                    else _("No speakers are connected.")))
+                continue
             card = self.card()
             chosen = next((device for device in devices if device["default"]), devices[0])
             for device in devices:
