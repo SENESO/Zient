@@ -1095,6 +1095,13 @@ sleep 2
 # the shape can be judged against the reference rather than described. --pane is
 # how a pane is opened without clicking the sidebar, and every pane after Wi-Fi
 # is photographed the same way.
+# The store window from its own stage is still open, and a window that maps
+# behind it stays behind it in a Wayland session: run 395's five Settings frames
+# were photographs of the store. Closed here, so the only thing on the screen
+# when the shutter opens is the window the stage is named for.
+pkill -f 'zient-store gui' 2>/dev/null || true
+systemctl --user stop zient-capture-store 2>/dev/null || true
+sleep 2
 /usr/lib/zient/settings/zient-settings --pane wifi >/dev/null 2>&1 &
 sleep 3
 waited=0
