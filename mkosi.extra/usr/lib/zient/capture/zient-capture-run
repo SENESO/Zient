@@ -554,6 +554,11 @@ wait_host_ack click-region-arrow 20 || true
 sleep 2
 stage "region-step"
 wait_host_ack region-step 15 || true
+# The step is named for the page it has to show, and the frame cannot say which
+# page it is. The wizard announces every page it switches to, so the guest asks
+# it and writes the answer beside the frame; the host checks the name.
+printf '%s\n' "$(journalctl --user -b --no-pager 2>/dev/null \
+    | sed -n 's/.*ZIENT-PAGE //p' | tail -1)" > "$SHARE/region-step-page.txt"
 # The focused control's ring is only drawn for keyboard focus, and a pointer
 # click never produces it. One Tab from the host is the honest way to prove the
 # rule: the ring should appear in this frame and not in the click frame.
@@ -579,6 +584,8 @@ wait_host_ack click-languages-arrow 20 || true
 sleep 2
 stage "languages-step"
 wait_host_ack languages-step 15 || true
+printf '%s\n' "$(journalctl --user -b --no-pager 2>/dev/null \
+    | sed -n 's/.*ZIENT-PAGE //p' | tail -1)" > "$SHARE/languages-step-page.txt"
 
 stage "quit-wizard"
 timeout 10 gdbus call --session --dest io.zient.FirstRun --object-path /io/zient/FirstRun \

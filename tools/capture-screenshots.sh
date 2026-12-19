@@ -441,6 +441,24 @@ shot fallback-7-blur.png 4 5 || true
 sleep 10
 shot fallback-9-last-frame.png 4 5 || true
 
+# Does the order file say this stage is meant to change what is on screen?
+# Only the stages that say so are held to it: the boot, the store and the blur
+# stages are legitimately the same picture twice, and a rule that failed every
+# repeated frame would fail every run.
+stage_changes() {  # <stage name>
+    [ -s "$SHARE/stage-order.txt" ] || { echo no; return 0; }
+    while IFS=$(printf '\t') read -r entry flags; do
+        case "$entry" in ''|'#'*) continue ;; esac
+        [ "$entry" = "$1" ] || continue
+        case " ${flags:-} " in
+            *" changes "*) echo yes ;;
+            *) echo no ;;
+        esac
+        return 0
+    done < "$SHARE/stage-order.txt"
+    echo no
+}
+
 STAGE="$SHARE/stage.txt"
 deadline=$((SECONDS + 300))
 WOKE=""
@@ -526,6 +544,30 @@ while [ "$SECONDS" -lt "$deadline" ]; do
                 esac
                 say "stage: $name"
                 shot "stage-$name.png" 1 1 || true
+                # A stage whose frame is byte-identical to the frame before it is
+                # not a picture of a new state. Run 383 published a
+                # languages-step frame that was the country list: the click it
+                # followed had been refused, nothing on screen had changed, and
+                # the file sat there named for a step nobody had seen. The frame
+                # before the click is checked too, because a cursor that moved
+                # and a click that missed leave a frame that differs from the
+                # one before it while showing exactly the same page.
+                if [ -s "$OUT_DIR/stage-$name.png" ]; then
+                    digest=$(sha256sum "$OUT_DIR/stage-$name.png" | cut -c1-16)
+                    if [ "$(stage_changes "$name")" = yes ]; then
+                        if [ -n "${last_digest:-}" ] && [ "$digest" = "$last_digest" ]; then
+                            say "FAILED: $name is byte-identical to ${last_name:-the frame before it}, so the screen never changed"
+                            printf '%s\n' "$name" > "$OUT_DIR/.frame-identical"
+                        elif [ -n "${last2_digest:-}" ] && [ "$digest" = "$last2_digest" ]; then
+                            say "FAILED: $name is byte-identical to ${last2_name:-the frame before the click}, so the click changed nothing on screen"
+                            printf '%s\n' "$name" > "$OUT_DIR/.frame-identical"
+                        fi
+                    fi
+                    last2_digest=${last_digest:-}
+                    last2_name=${last_name:-}
+                    last_digest=$digest
+                    last_name=$name
+                fi
                 # The login frame is not judged on one shot. The wizard's own
                 # rect is watched for up to fifteen seconds and the frame kept
                 # is the one that has contents in it: a slow paint recorded as a
@@ -924,6 +966,25 @@ incomplete=""
 if [ -f "$OUT_DIR/.pointer-failed" ]; then
     incomplete="$incomplete pointer(never-reached-its-target)"
 fi
+if [ -f "$OUT_DIR/.frame-identical" ]; then
+    incomplete="$incomplete frame(identical:$(head -1 "$OUT_DIR/.frame-identical"))"
+fi
+# A step is named for the page it must show. The wizard says which page it
+# switched to and the guest writes that answer next to the frame, so a frame
+# that is a different page is named here rather than published under a name it
+# does not deserve: run 384's languages-step frame was the network page.
+for page_file in "$OUT_DIR"/*-step-page.txt; do
+    [ -f "$page_file" ] || continue
+    want=$(basename "$page_file" -page.txt)
+    want=${want%-step}
+    got=$(head -1 "$page_file")
+    if [ "${got:-unknown}" = "$want" ]; then
+        say "  $want-step: on the $want page, as its name says"
+    else
+        say "FAILED: $want-step was photographed on the ${got:-unknown} page, not the $want page"
+        incomplete="$incomplete page($want-step:${got:-unknown})"
+    fi
+done
 for expected in 0-boot.png 1-firstrun.png 2-desktop.png 3-files.png 5-store.png \
                 8-blur-over-window.png status-menu.png app-grid.png dock-magnified.png \
                 9-final-frame.png; do

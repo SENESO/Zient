@@ -451,6 +451,46 @@ class TheReferenceVersion(unittest.TestCase):
         self.assertIn("Tahoe", body)
 
 
+class TheFrameGuard(unittest.TestCase):
+    """A frame that did not change is not proof that the screen did.
+
+    Run 383 published a languages-step frame that was the country list: the
+    click it followed had been refused, nothing on screen had changed, and the
+    file was read as proof of a step nobody had seen. The run was red for the
+    pointer, and would have been green on the picture alone.
+    """
+
+    def test_a_stage_that_must_change_the_screen_is_held_to_it(self):
+        body = CAPTURE.read_text(encoding="utf-8")
+        order = (ROOT / "mkosi.extra/usr/lib/zient/capture/stage-order.txt").read_text(encoding="utf-8")
+        # The flag exists, the host reads it from the guest's own list rather
+        # than from a second copy here, and the two clicks that move the wizard
+        # on carry it.
+        self.assertIn("stage_changes()", body)
+        self.assertIn('done < "$SHARE/stage-order.txt"', body)
+        self.assertIn('*" changes "*)', body)
+        flagged = []
+        for line in order.splitlines():
+            if not line.strip() or line.lstrip().startswith("#"):
+                continue
+            name, _, flags = line.partition("\t")
+            if "changes" in flags.split():
+                flagged.append(name.strip())
+        self.assertIn("click-region-arrow", flagged)
+        self.assertIn("click-languages-arrow", flagged)
+
+    def test_a_repeated_frame_fails_the_run_instead_of_publishing(self):
+        body = CAPTURE.read_text(encoding="utf-8")
+        self.assertIn(".frame-identical", body)
+        self.assertIn("so the screen never changed", body)
+        self.assertIn("so the click changed nothing on screen", body)
+        # A marker, turned into a failed run by the same summary that fails a
+        # pointer that never reached its target.
+        self.assertIn('incomplete="$incomplete frame(identical:', body)
+        self.assertLess(body.index(".frame-identical"),
+                        body.index('incomplete="$incomplete frame(identical:'))
+
+
 class TheRecord(unittest.TestCase):
     def test_the_verification_doc_points_at_the_only_real_evidence(self):
         # Nothing has booted. The doc has to say where the evidence will appear,

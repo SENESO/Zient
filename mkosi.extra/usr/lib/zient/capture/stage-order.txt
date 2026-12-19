@@ -13,6 +13,13 @@
 #   marker       this is a file the guest writes into the share, not a stage
 #                line: the host photographs every stage line, and a marker that
 #                became a frame would be a picture of nothing.
+#   changes      this stage is meant to change what is on screen, so a frame
+#                byte-identical to the one before it - or to the one before the
+#                click - fails the run. Run 383 published a languages-step frame
+#                that was the country list, and it read as proof of a step
+#                nobody had seen. Stages without the flag are not held to it:
+#                boot, the store and the blur are legitimately the same picture
+#                twice.
 #
 # "done" is the last line the script would write, and it sits after the smoke
 # test, so it is never written and is not required: a required stage that can
@@ -31,11 +38,11 @@ session facts
 windows-at-login
 raise-wizard
 shot 1-firstrun.png
-click-region-arrow
+click-region-arrow	changes
 region-step
 tab-region
 region-step-tabbed
-click-languages-arrow
+click-languages-arrow	changes
 languages-step
 quit-wizard
 shot 2-desktop.png

@@ -474,6 +474,16 @@ class Wizard(Gtk.ApplicationWindow):
 
     def _on_page_shown(self, _stack, _property):
         name = self.stack.get_visible_child_name()
+        # Which page is on screen, said out loud. A photograph cannot say it:
+        # run 384's languages-step frame is the network page, and it sat in the
+        # artifacts named for a step nobody had seen.
+        print("ZIENT-PAGE %s" % name, flush=True)
+        try:
+            with open(os.path.join(os.environ.get("ZIENT_SHARE", "/run/zient-share"),
+                                   "pages.txt"), "a", encoding="utf-8") as fh:
+                fh.write("pid=%d page=%s\n" % (os.getpid(), name))
+        except OSError:
+            pass
         # A page that is being shown again gets its focus back, the way a
         # reference setup assistant returns to the control it was on.
         self._focus_settled.discard(name)
@@ -597,7 +607,7 @@ class Wizard(Gtk.ApplicationWindow):
         back.add_css_class("zient-back")
         back.set_sensitive(bool(step and step > 1))
         if step and step > 1:
-            previous = {2: "language", 3: "network"}.get(step)
+            previous = {2: "languages", 3: "network"}.get(step)
             if previous:
                 back.connect("clicked", lambda _b: self.stack.set_visible_child_name(previous))
         footer.append(back)
@@ -795,7 +805,11 @@ class Wizard(Gtk.ApplicationWindow):
         language = self.language_codes[getattr(self, "language_selected", 0)] if self.language_codes else "en"
         self.region = region
         self.locale_conf = zientfirstrun.apply_region(language, region)
-        self.stack.set_visible_child_name("network")
+        # The written and spoken languages step sits between this one and the
+        # network check. This arrow used to jump straight over it, so the third
+        # step existed in the stack and could not be reached from the wizard:
+        # run 384's languages-step frame is the network page.
+        self.stack.set_visible_child_name("languages")
 
     def page_languages(self):
         """Written and Spoken Languages, with only the groups that work.

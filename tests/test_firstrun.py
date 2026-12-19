@@ -298,3 +298,39 @@ class TheWindowControlColours(unittest.TestCase):
 
     def test_missing_tokens_are_not_a_crash(self):
         self.assertIsNone(fr.window_control_css("close", ROOT / "no-such-tokens.json"))
+
+
+class TheStepOrder(unittest.TestCase):
+    """Each arrow goes to the step after it, and nothing is skipped.
+
+    Run 384's languages-step frame is the network page: the region step's arrow
+    went straight to the network check, so the written and spoken languages step
+    sat in the stack and could not be reached from the wizard at all.
+    """
+
+    def setUp(self):
+        self.source = (ROOT / "mkosi.extra/usr/lib/zient/firstrun/zient-firstrun").read_text(encoding="utf-8")
+
+    def test_the_region_step_goes_on_to_the_languages_step(self):
+        body = self.source.split("def on_region_chosen", 1)[1].split("def page_languages", 1)[0]
+        self.assertIn('set_visible_child_name("languages")', body)
+        self.assertNotIn('set_visible_child_name("network")', body)
+
+    def test_the_languages_step_goes_on_to_the_network_check(self):
+        body = self.source.split("def page_languages", 1)[1].split("def page_network", 1)[0]
+        self.assertIn('set_visible_child_name("network")', body)
+
+    def test_back_from_the_network_check_returns_to_the_languages_step(self):
+        self.assertIn('{2: "languages", 3: "network"}', self.source)
+
+    def test_the_window_says_which_page_it_is_on(self):
+        # A photograph cannot say which page it is, and a frame named for a step
+        # is read as proof of that step. The window announces the page and the
+        # capture checks the answer against the stage's name.
+        self.assertIn('print("ZIENT-PAGE %s" % name', self.source)
+        capture = (ROOT / "mkosi.extra/usr/lib/zient/capture/zient-capture-run").read_text(encoding="utf-8")
+        self.assertIn("languages-step-page.txt", capture)
+        self.assertIn("region-step-page.txt", capture)
+        host = (ROOT / "tools/capture-screenshots.sh").read_text(encoding="utf-8")
+        self.assertIn("*-step-page.txt", host)
+        self.assertIn("was photographed on the", host)
