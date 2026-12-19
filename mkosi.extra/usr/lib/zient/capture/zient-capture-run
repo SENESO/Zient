@@ -1110,7 +1110,19 @@ while [ "$waited" -lt 25 ]; do
     waited=$((waited + 1))
 done
 printf 'appearance-panel: settings bus after %ss\n' "$waited" >> "$SHARE/trace.txt" 2>/dev/null || true
-sleep 6
+# The command line argument is not enough: run 388's frame is Settings opened on
+# the Network panel, because the panel id on the command line was dropped. Ask
+# the application to switch with its own action as well, and write both answers
+# down so the next reader knows which one worked.
+{
+    printf 'cli: gnome-control-center appearance\n'
+    printf 'launch-panel reply: '
+    timeout 10 gdbus call --session --dest org.gnome.Settings \
+        --object-path /org/gnome/Settings \
+        --method org.gtk.Actions.Activate launch-panel "[<'appearance'>]" "{}" 2>&1 || true
+    printf '\n'
+} > "$SHARE/appearance-panel-command.txt" 2>&1
+sleep 5
 stage "appearance-panel"
 wait_host_ack appearance-panel 20 || true
 pkill -f 'gnome-control-center' 2>/dev/null || true
