@@ -77,7 +77,7 @@ import gi  # noqa: E402
 gi.require_version("Gtk", "4.0")
 gi.require_version("Gdk", "4.0")
 gi.require_version("GdkPixbuf", "2.0")
-from gi.repository import Gdk, GdkPixbuf, Gio, GLib, Gtk  # noqa: E402
+from gi.repository import Gdk, GdkPixbuf, Gio, GLib, Gtk, Pango  # noqa: E402
 
 APP_ID = "io.zient.Settings"
 
@@ -284,11 +284,14 @@ class Settings(Gtk.ApplicationWindow):
 
         self.rows = {}
         layout = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL)
-        layout.append(self.sidebar())
+        # The stack exists before the sidebar does: selecting the first row
+        # calls back into this window to show a pane, and run 399's stderr has
+        # that callback arriving before self.panes was made.
         self.panes = Gtk.Stack()
         self.panes.set_transition_type(Gtk.StackTransitionType.CROSSFADE)
         self.panes.set_hexpand(True)
         self.panes.set_vexpand(True)
+        layout.append(self.sidebar())
         for key, _label in zientsettings.PANES:
             self.panes.add_named(self.safe_pane(key), key)
         layout.append(self.panes)
@@ -392,6 +395,13 @@ class Settings(Gtk.ApplicationWindow):
             tile.set_pixel_size(20)
             box.append(tile)
             label = Gtk.Label(label=title, xalign=0)
+            # A label's minimum width is its whole text, so one long name
+            # ("Notifications") widened the sidebar past the width it asks for
+            # and took the room out of the pane. Ellipsised, the row's minimum
+            # is small and the sidebar keeps SIDEBAR_WIDTH; the full name is
+            # still there in the tooltip.
+            label.set_ellipsize(Pango.EllipsizeMode.END)
+            label.set_tooltip_text(title)
             label.add_css_class("zient-settings-row-label")
             box.append(label)
             row.set_child(box)
@@ -487,6 +497,7 @@ class Settings(Gtk.ApplicationWindow):
                 raise AttributeError("no %s pane" % key)
             return builder()
         except Exception as error:  # noqa: BLE001 - a pane must never be fatal
+            traceback.print_exc()
             print("ZIENT-SETTINGS-PANE %s: %r" % (key, error), flush=True)
             page, body = self.pane(key.replace("_", " ").capitalize())
             body.append(self.empty_note(
