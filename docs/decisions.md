@@ -651,3 +651,30 @@ the thing you were afraid of is not happening.
 only (like SHA256SUMS) and the build has to run offline, then the failure has to be
 explicit and written into `status.md` as "built without verification", not a WARNING in
 a long log that someone can miss.
+
+## 29. The Appearance pane offers the accents this system has, not the slots the reference fills
+
+The reference's Appearance pane lays out nine accents: Multicolor, Blue, Purple, Pink,
+Red, Orange, Yellow, Green, Graphite. GNOME's accent is one colour chosen from a fixed
+set, and it has no multicolour accent and no graphite, so two of those nine have nothing
+behind them here. The pane lists the nine GNOME has in the reference's order - blue,
+purple, pink, red, orange, yellow, green, then teal and slate where the reference puts
+multicolour and graphite - because a swatch is a setting, and a swatch that sets nothing
+is the greyed-out row this project keeps out of the sidebar.
+
+The same rule settles three more rows the reference has and this pane does not. Highlight
+colour, Sidebar icon size and Allow wallpaper tinting in windows have no setting on this
+system; they would be controls that look right and do nothing. Show scroll bars is the
+one of that group that does exist - `org.gnome.desktop.interface overlay-scrolling` - and
+it is a candidate for the pane, not a decoration.
+
+Auto, the third option beside Light and Dark, is the interesting one. The reference has
+it and this system does not: GNOME's colour scheme is a choice, default or prefer-dark,
+with nothing that follows the clock. Adding Auto would mean either a fake option or a
+timer of our own deciding when to switch the desktop's appearance, and a desktop that
+changes under someone at dusk because we guessed is worse than one that waits to be
+asked. If it is wanted, it is a feature with its own decision, not a third segment.
+
+**What would change the decision:** a GNOME release that ships an automatic colour
+scheme, or a multicolour accent that follows the wallpaper. Then the slot exists and the
+control should appear.

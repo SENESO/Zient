@@ -49,9 +49,14 @@ THEME_FOR_MODE = {
     "light": ("default", "WhiteSur-Light"),
 }
 
-# The accent colours the reference offers, in its order. GNOME's own names for
-# them are these, which is what makes the pane a switch rather than a guess.
-ACCENTS = ["blue", "teal", "green", "yellow", "orange", "red", "pink", "purple", "slate"]
+# The accent colours, in the reference's order. The reference's list is
+# Multicolor, Blue, Purple, Pink, Red, Orange, Yellow, Green, Graphite; GNOME has
+# no multicolour accent - its accent is one colour, chosen here - so the eight
+# that exist are laid out in the reference's order and the two names that are
+# ours (teal, slate) take the places of the two that are not (multicolour, the
+# first, and graphite, the last). See docs/decisions.md: a swatch is offered
+# because there is a setting behind it, not because the reference has a slot.
+ACCENTS = ["blue", "purple", "pink", "red", "orange", "yellow", "green", "teal", "slate"]
 ACCENT_COLOURS = {
     "blue": "#0A84FF", "teal": "#00C7BE", "green": "#30D158", "yellow": "#FFD60A",
     "orange": "#FF9F0A", "red": "#FF453A", "pink": "#FF375F", "purple": "#BF5AF2",
