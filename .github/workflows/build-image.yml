@@ -224,7 +224,35 @@ jobs:
             # Pinned by commit, not by the v27.1 tag: a tag can be moved, and a moved
             # tag means two builds of the same Zient commit are not the same build.
             # ecf7f570 is the commit v27.1 points at today.
-            sudo /opt/mkosi-venv/bin/pip install "git+https://github.com/systemd/mkosi@ecf7f5702bb2052b7a69cab3fe7d37bc3b9ad77b"
+            MKOSI_PIN="git+https://github.com/systemd/mkosi@ecf7f5702bb2052b7a69cab3fe7d37bc3b9ad77b"
+            # This pin is a fetch from github.com, and it was the one outside fetch
+            # in this job with no retry and no published output. Run 50418118308
+            # died here 78 seconds into the step and left one line - "failed at:
+            # start: install mkosi" - so afterwards nothing could say whether pip
+            # met a reset, a 502 or a resolver failure. pip's own words now go to
+            # ci-facts, which the publish step carries, and a fetch that fails
+            # gets one more try before the run is called dead.
+            : > ci-facts/mkosi-install.txt
+            attempt=1
+            while : ; do
+              if sudo /opt/mkosi-venv/bin/pip install "$MKOSI_PIN" > /tmp/mkosi-install.log 2>&1; then
+                printf 'attempt %s: ok, installed %s\n' "$attempt" "$MKOSI_PIN" >> ci-facts/mkosi-install.txt
+                break
+              else
+                status=$?
+                printf 'attempt %s: exit %s, %s\n' "$attempt" "$status" "$MKOSI_PIN" >> ci-facts/mkosi-install.txt
+                tail -20 /tmp/mkosi-install.log >> ci-facts/mkosi-install.txt
+                fault=$(grep -iE 'fatal|could not resolve|connection reset|recv failure|timed out|tls|ssl|refused|error' /tmp/mkosi-install.log | tail -1 || true)
+                if [ "$attempt" -ge 2 ]; then
+                  printf '::error title=zient-ci::mkosi could not be installed from %s (exit %s). pip said: %s\n' \
+                    "$MKOSI_PIN" "$status" "${fault:-no matching line in its output}"
+                  exit "$status"
+                fi
+                printf 'attempt %s failed (%s); retrying once in 30 s\n' "$attempt" "${fault:-no matching line}" >> ci-facts/mkosi-install.txt
+                attempt=2
+                sleep 30
+              fi
+            done
             sudo ln -sf /opt/mkosi-venv/bin/mkosi /usr/local/bin/mkosi
             source="git tag v27.1"
           fi
