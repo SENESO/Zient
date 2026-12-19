@@ -453,6 +453,16 @@ jobs:
           # minutes; a slow archive is not a wedge and must be allowed to finish.
           last_size=$(wc -c < mkosi-build.log 2>/dev/null || echo 0)
           last_progress=$(date +%s)
+          # A build in progress is otherwise a blank page: the status branch
+          # only learns about it when it ends, and run 386 sat at 10m45s with
+          # nothing published since the kvm line, which reads exactly like a
+          # wedge. The heartbeat is one printf in the loop that already runs
+          # every 20 s - no new process, nothing to wait for, and it publishes
+          # nothing itself, so it cannot fail the run. It prints into the step's
+          # own streamed log and keeps its last line in ci-facts, which the
+          # end-of-build publish carries with everything else.
+          build_started=$last_progress
+          last_beat=$last_progress
           while kill -0 "$build_pid" 2>/dev/null; do
             sample_tree
             size=$(wc -c < mkosi-build.log 2>/dev/null || echo 0)
@@ -477,6 +487,15 @@ jobs:
               sudo pkill -KILL -f 'mkosi ' || true
               sudo pkill -KILL -f 'tools/build-image.sh' || true
               break
+            fi
+            if [ $((now - last_beat)) -ge 300 ]; then
+              last_beat=$now
+              beat_last=$(tail -1 mkosi-build.log 2>/dev/null | cut -c1-200 || true)
+              printf 'heartbeat: %ss into the build, log %s bytes, last line: %s\n' \
+                "$((now - build_started))" "$size" "${beat_last:-nothing yet}"
+              printf 'heartbeat: %ss into the build, log %s bytes, last line: %s\n' \
+                "$((now - build_started))" "$size" "${beat_last:-nothing yet}" \
+                > ci-facts/build-heartbeat.txt 2>/dev/null || true
             fi
             sleep 20
           done
