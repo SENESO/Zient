@@ -281,6 +281,21 @@ def suggested_region():
     return None
 
 
+def input_sources(language):
+    """The keyboard layouts the image offers for a language, from its own xkb list."""
+    try:
+        text = subprocess.run(["localectl", "list-x11-keymap-layouts"], capture_output=True,
+                              text=True, timeout=5).stdout
+    except (OSError, subprocess.SubprocessError):
+        text = ""
+    layouts = [line.strip() for line in text.splitlines() if line.strip()]
+    preferred = {"ar": "Arabic", "en": "English (US)", "de": "German", "fr": "French",
+                 "es": "Spanish", "ru": "Russian", "tr": "Turkish"}.get(language)
+    if preferred and preferred in layouts:
+        return [preferred]
+    return layouts[:1] or ["English (US)"]
+
+
 def region_zone(code):
     """The principal timezone for a region, read from the image's own zone.tab."""
     try:

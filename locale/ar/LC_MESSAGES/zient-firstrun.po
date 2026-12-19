@@ -88,3 +88,15 @@ msgstr "رجوع"
 
 msgid "Select Your Country or Region"
 msgstr "اختر بلدك أو منطقتك"
+
+msgid "Written and Spoken Languages"
+msgstr "اللغات المكتوبة والمنطوقة"
+
+msgid "These are the languages this Mac will use. You can change them later in Settings."
+msgstr "هذه هي اللغات التي سيستخدمها هذا الجهاز. يمكنك تغييرها لاحقًا من الإعدادات."
+
+msgid "Preferred Languages"
+msgstr "اللغات المفضلة"
+
+msgid "Input Sources"
+msgstr "مصادر الإدخال"

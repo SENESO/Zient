@@ -114,6 +114,12 @@ class TrafficLight(Gtk.Image):
         self.add_controller(motion)
 
 
+ARROW = ('<path d="M3 9h11M9.6 4.2L14.4 9l-4.8 4.8" fill="none" stroke="#F2F3F7" '
+         'stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>')
+KEYBOARD = ('<rect x="2" y="7" width="24" height="14" rx="2.5" fill="none" stroke="#0A84FF" '
+            'stroke-width="2"/>'
+            '<path d="M6 11h2M11 11h2M16 11h2M21 11h1M6 16h14" stroke="#0A84FF" stroke-width="2" '
+            'stroke-linecap="round"/>')
 GLOBE = ('<circle cx="24" cy="24" r="20" fill="none" stroke="#0A84FF" stroke-width="2.6"/>'
          '<ellipse cx="24" cy="24" rx="9" ry="20" fill="none" stroke="#0A84FF" stroke-width="2.2"/>'
          '<path d="M4.6 18h38.8M4.6 30h38.8" fill="none" stroke="#0A84FF" stroke-width="2.2"/>')
@@ -439,6 +445,7 @@ class Wizard(Gtk.ApplicationWindow):
         self.stack.set_transition_type(Gtk.StackTransitionType.SLIDE_LEFT)
         self.stack.add_named(self.page_language(), "language")
         self.stack.add_named(self.page_region(), "region")
+        self.stack.add_named(self.page_languages(), "languages")
         self.stack.add_named(self.page_network(), "network")
         self.stack.add_named(self.page_hardware(), "hardware")
         self.set_child(self.stack)
@@ -722,6 +729,68 @@ class Wizard(Gtk.ApplicationWindow):
         self.region = region
         self.locale_conf = zientfirstrun.apply_region(language, region)
         self.stack.set_visible_child_name("network")
+
+    def page_languages(self):
+        """Written and Spoken Languages, with only the groups that work.
+
+        The reference has three: preferred languages, input sources and
+        dictation. The image has no speech engine, so the dictation group is not
+        drawn - a first-run screen that offers a control which does nothing is
+        worse than one that offers fewer.
+        """
+        page = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
+        content = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
+        content.set_halign(Gtk.Align.CENTER)
+        content.set_vexpand(True)
+        globe = Gtk.Image.new_from_paintable(svg_texture(48, 48, GLOBE))
+        globe.set_pixel_size(48)
+        globe.set_margin_top(76)
+        content.append(globe)
+        heading = Gtk.Label(label=_("Written and Spoken Languages"))
+        heading.add_css_class("zient-language-heading")
+        heading.set_margin_top(14)
+        content.append(heading)
+        note = Gtk.Label(label=_("These are the languages this Mac will use. You can change them later in Settings."))
+        note.set_wrap(True)
+        note.set_justify(Gtk.Justification.CENTER)
+        note.set_max_width_chars(46)
+        note.set_margin_top(8)
+        content.append(note)
+
+        language = self.language_codes[getattr(self, "language_selected", 0)] if getattr(
+            self, "language_codes", None) else "en"
+        names = dict(zientfirstrun.languages())
+        groups = [(GLOBE, _("Preferred Languages"), [names.get(language, language)]),
+                  (KEYBOARD, _("Input Sources"), zientfirstrun.input_sources(language))]
+        for icon_svg, title, values in groups:
+            row = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=14)
+            row.set_margin_top(18)
+            row.set_halign(Gtk.Align.CENTER)
+            glyph = Gtk.Image.new_from_paintable(svg_texture(28, 28, icon_svg))
+            glyph.set_pixel_size(28)
+            glyph.set_valign(Gtk.Align.START)
+            row.append(glyph)
+            text = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2)
+            title_label = Gtk.Label(label=title, xalign=0)
+            title_label.add_css_class("zient-group-title")
+            text.append(title_label)
+            for value in values:
+                text.append(Gtk.Label(label=value, xalign=0))
+            row.append(text)
+            content.append(row)
+        page.append(content)
+
+        arrow = Gtk.Button()
+        arrow.add_css_class("zient-language-next")
+        glyph = Gtk.Image.new_from_paintable(svg_texture(18, 18, ARROW))
+        arrow.set_child(glyph)
+        arrow.set_halign(Gtk.Align.END)
+        arrow.set_margin_end(22)
+        arrow.set_margin_bottom(18)
+        arrow.connect("clicked", lambda _b: self.stack.set_visible_child_name("network"))
+        GLib.idle_add(lambda: (arrow.grab_focus(), False)[1])
+        page.append(arrow)
+        return page
 
     def page_network(self):
         connected, description = zientfirstrun.network_state()
