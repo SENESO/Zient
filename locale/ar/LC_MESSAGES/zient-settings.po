@@ -166,3 +166,9 @@ msgstr " · البوابة %s"
 
 msgid "The network settings could not be read: %s"
 msgstr "تعذّرت قراءة إعدادات الشبكة: %s"
+
+msgid "Settings could not open: %s"
+msgstr "تعذّر فتح الإعدادات: %s"
+
+msgid "This pane could not be drawn: %s"
+msgstr "تعذّر رسم هذه اللوحة: %s"

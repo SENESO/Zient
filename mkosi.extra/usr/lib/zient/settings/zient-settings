@@ -20,6 +20,7 @@ the wizard's globe and keyboard are drawn.
 
 import json
 import os
+import traceback
 import subprocess
 import sys
 from pathlib import Path
@@ -79,6 +80,10 @@ gi.require_version("GdkPixbuf", "2.0")
 from gi.repository import Gdk, GdkPixbuf, Gio, GLib, Gtk  # noqa: E402
 
 APP_ID = "io.zient.Settings"
+
+# Gtk.INVALID_LIST_POSITION is a C #define (G_MAXUINT), not an enum member, and
+# PyGObject does not expose it. Naming it here is what makes the value usable.
+NO_SELECTION = 0xFFFFFFFF
 TOKENS_PATH = os.environ.get("ZIENT_TOKENS", "/usr/share/zient/theme/tokens.json")
 
 SIDEBAR_WIDTH = 258
@@ -284,12 +289,8 @@ class Settings(Gtk.ApplicationWindow):
         self.panes.set_transition_type(Gtk.StackTransitionType.CROSSFADE)
         self.panes.set_hexpand(True)
         self.panes.set_vexpand(True)
-        self.panes.add_named(self.wifi_pane(), "wifi")
-        self.panes.add_named(self.appearance_pane(), "appearance")
-        self.panes.add_named(self.displays_pane(), "displays")
-        self.panes.add_named(self.sound_pane(), "sound")
-        self.panes.add_named(self.notifications_pane(), "notifications")
-        self.panes.add_named(self.network_pane(), "network")
+        for key, _title in zientsettings.PANES:
+            self.panes.add_named(self.safe_pane(key), key)
         layout.append(self.panes)
         self.set_child(layout)
         self._install_css()
@@ -303,6 +304,8 @@ class Settings(Gtk.ApplicationWindow):
         # focusable widget the focus, and the first one here is the search
         # field, so run 391's frame opens with a focus ring around it.
         self.connect("map", lambda _w: GLib.idle_add(self.clear_focus))
+        self.connect("notify::is-active", self.on_active_changed)
+        self.connect("notify::mapped", self.on_active_changed)
 
     # -- the sidebar -------------------------------------------------------
 
@@ -431,7 +434,9 @@ class Settings(Gtk.ApplicationWindow):
 
     def report_lights(self):
         lines = ["app-name=%s" % GLib.get_application_name(),
-                 "window=%dx%d" % (self.get_width(), self.get_height())]
+                 "window=%dx%d" % (self.get_width(), self.get_height()),
+                 "active=%s" % self.is_active(),
+                 "mapped=%s" % self.get_mapped()]
         for light in getattr(self, "lights", []):
             allocation = light.get_allocation()
             lines.append("light %s size=%dx%d at=%d,%d mapped=%s"
@@ -446,6 +451,16 @@ class Settings(Gtk.ApplicationWindow):
         print("ZIENT-SETTINGS " + "; ".join(lines), flush=True)
         return False
 
+    def on_active_changed(self, *_args):
+        """Write the focus state whenever it changes, not only at map."""
+        share = os.environ.get("ZIENT_SHARE", "/run/zient-share")
+        try:
+            with open(os.path.join(share, "settings-focus.txt"), "a", encoding="utf-8") as handle:
+                handle.write("active=%s mapped=%s\n" % (self.is_active(), self.get_mapped()))
+        except OSError:
+            pass
+        return False
+
     def on_row_selected(self, _rows, row):
         if row is None:
             return
@@ -457,6 +472,26 @@ class Settings(Gtk.ApplicationWindow):
             row.set_visible(not wanted or wanted in row.zient_title.lower())
 
     # -- the panes ---------------------------------------------------------
+
+    def safe_pane(self, key):
+        """One pane, built so that a fault in it costs that pane and not the window.
+
+        A pane reads a daemon, a bus and a file before it can draw anything, and
+        an exception in the window's constructor means the application is alive
+        on the bus with no window to show for it - which is exactly what runs
+        395 and 396 photographed as five identical frames of another window.
+        """
+        builder = getattr(self, "%s_pane" % key, None)
+        try:
+            if builder is None:
+                raise AttributeError("no %s pane" % key)
+            return builder()
+        except Exception as error:  # noqa: BLE001 - a pane must never be fatal
+            print("ZIENT-SETTINGS-PANE %s: %r" % (key, error), flush=True)
+            page, body = self.pane(key.replace("_", " ").capitalize())
+            body.append(self.empty_note(
+                _("This pane could not be drawn: %s") % error))
+            return page
 
     def pane(self, title):
         page = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
@@ -703,7 +738,7 @@ class Settings(Gtk.ApplicationWindow):
                 drop = Gtk.DropDown.new_from_strings(
                     [zientdisplays.describe(choice) for choice in choices])
                 drop.add_css_class("zient-settings-dropdown")
-                current_index = Gtk.INVALID_LIST_POSITION
+                current_index = NO_SELECTION
                 for index, choice in enumerate(choices):
                     if screen["current"] and choice["mode_id"] == screen["current"]["mode_id"]:
                         current_index = index
@@ -1151,7 +1186,7 @@ class Settings(Gtk.ApplicationWindow):
         child = self.panes.get_child_by_name(key)
         if child is not None:
             self.panes.remove(child)
-        self.panes.add_named(builder(), key)
+        self.panes.add_named(self.safe_pane(key), key)
         self.panes.set_visible_child_name(key)
 
     # -- the stylesheet ----------------------------------------------------
@@ -1267,7 +1302,19 @@ class SettingsApplication(Gtk.Application):
         if self.window is not None:
             self.window.present()
             return
-        self.window = Settings(self, pane=self.pane)
+        try:
+            self.window = Settings(self, pane=self.pane)
+        except Exception as error:  # noqa: BLE001 - a window, and a reason
+            traceback.print_exc()
+            print("ZIENT-SETTINGS-FAILED %r" % (error,), flush=True)
+            self.window = Gtk.ApplicationWindow(application=self,
+                                                title=_("Settings"))
+            label = Gtk.Label(label=_("Settings could not open: %s") % error)
+            label.set_margin_top(24)
+            label.set_margin_bottom(24)
+            label.set_margin_start(24)
+            label.set_margin_end(24)
+            self.window.set_child(label)
         self.window.present()
 
 

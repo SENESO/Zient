@@ -1102,7 +1102,8 @@ sleep 2
 pkill -f 'zient-store gui' 2>/dev/null || true
 systemctl --user stop zient-capture-store 2>/dev/null || true
 sleep 2
-/usr/lib/zient/settings/zient-settings --pane wifi >/dev/null 2>&1 &
+/usr/lib/zient/settings/zient-settings --pane wifi \
+    >> "$SHARE/settings-stderr.txt" 2>&1 &
 sleep 3
 waited=0
 while [ "$waited" -lt 25 ]; do
@@ -1116,6 +1117,21 @@ while [ "$waited" -lt 25 ]; do
     waited=$((waited + 1))
 done
 printf 'settings-window: bus after %ss\n' "$waited" >> "$SHARE/trace.txt" 2>/dev/null || true
+# The window has to be the active one, not merely mapped, or the shutter
+# photographs whatever is in front of it.
+focused=0
+while [ "$focused" -lt 15 ]; do
+    if grep -q '^active=True' "$SHARE/settings-focus.txt" 2>/dev/null; then
+        break
+    fi
+    sleep 1
+    focused=$((focused + 1))
+done
+printf 'settings-window: active after %ss (%s)\n' "$focused" \
+    "$(tail -1 "$SHARE/settings-focus.txt" 2>/dev/null)" >> "$SHARE/trace.txt" 2>/dev/null || true
+if [ "$focused" -ge 15 ]; then
+    stage "MISSING settings-window: the window never became the active one"
+fi
 # The entry and the command it names, because a bar that shows the application
 # id instead of "Settings" means the shell could not tie this window to its
 # entry - and an Exec that resolves to nothing is the first thing to rule out.

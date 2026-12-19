@@ -338,8 +338,27 @@ class ThePaneList(unittest.TestCase):
 
     def test_every_listed_pane_is_built_by_the_window(self):
         source = WINDOW.read_text(encoding="utf-8")
+        self.assertIn("self.panes.add_named(self.safe_pane(key), key)", source)
         for key, _title in zs.PANES:
-            self.assertIn('add_named(self.%s_pane()' % key, source)
+            self.assertIn("def %s_pane(self)" % key, source,
+                          "the sidebar row for %r has no pane behind it" % key)
+
+    def test_a_pane_that_raises_costs_the_pane_and_not_the_window(self):
+        source = WINDOW.read_text(encoding="utf-8")
+        # Runs 395 and 396 had the app alive on the bus with no window: an
+        # exception in the constructor is a window nobody sees.
+        self.assertIn("def safe_pane(self, key):", source)
+        self.assertIn("ZIENT-SETTINGS-PANE", source)
+        self.assertIn("ZIENT-SETTINGS-FAILED", source)
+        self.assertIn("traceback.print_exc()", source)
+
+    def test_the_drop_down_uses_a_selection_value_pygobject_exposes(self):
+        source = WINDOW.read_text(encoding="utf-8")
+        # Gtk.INVALID_LIST_POSITION is a C #define; PyGObject has no such
+        # attribute, and reading it in the constructor is what kept the window
+        # from mapping.
+        self.assertNotIn("= Gtk.INVALID_LIST_POSITION", source)
+        self.assertIn("NO_SELECTION = 0xFFFFFFFF", source)
 
 
 class TheNetwork(unittest.TestCase):
