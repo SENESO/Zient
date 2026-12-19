@@ -29,6 +29,7 @@ PANES = [
     ("appearance", _("Appearance")),
     ("displays", _("Displays")),
     ("sound", _("Sound")),
+    ("notifications", _("Notifications")),
 ]
 
 ACCOUNT_LABEL = _("Zient Account")
@@ -36,6 +37,8 @@ ACCOUNT_LABEL = _("Zient Account")
 GSETTINGS = os.environ.get("ZIENT_GSETTINGS", "gsettings")
 INTERFACE = "org.gnome.desktop.interface"
 BACKGROUND = "org.gnome.desktop.background"
+NOTIFICATIONS = "org.gnome.desktop.notifications"
+NOTIFICATIONS_APP = "org.gnome.desktop.notifications.application"
 
 # The theme each appearance mode wears. Dark is the theme this build ships;
 # light is the light theme the image already carries, so switching does not
@@ -149,6 +152,46 @@ def _setting(schema, key, run=subprocess.run):
 
 def _write_setting(schema, key, value, run=subprocess.run):
     run([GSETTINGS, "set", schema, key, value], capture_output=True, text=True, timeout=10)
+
+
+def notifications_enabled(run=subprocess.run):
+    """Whether banners are shown at all: the switch a person calls Do Not Disturb."""
+    return _setting(NOTIFICATIONS, "show-banners", run) == "true"
+
+
+def set_notifications_enabled(value, run=subprocess.run):
+    _write_setting(NOTIFICATIONS, "show-banners", "true" if value else "false", run)
+
+
+def notifications_on_lock_screen(run=subprocess.run):
+    return _setting(NOTIFICATIONS, "show-in-lock-screen", run) == "true"
+
+
+def set_notifications_on_lock_screen(value, run=subprocess.run):
+    _write_setting(NOTIFICATIONS, "show-in-lock-screen", "true" if value else "false", run)
+
+
+def notification_apps(run=subprocess.run):
+    """The applications that have a notification setting, by their own ids.
+
+    GNOME keeps one relocatable schema per application, and this key lists the
+    ones it has. An application appears here the first time it sends a
+    notification, so the list is what has actually spoken, not a catalogue.
+    """
+    raw = _setting(NOTIFICATIONS, "application-children", run).strip("[]")
+    return [part.strip().strip("'\"") for part in raw.split(",") if part.strip().strip("'\"")]
+
+
+def _app_schema(app_id):
+    return "%s:/org/gnome/desktop/notifications/application/%s/" % (NOTIFICATIONS_APP, app_id)
+
+
+def notification_app_enabled(app_id, run=subprocess.run):
+    return _setting(_app_schema(app_id), "enable", run) == "true"
+
+
+def set_notification_app_enabled(app_id, value, run=subprocess.run):
+    _write_setting(_app_schema(app_id), "enable", "true" if value else "false", run)
 
 
 def appearance_mode(run=subprocess.run):

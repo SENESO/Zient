@@ -37,22 +37,36 @@ def current_state(proxy=None):
     return answer.unpack()
 
 
+def _mode_properties(mode):
+    return mode[6] if len(mode) > 6 and isinstance(mode[6], dict) else {}
+
+
 def _modes(monitor):
-    """The modes a monitor offers, biggest first, without duplicate refresh rates."""
-    _connector, _vendor, _product, _serial = monitor[0]
+    """The modes a monitor offers, biggest first, one entry per size.
+
+    The mode tuple is (id, width, height, refresh, preferred_scale,
+    supported_scales, properties). Everything mutter says about the mode - that
+    it is the one in use, that it is the panel's preferred one, which scales it
+    supports - is in those last two fields. Run 394's GetCurrentState is the
+    record: the current mode carries {"is-current": true, "is-preferred": true}
+    in its properties and its scales in the field before, while the monitor's
+    own properties carry neither.
+    """
     seen = {}
     for mode in monitor[1]:
         mode_id, width, height, refresh = mode[0], mode[1], mode[2], mode[3]
+        properties = _mode_properties(mode)
+        scales = [float(value) for value in (mode[5] if len(mode) > 5 else [1.0])]
         key = (int(width), int(height))
-        entry = seen.setdefault(key, {"mode_id": mode_id, "rates": set(), "preferred": False})
+        entry = seen.setdefault(key, {"mode_id": mode_id, "rates": set(), "preferred": False,
+                                      "current": False, "scales": scales})
         entry["rates"].add(round(float(refresh)))
-        # The mode tuple is (id, width, height, refresh, preferred_scale,
-        # supported_scales, properties): mode[4] is a scale, not a flag, so
-        # reading it as "preferred" marked every mode. The flag is in the
-        # properties, under the name mutter gives it.
-        properties = mode[6] if len(mode) > 6 and isinstance(mode[6], dict) else {}
         if properties.get("is-preferred"):
             entry["preferred"] = True
+        if properties.get("is-current"):
+            entry["current"] = True
+        if len(scales) > len(entry["scales"]):
+            entry["scales"] = scales
     choices = []
     for (width, height), entry in seen.items():
         choices.append({
@@ -61,6 +75,8 @@ def _modes(monitor):
             "height": height,
             "rates": sorted(entry["rates"], reverse=True),
             "preferred": entry["preferred"],
+            "current": entry["current"],
+            "scales": entry["scales"],
         })
     choices.sort(key=lambda choice: (-(choice["width"] * choice["height"]), -choice["width"]))
     return choices
@@ -73,18 +89,24 @@ def displays(proxy=None):
     for monitor in monitors:
         connector, _vendor, product, _serial = monitor[0]
         choices = _modes(monitor)
-        current_mode = None
         scale = None
         primary = False
+        # A logical monitor lists its screens as (connector, vendor, product,
+        # serial); the mode is not in that tuple. Reading entry[1] as a mode id
+        # gave "RHT" - the vendor - which matched no mode, and the pane fell
+        # back to the biggest one. What is in use is in the mode's properties.
         for logical in logical_monitors:
             for entry in logical[5]:
                 if entry[0] == connector:
                     scale = float(logical[2])
                     primary = bool(logical[4])
-                    current_mode = entry[1]
+        current_mode_id = None
+        for mode in monitor[1]:
+            if _mode_properties(mode).get("is-current"):
+                current_mode_id = mode[0]
         current = None
         for choice in choices:
-            if choice["mode_id"] == current_mode:
+            if choice["current"] or choice["mode_id"] == current_mode_id:
                 current = choice
         found.append({
             "connector": connector,
@@ -94,33 +116,58 @@ def displays(proxy=None):
             # The id mutter reported, kept even when it is not in the list: a
             # pane that shows the biggest mode instead of the current one is
             # showing a number the machine is not in.
-            "current_mode_id": current_mode,
+            "current_mode_id": current_mode_id,
             "scale": scale if scale is not None else 1.0,
             "primary": primary,
-            "scales": [float(value) for value in monitor[2].get("supported-scales", [1.0])]
-            if isinstance(monitor[2], dict) else [1.0],
+            # The scales the panel supports are listed on each mode, not on the
+            # monitor, so an earlier version always found [1.0] and the pane
+            # never offered a second one.
+            "scales": (current or (choices[0] if choices else {})).get("scales") or [1.0],
         })
     return found
 
 
+def current_modes(monitors):
+    """The mode id each connector is in, from the modes mutter marks current."""
+    modes = {}
+    for monitor in monitors:
+        connector = monitor[0][0]
+        for mode in monitor[1]:
+            if _mode_properties(mode).get("is-current"):
+                modes[connector] = mode[0]
+    return modes
+
+
 def apply(connector, mode_id, scale=None, proxy=None):
-    """Set one screen's mode, keeping every other screen where it is."""
+    """Set one screen's mode, keeping every other screen where it is.
+
+    The state and the configuration are two different shapes: GetCurrentState
+    describes a logical monitor's screens as (connector, vendor, product,
+    serial), while ApplyMonitorsConfig wants (connector, mode id, properties).
+    Reading the state as if it were already the configuration is what made
+    every other screen's mode the string "RHT".
+    """
     proxy = proxy or _proxy()
-    serial, _monitors, logical_monitors, _properties = current_state(proxy)
+    serial, monitors, logical_monitors, _properties = current_state(proxy)
+    in_use = current_modes(monitors)
     rebuilt = []
     for logical in logical_monitors:
-        x, y, logical_scale, transform, primary, entries = logical
-        monitors = []
+        x, y, logical_scale, transform, primary, entries = logical[:6]
+        placed = []
         touched = False
         for entry in entries:
-            entry_connector, entry_mode, entry_properties = entry
+            entry_connector = entry[0]
             if entry_connector == connector:
                 touched = True
-                monitors.append((entry_connector, mode_id, entry_properties))
-            else:
-                monitors.append((entry_connector, entry_mode, entry_properties))
+                placed.append((entry_connector, mode_id, {}))
+                continue
+            known = in_use.get(entry_connector)
+            if known is None:
+                raise ValueError(
+                    "the compositor did not report the mode of %s" % entry_connector)
+            placed.append((entry_connector, known, {}))
         new_scale = float(scale) if (touched and scale is not None) else float(logical_scale)
-        rebuilt.append((int(x), int(y), new_scale, int(transform), bool(primary), monitors))
+        rebuilt.append((int(x), int(y), new_scale, int(transform), bool(primary), placed))
     parameters = GLib.Variant(
         "(uua(iiduba(ssa{sv}))a{sv})",
         (int(serial), PERSISTENT, rebuilt, {}))

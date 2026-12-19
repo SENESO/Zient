@@ -67,6 +67,7 @@ settings-window
 settings-appearance
 settings-displays
 settings-sound
+settings-notifications
 sequence-complete	required marker
 blur-smoke	required ends-session
 suspend	ends-session

@@ -53,16 +53,28 @@ class FakeProxy:
         return Answer(self.state)
 
 
-def a_state(modes=None, logical=None, product="Virtual-1"):
+def a_state(modes=None, logical=None, product="QEMU Monitor"):
+    """One screen, in the exact shape mutter answered with in run 394.
+
+    A mode is (id, width, height, refresh, preferred_scale, supported_scales,
+    properties) and a logical monitor lists its screens as (connector, vendor,
+    product, serial). The earlier fixture put a mode id where the vendor goes
+    and the scales on the monitor, which is why the tests agreed with code that
+    read both from the wrong place.
+    """
     modes = modes or [
-        ("1920x1080@60", 1920, 1080, 60.0, 1.0, [1.0], {}),
-        ("1920x1080@50", 1920, 1080, 50.0, 1.0, [1.0], {}),
-        ("1280x800@60", 1280, 800, 60.0, 1.0, [1.0], {}),
+        ("2560x1080@50.000", 2560, 1080, 50.0, 1.3333333730697632,
+         [1.0, 1.25, 1.3333333730697632, 2.0], {}),
+        ("1920x1080@60.000", 1920, 1080, 60.0, 1.0, [1.0, 1.25, 2.0], {}),
+        ("1920x1080@50.000", 1920, 1080, 50.0, 1.0, [1.0, 1.25, 2.0], {}),
+        ("1280x800@74.994", 1280, 800, 74.993850708007812, 1.0, [1.0, 1.25],
+         {"is-current": True, "is-preferred": True}),
     ]
-    logical = logical or [(0, 0, 1.0, 0, True, [("Virtual-1", "1920x1080@60", {})])]
-    monitors = [(("Virtual-1", "unknown", product, "unknown"), modes,
-                 {"supported-scales": [1.0]})]
-    return (7, monitors, logical, {})
+    logical = logical or [(0, 0, 1.0, 0, True,
+                           [("Virtual-1", "RHT", product, "0x00000000")], {})]
+    monitors = [(("Virtual-1", "RHT", product, "0x00000000"), modes,
+                 {"is-builtin": False, "display-name": 'Red Hat, Inc. 15"'})]
+    return (1, monitors, logical, {})
 
 
 class FakeRun:
@@ -180,27 +192,42 @@ class TheDisplays(unittest.TestCase):
         self.assertEqual(len(screens), 1)
         screen = screens[0]
         self.assertEqual(screen["connector"], "Virtual-1")
-        self.assertEqual(screen["current"]["mode_id"], "1920x1080@60")
+        self.assertEqual(screen["name"], "QEMU Monitor")
         self.assertTrue(screen["primary"])
         # Two refresh rates of one size are one choice, not two rows.
         self.assertEqual([(c["width"], c["height"]) for c in screen["modes"]],
-                         [(1920, 1080), (1280, 800)])
-        self.assertEqual(screen["modes"][0]["rates"], [60, 50])
+                         [(2560, 1080), (1920, 1080), (1280, 800)])
+        self.assertEqual(screen["modes"][1]["rates"], [60, 50])
+
+    def test_the_current_mode_is_the_one_mutter_marks_current(self):
+        # The mode in use is in the mode's own properties. The logical monitor
+        # does not name a mode at all - its second field is the vendor - and
+        # reading that as one is how a pane came to print 2560 x 1080 on a
+        # 1280 x 800 screen.
+        screen = self.module.displays(FakeProxy(a_state()))[0]
+        self.assertEqual(screen["current"]["mode_id"], "1280x800@74.994")
+        self.assertEqual(screen["current_mode_id"], "1280x800@74.994")
+        self.assertEqual((screen["current"]["width"], screen["current"]["height"]),
+                         (1280, 800))
+        self.assertIn("1280 × 800", self.module.summarise([screen]))
+
+    def test_the_scale_choices_are_the_ones_the_mode_lists(self):
+        screen = self.module.displays(FakeProxy(a_state()))[0]
+        self.assertEqual(screen["scales"], [1.0, 1.25])
 
     def test_a_screen_with_no_reported_mode_says_so_instead_of_guessing(self):
-        state = a_state()
-        # The compositor listed the monitor but named no mode for it.
-        monitors = state[1]
-        logical = [tuple(list(entry[:5]) + [[(monitors[0][0][0], "", {})]])
-                   for entry in state[2]]
-        screens = self.module.displays(FakeProxy((state[0], monitors, logical, state[3])))
+        # No mode carries is-current: the compositor listed the monitor but
+        # named no mode for it.
+        state = a_state(modes=[("1920x1080@60.000", 1920, 1080, 60.0, 1.0, [1.0], {}),
+                               ("1280x800@60.000", 1280, 800, 60.0, 1.0, [1.0], {})])
+        screens = self.module.displays(FakeProxy(state))
         self.assertIsNone(screens[0]["current"])
         self.assertIn("not listed", self.module.summarise(screens))
 
     def test_the_summary_names_the_screen_and_what_it_is_set_to(self):
         screens = self.module.displays(FakeProxy(a_state()))
-        self.assertIn("Virtual-1", self.module.summarise(screens))
-        self.assertIn("1920 × 1080", self.module.summarise(screens))
+        self.assertIn("QEMU Monitor", self.module.summarise(screens))
+        self.assertIn("1280 × 800", self.module.summarise(screens))
 
     def test_applying_a_mode_keeps_the_other_screens_where_they_are(self):
         proxy = FakeProxy(a_state())
@@ -208,9 +235,35 @@ class TheDisplays(unittest.TestCase):
         self.assertEqual([call[0] for call in proxy.calls],
                          ["GetCurrentState", "ApplyMonitorsConfig"])
         serial, method, logical, _properties = proxy.calls[1][1].unpack()
-        self.assertEqual(serial, 7)
+        self.assertEqual(serial, 1)
         self.assertEqual(method, 2, "a change has to persist past the next login")
-        self.assertEqual(logical[0][5][0][1], "1280x800@60")
+        # The configuration names a screen by its mode id, which the state does
+        # not carry in the logical monitor: it has to come from the mode the
+        # screen is in.
+        self.assertEqual(logical[0][5][0], ("Virtual-1", "1280x800@60", {}))
+
+    def test_a_second_screen_keeps_the_mode_it_is_in(self):
+        state = a_state()
+        monitors = state[1] + [(("Virtual-2", "RHT", "Second", "0x1"),
+                                [("1920x1080@60.000", 1920, 1080, 60.0, 1.0, [1.0],
+                                  {"is-current": True})], {})]
+        logical = [(0, 0, 1.0, 0, True,
+                    [("Virtual-1", "RHT", "QEMU Monitor", "0x0")], {}),
+                   (1280, 0, 1.0, 0, False,
+                    [("Virtual-2", "RHT", "Second", "0x1")], {})]
+        proxy = FakeProxy((1, monitors, logical, {}))
+        self.module.apply("Virtual-1", "2560x1080@50.000", None, proxy)
+        _serial, _method, rebuilt, _properties = proxy.calls[1][1].unpack()
+        self.assertEqual(rebuilt[1][5][0], ("Virtual-2", "1920x1080@60.000", {}))
+
+    def test_a_screen_with_no_known_mode_is_refused_rather_than_invented(self):
+        state = a_state()
+        logical = [(0, 0, 1.0, 0, True,
+                    [("Virtual-1", "RHT", "QEMU Monitor", "0x0"),
+                     ("Virtual-9", "RHT", "Ghost", "0x9")], {})]
+        proxy = FakeProxy((1, state[1], logical, {}))
+        with self.assertRaises(ValueError):
+            self.module.apply("Virtual-1", "1280x800@60", None, proxy)
 
 
 class TheSound(unittest.TestCase):
@@ -268,6 +321,7 @@ class ThePaneList(unittest.TestCase):
         keys = [key for key, _title in zs.PANES]
         self.assertIn("wifi", keys)
         self.assertIn("sound", keys)
+        self.assertIn("notifications", keys)
         # The reference's rows for things this image does not have are not here,
         # and neither is a pane that would open empty.
         titles = " ".join(zs.pane_titles()).lower()
@@ -284,6 +338,41 @@ class ThePaneList(unittest.TestCase):
         source = WINDOW.read_text(encoding="utf-8")
         for key, _title in zs.PANES:
             self.assertIn('add_named(self.%s_pane()' % key, source)
+
+
+class TheNotifications(unittest.TestCase):
+    def test_the_applications_are_the_ones_that_have_a_setting(self):
+        answers = {"application-children": "['firefox.desktop', 'gnome-terminal']",
+                   "show-banners": "false", "show-in-lock-screen": "true"}
+
+        def run(args, **_kwargs):
+            return subprocess.CompletedProcess(args, 0, answers.get(args[-1], ""), "")
+
+        self.assertEqual(zs.notification_apps(run),
+                         ["firefox.desktop", "gnome-terminal"])
+        self.assertFalse(zs.notifications_enabled(run))
+        self.assertTrue(zs.notifications_on_lock_screen(run))
+
+    def test_an_empty_list_is_no_applications(self):
+        run = lambda args, **_kwargs: subprocess.CompletedProcess(args, 0, "[]", "")
+        self.assertEqual(zs.notification_apps(run), [])
+
+    def test_a_switch_writes_the_value_the_setting_expects(self):
+        written = []
+
+        def run(args, **_kwargs):
+            written.append(args)
+            return subprocess.CompletedProcess(args, 0, "", "")
+
+        zs.set_notifications_enabled(False, run)
+        self.assertEqual(written[-1][-1], "false")
+        zs.set_notifications_on_lock_screen(True, run)
+        self.assertEqual(written[-1][-1], "true")
+        zs.set_notification_app_enabled("firefox.desktop", False, run)
+        self.assertEqual(written[-1][2],
+                         "org.gnome.desktop.notifications.application:"
+                         "/org/gnome/desktop/notifications/application/firefox.desktop/")
+        self.assertEqual(written[-1][-1], "false")
 
 
 class TheDesktopEntry(unittest.TestCase):

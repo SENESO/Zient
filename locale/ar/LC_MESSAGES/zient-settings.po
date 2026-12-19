@@ -118,3 +118,24 @@ msgstr "لا توجد أجهزة صوت موصولة."
 
 msgid "The compositor did not report the current mode."
 msgstr "لم يبلّغ مدير العرض عن الوضع الحالي."
+
+msgid "Notifications"
+msgstr "التنبيهات"
+
+msgid "Do Not Disturb"
+msgstr "عدم الإزعاج"
+
+msgid "Nothing interrupts until this is turned off"
+msgstr "لا شيء يقاطعك حتى توقف هذا"
+
+msgid "Show on the lock screen"
+msgstr "الإظهار على شاشة القفل"
+
+msgid "Banners also appear before you sign in"
+msgstr "تظهر اللافتات أيضاً قبل تسجيل الدخول"
+
+msgid "Applications"
+msgstr "التطبيقات"
+
+msgid "No application has sent a notification yet."
+msgstr "لم يرسل أي تطبيق تنبيهاً بعد."

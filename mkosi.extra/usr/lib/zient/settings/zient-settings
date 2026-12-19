@@ -131,11 +131,17 @@ SPEAKER_MUTED_MARK = ('<path d="M4 9.5h3.2L11.6 5v10L7.2 10.5H4z" fill="#9A9CA3"
                       '<path d="M14.4 9.4l4.4 4.4M18.8 9.4l-4.4 4.4" stroke="#9A9CA3" '
                       'stroke-width="1.6" stroke-linecap="round"/>')
 
+BELL_MARK = ('<path d="M12 4.2a5.4 5.4 0 0 0-5.4 5.4c0 4-1.6 5.2-1.6 5.2h14s-1.6-1.2-1.6-5.2A5.4 5.4 0 0 0 12 4.2z" '
+             'fill="none" stroke="#FFFFFF" stroke-width="1.8" stroke-linejoin="round"/>'
+             '<path d="M10.2 18.2a1.9 1.9 0 0 0 3.6 0" fill="none" stroke="#FFFFFF" '
+             'stroke-width="1.8" stroke-linecap="round"/>')
+
 PANE_TILES = {
     "wifi": (ACCENT, WIFI_MARK),
     "appearance": ("#5A5C63", APPEARANCE_MARK),
     "displays": ("#3D7BFF", MONITOR_MARK),
     "sound": ("#D9564F", SPEAKER_MARK),
+    "notifications": ("#E0A03C", BELL_MARK),
 }
 
 
@@ -161,6 +167,15 @@ def signal_texture(strength):
                     'fill="#E8E9EE" fill-opacity="%s"/>'
                     % (2 + index * 5, 14 - height, height, opacity))
     return svg_texture(18, 16, "".join(bars))
+
+
+def notification_app_name(app_id):
+    """The name a person knows an application by, from its desktop entry."""
+    for candidate in (app_id, "%s.desktop" % app_id):
+        info = Gio.DesktopAppInfo.new(candidate)
+        if info is not None:
+            return info.get_display_name() or app_id
+    return app_id
 
 
 def _inside_rounded(x, y, width, height, radius):
@@ -245,6 +260,7 @@ class Settings(Gtk.ApplicationWindow):
         self.panes.add_named(self.appearance_pane(), "appearance")
         self.panes.add_named(self.displays_pane(), "displays")
         self.panes.add_named(self.sound_pane(), "sound")
+        self.panes.add_named(self.notifications_pane(), "notifications")
         layout.append(self.panes)
         self.set_child(layout)
         self._install_css()
@@ -841,6 +857,71 @@ class Settings(Gtk.ApplicationWindow):
             self.toast(_("That did not work: %s") % error)
         return False
 
+    def notifications_pane(self):
+        """Notifications: whether they show, and which applications may speak."""
+        page, body = self.pane(_("Notifications"))
+        card = self.card()
+        card.append(self.switch_row(
+            _("Do Not Disturb"), _("Nothing interrupts until this is turned off"),
+            zientsettings.notifications_enabled(), self.on_do_not_disturb))
+        card.append(Gtk.Separator(orientation=Gtk.Orientation.HORIZONTAL))
+        card.append(self.switch_row(
+            _("Show on the lock screen"), _("Banners also appear before you sign in"),
+            zientsettings.notifications_on_lock_screen(), self.on_lock_screen_notifications))
+        body.append(card)
+
+        body.append(self.section(_("Applications")))
+        apps = zientsettings.notification_apps()
+        if not apps:
+            body.append(self.empty_note(
+                _("No application has sent a notification yet.")))
+            return page
+        card = self.card()
+        for index, app_id in enumerate(apps):
+            if index:
+                card.append(Gtk.Separator(orientation=Gtk.Orientation.HORIZONTAL))
+            card.append(self.switch_row(
+                notification_app_name(app_id), "",
+                zientsettings.notification_app_enabled(app_id),
+                self.on_app_notifications, app_id))
+        body.append(card)
+        return page
+
+    def switch_row(self, title, subtitle, active, handler, *arguments):
+        """A row with a name, a line of explanation and a switch."""
+        row = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=10)
+        row.add_css_class("zient-settings-row")
+        row.set_margin_start(10)
+        row.set_margin_end(10)
+        text = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2)
+        text.set_hexpand(True)
+        name = Gtk.Label(label=title, xalign=0)
+        name.add_css_class("zient-settings-card-title")
+        text.append(name)
+        if subtitle:
+            note = Gtk.Label(label=subtitle, xalign=0)
+            note.add_css_class("zient-settings-empty")
+            text.append(note)
+        row.append(text)
+        switch = Gtk.Switch()
+        switch.set_active(bool(active))
+        switch.set_valign(Gtk.Align.CENTER)
+        switch.connect("state-set", handler, *arguments)
+        row.append(switch)
+        return row
+
+    def on_do_not_disturb(self, _switch, state):
+        zientsettings.set_notifications_enabled(not state)
+        return False
+
+    def on_lock_screen_notifications(self, _switch, state):
+        zientsettings.set_notifications_on_lock_screen(not state)
+        return False
+
+    def on_app_notifications(self, _switch, state, app_id):
+        zientsettings.set_notification_app_enabled(app_id, not state)
+        return False
+
     def toast(self, message):
         label = Gtk.Label(label=message, xalign=0)
         label.add_css_class("zient-settings-empty")
@@ -951,7 +1032,8 @@ class Settings(Gtk.ApplicationWindow):
 
     def rebuild(self, key):
         builders = {"wifi": self.wifi_pane, "appearance": self.appearance_pane,
-                    "displays": self.displays_pane, "sound": self.sound_pane}
+                    "displays": self.displays_pane, "sound": self.sound_pane,
+                    "notifications": self.notifications_pane}
         builder = builders.get(key)
         if builder is None:
             return
