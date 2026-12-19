@@ -352,6 +352,24 @@ class ThePaneList(unittest.TestCase):
         self.assertIn("ZIENT-SETTINGS-FAILED", source)
         self.assertIn("traceback.print_exc()", source)
 
+    def setUp(self):
+        self.source = WINDOW.read_text(encoding="utf-8")
+
+    def test_the_pane_loop_does_not_shadow_the_title_function(self):
+        # `for key, _title in PANES` made _title local to __init__, so the
+        # super().__init__(title=_title()) above it raised UnboundLocalError and
+        # no window was ever built. One name.
+        self.assertNotIn("_title in zientsettings.PANES", self.source)
+        self.assertIn("for key, _label in zientsettings.PANES", self.source)
+
+    def test_the_fallback_window_has_the_shape_the_pane_action_reads(self):
+        # The pane action reads window.rows and window.rows_widget. A bare
+        # ApplicationWindow there turns one bad pane into every pane failing.
+        self.assertIn("def broken_window(self, error):", self.source)
+        self.assertIn("window.rows = {}", self.source)
+        self.assertIn("window.rows_widget = rows", self.source)
+        self.assertIn("window.panes = stack", self.source)
+
     def test_the_drop_down_uses_a_selection_value_pygobject_exposes(self):
         source = WINDOW.read_text(encoding="utf-8")
         # Gtk.INVALID_LIST_POSITION is a C #define; PyGObject has no such

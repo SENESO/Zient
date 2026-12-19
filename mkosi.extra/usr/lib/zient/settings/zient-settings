@@ -289,7 +289,7 @@ class Settings(Gtk.ApplicationWindow):
         self.panes.set_transition_type(Gtk.StackTransitionType.CROSSFADE)
         self.panes.set_hexpand(True)
         self.panes.set_vexpand(True)
-        for key, _title in zientsettings.PANES:
+        for key, _label in zientsettings.PANES:
             self.panes.add_named(self.safe_pane(key), key)
         layout.append(self.panes)
         self.set_child(layout)
@@ -1307,15 +1307,49 @@ class SettingsApplication(Gtk.Application):
         except Exception as error:  # noqa: BLE001 - a window, and a reason
             traceback.print_exc()
             print("ZIENT-SETTINGS-FAILED %r" % (error,), flush=True)
-            self.window = Gtk.ApplicationWindow(application=self,
-                                                title=_("Settings"))
-            label = Gtk.Label(label=_("Settings could not open: %s") % error)
-            label.set_margin_top(24)
-            label.set_margin_bottom(24)
-            label.set_margin_start(24)
-            label.set_margin_end(24)
-            self.window.set_child(label)
+            self.window = self.broken_window(error)
         self.window.present()
+
+    def broken_window(self, error):
+        """A window of the same shape as the real one, holding only the reason.
+
+        The pane action reads window.rows and window.rows_widget, and every pane
+        action comes through it. A bare window here would answer the constructor
+        fault with an AttributeError on the next click - one bad pane costing
+        every pane, and a person left with no Settings at all.
+        """
+        window = Gtk.ApplicationWindow(application=self, title=_title())
+        window.add_css_class("zient-window")
+        box = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL)
+        sidebar = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
+        sidebar.add_css_class("zient-settings-sidebar")
+        sidebar.set_size_request(230, -1)
+        rows = Gtk.ListBox()
+        rows.add_css_class("zient-settings-rows")
+        sidebar.append(rows)
+        stack = Gtk.Stack()
+        page = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
+        page.set_margin_top(20)
+        page.set_margin_start(24)
+        page.set_margin_end(24)
+        heading = Gtk.Label(label=_("Settings"), xalign=0)
+        heading.add_css_class("zient-settings-title")
+        page.append(heading)
+        reason = Gtk.Label(label=_("Settings could not open: %s") % error, xalign=0)
+        reason.add_css_class("zient-settings-empty")
+        reason.set_wrap(True)
+        reason.set_margin_top(16)
+        page.append(reason)
+        stack.add_named(page, "failed")
+        box.append(sidebar)
+        box.append(stack)
+        window.set_child(box)
+        window.rows = {}
+        window.rows_widget = rows
+        window.panes = stack
+        window.reload = lambda: None
+        window.rebuild = lambda key: None
+        return window
 
 
 def main(argv):
