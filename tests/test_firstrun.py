@@ -171,7 +171,10 @@ class HardwareReport(unittest.TestCase):
         # above their values, the way a table's headings do.
         self.assertIn("LENOVO", details["Machine"])
         self.assertEqual(details["Kernel"], "7.0.0-14-generic")
-        self.assertIn("Profiles", details)
+        # No row for this build's own profile labels: "vm" in a details table is
+        # the same fault as an input source that reads "af".
+        self.assertNotIn("Profiles", details)
+        self.assertEqual(sorted(details), ["Kernel", "Machine"])
 
     def test_notes_are_used_when_no_profile_sentence_fits(self):
         report = fr.hardware_report(facts(["default"], notes=["Nothing special here."]))

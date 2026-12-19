@@ -61,14 +61,10 @@ msgstr "النواة"
 msgid "Machine"
 msgstr "الجهاز"
 
-msgid "none"
-msgstr "لا يوجد"
 
 msgid "not connected"
 msgstr "غير متصل"
 
-msgid "Profiles"
-msgstr "البروفايلات"
 
 msgid "the first-run wizard needs GTK4 and libadwaita: %s"
 msgstr "معالج أول تشغيل يحتاج GTK4 وlibadwaita: %s"

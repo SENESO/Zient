@@ -1042,11 +1042,17 @@ class WizardApplication(Gtk.Application):
             /* The step's own control, quiet on purpose: the arrow is the one
                primary action on this design, and a second blue button beside
                the column would read as a second way forward. */
+            /* A push button on the reference is regular weight in the window's
+               own label colour. Bold white is our accent treatment, and it made
+               the one control on the step read as a web button rather than as a
+               Mac push button. The shape and fill stay as they are. */
             .zient-quiet-action {
                 min-height: 26px; padding: 6px 14px; border-radius: 8px;
                 background-color: rgba(255, 255, 255, 0.10);
-                border: none; box-shadow: none; color: #E8E9EE;
+                border: none; box-shadow: none; color: #DEDEDE;
+                font-weight: 400;
             }
+            .zient-quiet-action label { color: #DEDEDE; font-weight: 400; }
             .zient-quiet-action:hover { background-color: rgba(255, 255, 255, 0.16); }
             .zient-quiet-action:focus-visible { outline: 2px solid rgba(10, 132, 255, 0.65); outline-offset: 2px; }
             /* Focus is a ring, never a change of fill: the button still reads

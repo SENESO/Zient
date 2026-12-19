@@ -194,7 +194,10 @@ def hardware_report(facts):
     if model:
         details.append((_("Machine"), model))
     details.append((_("Kernel"), facts.get("host", {}).get("kernel", "?")))
-    details.append((_("Profiles"), ", ".join(profiles) or _("none")))
+    # No row for the profile names. "vm", "nvidia", "laptop" are this build's own
+    # labels, and a details table that says "profiles: vm" tells a person nothing
+    # - it is the same fault as an input source that reads "af". What the
+    # profiles mean is already said in the sentences above.
 
     return {
         "verdict": verdict,

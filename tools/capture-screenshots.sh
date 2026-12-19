@@ -460,7 +460,17 @@ stage_changes() {  # <stage name>
 }
 
 STAGE="$SHARE/stage.txt"
-deadline=$((SECONDS + 300))
+# The host follows the guest's markers, and gives up on a guest that stops
+# publishing rather than on a guest that takes its time. A flat five minutes was
+# enough until the wizard grew two more steps and the Appearance panel: run 387
+# hit the deadline at 04:45:32 with the sequence still running, and the summary
+# read "the stage sequence stopped after: MISSING 8-fullscreen.png" - the host's
+# own cutoff written down as the guest's fault. The window is silence now, not
+# total time: the longest gap between two stage lines in a normal run is 55s
+# (run 386, between the store stages), so three quiet minutes means something is
+# wrong. The total is capped so a guest that trickles can still not run forever.
+deadline=$((SECONDS + 180))
+give_up=$((SECONDS + 1500))
 WOKE=""
 seen=0
 # One frame per stage, taken by the monitor. The guest cannot photograph itself:
@@ -472,7 +482,7 @@ seen=0
 # the host takes the picture. A stage that does not happen leaves a line and no
 # picture, which is exactly the difference worth seeing.
 say "following the guest's stage markers, one frame per stage"
-while [ "$SECONDS" -lt "$deadline" ]; do
+while [ "$SECONDS" -lt "$deadline" ] && [ "$SECONDS" -lt "$give_up" ]; do
     if [ -f "$STAGE" ]; then
         total=$(grep -c . "$STAGE" 2>/dev/null || true)
         if [ "${total:-0}" -gt "$seen" ]; then
@@ -899,6 +909,9 @@ while [ "$SECONDS" -lt "$deadline" ]; do
                 esac
             done
             seen=$total
+            # The guest said something, so it is alive: wait another three
+            # minutes for the next line rather than against a fixed clock.
+            deadline=$((SECONDS + 180))
         fi
     fi
     if [ -f "$STAGE" ] && grep -q ' suspend$' "$STAGE" && [ -z "$WOKE" ]; then

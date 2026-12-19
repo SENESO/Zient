@@ -491,6 +491,23 @@ class TheFrameGuard(unittest.TestCase):
                         body.index('incomplete="$incomplete frame(identical:'))
 
 
+class TheFollowWindow(unittest.TestCase):
+    """The host gives up on a silent guest, not on a slow one.
+
+    A flat five minutes was enough until the wizard grew two more steps and the
+    Appearance panel. Run 387 hit it at 04:45:32 with the sequence still running,
+    and the summary reported the guest's sequence as stopped - the host's own
+    cutoff written down as the guest's fault.
+    """
+
+    def test_the_window_is_silence_and_not_total_time(self):
+        body = CAPTURE.read_text(encoding="utf-8")
+        reset = body.index("seen=$total")
+        self.assertIn("deadline=$((SECONDS + 180))", body[reset:reset + 220],
+                      "the deadline is not reset when the guest publishes a stage")
+        self.assertNotIn("deadline=$((SECONDS + 300))", body)
+
+
 class TheRecord(unittest.TestCase):
     def test_the_verification_doc_points_at_the_only_real_evidence(self):
         # Nothing has booted. The doc has to say where the evidence will appear,
