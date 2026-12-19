@@ -93,6 +93,18 @@ LOCK_MARK = ('<rect x="7" y="12" width="14" height="11" rx="2.4" fill="none" '
 CHECK_MARK = ('<path d="M5 12.4l3.4 3.4L15 7.6" fill="none" stroke="#F2F3F7" '
               'stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>')
 
+# The reference's Appearance mark is a circle split light and dark, drawn in the
+# tile's own 28-unit box.
+APPEARANCE_MARK = ('<circle cx="14" cy="14" r="9.5" fill="#FFFFFF"/>'
+                   '<path d="M14 4.5a9.5 9.5 0 0 0 0 19z" fill="#1E1F22"/>')
+
+# One tile per pane: its colour and its mark. A pane with no entry falls back to
+# the Wi-Fi tile, and a test says every pane has one.
+PANE_TILES = {
+    "wifi": (ACCENT, WIFI_MARK),
+    "appearance": ("#5A5C63", APPEARANCE_MARK),
+}
+
 
 def svg_texture(width, height, body):
     """An exact-size texture, rather than a font glyph's box."""
@@ -148,9 +160,14 @@ class Settings(Gtk.ApplicationWindow):
         self.panes.set_hexpand(True)
         self.panes.set_vexpand(True)
         self.panes.add_named(self.wifi_pane(), "wifi")
+        self.panes.add_named(self.appearance_pane(), "appearance")
         layout.append(self.panes)
         self.set_child(layout)
         self._install_css()
+        # What the lights actually are once the window has been through a frame:
+        # a widget in the tree and allocated zero pixels looks exactly like one
+        # that never painted, and run 390's frame cannot tell those apart.
+        GLib.timeout_add(900, self.report_lights)
         if self.wanted_pane in self.rows:
             self.rows_widget.select_row(self.rows[self.wanted_pane])
 
@@ -161,6 +178,7 @@ class Settings(Gtk.ApplicationWindow):
         column.add_css_class("zient-settings-sidebar")
         column.set_size_request(SIDEBAR_WIDTH, -1)
 
+        self.lights = []
         strip = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=8)
         strip.set_margin_top(20)
         strip.set_margin_start(20)
@@ -219,8 +237,9 @@ class Settings(Gtk.ApplicationWindow):
             box = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=10)
             box.set_margin_start(10)
             box.set_margin_end(10)
+            colour, mark = PANE_TILES.get(key, (ACCENT, WIFI_MARK))
             tile = Gtk.Image.new_from_paintable(svg_texture(28, 28, TILE.format(
-                colour=ACCENT, mark=WIFI_MARK)))
+                colour=colour, mark=mark)))
             tile.set_pixel_size(20)
             box.append(tile)
             label = Gtk.Label(label=title, xalign=0)
@@ -239,16 +258,43 @@ class Settings(Gtk.ApplicationWindow):
         return column
 
     def light(self, action, colour):
-        button = Gtk.Button()
-        button.add_css_class("zient-light")
+        """One traffic light: the texture itself, not a button drawing one.
+
+        Run 390's frame has no lights at all where they should be, and a button
+        whose child is a 12px paintable is one more thing between the texture and
+        the screen. This is the widget the wizard draws, with a click gesture on
+        the close light instead of a button around it.
+        """
         image = Gtk.Image.new_from_paintable(svg_texture(
             LIGHT_DIAMETER, LIGHT_DIAMETER,
             '<circle cx="%d" cy="%d" r="%d" fill="%s"/>'
             % (LIGHT_DIAMETER // 2, LIGHT_DIAMETER // 2, LIGHT_DIAMETER // 2, colour)))
-        button.set_child(image)
+        image.set_pixel_size(LIGHT_DIAMETER)
+        image.add_css_class("zient-light")
+        image.zient_action = action
         if action == "close":
-            button.connect("clicked", lambda _b: self.close())
-        return button
+            gesture = Gtk.GestureClick()
+            gesture.connect("pressed", lambda *_args: self.close())
+            image.add_controller(gesture)
+        self.lights.append(image)
+        return image
+
+    def report_lights(self):
+        lines = ["app-name=%s" % GLib.get_application_name(),
+                 "window=%dx%d" % (self.get_width(), self.get_height())]
+        for light in getattr(self, "lights", []):
+            allocation = light.get_allocation()
+            lines.append("light %s size=%dx%d at=%d,%d mapped=%s"
+                         % (light.zient_action, light.get_width(), light.get_height(),
+                            allocation.x, allocation.y, light.get_mapped()))
+        share = os.environ.get("ZIENT_SHARE", "/run/zient-share")
+        try:
+            with open(os.path.join(share, "settings-window.txt"), "a", encoding="utf-8") as handle:
+                handle.write("\n".join(lines) + "\n")
+        except OSError:
+            pass
+        print("ZIENT-SETTINGS " + "; ".join(lines), flush=True)
+        return False
 
     def on_row_selected(self, _rows, row):
         if row is None:
@@ -355,6 +401,122 @@ class Settings(Gtk.ApplicationWindow):
         body.append(other_card)
         return page
 
+    def appearance_pane(self):
+        """Appearance: the mode, the accent and the wallpaper.
+
+        This is the pane that answers the theme question the easy way: the name
+        it shows is ours, because we draw the row.
+        """
+        page, body = self.pane(_("Appearance"))
+        mode = zientsettings.appearance_mode()
+
+        mode_card = self.card()
+        mode_row = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=10)
+        mode_row.set_margin_top(8)
+        mode_row.set_margin_bottom(8)
+        mode_row.set_margin_start(10)
+        mode_row.set_margin_end(10)
+        mode_label = Gtk.Label(label=_("Appearance"), xalign=0)
+        mode_label.add_css_class("zient-settings-card-title")
+        mode_label.set_hexpand(True)
+        mode_row.append(mode_label)
+        segmented = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL)
+        segmented.add_css_class("linked")
+        for value, label in (("light", _("Light")), ("dark", _("Dark"))):
+            button = Gtk.ToggleButton(label=label)
+            button.add_css_class("zient-settings-segment")
+            button.set_active(mode == value)
+            button.connect("toggled", self.on_appearance_mode, value)
+            segmented.append(button)
+        mode_row.append(segmented)
+        mode_card.append(mode_row)
+        body.append(mode_card)
+
+        accent_card = self.card()
+        accent_title = Gtk.Label(label=_("Accent colour"), xalign=0)
+        accent_title.add_css_class("zient-settings-card-title")
+        accent_title.set_margin_top(8)
+        accent_title.set_margin_start(10)
+        accent_card.append(accent_title)
+        swatches = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=8)
+        swatches.set_margin_top(8)
+        swatches.set_margin_bottom(10)
+        swatches.set_margin_start(10)
+        current = zientsettings.accent()
+        for name in zientsettings.ACCENTS:
+            button = Gtk.Button()
+            button.add_css_class("zient-settings-swatch")
+            button.set_tooltip_text(name.capitalize())
+            button.set_child(Gtk.Image.new_from_paintable(svg_texture(
+                20, 20, '<circle cx="10" cy="10" r="8" fill="%s"/>'
+                % zientsettings.ACCENT_COLOURS[name])))
+            if name == current:
+                button.add_css_class("zient-settings-swatch-chosen")
+            button.connect("clicked", self.on_accent, name)
+            swatches.append(button)
+        accent_card.append(swatches)
+        body.append(accent_card)
+
+        wallpaper_card = self.card()
+        wallpaper_row = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=12)
+        wallpaper_row.set_margin_top(8)
+        wallpaper_row.set_margin_bottom(8)
+        wallpaper_row.set_margin_start(10)
+        wallpaper_row.set_margin_end(10)
+        picture = zientsettings.wallpaper()
+        preview = Gtk.Image()
+        preview.add_css_class("zient-settings-wallpaper")
+        preview.set_size_request(112, 66)
+        if picture and Path(picture).suffix.lower() in (".png", ".jpg", ".jpeg", ".webp"):
+            preview.set_from_file(picture)
+        wallpaper_row.append(preview)
+        text = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2)
+        title = Gtk.Label(label=_("Wallpaper"), xalign=0)
+        title.add_css_class("zient-settings-card-title")
+        text.append(title)
+        if picture:
+            name = Gtk.Label(label=Path(picture).name, xalign=0)
+            name.add_css_class("zient-settings-empty")
+            text.append(name)
+        text.set_hexpand(True)
+        wallpaper_row.append(text)
+        choose = Gtk.Button(label=_("Choose…"))
+        choose.add_css_class("zient-settings-quiet")
+        choose.connect("clicked", self.on_choose_wallpaper)
+        wallpaper_row.append(choose)
+        wallpaper_card.append(wallpaper_row)
+        body.append(wallpaper_card)
+        return page
+
+    def on_appearance_mode(self, button, mode):
+        if not button.get_active():
+            return
+        zientsettings.set_appearance(mode)
+        GLib.idle_add(lambda: (self.rebuild("appearance"), False)[1])
+
+    def on_accent(self, _button, name):
+        try:
+            zientsettings.set_accent(name)
+        except (OSError, ValueError):
+            return
+        GLib.idle_add(lambda: (self.rebuild("appearance"), False)[1])
+
+    def on_choose_wallpaper(self, _button):
+        dialog = Gtk.FileDialog()
+        dialog.set_title(_("Choose a wallpaper"))
+
+        def chosen(source, result):
+            try:
+                chosen_file = source.open_finish(result)
+            except GLib.Error:
+                return
+            path = chosen_file.get_path() if chosen_file is not None else None
+            if path:
+                zientsettings.set_wallpaper(path)
+                GLib.idle_add(lambda: (self.rebuild("appearance"), False)[1])
+
+        dialog.open(self, None, chosen)
+
     def section(self, title):
         label = Gtk.Label(label=title, xalign=0)
         label.add_css_class("zient-settings-section")
@@ -429,12 +591,19 @@ class Settings(Gtk.ApplicationWindow):
         popover.popup()
 
     def reload(self):
-        window = self.get_application()
-        self.panes.remove(self.panes.get_child_by_name("wifi"))
-        self.panes.add_named(self.wifi_pane(), "wifi")
-        self.panes.set_visible_child_name("wifi")
-        if window is not None:
-            window.window = self
+        """Rebuild whichever pane is on screen, after a setting changed."""
+        self.rebuild(self.panes.get_visible_child_name() or "wifi")
+
+    def rebuild(self, key):
+        builders = {"wifi": self.wifi_pane, "appearance": self.appearance_pane}
+        builder = builders.get(key)
+        if builder is None:
+            return
+        child = self.panes.get_child_by_name(key)
+        if child is not None:
+            self.panes.remove(child)
+        self.panes.add_named(builder(), key)
+        self.panes.set_visible_child_name(key)
 
     # -- the stylesheet ----------------------------------------------------
 
@@ -480,6 +649,15 @@ class Settings(Gtk.ApplicationWindow):
                 background-color: rgba(255, 255, 255, 0.10); border: none; box-shadow: none;
             }
             .zient-settings-quiet:hover { background-color: rgba(255, 255, 255, 0.16); }
+            .zient-settings-segment {
+                min-height: 24px; padding: 2px 12px; font-size: 12px; font-weight: 400;
+            }
+            .zient-settings-swatch {
+                min-width: 24px; min-height: 24px; padding: 2px;
+                border-radius: 12px; background: none; border: none; box-shadow: none;
+            }
+            .zient-settings-swatch-chosen { box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.85); }
+            .zient-settings-wallpaper { border-radius: 6px; background-color: #2A2C31; }
         """)
         Gtk.StyleContext.add_provider_for_display(
             Gdk.Display.get_default(), css, Gtk.STYLE_PROVIDER_PRIORITY_USER + 1)
@@ -508,6 +686,21 @@ class SettingsApplication(Gtk.Application):
         self.window = None
         self.pane = pane
 
+    def do_startup(self):
+        Gtk.Application.do_startup(self)
+        # One action, so a running window can be sent to a pane without a click:
+        # the capture photographs each pane this way, and so does anything else
+        # that needs to open Settings on one page.
+        action = Gio.SimpleAction.new("pane", GLib.VariantType.new("s"))
+        action.connect("activate", self.on_pane_action)
+        self.add_action(action)
+
+    def on_pane_action(self, _action, parameter):
+        name = parameter.get_string() if parameter is not None else None
+        if self.window is not None and name in self.window.rows:
+            self.window.rows_widget.select_row(self.window.rows[name])
+            self.window.present()
+
     def do_activate(self):
         if self.window is not None:
             self.window.present()
@@ -517,6 +710,11 @@ class SettingsApplication(Gtk.Application):
 
 
 def main(argv):
+    # The menu bar shows the application's name, and a window that says
+    # "io.zient.Settings" where the reference says the app's name is the kind of
+    # thing a person notices before they notice anything else.
+    GLib.set_prgname("zient-settings")
+    GLib.set_application_name(_("Settings"))
     # --pane opens the window on one pane, which is how a capture photographs a
     # pane without clicking the sidebar: the same mechanism every pane after
     # Wi-Fi needs, and the reason the window's own selection is a stack call.

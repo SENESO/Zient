@@ -1112,6 +1112,18 @@ printf 'settings-window: bus after %ss\n' "$waited" >> "$SHARE/trace.txt" 2>/dev
 sleep 5
 stage "settings-window"
 wait_host_ack settings-window 20 || true
+# Every pane is photographed from the same running window. The pane switch is an
+# action on the running app, which is the mechanism each new pane needs; the
+# stage lines are literal so stage-order.txt stays the one copy of the order.
+printf 'settings pane appearance: ' >> "$SHARE/trace.txt" 2>/dev/null || true
+timeout 10 gdbus call --session --dest io.zient.Settings \
+    --object-path /io/zient/Settings \
+    --method org.gtk.Actions.Activate pane "[<'appearance'>]" "{}" \
+    >> "$SHARE/trace.txt" 2>&1 || true
+printf '\n' >> "$SHARE/trace.txt" 2>/dev/null || true
+sleep 3
+stage "settings-appearance"
+wait_host_ack settings-appearance 20 || true
 pkill -f 'zient-settings' 2>/dev/null || true
 sleep 2
 

@@ -103,6 +103,34 @@ class TheAccountRow(unittest.TestCase):
         self.assertTrue(account["initials"])
 
 
+class TheAppearance(unittest.TestCase):
+    def test_the_mode_is_read_from_the_colour_scheme(self):
+        run = FakeRun({"color-scheme": "'prefer-dark'"})
+        self.assertEqual(zs.appearance_mode(run), "dark")
+        run = FakeRun({"color-scheme": "'default'"})
+        self.assertEqual(zs.appearance_mode(run), "light")
+
+    def test_setting_the_mode_sets_the_scheme_and_the_theme_together(self):
+        run = FakeRun({})
+        zs.set_appearance("dark", run)
+        written = [" ".join(call) for call in run.calls]
+        self.assertTrue(any("color-scheme prefer-dark" in line for line in written), written)
+        self.assertTrue(any("gtk-theme MacTahoe-Dark" in line for line in written), written)
+
+    def test_the_accent_is_one_of_the_ones_the_pane_draws(self):
+        self.assertEqual(zs.accent(FakeRun({"accent-color": "'teal'"})), "teal")
+        self.assertEqual(zs.accent(FakeRun({"accent-color": "'nonsense'"})), "blue")
+        with self.assertRaises(ValueError):
+            zs.set_accent("nonsense", FakeRun({}))
+
+    def test_a_wallpaper_is_set_for_both_schemes(self):
+        run = FakeRun({})
+        zs.set_wallpaper("/tmp/w.png", run)
+        written = [" ".join(call) for call in run.calls]
+        self.assertTrue(any("picture-uri file:///tmp/w.png" in line for line in written), written)
+        self.assertTrue(any("picture-uri-dark file:///tmp/w.png" in line for line in written), written)
+
+
 class ThePaneList(unittest.TestCase):
     def test_only_panes_that_work_are_listed(self):
         keys = [key for key, _title in zs.PANES]
@@ -112,6 +140,12 @@ class ThePaneList(unittest.TestCase):
         titles = " ".join(zs.pane_titles()).lower()
         self.assertNotIn("screen time", titles)
         self.assertNotIn("siri", titles)
+
+    def test_every_listed_pane_has_its_own_tile(self):
+        source = WINDOW.read_text(encoding="utf-8")
+        for key, _title in zs.PANES:
+            self.assertIn('"%s": (' % key, source,
+                          "the sidebar would draw the fallback tile for %r" % key)
 
     def test_every_listed_pane_is_built_by_the_window(self):
         source = WINDOW.read_text(encoding="utf-8")

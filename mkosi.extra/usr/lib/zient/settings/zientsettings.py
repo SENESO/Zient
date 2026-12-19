@@ -26,9 +26,31 @@ NMCLI = os.environ.get("ZIENT_NMCLI", "nmcli")
 # layout is.
 PANES = [
     ("wifi", _("Wi-Fi")),
+    ("appearance", _("Appearance")),
 ]
 
 ACCOUNT_LABEL = _("Zient Account")
+
+GSETTINGS = os.environ.get("ZIENT_GSETTINGS", "gsettings")
+INTERFACE = "org.gnome.desktop.interface"
+BACKGROUND = "org.gnome.desktop.background"
+
+# The theme each appearance mode wears. Dark is the theme this build ships;
+# light is the light theme the image already carries, so switching does not
+# leave the person on a half-drawn desktop.
+THEME_FOR_MODE = {
+    "dark": ("prefer-dark", "MacTahoe-Dark"),
+    "light": ("default", "WhiteSur-Light"),
+}
+
+# The accent colours the reference offers, in its order. GNOME's own names for
+# them are these, which is what makes the pane a switch rather than a guess.
+ACCENTS = ["blue", "teal", "green", "yellow", "orange", "red", "pink", "purple", "slate"]
+ACCENT_COLOURS = {
+    "blue": "#0A84FF", "teal": "#00C7BE", "green": "#30D158", "yellow": "#FFD60A",
+    "orange": "#FF9F0A", "red": "#FF453A", "pink": "#FF375F", "purple": "#BF5AF2",
+    "slate": "#8E8E93",
+}
 
 
 def _run(args, run=subprocess.run):
@@ -115,6 +137,59 @@ def other_networks(run=subprocess.run):
         found.append((ssid, strength, bool(security.strip()) and security.strip() != "--"))
     found.sort(key=lambda item: -item[1])
     return found
+
+
+def _setting(schema, key, run=subprocess.run):
+    """One gsettings value, unquoted. "" when the schema or key is absent."""
+    answer = _run([GSETTINGS, "get", schema, key], run).strip()
+    return answer.strip().strip("'")
+
+
+def _write_setting(schema, key, value, run=subprocess.run):
+    run([GSETTINGS, "set", schema, key, value], capture_output=True, text=True, timeout=10)
+
+
+def appearance_mode(run=subprocess.run):
+    """Dark or light, from the colour scheme the session is actually using."""
+    scheme = _setting(INTERFACE, "color-scheme", run)
+    return "dark" if scheme == "prefer-dark" else "light"
+
+
+def set_appearance(mode, run=subprocess.run):
+    """Both halves of one choice: the scheme, and the theme that draws it."""
+    scheme, theme = THEME_FOR_MODE.get(mode, THEME_FOR_MODE["dark"])
+    _write_setting(INTERFACE, "color-scheme", scheme, run)
+    _write_setting(INTERFACE, "gtk-theme", theme, run)
+
+
+def accent(run=subprocess.run):
+    name = _setting(INTERFACE, "accent-color", run)
+    return name if name in ACCENT_COLOURS else "blue"
+
+
+def set_accent(name, run=subprocess.run):
+    if name not in ACCENT_COLOURS:
+        raise ValueError(_("there is no %s accent") % name)
+    _write_setting(INTERFACE, "accent-color", name, run)
+
+
+def wallpaper(run=subprocess.run):
+    """The current background as a path, or None when it is not a file."""
+    value = _setting(BACKGROUND, "picture-uri", run)
+    if value.startswith("file://"):
+        return value[len("file://"):]
+    return None
+
+
+def set_wallpaper(path, run=subprocess.run):
+    """Set the background, and the dark-scheme one with it.
+
+    GNOME keeps two pictures, one per scheme, and setting only the light one
+    leaves a person on a dark desktop looking at the old wallpaper.
+    """
+    uri = path if path.startswith("file://") else "file://" + str(path)
+    _write_setting(BACKGROUND, "picture-uri", uri, run)
+    _write_setting(BACKGROUND, "picture-uri-dark", uri, run)
 
 
 def account():

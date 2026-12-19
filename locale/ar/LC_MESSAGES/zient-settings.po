@@ -49,3 +49,27 @@ msgstr "لا يوجد اتصال لاسلكي"
 
 msgid "Settings"
 msgstr "الإعدادات"
+
+msgid "Appearance"
+msgstr "المظهر"
+
+msgid "there is no %s accent"
+msgstr "لا يوجد لون تمييز باسم %s"
+
+msgid "Light"
+msgstr "فاتح"
+
+msgid "Dark"
+msgstr "داكن"
+
+msgid "Accent colour"
+msgstr "لون التمييز"
+
+msgid "Wallpaper"
+msgstr "الخلفية"
+
+msgid "Choose…"
+msgstr "اختيار…"
+
+msgid "Choose a wallpaper"
+msgstr "اختر خلفية"
