@@ -46,6 +46,16 @@ def _print_state():
     # The sound devices, so a run's trace says what the pane had to draw even
     # when the frame is unreadable.
     try:
+        picture = zientsettings.wallpaper()
+        print("wallpaper: %s" % (picture or "none"))
+        if picture:
+            gi.require_version("GdkPixbuf", "2.0")
+            from gi.repository import GdkPixbuf
+            _format, width, height = GdkPixbuf.Pixbuf.get_file_info(picture)
+            print("wallpaper size: %dx%d" % (width, height))
+    except Exception as error:  # noqa: BLE001 - a print must not fail a build
+        print("wallpaper: unreadable (%s)" % error)
+    try:
         import zientdisplays
         print("displays: %s" % zientdisplays.summarise(zientdisplays.displays()))
     except Exception as error:  # noqa: BLE001 - a print must not fail a build
@@ -596,13 +606,14 @@ class Settings(Gtk.ApplicationWindow):
         thumbnail = None
         if picture and Path(picture).suffix.lower() in (".png", ".jpg", ".jpeg", ".webp"):
             thumbnail = wallpaper_thumbnail(picture)
-        if thumbnail is not None:
-            preview = Gtk.Image.new_from_pixbuf(thumbnail)
-        else:
-            preview = Gtk.Image()
+        preview = Gtk.Picture()
         preview.add_css_class("zient-settings-wallpaper")
         preview.set_size_request(100, 60)
+        preview.set_can_shrink(True)
+        preview.set_content_fit(Gtk.ContentFit.COVER)
         preview.set_valign(Gtk.Align.CENTER)
+        if thumbnail is not None:
+            preview.set_paintable(Gdk.Texture.new_for_pixbuf(thumbnail))
         # The label first, so it sits on the same x as every other row label in
         # the window; the thumbnail and the button follow at the right edge.
         text = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2)

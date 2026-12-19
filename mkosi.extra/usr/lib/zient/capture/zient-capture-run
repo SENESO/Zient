@@ -1153,8 +1153,7 @@ wait_host_ack settings-displays 20 || true
         --object-path /org/gnome/Mutter/DisplayConfig \
         --method org.gnome.Mutter.DisplayConfig.GetCurrentState 2>&1 || true
     printf '\nthe pane reads:\n'
-    timeout 20 /usr/lib/zient/settings/zient-settings --print 2>&1 \
-        | sed -n 's/^displays: /  /p' || true
+    timeout 20 /usr/lib/zient/settings/zient-settings --print 2>&1 || true
     printf '\nthe frame is:\n'
     python3 - "$SHARE/stage-settings-displays.png" 2>&1 <<'FRAME' || true
 import struct
