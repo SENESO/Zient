@@ -27,6 +27,7 @@ NMCLI = os.environ.get("ZIENT_NMCLI", "nmcli")
 PANES = [
     ("wifi", _("Wi-Fi")),
     ("appearance", _("Appearance")),
+    ("displays", _("Displays")),
 ]
 
 ACCOUNT_LABEL = _("Zient Account")

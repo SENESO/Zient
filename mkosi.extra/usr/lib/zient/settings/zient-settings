@@ -100,9 +100,20 @@ APPEARANCE_MARK = ('<circle cx="14" cy="14" r="9.5" fill="#FFFFFF"/>'
 
 # One tile per pane: its colour and its mark. A pane with no entry falls back to
 # the Wi-Fi tile, and a test says every pane has one.
+MAGNIFIER_MARK = ('<circle cx="6" cy="6" r="4.4" fill="none" stroke="#B9BBC2" '
+                  'stroke-width="1.5"/>'
+                  '<path d="M9.4 9.4l3.2 3.2" stroke="#B9BBC2" stroke-width="1.5" '
+                  'stroke-linecap="round"/>')
+
+MONITOR_MARK = ('<rect x="5" y="6" width="18" height="12" rx="2" fill="none" '
+                'stroke="#FFFFFF" stroke-width="1.8"/>'
+                '<path d="M11 21h6M14 18v3" stroke="#FFFFFF" stroke-width="1.8" '
+                'stroke-linecap="round"/>')
+
 PANE_TILES = {
     "wifi": (ACCENT, WIFI_MARK),
     "appearance": ("#5A5C63", APPEARANCE_MARK),
+    "displays": ("#3D7BFF", MONITOR_MARK),
 }
 
 
@@ -161,6 +172,7 @@ class Settings(Gtk.ApplicationWindow):
         self.panes.set_vexpand(True)
         self.panes.add_named(self.wifi_pane(), "wifi")
         self.panes.add_named(self.appearance_pane(), "appearance")
+        self.panes.add_named(self.displays_pane(), "displays")
         layout.append(self.panes)
         self.set_child(layout)
         self._install_css()
@@ -170,6 +182,10 @@ class Settings(Gtk.ApplicationWindow):
         GLib.timeout_add(900, self.report_lights)
         if self.wanted_pane in self.rows:
             self.rows_widget.select_row(self.rows[self.wanted_pane])
+        # A Settings window opens with nothing focused. GTK gives the first
+        # focusable widget the focus, and the first one here is the search
+        # field, so run 391's frame opens with a focus ring around it.
+        self.connect("map", lambda _w: GLib.idle_add(self.clear_focus))
 
     # -- the sidebar -------------------------------------------------------
 
@@ -190,15 +206,25 @@ class Settings(Gtk.ApplicationWindow):
         handle.set_child(strip)
         column.append(handle)
 
-        search = Gtk.SearchEntry()
-        search.set_placeholder_text(_("Search"))
+        # A search field drawn from our own parts. Gtk.SearchEntry puts the
+        # theme's own icon in it, and this image's icon theme has no
+        # system-search-symbolic, so the reference's magnifier came out as a dot.
+        search = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=6)
         search.add_css_class("zient-settings-search")
         search.set_margin_start(12)
         search.set_margin_end(12)
         search.set_margin_bottom(10)
-        search.connect("search-changed", self.on_search)
+        magnifier = Gtk.Image.new_from_paintable(svg_texture(14, 14, MAGNIFIER_MARK))
+        magnifier.set_pixel_size(14)
+        search.append(magnifier)
+        entry = Gtk.Entry()
+        entry.set_placeholder_text(_("Search"))
+        entry.add_css_class("zient-settings-search-entry")
+        entry.set_hexpand(True)
+        entry.connect("changed", self.on_search)
+        search.append(entry)
         column.append(search)
-        self.search = search
+        self.search = entry
 
         account = zientsettings.account()
         account_row = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=10)
@@ -279,6 +305,10 @@ class Settings(Gtk.ApplicationWindow):
         self.lights.append(image)
         return image
 
+    def clear_focus(self):
+        self.set_focus(None)
+        return False
+
     def report_lights(self):
         lines = ["app-name=%s" % GLib.get_application_name(),
                  "window=%dx%d" % (self.get_width(), self.get_height())]
@@ -317,7 +347,7 @@ class Settings(Gtk.ApplicationWindow):
         heading = Gtk.Label(label=title, xalign=0)
         heading.add_css_class("zient-settings-title")
         page.append(heading)
-        body = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
+        body = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=10)
         body.set_margin_top(16)
         page.append(body)
         return page, body
@@ -381,24 +411,27 @@ class Settings(Gtk.ApplicationWindow):
 
         known = zientsettings.known_networks()
         body.append(self.section(_("Known Networks")))
-        known_card = self.card()
         if known:
+            known_card = self.card()
             active = zientsettings.active_ssid()
             for name in known:
                 known_card.append(self.network_row(name, active == name, secured=True))
+            body.append(known_card)
         else:
-            known_card.append(self.empty_row(_("No networks saved yet")))
-        body.append(known_card)
+            # No card at all: a filled box with a sentence in it is the shape of
+            # an input, not of a section with nothing in it. The reference leaves
+            # the section out or says so in secondary text, so this says so.
+            body.append(self.empty_note(_("No networks saved yet")))
 
         others = zientsettings.other_networks()
         body.append(self.section(_("Other Networks")))
-        other_card = self.card()
         if others:
+            other_card = self.card()
             for name, strength, secured in others:
                 other_card.append(self.network_row(name, False, secured, strength))
+            body.append(other_card)
         else:
-            other_card.append(self.empty_row(_("No networks in range")))
-        body.append(other_card)
+            body.append(self.empty_note(_("No networks in range")))
         return page
 
     def appearance_pane(self):
@@ -464,11 +497,16 @@ class Settings(Gtk.ApplicationWindow):
         wallpaper_row.set_margin_start(10)
         wallpaper_row.set_margin_end(10)
         picture = zientsettings.wallpaper()
-        preview = Gtk.Image()
+        # Gtk.Picture, not Gtk.Image: an image asked for a 100x60 box keeps its
+        # own size and leaves a sliver, which is what run 391's frame shows. A
+        # picture fills the box it is given.
+        preview = Gtk.Picture()
         preview.add_css_class("zient-settings-wallpaper")
-        preview.set_size_request(112, 66)
+        preview.set_size_request(100, 60)
+        preview.set_can_shrink(True)
+        preview.set_content_fit(Gtk.ContentFit.COVER)
         if picture and Path(picture).suffix.lower() in (".png", ".jpg", ".jpeg", ".webp"):
-            preview.set_from_file(picture)
+            preview.set_filename(picture)
         wallpaper_row.append(preview)
         text = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2)
         title = Gtk.Label(label=_("Wallpaper"), xalign=0)
@@ -487,6 +525,115 @@ class Settings(Gtk.ApplicationWindow):
         wallpaper_card.append(wallpaper_row)
         body.append(wallpaper_card)
         return page
+
+    def displays_pane(self):
+        """Displays: what the compositor reports, and the resolution to set."""
+        page, body = self.pane(_("Displays"))
+        try:
+            import zientdisplays
+            screens = zientdisplays.displays()
+        except Exception as error:  # noqa: BLE001 - a pane must not crash the window
+            body.append(self.empty_note(
+                _("The display settings could not be read: %s") % error))
+            return page
+        if not screens:
+            body.append(self.empty_note(_("No displays are connected.")))
+            return page
+
+        for screen in screens:
+            card = self.card()
+            title_row = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=8)
+            title_row.set_margin_top(8)
+            title_row.set_margin_bottom(4)
+            title_row.set_margin_start(10)
+            title_row.set_margin_end(10)
+            name = Gtk.Label(label=screen["name"], xalign=0)
+            name.add_css_class("zient-settings-card-title")
+            name.set_hexpand(True)
+            title_row.append(name)
+            if screen["primary"]:
+                badge = Gtk.Label(label=_("Main display"))
+                badge.add_css_class("zient-settings-empty")
+                title_row.append(badge)
+            card.append(title_row)
+
+            resolution_row = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=10)
+            resolution_row.set_margin_top(4)
+            resolution_row.set_margin_bottom(8)
+            resolution_row.set_margin_start(10)
+            resolution_row.set_margin_end(10)
+            label = Gtk.Label(label=_("Resolution"), xalign=0)
+            label.add_css_class("zient-settings-row-label")
+            label.set_hexpand(True)
+            resolution_row.append(label)
+            choices = screen["modes"]
+            if choices:
+                drop = Gtk.DropDown.new_from_strings(
+                    [zientdisplays.describe(choice) for choice in choices])
+                drop.add_css_class("zient-settings-dropdown")
+                current_index = 0
+                for index, choice in enumerate(choices):
+                    if screen["current"] and choice["mode_id"] == screen["current"]["mode_id"]:
+                        current_index = index
+                drop.set_selected(current_index)
+                drop.connect("notify::selected", self.on_resolution, screen["connector"], choices)
+                resolution_row.append(drop)
+            else:
+                resolution_row.append(Gtk.Label(label=_("Not offered")))
+            card.append(Gtk.Separator(orientation=Gtk.Orientation.HORIZONTAL))
+            card.append(resolution_row)
+
+            if screen["scales"] and len(screen["scales"]) > 1:
+                scale_row = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=10)
+                scale_row.set_margin_top(8)
+                scale_row.set_margin_bottom(8)
+                scale_row.set_margin_start(10)
+                scale_row.set_margin_end(10)
+                scale_label = Gtk.Label(label=_("Scale"), xalign=0)
+                scale_label.add_css_class("zient-settings-row-label")
+                scale_label.set_hexpand(True)
+                scale_row.append(scale_label)
+                scales = screen["scales"]
+                drop = Gtk.DropDown.new_from_strings(
+                    ["%d%%" % round(value * 100) for value in scales])
+                drop.add_css_class("zient-settings-dropdown")
+                for index, value in enumerate(scales):
+                    if abs(value - screen["scale"]) < 0.01:
+                        drop.set_selected(index)
+                drop.connect("notify::selected", self.on_scale, screen["connector"], scales)
+                scale_row.append(drop)
+                card.append(scale_row)
+            body.append(card)
+        return page
+
+    def on_resolution(self, drop, _param, connector, choices):
+        index = drop.get_selected()
+        if index < 0 or index >= len(choices):
+            return
+        self.apply_display(connector, choices[index]["mode_id"], None)
+
+    def on_scale(self, drop, _param, connector, scales):
+        index = drop.get_selected()
+        if index < 0 or index >= len(scales):
+            return
+        self.apply_display(connector, None, scales[index])
+
+    def apply_display(self, connector, mode_id, scale):
+        try:
+            import zientdisplays
+            if mode_id is None:
+                screen = [s for s in zientdisplays.displays() if s["connector"] == connector][0]
+                mode_id = screen["current"]["mode_id"]
+            zientdisplays.apply(connector, mode_id, scale)
+        except Exception as error:  # noqa: BLE001
+            self.toast(_("That did not work: %s") % error)
+            return
+        GLib.idle_add(lambda: (self.rebuild("displays"), False)[1])
+
+    def toast(self, message):
+        label = Gtk.Label(label=message, xalign=0)
+        label.add_css_class("zient-settings-empty")
+        print("ZIENT-SETTINGS-ERROR %s" % message, flush=True)
 
     def on_appearance_mode(self, button, mode):
         if not button.get_active():
@@ -551,13 +698,10 @@ class Settings(Gtk.ApplicationWindow):
             row.append(bars)
         return row
 
-    def empty_row(self, text):
+    def empty_note(self, text):
+        """A section with nothing in it: a sentence, no fill."""
         label = Gtk.Label(label=text, xalign=0)
         label.add_css_class("zient-settings-empty")
-        label.set_margin_start(10)
-        label.set_margin_end(10)
-        label.set_margin_top(8)
-        label.set_margin_bottom(8)
         return label
 
     # -- actions -----------------------------------------------------------
@@ -595,7 +739,8 @@ class Settings(Gtk.ApplicationWindow):
         self.rebuild(self.panes.get_visible_child_name() or "wifi")
 
     def rebuild(self, key):
-        builders = {"wifi": self.wifi_pane, "appearance": self.appearance_pane}
+        builders = {"wifi": self.wifi_pane, "appearance": self.appearance_pane,
+                    "displays": self.displays_pane}
         builder = builders.get(key)
         if builder is None:
             return
@@ -619,7 +764,14 @@ class Settings(Gtk.ApplicationWindow):
                 min-width: 12px; min-height: 12px; padding: 0; margin: 0;
                 border: none; border-radius: 6px; background: none; box-shadow: none;
             }
-            .zient-settings-search { min-height: 28px; border-radius: 8px; }
+            .zient-settings-search {
+                min-height: 28px; border-radius: 8px; padding: 0 8px;
+                background-color: rgba(255, 255, 255, 0.08);
+            }
+            .zient-settings-search-entry {
+                background: none; border: none; box-shadow: none;
+                min-height: 26px; padding: 0; font-size: 13px;
+            }
             .zient-settings-account-name { font-size: 13px; font-weight: 700; }
             .zient-settings-account-detail { font-size: 11px; color: #9A9CA3; }
             .zient-settings-avatar {
@@ -640,9 +792,9 @@ class Settings(Gtk.ApplicationWindow):
                 background-color: rgba(255, 255, 255, 0.06);
                 border-radius: 10px; padding: 4px 0;
             }
-            .zient-settings-card-title { font-size: 13px; font-weight: 700; }
+            .zient-settings-card-title { font-size: 13px; font-weight: 400; }
             .zient-settings-row { min-height: 30px; }
-            .zient-settings-empty { font-size: 13px; color: #9A9CA3; }
+            .zient-settings-empty { font-size: 13px; color: #9A9CA3; margin-top: 2px; }
             .zient-settings-quiet {
                 min-height: 24px; padding: 2px 10px; border-radius: 6px;
                 font-size: 12px; font-weight: 400;
@@ -658,6 +810,7 @@ class Settings(Gtk.ApplicationWindow):
             }
             .zient-settings-swatch-chosen { box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.85); }
             .zient-settings-wallpaper { border-radius: 6px; background-color: #2A2C31; }
+            .zient-settings-dropdown { min-height: 24px; font-size: 12px; }
         """)
         Gtk.StyleContext.add_provider_for_display(
             Gdk.Display.get_default(), css, Gtk.STYLE_PROVIDER_PRIORITY_USER + 1)

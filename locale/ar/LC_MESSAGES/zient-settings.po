@@ -73,3 +73,27 @@ msgstr "اختيار…"
 
 msgid "Choose a wallpaper"
 msgstr "اختر خلفية"
+
+msgid "Displays"
+msgstr "الشاشات"
+
+msgid "The display settings could not be read: %s"
+msgstr "تعذّرت قراءة إعدادات الشاشة: %s"
+
+msgid "No displays are connected."
+msgstr "لا توجد شاشات موصولة."
+
+msgid "Main display"
+msgstr "الشاشة الرئيسية"
+
+msgid "Resolution"
+msgstr "الدقة"
+
+msgid "Not offered"
+msgstr "غير متاح"
+
+msgid "Scale"
+msgstr "المقياس"
+
+msgid "That did not work: %s"
+msgstr "لم ينجح ذلك: %s"
