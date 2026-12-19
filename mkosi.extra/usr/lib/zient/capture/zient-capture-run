@@ -554,6 +554,14 @@ wait_host_ack click-region-arrow 20 || true
 sleep 2
 stage "region-step"
 wait_host_ack region-step 15 || true
+# The focused control's ring is only drawn for keyboard focus, and a pointer
+# click never produces it. One Tab from the host is the honest way to prove the
+# rule: the ring should appear in this frame and not in the click frame.
+stage "tab-region"
+wait_host_ack tab-region 15 || true
+sleep 1
+stage "region-step-tabbed"
+wait_host_ack region-step-tabbed 15 || true
 
 stage "quit-wizard"
 timeout 10 gdbus call --session --dest io.zient.FirstRun --object-path /io/zient/FirstRun \

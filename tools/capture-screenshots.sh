@@ -472,6 +472,9 @@ while [ "$SECONDS" -lt "$deadline" ]; do
                 # client cannot be given a pointer by a script. It is the
                 # crudest real activation there is, and the one a person makes.
                 case "$name" in
+                    tab-region*)
+                        say "sending one Tab: $(monitor_cmd 'sendkey tab' | tr '\n' ' ')"
+                        ;;
                     click-region-arrow*)
                         centre=$(cat "$SHARE/region-arrow.txt" 2>/dev/null || true)
                         case "${centre:-}" in
