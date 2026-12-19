@@ -689,7 +689,10 @@ class Wizard(Gtk.ApplicationWindow):
         # a focused row exactly like a chosen one, so the screen said
         # "Afghanistan" while the state said nothing.
         arrow.set_focus_on_click(True)
-        GLib.idle_add(lambda: (arrow.grab_focus(), False)[1])
+        # Focus starts on the list, not on the arrow: from the arrow a Tab wraps
+        # backwards into a list the person has already passed, and no row is lit
+        # until one is chosen.
+        GLib.idle_add(lambda: (scroller.grab_focus(), False)[1])
         page.append(arrow)
         return page
 
@@ -823,8 +826,16 @@ class WizardApplication(Gtk.Application):
             .zient-language-list row:hover { background: rgba(255, 255, 255, 0.07); }
             .zient-language-list row:selected { background-color: #0A84FF; }
             .zient-language-list row:focus,
-            .zient-language-list row:focus-within { outline: none; box-shadow: none; }
-            .zient-language-list row:focus:not(:selected) { background: none; }
+            .zient-language-list row:focus-within,
+            .zient-language-list row:focus-visible {
+                background: none; background-image: none; box-shadow: none;
+                outline: 2px solid rgba(10, 132, 255, 0.65); outline-offset: -2px;
+            }
+            .zient-language-list row:selected,
+            .zient-language-list row:selected:focus {
+                background-color: #0A84FF; background-image: none;
+                outline: none; color: #ffffff;
+            }
             .zient-language-list row:selected label { color: #ffffff; }
             .zient-language-next {
                 min-width: 38px; min-height: 38px; padding: 0;
