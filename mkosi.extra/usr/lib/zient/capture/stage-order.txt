@@ -63,12 +63,12 @@ odd-types	required
 journal-early	required
 apps-view-probe
 fullscreen
-settings-window	changes
-settings-appearance	changes
-settings-displays	changes
-settings-sound	changes
-settings-notifications	changes
-settings-network	changes
+settings-window
+settings-appearance
+settings-displays
+settings-sound
+settings-notifications
+settings-network
 sequence-complete	required marker
 blur-smoke	required ends-session
 suspend	ends-session
