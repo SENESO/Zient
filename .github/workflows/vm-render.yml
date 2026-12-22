@@ -27,11 +27,14 @@ permissions:
 jobs:
   render:
     runs-on: ubuntu-24.04
-    timeout-minutes: 45
+    timeout-minutes: 80
     strategy:
       fail-fast: false
       matrix:
-        device: [virtio-gpu-pci, virtio-vga-gl, std]
+        # virtio-vga-gl is out: qemu answers "-device virtio-vga-gl: opengl
+        # is not available" on a hosted runner, so it tests the runner
+        # rather than the medium. Two devices that can start.
+        device: [virtio-gpu-pci, std]
     steps:
       - uses: actions/checkout@v4
 
@@ -51,7 +54,7 @@ jobs:
           # apt's words kept, and a check that the binary is really there.
           sudo apt-get update
           sudo DEBIAN_FRONTEND=noninteractive apt-get install -y \
-            qemu-system-x86 qemu-utils ovmf python3
+            qemu-system-x86 qemu-utils ovmf xorriso python3 python3-pil
           command -v qemu-system-x86_64
           qemu-system-x86_64 --version | head -1
           ls /usr/share/OVMF/ | head -5
@@ -119,28 +122,73 @@ jobs:
           # Give the medium the time a live session needs under tcg, and sample
           # the screen three times so a frame that arrives late is not called a
           # crash and a frame that never arrives is not called a slow boot.
-          for wait in 180 240 300; do
-            sleep 60
-            python3 - "$device" "$wait" <<'SHOT' || true
-          import json, socket, sys, time
-          device, wait = sys.argv[1], sys.argv[2]
-          sock = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
-          sock.settimeout(20)
-          sock.connect("work/qmp.sock")
-          sock.recv(65536)
-          def qmp(command):
-              sock.sendall((json.dumps(command) + "\n").encode())
-              time.sleep(1.5)
-              return sock.recv(65536).decode("utf-8", "replace")
-          qmp({"execute": "qmp_capabilities"})
-          reply = qmp({"execute": "screendump",
-                       "arguments": {"filename": "work/frame-%s-%ss.ppm" % (device, wait)}})
-          print("screendump at %ss: %s" % (wait, reply.strip()[:200]))
-          SHOT
+          # 300 seconds was demonstrably too early under tcg: at 300s one device
+          # was still in early boot and the other was still on the splash. A
+          # frame that is taken before the desktop exists is not evidence of a
+          # missing desktop, so the window is fifteen minutes and the frames are
+          # kept at each step of it.
+          for wait in 300 600 900; do
+            sleep 300
+            python3 zient/ci/screendump.py --socket work/qmp.sock \
+              --out "work/frame-$device-${wait}s.ppm" || true
+            if python3 zient/ci/frame_is_desktop.py "work/frame-$device-${wait}s.ppm" 2>/dev/null | grep -q '^desktop'; then
+              echo "a desktop is on screen at ${wait}s on $device"
+              break
+            fi
           done
           kill "$(cat work/qemu.pid)" 2>/dev/null || true
           sleep 3
           ls -l work/
+
+      - name: boot the medium's own kernel, with a console and the debug variables
+        run: |
+          set -eu
+          device="${{ matrix.device }}"
+          case "$device" in
+            virtio-gpu-pci) display_args="-vga none -device virtio-gpu-pci" ;;
+            std)            display_args="-vga std" ;;
+          esac
+          # The firmware boot above cannot carry a command line, so the medium's
+          # own kernel and initrd are taken out of the stock ISO and booted
+          # directly with one. Nothing in the ISO is changed: what is skipped is
+          # its bootloader, not its content, and this is the only way
+          # console=ttyS0, VK_LOADER_DEBUG and MESA_DEBUG reach the guest.
+          mkdir -p work/iso
+          xorriso -osirrox on -indev work/pop.iso -extract /casper work/iso/casper > work/xorriso.log 2>&1 \
+            || { echo "::error title=vm-render::could not extract /casper from the medium; xorriso said:"; tail -20 work/xorriso.log; exit 1; }
+          kernel=$(ls work/iso/casper/vmlinuz* 2>/dev/null | head -1)
+          initrd=$(ls work/iso/casper/initrd* 2>/dev/null | head -1)
+          if [ -z "$kernel" ] || [ -z "$initrd" ]; then
+            echo "::error title=vm-render::the medium has no /casper kernel and initrd to boot directly"
+            ls -l work/iso/casper || true
+            exit 1
+          fi
+          serial=work/serial-kernel-$device.log
+          qemu_cmd="qemu-system-x86_64 -machine q35 -accel tcg -cpu max -smp 2 -m 4096 \
+            -display none -device qemu-xhci,id=xhci -device usb-tablet,bus=xhci.0 \
+            $display_args -kernel $kernel -initrd $initrd \
+            -append \"boot=casper console=ttyS0 systemd.setenv=VK_LOADER_DEBUG=all systemd.setenv=MESA_DEBUG=1\" \
+            -drive file=work/pop.iso,media=cdrom,if=none,id=cd0 -device ide-cd,drive=cd0,bus=ide.0 \
+            -qmp unix:work/qmp-k.sock,server=on,wait=off -serial file:$serial -pidfile work/qemu-k.pid"
+          printf '%s\n' "$qemu_cmd" | tr -s ' ' > work/qemu-line-kernel-$device.txt
+          cat work/qemu-line-kernel-$device.txt
+          rm -f work/qmp-k.sock
+          sh -c "$qemu_cmd" > work/qemu-kernel-$device.log 2>&1 &
+          sleep 3
+          if [ ! -s work/qemu-k.pid ] || ! kill -0 "$(cat work/qemu-k.pid)" 2>/dev/null; then
+            echo "::error title=vm-render::qemu exited before the kernel boot started; its own words:"; cat work/qemu-kernel-$device.log; exit 1
+          fi
+          for wait in 300 600 900; do
+            sleep 300
+            python3 zient/ci/screendump.py --socket work/qmp-k.sock \
+              --out "work/frame-kernel-$device-${wait}s.ppm" || true
+            if python3 zient/ci/frame_is_desktop.py "work/frame-kernel-$device-${wait}s.ppm" 2>/dev/null | grep -q '^desktop'; then
+              echo "a desktop is on screen at ${wait}s on the kernel boot of $device"
+              break
+            fi
+          done
+          kill "$(cat work/qemu-k.pid)" 2>/dev/null || true
+          sleep 3
 
       - name: what the serial says
         run: |
@@ -174,8 +222,24 @@ jobs:
           else
             verdict="no graphical target and no signal 11: it did not get that far"
           fi
+          desktop=""
+          for frame in work/frame-$device-*.ppm work/frame-kernel-$device-*.ppm; do
+            [ -f "$frame" ] || continue
+            if python3 zient/ci/frame_is_desktop.py "$frame" 2>/dev/null | grep -q '^desktop'; then
+              desktop=$(basename "$frame")
+              break
+            fi
+          done
+          if [ -n "$desktop" ]; then
+            verdict="desktop up, first seen in $desktop"
+          else
+            verdict="NO DESKTOP in any frame: $verdict"
+          fi
           printf -- '- **%s**: %s\n' "$device" "$verdict" | tee -a "$GITHUB_STEP_SUMMARY"
           printf '%s: %s\n' "$device" "$verdict" > work/verdict-$device.txt
+          case "$verdict" in
+            *"NO DESKTOP"*) echo "::error title=vm-render::no frame from $device shows a desktop, and this job does not report that as success"; exit 1 ;;
+          esac
 
       - name: publish what this variant found, where it can be read without a token
         if: always()
