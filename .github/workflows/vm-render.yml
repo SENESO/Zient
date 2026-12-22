@@ -20,11 +20,6 @@ on:
   push:
     branches: [vm-render]
   workflow_dispatch:
-    inputs:
-      iso_url:
-        description: "the stock 26.04 ISO's exact URL, if the default one 404s"
-        type: string
-        required: false
 
 permissions:
   contents: write
@@ -61,27 +56,34 @@ jobs:
           qemu-system-x86_64 --version | head -1
           ls /usr/share/OVMF/ | head -5
 
-      - name: download the stock medium and check its sum
-        env:
-          # The URL is the one thing I could not confirm from outside: every
-          # directory listing on the ISO host answers 403 to a robot and the
-          # three paths I tried answer 404 to curl. The file name and its sum
-          # came from the observer, which downloaded it, so the sum is the check
-          # that matters - a wrong URL fails here with curl's own words rather
-          # than being mistaken for a guest that will not draw.
-          ISO_URL: ${{ inputs.iso_url || 'https://iso.pop-os.org/26.04/amd64/generic/pop-os_26.04_amd64_generic_9.iso' }}
-          ISO_SHA256: 6be1bc1aec9a623d3c2ef766ef6a985eca24915b2f62f3cf4aff5c1032450e11
+      - name: ask their API which build to test, then fetch it and check its sum
         run: |
           set -eu
           mkdir -p work
-          # The URL is a guess that the sum settles: a wrong URL fails here with
-          # curl's own words, and a right URL with the wrong bytes fails on the
-          # sum, so neither can pass silently.
-          curl -fL --retry 3 --retry-delay 5 -o work/pop.iso "$ISO_URL" \
-            || { echo "::error title=vm-render::curl could not fetch $ISO_URL"; exit 1; }
-          ls -l work/pop.iso
-          echo "$ISO_SHA256  work/pop.iso" | sha256sum -c - \
-            || { echo "::error title=vm-render::the downloaded ISO is not the stock 26.04 generic 9 image"; exit 1; }
+          # The URL and the hash come from the same document, and that document
+          # is theirs, so a hardcoded path cannot rot here and the hash cannot
+          # drift from the file it describes. Today it says build 9.
+          curl -fsSL -A "Mozilla/5.0" https://api.pop-os.org/builds/26.04/generic -o work/build.json \
+            || { echo "::error title=vm-render::their build API did not answer"; exit 1; }
+          cat work/build.json
+          url=$(python3 -c 'import json;print(json.load(open("work/build.json"))["url"])')
+          size=$(python3 -c 'import json;print(json.load(open("work/build.json"))["size"])')
+          sha=$(python3 -c 'import json;print(json.load(open("work/build.json"))["sha_sum"])')
+          build=$(python3 -c 'import json;print(json.load(open("work/build.json"))["build"])')
+          if [ -z "$url" ] || [ -z "$sha" ] || [ -z "$size" ]; then
+            echo "::error title=vm-render::the build document did not parse into url/size/sha_sum"
+            exit 1
+          fi
+          printf 'their API: build %s, %s bytes, %s, at %s\n' "$build" "$size" "$sha" "$url" | tee -a "$GITHUB_STEP_SUMMARY"
+          curl -fL --retry 3 --retry-delay 5 -o work/pop.iso "$url" \
+            || { echo "::error title=vm-render::curl could not fetch the URL their API named: $url"; exit 1; }
+          actual=$(stat -c%s work/pop.iso)
+          if [ "$actual" != "$size" ]; then
+            echo "::error title=vm-render::the file is $actual bytes, their API says $size - not the build it describes"
+            exit 1
+          fi
+          echo "$sha  work/pop.iso" | sha256sum -c - \
+            || { echo "::error title=vm-render::the bytes are not the build their API described"; exit 1; }
 
       - name: boot it on ${{ matrix.device }} and photograph it
         run: |
