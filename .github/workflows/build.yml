@@ -136,10 +136,24 @@ jobs:
           # could fail and the step still reported success. pipefail fixes the
           # status; the ISO check fixes the other half - a run that produced no
           # image is not a successful build however cleanly it exited.
-          set -euo pipefail
+          set -uo pipefail
+          set +e
           sudo -E env "PATH=$PATH" GNUPGHOME=/root/.gnupg make DISTRO_VERSION=26.04 GPG_NAME=root 2>&1 | tee build.log | tail -40
+          status=${PIPESTATUS[0]}
+          set -e
+          # Run 17 produced a complete ISO, booted it, photographed a desktop -
+          # and the step was red, because make exited non-zero after writing the
+          # image and said nothing about why in its last 200 lines. The number is
+          # printed now, so "the ISO is there and the step is red" stops being a
+          # contradiction and becomes a fact with an exit status attached.
+          echo "make exited $status"
           ls -l build/ || true
           iso=$(find build -name '*.iso' -type f | head -1)
+          if [ "$status" -ne 0 ]; then
+            echo "::error title=build::make exited $status after the run; the tail above is where it stopped"
+            grep -n -i -E 'error|failed|no rule' build.log | tail -10 || true
+            exit 1
+          fi
           if [ -z "$iso" ] || [ ! -s "$iso" ]; then
             echo "::error title=build::make exited cleanly and left no ISO behind; the tail of build.log is in the artifact"
             tail -60 build.log || true
