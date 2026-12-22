@@ -1,0 +1,20 @@
+xorriso 1.5.6 : RockRidge filesystem manipulator, libburnia project.
+
+xorriso : NOTE : Loading ISO image tree from LBA 0
+xorriso : UPDATE :     673 nodes read in 1 seconds
+xorriso : NOTE : Detected El-Torito boot information which currently is set to be discarded
+Drive current: -indev 'work/pop.iso'
+Media current: stdio file, overwriteable
+Media status : is written , is appendable
+Boot record  : El Torito , MBR isohybrid cyl-align-off GPT
+Media summary: 1 session, 1507328 data blocks, 2944m data, 81.8g free
+Volume id    : 'Pop_OS_26.04_amd64'
+'.disk'
+'boot'
+'casper'
+'casper_pop-os_26.04_amd64_generic_debug_236'
+'dists'
+'efi'
+'isolinux'
+'md5sum.txt'
+'pool'

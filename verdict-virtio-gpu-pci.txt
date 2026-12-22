@@ -1,0 +1,1 @@
+virtio-gpu-pci: desktop up, first seen in frame-virtio-gpu-pci-300s.ppm

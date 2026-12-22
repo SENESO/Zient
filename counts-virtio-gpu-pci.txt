@@ -1,0 +1,12 @@
+Initialized virtio_gpu: 0 lines
+features:: 0 lines
+llvmpipe: 0 lines
+Virtio-GPU: 0 lines
+failed to choose pdev: 0 lines
+failed to create dri2 screen: 0 lines
+segfault at: 0 lines
+terminated with signal 11: 0 lines
+Unable to become drm master: 0 lines
+NoSupportedPlaneFormat: 0 lines
+Reached target graphical: 0 lines
+cosmic-comp: 0 lines
