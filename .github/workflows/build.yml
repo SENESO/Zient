@@ -64,12 +64,25 @@ jobs:
           for tool in debootstrap germinate xorriso zsync mksquashfs; do
             command -v "$tool" >/dev/null 2>&1 || { echo "::error title=build::$tool is still missing"; exit 1; }
           done
-          # Their build imports the Pop! signing key from a keyserver. A keyserver
-          # that is down is not a reason to fail, so its answer is kept and the
-          # build continues: what needs the key is signing, not producing an ISO.
-          gpg --keyserver keyserver.ubuntu.com --recv-keys 204DD8AEC33A7AFF \
-            > work-gpg.txt 2>&1 || true
-          tail -3 work-gpg.txt || true
+          # Their build needs the Pop! archive key on the host: mk/chroot.mk
+          # exports it into the chroot, and without it apt refuses their repo
+          # ("NO_PUBKEY 204DD8AEC33A7AFF ... The repository is not signed", run 7).
+          # Run 7 lost it because one keyserver did not answer and the import was
+          # allowed to fail. So: three keyservers, a check that the key is really
+          # there, and a failure here that names the keyservers rather than
+          # surfacing thirty seconds later as an unsigned-repository error.
+          : > work-gpg.txt
+          for server in keyserver.ubuntu.com keys.openpgp.org pgp.mit.edu; do
+            echo "trying $server" >> work-gpg.txt
+            gpg --keyserver "$server" --recv-keys 204DD8AEC33A7AFF >> work-gpg.txt 2>&1 && break
+          done
+          tail -5 work-gpg.txt
+          if ! gpg --list-keys 204DD8AEC33A7AFF > /dev/null 2>&1; then
+            echo "::error title=build::the Pop! archive key 204DD8AEC33A7AFF is not in the keyring, and their build cannot sign or verify its repo without it"
+            cat work-gpg.txt
+            exit 1
+          fi
+          echo "the Pop! archive key is present"
 
       - name: a throwaway signing key for the ISO's own pool
         run: |
