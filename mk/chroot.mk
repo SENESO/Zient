@@ -42,6 +42,15 @@ $(BUILD)/chroot: $(BUILD)/debootstrap
 	# Workaround for dracut issue on 26.04 when nvidia driver runs update-initramfs with host kernel
 	sudo mkdir -p "$@.partial/lib/modules/$(shell uname -r)"
 
+	# Zient: the chroot script below runs apt against the Pop! archive, and their
+	# own key export comes after it, so apt refuses the repo before the key can
+	# exist inside the chroot - runs 7 and 8 both died exactly there with
+	# "NO_PUBKEY 204DD8AEC33A7AFF ... The repository is not signed". Same key,
+	# put in place first. Nothing else about their order changes.
+	sudo mkdir -p "$@.partial/etc/apt/trusted.gpg.d"
+	gpg --batch --yes --export "204DD8AEC33A7AFF" \
+		| sudo tee "$@.partial/etc/apt/trusted.gpg.d/pop-keyring-2017-archive.gpg" > /dev/null
+
 	# Install dependencies of chroot script
 	sudo $(CHROOT) "$@.partial" /bin/bash -e -c \
 		"UPDATE=1 \
