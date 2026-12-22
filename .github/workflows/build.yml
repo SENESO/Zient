@@ -225,6 +225,14 @@ jobs:
             ls -la /mnt/zroot/usr/share/cosmic/ 2>&1 | head -20
             echo "## any cosmic config file with 'background' in its name"
             find /mnt/zroot -xdev -iname '*background*' 2>/dev/null | head -30
+            echo "## what a background setting is made of, from the image's own defaults"
+            for dir in com.system76.CosmicBackground com.system76.CosmicBackground.Dark com.system76.CosmicBackground.Light; do
+              echo "-- $dir"
+              find "/mnt/zroot/usr/share/cosmic/$dir" -type f 2>/dev/null | head -10
+              for f in $(find "/mnt/zroot/usr/share/cosmic/$dir" -type f 2>/dev/null | head -6); do
+                echo "   == $f"; head -c 400 "$f"; echo
+              done
+            done
             echo "## a first session's cosmic config, if the image seeds one"
             ls -la /mnt/zroot/etc/skel/.config/cosmic 2>&1 | head -20
             find /mnt/zroot/etc/skel -xdev -name '*.ron' 2>/dev/null | head -20
