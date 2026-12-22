@@ -71,6 +71,19 @@ jobs:
             > work-gpg.txt 2>&1 || true
           tail -3 work-gpg.txt || true
 
+      - name: a throwaway signing key for the ISO's own pool
+        run: |
+          set -eu
+          # Their mk/iso.mk signs the local apt pool's Release file with
+          # --local-user "$(id -un)", and make runs as root here, so the key has
+          # to exist in root's keyring. Run 4 died at exactly that:
+          # "gpg: skipped \"root\": No secret key". This is a build-time key for
+          # a local ISO, not the product's signing key and not the Pop! key.
+          sudo gpg --batch --passphrase '' --quick-generate-key \
+            "Zient local build <build@zient.invalid>" default default never 2>&1 | tail -5
+          sudo gpg --list-secret-keys --with-colons | grep -c '^sec:' \
+            || { echo "::error title=build::root still has no secret key, so the pool cannot be signed"; exit 1; }
+
       - name: build it with their Makefile
         run: |
           # Run 2 was green in 91 seconds, which no build of theirs is: the pipe
@@ -79,7 +92,7 @@ jobs:
           # status; the ISO check fixes the other half - a run that produced no
           # image is not a successful build however cleanly it exited.
           set -euo pipefail
-          sudo -E env "PATH=$PATH" make DISTRO_VERSION=26.04 2>&1 | tee build.log | tail -40
+          sudo -E env "PATH=$PATH" make DISTRO_VERSION=26.04 GPG_NAME=root 2>&1 | tee build.log | tail -40
           ls -l build/ || true
           iso=$(find build -maxdepth 2 -name '*.iso' -type f | head -1)
           if [ -z "$iso" ] || [ ! -s "$iso" ]; then
