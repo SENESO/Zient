@@ -1,0 +1,163 @@
+# Can the stock Pop!_OS medium put a desktop on screen in our VM?
+#
+# This workflow answers one question and builds nothing. No patches, no
+# branding, the stock ISO exactly as downloaded, and three display devices, so
+# that "the desktop crashed" and "the desktop was never going to draw on that
+# device" stop being the same sentence.
+#
+# The medium already carries lavapipe (the lvp ICD), virtio vulkan, zink_dri.so
+# and cosmic-comp, so "ZINK: failed to choose pdev" is not a missing driver -
+# it is what the guest enumerated. What each variant answers:
+#   virtio-gpu-pci  the control, and the configuration that segfaulted for us
+#   virtio-vga-gl   host GL through virgl
+#   std             plain VGA, the dumbest device there is
+#
+# For each: the qemu line actually used, the guest's serial log, and a
+# screendump once a desktop should have appeared. One line of verdict each.
+name: vm-render
+
+on:
+  push:
+    branches: [vm-render]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  render:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        device: [virtio-gpu-pci, virtio-vga-gl, std]
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: what the runner has
+        run: |
+          set -eu
+          echo "cpu=$(nproc) mem=$(free -g | awk '/^Mem:/{print $2}')G disk=$(df -BG --output=avail / | tail -1)"
+          ls -l /dev/kvm 2>/dev/null || echo "no /dev/kvm: this runs under tcg"
+
+      - name: install qemu and the firmware
+        run: |
+          set -eu
+          sudo apt-get update -qq
+          sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -qq \
+            qemu-system-x86 ovmf ovmf-generic python3 >/dev/null
+          qemu-system-x86_64 --version | head -1
+          ls /usr/share/OVMF/ | head -5
+
+      - name: download the stock medium and check its sum
+        env:
+          ISO_URL: https://iso.pop-os.org/26.04/amd64/generic/pop-os_26.04_amd64_generic_9.iso
+          ISO_SHA256: 6be1bc1aec9a623d3c2ef766ef6a985eca24915b2f62f3cf4aff5c1032450e11
+        run: |
+          set -eu
+          mkdir -p work
+          # The URL is a guess that the sum settles: a wrong URL fails here with
+          # curl's own words, and a right URL with the wrong bytes fails on the
+          # sum, so neither can pass silently.
+          curl -fL --retry 3 --retry-delay 5 -o work/pop.iso "$ISO_URL" \
+            || { echo "::error title=vm-render::curl could not fetch $ISO_URL"; exit 1; }
+          ls -l work/pop.iso
+          echo "$ISO_SHA256  work/pop.iso" | sha256sum -c - \
+            || { echo "::error title=vm-render::the downloaded ISO is not the stock 26.04 generic 9 image"; exit 1; }
+
+      - name: boot it on ${{ matrix.device }} and photograph it
+        run: |
+          set -eu
+          device="${{ matrix.device }}"
+          case "$device" in
+            virtio-gpu-pci) display_args="-vga none -device virtio-gpu-pci" ;;
+            virtio-vga-gl)  display_args="-vga none -device virtio-vga-gl" ;;
+            std)            display_args="-vga std" ;;
+          esac
+          code=$(ls /usr/share/OVMF/OVMF_CODE_4M.fd 2>/dev/null || ls /usr/share/OVMF/OVMF_CODE.fd)
+          serial=work/serial-$device.log
+          qemu_cmd="qemu-system-x86_64 -machine q35 -accel tcg -cpu max -smp 2 -m 4096 \
+            -display none -device qemu-xhci,id=xhci -device usb-tablet,bus=xhci.0 \
+            $display_args \
+            -append \"systemd.setenv=VK_LOADER_DEBUG=all systemd.setenv=MESA_DEBUG=1\" \
+            -drive if=pflash,format=raw,readonly=on,file=$code \
+            -drive file=work/pop.iso,media=cdrom,if=none,id=cd0 -device ide-cd,drive=cd0,bus=ide.0 \
+            -qmp unix:work/qmp.sock,server=on,wait=off -serial file:$serial -pidfile work/qemu.pid"
+          # -append only reaches a kernel qemu loads itself. Under UEFI firmware
+          # the medium's own loader passes the command line, so these two
+          # variables may not arrive; if none of the three variants draws, the
+          # next experiment boots the ISO's kernel directly with them, which is
+          # the only way to carry them without touching the ISO.
+          printf '%s\n' "$qemu_cmd" | tr -s ' ' > work/qemu-line-$device.txt
+          cat work/qemu-line-$device.txt
+          rm -f work/qmp.sock
+          sh -c "$qemu_cmd" > work/qemu-$device.log 2>&1 &
+          # Give the medium the time a live session needs under tcg, and sample
+          # the screen three times so a frame that arrives late is not called a
+          # crash and a frame that never arrives is not called a slow boot.
+          for wait in 180 240 300; do
+            sleep 60
+            python3 - "$device" "$wait" <<'SHOT' || true
+          import json, socket, sys, time
+          device, wait = sys.argv[1], sys.argv[2]
+          sock = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
+          sock.settimeout(20)
+          sock.connect("work/qmp.sock")
+          sock.recv(65536)
+          def qmp(command):
+              sock.sendall((json.dumps(command) + "\n").encode())
+              time.sleep(1.5)
+              return sock.recv(65536).decode("utf-8", "replace")
+          qmp({"execute": "qmp_capabilities"})
+          reply = qmp({"execute": "screendump",
+                       "arguments": {"filename": "work/frame-%s-%ss.ppm" % (device, wait)}})
+          print("screendump at %ss: %s" % (wait, reply.strip()[:200]))
+          SHOT
+          done
+          kill "$(cat work/qemu.pid)" 2>/dev/null || true
+          sleep 3
+          ls -l work/
+
+      - name: what the serial says
+        run: |
+          set -eu
+          device="${{ matrix.device }}"
+          serial=work/serial-$device.log
+          echo "### $device" >> "$GITHUB_STEP_SUMMARY"
+          if [ ! -s "$serial" ]; then
+            echo "- serial log is empty: the guest said nothing at all" | tee -a "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          # Read in this order, because two different causes print the same line
+          # and the stock medium carries no vulkaninfo, eglinfo or coredumpctl to
+          # ask any other way. The loader's own device list is what separates
+          # "no device" from "device found and rejected".
+          for pattern in "Initialized virtio_gpu" "features:" "llvmpipe" "Virtio-GPU" \
+                         "failed to choose pdev" "failed to create dri2 screen" \
+                         "segfault at" "terminated with signal 11" \
+                         "Unable to become drm master" "NoSupportedPlaneFormat" \
+                         "Reached target graphical" "cosmic-comp"; do
+            count=$(grep -c -i -- "$pattern" "$serial" || true)
+            printf '%s: %s lines\n' "$pattern" "$count"
+          done > work/counts-$device.txt
+          cat work/counts-$device.txt
+          signal11=$(grep -c -i "signal 11" "$serial" || true)
+          graphical=$(grep -c -i "Reached target graphical" "$serial" || true)
+          if [ "$signal11" -gt 0 ]; then
+            verdict="crashed with signal 11 ($signal11 times)"
+          elif [ "$graphical" -gt 0 ]; then
+            verdict="reached the graphical target, no signal 11"
+          else
+            verdict="no graphical target and no signal 11: it did not get that far"
+          fi
+          printf -- '- **%s**: %s\n' "$device" "$verdict" | tee -a "$GITHUB_STEP_SUMMARY"
+          printf '%s: %s\n' "$device" "$verdict" > work/verdict-$device.txt
+
+      - name: keep the serial, the frame and the qemu line
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: render-${{ matrix.device }}
+          path: work/
+          if-no-files-found: warn

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- The Zient mark: one stroke, drawn here. Two horizontals and the diagonal
+     that joins them, in the accent gold on nothing. It reads at 16 px because
+     the stroke is the shape, not an outline of one. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <g fill="none" stroke="#D8A657" stroke-width="8" stroke-linecap="square">
+    <path d="M14 16 H50"/>
+    <path d="M50 16 L14 48"/>
+    <path d="M14 48 H50"/>
+  </g>
+</svg>
