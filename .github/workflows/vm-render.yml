@@ -141,6 +141,12 @@ jobs:
           ls -l work/
 
       - name: boot the medium's own kernel, with a console and the debug variables
+        # Runs 6 and 7 both died here and took the verdict with them: the serial
+        # analysis never ran, so a job that had a real frame and a real serial
+        # reported nothing at all. This step is allowed to fail; the verdict
+        # below still reads what the firmware boot produced, and still fails the
+        # job when no frame shows a desktop.
+        continue-on-error: true
         run: |
           set -eu
           device="${{ matrix.device }}"
@@ -160,19 +166,28 @@ jobs:
           # this build uses, and print the listing either way.
           xorriso -indev work/pop.iso -ls / > work/iso-root.txt 2>&1 || true
           head -40 work/iso-root.txt
+          # xorriso gave a 0-byte file for a directory node in run 6 and refused
+          # the copy in run 7, so the medium is simply mounted: the kernel is a
+          # file on a filesystem, and a loop mount is the plainest way to read it.
+          sudo mkdir -p /mnt/popiso
+          sudo mount -o loop,ro work/pop.iso /mnt/popiso || true
+          ls /mnt/popiso | head -20
           kernel=""; initrd=""
           for folder in casper live; do
-            rm -rf "work/iso/$folder"
-            xorriso -osirrox on -indev work/pop.iso -cp_r "/$folder" work/iso/ >> work/xorriso.log 2>&1 || true
-            if [ -d "work/iso/$folder" ]; then
-              kernel=$(ls work/iso/$folder/vmlinuz* 2>/dev/null | head -1)
-              initrd=$(ls work/iso/$folder/initrd* 2>/dev/null | head -1)
+            if [ -d "/mnt/popiso/$folder" ]; then
+              kernel=$(ls /mnt/popiso/$folder/vmlinuz* 2>/dev/null | head -1)
+              initrd=$(ls /mnt/popiso/$folder/initrd* 2>/dev/null | head -1)
             fi
             if [ -n "$kernel" ] && [ -n "$initrd" ]; then
               echo "the medium's live layout is /$folder: $kernel and $initrd"
               break
             fi
           done
+          if [ -z "$kernel" ]; then
+            # Last resort: the ISO's own listing is the evidence either way.
+            xorriso -osirrox on -indev work/pop.iso -extract /casper/vmlinuz /tmp/vmlinuz >> work/xorriso.log 2>&1 || true
+            [ -s /tmp/vmlinuz ] && kernel=/tmp/vmlinuz
+          fi
           if [ -z "$kernel" ] || [ -z "$initrd" ]; then
             echo "::error title=vm-render::no /casper or /live kernel and initrd on the medium; what it does carry:"
             head -60 work/iso-root.txt
