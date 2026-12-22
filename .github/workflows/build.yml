@@ -193,6 +193,38 @@ jobs:
           python3 -c 'from PIL import Image; Image.open("work/frame-desktop.ppm").save("work/frame-desktop.png")'
           ls -l work/
 
+      - name: what the image itself says about its background
+        if: always()
+        run: |
+          set -eu
+          # Not a guess about COSMIC's config format: the built image's own files,
+          # listed. The next change sets the wallpaper from what this shows.
+          iso=$(find build -name '*.iso' -type f | head -1)
+          if [ -z "$iso" ]; then echo "no ISO, nothing to read"; exit 0; fi
+          sudo mkdir -p /mnt/ziso /mnt/zroot
+          sudo mount -o loop,ro "$iso" /mnt/ziso || { echo "could not mount the ISO"; exit 0; }
+          squash=$(ls /mnt/ziso/casper/filesystem.squashfs 2>/dev/null || true)
+          if [ -z "$squash" ]; then echo "no squashfs on the medium"; sudo umount /mnt/ziso; exit 0; fi
+          sudo mount -o loop,ro "$squash" /mnt/zroot || { echo "could not mount the squashfs"; sudo umount /mnt/ziso; exit 0; }
+          {
+            echo "## /usr/share/cosmic"
+            ls -la /mnt/zroot/usr/share/cosmic/ 2>&1 | head -20
+            echo "## any cosmic config file with 'background' in its name"
+            find /mnt/zroot -xdev -iname '*background*' 2>/dev/null | head -30
+            echo "## a first session's cosmic config, if the image seeds one"
+            ls -la /mnt/zroot/etc/skel/.config/cosmic 2>&1 | head -20
+            find /mnt/zroot/etc/skel -xdev -name '*.ron' 2>/dev/null | head -20
+            echo "## files that name CosmicBackground"
+            grep -ril 'CosmicBackground' /mnt/zroot/usr/share /mnt/zroot/etc 2>/dev/null | head -20
+            echo "## the os-release we put in"
+            head -5 /mnt/zroot/etc/os-release 2>&1
+            echo "## our wallpaper in place"
+            ls -l /mnt/zroot/usr/share/backgrounds/zient/ 2>&1
+          } > cosmic-facts.txt 2>&1 || true
+          sudo umount /mnt/zroot || true
+          sudo umount /mnt/ziso || true
+          head -80 cosmic-facts.txt
+
       - name: if the build stopped, say what the chroot actually had
         if: always()
         run: |
@@ -252,6 +284,7 @@ jobs:
           git checkout -q -b ci-build
           tail -200 "$GITHUB_WORKSPACE/build.log" > build-tail.txt 2>/dev/null || echo "(no build.log)" > build-tail.txt
           cp "$GITHUB_WORKSPACE/apt-diagnosis.txt" . 2>/dev/null || true
+          cp "$GITHUB_WORKSPACE/cosmic-facts.txt" . 2>/dev/null || true
           mkdir -p frames
           cp "$GITHUB_WORKSPACE"/work/frame-*.png frames/ 2>/dev/null || true
           cp "$GITHUB_WORKSPACE"/work/serial-iso.log frames/ 2>/dev/null || true
