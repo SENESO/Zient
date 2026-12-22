@@ -20,6 +20,11 @@ on:
   push:
     branches: [vm-render]
   workflow_dispatch:
+    inputs:
+      iso_url:
+        description: "the stock 26.04 ISO's exact URL, if the default one 404s"
+        type: string
+        required: false
 
 permissions:
   contents: write
@@ -58,7 +63,13 @@ jobs:
 
       - name: download the stock medium and check its sum
         env:
-          ISO_URL: https://iso.pop-os.org/26.04/amd64/generic/pop-os_26.04_amd64_generic_9.iso
+          # The URL is the one thing I could not confirm from outside: every
+          # directory listing on the ISO host answers 403 to a robot and the
+          # three paths I tried answer 404 to curl. The file name and its sum
+          # came from the observer, which downloaded it, so the sum is the check
+          # that matters - a wrong URL fails here with curl's own words rather
+          # than being mistaken for a guest that will not draw.
+          ISO_URL: ${{ inputs.iso_url || 'https://iso.pop-os.org/26.04/amd64/generic/pop-os_26.04_amd64_generic_9.iso' }}
           ISO_SHA256: 6be1bc1aec9a623d3c2ef766ef6a985eca24915b2f62f3cf4aff5c1032450e11
         run: |
           set -eu
