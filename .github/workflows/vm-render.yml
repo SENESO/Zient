@@ -173,6 +173,25 @@ jobs:
           printf -- '- **%s**: %s\n' "$device" "$verdict" | tee -a "$GITHUB_STEP_SUMMARY"
           printf '%s: %s\n' "$device" "$verdict" > work/verdict-$device.txt
 
+      - name: publish what this variant found, where it can be read without a token
+        if: always()
+        run: |
+          set -eu
+          device="${{ matrix.device }}"
+          branch="ci-render-$device"
+          work=$(mktemp -d)
+          cd "$work"
+          git init -q .
+          git checkout -q -b "$branch"
+          # Everything the run produced except the 3 GB ISO itself.
+          rm -f "$GITHUB_WORKSPACE/work/pop.iso"
+          cp -r "$GITHUB_WORKSPACE/work/." .
+          ls -l
+          git add -A
+          git -c user.name=zient-ci -c user.email=ci@zient commit -q -m "run ${{ github.run_number }}: $device"
+          git push -q --force "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" "HEAD:$branch"
+          echo "published $branch"
+
       - name: keep the serial, the frame and the qemu line
         if: always()
         uses: actions/upload-artifact@v4
