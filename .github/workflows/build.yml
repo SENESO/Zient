@@ -47,7 +47,7 @@ jobs:
           # which is the aarch64 firmware and not on an amd64 image, so that one
           # is attempted and allowed to be absent.
           # python3-pil draws the wallpaper during the build (zient/wallpaper.py).
-          REQUIRED="debootstrap germinate isolinux mtools ovmf qemu-user-static squashfs-tools xorriso zsync grub-pc-bin python3-pil"
+          REQUIRED="debootstrap germinate isolinux mtools ovmf qemu-user-static squashfs-tools xorriso zsync grub-pc-bin python3-pil qemu-system-x86 ovmf"
           case "$(dpkg --print-architecture)" in
             amd64) REQUIRED="$REQUIRED grub-efi-amd64-signed" ;;
             arm64) REQUIRED="$REQUIRED grub-efi-arm64-signed" ;;
@@ -131,6 +131,52 @@ jobs:
           fi
           printf 'iso=%s bytes=%s\n' "$iso" "$(stat -c%s "$iso")"
 
+      - name: boot our own ISO and photograph it
+        if: always()
+        run: |
+          set -eu
+          iso=$(find build -maxdepth 2 -name '*.iso' -type f | head -1)
+          if [ -z "$iso" ]; then
+            echo "no ISO was built, so there is nothing to photograph"
+            exit 0
+          fi
+          mkdir -p work
+          code=$(ls /usr/share/OVMF/OVMF_CODE_4M.fd 2>/dev/null || ls /usr/share/OVMF/OVMF_CODE.fd)
+          serial=work/serial-iso.log
+          qemu_cmd="qemu-system-x86_64 -machine q35 -accel tcg -cpu max -smp 2 -m 4096 \
+            -display none -device qemu-xhci,id=xhci -device usb-tablet,bus=xhci.0 \
+            -vga none -device virtio-gpu-pci \
+            -drive if=pflash,format=raw,readonly=on,file=$code \
+            -drive file=$iso,media=cdrom,if=none,id=cd0 -device ide-cd,drive=cd0,bus=ide.0 \
+            -qmp unix:work/qmp.sock,server=on,wait=off -serial file:$serial -pidfile work/qemu.pid"
+          printf '%s\n' "$qemu_cmd" | tr -s ' ' > work/qemu-line.txt
+          rm -f work/qmp.sock
+          sh -c "$qemu_cmd" > work/qemu.log 2>&1 &
+          sleep 3
+          if [ ! -s work/qemu.pid ] || ! kill -0 "$(cat work/qemu.pid)" 2>/dev/null; then
+            echo "::error title=build::qemu exited before the guest started:"; cat work/qemu.log; exit 1
+          fi
+          # The same windows and the same detector the render experiment used:
+          # 300 seconds was too early for std, 300 was enough for virtio-gpu-pci,
+          # and a frame only counts when it carries a desktop.
+          for wait in 300 600 900; do
+            sleep 300
+            python3 zient/ci/screendump.py --socket work/qmp.sock --out "work/frame-${wait}s.ppm" || true
+            if python3 zient/ci/frame_is_desktop.py "work/frame-${wait}s.ppm" 2>/dev/null | grep -q '^desktop'; then
+              echo "a desktop is on screen at ${wait}s" | tee -a "$GITHUB_STEP_SUMMARY"
+              cp "work/frame-${wait}s.ppm" work/frame-desktop.ppm
+              break
+            fi
+          done
+          kill "$(cat work/qemu.pid)" 2>/dev/null || true
+          sleep 3
+          if [ ! -s work/frame-desktop.ppm ]; then
+            echo "::error title=build::no frame from our own ISO shows a desktop, so there is nothing to show him"
+            exit 1
+          fi
+          python3 -c 'from PIL import Image; Image.open("work/frame-desktop.ppm").save("work/frame-desktop.png")'
+          ls -l work/
+
       - name: if the build stopped, say what the chroot actually had
         if: always()
         run: |
@@ -187,6 +233,10 @@ jobs:
           git checkout -q -b ci-build
           tail -200 "$GITHUB_WORKSPACE/build.log" > build-tail.txt 2>/dev/null || echo "(no build.log)" > build-tail.txt
           cp "$GITHUB_WORKSPACE/apt-diagnosis.txt" . 2>/dev/null || true
+          mkdir -p frames
+          cp "$GITHUB_WORKSPACE"/work/frame-*.png frames/ 2>/dev/null || true
+          cp "$GITHUB_WORKSPACE"/work/serial-iso.log frames/ 2>/dev/null || true
+          cp "$GITHUB_WORKSPACE"/work/qemu-line.txt frames/ 2>/dev/null || true
           (cd "$GITHUB_WORKSPACE" && find build -maxdepth 2 -name '*.iso' -type f -printf '%p %s bytes\n' 2>/dev/null) > iso.txt || true
           (cd "$GITHUB_WORKSPACE" && df -BG --output=avail / | tail -1) > disk-after.txt || true
           git add -A
