@@ -46,7 +46,8 @@ jobs:
           # What the build needs is required; their deps.sh also names qemu-efi,
           # which is the aarch64 firmware and not on an amd64 image, so that one
           # is attempted and allowed to be absent.
-          REQUIRED="debootstrap germinate isolinux mtools ovmf qemu-user-static squashfs-tools xorriso zsync grub-pc-bin"
+          # python3-pil draws the wallpaper during the build (zient/wallpaper.py).
+          REQUIRED="debootstrap germinate isolinux mtools ovmf qemu-user-static squashfs-tools xorriso zsync grub-pc-bin python3-pil"
           case "$(dpkg --print-architecture)" in
             amd64) REQUIRED="$REQUIRED grub-efi-amd64-signed" ;;
             arm64) REQUIRED="$REQUIRED grub-efi-arm64-signed" ;;
@@ -61,6 +62,7 @@ jobs:
               esac
             fi
           done
+          python3 -c 'import PIL' || { echo "::error title=build::python3-pil is missing, so the wallpaper cannot be drawn"; exit 1; }
           for tool in debootstrap germinate xorriso zsync mksquashfs; do
             command -v "$tool" >/dev/null 2>&1 || { echo "::error title=build::$tool is still missing"; exit 1; }
           done
