@@ -22,6 +22,12 @@ jobs:
     timeout-minutes: 120
     steps:
       - uses: actions/checkout@v4
+        with:
+          # data/grub-theme is a submodule in their tree, and their Makefile runs
+          # `git submodule update --init data/grub-theme` itself. Run 15 died
+          # there: the gitlink was missing from the tree I created, so their own
+          # command had nothing to update. The checkout fetches it now.
+          submodules: recursive
 
       - name: disk, before anything else
         run: |
