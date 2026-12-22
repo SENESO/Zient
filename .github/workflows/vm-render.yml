@@ -154,13 +154,29 @@ jobs:
           # its bootloader, not its content, and this is the only way
           # console=ttyS0, VK_LOADER_DEBUG and MESA_DEBUG reach the guest.
           mkdir -p work/iso
-          xorriso -osirrox on -indev work/pop.iso -extract /casper work/iso/casper > work/xorriso.log 2>&1 \
-            || { echo "::error title=vm-render::could not extract /casper from the medium; xorriso said:"; tail -20 work/xorriso.log; exit 1; }
-          kernel=$(ls work/iso/casper/vmlinuz* 2>/dev/null | head -1)
-          initrd=$(ls work/iso/casper/initrd* 2>/dev/null | head -1)
+          # Run 6 asked xorriso for /casper and got a 0-byte file called casper,
+          # so the step died without saying what the medium actually contains.
+          # So: list the root first, then take whichever of the two live layouts
+          # this build uses, and print the listing either way.
+          xorriso -indev work/pop.iso -ls / > work/iso-root.txt 2>&1 || true
+          head -40 work/iso-root.txt
+          kernel=""; initrd=""
+          for folder in casper live; do
+            rm -rf "work/iso/$folder"
+            xorriso -osirrox on -indev work/pop.iso -cp_r "/$folder" work/iso/ >> work/xorriso.log 2>&1 || true
+            if [ -d "work/iso/$folder" ]; then
+              kernel=$(ls work/iso/$folder/vmlinuz* 2>/dev/null | head -1)
+              initrd=$(ls work/iso/$folder/initrd* 2>/dev/null | head -1)
+            fi
+            if [ -n "$kernel" ] && [ -n "$initrd" ]; then
+              echo "the medium's live layout is /$folder: $kernel and $initrd"
+              break
+            fi
+          done
           if [ -z "$kernel" ] || [ -z "$initrd" ]; then
-            echo "::error title=vm-render::the medium has no /casper kernel and initrd to boot directly"
-            ls -l work/iso/casper || true
+            echo "::error title=vm-render::no /casper or /live kernel and initrd on the medium; what it does carry:"
+            head -60 work/iso-root.txt
+            ls -l work/iso 2>/dev/null || true
             exit 1
           fi
           serial=work/serial-kernel-$device.log
