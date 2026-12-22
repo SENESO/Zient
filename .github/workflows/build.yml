@@ -139,7 +139,7 @@ jobs:
           set -euo pipefail
           sudo -E env "PATH=$PATH" GNUPGHOME=/root/.gnupg make DISTRO_VERSION=26.04 GPG_NAME=root 2>&1 | tee build.log | tail -40
           ls -l build/ || true
-          iso=$(find build -maxdepth 2 -name '*.iso' -type f | head -1)
+          iso=$(find build -name '*.iso' -type f | head -1)
           if [ -z "$iso" ] || [ ! -s "$iso" ]; then
             echo "::error title=build::make exited cleanly and left no ISO behind; the tail of build.log is in the artifact"
             tail -60 build.log || true
@@ -151,7 +151,7 @@ jobs:
         if: always()
         run: |
           set -eu
-          iso=$(find build -maxdepth 2 -name '*.iso' -type f | head -1)
+          iso=$(find build -name '*.iso' -type f | head -1)
           if [ -z "$iso" ]; then
             echo "no ISO was built, so there is nothing to photograph"
             exit 0
@@ -235,7 +235,7 @@ jobs:
         run: |
           set -eu
           echo "### build" >> "$GITHUB_STEP_SUMMARY"
-          find build -maxdepth 2 -type f -name '*.iso' -printf '%p %s bytes\n' 2>/dev/null | tee -a "$GITHUB_STEP_SUMMARY" || true
+          find build -type f -name '*.iso' -printf '%p %s bytes\n' 2>/dev/null | tee -a "$GITHUB_STEP_SUMMARY" || true
           if [ -s build/pop-os_26.04_amd64.iso ]; then
             echo "iso=$(sha256sum build/pop-os_26.04_amd64.iso)" | tee -a "$GITHUB_STEP_SUMMARY"
           else
@@ -256,7 +256,7 @@ jobs:
           cp "$GITHUB_WORKSPACE"/work/frame-*.png frames/ 2>/dev/null || true
           cp "$GITHUB_WORKSPACE"/work/serial-iso.log frames/ 2>/dev/null || true
           cp "$GITHUB_WORKSPACE"/work/qemu-line.txt frames/ 2>/dev/null || true
-          (cd "$GITHUB_WORKSPACE" && find build -maxdepth 2 -name '*.iso' -type f -printf '%p %s bytes\n' 2>/dev/null) > iso.txt || true
+          (cd "$GITHUB_WORKSPACE" && find build -name '*.iso' -type f -printf '%p %s bytes\n' 2>/dev/null) > iso.txt || true
           (cd "$GITHUB_WORKSPACE" && df -BG --output=avail / | tail -1) > disk-after.txt || true
           git add -A
           git -c user.name=zient-ci -c user.email=ci@zient commit -q -m "build run ${{ github.run_number }}"
