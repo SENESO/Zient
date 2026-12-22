@@ -1,0 +1,84 @@
+# Build the Zient ISO with their Makefile.
+#
+# No patches, no overlay, no mkosi: pop-os/iso's own pipeline, their deps, their
+# config/pop-os/26.04.mk, their Makefile. The only thing this workflow adds is a
+# disk that is big enough and the words for what went wrong.
+#
+# What it is for: a bootable image of THIS tree, so the identity layer has
+# something to be proven on. The frame comes later, from a guest.
+name: build
+
+on:
+  push:
+    branches: [build]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  iso:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: disk, before anything else
+        run: |
+          set -eu
+          df -BG --output=avail / | tail -1
+          # Their README asks for 40 GiB and the build consumes ~34 GiB. If the
+          # runner cannot give it, that is the finding, not a mystery 30 minutes
+          # into debootstrap.
+          avail=$(df -BG --output=avail / | tail -1 | tr -dc '0-9')
+          if [ "$avail" -lt 40 ]; then
+            echo "::error title=build::only ${avail}G free; their build wants 40G"
+            exit 1
+          fi
+          echo "disk=$avail G free"
+
+      - name: their dependencies, and their signing key
+        run: |
+          set -eu
+          sudo apt-get update
+          sudo DEBIAN_FRONTEND=noninteractive apt-get install -y \
+            debootstrap germinate isolinux mtools ovmf qemu-user-static \
+            squashfs-tools xorriso zsync qemu-efi grub-efi-amd64-signed grub-pc-bin
+          for package in debootstrap germinate isolinux mtools xorriso zsync; do
+            command -v "$package" >/dev/null 2>&1 || dpkg -s "$package" >/dev/null 2>&1 \
+              || { echo "::error title=build::$package is not installed"; exit 1; }
+          done
+          # Their build imports the Pop! signing key from a keyserver. A keyserver
+          # that is down is not a reason to fail, so its answer is kept and the
+          # build continues: what needs the key is signing, not producing an ISO.
+          gpg --keyserver keyserver.ubuntu.com --recv-keys 204DD8AEC33A7AFF \
+            > work-gpg.txt 2>&1 || true
+          tail -3 work-gpg.txt || true
+
+      - name: build it with their Makefile
+        run: |
+          set -eu
+          sudo -E env "PATH=$PATH" make DISTRO_VERSION=26.04 2>&1 | tee build.log | tail -40
+          ls -l build/ || true
+
+      - name: what came out
+        if: always()
+        run: |
+          set -eu
+          echo "### build" >> "$GITHUB_STEP_SUMMARY"
+          find build -maxdepth 2 -type f -name '*.iso' -printf '%p %s bytes\n' 2>/dev/null | tee -a "$GITHUB_STEP_SUMMARY" || true
+          if [ -s build/pop-os_26.04_amd64.iso ]; then
+            echo "iso=$(sha256sum build/pop-os_26.04_amd64.iso)" | tee -a "$GITHUB_STEP_SUMMARY"
+          else
+            echo "- no ISO at build/pop-os_26.04_amd64.iso; the tail of build.log is in the artifact" | tee -a "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: keep the log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: build-log
+          path: |
+            build.log
+            work-gpg.txt
+          if-no-files-found: warn
