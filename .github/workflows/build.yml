@@ -120,6 +120,34 @@ jobs:
           fi
           printf 'iso=%s bytes=%s\n' "$iso" "$(stat -c%s "$iso")"
 
+      - name: if the build stopped, say what the chroot actually had
+        if: always()
+        run: |
+          set -eu
+          # Runs 7, 8 and 9 all failed on the same unsigned-repository error, and
+          # each time I changed something on a theory. This step stops the
+          # guessing: it prints the key files the chroot really has, the size of
+          # the key the host can export, and the sources files that ask apt to
+          # verify against them.
+          chroot_dir=build/pop-os/26.04/amd64/chroot
+          {
+            echo "## the chroot's apt key files"
+            ls -l "$chroot_dir/etc/apt/trusted.gpg.d/" 2>&1 | head -20
+            echo "## the host can export"
+            gpg --batch --yes --export 204DD8AEC33A7AFF 2>/dev/null | wc -c
+            echo "## sources files in the chroot"
+            for f in "$chroot_dir"/etc/apt/sources.list.d/*; do
+              [ -f "$f" ] || continue
+              echo "== $f"
+              cat "$f"
+            done
+            echo "## sources.list"
+            head -10 "$chroot_dir/etc/apt/sources.list" 2>&1
+            echo "## what asked for the key"
+            grep -rl 'pop-os.org' "$chroot_dir/etc/apt/" 2>/dev/null | head -10
+          } > apt-diagnosis.txt 2>&1 || true
+          head -80 apt-diagnosis.txt
+
       - name: what came out
         if: always()
         run: |
@@ -141,6 +169,7 @@ jobs:
           git init -q .
           git checkout -q -b ci-build
           tail -200 "$GITHUB_WORKSPACE/build.log" > build-tail.txt 2>/dev/null || echo "(no build.log)" > build-tail.txt
+          cp "$GITHUB_WORKSPACE/apt-diagnosis.txt" . 2>/dev/null || true
           (cd "$GITHUB_WORKSPACE" && find build -maxdepth 2 -name '*.iso' -type f -printf '%p %s bytes\n' 2>/dev/null) > iso.txt || true
           (cd "$GITHUB_WORKSPACE" && df -BG --output=avail / | tail -1) > disk-after.txt || true
           git add -A
