@@ -129,8 +129,14 @@ jobs:
           # guessing: it prints the key files the chroot really has, the size of
           # the key the host can export, and the sources files that ask apt to
           # verify against them.
-          chroot_dir=build/pop-os/26.04/amd64/chroot
+          # Run 10 looked in build/.../chroot and found nothing, because a
+          # failed build leaves its work in chroot.partial - the same "looked in
+          # the wrong place and reported an absence" fault. So: find it.
+          chroot_dir=$(ls -d build/pop-os/26.04/amd64/chroot* 2>/dev/null | head -1)
+          echo "chroot directory: ${chroot_dir:-none}"
           {
+            echo "## build/pop-os/26.04/amd64 contains"
+            ls -l build/pop-os/26.04/amd64/ 2>&1 | head -20
             echo "## the chroot's apt key files"
             ls -l "$chroot_dir/etc/apt/trusted.gpg.d/" 2>&1 | head -20
             echo "## the host can export"
