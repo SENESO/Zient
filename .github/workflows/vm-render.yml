@@ -44,9 +44,15 @@ jobs:
       - name: install qemu and the firmware
         run: |
           set -eu
-          sudo apt-get update -qq
-          sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -qq \
-            qemu-system-x86 ovmf ovmf-generic python3 >/dev/null
+          # Run 1 died here on all three variants because this asked for a
+          # package that does not exist on a stock runner image (ovmf-generic is
+          # Pop's name for it; Ubuntu calls it ovmf), and -qq with output sent to
+          # /dev/null made apt's own reason invisible. So: the names that exist,
+          # apt's words kept, and a check that the binary is really there.
+          sudo apt-get update
+          sudo DEBIAN_FRONTEND=noninteractive apt-get install -y \
+            qemu-system-x86 qemu-utils ovmf python3
+          command -v qemu-system-x86_64
           qemu-system-x86_64 --version | head -1
           ls /usr/share/OVMF/ | head -5
 
