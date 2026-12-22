@@ -73,9 +73,21 @@ jobs:
 
       - name: build it with their Makefile
         run: |
-          set -eu
+          # Run 2 was green in 91 seconds, which no build of theirs is: the pipe
+          # to tee and tail meant the step's exit status was tail's, so make
+          # could fail and the step still reported success. pipefail fixes the
+          # status; the ISO check fixes the other half - a run that produced no
+          # image is not a successful build however cleanly it exited.
+          set -euo pipefail
           sudo -E env "PATH=$PATH" make DISTRO_VERSION=26.04 2>&1 | tee build.log | tail -40
           ls -l build/ || true
+          iso=$(find build -maxdepth 2 -name '*.iso' -type f | head -1)
+          if [ -z "$iso" ] || [ ! -s "$iso" ]; then
+            echo "::error title=build::make exited cleanly and left no ISO behind; the tail of build.log is in the artifact"
+            tail -60 build.log || true
+            exit 1
+          fi
+          printf 'iso=%s bytes=%s\n' "$iso" "$(stat -c%s "$iso")"
 
       - name: what came out
         if: always()
@@ -88,6 +100,22 @@ jobs:
           else
             echo "- no ISO at build/pop-os_26.04_amd64.iso; the tail of build.log is in the artifact" | tee -a "$GITHUB_STEP_SUMMARY"
           fi
+
+      - name: publish what came out, where it can be read without a token
+        if: always()
+        run: |
+          set -eu
+          work=$(mktemp -d)
+          cd "$work"
+          git init -q .
+          git checkout -q -b ci-build
+          tail -200 "$GITHUB_WORKSPACE/build.log" > build-tail.txt 2>/dev/null || echo "(no build.log)" > build-tail.txt
+          (cd "$GITHUB_WORKSPACE" && find build -maxdepth 2 -name '*.iso' -type f -printf '%p %s bytes\n' 2>/dev/null) > iso.txt || true
+          (cd "$GITHUB_WORKSPACE" && df -BG --output=avail / | tail -1) > disk-after.txt || true
+          git add -A
+          git -c user.name=zient-ci -c user.email=ci@zient commit -q -m "build run ${{ github.run_number }}"
+          git push -q --force "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" "HEAD:ci-build"
+          echo "published ci-build"
 
       - name: keep the log
         if: always()
