@@ -79,9 +79,14 @@ jobs:
           # to exist in root's keyring. Run 4 died at exactly that:
           # "gpg: skipped \"root\": No secret key". This is a build-time key for
           # a local ISO, not the product's signing key and not the Pop! key.
-          sudo gpg --batch --passphrase '' --quick-generate-key \
+          # Runs 5 and 6 created the key in root's own keyring and the build
+          # still said "skipped root: No secret key", because sudo -E keeps
+          # HOME=/home/runner, so gpg looked in /home/runner/.gnupg instead. The
+          # homedir is set explicitly for the key and for make, so the two cannot
+          # disagree about where the key lives.
+          sudo env GNUPGHOME=/root/.gnupg gpg --batch --passphrase '' --quick-generate-key \
             "Zient local build <build@zient.invalid>" default default never 2>&1 | tail -5
-          sudo gpg --list-secret-keys --with-colons | grep -c '^sec:' \
+          sudo env GNUPGHOME=/root/.gnupg gpg --list-secret-keys --with-colons 2>/dev/null | grep -c '^sec:' \
             || { echo "::error title=build::root still has no secret key, so the pool cannot be signed"; exit 1; }
 
       - name: build it with their Makefile
@@ -92,7 +97,7 @@ jobs:
           # status; the ISO check fixes the other half - a run that produced no
           # image is not a successful build however cleanly it exited.
           set -euo pipefail
-          sudo -E env "PATH=$PATH" make DISTRO_VERSION=26.04 GPG_NAME=root 2>&1 | tee build.log | tail -40
+          sudo -E env "PATH=$PATH" GNUPGHOME=/root/.gnupg make DISTRO_VERSION=26.04 GPG_NAME=root 2>&1 | tee build.log | tail -40
           ls -l build/ || true
           iso=$(find build -maxdepth 2 -name '*.iso' -type f | head -1)
           if [ -z "$iso" ] || [ ! -s "$iso" ]; then
