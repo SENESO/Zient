@@ -83,6 +83,15 @@ jobs:
             exit 1
           fi
           echo "the Pop! archive key is present"
+          # And the same key into the keyring make actually uses. Their recipe
+          # exports it with plain gpg while make runs under sudo -E with
+          # GNUPGHOME=/root/.gnupg, so run 11 wrote a 0-byte keyring into the
+          # chroot: the diagnosis printed "pop-keyring-2017-archive.gpg 0 bytes"
+          # beside "the host can export 2218". Both keyrings get the key.
+          gpg --batch --yes --export 204DD8AEC33A7AFF \
+            | sudo env GNUPGHOME=/root/.gnupg gpg --batch --import
+          sudo env GNUPGHOME=/root/.gnupg gpg --list-keys 204DD8AEC33A7AFF > /dev/null 2>&1 \
+            || { echo "::error title=build::the Pop! key is not in root's keyring, which is the one make exports from"; exit 1; }
 
       - name: a throwaway signing key for the ISO's own pool
         run: |
