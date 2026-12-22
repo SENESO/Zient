@@ -41,12 +41,28 @@ jobs:
         run: |
           set -eu
           sudo apt-get update
-          sudo DEBIAN_FRONTEND=noninteractive apt-get install -y \
-            debootstrap germinate isolinux mtools ovmf qemu-user-static \
-            squashfs-tools xorriso zsync qemu-efi grub-efi-amd64-signed grub-pc-bin
-          for package in debootstrap germinate isolinux mtools xorriso zsync; do
-            command -v "$package" >/dev/null 2>&1 || dpkg -s "$package" >/dev/null 2>&1 \
-              || { echo "::error title=build::$package is not installed"; exit 1; }
+          # One at a time, because run 1 failed the whole step on one package
+          # name that does not exist on this image and said nothing about which.
+          # What the build needs is required; their deps.sh also names qemu-efi,
+          # which is the aarch64 firmware and not on an amd64 image, so that one
+          # is attempted and allowed to be absent.
+          REQUIRED="debootstrap germinate isolinux mtools ovmf qemu-user-static squashfs-tools xorriso zsync grub-pc-bin"
+          case "$(dpkg --print-architecture)" in
+            amd64) REQUIRED="$REQUIRED grub-efi-amd64-signed" ;;
+            arm64) REQUIRED="$REQUIRED grub-efi-arm64-signed" ;;
+          esac
+          for package in $REQUIRED qemu-efi; do
+            if sudo DEBIAN_FRONTEND=noninteractive apt-get install -y "$package"; then
+              echo "installed $package"
+            else
+              case " $REQUIRED " in
+                *" $package "*) echo "::error title=build::apt could not install $package, which the build needs"; exit 1 ;;
+                *) echo "$package is not on this image and the build does not need it" ;;
+              esac
+            fi
+          done
+          for tool in debootstrap germinate xorriso zsync mksquashfs; do
+            command -v "$tool" >/dev/null 2>&1 || { echo "::error title=build::$tool is still missing"; exit 1; }
           done
           # Their build imports the Pop! signing key from a keyserver. A keyserver
           # that is down is not a reason to fail, so its answer is kept and the
