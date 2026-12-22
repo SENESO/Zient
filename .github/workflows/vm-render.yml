@@ -99,7 +99,6 @@ jobs:
           qemu_cmd="qemu-system-x86_64 -machine q35 -accel tcg -cpu max -smp 2 -m 4096 \
             -display none -device qemu-xhci,id=xhci -device usb-tablet,bus=xhci.0 \
             $display_args \
-            -append \"systemd.setenv=VK_LOADER_DEBUG=all systemd.setenv=MESA_DEBUG=1\" \
             -drive if=pflash,format=raw,readonly=on,file=$code \
             -drive file=work/pop.iso,media=cdrom,if=none,id=cd0 -device ide-cd,drive=cd0,bus=ide.0 \
             -qmp unix:work/qmp.sock,server=on,wait=off -serial file:$serial -pidfile work/qemu.pid"
@@ -108,6 +107,11 @@ jobs:
           # variables may not arrive; if none of the three variants draws, the
           # next experiment boots the ISO's kernel directly with them, which is
           # the only way to carry them without touching the ISO.
+          # Run 4 died on this exact line: qemu rejects -append without -kernel
+          # and exits before the guest runs, so a boot meant to test a device
+          # tested nothing. The firmware boot therefore carries no command line;
+          # the debug variables need a boot of the medium's own kernel, which is
+          # the next experiment if none of these three draws.
           printf '%s\n' "$qemu_cmd" | tr -s ' ' > work/qemu-line-$device.txt
           cat work/qemu-line-$device.txt
           rm -f work/qmp.sock
