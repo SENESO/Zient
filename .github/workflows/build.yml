@@ -114,7 +114,12 @@ jobs:
           # signed happily. A key that exists only sometimes is worse than none.
           sudo env GNUPGHOME=/root/.gnupg gpg --batch --pinentry-mode loopback \
             --passphrase '' --quick-generate-key \
-            "Zient local build <build@zient.invalid>" default default never 2>&1 | tail -5
+            "root" default default never 2>&1 | tail -5
+          # The uid has to be "root", not a friendly name: their recipe signs with
+          # --local-user "$(id -un)", which is the string "root", and gpg matches
+          # keys by uid. Run 14 had a perfectly good secret key in root's keyring
+          # and still said "skipped root: No secret key", because the key's uid
+          # read "Zient local build <build@zient.invalid>" and nothing matched.
           sudo env GNUPGHOME=/root/.gnupg gpg --list-secret-keys --with-colons 2>/dev/null | grep -c '^sec:' \
             || { echo "::error title=build::root still has no secret key, so the pool cannot be signed"; exit 1; }
 
