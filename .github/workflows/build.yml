@@ -108,7 +108,12 @@ jobs:
           # HOME=/home/runner, so gpg looked in /home/runner/.gnupg instead. The
           # homedir is set explicitly for the key and for make, so the two cannot
           # disagree about where the key lives.
-          sudo env GNUPGHOME=/root/.gnupg gpg --batch --passphrase '' --quick-generate-key \
+          # --pinentry-mode loopback, because without it a batch key generation
+          # can stop at the pinentry and leave no key: run 13 then failed at
+          # signing with "skipped root: No secret key" although run 12 had
+          # signed happily. A key that exists only sometimes is worse than none.
+          sudo env GNUPGHOME=/root/.gnupg gpg --batch --pinentry-mode loopback \
+            --passphrase '' --quick-generate-key \
             "Zient local build <build@zient.invalid>" default default never 2>&1 | tail -5
           sudo env GNUPGHOME=/root/.gnupg gpg --list-secret-keys --with-colons 2>/dev/null | grep -c '^sec:' \
             || { echo "::error title=build::root still has no secret key, so the pool cannot be signed"; exit 1; }
@@ -196,6 +201,9 @@ jobs:
             ls -l build/pop-os/26.04/amd64/ 2>&1 | head -20
             echo "## the chroot's apt key files"
             ls -l "$chroot_dir/etc/apt/trusted.gpg.d/" 2>&1 | head -20
+            echo "## root's secret keys, which make signs with"
+            sudo env GNUPGHOME=/root/.gnupg gpg --list-secret-keys --with-colons 2>&1 | head -10
+            ls -l /root/.gnupg 2>&1 | head -10
             echo "## the host can export"
             gpg --batch --yes --export 204DD8AEC33A7AFF 2>/dev/null | wc -c
             echo "## sources files in the chroot"
