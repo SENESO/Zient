@@ -115,6 +115,8 @@ jobs:
           git add -A
           git -c user.name=zient-ci -c user.email=ci@zient commit -q -m "build run ${{ github.run_number }}"
           git push -q --force "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" "HEAD:ci-build"
+          git ls-remote --exit-code --heads "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" ci-build \
+            || { echo "::error title=build::the push reported success and ci-build is not on the remote"; exit 1; }
           echo "published ci-build"
 
       - name: keep the log

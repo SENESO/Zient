@@ -138,6 +138,14 @@ jobs:
           done
           kill "$(cat work/qemu.pid)" 2>/dev/null || true
           sleep 3
+          # The standing rule: assert the artifact, not the step's colour. A boot
+          # that produced no frame is a failed boot, however cleanly it exited.
+          first="work/frame-$device-300s.ppm"
+          if [ ! -s "$first" ]; then
+            echo "::error title=vm-render::no frame was written for $device, so this boot produced no evidence at all"
+            tail -20 "work/qemu-$device.log" || true
+            exit 1
+          fi
           ls -l work/
 
       - name: boot the medium's own kernel, with a console and the debug variables
@@ -220,6 +228,11 @@ jobs:
           done
           kill "$(cat work/qemu-k.pid)" 2>/dev/null || true
           sleep 3
+          if [ ! -s "work/frame-kernel-$device-300s.ppm" ]; then
+            echo "::error title=vm-render::the kernel boot wrote no frame for $device; its qemu log follows"
+            tail -20 "work/qemu-kernel-$device.log" || true
+            exit 1
+          fi
 
       - name: what the serial says
         run: |
@@ -289,6 +302,8 @@ jobs:
           git add -A
           git -c user.name=zient-ci -c user.email=ci@zient commit -q -m "run ${{ github.run_number }}: $device"
           git push -q --force "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" "HEAD:$branch"
+          git ls-remote --exit-code --heads "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" "$branch" \
+            || { echo "::error title=vm-render::the push reported success and $branch is not on the remote"; exit 1; }
           echo "published $branch"
 
       - name: keep the serial, the frame and the qemu line
