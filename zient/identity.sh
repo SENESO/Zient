@@ -49,6 +49,27 @@ install -Dm644 "$OUT/zient.png" "$CHROOT/usr/share/backgrounds/zient/zient.png"
 install -Dm644 "$OUT/zient-2x.png" "$CHROOT/usr/share/backgrounds/zient/zient-2x.png"
 rm -rf "$OUT"
 
+echo "identity: the desktop's background"
+# COSMIC keeps its system-wide background in a RON file, one per mode, and the
+# built image carries them at /usr/share/cosmic/com.system76.CosmicBackground*/
+# v1/all. Run 19 read one out of the image rather than guessing at its shape:
+#     ( output: "all", source: Path("/usr/share/backgrounds/cosmic/...png"),
+#       filter_by_theme: #true, rotation_frequency: 3600, ... )
+# So the change is one line per file - the source - and every other value they
+# set is left exactly as it is. A first live session reads these, because the
+# image seeds no per-user cosmic config.
+CHOSEN=/usr/share/backgrounds/zient/zient.png
+for mode in CosmicBackground CosmicBackground.Dark CosmicBackground.Light; do
+  file="$CHROOT/usr/share/cosmic/com.system76.$mode/v1/all"
+  if [ -f "$file" ]; then
+    sed -i "s|^    source: Path(.*),|    source: Path(\"$CHOSEN\"),|" "$file"
+    printf 'identity: %s now names %s\n' "$mode" \
+      "$(sed -n 's/^    source: Path(\(.*\)),/\1/p' "$file")"
+  else
+    printf 'identity: this image has no %s config, so the wallpaper is installed and not selected\n' "$mode"
+  fi
+done
+
 # The evidence, printed so a build log says what the image carries rather than
 # what it meant to carry.
 printf 'identity: os-release says %s\n' "$(sed -n 's/^PRETTY_NAME=//p' "$CHROOT/etc/os-release")"
