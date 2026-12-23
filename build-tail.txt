@@ -1,0 +1,48 @@
+== checksum
+   sha256 and sha512 match version.mk
+== unpack
+== patches
+   applied 0001-wineboot-quiet-option.patch: wineboot: add a quiet option that skips the wait dialog
+   applied 0002-wine-inf-prefix-runtime.patch: wine.inf: record which runtime built the prefix
+== configure
+build.sh: configure failed; the last lines:
+checking for -lEGL... libEGL.so.1
+checking how to run the C preprocessor... gcc -m64 -E
+checking for X... libraries , headers 
+checking for -lX11... libX11.so.6
+checking for -lXext... libXext.so.6
+checking for X11/extensions/shape.h... yes
+checking for X11/extensions/XInput2.h... yes
+checking for X11/extensions/XShm.h... yes
+checking for X11/extensions/Xfixes.h... yes
+checking for X11/extensions/Xinerama.h... yes
+checking for X11/extensions/Xrandr.h... yes
+checking for X11/extensions/Xrender.h... yes
+checking for X11/extensions/xf86vmode.h... yes
+checking for X11/extensions/xf86vmproto.h... yes
+checking for X11/Xcursor/Xcursor.h... yes
+checking for -lXcursor... libXcursor.so.1
+checking for X11/extensions/XInput.h... yes
+checking for -lXi... libXi.so.6
+checking for XShmQueryExtension in -lXext... yes
+checking for XShapeQueryExtension in -lXext... yes
+checking for -lXxf86vm... libXxf86vm.so.1
+checking for -lXrender... libXrender.so.1
+checking for XRenderSetPictureTransform in -lXrender... yes
+checking for XRenderCreateLinearGradient in -lXrender... yes
+checking for -lXrandr... libXrandr.so.2
+checking for -lXfixes... libXfixes.so.3
+checking for -lXinerama... libXinerama.so.1
+checking for X11/extensions/Xcomposite.h... yes
+checking for -lXcomposite... libXcomposite.so.1
+checking for XICCallback.callback... yes
+checking for XEvent.xcookie... yes
+checking for -lGL... libGL.so.1
+checking for wayland-client.h... yes
+checking for wl_display_connect in -lwayland-client... yes
+checking for wayland-scanner... /usr/bin/wayland-scanner
+checking for xkb_context_new in -lxkbcommon... yes
+checking for wayland-egl.h... yes
+checking for wl_egl_window_create in -lwayland-egl... yes
+configure: error: Wayland 64-bit development files not found, the Wayland driver won't be supported.
+This is an error since --with-wayland was requested.

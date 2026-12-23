@@ -1,0 +1,2 @@
+0001-wineboot-quiet-option.patch  wineboot: add a quiet option that skips the wait dialog
+0002-wine-inf-prefix-runtime.patch  wine.inf: record which runtime built the prefix
