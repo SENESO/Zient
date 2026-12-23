@@ -73,6 +73,16 @@ jobs:
               echo "-- ${schema#/mnt/zroot}"
               grep -n -A4 -i -E 'encrypt|luks' "$schema" | head -40
             done
+            echo "## the installer's own defaults, from its compiled schema"
+            strings /mnt/zroot/usr/share/glib-2.0/schemas/gschemas.compiled 2>/dev/null \
+              | grep -i -E 'encrypt|luks' | sort -u | head -20
+            echo "## the installer application itself"
+            ls /mnt/zroot/usr/bin/io.elementary.installer* /mnt/zroot/usr/lib/*/io.elementary.installer* 2>/dev/null | head -5
+            for binary in /mnt/zroot/usr/bin/io.elementary.installer /mnt/zroot/usr/bin/io.elementary.installer.wrapper; do
+              [ -f "$binary" ] || continue
+              echo "-- $binary"
+              strings "$binary" 2>/dev/null | grep -i -E 'encrypt|luks' | sort -u | head -15
+            done
             echo "## what distinst and the installer say about encryption"
             strings /mnt/zroot/usr/bin/com.system76.Distinst 2>/dev/null | grep -i -E 'encrypt|luks' | sort -u | head -15
             grep -rn -i -E 'encrypt|luks' /mnt/zroot/usr/share/doc/distinst* 2>/dev/null | head -5
