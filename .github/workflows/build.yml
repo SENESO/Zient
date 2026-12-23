@@ -257,14 +257,30 @@ jobs:
           # Run 24's single press was lost - that frame was the bare wallpaper -
           # so it is pressed twice with a photograph after each: one lost
           # keystroke is not a missing picture.
+          # Runs 24 and 25 both lost the shortcut: the first frame was the bare
+          # wallpaper and the second a black screen. So the pointer goes to the
+          # desktop first, in case the installer window is holding focus and
+          # eating the Escape, and if that does not lock, the virtual terminals
+          # are tried - the greeter runs on vt 1, so one of them may be the login
+          # screen itself rather than a lock of the live session.
+          python3 zient/ci/key.py --socket work/qmp.sock --click 60,700 || true
+          sleep 2
           python3 zient/ci/key.py --socket work/qmp.sock --keys meta_l,esc || true
           sleep 12
           python3 zient/ci/screendump.py --socket work/qmp.sock --out work/frame-lock.ppm || true
-          python3 zient/ci/frame_is_desktop.py work/frame-lock.ppm 2>/dev/null | sed 's/^/lock screen 1: /' >> work/frame-notes.txt || true
+          python3 zient/ci/frame_is_desktop.py work/frame-lock.ppm 2>/dev/null | sed 's/^/lock screen 1 (click then shortcut): /' >> work/frame-notes.txt || true
           python3 zient/ci/key.py --socket work/qmp.sock --keys meta_l,esc || true
           sleep 12
           python3 zient/ci/screendump.py --socket work/qmp.sock --out work/frame-lock2.ppm || true
-          python3 zient/ci/frame_is_desktop.py work/frame-lock2.ppm 2>/dev/null | sed 's/^/lock screen 2: /' >> work/frame-notes.txt || true
+          python3 zient/ci/frame_is_desktop.py work/frame-lock2.ppm 2>/dev/null | sed 's/^/lock screen 2 (shortcut again): /' >> work/frame-notes.txt || true
+          python3 zient/ci/key.py --socket work/qmp.sock --keys ctrl,alt,f1 || true
+          sleep 10
+          python3 zient/ci/screendump.py --socket work/qmp.sock --out work/frame-vt1.ppm || true
+          python3 zient/ci/frame_is_desktop.py work/frame-vt1.ppm 2>/dev/null | sed 's/^/vt 1: /' >> work/frame-notes.txt || true
+          python3 zient/ci/key.py --socket work/qmp.sock --keys ctrl,alt,f2 || true
+          sleep 10
+          python3 zient/ci/screendump.py --socket work/qmp.sock --out work/frame-vt2.ppm || true
+          python3 zient/ci/frame_is_desktop.py work/frame-vt2.ppm 2>/dev/null | sed 's/^/vt 2: /' >> work/frame-notes.txt || true
           cat work/frame-notes.txt | tail -3
 
           kill "$(cat work/qemu.pid)" 2>/dev/null || true
@@ -273,6 +289,31 @@ jobs:
             echo "::error title=build::no frame from our own ISO shows a desktop, so there is nothing to show him"
             exit 1
           fi
+          # The stock medium draws its splash on -vga std in this machine and
+          # not on virtio-gpu-pci: measured on their own medium yesterday, the
+          # logo at 240s on std and a systemd console at 300s on virtio. So the
+          # same image is booted again on std and photographed where a splash
+          # would be, instead of asking virtio to show one it never shows.
+          rm -f work/qmp-std.sock work/qemu-std.pid
+          std_cmd=$(printf '%s' "$qemu_cmd" | sed 's/-device virtio-gpu-pci //; s/-vga none/-vga std/; s|work/qmp.sock|work/qmp-std.sock|; s|work/serial-iso.log|work/serial-std.log|; s|work/qemu.pid|work/qemu-std.pid|')
+          printf '%s\n' "$std_cmd" | tr -s ' ' > work/qemu-line-std.txt
+          sh -c "$std_cmd" > work/qemu-std.log 2>&1 &
+          sleep 3
+          if [ -s work/qemu-std.pid ] && kill -0 "$(cat work/qemu-std.pid)" 2>/dev/null; then
+            previous=0
+            for wait in 120 180 240 300; do
+              sleep $((wait - previous)); previous=$wait
+              python3 zient/ci/screendump.py --socket work/qmp-std.sock --out "work/frame-std-${wait}s.ppm" || true
+              python3 zient/ci/frame_is_desktop.py "work/frame-std-${wait}s.ppm" 2>/dev/null \
+                | sed "s/^/std ${wait}s: /" >> work/frame-notes.txt || true
+            done
+            kill "$(cat work/qemu-std.pid)" 2>/dev/null || true
+            sleep 3
+          else
+            echo "std 0s: qemu exited before the guest started" >> work/frame-notes.txt
+            tail -20 work/qemu-std.log || true
+          fi
+
           for ppm in work/frame-*.ppm; do
             [ -s "$ppm" ] || continue
             python3 -c 'import sys; from PIL import Image; Image.open(sys.argv[1]).save(sys.argv[1][:-4] + ".png")' "$ppm" || true
@@ -382,6 +423,54 @@ jobs:
           sudo umount /mnt/ziso || true
           head -60 greeter-facts.txt
 
+      - name: the version a person sees, and the repositories still resolve
+        if: always()
+        run: |
+          set -eu
+          # os-release now carries two versions that are deliberately different:
+          # ours for people (1.0) and the base's for apt (VERSION_ID 26.04,
+          # codename resolute, and the suites in sources.list.d). This proves the
+          # second half instead of assuming it - a product that says 1.0 and
+          # cannot install a package is worse than one that says 26. The image is
+          # mounted read-only under an overlay, so nothing here changes it.
+          iso=$(find build -name '*.iso' -type f 2>/dev/null | head -1) || true
+          if [ -z "${iso:-}" ]; then echo "no ISO, nothing to check" > apt-proof.txt; exit 0; fi
+          sudo mkdir -p /mnt/ziso /mnt/lower /mnt/upper /mnt/merged
+          sudo mount -o loop,ro "$iso" /mnt/ziso || { echo "could not mount the ISO" > apt-proof.txt; exit 0; }
+          squash=$(ls /mnt/ziso/casper/filesystem.squashfs 2>/dev/null || true)
+          if [ -z "$squash" ]; then echo "no squashfs on the medium" > apt-proof.txt; sudo umount /mnt/ziso; exit 0; fi
+          sudo mount -o loop,ro "$squash" /mnt/lower || { echo "could not mount the squashfs" > apt-proof.txt; sudo umount /mnt/ziso; exit 0; }
+          sudo mount -t tmpfs tmpfs /mnt/upper
+          sudo mkdir -p /mnt/upper/u /mnt/upper/w
+          sudo mount -t overlay overlay -o "lowerdir=/mnt/lower,upperdir=/mnt/upper/u,workdir=/mnt/upper/w" /mnt/merged
+          for dir in proc sys dev; do sudo mount --bind "/$dir" "/mnt/merged/$dir" || true; done
+          # The image's own resolv.conf points at a resolver that is not running
+          # in a chroot, so the host's goes in for the duration.
+          sudo mount --bind /etc/resolv.conf /mnt/merged/etc/resolv.conf || true
+          {
+            echo "## os-release, as the image carries it"
+            cat /mnt/merged/etc/os-release
+            echo "## the suites apt is pointed at"
+            grep -h -E '^(URIs|Suites|Components):' /mnt/merged/etc/apt/sources.list.d/*.sources 2>/dev/null | head -20
+            echo "## apt-get update"
+            sudo chroot /mnt/merged /bin/bash -c 'apt-get update' 2>&1 | tail -20 || echo "apt-get update failed"
+            echo "## apt-cache policy"
+            for package in cosmic-term pop-desktop firefox; do
+              echo "-- $package"
+              sudo chroot /mnt/merged /bin/bash -c "apt-cache policy $package" 2>&1 | head -6 || true
+            done
+            echo "## the volume label and file name the medium carries"
+            find build -name '*.iso' -printf '%f %s bytes\n' 2>/dev/null | head -3
+            isoinfo -d -i "$iso" 2>/dev/null | grep -i 'volume id' || true
+          } > apt-proof.txt 2>&1 || true
+          sudo umount /mnt/merged/etc/resolv.conf 2>/dev/null || true
+          for dir in proc sys dev; do sudo umount "/mnt/merged/$dir" 2>/dev/null || true; done
+          sudo umount /mnt/merged || true
+          sudo umount /mnt/upper || true
+          sudo umount /mnt/lower || true
+          sudo umount /mnt/ziso || true
+          head -80 apt-proof.txt
+
       - name: if the build stopped, say what the chroot actually had
         if: always()
         run: |
@@ -444,6 +533,7 @@ jobs:
           cp "$GITHUB_WORKSPACE/cosmic-facts.txt" . 2>/dev/null || true
           cp "$GITHUB_WORKSPACE/build-status.txt" . 2>/dev/null || true
           cp "$GITHUB_WORKSPACE/greeter-facts.txt" . 2>/dev/null || true
+          cp "$GITHUB_WORKSPACE/apt-proof.txt" . 2>/dev/null || true
           mkdir -p frames
           cp "$GITHUB_WORKSPACE/work/frame-notes.txt" frames/ 2>/dev/null || true
           cp "$GITHUB_WORKSPACE"/work/frame-*.png frames/ 2>/dev/null || true

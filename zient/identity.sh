@@ -26,12 +26,24 @@ HERE=$(cd "$(dirname "$0")" && pwd)
 [ -d "$CHROOT/etc" ] || { echo "identity: $CHROOT does not look like a root filesystem" >&2; exit 1; }
 
 echo "identity: name"
+# Two kinds of version live in this file and they are not the same number.
+#
+# The one a person reads is ours: Zient starts at 1.0, because a product that
+# has just been built is not on its twenty-sixth release and its users are not
+# owed the base's numbering. No LTS suffix either: we are not a long-term
+# support of anything.
+#
+# The one apt reads stays exactly as the base set it - VERSION_ID,
+# VERSION_CODENAME and the suites in /etc/apt/sources.list.d - because those
+# name the archives the packages come from. Changing them would break updates
+# silently, which is the worst way to break them. The build proves apt still
+# resolves after this file is written (the "repositories still resolve" step).
 cat > "$CHROOT/etc/os-release" <<'RELEASE'
 NAME="Zient"
-VERSION="26.04 LTS"
+VERSION="1.0"
 ID=zient
 ID_LIKE="ubuntu pop"
-PRETTY_NAME="Zient 26.04 LTS"
+PRETTY_NAME="Zient 1.0"
 VERSION_ID="26.04"
 VERSION_CODENAME=resolute
 HOME_URL="https://zient.os/"

@@ -16,7 +16,8 @@ import time
 def main():
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--socket", required=True)
-    parser.add_argument("--keys", required=True, help="qcode names, comma separated")
+    parser.add_argument("--keys", help="qcode names, comma separated")
+    parser.add_argument("--click", help="move the pointer there and click, as X,Y")
     arguments = parser.parse_args()
 
     sock = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
@@ -34,11 +35,33 @@ def main():
         return sock.recv(65536).decode("utf-8", "replace")
 
     qmp({"execute": "qmp_capabilities"})
-    keys = [{"type": "qcode", "data": name.strip()} for name in arguments.keys.split(",") if name.strip()]
-    if not keys:
-        print("no keys given")
+
+    # A click, for when the shortcut has to reach the desktop rather than
+    # whatever window happens to hold focus.
+    if arguments.click:
+        x_text, y_text = arguments.click.split(",")
+        x, y = int(x_text), int(y_text)
+        qmp({"execute": "input-send-event", "arguments": {"events": [
+            {"type": "abs", "data": {"axis": "x", "value": x}},
+            {"type": "abs", "data": {"axis": "y", "value": y}},
+        ]}})
+        qmp({"execute": "input-send-event", "arguments": {"events": [
+            {"type": "btn", "data": {"down": True, "button": "left"}},
+        ]}})
+        qmp({"execute": "input-send-event", "arguments": {"events": [
+            {"type": "btn", "data": {"down": False, "button": "left"}},
+        ]}})
+        print("clicked %d,%d" % (x, y))
+
+    if arguments.keys:
+        keys = [{"type": "qcode", "data": name.strip()} for name in arguments.keys.split(",") if name.strip()]
+        if not keys:
+            print("no keys given")
+            return 2
+        print(qmp({"execute": "send-key", "arguments": {"keys": keys, "hold-time": 100}}).strip()[:300])
+    if not arguments.keys and not arguments.click:
+        print("nothing to do: give --keys or --click")
         return 2
-    print(qmp({"execute": "send-key", "arguments": {"keys": keys, "hold-time": 100}}).strip()[:300])
     return 0
 
 
