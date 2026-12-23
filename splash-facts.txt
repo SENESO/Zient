@@ -1,0 +1,840 @@
+## the theme the image selects
+lrwxrwxrwx 1 root root 55 Dec  4 06:33 /mnt/zroot/etc/alternatives/default.plymouth -> /usr/share/plymouth/themes/pop-basic/pop-basic.plymouth
+## plymouthd.conf as it ships
+# Administrator customizations go in this file
+#[Daemon]
+## the themes it carries
+total 0
+drwxr-xr-x 8 root root  124 Dec  4 06:33 .
+drwxr-xr-x 3 root root   55 Dec  4 06:33 ..
+drwxr-xr-x 2 root root   36 Dec  4 06:33 bgrt
+lrwxrwxrwx 1 root root   34 Mar 12  2026 default.plymouth -> /etc/alternatives/default.plymouth
+drwxr-xr-x 2 root root   39 Dec  4 06:33 details
+drwxr-xr-x 2 root root  239 Dec  4 06:33 pop-basic
+drwxr-xr-x 2 root root 3281 Dec  4 06:33 spinner
+drwxr-xr-x 2 root root   36 Dec  4 06:33 text
+drwxr-xr-x 2 root root   38 Dec  4 06:33 tribar
+## the live account's own configuration
+ls: cannot access '/mnt/zroot/etc/casper.conf': No such file or directory
+cat: /mnt/zroot/etc/casper.conf: No such file or directory
+## the scripts that create the live account at boot
+ls: cannot access '/mnt/zroot/usr/share/initramfs-tools/scripts/casper-bottom/': No such file or directory
+## the selected theme, every file
+total 48
+drwxr-xr-x 2 root root   239 Dec  4 06:33 .
+drwxr-xr-x 8 root root   124 Dec  4 06:33 ..
+lrwxrwxrwx 1 root root    26 Sep  2 14:31 bgrt-fallback.png -> pop-basic/header-image.png
+-rw-r--r-- 1 root root  5699 Sep  2 14:31 bullet.png
+-rw-r--r-- 1 root root   469 Sep  2 14:31 capslock.png
+-rw-r--r-- 1 root root  5433 Sep  2 14:31 cursor.png
+-rw-r--r-- 1 root root  7713 Sep  2 14:31 endcap.png
+-rw-r--r-- 1 root root   264 Sep  2 14:31 entry.png
+-rw-r--r-- 1 root root 18416 Sep  2 14:31 header-image.png
+-rw-r--r-- 1 root root  6271 Sep  2 14:31 lock.png
+-rwxr-xr-x 1 root root  1364 Sep  2 14:31 pop-basic.plymouth
+-rw-r--r-- 1 root root    90 Sep  2 14:31 progress_bar.png
+-rw-r--r-- 1 root root   522 Sep  2 14:31 return.png
+-- /mnt/zroot/usr/share/plymouth/themes/pop-basic/pop-basic.plymouth
+[Plymouth Theme]
+Name=Pop Basic
+Description=Re-Write of Pop!_OS decryption screen using two-step rather than plymouth script.
+ModuleName=two-step
+
+[two-step]
+Font=Fira Sans Regular 11
+TitleFont=Fira Sans Regular 11
+ImageDir=/usr/share/plymouth/themes/pop-basic
+DialogHorizontalAlignment=.5
+DialogVerticalAlignment=.5
+TitleHorizontalAlignment=.5
+TitleVerticalAlignment=.382
+HorizontalAlignment=.5
+VerticalAlignment=.5
+WatermarkHorizontalAlignment=.5
+WatermarkVerticalAlignment=.5
+Transition=none
+TransitionDuration=0.0
+BackgroundStartColor=0x1b1b1b
+BackgroundEndColor=0x1b1b1b
+ProgressBarBackgroundColor=0x606060
+ProgressBarForegroundColor=0xffffff
+DialogClearsFirmwareBackground=true
+MessageBelowAnimation=true
+MessageBelowAnimationDistance=10
+CursorAnimation=breath
+CursorAnimationSpeed=7
+
+[boot-up]
+UseEndAnimation=false
+
+[shutdown]
+UseEndAnimation=false
+UseFirmwareBackground=false
+
+[reboot]
+UseEndAnimation=false
+UseFirmwareBackground=false
+
+[updates]
+SuppressMessages=true
+ProgressBarShowPercentComplete=true
+UseProgressBar=true
+Title=Installing Updates...
+SubTitle=Do not turn off your computer
+
+[system-upgrade]
+SuppressMessages=false
+ProgressBarShowPercentComplete=false
+UseProgressBar=true
+
+[firmware-upgrade]
+SuppressMessages=true
+ProgressBarShowPercentComplete=true
+UseProgressBar=true
+Title=Upgrading Firmware...
+SubTitle=Do not turn off your computer
+## the image's own plymouth packages
+libplymouth5
+plymouth
+plymouth-label
+plymouth-theme-pop-basic
+plymouth-theme-spinner
+pop-plymouth-theme
+## the initramfs on the medium
+-r--r--r-- 1 root root 80136491 Dec  4 06:52 /mnt/ziso/casper/initrd.gz
+## is the disk encrypted by default
+## what runs the installer, and what it says about encryption
+[Desktop Entry]
+Name[az]="Pop!_OS"u yüklə
+Name[bg]=Инсталирай Pop!_OS
+Name[bn]=Pop!_OS ইনস্টল করুন
+Name[ca]=Instal·la l'Pop!_OS
+Name[da]=Installér Pop!_OS
+Name[de]=Pop!_OS installieren
+Name[en_CA]=Install Pop!_OS
+Name[en_GB]=Install Pop!_OS
+Name[es]=Instalar Pop!_OS
+Name[fa]=نصب سیستم عامل Pop!_OS
+Name[fi]=Asenna Pop!_OS
+installer binary from the desktop file: io.elementary.installer.wrapper
+found at: /usr/bin/io.elementary.installer.wrapper
+-- /mnt/zroot/usr/bin/io.elementary.installer.wrapper is a script or a binary, and it says
+/mnt/zroot/usr/bin/io.elementary.installer.wrapper: POSIX shell script, ASCII text executable
+#!/bin/sh
+
+# Allow root applications to access X11
+xhost +si:localuser:root
+
+# Run installer with pkexec
+while true
+do
+    pkexec io.elementary.installer
+    status="$?"
+    echo "io.elementary.installer exited with status ${status}"
+
+    # pkexec error code 127 indicates we need to retry
+    if [ "${status}" = "127" ]
+    then
+        sleep 1
+    else
+        exit "${status}"
+    fi
+done## the installer's own defaults, from its compiled schema
+(b)encrypt-header
+(s)encrypt-to-self
+encrypt-header
+## the installer application itself
+/mnt/zroot/usr/bin/io.elementary.installer
+/mnt/zroot/usr/bin/io.elementary.installer.wrapper
+-- /mnt/zroot/usr/bin/io.elementary.installer
+(uuay)encryption.png
+(uuay)encryption1.png
+(uuay)encryption2.png
+(uuay)encryption3.png
+Choose Encryption Password
+Decrypting an encrypted partition
+Don't Encrypt
+Drive Encryption
+Drive encryption may slighty affect read and write speed when performing intense tasks.
+EncryptView
+Encrypted partitions found: %d
+EncryptedDevices
+EncryptedDevicesErr
+EncryptedDevicesOk
+EncryptedPartitionView
+-- /mnt/zroot/usr/bin/io.elementary.installer.wrapper
+## what distinst and the installer say about encryption
+ Initiate search for encrypted devices.
+<method name="EncryptedDevices">
+<signal name="EncryptedDevicesErr">
+<signal name="EncryptedDevicesOk">
+DecryptErrDecryptOkDiskRescanCompleteEncryptedDevicesErrEncryptedDevicesOkOsEntriesErrOsEntriesOkOsSearchErrOsSearchOk
+InvalidErrorNameEncryptedDevicescore::panicking:
+LUKS1
+LUKS2
+[src/backend.rs:31:29] backend.disk_rescan() = [src/backend.rs:35:52] backend.encrypted_devices() = [src/backend.rs:40:45] backend.os_entries() = [src/backend.rs:45:44] backend.os_search() = /com/system76/Distinstdbus backend context error: failed to initialize devicemapper instanacefailed to reload disk manager: /cdrom/recovery.conffailed to create system connection buildercom.system76.Distinstfailed to set name for system servicefailed to serve interfacefailed to initialize dbus connectioninitiated connection
+activating LUKS device , with DM_NAME of failed to create `CString`: iso9660loopback does not have pathno supported file systems found
+fetching encrypted devices
+pto_LUKSf
+tag already takena tuple of size 2a sequencefailed to write whole bufferinternal error: entered unreachable codea Display implementation returned an error unexpectedlydescription() is deprecated; use Displaycalled `Result::unwrap()` on an `Err` valuedestinationinterfaceErrorFailedServiceUnknownNameHasNoOwnerNoReplyIOErrorBadAddressNotSupportedLimitsExceededAccessDeniedAuthFailedTimeoutNoNetworkAddressInUseDisconnectedInvalidArgsFileNotFoundFileExistsUnknownMethodUnknownObjectUnknownPropertyMatchRuleNotFoundSpawnExecFailedSpawnForkFailedSpawnChildSignaledSpawnFailedSpawnFailedToSetupSpawnConfigInvalidSpawnServiceNotValidSpawnServiceNotFoundSpawnPermissionsInvalidSpawnNoMemoryUnixProcessIdUnknownInvalidFileContentSELinuxSecurityContextUnknownAdtAuditDataUnknownObjectPathInUseInconsistentMessageNotContainer`errnoMessageIoInputOutputIncorrectTypePaddingNot0UnknownFdMissingFramingOffsetIncompatibleFormatSignatureMismatchOutOfBoundsSourcerawkeystateuscontextsourceUuidErrorNullErrorUtf8ErrorJsonErrorInvalidConversionNullPtrNoNullOtherDeviceNotFoundCryptsetupcan't serialize with FDsyDeviceEncryptedDevicedeviceOsInfoidentifierversion
+## what the image already ships that can decode video
+gir1.2-gstreamer-1.0
+gstreamer1.0-alsa
+gstreamer1.0-gl
+gstreamer1.0-gtk3
+gstreamer1.0-plugins-bad
+gstreamer1.0-plugins-base
+gstreamer1.0-plugins-base-apps
+gstreamer1.0-plugins-extra
+gstreamer1.0-plugins-good
+gstreamer1.0-tools
+gstreamer1.0-vaapi
+gstreamer1.0-x
+libavcodec62
+libgstreamer-gl1.0-0
+libgstreamer-plugins-bad1.0-0
+libgstreamer-plugins-base1.0-0
+libgstreamer-plugins-extra1.0-0
+libgstreamer1.0-0
+libpipewire-0.3-0t64
+libpipewire-0.3-common
+libpipewire-0.3-modules
+libva-drm2
+libva-wayland2
+libva-x11-2
+libva2
+pipewire
+pipewire-alsa
+pipewire-bin
+pipewire-jack
+pipewire-pulse
+pop-pipewire
+gst-launch-1.0: /mnt/zroot/usr/bin/gst-launch-1.0
+ffmpeg: not on the image
+mpv: not on the image
+vlc: not on the image
+vainfo: not on the image
+## is there a scriptable installer
+distinst
+distinst-v2
+libdistinst
+pop-installer
+pop-installer-dracut
+com.system76.Distinst
+distinst
+io.elementary.installer
+io.elementary.installer.wrapper
+/mnt/zroot/usr/share/dbus-1/system.d/distinst-v2.conf
+/mnt/zroot/usr/share/doc/distinst
+/mnt/zroot/usr/share/doc/distinst-v2
+/mnt/zroot/usr/share/doc/libdistinst
+/mnt/zroot/usr/share/vala/vapi/distinst.vapi
+## how the installer is started on the live medium
+/mnt/zroot/usr/share/applications/com.system76.CosmicAppLibrary.desktop
+/mnt/zroot/usr/share/applications/com.system76.CosmicPanelAppButton.desktop
+/mnt/zroot/usr/share/applications/com.system76.CosmicStore.desktop
+/mnt/zroot/usr/share/applications/io.elementary.installer.desktop
+-- /usr/lib/systemd/system/distinst-v2.service
+[Unit]
+Requires=multi-user.target
+Description=Distribution Installer
+
+[Service]
+Type=dbus
+BusName=com.system76.Distinst
+ExecStart=/usr/bin/com.system76.Distinst
+Restart=on-failure
+
+[Install]
+WantedBy=multi-user.target## the boot parameters the medium passes
+## what the initramfs itself carries for plymouth
+/main/etc/alternatives/default.plymouth
+/main/etc/plymouth
+/main/etc/plymouth/plymouthd.conf
+/main/usr/bin/plymouth
+/main/usr/lib/systemd/system/plymouth-halt.service
+/main/usr/lib/systemd/system/plymouth-kexec.service
+/main/usr/lib/systemd/system/plymouth-poweroff.service
+/main/usr/lib/systemd/system/plymouth-quit-wait.service
+/main/usr/lib/systemd/system/plymouth-quit.service
+/main/usr/lib/systemd/system/plymouth-reboot.service
+/main/usr/lib/systemd/system/plymouth-start.service
+/main/usr/lib/systemd/system/plymouth-switch-root.service
+/main/usr/lib/systemd/system/systemd-ask-password-plymouth.path
+/main/usr/lib/systemd/system/systemd-ask-password-plymouth.service
+/main/usr/lib/x86_64-linux-gnu/plymouth
+/main/usr/libexec/plymouth
+/main/usr/libexec/plymouth/plymouthd-fd-escrow
+/main/usr/sbin/plymouthd
+/main/usr/share/plymouth
+/main/usr/share/plymouth/plymouthd.defaults
+/main/usr/share/plymouth/themes/default.plymouth
+## how the live account is created at boot
+/main/var/lib/dracut/hooks/pre-pivot/90-pop-installer.sh
+-- /main/var/lib/dracut/hooks/pre-pivot/90-pop-installer.sh
+7:chroot ${NEWROOT} useradd -m -c ${USERNAME} -G adm,sudo,video -s /bin/bash ${USERNAME}
+/main/usr/share/plymouth/themes/default.plymouth
+/main/usr/share/plymouth/themes/details/details.plymouth
+/main/usr/share/plymouth/themes/pop-basic/pop-basic.plymouth
+/main/usr/share/plymouth/themes/text/text.plymouth
+## the icon theme the image installs
+Adwaita
+Cosmic
+HighContrast
+Pop
+Universe - Blue
+Universe - Green
+Universe - Orange
+Universe - Red
+breeze
+breeze-dark
+default
+hicolor
+locolor
+mozc
+pop-os-branding
+zbar.ico
+-- the default icon theme, from the schema the desktop reads
+<default>false</default>
+<default>true</default>
+<default>false</default>
+icon-theme = "Pop"
+icon-theme = "Pop"
+-- what cosmic's own panel and applets ship for status
+/mnt/zroot/usr/share/icons/Pop/128x128/places/pop-os-logo-icon.svg
+/mnt/zroot/usr/share/icons/Pop/128x128/places/pop-os.svg
+/mnt/zroot/usr/share/icons/Pop/16x16/places/pop-os-logo-icon.svg
+/mnt/zroot/usr/share/icons/Pop/16x16/places/pop-os.svg
+/mnt/zroot/usr/share/icons/Pop/24x24/places/pop-os-logo-icon.svg
+/mnt/zroot/usr/share/icons/Pop/24x24/places/pop-os.svg
+/mnt/zroot/usr/share/icons/Pop/256x256/places/pop-os-logo-icon.svg
+/mnt/zroot/usr/share/icons/Pop/256x256/places/pop-os.svg
+/mnt/zroot/usr/share/icons/Pop/32x32/places/pop-os-logo-icon.svg
+/mnt/zroot/usr/share/icons/Pop/32x32/places/pop-os.svg
+/mnt/zroot/usr/share/icons/Pop/48x48/places/pop-os-logo-icon.svg
+/mnt/zroot/usr/share/icons/Pop/48x48/places/pop-os.svg
+## the exact glyphs for the corner row
+-- battery
+/usr/share/icons/Adwaita/symbolic/devices/battery-symbolic.svg
+/usr/share/icons/Adwaita/symbolic/legacy/battery-caution-charging-symbolic.svg
+/usr/share/icons/Adwaita/symbolic/legacy/battery-empty-charging-symbolic.svg
+/usr/share/icons/Adwaita/symbolic/legacy/battery-empty-symbolic.svg
+/usr/share/icons/Adwaita/symbolic/legacy/battery-full-charged-symbolic.svg
+/usr/share/icons/Adwaita/symbolic/legacy/battery-full-charging-symbolic.svg
+/usr/share/icons/Adwaita/symbolic/legacy/battery-full-symbolic.svg
+/usr/share/icons/Adwaita/symbolic/legacy/battery-good-charging-symbolic.svg
+sed: couldn't write 62 items to stdout: Broken pipe
+-- network-wireless
+/usr/share/icons/Adwaita/symbolic/devices/network-wireless-symbolic.svg
+/usr/share/icons/Adwaita/symbolic/status/network-wireless-acquiring-symbolic.svg
+/usr/share/icons/Adwaita/symbolic/status/network-wireless-connected-symbolic.svg
+/usr/share/icons/Adwaita/symbolic/status/network-wireless-disabled-symbolic.svg
+/usr/share/icons/Adwaita/symbolic/status/network-wireless-encrypted-symbolic.svg
+/usr/share/icons/Adwaita/symbolic/status/network-wireless-hardware-disabled-symbolic.svg
+/usr/share/icons/Adwaita/symbolic/status/network-wireless-hotspot-symbolic.svg
+/usr/share/icons/Adwaita/symbolic/status/network-wireless-no-route-symbolic.svg
+sed: couldn't write 65 items to stdout: Broken pipe
+-- wireless
+/usr/share/icons/Adwaita/symbolic/devices/network-wireless-symbolic.svg
+/usr/share/icons/Adwaita/symbolic/status/network-wireless-acquiring-symbolic.svg
+/usr/share/icons/Adwaita/symbolic/status/network-wireless-connected-symbolic.svg
+/usr/share/icons/Adwaita/symbolic/status/network-wireless-disabled-symbolic.svg
+/usr/share/icons/Adwaita/symbolic/status/network-wireless-encrypted-symbolic.svg
+/usr/share/icons/Adwaita/symbolic/status/network-wireless-hardware-disabled-symbolic.svg
+/usr/share/icons/Adwaita/symbolic/status/network-wireless-hotspot-symbolic.svg
+/usr/share/icons/Adwaita/symbolic/status/network-wireless-no-route-symbolic.svg
+sed: couldn't write 75 items to stdout: Broken pipe
+-- system-shutdown
+/usr/share/icons/Adwaita/symbolic/actions/system-shutdown-symbolic.svg
+/usr/share/icons/Cosmic/scalable/actions/system-shutdown-symbolic.svg
+/usr/share/icons/Cosmic/scalable/actions/system-shutdown.svg
+/usr/share/icons/HighContrast/16x16/actions/system-shutdown.png
+/usr/share/icons/HighContrast/22x22/actions/system-shutdown.png
+/usr/share/icons/HighContrast/24x24/actions/system-shutdown.png
+/usr/share/icons/HighContrast/256x256/actions/system-shutdown.png
+/usr/share/icons/HighContrast/32x32/actions/system-shutdown.png
+-- system-reboot
+/usr/share/icons/Adwaita/symbolic/actions/system-reboot-symbolic.svg
+/usr/share/icons/Cosmic/scalable/actions/system-reboot-symbolic.svg
+/usr/share/icons/Cosmic/scalable/actions/system-reboot.svg
+/usr/share/icons/Pop/128x128/actions/system-reboot.svg
+/usr/share/icons/Pop/16x16/actions/system-reboot.svg
+/usr/share/icons/Pop/24x24/actions/system-reboot.svg
+/usr/share/icons/Pop/256x256/actions/system-reboot.svg
+/usr/share/icons/Pop/32x32/actions/system-reboot.svg
+-- input-keyboard
+/usr/share/icons/Adwaita/scalable/devices/input-keyboard.svg
+/usr/share/icons/Adwaita/symbolic/devices/input-keyboard-symbolic.svg
+/usr/share/icons/Cosmic/scalable/devices/input-keyboard-symbolic.svg
+/usr/share/icons/Cosmic/scalable/devices/input-keyboard.svg
+/usr/share/icons/HighContrast/16x16/devices/input-keyboard.png
+/usr/share/icons/HighContrast/22x22/devices/input-keyboard.png
+/usr/share/icons/HighContrast/24x24/devices/input-keyboard.png
+/usr/share/icons/HighContrast/256x256/devices/input-keyboard.png
+-- keyboard
+/usr/share/icons/Adwaita/scalable/devices/input-keyboard.svg
+/usr/share/icons/Adwaita/symbolic/devices/input-keyboard-symbolic.svg
+/usr/share/icons/Adwaita/symbolic/legacy/preferences-desktop-keyboard-shortcuts-symbolic.svg
+/usr/share/icons/Adwaita/symbolic/legacy/preferences-desktop-keyboard-symbolic.svg
+/usr/share/icons/Adwaita/symbolic/status/keyboard-brightness-symbolic.svg
+/usr/share/icons/Cosmic/scalable/apps/preferences-desktop-keyboard.svg
+/usr/share/icons/Cosmic/scalable/devices/input-keyboard-symbolic.svg
+/usr/share/icons/Cosmic/scalable/devices/input-keyboard.svg
+sed: couldn't write 1 item to stdout: Broken pipe
+-- the icon names the panel's own status applets ask for
+== /usr/bin/cosmic-panel
+== /usr/bin/cosmic-applets
+audio-caH3
+audio-heH3
+audio-headphones
+battery = 
+battery = Bateria
+battery = Baterija
+battery = Batteri
+battery = Battery
+battery = Pin
+battery-desc = 
+battery-desc = Alentunut virrankulutus ja suorituskyky.
+battery-desc = Asenqes n useqdec n tezmart d tmellit.
+== /usr/bin/cosmic-applet-a11y
+audio-caH3
+audio-heH3
+audio-headphones
+battery = 
+battery = Bateria
+battery = Baterija
+battery = Batteri
+battery = Battery
+battery = Pin
+battery-desc = 
+battery-desc = Alentunut virrankulutus ja suorituskyky.
+battery-desc = Asenqes n useqdec n tezmart d tmellit.
+== /usr/bin/cosmic-applet-audio
+audio-caH3
+audio-heH3
+audio-headphones
+battery = 
+battery = Bateria
+battery = Baterija
+battery = Batteri
+battery = Battery
+battery = Pin
+battery-desc = 
+battery-desc = Alentunut virrankulutus ja suorituskyky.
+battery-desc = Asenqes n useqdec n tezmart d tmellit.
+== /usr/bin/cosmic-applet-battery
+audio-caH3
+audio-heH3
+audio-headphones
+battery = 
+battery = Bateria
+battery = Baterija
+battery = Batteri
+battery = Battery
+battery = Pin
+battery-desc = 
+battery-desc = Alentunut virrankulutus ja suorituskyky.
+battery-desc = Asenqes n useqdec n tezmart d tmellit.
+== /usr/bin/cosmic-applet-bluetooth
+audio-caH3
+audio-heH3
+audio-headphones
+battery = 
+battery = Bateria
+battery = Baterija
+battery = Batteri
+battery = Battery
+battery = Pin
+battery-desc = 
+battery-desc = Alentunut virrankulutus ja suorituskyky.
+battery-desc = Asenqes n useqdec n tezmart d tmellit.
+== /usr/bin/cosmic-applet-input-sources
+audio-caH3
+audio-heH3
+audio-headphones
+battery = 
+battery = Bateria
+battery = Baterija
+battery = Batteri
+battery = Battery
+battery = Pin
+battery-desc = 
+battery-desc = Alentunut virrankulutus ja suorituskyky.
+battery-desc = Asenqes n useqdec n tezmart d tmellit.
+== /usr/bin/cosmic-applet-minimize
+audio-caH3
+audio-heH3
+audio-headphones
+battery = 
+battery = Bateria
+battery = Baterija
+battery = Batteri
+battery = Battery
+battery = Pin
+battery-desc = 
+battery-desc = Alentunut virrankulutus ja suorituskyky.
+battery-desc = Asenqes n useqdec n tezmart d tmellit.
+== /usr/bin/cosmic-applet-network
+audio-caH3
+audio-heH3
+audio-headphones
+battery = 
+battery = Bateria
+battery = Baterija
+battery = Batteri
+battery = Battery
+battery = Pin
+battery-desc = 
+battery-desc = Alentunut virrankulutus ja suorituskyky.
+battery-desc = Asenqes n useqdec n tezmart d tmellit.
+== /usr/bin/cosmic-applet-notifications
+audio-caH3
+audio-heH3
+audio-headphones
+battery = 
+battery = Bateria
+battery = Baterija
+battery = Batteri
+battery = Battery
+battery = Pin
+battery-desc = 
+battery-desc = Alentunut virrankulutus ja suorituskyky.
+battery-desc = Asenqes n useqdec n tezmart d tmellit.
+== /usr/bin/cosmic-applet-osk
+audio-caH3
+audio-heH3
+audio-headphones
+battery = 
+battery = Bateria
+battery = Baterija
+battery = Batteri
+battery = Battery
+battery = Pin
+battery-desc = 
+battery-desc = Alentunut virrankulutus ja suorituskyky.
+battery-desc = Asenqes n useqdec n tezmart d tmellit.
+== /usr/bin/cosmic-applet-power
+audio-caH3
+audio-heH3
+audio-headphones
+battery = 
+battery = Bateria
+battery = Baterija
+battery = Batteri
+battery = Battery
+battery = Pin
+battery-desc = 
+battery-desc = Alentunut virrankulutus ja suorituskyky.
+battery-desc = Asenqes n useqdec n tezmart d tmellit.
+== /usr/bin/cosmic-applet-status-area
+audio-caH3
+audio-heH3
+audio-headphones
+battery = 
+battery = Bateria
+battery = Baterija
+battery = Batteri
+battery = Battery
+battery = Pin
+battery-desc = 
+battery-desc = Alentunut virrankulutus ja suorituskyky.
+battery-desc = Asenqes n useqdec n tezmart d tmellit.
+== /usr/bin/cosmic-applet-tiling
+audio-caH3
+audio-heH3
+audio-headphones
+battery = 
+battery = Bateria
+battery = Baterija
+battery = Batteri
+battery = Battery
+battery = Pin
+battery-desc = 
+battery-desc = Alentunut virrankulutus ja suorituskyky.
+battery-desc = Asenqes n useqdec n tezmart d tmellit.
+== /usr/bin/cosmic-applet-time
+audio-caH3
+audio-heH3
+audio-headphones
+battery = 
+battery = Bateria
+battery = Baterija
+battery = Batteri
+battery = Battery
+battery = Pin
+battery-desc = 
+battery-desc = Alentunut virrankulutus ja suorituskyky.
+battery-desc = Asenqes n useqdec n tezmart d tmellit.
+== /usr/bin/cosmic-applet-workspaces
+audio-caH3
+audio-heH3
+audio-headphones
+battery = 
+battery = Bateria
+battery = Baterija
+battery = Batteri
+battery = Battery
+battery = Pin
+battery-desc = 
+battery-desc = Alentunut virrankulutus ja suorituskyky.
+battery-desc = Asenqes n useqdec n tezmart d tmellit.
+## the shim the medium boots through
+## where the ESP is on the medium
+/mnt/ziso/boot/grub/efi.img
+/mnt/ziso/casper_pop-os_26.04_amd64_generic_debug_236/vmlinuz.efi
+/mnt/ziso/efi/boot/bootx64.efi
+/mnt/ziso/efi/boot/grubx64.efi
+## the shim binary the image carries, and who signed it
+== /usr/lib/shim/shimx64.efi.signed (36 bytes)
+warning: data remaining[840592 vs 966664]: gaps between PE/COFF sections?
+signature 1
+image signature issuers:
+ - /C=US/ST=Washington/L=Redmond/O=Microsoft Corporation/CN=Microsoft Corporation UEFI CA 2011
+image signature certificates:
+ - subject: /C=US/ST=Washington/L=Redmond/O=Microsoft Corporation/CN=Microsoft Windows UEFI Driver Publisher
+   issuer:  /C=US/ST=Washington/L=Redmond/O=Microsoft Corporation/CN=Microsoft Corporation UEFI CA 2011
+ - subject: /C=US/ST=Washington/L=Redmond/O=Microsoft Corporation/CN=Microsoft Corporation UEFI CA 2011
+   issuer:  /C=US/ST=Washington/L=Redmond/O=Microsoft Corporation/CN=Microsoft Corporation Third Party Marketplace Root
+-- its version strings
+$Version: 15.8 $
+shim.ubuntu,1,Ubuntu,shim,15.8-0ubuntu1,https://www.ubuntu.com/
+== /usr/lib/shim/shimx64.efi.dualsigned (968696 bytes)
+warning: data remaining[842624 vs 968696]: gaps between PE/COFF sections?
+signature 1
+image signature issuers:
+ - /C=GB/ST=Isle of Man/L=Douglas/O=Canonical Ltd./CN=Canonical Ltd. Master Certificate Authority
+image signature certificates:
+ - subject: /C=GB/ST=Isle of Man/O=Canonical Ltd./OU=Secure Boot/CN=Canonical Ltd. Secure Boot Signing (2022 v1)
+   issuer:  /C=GB/ST=Isle of Man/L=Douglas/O=Canonical Ltd./CN=Canonical Ltd. Master Certificate Authority
+signature 2
+image signature issuers:
+ - /C=US/ST=Washington/L=Redmond/O=Microsoft Corporation/CN=Microsoft Corporation UEFI CA 2011
+image signature certificates:
+ - subject: /C=US/ST=Washington/L=Redmond/O=Microsoft Corporation/CN=Microsoft Windows UEFI Driver Publisher
+   issuer:  /C=US/ST=Washington/L=Redmond/O=Microsoft Corporation/CN=Microsoft Corporation UEFI CA 2011
+ - subject: /C=US/ST=Washington/L=Redmond/O=Microsoft Corporation/CN=Microsoft Corporation UEFI CA 2011
+   issuer:  /C=US/ST=Washington/L=Redmond/O=Microsoft Corporation/CN=Microsoft Corporation Third Party Marketplace Root
+-- its version strings
+$Version: 15.8 $
+shim.ubuntu,1,Ubuntu,shim,15.8-0ubuntu2,https://www.ubuntu.com/
+== /usr/lib/shim/shimx64.efi.signed.latest (966768 bytes)
+warning: data remaining[840696 vs 966768]: gaps between PE/COFF sections?
+signature 1
+image signature issuers:
+ - /C=US/ST=Washington/L=Redmond/O=Microsoft Corporation/CN=Microsoft Corporation UEFI CA 2011
+image signature certificates:
+ - subject: /C=US/ST=Washington/L=Redmond/O=Microsoft Corporation/CN=Microsoft Windows UEFI Driver Publisher
+   issuer:  /C=US/ST=Washington/L=Redmond/O=Microsoft Corporation/CN=Microsoft Corporation UEFI CA 2011
+ - subject: /C=US/ST=Washington/L=Redmond/O=Microsoft Corporation/CN=Microsoft Corporation UEFI CA 2011
+   issuer:  /C=US/ST=Washington/L=Redmond/O=Microsoft Corporation/CN=Microsoft Corporation Third Party Marketplace Root
+-- its version strings
+$Version: 15.8 $
+shim.ubuntu,1,Ubuntu,shim,15.8-0ubuntu2,https://www.ubuntu.com/
+## the kernel on the medium, and who signed it
+== /casper/vmlinuz.efi (17719808 bytes)
+No signature table present
+== /casper_pop-os_26.04_amd64_generic_debug_236/vmlinuz.efi (17719808 bytes)
+No signature table present
+## the kernel the image installs, and whether it is signed
+System.map-7.2.15-76070215-generic
+config-7.2.15-76070215-generic
+grub
+initrd.img
+initrd.img-7.2.15-76070215-generic
+initrd.img.old
+vmlinuz
+vmlinuz-7.2.15-76070215-generic
+vmlinuz.old
+== /boot/vmlinuz-7.2.15-76070215-generic (17719808 bytes)
+No signature table present
+-- the kernel packages installed in the image
+linux-image-7.2.15-76070215-generic
+linux-image-generic
+linux-modules-7.2.15-76070215-generic
+## what in the image depends on a System76 kernel
+pop-server
+## the kernel package names the image actually has
+linux-headers-7.2.15-76070215 7.2.15-76070215.202611011338~1796324496~26.04~85665d8
+linux-headers-7.2.15-76070215-generic 7.2.15-76070215.202611011338~1796324496~26.04~85665d8
+linux-headers-generic 7.2.15-76070215.202611011338~1796324496~26.04~85665d8
+linux-image-7.2.15-76070215-generic 7.2.15-76070215.202611011338~1796324496~26.04~85665d8
+linux-image-generic 7.2.15-76070215.202611011338~1796324496~26.04~85665d8
+linux-modules-7.2.15-76070215-generic 7.2.15-76070215.202611011338~1796324496~26.04~85665d8
+-- any signed EFI kernel on the medium
+/mnt/ziso/casper_pop-os_26.04_amd64_generic_debug_236/vmlinuz.efi
+## the packages that put them there
+shim-signed: 1.59+15.8-0ubuntu2
+shim: not installed
+grub-efi-amd64-signed: 1.215+2.14-2ubuntu1
+mokutil: 0.7.2-2
+## the EFI files the image itself carries
+/usr/lib/shim/fbx64.efi
+/usr/lib/shim/mmx64.efi
+/usr/lib/shim/shimx64.efi
+/usr/lib/shim/shimx64.efi.dualsigned
+/usr/lib/shim/shimx64.efi.signed
+/usr/lib/shim/shimx64.efi.signed.latest
+/usr/lib/shim/shimx64.efi.signed.previous
+/usr/lib/shim/shimx64.nx.efi
+/usr/lib/shim/shimx64.nx.efi.signed.latest
+## shim packages in the base's own archive, and who signed each
+== shim-signed_1.58%2B15.8-0ubuntu1_amd64.deb
+-- /usr/lib/shim/shimx64.efi.signed.latest
+signature 1
+image signature issuers:
+image signature certificates:
+ - subject: /C=US/ST=Washington/L=Redmond/O=Microsoft Corporation/CN=Microsoft Windows UEFI Driver Publisher
+   issuer:  /C=US/ST=Washington/L=Redmond/O=Microsoft Corporation/CN=Microsoft Corporation UEFI CA 2011
+ - subject: /C=US/ST=Washington/L=Redmond/O=Microsoft Corporation/CN=Microsoft Corporation UEFI CA 2011
+   issuer:  /C=US/ST=Washington/L=Redmond/O=Microsoft Corporation/CN=Microsoft Corporation Third Party Marketplace Root
+$Version: 15.8 $
+shim.ubuntu,1,Ubuntu,shim,15.8-0ubuntu1,https://www.ubuntu.com/
+-- /usr/lib/shim/shimx64.efi
+No signature table present
+$Version: 15.8 $
+shim.ubuntu,1,Ubuntu,shim,15.8-0ubuntu1,https://www.ubuntu.com/
+== shim-signed_1.58+15.8-0ubuntu1_amd64.deb
+-- /usr/lib/shim/shimx64.efi.signed.latest
+signature 1
+image signature issuers:
+image signature certificates:
+ - subject: /C=US/ST=Washington/L=Redmond/O=Microsoft Corporation/CN=Microsoft Windows UEFI Driver Publisher
+   issuer:  /C=US/ST=Washington/L=Redmond/O=Microsoft Corporation/CN=Microsoft Corporation UEFI CA 2011
+ - subject: /C=US/ST=Washington/L=Redmond/O=Microsoft Corporation/CN=Microsoft Corporation UEFI CA 2011
+   issuer:  /C=US/ST=Washington/L=Redmond/O=Microsoft Corporation/CN=Microsoft Corporation Third Party Marketplace Root
+$Version: 15.8 $
+shim.ubuntu,1,Ubuntu,shim,15.8-0ubuntu1,https://www.ubuntu.com/
+-- /usr/lib/shim/shimx64.efi
+No signature table present
+$Version: 15.8 $
+shim.ubuntu,1,Ubuntu,shim,15.8-0ubuntu1,https://www.ubuntu.com/
+== shim-signed_1.59%2B15.8-0ubuntu2_amd64.deb
+-- /usr/lib/shim/shimx64.nx.efi
+No signature table present
+$Version: 15.8 $
+shim.ubuntu,1,Ubuntu,shim,15.8-0ubuntu2,https://www.ubuntu.com/
+-- /usr/lib/shim/shimx64.efi.signed.latest
+signature 1
+image signature issuers:
+image signature certificates:
+ - subject: /C=US/ST=Washington/L=Redmond/O=Microsoft Corporation/CN=Microsoft Windows UEFI Driver Publisher
+   issuer:  /C=US/ST=Washington/L=Redmond/O=Microsoft Corporation/CN=Microsoft Corporation UEFI CA 2011
+ - subject: /C=US/ST=Washington/L=Redmond/O=Microsoft Corporation/CN=Microsoft Corporation UEFI CA 2011
+   issuer:  /C=US/ST=Washington/L=Redmond/O=Microsoft Corporation/CN=Microsoft Corporation Third Party Marketplace Root
+$Version: 15.8 $
+shim.ubuntu,1,Ubuntu,shim,15.8-0ubuntu2,https://www.ubuntu.com/
+== shim-signed_1.59+15.8-0ubuntu2_amd64.deb
+-- /usr/lib/shim/shimx64.nx.efi
+No signature table present
+$Version: 15.8 $
+shim.ubuntu,1,Ubuntu,shim,15.8-0ubuntu2,https://www.ubuntu.com/
+-- /usr/lib/shim/shimx64.efi.signed.latest
+signature 1
+image signature issuers:
+image signature certificates:
+ - subject: /C=US/ST=Washington/L=Redmond/O=Microsoft Corporation/CN=Microsoft Windows UEFI Driver Publisher
+   issuer:  /C=US/ST=Washington/L=Redmond/O=Microsoft Corporation/CN=Microsoft Corporation UEFI CA 2011
+ - subject: /C=US/ST=Washington/L=Redmond/O=Microsoft Corporation/CN=Microsoft Corporation UEFI CA 2011
+   issuer:  /C=US/ST=Washington/L=Redmond/O=Microsoft Corporation/CN=Microsoft Corporation Third Party Marketplace Root
+$Version: 15.8 $
+shim.ubuntu,1,Ubuntu,shim,15.8-0ubuntu2,https://www.ubuntu.com/
+== shim-signed_1.6%2B0.4-0ubuntu4_amd64.deb
+== shim-signed_1.6+0.4-0ubuntu4_amd64.deb
+## is there a 2023 CA anywhere in the archive's shim packages
+shim-signed_1.51.4%2B15.8-0ubuntu1_amd64.deb
+shim-signed_1.51.4+15.8-0ubuntu1_amd64.deb
+shim-signed_1.58%2B15.8-0ubuntu1_amd64.deb
+shim-signed_1.58+15.8-0ubuntu1_amd64.deb
+shim-signed_1.59%2B15.8-0ubuntu2_amd64.deb
+shim-signed_1.59%2B15.8-0ubuntu2_arm64.deb
+shim-signed_1.59+15.8-0ubuntu2_amd64.deb
+shim-signed_1.59+15.8-0ubuntu2_arm64.deb
+shim-signed_1.6%2B0.4-0ubuntu4_amd64.deb
+shim-signed_1.6+0.4-0ubuntu4_amd64.deb
+## the stock medium's own boot chain, in full
+== /efi/boot/bootx64.efi (960472 bytes, sha256 0585000d937228e4)
+warning: data remaining[834920 vs 960472]: gaps between PE/COFF sections?
+signature 1
+image signature issuers:
+ - /C=US/ST=Washington/L=Redmond/O=Microsoft Corporation/CN=Microsoft Corporation UEFI CA 2011
+image signature certificates:
+ - subject: /C=US/ST=Washington/L=Redmond/O=Microsoft Corporation/CN=Microsoft Windows UEFI Driver Publisher
+   issuer:  /C=US/ST=Washington/L=Redmond/O=Microsoft Corporation/CN=Microsoft Corporation UEFI CA 2011
+ - subject: /C=US/ST=Washington/L=Redmond/O=Microsoft Corporation/CN=Microsoft Corporation UEFI CA 2011
+   issuer:  /C=US/ST=Washington/L=Redmond/O=Microsoft Corporation/CN=Microsoft Corporation Third Party Marketplace Root
+== /efi/boot/grubx64.efi (2283400 bytes, sha256 1dc6ef0d8309e3d6)
+signature 1
+image signature issuers:
+ - /C=GB/ST=Isle of Man/L=Douglas/O=Canonical Ltd./CN=Canonical Ltd. Master Certificate Authority
+image signature certificates:
+ - subject: /C=GB/ST=Isle of Man/O=Canonical Ltd./OU=Secure Boot/CN=Canonical Ltd. Secure Boot Signing (2022 v1)
+   issuer:  /C=GB/ST=Isle of Man/L=Douglas/O=Canonical Ltd./CN=Canonical Ltd. Master Certificate Authority
+## the certificate the shim embeds, read out of the binary
+shim: /efi/boot/bootx64.efi
+subject=C = GB, ST = Isle of Man, L = Douglas, O = Canonical Ltd., CN = Canonical Ltd. Master Certificate Authority
+issuer=C = GB, ST = Isle of Man, L = Douglas, O = Canonical Ltd., CN = Canonical Ltd. Master Certificate Authority
+sbat,1,SBAT Version,sbat,1,https://github.com/rhboot/shim/blob/main/SBAT.md
+shim,3,UEFI shim,shim,1,https://github.com/rhboot/shim
+shim.ubuntu,1,Ubuntu,shim,15.7-0ubuntu1,https://www.ubuntu.com/
+ Microsoft Operations Puerto Rico1
+ Microsoft Operations Puerto Rico1&0$
+"Canonical Ltd. Secure Boot Signing0
+"Microsoft Corporation UEFI CA 2011
+"Microsoft Corporation UEFI CA 20110
+'Microsoft Windows UEFI Driver Publisher0
+(https://www.microsoft.com/en-us/windows 0
+)Canonical Ltd. Secure Boot Signing (2017)0
+)Canonical Ltd. Secure Boot Signing (2019)0
+)Microsoft Root Certificate Authority 20100
+## the stock kernel, in full
+== /casper/vmlinuz.efi (17719808 bytes, sha256 bca57dff3627da03)
+No signature table present
+-- is it a PE with an EFI stub at all
+/mnt/ziso/casper/vmlinuz.efi: Linux kernel x86 boot executable bzImage, version 7.2.15-76070215-generic (jenkins@warp.pop-os.org) #202611011338~1796324496~26.04~85665d8 SMP PREEMPT_DYNAMIC Thu D, RO-rootFS, swap_dev 0X10, Normal VGA
+== /casper_pop-os_26.04_amd64_generic_debug_236/vmlinuz.efi (17719808 bytes, sha256 bca57dff3627da03)
+No signature table present
+-- is it a PE with an EFI stub at all
+/mnt/ziso/casper_pop-os_26.04_amd64_generic_debug_236/vmlinuz.efi: Linux kernel x86 boot executable bzImage, version 7.2.15-76070215-generic (jenkins@warp.pop-os.org) #202611011338~1796324496~26.04~85665d8 SMP PREEMPT_DYNAMIC Thu D, RO-rootFS, swap_dev 0X10, Normal VGA
+## does the stock grub check signatures
+## how the greeter session starts the screen
+== /usr/bin/cosmic-greeter-start
+#!/bin/sh
+rm -rf /run/cosmic-greeter/cosmic/com.system76.CosmicSettingsDaemon/v1/* > /dev/null 2>&1
+exec cosmic-comp cosmic-greeter > /dev/null 2>&1== /usr/lib/systemd/system/cosmic-greeter.service
+[Unit]
+Description=COSMIC Greeter
+After=systemd-user-sessions.service plymouth-quit-wait.service cosmic-greeter-daemon.service
+After=getty@tty1.service kmsconvt@tty1.service
+Conflicts=getty@tty1.service kmsconvt@tty1.service
+Wants=cosmic-greeter-daemon.service
+
+[Service]
+Type=simple
+ExecStart=greetd --config /etc/greetd/cosmic-greeter.toml
+IgnoreSIGPIPE=no
+SendSIGHUP=yes
+TimeoutStopSec=30s
+KeyringMode=shared
+Restart=always
+RestartSec=1
+StartLimitBurst=5
+StartLimitInterval=30
+
+# Managed by debconf
+#[Install]
+#Alias=display-manager.service
+== /usr/lib/systemd/system/cosmic-greeter-daemon.service
+[Unit]
+Description=COSMIC Greeter Daemon
+
+[Service]
+Type=dbus
+BusName=com.system76.CosmicGreeter
+ExecStart=/usr/bin/cosmic-greeter-daemon
+Restart=on-failure
+
+[Install]
+WantedBy=multi-user.target
+## what else the greeter package puts on the machine
+## the compositor the greeter runs under
+-rwxr-xr-x 1 root root 29309112 Dec  3 12:31 /mnt/zroot/usr/bin/cosmic-comp
