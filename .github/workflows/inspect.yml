@@ -48,9 +48,15 @@ jobs:
             cat /mnt/zroot/etc/plymouth/plymouthd.conf 2>&1 || true
             echo "## the themes it carries"
             ls -la /mnt/zroot/usr/share/plymouth/themes 2>&1 || true
+            echo "## the live account's own configuration"
+            ls -l /mnt/zroot/etc/casper.conf 2>&1
+            cat /mnt/zroot/etc/casper.conf 2>&1 | head -30
+            echo "## the scripts that create the live account at boot"
+            ls /mnt/zroot/usr/share/initramfs-tools/scripts/casper-bottom/ 2>&1 | head -40
+            grep -rn -E 'USERFULLNAME|USERNAME|useradd|gecos|full name' /mnt/zroot/usr/share/initramfs-tools/scripts/casper-bottom/ 2>/dev/null | head -20
             echo "## the selected theme, every file"
-            theme=$(readlink -f /mnt/zroot/etc/alternatives/default.plymouth 2>/dev/null || true)
-            dir=$(dirname "$theme" 2>/dev/null || true)
+            target=$(readlink /mnt/zroot/etc/alternatives/default.plymouth 2>/dev/null || true)
+            dir="/mnt/zroot$(dirname "$target" 2>/dev/null || true)"
             ls -la "$dir" 2>&1 || true
             for f in "$dir"/*.plymouth "$dir"/*.script; do
               [ -f "$f" ] || continue
