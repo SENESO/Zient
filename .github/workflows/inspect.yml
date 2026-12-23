@@ -248,6 +248,35 @@ jobs:
             echo "## is there a 2023 CA anywhere in the archive's shim packages"
             printf '%s' "$listing" | grep -o 'shim-signed_[^"<>]*\.deb' | sort -u | tail -10
           } >> splash-facts.txt 2>&1 || true
+          {
+            echo "## the stock medium's own boot chain, in full"
+            for efi in /mnt/ziso/efi/boot/bootx64.efi /mnt/ziso/efi/boot/grubx64.efi; do
+              [ -f "$efi" ] || continue
+              echo "== ${efi#/mnt/ziso} ($(stat -c%s "$efi") bytes, sha256 $(sha256sum "$efi" | cut -c1-16))"
+              sudo sbverify --list "$efi" 2>&1 | head -20
+            done
+            echo "## the certificate the shim embeds, read out of the binary"
+            shim=/mnt/ziso/efi/boot/bootx64.efi
+            [ -f "$shim" ] || shim=/mnt/zroot/usr/lib/shim/shimx64.efi.dualsigned
+            if [ -f "$shim" ]; then
+              echo "shim: ${shim#/mnt/ziso}"
+              objcopy -O binary --only-section=.vendor_cert "$shim" /tmp/vendor.der 2>/dev/null \
+                && openssl x509 -inform der -in /tmp/vendor.der -noout -subject -issuer 2>&1 | head -6 \
+                || echo "no .vendor_cert section could be read"
+              objcopy -O binary --only-section=.sbat "$shim" /tmp/sbat.txt 2>/dev/null && head -6 /tmp/sbat.txt || true
+              strings "$shim" 2>/dev/null | grep -i -E 'canonical|system76|ubuntu|microsoft' | sort -u | head -10
+            fi
+            echo "## the stock kernel, in full"
+            for k in /mnt/ziso/casper*/vmlinuz*; do
+              [ -f "$k" ] || continue
+              echo "== ${k#/mnt/ziso} ($(stat -c%s "$k") bytes, sha256 $(sha256sum "$k" | cut -c1-16))"
+              sudo sbverify --list "$k" 2>&1 | head -12
+              echo "-- is it a PE with an EFI stub at all"
+              file "$k" 2>/dev/null | head -2
+            done
+            echo "## does the stock grub check signatures"
+            grep -h -i -E 'check_signatures|shim_lock|verif' /mnt/ziso/boot/grub/grub.cfg /mnt/zroot/etc/default/grub /mnt/zroot/etc/grub.d/* 2>/dev/null | head -10
+          } >> splash-facts.txt 2>&1 || true
           sudo umount /mnt/zroot || true
           sudo umount /mnt/ziso || true
           head -150 splash-facts.txt
