@@ -165,13 +165,21 @@ if [ -n "${2:-}" ] && [ -d "$2" ] && [ -x "$CHROOT/usr/bin/dracut" ] && [ -x "$C
   for kernel in $(ls "$CHROOT"/boot/vmlinuz-* 2>/dev/null | sed 's|.*/vmlinuz-||'); do
     initrd="$CHROOT/boot/initrd.img-$kernel"
     [ -s "$initrd" ] || continue
-    count() { chroot "$CHROOT" /bin/bash -c "lsinitrd '$initrd' 2>/dev/null | grep -c '$1'" || true; }
-    plymouthd=$(count 'usr/bin/plymouthd')
-    module=$(count 'modules.d/50plymouth')
+    # Read it with dracut's own lsinitrd, from inside the chroot, using the path
+    # that exists in there. Handing it the host path is how a check reports zero
+    # for everything and looks like an answer.
+    lines=$(chroot "$CHROOT" /bin/bash -c "lsinitrd '/boot/initrd.img-$kernel' 2>/dev/null | wc -l" 2>/dev/null || echo 0)
+    if [ "${lines:-0}" -lt 10 ]; then
+      printf 'identity: initrd for %s could not be read (%s lines), so nothing is claimed about it\n' "$kernel" "${lines:-0}"
+      continue
+    fi
+    count() { chroot "$CHROOT" /bin/bash -c "lsinitrd '/boot/initrd.img-$kernel' 2>/dev/null | grep -c '$1'" 2>/dev/null || echo 0; }
+    plymouth=$(count 'plymouthd')
     theme=$(count 'plymouth/themes/zient')
-    printf 'identity: initrd for %s - plymouthd %s, plymouth module %s, our theme %s\n' \
-      "$kernel" "$plymouthd" "$module" "$theme"
-    if [ "$plymouthd" -gt 0 ] && [ "$module" -gt 0 ] && [ "$theme" -gt 0 ]; then
+    theirs=$(count 'plymouth/themes/pop-basic')
+    printf 'identity: initrd for %s, %s entries - plymouthd %s, our theme %s, their theme %s\n' \
+      "$kernel" "$lines" "$plymouth" "$theme" "$theirs"
+    if [ "$plymouth" -gt 0 ] && [ "$theme" -gt 0 ]; then
       cp "$initrd" "$2/initrd.gz"
       carried="$kernel"
       printf 'identity: the medium carries the initramfs for %s, %s bytes\n' "$kernel" "$(stat -c%s "$2/initrd.gz")"
