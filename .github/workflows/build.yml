@@ -57,7 +57,7 @@ jobs:
           # which is the aarch64 firmware and not on an amd64 image, so that one
           # is attempted and allowed to be absent.
           # python3-pil draws the wallpaper during the build (zient/wallpaper.py).
-          REQUIRED="debootstrap germinate isolinux mtools ovmf qemu-user-static squashfs-tools xorriso zsync grub-pc-bin python3-pil qemu-system-x86 ovmf"
+          REQUIRED="debootstrap germinate isolinux mtools ovmf qemu-user-static squashfs-tools xorriso zsync grub-pc-bin python3-pil python3-numpy qemu-system-x86 ovmf"
           case "$(dpkg --print-architecture)" in
             amd64) REQUIRED="$REQUIRED grub-efi-amd64-signed" ;;
             arm64) REQUIRED="$REQUIRED grub-efi-arm64-signed" ;;
@@ -73,6 +73,8 @@ jobs:
             fi
           done
           python3 -c 'import PIL' || { echo "::error title=build::python3-pil is missing, so the wallpaper cannot be drawn"; exit 1; }
+          # zient/wallpaper.py works in numpy: the wall is a field, not a shape.
+          python3 -c 'import numpy' || { echo "::error title=build::python3-numpy is missing, so the wallpaper cannot be drawn"; exit 1; }
           for tool in debootstrap germinate xorriso zsync mksquashfs; do
             command -v "$tool" >/dev/null 2>&1 || { echo "::error title=build::$tool is still missing"; exit 1; }
           done
@@ -151,6 +153,18 @@ jobs:
           # printed now, so "the ISO is there and the step is red" stops being a
           # contradiction and becomes a fact with an exit status attached.
           echo "make exited $status"
+          # Run 21 was red and the reason was printed into the step log, which
+          # needs a token to read. The reason goes into a file that is published
+          # with the rest of the run, so a red step stops being a mystery.
+          {
+            echo "make exited $status"
+            echo "## the ISO it left"
+            ls -l build/pop-os/26.04/amd64/*.iso 2>&1 || true
+            echo "## error lines in build.log"
+            grep -n -i -E 'error|failed|no rule|killed|terminated' build.log | tail -25 || true
+            echo "## the last 20 lines of build.log"
+            tail -20 build.log || true
+          } > build-status.txt
           ls -l build/ || true
           iso=$(find build -name '*.iso' -type f | head -1)
           if [ "$status" -ne 0 ]; then
@@ -193,22 +207,32 @@ jobs:
           # The same windows and the same detector the render experiment used:
           # 300 seconds was too early for std, 300 was enough for virtio-gpu-pci,
           # and a frame only counts when it carries a desktop.
+          # Run 21 kept only the first frame that passed the desktop test, and
+          # at 300s that was a bare wallpaper: no panel, no installer window. A
+          # frame he cannot read anything into is not the picture. So every
+          # window is photographed, every frame is published, and the detector's
+          # own words are published beside them.
+          : > work/frame-notes.txt
           for wait in 300 600 900; do
             sleep 300
             python3 zient/ci/screendump.py --socket work/qmp.sock --out "work/frame-${wait}s.ppm" || true
-            if python3 zient/ci/frame_is_desktop.py "work/frame-${wait}s.ppm" 2>/dev/null | grep -q '^desktop'; then
-              echo "a desktop is on screen at ${wait}s" | tee -a "$GITHUB_STEP_SUMMARY"
+            verdict=$(python3 zient/ci/frame_is_desktop.py "work/frame-${wait}s.ppm" 2>/dev/null || echo "no frame")
+            printf '%ss: %s\n' "$wait" "$verdict" >> work/frame-notes.txt
+            if printf '%s' "$verdict" | grep -q '^desktop' && [ ! -s work/frame-desktop.ppm ]; then
               cp "work/frame-${wait}s.ppm" work/frame-desktop.ppm
-              break
             fi
           done
+          cat work/frame-notes.txt | tee -a "$GITHUB_STEP_SUMMARY"
           kill "$(cat work/qemu.pid)" 2>/dev/null || true
           sleep 3
           if [ ! -s work/frame-desktop.ppm ]; then
             echo "::error title=build::no frame from our own ISO shows a desktop, so there is nothing to show him"
             exit 1
           fi
-          python3 -c 'from PIL import Image; Image.open("work/frame-desktop.ppm").save("work/frame-desktop.png")'
+          for ppm in work/frame-*.ppm; do
+            [ -s "$ppm" ] || continue
+            python3 -c 'import sys; from PIL import Image; Image.open(sys.argv[1]).save(sys.argv[1][:-4] + ".png")' "$ppm" || true
+          done
           ls -l work/
 
       - name: what the image itself says about its background
@@ -250,6 +274,49 @@ jobs:
           sudo umount /mnt/zroot || true
           sudo umount /mnt/ziso || true
           head -80 cosmic-facts.txt
+
+      - name: what the image itself says about its login screen
+        if: always()
+        run: |
+          set -eu
+          # The login mark is next, and the same rule as the wallpaper applies:
+          # read what the built image carries before changing anything in it.
+          # No guess about which greeter it is, what draws its logo, or where a
+          # name on it comes from.
+          iso=$(find build -name '*.iso' -type f | head -1)
+          if [ -z "$iso" ]; then echo "no ISO, nothing to read" > greeter-facts.txt; exit 0; fi
+          sudo mkdir -p /mnt/ziso /mnt/zroot
+          sudo mount -o loop,ro "$iso" /mnt/ziso || { echo "could not mount the ISO" > greeter-facts.txt; exit 0; }
+          squash=$(ls /mnt/ziso/casper/filesystem.squashfs 2>/dev/null || true)
+          if [ -z "$squash" ]; then echo "no squashfs on the medium" > greeter-facts.txt; sudo umount /mnt/ziso; exit 0; fi
+          sudo mount -o loop,ro "$squash" /mnt/zroot || { echo "could not mount the squashfs" > greeter-facts.txt; sudo umount /mnt/ziso; exit 0; }
+          {
+            echo "## installed packages that could own the login screen"
+            awk '/^Package: /{p=$2} /^Status: install ok installed/{print p}' /mnt/zroot/var/lib/dpkg/status 2>/dev/null \
+              | grep -i -E 'greeter|gdm|lightdm|sddm|plymouth' | sort | head -30
+            echo "## what starts the session on the live medium"
+            grep -rl 'cosmic-greeter\|autologin\|gdm\|lightdm' /mnt/zroot/etc/systemd /mnt/zroot/usr/lib/systemd/system /mnt/zroot/etc 2>/dev/null | head -20
+            echo "## the greeter's own files"
+            ls -la /mnt/zroot/usr/share/cosmic-greeter 2>&1 | head -20
+            ls -la /mnt/zroot/etc/cosmic-greeter 2>&1 | head -20
+            find /mnt/zroot/usr/share /mnt/zroot/etc -xdev -iname '*greeter*' 2>/dev/null | head -30
+            echo "## anything under the greeter that names a logo, a name or a brand"
+            grep -ril 'logo\|brand\|os-release' /mnt/zroot/usr/share/cosmic-greeter /mnt/zroot/etc/cosmic-greeter 2>/dev/null | head -20
+            echo "## the greeter binary's own strings for paths"
+            for binary in /mnt/zroot/usr/bin/cosmic-greeter /mnt/zroot/usr/lib/cosmic-greeter/cosmic-greeter; do
+              [ -f "$binary" ] || continue
+              echo "-- $binary"
+              strings "$binary" 2>/dev/null | grep -E '^/|logo|brand|greeter' | head -40
+            done
+            echo "## the mark we install"
+            ls -l /mnt/zroot/usr/share/pixmaps/zient-mark.svg 2>&1
+            echo "## plymouth themes, for the boot splash later"
+            ls -la /mnt/zroot/usr/share/plymouth/themes 2>&1 | head -20
+            cat /mnt/zroot/etc/plymouth/plymouthd.conf 2>&1 | head -10
+          } > greeter-facts.txt 2>&1 || true
+          sudo umount /mnt/zroot || true
+          sudo umount /mnt/ziso || true
+          head -60 greeter-facts.txt
 
       - name: if the build stopped, say what the chroot actually had
         if: always()
@@ -311,6 +378,9 @@ jobs:
           tail -200 "$GITHUB_WORKSPACE/build.log" > build-tail.txt 2>/dev/null || echo "(no build.log)" > build-tail.txt
           cp "$GITHUB_WORKSPACE/apt-diagnosis.txt" . 2>/dev/null || true
           cp "$GITHUB_WORKSPACE/cosmic-facts.txt" . 2>/dev/null || true
+          cp "$GITHUB_WORKSPACE/build-status.txt" . 2>/dev/null || true
+          cp "$GITHUB_WORKSPACE/greeter-facts.txt" . 2>/dev/null || true
+          cp "$GITHUB_WORKSPACE/work/frame-notes.txt" frames/ 2>/dev/null || true
           mkdir -p frames
           cp "$GITHUB_WORKSPACE"/work/frame-*.png frames/ 2>/dev/null || true
           cp "$GITHUB_WORKSPACE"/work/serial-iso.log frames/ 2>/dev/null || true

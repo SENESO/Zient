@@ -10,8 +10,11 @@ Rules this layer keeps:
   something we want has no COSMIC equivalent it is not shipped yet.
 - Identity only: the name, the mark, boot and login branding, and a wallpaper
   drawn here. No apps, no store, no installer chrome, no shell extensions.
-- Every picture in here is drawn by code in here, so it cannot drift from what
-  it claims to be and it carries no licence we cannot quote.
+- Every picture in here is drawn by code in here, from parts whose licence and
+  source are written down beside them: the wallpaper's signs are Noto Sans
+  Egyptian Hieroglyphs (SIL OFL 1.1, `fonts/`) and its stone is ambientCG
+  Rock035 (CC0 1.0, `textures/`). Nothing is traced from a photograph and no
+  picture ships without a licence we can quote in one line.
 
 Where each piece attaches, read from their tree rather than assumed:
 
