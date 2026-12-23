@@ -1,0 +1,129 @@
+#!/usr/bin/env bash
+# Build Zient's Wine from the pinned tarball plus the patch queue in patches/.
+#
+#   build.sh --tarball FILE --workdir DIR --stage DIR [--jobs N]
+#
+# Nothing here touches the network. The workflow fetches the tarball and the
+# signed manifest; this script refuses a tarball whose hash is not the one in
+# version.mk, so a build cannot silently become a different Wine.
+#
+# Output: DIR/src/wine-<version>/ (patched tree), DIR/patches-applied.txt,
+# DIR/configure.log, DIR/build.log, and STAGE/ from `make install DESTDIR`.
+set -euo pipefail
+
+here=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
+# version.mk is a list of VAR=value lines, so bash can read it too.
+. "$here/version.mk"
+
+tarball=""
+workdir=""
+stage=""
+jobs=$(nproc 2>/dev/null || echo 2)
+while [ $# -gt 0 ]; do
+  case "$1" in
+    --tarball) tarball=$2; shift 2 ;;
+    --workdir) workdir=$2; shift 2 ;;
+    --stage)   stage=$2;   shift 2 ;;
+    --jobs)    jobs=$2;    shift 2 ;;
+    *) echo "build.sh: unknown argument $1" >&2; exit 2 ;;
+  esac
+done
+[ -n "$tarball" ] && [ -n "$workdir" ] && [ -n "$stage" ] \
+  || { echo "build.sh: --tarball, --workdir and --stage are required" >&2; exit 2; }
+[ -f "$tarball" ] || { echo "build.sh: no tarball at $tarball" >&2; exit 2; }
+
+if [ "$(dpkg --print-architecture)" != amd64 ]; then
+  echo "build.sh: this package is built for amd64; the arch list below is i386,x86_64" >&2
+  exit 2
+fi
+
+echo "== checksum"
+got=$(sha256sum "$tarball" | cut -d' ' -f1)
+if [ "$got" != "$WINE_SHA256" ]; then
+  echo "build.sh: $tarball has sha256 $got, version.mk says $WINE_SHA256" >&2
+  exit 1
+fi
+got512=$(sha512sum "$tarball" | cut -d' ' -f1)
+if [ "$got512" != "$WINE_SHA512" ]; then
+  echo "build.sh: $tarball has sha512 $got512, version.mk says $WINE_SHA512" >&2
+  exit 1
+fi
+echo "   sha256 and sha512 match version.mk"
+
+echo "== unpack"
+rm -rf "$workdir/src"
+mkdir -p "$workdir/src"
+tar -xf "$tarball" -C "$workdir/src"
+tree="$workdir/src/wine-$WINE_VERSION"
+[ -d "$tree" ] || { echo "build.sh: the tarball did not contain wine-$WINE_VERSION" >&2; exit 1; }
+
+echo "== patches"
+: > "$workdir/patches-applied.txt"
+shopt -s nullglob
+patches=("$here"/patches/[0-9]*.patch)
+shopt -u nullglob
+if [ ${#patches[@]} -eq 0 ]; then
+  echo "build.sh: the queue is empty, so this would be upstream's build and not ours" >&2
+  exit 1
+fi
+for p in "${patches[@]}"; do
+  name=$(basename "$p")
+  # --check first: a patch that no longer applies is a stopped build, not a
+  # merge to sort out later.
+  if ! ( cd "$tree" && git apply --check -p1 "$p" ); then
+    echo "build.sh: $name does not apply to wine-$WINE_VERSION" >&2
+    exit 1
+  fi
+  ( cd "$tree" && git apply -p1 "$p" )
+  subject=$(sed -n 's/^Subject: \[PATCH[^]]*\] //p' "$p" | head -1)
+  printf '%s  %s\n' "$name" "$subject" >> "$workdir/patches-applied.txt"
+  echo "   applied $name: $subject"
+done
+
+echo "== configure"
+if ! ( cd "$tree" && ./configure \
+      --prefix="$ZIENT_WINE_PREFIX/$WINE_VERSION" \
+      --libdir="$ZIENT_WINE_PREFIX/$WINE_VERSION/lib" \
+      --enable-archs=i386,x86_64 \
+      --with-wayland \
+      --without-oss \
+      --disable-tests ) > "$workdir/configure.log" 2>&1; then
+  echo "build.sh: configure failed; the last lines:" >&2
+  tail -40 "$workdir/configure.log" >&2
+  exit 1
+fi
+echo "   configure finished"
+
+echo "== make -j$jobs"
+if ! make -C "$tree" -j"$jobs" > "$workdir/build.log" 2>&1; then
+  echo "build.sh: make failed; the last lines:" >&2
+  tail -60 "$workdir/build.log" >&2
+  exit 1
+fi
+echo "   make finished, $(grep -c '' "$workdir/build.log") lines of log"
+
+echo "== install into the stage"
+rm -rf "$stage"
+make -C "$tree" install DESTDIR="$stage" >> "$workdir/build.log" 2>&1
+winebin="$stage$ZIENT_WINE_PREFIX/$WINE_VERSION/bin/wine"
+[ -x "$winebin" ] || { echo "build.sh: nothing at $winebin after install" >&2; exit 1; }
+echo "   $("$winebin" --version 2>/dev/null || echo '(wine would not run in this environment)')"
+
+echo "== what is actually in it"
+# A missing development library does not fail a Wine build. It removes a driver
+# and leaves a package that installs and then has no sound, no Vulkan or no
+# Wayland. These files are the ones the product needs, so their absence is a
+# failed build here rather than a surprise on someone's machine.
+missing=""
+for name in winewayland.so winevulkan.so winealsa.so winepulse.so winex11.so; do
+  if ! find "$stage" -name "$name" -print -quit | grep -q .; then missing="$missing $name"; fi
+done
+for path in '*/i386-windows/ntdll.dll' '*/x86_64-windows/ntdll.dll'; do
+  if ! find "$stage" -path "$path" -print -quit | grep -q .; then missing="$missing $path"; fi
+done
+if [ -n "$missing" ]; then
+  echo "build.sh: the build produced no:$missing" >&2
+  echo "build.sh: a missing development library drops a driver silently; see configure.log" >&2
+  exit 1
+fi
+echo "   wayland, vulkan, alsa, pulse, x11 drivers present; 32-bit and 64-bit Windows modules present"

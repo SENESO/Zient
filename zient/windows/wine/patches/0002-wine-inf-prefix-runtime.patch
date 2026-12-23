@@ -1,0 +1,38 @@
+From c7c19071895f996dcb20b7e24eba7d1140bf542e Mon Sep 17 00:00:00 2001
+From: Zient <zient@zient.os>
+Date: Wed, 23 Dec 2026 16:16:27 +0200
+Subject: [PATCH 2/2] wine.inf: record which runtime built the prefix
+
+The launcher has to decide, without asking the user, whether a prefix is one
+this runtime can use or one an older Wine left behind. Today it can only look
+at file timestamps.
+
+Two values under HKLM\Software\Zient: WineRuntime (the package version that
+created the prefix) and PrefixSchema (an integer for future migrations). Nothing
+in Wine reads them, so no program can see a difference.
+
+Upstream: not for upstream; it is Zient's own key space.
+---
+ loader/wine.inf.in | 6 ++++++
+ 1 file changed, 6 insertions(+)
+
+diff --git a/loader/wine.inf.in b/loader/wine.inf.in
+index 80a4a06..6e8395a 100644
+--- a/loader/wine.inf.in
++++ b/loader/wine.inf.in
+@@ -557,6 +557,12 @@ HKLM,%MciExtStr%,"wmx",,"MPEGVideo"
+ HKLM,%MciExtStr%,"wvx",,"MPEGVideo"
+ 
+ [Misc]
++;; Zient: record which runtime built this prefix. The Zient launcher reads these
++;; keys to notice a prefix made by an older Wine and refresh it without asking the
++;; user. Nothing in Wine reads them, so they cannot change how a program behaves.
++HKLM,Software\Zient,,16
++HKLM,Software\Zient,"WineRuntime",2,"@PACKAGE_VERSION@"
++HKLM,Software\Zient,"PrefixSchema",0x10003,1
+ HKLM,Software\Borland\Database Engine\Settings\SYSTEM\INIT,SHAREDMEMLOCATION,,9000
+ HKLM,Software\Clients,,16
+ HKLM,Software\Clients\Mail,,2,"Native Mail Client"
+-- 
+2.34.1
+

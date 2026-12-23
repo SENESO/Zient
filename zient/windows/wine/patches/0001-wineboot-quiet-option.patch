@@ -1,0 +1,103 @@
+From c3935e636c71713cc780dccd935e641564100ca8 Mon Sep 17 00:00:00 2001
+From: Zient <zient@zient.os>
+Date: Wed, 23 Dec 2026 16:16:26 +0200
+Subject: [PATCH 1/2] wineboot: add a quiet option that skips the wait dialog
+
+A prefix is created once, on the user's first Windows program, and today that
+first run puts up a Wine-branded window that says it is configuring things.
+Zient's promise is that the user opens a program and it runs; a configuration
+window in the middle of that is the system asking the user to watch it work.
+
+-q/--quiet keeps every step of the update and only skips the dialog. The
+launcher runs the first prefix creation quietly and shows its own progress.
+
+Upstream: the option is additive and does not change the default, so it can be
+sent to wine-devel once a run on a real image has shown it.
+---
+ programs/wineboot/wineboot.c | 15 +++++++++------
+ 1 file changed, 9 insertions(+), 6 deletions(-)
+
+diff --git a/programs/wineboot/wineboot.c b/programs/wineboot/wineboot.c
+index 1e2a7b7..5af9d2c 100644
+--- a/programs/wineboot/wineboot.c
++++ b/programs/wineboot/wineboot.c
+@@ -1635,7 +1635,7 @@ static void update_user_profile(void)
+ }
+ 
+ /* execute rundll32 on the wine.inf file if necessary */
+-static void update_wineprefix( BOOL force )
++static void update_wineprefix( BOOL force, BOOL quiet )
+ {
+     const WCHAR *config_dir = _wgetenv( L"WINECONFIGDIR" );
+     WCHAR *inf_path = get_wine_inf_path();
+@@ -1663,7 +1663,7 @@ static void update_wineprefix( BOOL force )
+ 
+         if ((process = start_rundll32( inf_path, L"PreInstall", IMAGE_FILE_MACHINE_TARGET_HOST )))
+         {
+-            HWND hwnd = show_wait_window();
++            HWND hwnd = quiet ? 0 : show_wait_window();
+             for (;;)
+             {
+                 if (process)
+@@ -1684,7 +1684,7 @@ static void update_wineprefix( BOOL force )
+                     process = start_rundll32( inf_path, L"Wow64Install", machines[count].Machine );
+                 count++;
+             }
+-            DestroyWindow( hwnd );
++            if (hwnd) DestroyWindow( hwnd );
+         }
+         install_root_pnp_devices();
+         update_user_profile();
+@@ -1783,6 +1783,7 @@ static void usage( int status )
+     WINE_MESSAGE( "    -f,--force        Force exit for processes that don't exit cleanly\n" );
+     WINE_MESSAGE( "    -i,--init         Perform initialization for first Wine instance\n" );
+     WINE_MESSAGE( "    -k,--kill         Kill running processes without any cleanup\n" );
++    WINE_MESSAGE( "    -q,--quiet        Do not show the wait dialog while updating\n" );
+     WINE_MESSAGE( "    -r,--restart      Restart only, don't do normal startup operations\n" );
+     WINE_MESSAGE( "    -s,--shutdown     Shutdown only, don't reboot\n" );
+     WINE_MESSAGE( "    -u,--update       Update the wineprefix directory\n" );
+@@ -1793,14 +1794,14 @@ int __cdecl main( int argc, char *argv[] )
+ {
+     /* First, set the current directory to SystemRoot */
+     int i, j;
+-    BOOL end_session, force, init, kill, restart, shutdown, update;
++    BOOL end_session, force, init, kill, quiet, restart, shutdown, update;
+     HANDLE event;
+     OBJECT_ATTRIBUTES attr;
+     UNICODE_STRING nameW = RTL_CONSTANT_STRING( L"\\KernelObjects\\__wineboot_event" );
+     HANDLE process = 0;
+     BOOL is_wow64;
+ 
+-    end_session = force = init = kill = restart = shutdown = update = FALSE;
++    end_session = force = init = kill = quiet = restart = shutdown = update = FALSE;
+     GetWindowsDirectoryW( windowsdir, MAX_PATH );
+     if( !SetCurrentDirectoryW( windowsdir ) )
+         WINE_ERR("Cannot set the dir to %s (%ld)\n", wine_dbgstr_w(windowsdir), GetLastError() );
+@@ -1840,6 +1841,7 @@ int __cdecl main( int argc, char *argv[] )
+             else if (!strcmp( argv[i], "--force" )) force = TRUE;
+             else if (!strcmp( argv[i], "--init" )) init = TRUE;
+             else if (!strcmp( argv[i], "--kill" )) kill = TRUE;
++            else if (!strcmp( argv[i], "--quiet" )) quiet = TRUE;
+             else if (!strcmp( argv[i], "--restart" )) restart = TRUE;
+             else if (!strcmp( argv[i], "--shutdown" )) shutdown = TRUE;
+             else if (!strcmp( argv[i], "--update" )) update = TRUE;
+@@ -1854,6 +1856,7 @@ int __cdecl main( int argc, char *argv[] )
+             case 'f': force = TRUE; break;
+             case 'i': init = TRUE; break;
+             case 'k': kill = TRUE; break;
++            case 'q': quiet = TRUE; break;
+             case 'r': restart = TRUE; break;
+             case 's': shutdown = TRUE; break;
+             case 'u': update = TRUE; break;
+@@ -1900,7 +1903,7 @@ int __cdecl main( int argc, char *argv[] )
+         ProcessRunKeys( HKEY_LOCAL_MACHINE, L"RunServices", FALSE, FALSE );
+         start_services_process();
+     }
+-    if (init || update) update_wineprefix( update );
++    if (init || update) update_wineprefix( update, quiet );
+ 
+     create_volatile_environment_registry_key();
+     create_known_dlls();
+-- 
+2.34.1
+
