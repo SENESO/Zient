@@ -1,0 +1,291 @@
+# Publish Zient's apt repository.
+#
+# The repository is the assets of one GitHub release, tagged `apt`, on this
+# repository. It is a real apt repository: Packages and Packages.gz list every
+# package with the hashes apt checks, Release carries the checksums of the
+# index, and InRelease is that same file clearsigned. apt refuses an unsigned
+# repository, so the signature is not optional here either.
+#
+# Why a release and not GitHub Pages: Pages caps a published site at 1 GB, and
+# one Wine package is around 150 MB, so Pages stops being a repository after a
+# handful of versions, and going past the cap breaks updates for people who
+# already installed. A release has no such ceiling. The cost is that a release
+# cannot hold directories, so the repository is flat, with the index beside the
+# packages instead of under dists/. zient/apt/README.md has the long version,
+# and zient/apt/mkindex.py can write the standard pool/ + dists/ tree the day
+# this moves somewhere that can serve one.
+#
+# Two things this workflow will not do, because the repository is what people
+# install from:
+#   publish a package whose own smoke test has not passed on these exact bytes;
+#   finish green without installing the published package from its public URL.
+#
+# This is the only workflow that reads the signing key. It is deliberately not a
+# reusable workflow, so a package build cannot call it and cannot reach the key.
+name: apt-repo
+
+on:
+  workflow_run:
+    # Every package build that ends should get its chance to publish. Adding a
+    # second package means adding its workflow name here.
+    workflows: ["wine-package"]
+    types: [completed]
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: >-
+          The CI run whose package artifacts to publish. Leave empty to publish
+          no package and only refresh the index and its signature, which is how
+          the repository is created before the first package exists.
+        required: false
+        default: ""
+
+permissions:
+  contents: write
+  actions: read
+
+# Two publishes at once would both read the index, and the second would write
+# over the first's packages. One at a time, and let a queued one run rather than
+# cancel it: a cancelled publish leaves the release half updated.
+concurrency:
+  group: apt-repo
+  cancel-in-progress: false
+
+env:
+  # The one place the repository's address lives. Everything below reads it, so
+  # the image's configuration and this workflow cannot drift apart.
+  ZIENT_APT_URL: https://github.com/${{ github.repository }}/releases/download/apt/
+
+jobs:
+  publish:
+    # A build that failed publishes nothing, and a red publish on top of a red
+    # build tells nobody anything they did not already know.
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    outputs:
+      names: ${{ steps.contents.outputs.names }}
+    steps:
+      - name: the tooling, from the default branch
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+          fetch-depth: 1
+
+      - name: which run, and what it built
+        id: source
+        run: |
+          set -eu
+          if [ "${{ github.event_name }}" = "workflow_run" ]; then
+            echo "run=${{ github.event.workflow_run.id }}" >> "$GITHUB_OUTPUT"
+            echo "commit=${{ github.event.workflow_run.head_sha }}" >> "$GITHUB_OUTPUT"
+          else
+            echo "run=${{ inputs.run_id }}" >> "$GITHUB_OUTPUT"
+            echo "commit=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: the package the build produced
+        if: steps.source.outputs.run != ''
+        uses: actions/download-artifact@v4
+        with:
+          run-id: ${{ steps.source.outputs.run }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          repository: ${{ github.repository }}
+          path: artifacts
+
+      - name: the gate
+        run: |
+          set -eu
+          mapfile -t debs < <(find artifacts -type f -name '*.deb' 2>/dev/null | sort)
+          if [ "${#debs[@]}" -eq 0 ]; then
+            echo "no package in this run. The index and its signature are refreshed without one,"
+            echo "which is also how the repository gets created before the first package exists."
+            exit 0
+          fi
+          for deb in "${debs[@]}"; do
+            echo "::group::gate $deb"
+            sudo bash zient/apt/gate.sh --deb "$deb"
+            echo "::endgroup::"
+          done
+
+      - name: the repository as it stands
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -eu
+          mkdir -p repo
+          if gh release view apt --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1; then
+            # Every asset, packages included: the index is rebuilt from what is
+            # in this directory, so a package that is not here would quietly
+            # disappear from the repository. That is why a download that fails
+            # stops the run instead of being shrugged off: an index built on an
+            # empty directory would drop every package the repository carries.
+            assets=$(gh release view apt --repo "$GITHUB_REPOSITORY" --json assets --jq '.assets | length')
+            if [ "${assets:-0}" -gt 0 ]; then
+              gh release download apt --repo "$GITHUB_REPOSITORY" --dir repo --clobber
+              echo "downloaded the published repository, $assets asset(s):"
+              ls -l repo
+            else
+              echo "the release exists and holds no asset yet"
+            fi
+          else
+            echo "no release called apt yet; this run creates it"
+          fi
+
+      - name: sign it and rebuild the index
+        env:
+          ZIENT_APT_SIGNING_KEY: ${{ secrets.ZIENT_APT_SIGNING_KEY }}
+          ZIENT_APT_SIGNING_KEY_PASSPHRASE: ${{ secrets.ZIENT_APT_SIGNING_KEY_PASSPHRASE }}
+        run: |
+          set -eu
+          if [ -z "${ZIENT_APT_SIGNING_KEY:-}" ]; then
+            echo "::error title=apt-repo::no signing key in ZIENT_APT_SIGNING_KEY, so nothing was published"
+            echo "An unsigned repository is not a repository. Add the secret; zient/apt/README.md says which one and what it holds."
+            exit 1
+          fi
+
+          # A throwaway keyring: the key is imported, used, and gone with the
+          # runner. It is never written into the tree and never echoed.
+          install -d -m 700 "$RUNNER_TEMP/gnupg"
+          export GNUPGHOME="$RUNNER_TEMP/gnupg"
+
+          # The secret may hold the armored key, or the same key base64-encoded
+          # on a single line, because a one-line value is what survives every
+          # field and every transport a secret has to pass through. Both import
+          # the same; neither is ever echoed.
+          key=$ZIENT_APT_SIGNING_KEY
+          case "$key" in
+            *"BEGIN PGP PRIVATE KEY"*) : ;;
+            *)
+              decoded=$(printf '%s' "$key" | base64 -d 2>/dev/null) || true
+              case "$decoded" in
+                *"BEGIN PGP PRIVATE KEY"*) key=$decoded ;;
+                *) echo "::error title=apt-repo::ZIENT_APT_SIGNING_KEY holds neither an armored private key nor its base64"; exit 1 ;;
+              esac
+              ;;
+          esac
+          printf '%s\n' "$key" | gpg --batch --import
+
+          # The key that signs has to be the key the repository's users trust.
+          # If a different key reached the secret, the publish stops here rather
+          # than shipping a repository nobody's apt will accept.
+          want=$(tr -d '[:space:]' < zient/apt/fingerprint.txt)
+          got=$(gpg --with-colons --list-secret-keys | awk -F: '/^fpr:/{print $10; exit}')
+          if [ "$got" != "$want" ]; then
+            echo "::error title=apt-repo::the signing key is not the key this repository publishes"
+            echo "committed fingerprint: $want"
+            echo "fingerprint in the secret: ${got:-none}"
+            exit 1
+          fi
+          echo "signing with $want, the fingerprint committed at zient/apt/fingerprint.txt"
+
+          args=(--repo repo --sign-with "$want"
+                --commit "${{ steps.source.outputs.commit }}"
+                --run "${{ github.run_id }}"
+                --upload-order "$RUNNER_TEMP/upload-order.txt"
+                --delete-list "$RUNNER_TEMP/delete.txt")
+          while IFS= read -r deb; do args+=(--deb "$deb"); done \
+            < <(find artifacts -type f -name '*.deb' 2>/dev/null | sort)
+          bash zient/apt/publish.sh "${args[@]}"
+
+      - name: publish it
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -eu
+          if ! gh release view apt --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1; then
+            gh release create apt --repo "$GITHUB_REPOSITORY" \
+              --title "Zient package repository" \
+              --notes "The apt repository Zient's image installs from and updates from. Not a product release: the assets here are the packages and the signed index. Do not delete this release or its tag; \`apt\` is the address the image is configured to use."
+          fi
+          # In the order publish.sh wrote: packages first, then the index, then
+          # the signature. A client that reads a new index before its package is
+          # there gets a hash mismatch; the other order costs nothing.
+          while read -r path; do
+            [ -n "$path" ] || continue
+            [ -f "$path" ] || { echo "::warning title=apt-repo::$path was in the upload order and is not there"; continue; }
+            gh release upload apt "$path" --clobber --repo "$GITHUB_REPOSITORY"
+          done < "$RUNNER_TEMP/upload-order.txt"
+          if [ -s "$RUNNER_TEMP/delete.txt" ]; then
+            while read -r name; do
+              [ -n "$name" ] || continue
+              gh release delete-asset apt "$name" --yes --repo "$GITHUB_REPOSITORY" || true
+            done < "$RUNNER_TEMP/delete.txt"
+          fi
+          echo "published to $ZIENT_APT_URL"
+
+      - name: what the repository now holds
+        id: contents
+        run: |
+          set -eu
+          names=$(awk -F': ' '/^Package: /{print $2}' repo/Packages | sort -u | tr '\n' ' ' | sed 's/ *$//')
+          echo "names=$names" >> "$GITHUB_OUTPUT"
+          {
+            echo "### Zient package repository"
+            echo ""
+            echo "- address: \`$ZIENT_APT_URL\`"
+            echo "- source commit: \`${{ steps.source.outputs.commit }}\`"
+            echo "- signing key: \`$(cat zient/apt/fingerprint.txt)\`"
+            echo ""
+            if [ -z "$names" ]; then
+              echo "The repository is valid and signed and holds no package yet."
+            else
+              echo "| package | version | architecture | sha256, first 16 |"
+              echo "| --- | --- | --- | --- |"
+              awk -v RS='' -F'\n' '{
+                p=""; v=""; a=""; s=""
+                for (i = 1; i <= NF; i++) {
+                  if ($i ~ /^Package: /) p = substr($i, 10)
+                  else if ($i ~ /^Version: /) v = substr($i, 10)
+                  else if ($i ~ /^Architecture: /) a = substr($i, 15)
+                  else if ($i ~ /^SHA256: /) s = substr($i, 9)
+                }
+                printf "| %s | %s | %s | `%s` |\n", p, v, a, substr(s, 1, 16)
+              }' repo/Packages
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
+
+  verify:
+    # A separate machine with nothing installed on it, because the question is
+    # not "does the index look right" but "can a stranger install this".
+    needs: publish
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+          fetch-depth: 1
+
+      - name: trust the published key, and nothing else
+        run: |
+          set -eu
+          sudo install -m 644 zient/apt/zient-archive.gpg /etc/apt/trusted.gpg.d/zient-archive.gpg
+          printf 'Types: deb\nURIs: %s\nSuites: ./\nComponents: \nSigned-By: /etc/apt/trusted.gpg.d/zient-archive.gpg\n' \
+            "$ZIENT_APT_URL" | sudo tee /etc/apt/sources.list.d/zient.sources > /dev/null
+          cat /etc/apt/sources.list.d/zient.sources
+
+      - name: apt reads it, and its signature verifies
+        run: |
+          set -eu
+          # This is the real signature check: apt refuses an InRelease it cannot
+          # verify against the key in Signed-By, and exits non-zero.
+          sudo apt-get update
+          echo "the index downloaded and its signature verified"
+
+      - name: install what a user would get
+        run: |
+          set -eu
+          names="${{ needs.publish.outputs.names }}"
+          if [ -z "$names" ]; then
+            echo "the repository holds no package yet, so there is nothing to install"
+            exit 0
+          fi
+          mkdir -p /tmp/published
+          for name in $names; do
+            ( cd /tmp/published && apt-get download "$name" )
+            deb=$(ls /tmp/published/${name}_*.deb | head -1)
+            echo "::group::installing $deb, downloaded from the published URL"
+            sudo bash zient/apt/gate.sh --deb "$deb"
+            echo "::endgroup::"
+          done
