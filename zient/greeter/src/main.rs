@@ -268,7 +268,18 @@ impl cosmic::Application for App {
             .width(Length::Fill)
             .height(Length::Fill);
 
-        cosmic::iced::widget::stack![wall, screen].into()
+        // A block of colour in the corner, for one run only: if the frame shows
+        // it, the window is drawing and anything missing is layout; if the frame
+        // does not, the window is not drawing at all and the layout is innocent.
+        let mark = widget::container(widget::space::horizontal())
+            .width(Length::Fixed(160.0))
+            .height(Length::Fixed(160.0))
+            .style(|_theme| cosmic::iced::widget::container::Style {
+                background: Some(cosmic::iced::Color::from_rgb(0.85, 0.10, 0.10).into()),
+                ..Default::default()
+            });
+
+        cosmic::iced::widget::stack![wall, screen, mark].into()
     }
 }
 

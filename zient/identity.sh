@@ -154,7 +154,7 @@ if [ -n "${2:-}" ] && [ -d "$2" ] && [ -x "$CHROOT/usr/bin/dracut" ] && [ -x "$C
     mountpoint -q "$CHROOT/$dir" || mount --bind "/$dir" "$CHROOT/$dir" 2>/dev/null || true
   done
   chroot "$CHROOT" /bin/bash -c \
-    'dracut -v --no-hostonly --regenerate-all --force --add "bash dmsquash-live pop-installer" --filesystem "ext4 isofs squashfs vfat"' \
+    'dracut -v --no-hostonly --regenerate-all --force --add "bash dmsquash-live pop-installer" --filesystem "ext4 isofs squashfs vfat" --add-drivers "virtio_gpu bochs"' \
     > /tmp/zient-dracut.log 2>&1 || printf 'identity: dracut returned non-zero; the medium keeps their initramfs\n'
   for dir in proc sys dev; do
     mountpoint -q "$CHROOT/$dir" && umount "$CHROOT/$dir" || true
