@@ -37,14 +37,53 @@ const INERT: &[&str] = &[
     "avatar: a fixed picture, not the account's",
 ];
 
-fn main() -> cosmic::iced::Result {
-    for line in INERT {
-        eprintln!("zient-greeter: inert: {line}");
+/// Say it out loud, on the one channel that survives a broken session: the
+/// serial line. A screen that fails on the machine has nowhere else to speak.
+fn say(message: &str) {
+    use std::io::Write;
+    eprintln!("zient-greeter: {message}");
+    if let Ok(mut port) = std::fs::OpenOptions::new().write(true).open("/dev/ttyS0") {
+        let _ = writeln!(port, "zient-greeter: {message}");
     }
-    let settings = Settings::default()
+}
+
+fn settings() -> Settings {
+    Settings::default()
         .size(Size::new(1280.0, 800.0))
-        .client_decorations(false);
-    cosmic::app::run::<App>(settings, ())
+        .client_decorations(false)
+}
+
+fn main() -> cosmic::iced::Result {
+    std::panic::set_hook(Box::new(|info| {
+        say(&format!("panicked: {info}"));
+    }));
+    say(&format!(
+        "starting, app id {APP_ID}, wayland display {:?}, seat {:?}",
+        std::env::var("WAYLAND_DISPLAY"),
+        std::env::var("XDG_SESSION_TYPE")
+    ));
+    for line in INERT {
+        say(&format!("inert: {line}"));
+    }
+    // The session that starts this program starts a compositor beside it, and
+    // which of the two wins the race is not ours to know. So it waits.
+    let mut attempt = 0;
+    loop {
+        attempt += 1;
+        match cosmic::app::run::<App>(settings(), ()) {
+            Ok(()) => {
+                say("the screen exited cleanly");
+                return Ok(());
+            }
+            Err(error) => {
+                say(&format!("attempt {attempt} failed: {error}"));
+                if attempt >= 20 {
+                    return Err(error);
+                }
+                std::thread::sleep(std::time::Duration::from_millis(500));
+            }
+        }
+    }
 }
 
 /// The account this screen is for, read from the system and not typed in.
