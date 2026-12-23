@@ -301,7 +301,11 @@ jobs:
           sleep 3
           if [ -s work/qemu-std.pid ] && kill -0 "$(cat work/qemu-std.pid)" 2>/dev/null; then
             previous=0
-            for wait in 120 180 240 300; do
+            # Run 28 on std: console at 120s, black at 180s, already the
+            # wallpaper at 240s. The window where a splash could be is between
+            # 120 and 240, and three frames were not enough to see it. Every 15
+            # seconds from 90 to 240 now, plus 300 for the session.
+            for wait in 90 105 120 135 150 165 180 195 210 225 240 300; do
               sleep $((wait - previous)); previous=$wait
               python3 zient/ci/screendump.py --socket work/qmp-std.sock --out "work/frame-std-${wait}s.ppm" || true
               python3 zient/ci/frame_is_desktop.py "work/frame-std-${wait}s.ppm" 2>/dev/null \
