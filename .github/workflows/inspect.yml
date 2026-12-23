@@ -201,6 +201,17 @@ jobs:
               echo "== ${k#/mnt/ziso} ($(stat -c%s "$k") bytes)"
               sudo sbverify --list "$k" 2>&1 | head -14
             done
+            echo "## the kernel the image installs, and whether it is signed"
+            ls /mnt/zroot/boot/ 2>/dev/null | head -20
+            for k in /mnt/zroot/boot/vmlinuz-*; do
+              [ -f "$k" ] || continue
+              echo "== ${k#/mnt/zroot} ($(stat -c%s "$k") bytes)"
+              sudo sbverify --list "$k" 2>&1 | head -8
+            done
+            echo "-- the kernel packages installed in the image"
+            awk '/^Package: /{p=$2} /^Status: install ok installed/{print p}' /mnt/zroot/var/lib/dpkg/status 2>/dev/null | grep -E '^linux-(image|signed|modules)' | head -10
+            echo "-- any signed EFI kernel on the medium"
+            sudo find /mnt/ziso /mnt/zroot/boot -maxdepth 3 \( -name '*.efi.signed' -o -name 'vmlinuz*.efi' -o -name 'vmlinuz*.sig' \) 2>/dev/null | head -8
             echo "## the packages that put them there"
             for package in shim-signed shim grub-efi-amd64-signed mokutil; do
               version=$(awk -v p="$package" '$0 == "Package: " p {found=1} found && /^Version: /{print $2; exit}' /mnt/zroot/var/lib/dpkg/status 2>/dev/null)
