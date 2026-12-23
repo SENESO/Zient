@@ -19,7 +19,11 @@ permissions:
 jobs:
   iso:
     runs-on: ubuntu-24.04
-    timeout-minutes: 120
+    # Run 20 hit the old 120-minute ceiling: the ISO build is ~40 minutes, the
+    # boot and its fifteen-minute windows are another, and mounting a 3 GB ISO
+    # plus its squashfs to read one config file is slower than it sounds. The
+    # ceiling is raised so a slow night is not mistaken for a broken build.
+    timeout-minutes: 200
     steps:
       - uses: actions/checkout@v4
         with:
