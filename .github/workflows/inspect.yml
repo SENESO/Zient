@@ -210,6 +210,29 @@ jobs:
             ls -l /mnt/ziso/EFI/BOOT/ 2>/dev/null
             sudo find /mnt/zroot/boot/efi /mnt/zroot/usr/lib/shim -maxdepth 2 -name '*.efi*' 2>/dev/null | sed 's|/mnt/zroot||' | head -12
           } >> splash-facts.txt 2>&1 || true
+          {
+            echo "## shim packages in the base's own archive, and who signed each"
+            listing=$(curl -sL "http://apt.pop-os.org/ubuntu/pool/main/s/shim-signed/" 2>/dev/null || true)
+            versions=$(printf '%s' "$listing" | grep -o 'shim-signed_[^"<>]*_amd64\.deb' | sort -u | tail -6)
+            if [ -z "$versions" ]; then
+              echo "the archive listing could not be read"
+            else
+              for deb in $versions; do
+                echo "== $deb"
+                curl -sL -o /tmp/shim.deb "http://apt.pop-os.org/ubuntu/pool/main/s/shim-signed/$deb" || continue
+                rm -rf /tmp/shimx && mkdir -p /tmp/shimx
+                dpkg-deb -x /tmp/shim.deb /tmp/shimx 2>/dev/null || true
+                for f in $(find /tmp/shimx -name 'shimx64*.efi*' 2>/dev/null | head -2); do
+                  echo "-- ${f#/tmp/shimx}"
+                  sudo sbverify --list "$f" 2>&1 | grep -E 'issuer|subject|signature' | head -8
+                  strings "$f" 2>/dev/null | grep -E '^\$Version|shim\.ubuntu' | head -2
+                done
+                rm -f /tmp/shim.deb
+              done
+            fi
+            echo "## is there a 2023 CA anywhere in the archive's shim packages"
+            printf '%s' "$listing" | grep -o 'shim-signed_[^"<>]*\.deb' | sort -u | tail -10
+          } >> splash-facts.txt 2>&1 || true
           sudo umount /mnt/zroot || true
           sudo umount /mnt/ziso || true
           head -150 splash-facts.txt
