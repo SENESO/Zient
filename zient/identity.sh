@@ -1,7 +1,7 @@
 #!/bin/sh
 # Put Zient's identity into a Pop!_OS root filesystem.
 #
-#   zient/identity.sh <chroot>
+#   zient/identity.sh <chroot> [medium-casper-dir]
 #
 # Run on the host, after their build has unpacked the root filesystem and before
 # the image is sealed. Three things and no more, because this is the first pass
@@ -49,6 +49,30 @@ install -Dm644 "$OUT/zient.png" "$CHROOT/usr/share/backgrounds/zient/zient.png"
 install -Dm644 "$OUT/zient-2x.png" "$CHROOT/usr/share/backgrounds/zient/zient-2x.png"
 rm -rf "$OUT"
 
+echo "identity: the live session's name"
+# The login screen draws one string that can be ours: the account's display
+# name, which cosmic-greeter takes from the account itself. On a medium we ship
+# that name is the product's, not the base's - the base leaking onto the one
+# screen every person sees first is exactly what the identity layer is for.
+# Only the display name changes: the login name is what every path, unit and
+# script on the medium depends on, so it stays.
+LIVE_USER=$(awk -F: '$3==1000 {print $1}' "$CHROOT/etc/passwd" | head -1)
+if [ -n "$LIVE_USER" ]; then
+  sed -i "s|^\($LIVE_USER:[^:]*:[^:]*:[^:]*:\)[^:]*:|\1Zient:|" "$CHROOT/etc/passwd"
+  printf 'identity: account %s now shows "%s"\n' "$LIVE_USER" \
+    "$(awk -F: -v u="$LIVE_USER" '$1==u {print $5}' "$CHROOT/etc/passwd")"
+  # AccountsService keeps its own record per account and the greeter reads that
+  # one; a record left from the base would win over passwd.
+  for record in "$CHROOT"/var/lib/AccountsService/users/*; do
+    [ -f "$record" ] || continue
+    sed -i "s|^DisplayName=.*|DisplayName=Zient|" "$record"
+    printf 'identity: %s says %s\n' "$(basename "$record")" \
+      "$(sed -n 's/^DisplayName=//p' "$record")"
+  done
+else
+  printf 'identity: this image has no uid-1000 account, so there is no live account name to set\n'
+fi
+
 echo "identity: the desktop's background"
 # COSMIC keeps its system-wide background in a RON file, one per mode, and the
 # built image carries them at /usr/share/cosmic/com.system76.CosmicBackground*/
@@ -69,6 +93,55 @@ for mode in CosmicBackground CosmicBackground.Dark CosmicBackground.Light; do
     printf 'identity: this image has no %s config, so the wallpaper is installed and not selected\n' "$mode"
   fi
 done
+
+echo "identity: the boot splash"
+# Read out of the stock medium before this was written: the image selects its
+# splash through /etc/alternatives/default.plymouth (it points at pop-basic) and
+# ships /etc/plymouth/plymouthd.conf with nothing set. Our theme uses the same
+# two-step module theirs does, so it is a format the image already runs.
+SPLASH=$(mktemp -d)
+python3 "$HERE/splash.py" --out "$SPLASH"
+install -Dm644 "$HERE/splash/zient.plymouth" "$CHROOT/usr/share/plymouth/themes/zient/zient.plymouth"
+install -Dm644 "$SPLASH/header-image.png" "$CHROOT/usr/share/plymouth/themes/zient/header-image.png"
+rm -rf "$SPLASH"
+mkdir -p "$CHROOT/etc/plymouth"
+cat > "$CHROOT/etc/plymouth/plymouthd.conf" <<'PLYMOUTH'
+[Daemon]
+Theme=zient
+ShowDelay=0
+PLYMOUTH
+ln -sfn /usr/share/plymouth/themes/zient/zient.plymouth "$CHROOT/etc/alternatives/default.plymouth"
+printf 'identity: splash theme %s, alternatives -> %s\n' \
+  "$(sed -n 's/^Theme=//p' "$CHROOT/etc/plymouth/plymouthd.conf")" \
+  "$(readlink "$CHROOT/etc/alternatives/default.plymouth")"
+
+# The splash a person sees is drawn from the initramfs. Their build makes that
+# initramfs (mk/chroot.mk) and copies it onto the medium (mk/iso.mk) before this
+# hook runs, so the theme has to be put into it again here, or the first seconds
+# of the boot are still theirs. Only the medium's copy is replaced, and only
+# after the new one is checked to carry our theme inside it.
+if [ -n "${2:-}" ] && [ -d "$2" ] && [ -x "$CHROOT/usr/bin/dracut" ] && [ -x "$CHROOT/usr/bin/lsinitrd" ]; then
+  for dir in proc sys dev; do
+    mountpoint -q "$CHROOT/$dir" || mount --bind "/$dir" "$CHROOT/$dir" 2>/dev/null || true
+  done
+  chroot "$CHROOT" /bin/bash -c \
+    'dracut --force --no-hostonly --add "bash dmsquash-live pop-installer" --filesystem "ext4 isofs squashfs vfat" /tmp/zient-initrd.img' \
+    || printf 'identity: dracut returned non-zero; the medium keeps their initramfs\n'
+  for dir in proc sys dev; do
+    mountpoint -q "$CHROOT/$dir" && umount "$CHROOT/$dir" || true
+  done
+  if [ -s "$CHROOT/tmp/zient-initrd.img" ] \
+     && chroot "$CHROOT" /bin/bash -c 'lsinitrd /tmp/zient-initrd.img 2>/dev/null | grep -q "plymouth/themes/zient/zient.plymouth"'; then
+    cp "$CHROOT/tmp/zient-initrd.img" "$2/initrd.gz"
+    printf 'identity: the medium carries our initramfs, %s bytes, with the zient theme inside\n' \
+      "$(stat -c%s "$2/initrd.gz")"
+  else
+    printf 'identity: the new initramfs is missing or does not carry the zient theme, so the medium keeps theirs\n'
+  fi
+  rm -f "$CHROOT/tmp/zient-initrd.img"
+else
+  printf 'identity: no medium directory or no dracut/lsinitrd, so the initramfs keeps their splash\n'
+fi
 
 # The evidence, printed so a build log says what the image carries rather than
 # what it meant to carry.

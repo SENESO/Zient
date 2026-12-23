@@ -39,7 +39,7 @@ $(BUILD)/iso_casper.tag: $(BUILD)/live $(BUILD)/chroot.tag $(BUILD)/live.tag $(B
 	# moment before it is sealed, so nothing their package set does afterwards
 	# can overwrite it. This is the one line in their tree that is ours; what it
 	# runs lives in zient/.
-	sudo sh zient/identity.sh "$(BUILD)/live"
+	sudo sh zient/identity.sh "$(BUILD)/live" "$(BUILD)/iso/$(CASPER_PATH)"
 
 	# Rebuild filesystem image
 	sudo mksquashfs "$(BUILD)/live" \

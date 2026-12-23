@@ -162,6 +162,8 @@ jobs:
             ls -l build/pop-os/26.04/amd64/*.iso 2>&1 || true
             echo "## error lines in build.log"
             grep -n -i -E 'error|failed|no rule|killed|terminated' build.log | tail -25 || true
+            echo "## what the identity hook said it did"
+            grep -n '^identity:' build.log | tail -40 || true
             echo "## the last 20 lines of build.log"
             tail -20 build.log || true
           } > build-status.txt
@@ -220,8 +222,12 @@ jobs:
           # own words are published beside them.
           : > work/frame-notes.txt
           best=0
-          for wait in 300 600 900; do
-            sleep 300
+          previous=0
+          # 15s and 30s are the splash: the first seconds of the boot, where a
+          # person sees the theme and not a desktop. The rest are the session.
+          for wait in 15 30 300 600 900; do
+            sleep $((wait - previous))
+            previous=$wait
             python3 zient/ci/screendump.py --socket work/qmp.sock --out "work/frame-${wait}s.ppm" || true
             verdict=$(python3 zient/ci/frame_is_desktop.py "work/frame-${wait}s.ppm" 2>/dev/null || echo "not-yet (no frame)")
             printf '%ss: %s\n' "$wait" "$verdict" >> work/frame-notes.txt
@@ -354,6 +360,11 @@ jobs:
             done
             echo "## the mark we install"
             ls -l /mnt/zroot/usr/share/pixmaps/zient-mark.svg 2>&1
+            echo "## our splash, as the image carries it"
+            ls -l /mnt/zroot/usr/share/plymouth/themes/zient 2>&1
+            cat /mnt/zroot/etc/plymouth/plymouthd.conf 2>&1
+            ls -l /mnt/zroot/etc/alternatives/default.plymouth 2>&1
+            readlink -f /mnt/zroot/etc/alternatives/default.plymouth 2>&1
             echo "## plymouth themes, for the boot splash later"
             ls -la /mnt/zroot/usr/share/plymouth/themes 2>&1 | head -20
             cat /mnt/zroot/etc/plymouth/plymouthd.conf 2>&1 | head -10
