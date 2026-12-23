@@ -26,6 +26,7 @@ jobs:
           set -eu
           sudo apt-get update -qq
           sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -qq squashfs-tools initramfs-tools zstd cpio jq
+          printf 'inspect run %s on %s\n' "${{ github.run_number }}" "${{ github.sha }}" > splash-facts.txt
           url=$(curl -s https://api.pop-os.org/builds/26.04/generic | jq -r .url)
           echo "the stock medium is $url"
           curl -sL -o /tmp/stock.iso "$url"
@@ -138,6 +139,26 @@ jobs:
             done
             sudo rm -rf "$work" || true
           fi
+          {
+            echo "## the icon theme the image installs"
+            ls /mnt/zroot/usr/share/icons 2>/dev/null
+            echo "-- the default icon theme, from the schema the desktop reads"
+            grep -h -o '<default>[^<]*</default>' /mnt/zroot/usr/share/glib-2.0/schemas/org.gnome.desktop.interface.gschema.xml 2>/dev/null | head -3
+            grep -rh 'icon-theme' /mnt/zroot/usr/share/glib-2.0/schemas/*.override /mnt/zroot/etc/xdg 2>/dev/null | head -5
+            echo "-- what cosmic's own panel and applets ship for status"
+            find /mnt/zroot/usr/share/icons /mnt/zroot/usr/lib -maxdepth 5 -name 'cosmic*' -o -maxdepth 5 -name 'pop*' 2>/dev/null | head -12
+            echo "## the exact glyphs for the corner row"
+            for name in battery network-wireless wireless system-shutdown system-reboot input-keyboard keyboard; do
+              echo "-- $name"
+              find /mnt/zroot/usr/share/icons -name "*${name}*" 2>/dev/null | sed 's|/mnt/zroot||' | head -8
+            done
+            echo "-- the icon names the panel's own status applets ask for"
+            for binary in /mnt/zroot/usr/bin/cosmic-panel /mnt/zroot/usr/bin/cosmic-applets /mnt/zroot/usr/bin/cosmic-applet-*; do
+              [ -f "$binary" ] || continue
+              echo "== ${binary#/mnt/zroot}"
+              strings "$binary" 2>/dev/null | grep -E '^(battery|network|audio|power|input-|keyboard)' | sort -u | head -12
+            done
+          } >> splash-facts.txt 2>&1 || true
           sudo umount /mnt/zroot || true
           sudo umount /mnt/ziso || true
           head -150 splash-facts.txt
