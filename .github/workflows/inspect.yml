@@ -67,6 +67,15 @@ jobs:
             awk '/^Package: /{p=$2} /^Status: install ok installed/{print p}' /mnt/zroot/var/lib/dpkg/status 2>/dev/null | grep -i plymouth | sort
             echo "## the initramfs on the medium"
             ls -l /mnt/ziso/casper/initrd* 2>&1 || true
+            echo "## is the disk encrypted by default"
+            ls /mnt/zroot/usr/share/glib-2.0/schemas/ 2>/dev/null | grep -i -E 'installer|distinst' | head -5
+            for schema in $(ls /mnt/zroot/usr/share/glib-2.0/schemas/*.gschema.xml 2>/dev/null | grep -i -E 'installer|distinst' | head -3); do
+              echo "-- ${schema#/mnt/zroot}"
+              grep -n -A4 -i -E 'encrypt|luks' "$schema" | head -40
+            done
+            echo "## what distinst and the installer say about encryption"
+            strings /mnt/zroot/usr/bin/com.system76.Distinst 2>/dev/null | grep -i -E 'encrypt|luks' | sort -u | head -15
+            grep -rn -i -E 'encrypt|luks' /mnt/zroot/usr/share/doc/distinst* 2>/dev/null | head -5
             echo "## what the image already ships that can decode video"
             awk '/^Package: /{p=$2} /^Status: install ok installed/{print p}' /mnt/zroot/var/lib/dpkg/status 2>/dev/null \
               | grep -i -E 'gstreamer|gst-|ffmpeg|libavcodec|libavformat|vlc|mpv|pipewire|libva|vainfo|intel-media' | sort | head -40
