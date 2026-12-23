@@ -139,21 +139,35 @@ jobs:
         run: |
           # The login screen is a libcosmic program, so it is built with the
           # same toolkit the desktop is built with, from the same revision the
-          # image's own greeter locks. This is the expensive step of the run:
-          # the toolkit compiles cold here, roughly half an hour.
-          set -euo pipefail
-          sudo apt-get install -y -qq pkg-config libxkbcommon-dev libwayland-dev \
-            libudev-dev libfontconfig-dev libfreetype-dev libexpat1-dev libgbm-dev \
-            libdrm-dev libegl-dev libgl1-mesa-dev libvulkan-dev wayland-protocols \
-            libssl-dev libdbus-1-dev
-          curl -sSf https://sh.rustup.rs -o /tmp/rustup.sh
-          sh /tmp/rustup.sh -y --profile minimal --default-toolchain stable
-          . "$HOME/.cargo/env"
-          rustc --version
-          cargo build --release --manifest-path zient/greeter/Cargo.toml 2>&1 | tail -30
-          test -x zient/greeter/target/release/zient-greeter \
-            || { echo "::error title=build::the screen did not build, so the medium will not carry it"; exit 1; }
-          ls -l zient/greeter/target/release/zient-greeter
+          # image's own greeter locks.
+          #
+          # This step does not fail the run. An ISO without our screen is still
+          # an ISO, and its frames still answer questions about the splash; what
+          # must not happen is a build that says nothing about why the screen is
+          # missing. So the compiler's own words go to screen-build.log and get
+          # published with everything else.
+          set +e
+          {
+            echo "## the screen, as this build machine sees it"
+            df -h / | tail -1
+            sudo apt-get install -y -qq pkg-config libxkbcommon-dev libwayland-dev \
+              libudev-dev libfontconfig-dev libfreetype-dev libexpat1-dev libgbm-dev \
+              libdrm-dev libegl-dev libgl1-mesa-dev libvulkan-dev wayland-protocols \
+              libssl-dev libdbus-1-dev 2>&1 | tail -5
+            echo "apt exited $?"
+            curl -sSf https://sh.rustup.rs -o /tmp/rustup.sh && sh /tmp/rustup.sh -y --profile minimal --default-toolchain stable 2>&1 | tail -5
+            . "$HOME/.cargo/env"
+            rustc --version || true
+            cargo build --release --manifest-path zient/greeter/Cargo.toml 2>&1 | tail -60
+            echo "cargo exited $?"
+            df -h / | tail -1
+          } > screen-build.log 2>&1
+          cat screen-build.log
+          if [ -x zient/greeter/target/release/zient-greeter ]; then
+            echo "the screen built, $(stat -c%s zient/greeter/target/release/zient-greeter) bytes"
+          else
+            echo "::warning title=screen::the screen did not build; the compiler's words are in screen-build.log"
+          fi
 
       - name: build it with their Makefile
         run: |
@@ -599,7 +613,8 @@ jobs:
           tail -200 "$GITHUB_WORKSPACE/build.log" > build-tail.txt 2>/dev/null || echo "(no build.log)" > build-tail.txt
           cp "$GITHUB_WORKSPACE/apt-diagnosis.txt" . 2>/dev/null || true
           cp "$GITHUB_WORKSPACE/cosmic-facts.txt" . 2>/dev/null || true
-          cp "$GITHUB_WORKSPACE/build-status.txt" .
+          cp "$GITHUB_WORKSPACE/screen-build.log" . 2>/dev/null || true
+          cp "$GITHUB_WORKSPACE/build-status.txt" . 2>/dev/null || true
           cp "$GITHUB_WORKSPACE/splash-medium.txt" . 2>/dev/null || true 2>/dev/null || true
           cp "$GITHUB_WORKSPACE/greeter-facts.txt" . 2>/dev/null || true
           cp "$GITHUB_WORKSPACE/apt-proof.txt" . 2>/dev/null || true
