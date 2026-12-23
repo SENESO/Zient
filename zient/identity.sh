@@ -49,29 +49,39 @@ install -Dm644 "$OUT/zient.png" "$CHROOT/usr/share/backgrounds/zient/zient.png"
 install -Dm644 "$OUT/zient-2x.png" "$CHROOT/usr/share/backgrounds/zient/zient-2x.png"
 rm -rf "$OUT"
 
-echo "identity: the live session's name"
-# The login screen draws one string that can be ours: the account's display
-# name, which cosmic-greeter takes from the account itself. On a medium we ship
-# that name is the product's, not the base's - the base leaking onto the one
-# screen every person sees first is exactly what the identity layer is for.
-# Only the display name changes: the login name is what every path, unit and
-# script on the medium depends on, so it stays.
-LIVE_USER=$(awk -F: '$3==1000 {print $1}' "$CHROOT/etc/passwd" | head -1)
-if [ -n "$LIVE_USER" ]; then
-  sed -i "s|^\($LIVE_USER:[^:]*:[^:]*:[^:]*:\)[^:]*:|\1Zient:|" "$CHROOT/etc/passwd"
-  printf 'identity: account %s now shows "%s"\n' "$LIVE_USER" \
-    "$(awk -F: -v u="$LIVE_USER" '$1==u {print $5}' "$CHROOT/etc/passwd")"
-  # AccountsService keeps its own record per account and the greeter reads that
-  # one; a record left from the base would win over passwd.
-  for record in "$CHROOT"/var/lib/AccountsService/users/*; do
-    [ -f "$record" ] || continue
-    sed -i "s|^DisplayName=.*|DisplayName=Zient|" "$record"
-    printf 'identity: %s says %s\n' "$(basename "$record")" \
-      "$(sed -n 's/^DisplayName=//p' "$record")"
-  done
-else
-  printf 'identity: this image has no uid-1000 account, so there is no live account name to set\n'
+echo "identity: the name the live account is made with"
+# The built image has no account to rename: it carries no uid-1000 entry and an
+# empty AccountsService directory, because the live user is created at boot by a
+# dracut hook inside the initramfs. Read out of the stock medium, that hook is
+# /var/lib/dracut/hooks/pre-pivot/90-pop-installer.sh, and the line is
+#     useradd -m -c ${USERNAME} -G adm,sudo,video -s /bin/bash ${USERNAME}
+# so the account's full name is the login name, which is why the login screen
+# said "pop-os". The name is set where that hook is written, before the
+# initramfs is rebuilt. Only the full name changes: the login name stays, because
+# every path, unit and script on the medium depends on it.
+PATCHED=0
+for hook in $(grep -rl 'useradd -m -c' "$CHROOT/usr/lib/dracut" 2>/dev/null || true); do
+  sed -i 's|useradd -m -c ${USERNAME}|useradd -m -c Zient|g; s|useradd -m -c "${USERNAME}"|useradd -m -c "Zient"|g' "$hook"
+  printf 'identity: %s now makes the account as %s\n' "${hook#$CHROOT}" \
+    "$(grep -o 'useradd -m -c [^ ]*' "$hook" | head -1)"
+  PATCHED=1
+done
+if [ "$PATCHED" -eq 0 ]; then
+  printf 'identity: no dracut hook that creates the live account was found; falling back to any account in the image\n'
+  LIVE_USER=$(awk -F: '$3==1000 {print $1}' "$CHROOT/etc/passwd" | head -1)
+  if [ -n "$LIVE_USER" ]; then
+    sed -i "s|^\($LIVE_USER:[^:]*:[^:]*:[^:]*:\)[^:]*:|\1Zient:|" "$CHROOT/etc/passwd"
+    printf 'identity: account %s now shows "%s"\n' "$LIVE_USER" \
+      "$(awk -F: -v u="$LIVE_USER" '$1==u {print $5}' "$CHROOT/etc/passwd")"
+  else
+    printf 'identity: this image has no uid-1000 account either, so the login name is unchanged\n'
+  fi
 fi
+for record in "$CHROOT"/var/lib/AccountsService/users/*; do
+  [ -f "$record" ] || continue
+  sed -i "s|^DisplayName=.*|DisplayName=Zient|" "$record"
+  printf 'identity: %s says %s\n' "$(basename "$record")" "$(sed -n 's/^DisplayName=//p' "$record")"
+done
 
 echo "identity: the desktop's background"
 # COSMIC keeps its system-wide background in a RON file, one per mode, and the

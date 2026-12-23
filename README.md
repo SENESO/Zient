@@ -1,39 +1,50 @@
-# Pop!\_OS ISO production
+# Zient
 
-This repository contains the tools necessary for building Pop!\_OS ISOs.
+Zient is a desktop operating system. It is built on Linux, and it is made to be
+the system you use rather than the system you maintain: it installs, it boots,
+it runs the programs people actually need, and it stays out of the way.
 
-## Requirements
+The goal is simple to say and hard to do. A person should be able to install
+Zient on a laptop and stop thinking about their operating system, the way people
+stop thinking about a good tool. That includes running Windows programs without
+setting anything up first, which is the part most systems make the user's
+problem.
 
-- At least 40 GiB of free disk space (the build process consumes ~34 GiB).
+## What works today
 
-First you need to import the Pop!\_OS ISO signing key:
+This repository builds an installer image from scratch, and that image boots.
 
-```sh
-gpg --recv-keys 204DD8AEC33A7AFF
-```
+- `make` produces a bootable installation image, about 3 GB, on a machine with
+  40 GB free. `BUILDING.md` has the steps.
+- The installer opens on a window titled **Install Zient 26.04 LTS**, and the
+  system it installs calls itself Zient.
+- The live desktop shows Zient's own wallpaper: a wall of carved hieroglyph
+  columns, drawn by code in this repository rather than shipped as a picture.
+- The lock and login screen shows the same wallpaper and the account's name.
 
-Then you need to generate your own GPG key and upload it to a keyserver:
+## What does not work yet
 
-```sh
-gpg --full-gen-key
-gpg --send-keys --keyserver keyserver.ubuntu.com ${YOUR_KEY_ID_HERE}
-```
+Saying what is missing is part of the product, so:
 
-While you are waiting for your key to be uploaded, install the dependencies:
+- The installer's own screens still carry the artwork of the system Zient is
+  built on. The window title is ours; the pictures inside it are not yet.
+- The boot splash is being replaced now; until it is photographed from a real
+  boot, treat it as unfinished.
+- There is no app store, no update server and no Windows-program layer in this
+  tree yet. Those are the next pieces, not shipped pieces.
+- Secure Boot signing is not in this tree yet.
 
-```sh
-./deps.sh
-```
+## How the repository is laid out
 
-## Building
+- `zient/` — everything that is ours. The identity layer: the name, the mark,
+  the wallpaper, the boot splash, and the CI that proves each of them on a frame
+  from a built image. Its own `README.md` explains the decisions inside it.
+- `config/`, `data/`, `mk/`, `scripts/`, `Makefile` — the build system that
+  assembles the image: packages, boot menus, the live filesystem, the ISO.
+- `BUILDING.md` — how to build the image and boot it.
+- `LICENSE.md` — the licence this repository is under.
 
-The build is controlled by the Makefile. The following commands can be used:
-- `make` - Build an ISO at `build/17.10/pop-os.iso`
-- `make qemu_bios` - Run the ISO in BIOS mode
-- `make qemu_uefi` - Run the ISO in UEFI mode
-- `make clean` - Remove the build files, keeping the debootstrap
-- `make distclean` - Remove the debootstrap and other build files
+## Building it
 
-The configuration can be changed in `mk/config.mk`.
-
-To rebuild the ISO when you have made changes, you can use `make clean && make`
+See [`BUILDING.md`](BUILDING.md). It is a separate file on purpose: this page is
+about what Zient is, not about make targets.
