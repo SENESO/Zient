@@ -541,6 +541,9 @@ jobs:
           cp "$GITHUB_WORKSPACE"/work/qemu-line.txt frames/ 2>/dev/null || true
           (cd "$GITHUB_WORKSPACE" && find build -name '*.iso' -type f -printf '%p %s bytes\n' 2>/dev/null) > iso.txt || true
           (cd "$GITHUB_WORKSPACE" && df -BG --output=avail / | tail -1) > disk-after.txt || true
+          # Which run and which commit published this, in the branch itself: three
+          # runs were in flight at once today and the branch only shows the last.
+          printf 'run %s\ncommit %s\n' "${{ github.run_number }}" "$GITHUB_SHA" > run.txt
           git add -A
           git -c user.name=zient-ci -c user.email=ci@zient commit -q -m "build run ${{ github.run_number }}"
           git push -q --force "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" "HEAD:ci-build"

@@ -98,47 +98,6 @@ jobs:
           sudo umount /mnt/ziso || true
           head -150 splash-facts.txt
 
-      - name: boot the stock medium in the same machine and photograph the first minutes
-        if: always()
-        run: |
-          set -eu
-          # Run 25's frames showed a systemd text console at 120s on OUR medium,
-          # which is not a splash. The question is whether that is the stock
-          # medium's behaviour in this machine or something our rebuilt initramfs
-          # broke, so the stock medium is booted here in the same qemu line and
-          # photographed at the same moments.
-          sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -qq qemu-system-x86 ovmf
-          code=$(ls /usr/share/OVMF/OVMF_CODE_4M.fd 2>/dev/null || ls /usr/share/OVMF/OVMF_CODE.fd)
-          mkdir -p work
-          qemu_cmd="qemu-system-x86_64 -machine q35 -accel tcg -cpu max -smp 2 -m 4096 \
-            -display none -device qemu-xhci,id=xhci -device usb-tablet,bus=xhci.0 \
-            -vga none -device virtio-gpu-pci \
-            -drive if=pflash,format=raw,readonly=on,file=$code \
-            -drive file=/tmp/stock.iso,media=cdrom,if=none,id=cd0 -device ide-cd,drive=cd0,bus=ide.0 \
-            -qmp unix:work/qmp.sock,server=on,wait=off -serial file:work/serial.log -pidfile work/qemu.pid"
-          printf '%s\n' "$qemu_cmd" | tr -s ' ' > work/qemu-line.txt
-          rm -f work/qmp.sock
-          sh -c "$qemu_cmd" > work/qemu.log 2>&1 &
-          sleep 3
-          if [ ! -s work/qemu.pid ] || ! kill -0 "$(cat work/qemu.pid)" 2>/dev/null; then
-            echo "qemu exited before the guest started:"; cat work/qemu.log; exit 1
-          fi
-          : > work/frame-notes.txt
-          previous=0
-          for wait in 60 90 120 150 180 240 300; do
-            sleep $((wait - previous)); previous=$wait
-            python3 zient/ci/screendump.py --socket work/qmp.sock --out "work/frame-${wait}s.ppm" || true
-            python3 zient/ci/frame_is_desktop.py "work/frame-${wait}s.ppm" 2>/dev/null \
-              | sed "s/^/${wait}s: /" >> work/frame-notes.txt || true
-          done
-          kill "$(cat work/qemu.pid)" 2>/dev/null || true
-          sleep 3
-          for ppm in work/frame-*.ppm; do
-            [ -s "$ppm" ] || continue
-            python3 -c 'import sys; from PIL import Image; Image.open(sys.argv[1]).save(sys.argv[1][:-4] + ".png")' "$ppm" || true
-          done
-          cat work/frame-notes.txt
-
       - name: publish it where it can be read without a token
         if: always()
         run: |
@@ -148,10 +107,6 @@ jobs:
           git init -q .
           git checkout -q -b ci-inspect
           cp "$GITHUB_WORKSPACE/splash-facts.txt" . 2>/dev/null || echo "(no splash-facts.txt)" > splash-facts.txt
-          mkdir -p frames
-          cp "$GITHUB_WORKSPACE"/work/frame-*.png frames/ 2>/dev/null || true
-          cp "$GITHUB_WORKSPACE"/work/frame-notes.txt frames/ 2>/dev/null || true
-          cp "$GITHUB_WORKSPACE"/work/qemu-line.txt . 2>/dev/null || true
           git add -A
           git -c user.name=zient-ci -c user.email=ci@zient.os commit -q -m "inspect run ${{ github.run_number }}"
           git push -q --force "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" "HEAD:ci-inspect"
