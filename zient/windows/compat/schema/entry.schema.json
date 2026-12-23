@@ -1,0 +1,95 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://zient.os/schema/windows-compat-entry.json",
+  "title": "Zient Windows compatibility entry",
+  "description": "One program or game, with the runs that prove what it does on Zient. The rating is derived from the runs by check.py; a file whose rating disagrees with its runs is rejected.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "id", "name", "kind", "source", "runtime", "rating", "caveats", "runs"],
+  "properties": {
+    "schema_version": { "const": 1 },
+    "id": {
+      "type": "string",
+      "pattern": "^(steam:[0-9]{1,10}|exe:[0-9a-f]{64})$",
+      "description": "Stable key: a Steam app id, or the sha256 of the installer when the program does not come from Steam."
+    },
+    "name": { "type": "string", "minLength": 1 },
+    "publisher": { "type": "string" },
+    "kind": { "enum": ["program", "game", "installer"] },
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "url"],
+      "properties": {
+        "type": { "enum": ["vendor", "steam", "store", "disc"] },
+        "url": { "type": "string" },
+        "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" }
+      }
+    },
+    "runtime": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["engine", "version"],
+      "properties": {
+        "engine": { "enum": ["wine", "proton"] },
+        "version": { "type": "string", "minLength": 1 },
+        "umu": { "type": "object" }
+      }
+    },
+    "rating": { "enum": ["works", "works-with-caveats", "broken", "unknown"] },
+    "caveats": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "text", "severity"],
+        "properties": {
+          "id": { "type": "string", "minLength": 1 },
+          "text": { "type": "string", "minLength": 1 },
+          "severity": { "enum": ["minor", "major"] }
+        }
+      }
+    },
+    "notes": { "type": "string" },
+    "runs": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "date", "result", "checks", "command", "environment", "evidence", "tester"],
+        "properties": {
+          "id": { "type": "string", "pattern": "^[0-9A-Za-z._-]{4,64}$" },
+          "date": { "type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$" },
+          "result": { "enum": ["pass", "partial", "fail"] },
+          "checks": { "type": "array", "items": { "type": "string" }, "minItems": 1 },
+          "command": { "type": "string", "minLength": 1 },
+          "tester": { "type": "string", "minLength": 1 },
+          "notes": { "type": "string" },
+          "environment": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["zient_commit", "wine_version", "wine_deb_sha256", "session", "gpu", "driver"],
+            "properties": {
+              "zient_commit": { "type": "string", "minLength": 7 },
+              "wine_version": { "type": "string", "minLength": 1 },
+              "wine_deb_sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+              "session": { "enum": ["wayland", "x11"] },
+              "gpu": { "type": "string", "minLength": 1 },
+              "driver": { "type": "string", "minLength": 1 },
+              "kernel": { "type": "string" }
+            }
+          },
+          "evidence": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["log"],
+            "properties": {
+              "log": { "type": "string", "minLength": 1 },
+              "screenshot": { "type": "string", "minLength": 1 }
+            }
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "checks": [
+    { "id": "install", "asks": "the installer runs to the end and the program is on the machine" },
+    { "id": "launch", "asks": "the program starts and reaches its first window" },
+    { "id": "menu", "asks": "the main window or menu is usable" },
+    { "id": "input", "asks": "typing, clicking and shortcuts reach the program" },
+    { "id": "audio", "asks": "sound plays" },
+    { "id": "video", "asks": "3D or video content renders" },
+    { "id": "save", "asks": "a file saves and opens again" },
+    { "id": "multiplayer", "asks": "an online session connects" },
+    { "id": "exit-clean", "asks": "the program closes without leaving a process behind" },
+    { "id": "thirty-minutes", "asks": "the program is still usable after half an hour" }
+  ]
+}

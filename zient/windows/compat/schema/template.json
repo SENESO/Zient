@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "id": "exe:0000000000000000000000000000000000000000000000000000000000000000",
+  "name": "",
+  "publisher": "",
+  "kind": "program",
+  "source": { "type": "vendor", "url": "", "sha256": "0000000000000000000000000000000000000000000000000000000000000000" },
+  "runtime": { "engine": "wine", "version": "11.0" },
+  "rating": "unknown",
+  "caveats": [],
+  "runs": []
+}
