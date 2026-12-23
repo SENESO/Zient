@@ -57,7 +57,7 @@ jobs:
           # which is the aarch64 firmware and not on an amd64 image, so that one
           # is attempted and allowed to be absent.
           # python3-pil draws the wallpaper during the build (zient/wallpaper.py).
-          REQUIRED="debootstrap germinate isolinux mtools ovmf qemu-user-static squashfs-tools xorriso zsync grub-pc-bin python3-pil python3-numpy qemu-system-x86 ovmf"
+          REQUIRED="debootstrap germinate isolinux mtools ovmf qemu-user-static squashfs-tools xorriso zsync grub-pc-bin python3-pil python3-numpy cpio qemu-system-x86 ovmf"
           case "$(dpkg --print-architecture)" in
             amd64) REQUIRED="$REQUIRED grub-efi-amd64-signed" ;;
             arm64) REQUIRED="$REQUIRED grub-efi-arm64-signed" ;;
@@ -414,6 +414,20 @@ jobs:
             done
             echo "## the mark we install"
             ls -l /mnt/zroot/usr/share/pixmaps/zient-mark.svg 2>&1
+            echo "## the command line the medium actually boots with"
+            grep -h -n -E 'linux |linuxefi|append ' /mnt/ziso/boot/grub/grub.cfg /mnt/ziso/isolinux/isolinux.cfg 2>/dev/null | head -10
+            echo "## plymouth inside the medium's own initramfs"
+            initrd=$(ls /mnt/ziso/casper/initrd* 2>/dev/null | head -1)
+            if [ -n "$initrd" ]; then
+              case "$initrd" in
+                *.gz) lister='zcat' ;;
+                *.xz) lister='xzcat' ;;
+                *) lister='cat' ;;
+              esac
+              $lister "$initrd" 2>/dev/null | cpio -t 2>/dev/null | grep -E 'plymouth' | head -25 || echo "could not list the initramfs"
+            else
+              echo "no initrd on the medium"
+            fi
             echo "## our splash, as the image carries it"
             ls -l /mnt/zroot/usr/share/plymouth/themes/zient 2>&1
             cat /mnt/zroot/etc/plymouth/plymouthd.conf 2>&1
