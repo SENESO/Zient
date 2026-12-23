@@ -1,0 +1,98 @@
+# Read the stock Pop!_OS 26.04 medium for one thing: how its boot splash is
+# built and selected. No build, no VM - mount the ISO, read its own files.
+#
+# Why it exists: the boot splash is the last piece of the identity layer, and
+# the rule for it is the same as for the wallpaper and the login mark - set it
+# from what the image actually carries, not from a guess about plymouth.
+name: inspect
+
+on:
+  push:
+    branches: [inspect]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  stock:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: the stock medium
+        run: |
+          set -eu
+          sudo apt-get update -qq
+          sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -qq squashfs-tools initramfs-tools zstd cpio jq
+          url=$(curl -s https://api.pop-os.org/builds/26.04/generic | jq -r .url)
+          echo "the stock medium is $url"
+          curl -sL -o /tmp/stock.iso "$url"
+          size=$(stat -c%s /tmp/stock.iso)
+          echo "downloaded $size bytes"
+          [ "$size" -gt 1000000000 ] || { echo "::error title=inspect::the download is not an ISO ($size bytes)"; exit 1; }
+
+      - name: what it says about its boot splash
+        run: |
+          set -eu
+          sudo mkdir -p /mnt/ziso /mnt/zroot
+          sudo mount -o loop,ro /tmp/stock.iso /mnt/ziso
+          squash=$(ls /mnt/ziso/casper/filesystem.squashfs)
+          sudo mount -o loop,ro "$squash" /mnt/zroot
+          {
+            echo "## the theme the image selects"
+            ls -l /mnt/zroot/etc/alternatives/default.plymouth 2>&1 || true
+            readlink -f /mnt/zroot/etc/alternatives/default.plymouth 2>&1 || true
+            echo "## plymouthd.conf as it ships"
+            cat /mnt/zroot/etc/plymouth/plymouthd.conf 2>&1 || true
+            echo "## the themes it carries"
+            ls -la /mnt/zroot/usr/share/plymouth/themes 2>&1 || true
+            echo "## the selected theme, every file"
+            theme=$(readlink -f /mnt/zroot/etc/alternatives/default.plymouth 2>/dev/null || true)
+            dir=$(dirname "$theme" 2>/dev/null || true)
+            ls -la "$dir" 2>&1 || true
+            for f in "$dir"/*.plymouth "$dir"/*.script; do
+              [ -f "$f" ] || continue
+              echo "-- $f"
+              head -100 "$f"
+            done
+            echo "## the image's own plymouth packages"
+            awk '/^Package: /{p=$2} /^Status: install ok installed/{print p}' /mnt/zroot/var/lib/dpkg/status 2>/dev/null | grep -i plymouth | sort
+            echo "## the initramfs on the medium"
+            ls -l /mnt/ziso/casper/initrd* 2>&1 || true
+            echo "## the boot parameters the medium passes"
+            grep -o 'DISTRO_PARAMS[^"]*' /mnt/ziso/isolinux/isolinux.cfg 2>/dev/null | head -3 || true
+          } > splash-facts.txt 2>&1 || true
+          echo "## what the initramfs itself carries for plymouth" >> splash-facts.txt
+          initrd=$(ls /mnt/ziso/casper/initrd* 2>/dev/null | head -1)
+          if [ -n "$initrd" ]; then
+            work=$(mktemp -d)
+            ( cd "$work" && sudo unmkinitramfs "$initrd" . > /dev/null 2>&1 || sudo sh -c "zstd -d -c '$initrd' | cpio -idm" > /dev/null 2>&1 || true )
+            sudo find "$work" -maxdepth 6 -iname '*plymouth*' 2>/dev/null | sed "s|$work||" | sort | head -40 >> splash-facts.txt || true
+            sudo find "$work" -maxdepth 7 -path '*plymouth/themes*' -name '*.plymouth' 2>/dev/null | sed "s|$work||" | sort | head -10 >> splash-facts.txt || true
+            for script in $(sudo find "$work" -maxdepth 8 -path '*plymouth/themes*' -name '*.script' 2>/dev/null | head -2); do
+              echo "-- ${script#$work}" >> splash-facts.txt
+              sudo head -60 "$script" >> splash-facts.txt || true
+            done
+            sudo rm -rf "$work" || true
+          fi
+          sudo umount /mnt/zroot || true
+          sudo umount /mnt/ziso || true
+          head -150 splash-facts.txt
+
+      - name: publish it where it can be read without a token
+        if: always()
+        run: |
+          set -eu
+          work=$(mktemp -d)
+          cd "$work"
+          git init -q .
+          git checkout -q -b ci-inspect
+          cp "$GITHUB_WORKSPACE/splash-facts.txt" . 2>/dev/null || echo "(no splash-facts.txt)" > splash-facts.txt
+          git add -A
+          git -c user.name=zient-ci -c user.email=ci@zient.os commit -q -m "inspect run ${{ github.run_number }}"
+          git push -q --force "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" "HEAD:ci-inspect"
+          git ls-remote --exit-code --heads "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" ci-inspect \
+            || { echo "::error title=inspect::the push reported success and ci-inspect is not on the remote"; exit 1; }
+          echo "published ci-inspect"
