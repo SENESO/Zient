@@ -207,6 +207,36 @@ jobs:
           fi
           printf 'iso=%s bytes=%s\n' "$iso" "$(stat -c%s "$iso")"
 
+      - name: what our own medium carries for the splash
+        if: always()
+        run: |
+          # The medium's boot line already says quiet splash, so the fault is not
+          # there. It is inside the initramfs we rebuilt, or it is not: this says
+          # which, from the medium we just wrote, before anything is booted.
+          set -eu
+          iso=$(ls build/pop-os/26.04/amd64/*.iso 2>/dev/null | head -1)
+          [ -n "$iso" ] || { echo "no ISO to read"; exit 0; }
+          work=$(mktemp -d)
+          sudo mount -o loop,ro "$iso" "$work"
+          {
+            echo "## the medium is $iso"
+            echo "## the boot entries on it"
+            grep -h -E '^\s*(linux|append)' "$work"/boot/grub/grub.cfg "$work"/isolinux/isolinux.cfg 2>/dev/null | sed 's/^\s*//' | head -6
+            initrd=$(ls "$work"/casper*/initrd* 2>/dev/null | head -1)
+            echo "## the initramfs it boots: ${initrd#$work}"
+            if [ -n "$initrd" ]; then
+              echo "-- plymouth and our theme inside it"
+              sudo lsinitrd "$initrd" 2>/dev/null | grep -i -E 'plymouth|zient' | head -40 || true
+              echo "-- the counts"
+              printf 'plymouthd: %s\n' "$(sudo lsinitrd "$initrd" 2>/dev/null | grep -c 'usr/bin/plymouthd' || true)"
+              printf 'plymouth dracut module: %s\n' "$(sudo lsinitrd "$initrd" 2>/dev/null | grep -c 'modules.d/50plymouth' || true)"
+              printf 'zient theme files: %s\n' "$(sudo lsinitrd "$initrd" 2>/dev/null | grep -c 'plymouth/themes/zient' || true)"
+            else
+              echo "no initramfs found under casper*"
+            fi
+          } 2>&1 | tee splash-medium.txt
+          sudo umount "$work" || true
+
       - name: boot our own ISO and photograph it
         if: always()
         run: |
@@ -569,7 +599,8 @@ jobs:
           tail -200 "$GITHUB_WORKSPACE/build.log" > build-tail.txt 2>/dev/null || echo "(no build.log)" > build-tail.txt
           cp "$GITHUB_WORKSPACE/apt-diagnosis.txt" . 2>/dev/null || true
           cp "$GITHUB_WORKSPACE/cosmic-facts.txt" . 2>/dev/null || true
-          cp "$GITHUB_WORKSPACE/build-status.txt" . 2>/dev/null || true
+          cp "$GITHUB_WORKSPACE/build-status.txt" .
+          cp "$GITHUB_WORKSPACE/splash-medium.txt" . 2>/dev/null || true 2>/dev/null || true
           cp "$GITHUB_WORKSPACE/greeter-facts.txt" . 2>/dev/null || true
           cp "$GITHUB_WORKSPACE/apt-proof.txt" . 2>/dev/null || true
           mkdir -p frames
