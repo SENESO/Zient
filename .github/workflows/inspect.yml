@@ -185,6 +185,16 @@ jobs:
               echo "-- the version strings in it"
               strings "$efi" 2>/dev/null | grep -E -i 'shim|1[0-9]\.[0-9]|microsoft|canonical' | sort -u | head -20
             done
+            echo "## where the ESP is on the medium"
+            sudo find /mnt/ziso -maxdepth 4 \( -iname '*.efi' -o -iname '*efi*.img' -o -iname 'BOOTX64*' \) 2>/dev/null | head -10
+            echo "## the shim binary the image carries, and who signed it"
+            for f in /mnt/zroot/usr/lib/shim/shimx64.efi.signed /mnt/zroot/usr/lib/shim/shimx64.efi.dualsigned /mnt/zroot/usr/lib/shim/shimx64.efi.signed.latest; do
+              [ -f "$f" ] || continue
+              echo "== ${f#/mnt/zroot} ($(stat -c%s "$f") bytes)"
+              sudo sbverify --list "$f" 2>&1 | head -30
+              echo "-- its version strings"
+              strings "$f" 2>/dev/null | grep -E -i '^1[0-9]\.[0-9]|shim [0-9]|15\.[0-9]' | sort -u | head -6
+            done
             echo "## the packages that put them there"
             for package in shim-signed shim grub-efi-amd64-signed mokutil; do
               version=$(awk -v p="$package" '$0 == "Package: " p {found=1} found && /^Version: /{print $2; exit}' /mnt/zroot/var/lib/dpkg/status 2>/dev/null)
