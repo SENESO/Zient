@@ -42,7 +42,9 @@ Saying what is missing is part of the product, so:
 - `config/`, `data/`, `mk/`, `scripts/`, `Makefile` — the build system that
   assembles the image: packages, boot menus, the live filesystem, the ISO.
 - `BUILDING.md` — how to build the image and boot it.
-- `LICENSE.md` — the licence this repository is under.
+- `LICENSE` — what is ours and under what terms, and which part of the tree is
+  under which licence. `LICENSE.md` is the licence of the build system itself,
+  and `THIRD-PARTY.md` lists the outside work each asset comes from.
 
 ## Building it
 

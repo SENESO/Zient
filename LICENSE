@@ -1,0 +1,29 @@
+Zient
+
+Copyright (c) 2026 Eslam Ashraf. All rights reserved.
+
+This repository contains three kinds of work, and they are licensed differently.
+Nothing here is relicensed: each part keeps the terms it came with, and this file
+says which part is which.
+
+1. Our own work: all rights reserved.
+
+   Everything under zient/ is ours - the identity hook, the Z mark, the wallpaper
+   and boot-splash generators, the CI helpers, and the notes in that directory.
+   It may not be copied, modified, distributed or used, in whole or in part,
+   without written permission. Any dispute is governed by the laws of the Arab
+   Republic of Egypt.
+
+2. The build system: GNU General Public License, version 3.
+
+   The rest of the repository - config/, data/, mk/, scripts/, Makefile,
+   deps.sh, buildchain.json, buildchain.sh - comes from the system Zient is
+   built on and stays under its own licence, the GNU General Public License
+   version 3. Its text is LICENSE.md, unmodified, and it applies to those files
+   and to distributing a modified copy of them. Removing that licence from those
+   files, or relicensing them, is not permitted by it.
+
+3. Third-party work: its own terms, listed.
+
+   Assets that come from somewhere else keep their own licences. THIRD-PARTY.md
+   lists each one, its licence and where the full text lives.
