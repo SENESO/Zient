@@ -192,6 +192,26 @@ else
   printf 'identity: no medium directory or no dracut/lsinitrd, so the initramfs keeps their splash\n'
 fi
 
+# A temporary probe, and it says so in its own name. The frames show systemd's
+# own status lines, which means "quiet" is not reaching PID 1 even though the
+# medium's entries carry it. Rather than guess why, the machine writes its own
+# command line and what it thinks of plymouth to the serial line at every boot.
+# It comes out once the splash is settled.
+echo "identity: the boot probe"
+install -Dm644 /dev/stdin "$CHROOT/etc/systemd/system/zient-probe.service" <<'UNIT'
+[Unit]
+Description=Zient boot probe, temporary
+After=plymouth-quit-wait.service multi-user.target
+[Service]
+Type=oneshot
+ExecStart=/bin/sh -c 'printf "zient-probe: cmdline: %s\n" "$(cat /proc/cmdline)" > /dev/ttyS0; systemctl --no-pager --lines=0 is-active plymouth-start.service plymouth-quit-wait.service >> /dev/ttyS0 2>&1 || true; printf "zient-probe: quiet in cmdline: %s\n" "$(grep -c quiet /proc/cmdline)" >> /dev/ttyS0'
+[Install]
+WantedBy=multi-user.target
+UNIT
+mkdir -p "$CHROOT/etc/systemd/system/multi-user.target.wants"
+ln -sfn /etc/systemd/system/zient-probe.service "$CHROOT/etc/systemd/system/multi-user.target.wants/zient-probe.service"
+printf 'identity: the probe is %s bytes and enabled\n' "$(stat -c%s "$CHROOT/etc/systemd/system/zient-probe.service")"
+
 # The evidence, printed so a build log says what the image carries rather than
 # what it meant to carry.
 printf 'identity: os-release says %s\n' "$(sed -n 's/^PRETTY_NAME=//p' "$CHROOT/etc/os-release")"
