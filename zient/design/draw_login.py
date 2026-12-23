@@ -46,6 +46,7 @@ TEXT = (239, 236, 230)
 TEXT_SECONDARY = (167, 160, 150)
 TEXT_FAINT = (128, 122, 114)
 GOLD = (216, 166, 87)
+WARNING = (224, 138, 120)
 FIELD_FILL = (18, 15, 12, 190)
 FIELD_BORDER = (255, 255, 255, 31)
 CHIP_FILL = (18, 15, 12, 150)
@@ -57,18 +58,24 @@ def font(name, size):
 
 
 def wall():
-    """The wallpaper, blurred and dimmed: the wall is still there, but it is not
-    competing with a name and a password field for the same pixels. This is what
-    both of the systems he named do, and it is why their login screens read at a
-    glance."""
+    """The wallpaper, sharp. It is our wall and the wall is the reason the screen
+    exists, so it is not blurred: only a little darkening, so the edges of the
+    frame sit down and the centre does the work."""
     image = Image.open(WALL).convert("RGB").resize((WIDTH, HEIGHT), Image.LANCZOS)
-    image = image.filter(ImageFilter.GaussianBlur(13))
-    shade = Image.new("RGB", (WIDTH, HEIGHT), (6, 5, 4))
-    image = Image.blend(image, shade, 0.46)
-    vignette = Image.new("L", (WIDTH, HEIGHT), 0)
-    ImageDraw.Draw(vignette).ellipse([-WIDTH * 0.25, -HEIGHT * 0.35, WIDTH * 1.25, HEIGHT * 1.35], fill=255)
-    vignette = vignette.filter(ImageFilter.GaussianBlur(160))
-    return Image.composite(image, Image.new("RGB", (WIDTH, HEIGHT), (3, 3, 3)), vignette)
+    shade = Image.new("RGB", (WIDTH, HEIGHT), (4, 4, 3))
+    return Image.blend(image, shade, 0.10)
+
+
+def scrim(image):
+    """A local scrim under the person, the name and the field - not a full-screen
+    blur. Enough contrast to read the type, with the wall still legible around
+    it, which is the Windows behaviour he described rather than the Mac one."""
+    height, width = HEIGHT, WIDTH
+    mask = Image.new("L", (width, height), 0)
+    ImageDraw.Draw(mask).ellipse([width / 2 - 320, 90, width / 2 + 320, 620], fill=210)
+    mask = mask.filter(ImageFilter.GaussianBlur(110))
+    dark = Image.new("RGB", (width, height), (8, 7, 6))
+    return Image.composite(dark, image, mask)
 
 
 def centred(draw, text, y, face, fill):
@@ -153,6 +160,54 @@ def field(draw, y, focused=False):
     draw.ellipse([ex - 2, ey - 2, ex + 2, ey + 2], fill=TEXT_FAINT)
 
 
+def question_button(draw, y, open_state=False):
+    """The way to the hint: a question mark beside the field."""
+    x = (WIDTH + COLUMN) // 2 + 12
+    box = [x, y + (FIELD_HEIGHT - 32) / 2, x + 32, y + (FIELD_HEIGHT - 32) / 2 + 32]
+    draw.ellipse(box, fill=CHIP_FILL, outline=GOLD if open_state else CHIP_BORDER, width=1)
+    face = font("Inter-Medium.otf", 16)
+    left, top, right, bottom = draw.textbbox((0, 0), "?", font=face)
+    draw.text((box[0] + (32 - (right - left)) / 2 - left, box[1] + (32 - (bottom - top)) / 2 - top),
+              "?", font=face, fill=TEXT_SECONDARY)
+
+
+def hint_panel(draw, y, hint):
+    x = (WIDTH - COLUMN) // 2
+    box = [x, y, x + COLUMN, y + 88]
+    rounded(draw, box, RADIUS, FIELD_FILL, FIELD_BORDER)
+    draw.text((x + 20, y + 16), "YOUR PASSWORD HINT", font=font("Inter-Medium.otf", 11), fill=TEXT_FAINT)
+    draw.text((x + 20, y + 38), hint, font=font("Inter-Regular.otf", 16), fill=TEXT)
+    draw.text((x + 20, y + 64), "Hide hint", font=font("Inter-Regular.otf", 12), fill=TEXT_SECONDARY)
+
+
+def failure(draw, y, message, offer_reset):
+    centred(draw, message, y, font("Inter-Regular.otf", 13), WARNING)
+    if offer_reset:
+        centred(draw, "Forgot password?", y + 26, font("Inter-Regular.otf", 13), TEXT_SECONDARY)
+
+
+def reset_card(draw, top):
+    """The way back in: what it takes to set a new password."""
+    x = (WIDTH - COLUMN) // 2
+    height = 300
+    box = [x, top, x + COLUMN, top + height]
+    rounded(draw, box, 14, (22, 18, 15, 235), (255, 255, 255, 36))
+    draw.text((x + 24, top + 24), "Reset password", font=font("Inter-SemiBold.otf", 20), fill=TEXT)
+    draw.text((x + 24, top + 56), "To set a new password, prove the account is yours.",
+              font=font("Inter-Regular.otf", 13), fill=TEXT_SECONDARY)
+    rows = ["Use a recovery key", "Ask another administrator"]
+    y = top + 96
+    for row in rows:
+        rounded(draw, [x + 24, y, x + COLUMN - 24, y + 48], RADIUS, (255, 255, 255, 10), (255, 255, 255, 30))
+        draw.text((x + 40, y + 15), row, font=font("Inter-Medium.otf", 15), fill=TEXT)
+        # A chevron, because the row opens something rather than acting here.
+        cx, cy = x + COLUMN - 48, y + 24
+        draw.line([cx - 3, cy - 5, cx + 2, cy], fill=TEXT_SECONDARY, width=1)
+        draw.line([cx + 2, cy, cx - 3, cy + 5], fill=TEXT_SECONDARY, width=1)
+        y += 60
+    draw.text((x + 24, top + height - 40), "Back to sign in", font=font("Inter-Regular.otf", 13), fill=TEXT_SECONDARY)
+
+
 def clock(draw):
     centred(draw, "8:24", CLOCK_TIME_TOP, font("Inter-Medium.otf", 44), TEXT)
     centred(draw, "Wednesday, 23 December", CLOCK_DATE_TOP, font("Inter-Regular.otf", 15), TEXT_SECONDARY)
@@ -165,14 +220,16 @@ def controls(draw, y):
     chip(draw, WIDTH / 2 + GRID / 2, y, glyph=power_glyph)
 
 
-def draw_screen(kind, out):
+def draw_screen(kind, out, treatment="scrim"):
     image = wall()
+    if treatment == "scrim":
+        image = scrim(image)
     layer = Image.new("RGBA", (WIDTH, HEIGHT), (0, 0, 0, 0))
     draw = ImageDraw.Draw(layer)
 
     clock(draw)
 
-    if kind == "picture":
+    if kind in ("picture", "hint", "failed"):
         avatar_picture(image, ((WIDTH - AVATAR) // 2, AVATAR_TOP))
         centred(draw, "Eslam Ashraf", NAME_TOP, font("Inter-SemiBold.otf", 26), TEXT)
     elif kind == "initials":
@@ -182,11 +239,23 @@ def draw_screen(kind, out):
         # No person: no picture, no initials, no name. The session says what it
         # is, in the secondary voice, where a person's name would be.
         centred(draw, "Live session", 336, font("Inter-Regular.otf", 20), TEXT_SECONDARY)
-    else:
+    elif kind != "reset":
         raise SystemExit("unknown kind: %s" % kind)
 
-    field(draw, FIELD_TOP, focused=(kind == "picture"))
-    controls(draw, ROW_TOP)
+    if kind == "hint":
+        field(draw, FIELD_TOP)
+        question_button(draw, FIELD_TOP, open_state=True)
+        hint_panel(draw, FIELD_TOP + FIELD_HEIGHT + 16, "The name of my first school")
+    elif kind == "failed":
+        field(draw, FIELD_TOP, focused=True)
+        failure(draw, FIELD_TOP + FIELD_HEIGHT + 12, "Wrong password. Two attempts left.", False)
+        controls(draw, ROW_TOP + 56)
+    elif kind == "reset":
+        reset_card(draw, 250)
+    else:
+        field(draw, FIELD_TOP, focused=(kind == "picture"))
+        question_button(draw, FIELD_TOP)
+        controls(draw, ROW_TOP)
 
     image = Image.alpha_composite(image.convert("RGBA"), layer).convert("RGB")
     image.save(out)
@@ -199,8 +268,10 @@ def main():
     arguments = parser.parse_args()
     folder = pathlib.Path(arguments.out)
     folder.mkdir(parents=True, exist_ok=True)
-    for kind in ("picture", "initials", "live"):
+    for kind in ("picture", "initials", "live", "hint", "failed", "reset"):
         draw_screen(kind, folder / ("login-%s.png" % kind))
+    # The same screen with nothing between the wall and the type, so he can pick.
+    draw_screen("picture", folder / "login-picture-clear.png", treatment="clear")
 
 
 if __name__ == "__main__":

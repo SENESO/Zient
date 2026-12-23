@@ -33,10 +33,26 @@ Everything below is a multiple of the 8px grid, and nothing is placed by eye.
 | field fill | rgba(18,15,12,190) |
 | field border | rgba(255,255,255,31) |
 
-The wall is behind all three, blurred 13px and dimmed 46% with a vignette. It is
-still our wall and still the same picture as the desktop, but it is not
-competing with a name and a password field for the same pixels. Both of the
-systems he named do this, and it is why their login screens read at a glance.
+The wall is behind all of them, sharp and dimmed 10% - it is our wall and the
+wall is the reason the screen exists. What keeps the type readable is a local
+scrim behind the person, the name and the field, not a full-screen blur: enough
+contrast under the text, with the wall still legible around it. That is the
+Windows behaviour rather than the Mac one, and `login-picture-clear.png` is the
+same screen with no treatment at all so the difference can be judged.
+
+The amount of scrim is a setting, and it follows the system's own transparency
+preference rather than inventing a second one.
+
+## The way back in
+
+Three more stills, because a person locked out needs a route that does not end
+in erasing the machine:
+
+- `login-hint.png` - the question mark beside the field, open, showing the hint
+  the person wrote when they made the account
+- `login-failed.png` - a wrong password, with the attempts left
+- `login-reset.png` - what it takes to set a new password: a recovery key, or
+  another administrator on the same machine
 
 ## What is not here
 
