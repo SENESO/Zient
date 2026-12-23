@@ -10,6 +10,9 @@ on:
     branches: [screen]
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   build:
     runs-on: ubuntu-24.04
@@ -56,6 +59,7 @@ jobs:
           echo "cargo exited $status" >> cargo-log.txt
           if [ "$status" -ne 0 ]; then
             echo "::error title=screen::the screen did not compile, and the log is on ci-screen"
+            exit "$status"
           fi
 
       - name: publish the log, and the binary if there is one
