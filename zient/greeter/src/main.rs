@@ -9,6 +9,8 @@
 //! It does not authenticate anyone yet. What is inert is listed in
 //! `INERT` below, and that list is the work for the next version.
 
+use std::sync::atomic::{AtomicBool, Ordering};
+
 use chrono::Local;
 use cosmic::app::Settings;
 use cosmic::iced::{Alignment, Length, Size, Subscription};
@@ -139,6 +141,8 @@ fn now() -> (String, String) {
     )
 }
 
+static SAID_VIEW: AtomicBool = AtomicBool::new(false);
+
 struct App {
     core: cosmic::Core,
     time: String,
@@ -170,6 +174,7 @@ impl cosmic::Application for App {
     fn init(core: cosmic::Core, _flags: ()) -> (Self, cosmic::Task<cosmic::Action<Message>>) {
         let (time, date) = now();
         let account = account();
+        say("init: the core is built, about to return the app");
         eprintln!("zient-greeter: the account on this screen is {:?}", account.name);
         (
             Self {
@@ -190,6 +195,9 @@ impl cosmic::Application for App {
     fn update(&mut self, message: Message) -> cosmic::Task<cosmic::Action<Message>> {
         match message {
             Message::Tick => {
+                if !SAID_VIEW.swap(true, Ordering::Relaxed) {
+                    say("update: the first tick arrived, so the event loop is running");
+                }
                 let (time, date) = now();
                 self.time = time;
                 self.date = date;
@@ -200,6 +208,7 @@ impl cosmic::Application for App {
     }
 
     fn view(&self) -> Element<'_, Message> {
+        say("view: the first frame is being built");
         // The clock sits at the top, centred exactly: the two empty cells take
         // equal shares of the space, so the middle one lands on the centre line.
         let clock = widget::column![

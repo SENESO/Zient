@@ -238,6 +238,17 @@ else
   printf 'identity: no screen binary in this checkout, so the medium keeps their greeter\n'
 fi
 
+# plymouthd says nothing about why it falls back, so while this is being worked
+# out it is asked to be verbose: a drop-in on its unit, and the probe dumps the
+# debug log it writes. Temporary, like the probe.
+echo "identity: plymouth debug"
+install -Dm644 /dev/stdin "$CHROOT/etc/systemd/system/plymouth-start.service.d/debug.conf" <<'PLYDEBUG'
+[Service]
+ExecStart=
+ExecStart=/usr/sbin/plymouthd --mode=boot --pid-file=/run/plymouth/pid --attach-to-session --debug
+PLYDEBUG
+printf 'identity: plymouthd runs with --debug, log at /var/log/plymouth-debug.log\n'
+
 # A temporary probe, and it says so in its own name. Two things it answers that
 # nothing outside the machine can: what the kernel was actually told, and whether
 # the program that draws our screen ever started. It writes to the serial line,
@@ -280,6 +291,8 @@ journalctl -b --no-pager 2>/dev/null | grep -i plymouth | head -20 | sed 's/^/zi
 say "zient-probe: greeter journal follows"
 journalctl -u cosmic-greeter.service --no-pager -n 15 2>&1 | sed 's/^/zient-probe: /' >> "$port"
 if [ "$1" = "late" ]; then
+  say "zient-probe: plymouth debug follows"
+  tail -25 /var/log/plymouth-debug.log 2>&1 | sed 's/^/zient-probe: /' >> "$port"
   say "zient-probe: late, so what the screen itself said:"
   cat /tmp/zient-greeter.log 2>&1 | sed 's/^/zient-probe: /' >> "$port"
   say "zient-probe: the session's own view: $(systemctl --user --machine=pop-os@.host is-active cosmic-session 2>&1)"
