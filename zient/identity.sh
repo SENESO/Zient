@@ -177,8 +177,9 @@ if [ -n "${2:-}" ] && [ -d "$2" ] && [ -x "$CHROOT/usr/bin/dracut" ] && [ -x "$C
     plymouth=$(count 'plymouthd')
     theme=$(count 'plymouth/themes/zient')
     theirs=$(count 'plymouth/themes/pop-basic')
-    printf 'identity: initrd for %s, %s entries - plymouthd %s, our theme %s, their theme %s\n' \
-      "$kernel" "$lines" "$plymouth" "$theme" "$theirs"
+    drm=$(count 'virtio_gpu')
+    printf 'identity: initrd for %s, %s entries - plymouthd %s, our theme %s, their theme %s, virtio_gpu %s\n' \
+      "$kernel" "$lines" "$plymouth" "$theme" "$theirs" "$drm"
     if [ "$plymouth" -gt 0 ] && [ "$theme" -gt 0 ]; then
       cp "$initrd" "$2/initrd.gz"
       carried="$kernel"
@@ -278,6 +279,12 @@ say "zient-probe: every plymouth line in the journal follows"
 journalctl -b --no-pager 2>/dev/null | grep -i plymouth | head -20 | sed 's/^/zient-probe: /' >> "$port"
 say "zient-probe: greeter journal follows"
 journalctl -u cosmic-greeter.service --no-pager -n 15 2>&1 | sed 's/^/zient-probe: /' >> "$port"
+if [ "$1" = "late" ]; then
+  say "zient-probe: late, so what the screen itself said:"
+  cat /tmp/zient-greeter.log 2>&1 | sed 's/^/zient-probe: /' >> "$port"
+  say "zient-probe: the session's own view: $(systemctl --user --machine=pop-os@.host is-active cosmic-session 2>&1)"
+  say "zient-probe: the autostart file: $(ls -l /etc/xdg/autostart/zient-screen.desktop 2>&1)"
+fi
 PROBE
 install -Dm644 /dev/stdin "$CHROOT/etc/systemd/system/zient-probe.service" <<'UNIT'
 [Unit]
@@ -289,6 +296,25 @@ ExecStart=/usr/local/bin/zient-probe.sh
 [Install]
 WantedBy=multi-user.target
 UNIT
+install -Dm644 /dev/stdin "$CHROOT/etc/systemd/system/zient-probe-late.service" <<'UNITLATE'
+[Unit]
+Description=Zient boot probe, late, temporary
+[Service]
+Type=oneshot
+ExecStart=/usr/local/bin/zient-probe.sh late
+UNITLATE
+install -Dm644 /dev/stdin "$CHROOT/etc/systemd/system/zient-probe-late.timer" <<'TIMER'
+[Unit]
+Description=Zient boot probe, late, temporary
+[Timer]
+OnBootSec=5min
+AccuracySec=10s
+Unit=zient-probe-late.service
+[Install]
+WantedBy=timers.target
+TIMER
+mkdir -p "$CHROOT/etc/systemd/system/timers.target.wants"
+ln -sfn /etc/systemd/system/zient-probe-late.timer "$CHROOT/etc/systemd/system/timers.target.wants/zient-probe-late.timer"
 mkdir -p "$CHROOT/etc/systemd/system/multi-user.target.wants"
 ln -sfn /etc/systemd/system/zient-probe.service "$CHROOT/etc/systemd/system/multi-user.target.wants/zient-probe.service"
 printf 'identity: the probe is %s bytes, enabled, and writes to the serial line\n' \

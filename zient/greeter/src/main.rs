@@ -45,8 +45,14 @@ const INERT: &[&str] = &[
 fn say(message: &str) {
     use std::io::Write;
     eprintln!("zient-greeter: {message}");
-    if let Ok(mut port) = std::fs::OpenOptions::new().write(true).open("/dev/ttyS0") {
-        let _ = writeln!(port, "zient-greeter: {message}");
+    // The serial line is the best channel and the one this program usually
+    // cannot have: it runs as the greeter user, and /dev/ttyS0 belongs to
+    // another group. A file in /tmp is always writable, and a late boot probe
+    // reads it back out to the serial line.
+    for path in ["/dev/ttyS0", "/tmp/zient-greeter.log"] {
+        if let Ok(mut out) = std::fs::OpenOptions::new().create(true).append(true).write(true).open(path) {
+            let _ = writeln!(out, "zient-greeter: {message}");
+        }
     }
 }
 
