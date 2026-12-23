@@ -211,19 +211,27 @@ if [ -x "$HERE/greeter/target/release/zient-greeter" ]; then
   printf 'identity: screen %s bytes, avatar %s bytes\n' \
     "$(stat -c%s "$CHROOT/usr/local/bin/zient-greeter")" \
     "$(stat -c%s "$CHROOT/usr/share/zient/avatar.jpg")"
-  # The live medium logs itself in a few seconds after the greeter starts
-  # (`noprompt` on its boot line), so the login screen is on screen for seconds
-  # and no timed photograph can be relied on to catch it. This marker exists for
-  # that: while it is in the tree, the medium's own entries are rewritten to drop
-  # noprompt, so the greeter stays and can be photographed. Remove the marker and
-  # the medium logs itself in again.
-  if [ -e "$HERE/test/no-autologin" ] && [ -n "${2:-}" ]; then
-    for entry in "$2/../boot/grub/grub.cfg" "$2/../isolinux/isolinux.cfg"; do
-      [ -f "$entry" ] || continue
-      sed -i 's/ noprompt//g' "$entry"
-      printf 'identity: %s no longer logs in by itself (%s noprompt entries left)\n' \
-        "${entry##*/}" "$(grep -c noprompt "$entry" || true)"
-    done
+  # The live medium logs itself in about eight seconds after the greeter starts
+  # (`noprompt` on its boot line), so the greeter is on screen for seconds and no
+  # timed photograph can catch it. Rewriting the medium's boot entries was the
+  # first idea and it does not work: this hook runs before those files are
+  # written, so the edit lands on nothing. So while the marker is in the tree,
+  # the screen also starts in the live session itself - full screen, over the
+  # desktop - which is the same program, drawn by the same toolkit, on the same
+  # machine, and it stays up long enough to photograph. Remove the marker and
+  # only the greeter carries it, which is how it ships.
+  if [ -e "$HERE/test/no-autologin" ]; then
+    install -Dm644 /dev/stdin "$CHROOT/etc/xdg/autostart/zient-screen.desktop" <<'AUTOSTART'
+[Desktop Entry]
+Type=Application
+Name=Zient screen
+Comment=Temporary: the login screen, shown inside the live session so it can be photographed.
+Exec=/usr/local/bin/zient-greeter
+Terminal=false
+NoDisplay=true
+X-GNOME-Autostart-enabled=true
+AUTOSTART
+    printf 'identity: the screen also starts in the live session, for the photograph\n'
   fi
 else
   printf 'identity: no screen binary in this checkout, so the medium keeps their greeter\n'
@@ -262,6 +270,12 @@ say "zient-probe: plymouth version: $(plymouth --version 2>&1)"
 say "zient-probe: our theme files: $(ls /usr/share/plymouth/themes/zient 2>&1 | tr '\n' ' ')"
 say "zient-probe: plymouth journal follows"
 journalctl -b -u plymouth-start.service -u plymouth-quit-wait.service --no-pager -n 20 2>&1 | sed 's/^/zient-probe: /' >> "$port"
+say "zient-probe: /dev/dri: $(ls /dev/dri 2>&1 | tr '\n' ' ')"
+say "zient-probe: /dev/fb: $(ls /dev/fb* 2>&1 | tr '\n' ' ')"
+say "zient-probe: drm modules: $(lsmod 2>/dev/null | grep -i -E 'drm|virtio_gpu|bochs|simpledrm' | awk '{print $1}' | tr '\n' ' ')"
+say "zient-probe: ShowStatus in system.conf: $(grep -i show_status /etc/systemd/system.conf /etc/systemd/system.conf.d/* 2>/dev/null | tr '\n' ' ')"
+say "zient-probe: every plymouth line in the journal follows"
+journalctl -b --no-pager 2>/dev/null | grep -i plymouth | head -20 | sed 's/^/zient-probe: /' >> "$port"
 say "zient-probe: greeter journal follows"
 journalctl -u cosmic-greeter.service --no-pager -n 15 2>&1 | sed 's/^/zient-probe: /' >> "$port"
 PROBE
