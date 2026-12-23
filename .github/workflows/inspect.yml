@@ -174,6 +174,26 @@ jobs:
               strings "$binary" 2>/dev/null | grep -E '^(battery|network|audio|power|input-|keyboard)' | sort -u | head -12
             done
           } >> splash-facts.txt 2>&1 || true
+          {
+            echo "## the shim the medium boots through"
+            sudo apt-get install -y -qq sbsigntool > /dev/null 2>&1 || echo "sbsigntool did not install"
+            for efi in /mnt/ziso/EFI/BOOT/BOOTX64.EFI /mnt/ziso/EFI/BOOT/grubx64.efi /mnt/ziso/EFI/BOOT/mmx64.efi; do
+              [ -f "$efi" ] || continue
+              echo "== ${efi#/mnt/ziso} ($(stat -c%s "$efi") bytes)"
+              echo "-- the signatures on it, and who issued them"
+              sudo sbverify --list "$efi" 2>&1 | head -40
+              echo "-- the version strings in it"
+              strings "$efi" 2>/dev/null | grep -E -i 'shim|1[0-9]\.[0-9]|microsoft|canonical' | sort -u | head -20
+            done
+            echo "## the packages that put them there"
+            for package in shim-signed shim grub-efi-amd64-signed mokutil; do
+              version=$(awk -v p="$package" '$0 == "Package: " p {found=1} found && /^Version: /{print $2; exit}' /mnt/zroot/var/lib/dpkg/status 2>/dev/null)
+              printf '%s: %s\n' "$package" "${version:-not installed}"
+            done
+            echo "## the EFI files the image itself carries"
+            ls -l /mnt/ziso/EFI/BOOT/ 2>/dev/null
+            sudo find /mnt/zroot/boot/efi /mnt/zroot/usr/lib/shim -maxdepth 2 -name '*.efi*' 2>/dev/null | sed 's|/mnt/zroot||' | head -12
+          } >> splash-facts.txt 2>&1 || true
           sudo umount /mnt/zroot || true
           sudo umount /mnt/ziso || true
           head -150 splash-facts.txt
