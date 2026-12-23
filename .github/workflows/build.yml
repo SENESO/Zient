@@ -427,12 +427,12 @@ jobs:
         if: always()
         run: |
           set -eu
-          # os-release now carries two versions that are deliberately different:
-          # ours for people (1.0) and the base's for apt (VERSION_ID 26.04,
-          # codename resolute, and the suites in sources.list.d). This proves the
-          # second half instead of assuming it - a product that says 1.0 and
-          # cannot install a package is worse than one that says 26. The image is
-          # mounted read-only under an overlay, so nothing here changes it.
+          # The version a person reads and the version apt reads live in the same
+          # file. He decided they stay the same number - the base's release - so
+          # this step is not a check on a change; it is the standing proof that
+          # the archives still resolve from the image we ship, and it prints the
+          # volume label and file name the medium carries beside them. The image
+          # is mounted read-only under an overlay, so nothing here changes it.
           iso=$(find build -name '*.iso' -type f 2>/dev/null | head -1) || true
           if [ -z "${iso:-}" ]; then echo "no ISO, nothing to check" > apt-proof.txt; exit 0; fi
           sudo mkdir -p /mnt/ziso /mnt/lower /mnt/upper /mnt/merged
