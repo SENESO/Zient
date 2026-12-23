@@ -210,6 +210,10 @@ jobs:
             done
             echo "-- the kernel packages installed in the image"
             awk '/^Package: /{p=$2} /^Status: install ok installed/{print p}' /mnt/zroot/var/lib/dpkg/status 2>/dev/null | grep -E '^linux-(image|signed|modules)' | head -10
+            echo "## what in the image depends on a System76 kernel"
+            awk 'BEGIN{RS="";FS="\n"} {pkg=""; dep=""; for(i=1;i<=NF;i++){ if($i ~ /^Package: /){pkg=$i} if($i ~ /^(Depends|Recommends|Pre-Depends): /){dep=dep" "$i} } if(dep ~ /linux-(system76|image|modules)/ && pkg !~ /^Package: linux-/){print pkg}}' /mnt/zroot/var/lib/dpkg/status 2>/dev/null | sed 's/Package: //' | sort -u | head -20
+            echo "## the kernel package names the image actually has"
+            awk 'BEGIN{RS="";FS="\n"} {pkg=""; ver=""; for(i=1;i<=NF;i++){ if($i ~ /^Package: /){pkg=substr($i,10)} if($i ~ /^Version: /){ver=substr($i,10)} } if(pkg ~ /^linux-(image|modules|headers|signed)/){print pkg" "ver}}' /mnt/zroot/var/lib/dpkg/status 2>/dev/null | sort | head -20
             echo "-- any signed EFI kernel on the medium"
             sudo find /mnt/ziso /mnt/zroot/boot -maxdepth 3 \( -name '*.efi.signed' -o -name 'vmlinuz*.efi' -o -name 'vmlinuz*.sig' \) 2>/dev/null | head -8
             echo "## the packages that put them there"
