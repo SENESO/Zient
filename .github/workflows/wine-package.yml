@@ -1,0 +1,173 @@
+# Build Zient's Wine package, prove it runs, and check the compatibility
+# database.
+#
+# This is deliberately not part of build.yml. That workflow spends forty
+# minutes on an ISO and owns the ci-build branch; this one spends twenty-five
+# minutes on a package and owns ci-wine. Two jobs that share neither a runner
+# nor a branch cannot collide, and a Wine build can be re-run without rebuilding
+# the image.
+#
+# What it proves, in order:
+#   the tarball is the release version.mk names, down to WineHQ's signed manifest
+#   the patch queue applies to that release
+#   the build contains the drivers the product needs, not just a wine binary
+#   the .deb installs, creates a prefix with no dialog, and runs a Windows program
+name: wine-package
+
+on:
+  push:
+    # The Windows layer, and nothing else: a Wine build takes twenty-five
+    # minutes and a documentation change should not pay for it.
+    branches: [main, wine]
+    paths:
+      - 'zient/windows/**'
+      - '.github/workflows/wine-package.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  package:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: what is being built
+        run: |
+          set -eu
+          . zient/windows/wine/version.mk
+          {
+            echo "### zient-wine $WINE_VERSION"
+            echo ""
+            echo "- source: $WINE_URL"
+            echo "- sha256: \`$WINE_SHA256\`"
+            echo "- installs into: \`$ZIENT_WINE_PREFIX/$WINE_VERSION\`"
+            echo "- patches:"
+            for p in zient/windows/wine/patches/[0-9]*.patch; do
+              echo "  - \`$(basename "$p")\`: $(sed -n 's/^Subject: \[PATCH[^]]*\] //p' "$p" | head -1)"
+            done
+          } | tee -a "$GITHUB_STEP_SUMMARY"
+
+      - name: dependencies
+        run: |
+          set -eu
+          sudo apt-get update
+          # One at a time and reported one at a time: when a package name is
+          # wrong on this image, the run has to say which one instead of dying
+          # with a message about a list.
+          REQUIRED="build-essential pkg-config flex bison gettext python3 file dpkg-dev curl ca-certificates gnupg xvfb xdotool"
+          LIBS="libx11-dev libxext-dev libxrandr-dev libxrender-dev libxfixes-dev libxi-dev libxcursor-dev libxinerama-dev libxcomposite-dev libfreetype-dev libfontconfig-dev libgnutls28-dev libunwind-dev libasound2-dev libpulse-dev libdbus-1-dev libudev-dev libncurses-dev libwayland-dev wayland-protocols libxkbcommon-dev libvulkan-dev libgl-dev libegl-dev libgstreamer1.0-dev libgstreamer-plugins-base1.0-dev"
+          OPTIONAL="libosmesa6-dev libcups2-dev libkrb5-dev libsdl2-dev libxml2-dev libxslt1-dev libv4l-dev libgphoto2-dev liblcms2-dev libldap2-dev libnetapi-dev libsane-dev libusb-1.0-dev libpcap-dev libxt-dev libxmu-dev libxxf86vm-dev"
+          for package in $REQUIRED $LIBS $OPTIONAL; do
+            if sudo DEBIAN_FRONTEND=noninteractive apt-get install -y "$package" > /dev/null 2>&1; then
+              echo "installed $package"
+            else
+              case " $REQUIRED $LIBS " in
+                *" $package "*)
+                  echo "::error title=wine::apt could not install $package, which the build needs"
+                  exit 1 ;;
+                *)
+                  echo "::warning title=wine::$package is not on this image; a driver may be missing from the package"
+                  echo "- $package was not available on the runner" >> "$GITHUB_STEP_SUMMARY" ;;
+              esac
+            fi
+          done
+
+      - name: the source, and proof of which source it is
+        run: |
+          set -eu
+          . zient/windows/wine/version.mk
+          mkdir -p work
+          curl -fsSL -o "work/wine-$WINE_VERSION.tar.xz" "$WINE_URL"
+          echo "work/wine-$WINE_VERSION.tar.xz" > work/tarball.txt
+          echo "$WINE_SHA256  work/wine-$WINE_VERSION.tar.xz" | sha256sum -c -
+          echo "$WINE_SHA512  work/wine-$WINE_VERSION.tar.xz" | sha512sum -c -
+          # WineHQ publishes a clearsigned sha512 manifest. Checking our tarball
+          # against it is the difference between "the file downloaded" and "this
+          # is the file WineHQ released".
+          curl -fsSL -o work/sha512sums.asc "$WINE_MANIFEST_URL"
+          curl -fsSL -o work/winehq.key "https://keys.openpgp.org/vks/v1/by-fingerprint/$WINE_MANIFEST_KEY"
+          export GNUPGHOME=$(mktemp -d)
+          gpg -q --import work/winehq.key
+          gpg --verify work/sha512sums.asc
+          expected=$(grep " wine-$WINE_VERSION.tar.xz$" work/sha512sums.asc | cut -d' ' -f1)
+          actual=$(sha512sum "work/wine-$WINE_VERSION.tar.xz" | cut -d' ' -f1)
+          if [ "$expected" != "$actual" ]; then
+            echo "::error title=wine::the tarball does not match WineHQ's signed manifest"
+            exit 1
+          fi
+          echo "the tarball matches WineHQ's signed manifest" | tee -a "$GITHUB_STEP_SUMMARY"
+
+      - name: build
+        run: |
+          set -o pipefail
+          bash zient/windows/wine/build.sh \
+            --tarball "$(cat work/tarball.txt)" \
+            --workdir work/build \
+            --stage work/stage 2>&1 | tee build.log
+
+      - name: package
+        run: |
+          set -o pipefail
+          bash zient/windows/wine/package.sh --stage work/stage --out work/out 2>&1 | tee package.log
+          ls -l work/out
+
+      - name: install it and run it
+        run: |
+          set -o pipefail
+          sudo dpkg -i work/out/zient-wine_*.deb
+          bash zient/windows/wine/smoke.sh 2>&1 | tee smoke.log
+
+      - name: the compatibility database still holds
+        run: python3 zient/windows/compat/check.py --verbose
+
+      - name: publish the record, where it can be read without a token
+        if: always()
+        run: |
+          set -eu
+          work=$(mktemp -d)
+          cd "$work"
+          git init -q .
+          git checkout -q -b ci-wine
+          tail -120 "$GITHUB_WORKSPACE/build.log" > build-tail.txt 2>/dev/null || echo "(no build.log)" > build-tail.txt
+          cp "$GITHUB_WORKSPACE/work/build/patches-applied.txt" patches-applied.txt 2>/dev/null || true
+          cp "$GITHUB_WORKSPACE/package.log" . 2>/dev/null || true
+          cp "$GITHUB_WORKSPACE/smoke.log" . 2>/dev/null || true
+          if ls "$GITHUB_WORKSPACE"/work/out/*.deb > /dev/null 2>&1; then
+            ( cd "$GITHUB_WORKSPACE"/work/out && sha256sum *.deb && du -h *.deb ) > package.txt
+          else
+            echo "no package was produced" > package.txt
+          fi
+          printf 'run %s\ncommit %s\n' "${{ github.run_number }}" "$GITHUB_SHA" > run.txt
+          git add -A
+          git -c user.name=zient-ci -c user.email=ci@zient commit -q -m "wine run ${{ github.run_number }}"
+          git push -q --force "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" "HEAD:ci-wine"
+          git ls-remote --exit-code --heads "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" ci-wine \
+            || { echo "::error title=wine::the push reported success and ci-wine is not on the remote"; exit 1; }
+          echo "published ci-wine"
+
+      - name: keep the package and the logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: zient-wine
+          path: |
+            work/out/*.deb
+            build.log
+            package.log
+            smoke.log
+            work/build/configure.log
+            work/build/patches-applied.txt
+          if-no-files-found: warn
+
+  compat:
+    # Runs on its own, so a broken database fails on its own line instead of
+    # being buried under a twenty-five minute build.
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: the database refuses a rating with no run behind it
+        run: python3 zient/windows/compat/check.py --verbose
