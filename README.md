@@ -1,4 +1,4 @@
-# Zient
+# Zient OS
 
 Zient is a desktop operating system. It is built on Linux, and it is made to be
 the system you use rather than the system you maintain: it installs, it boots,
