@@ -277,6 +277,18 @@ jobs:
             echo "## does the stock grub check signatures"
             grep -h -i -E 'check_signatures|shim_lock|verif' /mnt/ziso/boot/grub/grub.cfg /mnt/zroot/etc/default/grub /mnt/zroot/etc/grub.d/* 2>/dev/null | head -10
           } >> splash-facts.txt 2>&1 || true
+          {
+            echo "## how the greeter session starts the screen"
+            for f in /mnt/zroot/usr/bin/cosmic-greeter-start /mnt/zroot/usr/lib/systemd/system/cosmic-greeter.service /mnt/zroot/usr/lib/systemd/system/cosmic-greeter-daemon.service; do
+              [ -f "$f" ] || continue
+              echo "== ${f#/mnt/zroot}"
+              cat "$f" 2>/dev/null | head -40
+            done
+            echo "## what else the greeter package puts on the machine"
+            awk 'BEGIN{RS="";FS="\n"} /^Package: cosmic-greeter$/{print}' /mnt/zroot/var/lib/dpkg/status 2>/dev/null | head -12
+            echo "## the compositor the greeter runs under"
+            ls -l /mnt/zroot/usr/bin/cosmic-comp* /mnt/zroot/usr/libexec/cosmic-comp* 2>/dev/null
+          } >> splash-facts.txt 2>&1 || true
           sudo umount /mnt/zroot || true
           sudo umount /mnt/ziso || true
           head -150 splash-facts.txt
