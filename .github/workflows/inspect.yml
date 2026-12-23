@@ -67,6 +67,14 @@ jobs:
             awk '/^Package: /{p=$2} /^Status: install ok installed/{print p}' /mnt/zroot/var/lib/dpkg/status 2>/dev/null | grep -i plymouth | sort
             echo "## the initramfs on the medium"
             ls -l /mnt/ziso/casper/initrd* 2>&1 || true
+            echo "## what the image already ships that can decode video"
+            awk '/^Package: /{p=$2} /^Status: install ok installed/{print p}' /mnt/zroot/var/lib/dpkg/status 2>/dev/null \
+              | grep -i -E 'gstreamer|gst-|ffmpeg|libavcodec|libavformat|vlc|mpv|pipewire|libva|vainfo|intel-media' | sort | head -40
+            for tool in gst-launch-1.0 ffmpeg mpv vlc vainfo; do
+              path=$(command -v "$tool" 2>/dev/null || true)
+              found=$(ls "/mnt/zroot/usr/bin/$tool" 2>/dev/null || true)
+              echo "$tool: ${found:-not on the image}"
+            done
             echo "## is there a scriptable installer"
             awk '/^Package: /{p=$2} /^Status: install ok installed/{print p}' /mnt/zroot/var/lib/dpkg/status 2>/dev/null | grep -i -E 'installer|distinst|calamares' | sort
             ls /mnt/zroot/usr/bin /mnt/zroot/usr/sbin 2>/dev/null | grep -i -E 'distinst|installer|calamares' | sort -u
