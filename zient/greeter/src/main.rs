@@ -24,6 +24,9 @@ const STAND_IN: &str = "/usr/share/zient/avatar.jpg";
 /// own background layer so the frame is a picture of the screen and not a
 /// picture of a window; the session's wallpaper layer takes over later.
 const WALLPAPER: &str = "/usr/share/backgrounds/zient/zient.png";
+/// The name the desktop knows this program by.
+const APP_ID: &str = "com.zient.Greeter";
+
 /// Where the desktop keeps the picture a person chose for their account.
 const ICON_DIR: &str = "/var/lib/AccountsService/icons";
 
@@ -148,7 +151,7 @@ impl cosmic::Application for App {
     type Executor = cosmic::executor::Default;
     type Flags = ();
     type Message = Message;
-    const APP_ID: &'static str = "com.zient.Greeter";
+    const APP_ID: &'static str = crate::APP_ID;
 
     fn core(&self) -> &cosmic::Core {
         &self.core

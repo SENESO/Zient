@@ -52,6 +52,10 @@ jobs:
         run: |
           set +e
           . "$HOME/.cargo/env"
+          # A cached target directory can leave an older binary behind, and a
+          # check that only asks whether a binary exists then reports a broken
+          # build as a good one. Remove it first, so success means this run built it.
+          rm -f zient/greeter/target/release/zient-greeter
           cargo build --release --manifest-path zient/greeter/Cargo.toml > cargo-log.txt 2>&1
           status=$?
           set -e
