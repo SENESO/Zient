@@ -192,25 +192,50 @@ else
   printf 'identity: no medium directory or no dracut/lsinitrd, so the initramfs keeps their splash\n'
 fi
 
-# A temporary probe, and it says so in its own name. The frames show systemd's
-# own status lines, which means "quiet" is not reaching PID 1 even though the
-# medium's entries carry it. Rather than guess why, the machine writes its own
-# command line and what it thinks of plymouth to the serial line at every boot.
-# It comes out once the splash is settled.
+# A temporary probe, and it says so in its own name. Two things it answers that
+# nothing outside the machine can: what the kernel was actually told, and whether
+# the program that draws our screen ever started. It writes to the serial line,
+# which the harness already records. It comes out once the splash and the screen
+# are settled.
+#
+# The work is a script rather than an inline ExecStart: systemd expands %s and
+# friends inside a unit's own command line, and the first version of this printed
+# "/bin/bash" where the kernel command line should have been for exactly that
+# reason.
 echo "identity: the boot probe"
+install -Dm755 /dev/stdin "$CHROOT/usr/local/bin/zient-probe.sh" <<'PROBE'
+#!/bin/sh
+# Temporary. Writes what the machine was told and what it did to the serial line.
+port=/dev/ttyS0
+say() { printf '%s\n' "$*" >> "$port"; }
+say "zient-probe: cmdline: $(cat /proc/cmdline)"
+case "$(cat /proc/cmdline)" in
+  *quiet*) say "zient-probe: quiet is on the command line" ;;
+  *) say "zient-probe: quiet is NOT on the command line" ;;
+esac
+say "zient-probe: plymouth-start $(systemctl is-active plymouth-start.service 2>&1)"
+say "zient-probe: plymouth-quit-wait $(systemctl is-active plymouth-quit-wait.service 2>&1)"
+say "zient-probe: cosmic-greeter.service $(systemctl is-active cosmic-greeter.service 2>&1)"
+say "zient-probe: the screen on disk: $(ls -l /usr/bin/cosmic-greeter /usr/local/bin/zient-greeter 2>&1 | tr '\n' ' ')"
+say "zient-probe: sessions: $(loginctl list-sessions --no-legend 2>&1 | tr '\n' ' ')"
+say "zient-probe: who: $(who 2>&1 | tr '\n' ' ')"
+say "zient-probe: greeter journal follows"
+journalctl -u cosmic-greeter.service --no-pager -n 15 2>&1 | sed 's/^/zient-probe: /' >> "$port"
+PROBE
 install -Dm644 /dev/stdin "$CHROOT/etc/systemd/system/zient-probe.service" <<'UNIT'
 [Unit]
 Description=Zient boot probe, temporary
-After=plymouth-quit-wait.service multi-user.target
+After=multi-user.target plymouth-quit-wait.service
 [Service]
 Type=oneshot
-ExecStart=/bin/sh -c 'printf "zient-probe: cmdline: %s\n" "$(cat /proc/cmdline)" > /dev/ttyS0; systemctl --no-pager --lines=0 is-active plymouth-start.service plymouth-quit-wait.service >> /dev/ttyS0 2>&1 || true; printf "zient-probe: quiet in cmdline: %s\n" "$(grep -c quiet /proc/cmdline)" >> /dev/ttyS0'
+ExecStart=/usr/local/bin/zient-probe.sh
 [Install]
 WantedBy=multi-user.target
 UNIT
 mkdir -p "$CHROOT/etc/systemd/system/multi-user.target.wants"
 ln -sfn /etc/systemd/system/zient-probe.service "$CHROOT/etc/systemd/system/multi-user.target.wants/zient-probe.service"
-printf 'identity: the probe is %s bytes and enabled\n' "$(stat -c%s "$CHROOT/etc/systemd/system/zient-probe.service")"
+printf 'identity: the probe is %s bytes, enabled, and writes to the serial line\n' \
+  "$(stat -c%s "$CHROOT/usr/local/bin/zient-probe.sh")"
 
 # The evidence, printed so a build log says what the image carries rather than
 # what it meant to carry.
