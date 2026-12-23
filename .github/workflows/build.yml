@@ -223,9 +223,11 @@ jobs:
           : > work/frame-notes.txt
           best=0
           previous=0
-          # 15s and 30s are the splash: the first seconds of the boot, where a
-          # person sees the theme and not a desktop. The rest are the session.
-          for wait in 15 30 300 600 900; do
+          # Run 24 photographed 15s, 30s and 300s and all three were pure black:
+          # under this emulated CPU the guest has drawn nothing at all by then.
+          # So the boot is sampled every 30 seconds from 60s to 600s - the splash
+          # is caught when it appears, instead of guessed at two moments.
+          for wait in 60 90 120 150 180 210 240 270 300 330 360 390 420 450 480 510 540 570 600 900; do
             sleep $((wait - previous))
             previous=$wait
             python3 zient/ci/screendump.py --socket work/qmp.sock --out "work/frame-${wait}s.ppm" || true
@@ -252,10 +254,17 @@ jobs:
           # is our background, and the proof is the lock screen of this booted
           # image, not a config file that says the right thing.
           # Super+Escape is COSMIC's own lock shortcut.
+          # Run 24's single press was lost - that frame was the bare wallpaper -
+          # so it is pressed twice with a photograph after each: one lost
+          # keystroke is not a missing picture.
           python3 zient/ci/key.py --socket work/qmp.sock --keys meta_l,esc || true
-          sleep 15
+          sleep 12
           python3 zient/ci/screendump.py --socket work/qmp.sock --out work/frame-lock.ppm || true
-          python3 zient/ci/frame_is_desktop.py work/frame-lock.ppm 2>/dev/null | sed 's/^/lock screen: /' >> work/frame-notes.txt || true
+          python3 zient/ci/frame_is_desktop.py work/frame-lock.ppm 2>/dev/null | sed 's/^/lock screen 1: /' >> work/frame-notes.txt || true
+          python3 zient/ci/key.py --socket work/qmp.sock --keys meta_l,esc || true
+          sleep 12
+          python3 zient/ci/screendump.py --socket work/qmp.sock --out work/frame-lock2.ppm || true
+          python3 zient/ci/frame_is_desktop.py work/frame-lock2.ppm 2>/dev/null | sed 's/^/lock screen 2: /' >> work/frame-notes.txt || true
           cat work/frame-notes.txt | tail -3
 
           kill "$(cat work/qemu.pid)" 2>/dev/null || true

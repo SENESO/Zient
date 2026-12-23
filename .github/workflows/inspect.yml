@@ -76,6 +76,17 @@ jobs:
             work=$(mktemp -d)
             ( cd "$work" && sudo unmkinitramfs "$initrd" . > /dev/null 2>&1 || sudo sh -c "zstd -d -c '$initrd' | cpio -idm" > /dev/null 2>&1 || true )
             sudo find "$work" -maxdepth 6 -iname '*plymouth*' 2>/dev/null | sed "s|$work||" | sort | head -40 >> splash-facts.txt || true
+            echo "## how the live account is created at boot" >> splash-facts.txt
+            sudo find "$work" -name 'casper.conf' 2>/dev/null | sed "s|$work||" >> splash-facts.txt || true
+            for conf in $(sudo find "$work" -name 'casper.conf' 2>/dev/null | head -3); do
+              echo "-- ${conf#$work}" >> splash-facts.txt
+              sudo head -40 "$conf" >> splash-facts.txt || true
+            done
+            sudo grep -rl -E 'useradd|USERFULLNAME|adduser' "$work" 2>/dev/null | sed "s|$work||" | head -10 >> splash-facts.txt || true
+            for script in $(sudo grep -rl -E 'useradd|USERFULLNAME|adduser' "$work" 2>/dev/null | head -3); do
+              echo "-- ${script#$work}" >> splash-facts.txt
+              sudo grep -n -E 'useradd|USERFULLNAME|adduser|gecos|full' "$script" 2>/dev/null | head -30 >> splash-facts.txt || true
+            done
             sudo find "$work" -maxdepth 7 -path '*plymouth/themes*' -name '*.plymouth' 2>/dev/null | sed "s|$work||" | sort | head -10 >> splash-facts.txt || true
             for script in $(sudo find "$work" -maxdepth 8 -path '*plymouth/themes*' -name '*.script' 2>/dev/null | head -2); do
               echo "-- ${script#$work}" >> splash-facts.txt
