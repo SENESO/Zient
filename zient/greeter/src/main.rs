@@ -277,18 +277,21 @@ impl cosmic::Application for App {
             .width(Length::Fill)
             .height(Length::Fill);
 
-        // A block of colour in the corner, for one run only: if the frame shows
-        // it, the window is drawing and anything missing is layout; if the frame
-        // does not, the window is not drawing at all and the layout is innocent.
-        let mark = widget::container(widget::space::horizontal())
-            .width(Length::Fixed(160.0))
-            .height(Length::Fixed(160.0))
+        // For one run: the simplest thing the toolkit can draw, and nothing
+        // else. The event loop runs and view() is called, so if this does not
+        // appear the toolkit is not presenting at all; if it does appear, the
+        // stack that held the wall and the screen was the thing drawing nothing.
+        let _ = (wall, screen);
+        widget::container(widget::text::title1(self.time.clone()))
+            .width(Length::Fill)
+            .height(Length::Fill)
+            .center_x(Length::Fill)
+            .center_y(Length::Fill)
             .style(|_theme| cosmic::iced::widget::container::Style {
-                background: Some(cosmic::iced::Color::from_rgb(0.85, 0.10, 0.10).into()),
+                background: Some(cosmic::iced::Color::from_rgb(0.10, 0.35, 0.15).into()),
                 ..Default::default()
-            });
-
-        cosmic::iced::widget::stack![wall, screen, mark].into()
+            })
+            .into()
     }
 }
 
