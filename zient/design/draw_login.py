@@ -35,7 +35,7 @@ RADIUS = 8                       # fields and chips
 FIELD_WIDTH = 224
 FIELD_HEIGHT = 32
 AVATAR = 50
-STATUS = 32                      # the status buttons, top right
+STATUS_WIDTH, STATUS = 40, 32    # the status buttons, top right
 
 CLOCK_TIME_TOP = 40              # Inter Medium 60
 CLOCK_DATE_TOP = 116             # Inter Regular 15
@@ -79,48 +79,33 @@ def clock(draw):
     centred(draw, "Wednesday, 23 December", CLOCK_DATE_TOP, font("Inter-Regular.otf", 15), TEXT_SECONDARY)
 
 
-def status_button(draw, x, glyph):
-    """A status button: a glyph on a quiet chip, top right."""
-    rounded(draw, [x, STATUS_TOP, x + STATUS, STATUS_TOP + STATUS], RADIUS, CHIP_FILL, CHIP_BORDER)
-    glyph(draw, x, STATUS_TOP)
+def dashed_rect(draw, box, colour, dash=4, gap=3):
+    """A dashed outline: the mark that says "a control goes here, not the look"."""
+    left, top, right, bottom = box
+    for x in range(int(left), int(right), dash + gap):
+        draw.line([x, top, min(x + dash, right), top], fill=colour, width=1)
+        draw.line([x, bottom, min(x + dash, right), bottom], fill=colour, width=1)
+    for y in range(int(top), int(bottom), dash + gap):
+        draw.line([left, y, left, min(y + dash, bottom)], fill=colour, width=1)
+        draw.line([right, y, right, min(y + dash, bottom)], fill=colour, width=1)
 
 
-def keyboard_glyph(draw, x, y):
-    left, top = x + 6, y + 10
-    draw.rounded_rectangle([left, top, left + 20, top + 12], radius=2, outline=TEXT_SECONDARY, width=1)
-    for row in range(2):
-        for column in range(4):
-            cx, cy = left + 3 + column * 5, top + 3 + row * 5
-            draw.rectangle([cx, cy, cx + 2, cy + 1], fill=TEXT_SECONDARY)
-
-
-def battery_glyph(draw, x, y):
-    left, top = x + 7, y + 11
-    draw.rounded_rectangle([left, top, left + 17, top + 10], radius=2, outline=TEXT_SECONDARY, width=1)
-    draw.rectangle([left + 2, top + 2, left + 11, top + 8], fill=TEXT_SECONDARY)
-    draw.rectangle([left + 18, top + 3, left + 19, top + 7], fill=TEXT_SECONDARY)
-
-
-def wifi_glyph(draw, x, y):
-    cx, cy = x + STATUS / 2, y + 20
-    for radius in (10, 6):
-        draw.arc([cx - radius, cy - radius + 4, cx + radius, cy + radius + 4], start=200, end=340,
-                 fill=TEXT_SECONDARY, width=1)
-    draw.ellipse([cx - 1, cy + 1, cx + 1, cy + 3], fill=TEXT_SECONDARY)
-
-
-def power_glyph(draw, x, y):
-    cx, cy = x + STATUS / 2, y + 17
-    draw.arc([cx - 7, cy - 7, cx + 7, cy + 7], start=300, end=240, fill=TEXT_SECONDARY, width=1)
-    draw.line([cx, cy - 9, cx, cy - 1], fill=TEXT_SECONDARY, width=1)
+def placeholder(draw, box, label, size=8):
+    dashed_rect(draw, box, (255, 255, 255, 90))
+    face = font("Inter-Medium.otf", size)
+    left, top, right, bottom = draw.textbbox((0, 0), label, font=face)
+    x = box[0] + (box[2] - box[0] - (right - left)) / 2 - left
+    y = box[1] + (box[3] - box[1] - (bottom - top)) / 2 - top
+    draw.text((x, y), label, font=face, fill=(255, 255, 255, 130))
 
 
 def status_row(draw):
-    # The two controls that must stay reachable, then the machine's own state.
-    x = WIDTH - MARGIN - STATUS
-    for glyph in (power_glyph, wifi_glyph, battery_glyph, keyboard_glyph):
-        status_button(draw, x, glyph)
-        x -= STATUS + GRID
+    """Four slots, named. The real glyphs come from the image's icon theme."""
+    labels = ("KEYB", "BATT", "WIFI", "PWR")
+    x = WIDTH - MARGIN - STATUS_WIDTH
+    for label in labels:
+        placeholder(draw, [x, STATUS_TOP, x + STATUS_WIDTH, STATUS_TOP + STATUS], label)
+        x -= STATUS_WIDTH + GRID
 
 
 def avatar_picture(image, box):
@@ -149,20 +134,17 @@ def avatar_initials(draw, box, initials):
 
 def field(draw, focused=False):
     x = (WIDTH - FIELD_WIDTH) // 2
-    rounded(draw, [x, FIELD_TOP, x + FIELD_WIDTH, FIELD_TOP + FIELD_HEIGHT], RADIUS, FIELD_FILL,
-            GOLD if focused else FIELD_BORDER)
-    face = font("Inter-Regular.otf", 13)
-    draw.text((x + 12, FIELD_TOP + 8), "Enter Password", font=face, fill=TEXT_FAINT)
+    placeholder(draw, [x, FIELD_TOP, x + FIELD_WIDTH, FIELD_TOP + FIELD_HEIGHT], "password field", 9)
 
 
 def question_button(draw, open_state=False):
     x = (WIDTH + FIELD_WIDTH) // 2 + GRID
     y = FIELD_TOP + (FIELD_HEIGHT - 24) / 2
-    draw.ellipse([x, y, x + 24, y + 24], fill=CHIP_FILL, outline=GOLD if open_state else CHIP_BORDER, width=1)
-    face = font("Inter-Medium.otf", 13)
+    dashed_rect(draw, [x, y, x + 24, y + 24], (255, 255, 255, 90))
+    face = font("Inter-Medium.otf", 11)
     left, top, right, bottom = draw.textbbox((0, 0), "?", font=face)
     draw.text((x + (24 - (right - left)) / 2 - left, y + (24 - (bottom - top)) / 2 - top),
-              "?", font=face, fill=TEXT_SECONDARY)
+              "?", font=face, fill=(255, 255, 255, 130))
 
 
 def line_under_field(draw, text, colour=None):
@@ -171,7 +153,7 @@ def line_under_field(draw, text, colour=None):
 
 
 def reset_card(draw, top):
-    """The way back in: what it takes to set a new password."""
+    """The way back in. The rows are where the system's own buttons go."""
     width = 360
     height = 264
     x = (WIDTH - width) // 2
@@ -181,13 +163,17 @@ def reset_card(draw, top):
               font=font("Inter-Regular.otf", 12), fill=TEXT_SECONDARY)
     y = top + 88
     for row in ("Use a recovery key", "Ask another administrator"):
-        rounded(draw, [x + 24, y, x + width - 24, y + 40], RADIUS, (255, 255, 255, 10), (255, 255, 255, 34))
-        draw.text((x + 40, y + 12), row, font=font("Inter-Medium.otf", 13), fill=TEXT)
-        cx, cy = x + width - 44, y + 20
-        draw.line([cx - 3, cy - 4, cx + 1, cy], fill=TEXT_SECONDARY, width=1)
-        draw.line([cx + 1, cy, cx - 3, cy + 4], fill=TEXT_SECONDARY, width=1)
+        dashed_rect(draw, [x + 24, y, x + width - 24, y + 40], (255, 255, 255, 90))
+        draw.text((x + 40, y + 13), row, font=font("Inter-Medium.otf", 13), fill=TEXT)
         y += 48
     draw.text((x + 24, top + height - 34), "Back to sign in", font=font("Inter-Regular.otf", 12), fill=TEXT_SECONDARY)
+
+
+def note(draw):
+    """Say on the drawing itself what it is, so it is never mistaken for the look."""
+    draw.text((MARGIN, HEIGHT - 24),
+              "layout drawing - every control here is a placeholder, not the final look",
+              font=font("Inter-Regular.otf", 10), fill=(255, 255, 255, 120))
 
 
 def draw_screen(kind, out):
@@ -220,6 +206,7 @@ def draw_screen(kind, out):
         elif kind == "failed":
             line_under_field(draw, "Wrong password. Two attempts left.", WARNING)
 
+    note(draw)
     image = Image.alpha_composite(image.convert("RGBA"), layer).convert("RGB")
     image.save(out)
     print("wrote", out)
