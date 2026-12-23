@@ -73,6 +73,14 @@ jobs:
               echo "-- ${schema#/mnt/zroot}"
               grep -n -A4 -i -E 'encrypt|luks' "$schema" | head -40
             done
+            echo "## what runs the installer, and what it says about encryption"
+            cat /mnt/zroot/usr/share/applications/io.elementary.installer.desktop 2>/dev/null | head -12
+            installer=$(sed -n 's/^Exec=//p' /mnt/zroot/usr/share/applications/io.elementary.installer.desktop 2>/dev/null | head -1 | awk '{print $1}')
+            echo "installer binary from the desktop file: ${installer:-none}"
+            if [ -n "$installer" ] && [ -f "/mnt/zroot$installer" ]; then
+              echo "-- /mnt/zroot$installer"
+              strings "/mnt/zroot$installer" 2>/dev/null | grep -i -E 'encrypt|luks|passphrase' | sort -u | head -20
+            fi
             echo "## the installer's own defaults, from its compiled schema"
             strings /mnt/zroot/usr/share/glib-2.0/schemas/gschemas.compiled 2>/dev/null \
               | grep -i -E 'encrypt|luks' | sort -u | head -20
