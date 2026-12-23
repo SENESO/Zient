@@ -12,7 +12,6 @@
 use chrono::Local;
 use cosmic::app::Settings;
 use cosmic::iced::{Alignment, Length, Size, Subscription};
-use cosmic::prelude::*;
 use cosmic::widget;
 use cosmic::Element;
 
@@ -81,7 +80,7 @@ impl cosmic::Application for App {
         &mut self.core
     }
 
-    fn init(core: cosmic::Core, _flags: ()) -> (Self, cosmic::Task<Message>) {
+    fn init(core: cosmic::Core, _flags: ()) -> (Self, cosmic::Task<cosmic::Action<Message>>) {
         let (time, date) = now();
         (
             Self {
@@ -98,7 +97,7 @@ impl cosmic::Application for App {
         cosmic::iced::time::every(std::time::Duration::from_secs(1)).map(|_| Message::Tick)
     }
 
-    fn update(&mut self, message: Message) -> cosmic::Task<Message> {
+    fn update(&mut self, message: Message) -> cosmic::Task<cosmic::Action<Message>> {
         match message {
             Message::Tick => {
                 let (time, date) = now();
