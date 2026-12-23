@@ -1,0 +1,79 @@
+name: screen
+
+# The login screen compiles here, on its own, before it goes anywhere near an
+# ISO. A typo in a widget call should cost two minutes, not a forty-minute
+# build and a boot: this job publishes the compiler's own words to ci-screen,
+# and the binary once it exists.
+
+on:
+  push:
+    branches: [screen]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: the toolkit's own dependencies
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq pkg-config libxkbcommon-dev libwayland-dev \
+            libudev-dev libfontconfig-dev libfreetype-dev libexpat1-dev libgbm-dev \
+            libdrm-dev libegl-dev libgl1-mesa-dev libvulkan-dev wayland-protocols \
+            libssl-dev libdbus-1-dev
+
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            zient/greeter/target
+          key: screen-${{ hashFiles('zient/greeter/Cargo.toml') }}-${{ github.sha }}
+          restore-keys: |
+            screen-${{ hashFiles('zient/greeter/Cargo.toml') }}-
+
+      - name: rust
+        run: |
+          set -euo pipefail
+          curl -sSf https://sh.rustup.rs -o /tmp/rustup.sh
+          sh /tmp/rustup.sh -y --profile minimal --default-toolchain stable
+          . "$HOME/.cargo/env"
+          rustc --version
+          cargo --version
+
+      - name: compile it, and keep the compiler's own words
+        run: |
+          set +e
+          . "$HOME/.cargo/env"
+          cargo build --release --manifest-path zient/greeter/Cargo.toml > cargo-log.txt 2>&1
+          status=$?
+          set -e
+          tail -60 cargo-log.txt
+          echo "cargo exited $status" >> cargo-log.txt
+          if [ "$status" -ne 0 ]; then
+            echo "::error title=screen::the screen did not compile, and the log is on ci-screen"
+          fi
+
+      - name: publish the log, and the binary if there is one
+        if: always()
+        run: |
+          set -eu
+          work=$(mktemp -d)
+          cd "$work"
+          git init -q .
+          git checkout -q -b ci-screen
+          cp "$GITHUB_WORKSPACE/cargo-log.txt" . 2>/dev/null || echo "(no log)" > cargo-log.txt
+          if [ -x "$GITHUB_WORKSPACE/zient/greeter/target/release/zient-greeter" ]; then
+            cp "$GITHUB_WORKSPACE/zient/greeter/target/release/zient-greeter" .
+            printf 'the screen compiled, run %s on %s\n' "${{ github.run_number }}" "${{ github.sha }}" > screen.txt
+          else
+            printf 'no binary: run %s on %s did not compile\n' "${{ github.run_number }}" "${{ github.sha }}" > screen.txt
+          fi
+          git add -A
+          git -c user.name=zient-ci -c user.email=ci@zient.os commit -q -m "screen run ${{ github.run_number }}"
+          git push -q --force "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" "HEAD:ci-screen"
+          echo "published ci-screen"

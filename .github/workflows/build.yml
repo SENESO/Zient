@@ -135,6 +135,26 @@ jobs:
           sudo env GNUPGHOME=/root/.gnupg gpg --list-secret-keys --with-colons 2>/dev/null | grep -c '^sec:' \
             || { echo "::error title=build::root still has no secret key, so the pool cannot be signed"; exit 1; }
 
+      - name: build the screen itself
+        run: |
+          # The login screen is a libcosmic program, so it is built with the
+          # same toolkit the desktop is built with, from the same revision the
+          # image's own greeter locks. This is the expensive step of the run:
+          # the toolkit compiles cold here, roughly half an hour.
+          set -euo pipefail
+          sudo apt-get install -y -qq pkg-config libxkbcommon-dev libwayland-dev \
+            libudev-dev libfontconfig-dev libfreetype-dev libexpat1-dev libgbm-dev \
+            libdrm-dev libegl-dev libgl1-mesa-dev libvulkan-dev wayland-protocols \
+            libssl-dev libdbus-1-dev
+          curl -sSf https://sh.rustup.rs -o /tmp/rustup.sh
+          sh /tmp/rustup.sh -y --profile minimal --default-toolchain stable
+          . "$HOME/.cargo/env"
+          rustc --version
+          cargo build --release --manifest-path zient/greeter/Cargo.toml 2>&1 | tail -30
+          test -x zient/greeter/target/release/zient-greeter \
+            || { echo "::error title=build::the screen did not build, so the medium will not carry it"; exit 1; }
+          ls -l zient/greeter/target/release/zient-greeter
+
       - name: build it with their Makefile
         run: |
           # Run 2 was green in 91 seconds, which no build of theirs is: the pipe

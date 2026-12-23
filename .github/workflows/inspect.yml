@@ -78,6 +78,21 @@ jobs:
             cat /mnt/zroot/usr/share/applications/io.elementary.installer.desktop 2>/dev/null | head -12
             installer=$(sed -n 's/^Exec=//p' /mnt/zroot/usr/share/applications/io.elementary.installer.desktop 2>/dev/null | head -1 | awk '{print $1}')
             echo "installer binary from the desktop file: ${installer:-none}"
+            # The Exec line names a program, not a path. Find it on the medium.
+            resolved=""
+            for dir in /usr/bin /usr/sbin /usr/libexec /bin; do
+              if [ -f "/mnt/zroot$dir/$installer" ]; then resolved="$dir/$installer"; break; fi
+            done
+            echo "found at: ${resolved:-nowhere on the medium}"
+            if [ -n "$resolved" ]; then
+              echo "-- /mnt/zroot$resolved is a script or a binary, and it says"
+              file "/mnt/zroot$resolved" 2>/dev/null || true
+              head -30 "/mnt/zroot$resolved" 2>/dev/null | cat -v | head -30
+              for target in $(sed -n 's/.*\(\/usr\/[a-z0-9._/-]*\).*/\1/p' "/mnt/zroot$resolved" 2>/dev/null | head -3); do
+                echo "== it runs $target"
+                strings "/mnt/zroot$target" 2>/dev/null | grep -i -E 'encrypt|luks|passphrase' | sort -u | head -20
+              done
+            fi
             if [ -n "$installer" ] && [ -f "/mnt/zroot$installer" ]; then
               echo "-- /mnt/zroot$installer"
               strings "/mnt/zroot$installer" 2>/dev/null | grep -i -E 'encrypt|luks|passphrase' | sort -u | head -20

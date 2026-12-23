@@ -165,6 +165,29 @@ else
   printf 'identity: no medium directory or no dracut/lsinitrd, so the initramfs keeps their splash\n'
 fi
 
+# The screen. Only when the build produced it: a medium that carries a greeter
+# we did not build is the normal state, and it must stay buildable.
+echo "identity: the screen"
+if [ -x "$HERE/greeter/target/release/zient-greeter" ]; then
+  install -Dm755 "$HERE/greeter/target/release/zient-greeter" "$CHROOT/usr/local/bin/zient-greeter"
+  install -Dm644 "$HERE/design/avatar-sample.jpg" "$CHROOT/usr/share/zient/avatar.jpg"
+  # What the greeter session starts is this binary. Swapping it is how the first
+  # real frame is taken: the session, the compositor and the theme stay the
+  # system's, and the program on top is ours.
+  if [ -e "$CHROOT/usr/bin/cosmic-greeter" ] && [ ! -e "$CHROOT/usr/bin/cosmic-greeter.system" ]; then
+    mv "$CHROOT/usr/bin/cosmic-greeter" "$CHROOT/usr/bin/cosmic-greeter.system"
+    ln -s /usr/local/bin/zient-greeter "$CHROOT/usr/bin/cosmic-greeter"
+    printf 'identity: the greeter session starts our screen, theirs kept as cosmic-greeter.system\n'
+  else
+    printf 'identity: the greeter binary is not where I expected, so the screen is installed but not started\n'
+  fi
+  printf 'identity: screen %s bytes, avatar %s bytes\n' \
+    "$(stat -c%s "$CHROOT/usr/local/bin/zient-greeter")" \
+    "$(stat -c%s "$CHROOT/usr/share/zient/avatar.jpg")"
+else
+  printf 'identity: no screen binary in this checkout, so the medium keeps their greeter\n'
+fi
+
 # The evidence, printed so a build log says what the image carries rather than
 # what it meant to carry.
 printf 'identity: os-release says %s\n' "$(sed -n 's/^PRETTY_NAME=//p' "$CHROOT/etc/os-release")"
