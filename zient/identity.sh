@@ -63,9 +63,17 @@ echo "identity: the name the live account is made with"
 # said "pop-os". The name is set where that hook is written, before the
 # initramfs is rebuilt. Only the full name changes: the login name stays, because
 # every path, unit and script on the medium depends on it.
+#
+# The name it is set to is "Live session", not ours. That spot on the screen is
+# the account's name and picture, not the operating system's: putting the
+# product's own name there makes Zient look like a person, on the first screen
+# every user sees, on a machine that is not theirs. A live medium is a live
+# session, and that is what it should say. It is not made un-lockable either,
+# because this medium does lock - that is the base's behaviour and it is honest;
+# what was dishonest was the invented person behind it.
 PATCHED=0
 for hook in $(grep -rl 'useradd -m -c' "$CHROOT/usr/lib/dracut" 2>/dev/null || true); do
-  sed -i 's|useradd -m -c ${USERNAME}|useradd -m -c Zient|g; s|useradd -m -c "${USERNAME}"|useradd -m -c "Zient"|g' "$hook"
+  sed -i 's|useradd -m -c ${USERNAME}|useradd -m -c "Live session"|g; s|useradd -m -c "${USERNAME}"|useradd -m -c "Live session"|g' "$hook"
   printf 'identity: %s now makes the account as %s\n' "${hook#$CHROOT}" \
     "$(grep -o 'useradd -m -c [^ ]*' "$hook" | head -1)"
   PATCHED=1
