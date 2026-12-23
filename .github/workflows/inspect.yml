@@ -67,6 +67,15 @@ jobs:
             awk '/^Package: /{p=$2} /^Status: install ok installed/{print p}' /mnt/zroot/var/lib/dpkg/status 2>/dev/null | grep -i plymouth | sort
             echo "## the initramfs on the medium"
             ls -l /mnt/ziso/casper/initrd* 2>&1 || true
+            echo "## is there a scriptable installer"
+            awk '/^Package: /{p=$2} /^Status: install ok installed/{print p}' /mnt/zroot/var/lib/dpkg/status 2>/dev/null | grep -i -E 'installer|distinst|calamares' | sort
+            ls /mnt/zroot/usr/bin /mnt/zroot/usr/sbin 2>/dev/null | grep -i -E 'distinst|installer|calamares' | sort -u
+            find /mnt/zroot/usr/share /mnt/zroot/etc -maxdepth 3 -iname '*distinst*' 2>/dev/null | head -10
+            echo "## how the installer is started on the live medium"
+            grep -rl -i 'installer' /mnt/zroot/usr/share/applications /mnt/zroot/etc/xdg/autostart 2>/dev/null | head -10
+            for unit in $(grep -rl -i 'installer' /mnt/zroot/usr/lib/systemd/system 2>/dev/null | head -5); do
+              echo "-- ${unit#/mnt/zroot}"; head -20 "$unit"
+            done
             echo "## the boot parameters the medium passes"
             grep -o 'DISTRO_PARAMS[^"]*' /mnt/ziso/isolinux/isolinux.cfg 2>/dev/null | head -3 || true
           } > splash-facts.txt 2>&1 || true
