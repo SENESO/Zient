@@ -166,7 +166,13 @@ jobs:
             tail -20 build.log || true
           } > build-status.txt
           ls -l build/ || true
-          iso=$(find build -name '*.iso' -type f | head -1)
+          # Run 22 was red with "make exited 0" written in the status file: the
+          # step died on this line. Under `set -o pipefail`, find inherits the
+          # non-zero exit it gets from the root-owned chroot directories it
+          # cannot read, and the assignment fails the step with 141 and no word
+          # about why. Runs 21 and 22 were both this, not their Makefile.
+          iso=$(find build -name '*.iso' -type f 2>/dev/null | head -1) || true
+          echo "iso=${iso:-none}"
           if [ "$status" -ne 0 ]; then
             echo "::error title=build::make exited $status after the run; the tail above is where it stopped"
             grep -n -i -E 'error|failed|no rule' build.log | tail -10 || true
@@ -213,16 +219,39 @@ jobs:
           # window is photographed, every frame is published, and the detector's
           # own words are published beside them.
           : > work/frame-notes.txt
+          best=0
           for wait in 300 600 900; do
             sleep 300
             python3 zient/ci/screendump.py --socket work/qmp.sock --out "work/frame-${wait}s.ppm" || true
-            verdict=$(python3 zient/ci/frame_is_desktop.py "work/frame-${wait}s.ppm" 2>/dev/null || echo "no frame")
+            verdict=$(python3 zient/ci/frame_is_desktop.py "work/frame-${wait}s.ppm" 2>/dev/null || echo "not-yet (no frame)")
             printf '%ss: %s\n' "$wait" "$verdict" >> work/frame-notes.txt
-            if printf '%s' "$verdict" | grep -q '^desktop' && [ ! -s work/frame-desktop.ppm ]; then
+            # Run 22 kept the first frame that passed, which was a bare
+            # wallpaper at 300s. The richest frame is the picture: a screen with
+            # a window on it carries more in it than a screen with only a
+            # wallpaper, and the detector's own colour count says which is which.
+            distinct=$(printf '%s' "$verdict" | sed -n 's/.*distinct colours \([0-9]*\).*/\1/p')
+            if printf '%s' "$verdict" | grep -q '^desktop' && [ -n "$distinct" ] && [ "$distinct" -gt "$best" ]; then
+              best=$distinct
               cp "work/frame-${wait}s.ppm" work/frame-desktop.ppm
+              printf 'chosen: %ss (distinct %s)\n' "$wait" "$distinct" >> work/frame-notes.txt
             fi
           done
           cat work/frame-notes.txt | tee -a "$GITHUB_STEP_SUMMARY"
+
+          # The login mark. cosmic-greeter draws no logo and no OS name: its own
+          # source (pop-os/cosmic-greeter, src/locker.rs) draws the user's name,
+          # their avatar, and the background it loads from the same cosmic
+          # background setting the desktop reads - and the bundled fallback is
+          # the only picture inside the package. So the mark on the login screen
+          # is our background, and the proof is the lock screen of this booted
+          # image, not a config file that says the right thing.
+          # Super+Escape is COSMIC's own lock shortcut.
+          python3 zient/ci/key.py --socket work/qmp.sock --keys meta_l,esc || true
+          sleep 15
+          python3 zient/ci/screendump.py --socket work/qmp.sock --out work/frame-lock.ppm || true
+          python3 zient/ci/frame_is_desktop.py work/frame-lock.ppm 2>/dev/null | sed 's/^/lock screen: /' >> work/frame-notes.txt || true
+          cat work/frame-notes.txt | tail -3
+
           kill "$(cat work/qemu.pid)" 2>/dev/null || true
           sleep 3
           if [ ! -s work/frame-desktop.ppm ]; then
@@ -296,6 +325,11 @@ jobs:
               | grep -i -E 'greeter|gdm|lightdm|sddm|plymouth' | sort | head -30
             echo "## what starts the session on the live medium"
             grep -rl 'cosmic-greeter\|autologin\|gdm\|lightdm' /mnt/zroot/etc/systemd /mnt/zroot/usr/lib/systemd/system /mnt/zroot/etc 2>/dev/null | head -20
+            echo "## the greeter's own package file list"
+            cat /mnt/zroot/var/lib/dpkg/info/cosmic-greeter.list 2>&1 | head -40
+            echo "## its config, as the image ships it"
+            cat /mnt/zroot/etc/greetd/cosmic-greeter.toml 2>&1 | head -30
+            cat /mnt/zroot/etc/pam.d/cosmic-greeter 2>&1 | head -20
             echo "## the greeter's own files"
             ls -la /mnt/zroot/usr/share/cosmic-greeter 2>&1 | head -20
             ls -la /mnt/zroot/etc/cosmic-greeter 2>&1 | head -20
@@ -306,7 +340,9 @@ jobs:
             for binary in /mnt/zroot/usr/bin/cosmic-greeter /mnt/zroot/usr/lib/cosmic-greeter/cosmic-greeter; do
               [ -f "$binary" ] || continue
               echo "-- $binary"
-              strings "$binary" 2>/dev/null | grep -E '^/|logo|brand|greeter' | head -40
+              strings "$binary" 2>/dev/null \
+                | grep -E 'background|wallpaper|logo|brand|pixmap|os-release|/usr/share|/etc/' \
+                | grep -v -E '^/build/|^/rustc/|vendor/' | sort -u | head -40
             done
             echo "## the mark we install"
             ls -l /mnt/zroot/usr/share/pixmaps/zient-mark.svg 2>&1
@@ -380,8 +416,8 @@ jobs:
           cp "$GITHUB_WORKSPACE/cosmic-facts.txt" . 2>/dev/null || true
           cp "$GITHUB_WORKSPACE/build-status.txt" . 2>/dev/null || true
           cp "$GITHUB_WORKSPACE/greeter-facts.txt" . 2>/dev/null || true
-          cp "$GITHUB_WORKSPACE/work/frame-notes.txt" frames/ 2>/dev/null || true
           mkdir -p frames
+          cp "$GITHUB_WORKSPACE/work/frame-notes.txt" frames/ 2>/dev/null || true
           cp "$GITHUB_WORKSPACE"/work/frame-*.png frames/ 2>/dev/null || true
           cp "$GITHUB_WORKSPACE"/work/serial-iso.log frames/ 2>/dev/null || true
           cp "$GITHUB_WORKSPACE"/work/qemu-line.txt frames/ 2>/dev/null || true
