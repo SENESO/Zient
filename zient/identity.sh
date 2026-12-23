@@ -139,53 +139,49 @@ printf 'identity: splash theme %s, alternatives -> %s\n' \
 
 # The splash a person sees is drawn from the initramfs. Their build makes that
 # initramfs (mk/chroot.mk) and copies it onto the medium (mk/iso.mk) before this
-# hook runs, so the theme has to be put into it again here, or the first seconds
-# of the boot are still theirs. Only the medium's copy is replaced, and only
-# after the new one is checked to carry our theme inside it.
+# hook runs, so it was built before this theme existed in the image.
+#
+# So their own dracut is run once more, with their own arguments, and the result
+# for the image's own kernel is put on the medium. Nothing here is a kernel or an
+# initramfs of ours: it is their tool, their modules and their signed kernel, run
+# after the theme is in place.
+#
+# --regenerate-all is load-bearing. Without it dracut builds for the kernel this
+# build machine is running, not for the kernel in the image, and the result is an
+# initramfs for the wrong kernel that draws nothing.
 if [ -n "${2:-}" ] && [ -d "$2" ] && [ -x "$CHROOT/usr/bin/dracut" ] && [ -x "$CHROOT/usr/bin/lsinitrd" ]; then
   for dir in proc sys dev; do
     mountpoint -q "$CHROOT/$dir" || mount --bind "/$dir" "$CHROOT/$dir" 2>/dev/null || true
   done
   chroot "$CHROOT" /bin/bash -c \
-    'dracut --force --no-hostonly --add "bash dmsquash-live pop-installer" --filesystem "ext4 isofs squashfs vfat" /tmp/zient-initrd.img' \
-    || printf 'identity: dracut returned non-zero; the medium keeps their initramfs\n'
+    'dracut -v --no-hostonly --regenerate-all --force --add "bash dmsquash-live pop-installer" --filesystem "ext4 isofs squashfs vfat"' \
+    > /tmp/zient-dracut.log 2>&1 || printf 'identity: dracut returned non-zero; the medium keeps their initramfs\n'
   for dir in proc sys dev; do
     mountpoint -q "$CHROOT/$dir" && umount "$CHROOT/$dir" || true
   done
-  if [ -s "$CHROOT/tmp/zient-initrd.img" ] \
-     && chroot "$CHROOT" /bin/bash -c 'lsinitrd /tmp/zient-initrd.img 2>/dev/null | grep -q "plymouth/themes/zient/zient.plymouth"'; then
-    cp "$CHROOT/tmp/zient-initrd.img" "$2/initrd.gz"
-    printf 'identity: the medium carries our initramfs, %s bytes, with the zient theme inside\n' \
-      "$(stat -c%s "$2/initrd.gz")"
-  else
-    printf 'identity: the new initramfs is missing or does not carry the zient theme, so the medium keeps theirs\n'
+  printf 'identity: dracut said %s lines, the last of them:\n' "$(wc -l < /tmp/zient-dracut.log)"
+  tail -4 /tmp/zient-dracut.log | sed 's/^/identity:   /'
+  carried=""
+  for kernel in $(ls "$CHROOT"/boot/vmlinuz-* 2>/dev/null | sed 's|.*/vmlinuz-||'); do
+    initrd="$CHROOT/boot/initrd.img-$kernel"
+    [ -s "$initrd" ] || continue
+    count() { chroot "$CHROOT" /bin/bash -c "lsinitrd '$initrd' 2>/dev/null | grep -c '$1'" || true; }
+    plymouthd=$(count 'usr/bin/plymouthd')
+    module=$(count 'modules.d/50plymouth')
+    theme=$(count 'plymouth/themes/zient')
+    printf 'identity: initrd for %s - plymouthd %s, plymouth module %s, our theme %s\n' \
+      "$kernel" "$plymouthd" "$module" "$theme"
+    if [ "$plymouthd" -gt 0 ] && [ "$module" -gt 0 ] && [ "$theme" -gt 0 ]; then
+      cp "$initrd" "$2/initrd.gz"
+      carried="$kernel"
+      printf 'identity: the medium carries the initramfs for %s, %s bytes\n' "$kernel" "$(stat -c%s "$2/initrd.gz")"
+    fi
+  done
+  if [ -z "$carried" ]; then
+    printf 'identity: no initramfs with plymouth and our theme was produced, so the medium keeps theirs\n'
   fi
-  rm -f "$CHROOT/tmp/zient-initrd.img"
 else
   printf 'identity: no medium directory or no dracut/lsinitrd, so the initramfs keeps their splash\n'
-fi
-
-# The screen. Only when the build produced it: a medium that carries a greeter
-# we did not build is the normal state, and it must stay buildable.
-echo "identity: the screen"
-if [ -x "$HERE/greeter/target/release/zient-greeter" ]; then
-  install -Dm755 "$HERE/greeter/target/release/zient-greeter" "$CHROOT/usr/local/bin/zient-greeter"
-  install -Dm644 "$HERE/design/avatar-sample.jpg" "$CHROOT/usr/share/zient/avatar.jpg"
-  # What the greeter session starts is this binary. Swapping it is how the first
-  # real frame is taken: the session, the compositor and the theme stay the
-  # system's, and the program on top is ours.
-  if [ -e "$CHROOT/usr/bin/cosmic-greeter" ] && [ ! -e "$CHROOT/usr/bin/cosmic-greeter.system" ]; then
-    mv "$CHROOT/usr/bin/cosmic-greeter" "$CHROOT/usr/bin/cosmic-greeter.system"
-    ln -s /usr/local/bin/zient-greeter "$CHROOT/usr/bin/cosmic-greeter"
-    printf 'identity: the greeter session starts our screen, theirs kept as cosmic-greeter.system\n'
-  else
-    printf 'identity: the greeter binary is not where I expected, so the screen is installed but not started\n'
-  fi
-  printf 'identity: screen %s bytes, avatar %s bytes\n' \
-    "$(stat -c%s "$CHROOT/usr/local/bin/zient-greeter")" \
-    "$(stat -c%s "$CHROOT/usr/share/zient/avatar.jpg")"
-else
-  printf 'identity: no screen binary in this checkout, so the medium keeps their greeter\n'
 fi
 
 # The evidence, printed so a build log says what the image carries rather than
