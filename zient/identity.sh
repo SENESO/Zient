@@ -256,6 +256,12 @@ say "zient-probe: cosmic-greeter.service $(systemctl is-active cosmic-greeter.se
 say "zient-probe: the screen on disk: $(ls -l /usr/bin/cosmic-greeter /usr/local/bin/zient-greeter 2>&1 | tr '\n' ' ')"
 say "zient-probe: sessions: $(loginctl list-sessions --no-legend 2>&1 | tr '\n' ' ')"
 say "zient-probe: who: $(who 2>&1 | tr '\n' ' ')"
+say "zient-probe: plymouth default theme: $(readlink /etc/alternatives/default.plymouth 2>&1)"
+say "zient-probe: plymouth themes: $(plymouth-set-default-theme --list 2>&1 | tr '\n' ' ')"
+say "zient-probe: plymouth version: $(plymouth --version 2>&1)"
+say "zient-probe: our theme files: $(ls /usr/share/plymouth/themes/zient 2>&1 | tr '\n' ' ')"
+say "zient-probe: plymouth journal follows"
+journalctl -b -u plymouth-start.service -u plymouth-quit-wait.service --no-pager -n 20 2>&1 | sed 's/^/zient-probe: /' >> "$port"
 say "zient-probe: greeter journal follows"
 journalctl -u cosmic-greeter.service --no-pager -n 15 2>&1 | sed 's/^/zient-probe: /' >> "$port"
 PROBE
