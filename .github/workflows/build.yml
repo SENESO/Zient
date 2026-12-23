@@ -178,8 +178,20 @@ jobs:
           # image is not a successful build however cleanly it exited.
           set -uo pipefail
           set +e
-          sudo -E env "PATH=$PATH" GNUPGHOME=/root/.gnupg make DISTRO_VERSION=26.04 GPG_NAME=root 2>&1 | tee build.log | tail -40
-          status=${PIPESTATUS[0]}
+          # Their own Makefile has a step that sometimes wants input it is not
+          # given: fwupdtool refresh inside the chroot prints "Need more input"
+          # and make stops at mk/chroot.mk, which has now cost two runs a whole
+          # hour each. A second attempt is made, and the log says both exits, so
+          # a retry is a fact in the record rather than a silent second chance.
+          attempt=1
+          while :; do
+            : > build.log
+            sudo -E env "PATH=$PATH" GNUPGHOME=/root/.gnupg make DISTRO_VERSION=26.04 GPG_NAME=root 2>&1 | tee build.log | tail -40
+            status=${PIPESTATUS[0]}
+            echo "attempt $attempt: make exited $status"
+            if [ "$status" -eq 0 ] || [ "$attempt" -ge 2 ]; then break; fi
+            attempt=$((attempt + 1))
+          done
           set -e
           # Run 17 produced a complete ISO, booted it, photographed a desktop -
           # and the step was red, because make exited non-zero after writing the
