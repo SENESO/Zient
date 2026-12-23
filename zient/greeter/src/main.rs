@@ -19,6 +19,11 @@ use cosmic::Element;
 /// The avatar the first version shows. A fixed file, installed by our identity
 /// script; the real screen reads the account's own picture.
 const AVATAR: &str = "/usr/share/zient/avatar.jpg";
+
+/// The wall, the file the image itself ships. The first version draws it as its
+/// own background layer so the frame is a picture of the screen and not a
+/// picture of a window; the session's wallpaper layer takes over later.
+const WALLPAPER: &str = "/usr/share/backgrounds/zient/zient.png";
 const ACCOUNT: &str = "Eslam Ashraf";
 
 /// What each control still needs before it does what it looks like it does.
@@ -156,14 +161,22 @@ impl cosmic::Application for App {
         .spacing(8)
         .padding([0, 0, 48, 0]);
 
-        widget::column![
+        let screen = widget::column![
             top,
             widget::container(widget::space::vertical()).height(Length::Fill),
             person,
         ]
         .width(Length::Fill)
-        .height(Length::Fill)
-        .into()
+        .height(Length::Fill);
+
+        // The wall fills the window without distortion and without bars, and
+        // the screen sits on top of it. Scaled to cover, never stretched.
+        let wall = widget::image(cosmic::iced::widget::image::Handle::from_path(WALLPAPER))
+            .content_fit(cosmic::iced::ContentFit::Cover)
+            .width(Length::Fill)
+            .height(Length::Fill);
+
+        cosmic::iced::widget::stack![wall, screen].into()
     }
 }
 
