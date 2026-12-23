@@ -195,6 +195,12 @@ jobs:
               echo "-- its version strings"
               strings "$f" 2>/dev/null | grep -E -i '^1[0-9]\.[0-9]|shim [0-9]|15\.[0-9]' | sort -u | head -6
             done
+            echo "## the kernel on the medium, and who signed it"
+            for k in /mnt/ziso/casper*/vmlinuz*; do
+              [ -f "$k" ] || continue
+              echo "== ${k#/mnt/ziso} ($(stat -c%s "$k") bytes)"
+              sudo sbverify --list "$k" 2>&1 | head -14
+            done
             echo "## the packages that put them there"
             for package in shim-signed shim grub-efi-amd64-signed mokutil; do
               version=$(awk -v p="$package" '$0 == "Package: " p {found=1} found && /^Version: /{print $2; exit}' /mnt/zroot/var/lib/dpkg/status 2>/dev/null)
