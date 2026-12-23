@@ -15,15 +15,17 @@ use cosmic::iced::{Alignment, Length, Size, Subscription};
 use cosmic::widget;
 use cosmic::Element;
 
-/// The avatar the first version shows. A fixed file, installed by our identity
-/// script; the real screen reads the account's own picture.
-const AVATAR: &str = "/usr/share/zient/avatar.jpg";
+/// The stand-in picture, a real file that ships in the image. It is shown only
+/// when the account has no picture of its own, and the report says so: it is the
+/// one thing in this frame the system does not have for that account.
+const STAND_IN: &str = "/usr/share/zient/avatar.jpg";
 
 /// The wall, the file the image itself ships. The first version draws it as its
 /// own background layer so the frame is a picture of the screen and not a
 /// picture of a window; the session's wallpaper layer takes over later.
 const WALLPAPER: &str = "/usr/share/backgrounds/zient/zient.png";
-const ACCOUNT: &str = "Eslam Ashraf";
+/// Where the desktop keeps the picture a person chose for their account.
+const ICON_DIR: &str = "/var/lib/AccountsService/icons";
 
 /// What each control still needs before it does what it looks like it does.
 const INERT: &[&str] = &[
@@ -45,6 +47,42 @@ fn main() -> cosmic::iced::Result {
     cosmic::app::run::<App>(settings, ())
 }
 
+/// The account this screen is for, read from the system and not typed in.
+///
+/// The name is the account's own: on the live medium that is "Live session",
+/// because that is what the medium's account is called, and a login screen that
+/// prints anything else is inventing a person.
+struct Account {
+    name: String,
+    picture: Option<String>,
+}
+
+fn account() -> Account {
+    if let Ok(passwd) = std::fs::read_to_string("/etc/passwd") {
+        for line in passwd.lines() {
+            let fields: Vec<&str> = line.split(':').collect();
+            if fields.len() < 7 {
+                continue;
+            }
+            let uid: u32 = fields[2].parse().unwrap_or(0);
+            if !(1000..65534).contains(&uid) {
+                continue;
+            }
+            let user = fields[0];
+            let gecos = fields[4].split(',').next().unwrap_or("").trim();
+            let name = if gecos.is_empty() { user.to_string() } else { gecos.to_string() };
+            let own = format!("{ICON_DIR}/{user}");
+            let picture = if std::path::Path::new(&own).exists() {
+                Some(own)
+            } else {
+                Some(STAND_IN.to_string())
+            };
+            return Account { name, picture };
+        }
+    }
+    Account { name: String::new(), picture: None }
+}
+
 fn now() -> (String, String) {
     let local = Local::now();
     (
@@ -58,6 +96,7 @@ struct App {
     time: String,
     date: String,
     password: String,
+    account: Account,
 }
 
 #[derive(Debug, Clone)]
@@ -82,12 +121,15 @@ impl cosmic::Application for App {
 
     fn init(core: cosmic::Core, _flags: ()) -> (Self, cosmic::Task<cosmic::Action<Message>>) {
         let (time, date) = now();
+        let account = account();
+        eprintln!("zient-greeter: the account on this screen is {:?}", account.name);
         (
             Self {
                 core,
                 time,
                 date,
                 password: String::new(),
+                account,
             },
             cosmic::Task::none(),
         )
@@ -109,7 +151,7 @@ impl cosmic::Application for App {
         cosmic::Task::none()
     }
 
-    fn view(&self) -> Element<Message> {
+    fn view(&self) -> Element<'_, Message> {
         // The clock sits at the top, centred exactly: the two empty cells take
         // equal shares of the space, so the middle one lands on the centre line.
         let clock = widget::column![
@@ -141,9 +183,12 @@ impl cosmic::Application for App {
         .align_y(Alignment::Start);
 
         let avatar = widget::container(
-            widget::image(cosmic::iced::widget::image::Handle::from_path(AVATAR))
-                .width(Length::Fixed(50.0))
-                .height(Length::Fixed(50.0)),
+            widget::image(cosmic::iced::widget::image::Handle::from_path(
+                self.account.picture.clone().unwrap_or_else(|| STAND_IN.to_string()),
+            ))
+            .content_fit(cosmic::iced::ContentFit::Cover)
+            .width(Length::Fixed(50.0))
+            .height(Length::Fixed(50.0)),
         );
 
         let field = widget::text_input::text_input("Password", &self.password)
@@ -152,7 +197,7 @@ impl cosmic::Application for App {
 
         let person = widget::column![
             widget::container(avatar).width(Length::Fill).align_x(Alignment::Center),
-            widget::container(widget::text::body(ACCOUNT))
+            widget::container(widget::text::body(self.account.name.clone()))
                 .width(Length::Fill)
                 .align_x(Alignment::Center),
             widget::container(field).width(Length::Fill).align_x(Alignment::Center),
