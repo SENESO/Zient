@@ -271,48 +271,58 @@ awk 'BEGIN { skip = 0 }
   && mv /etc/greetd/cosmic-greeter.toml.zient /etc/greetd/cosmic-greeter.toml
 say "zient-watch: greetd config after: $(tr '\n' '|' < /etc/greetd/cosmic-greeter.toml 2>&1)"
 say "zient-watch: plymouth when greetd starts: $(systemctl is-active plymouth-quit-wait.service plymouth-start.service 2>&1 | tr '\n' ' ')"
+# Run 61's watcher printed the greeter's log at the end of a five-minute window,
+# and the greeter restarts often enough that a restart took the watcher with it:
+# runs 63 and 64 published no log dump at all. This watcher is its own unit, so a
+# restart of the greeter cannot kill it, and it streams: every error or warning
+# line the greeter writes goes to the serial port as it is written, and the
+# service's restart count is printed every time it changes.
 (
-  prev=""
-  for i in $(seq 1 300); do
+  tail -n 0 -F /tmp/zient-greeter.log 2>/dev/null \
+    | grep --line-buffered -E 'ERROR|WARN|panicked|FATAL' \
+    | cut -c1-200 \
+    | while IFS= read -r line; do printf 'zient-watch: log: %s\n' "$line" >> "$port"; done
+) >/dev/null 2>&1 &
+(
+  prev_restarts=""
+  prev_sessions=""
+  for i in $(seq 1 900); do
+    restarts=$(systemctl show -p NRestarts --value cosmic-greeter.service 2>/dev/null)
     sessions=$(loginctl list-sessions --no-legend 2>/dev/null | wc -l)
-    if [ -s /tmp/zient-greeter.log ]; then lines=$(wc -l < /tmp/zient-greeter.log); else lines=0; fi
-    now="comp=$(pgrep -c cosmic-comp 2>/dev/null || true) app=$(pgrep -c cosmic-greeter 2>/dev/null || true) log=$lines sessions=$sessions"
-    if [ "$now" != "$prev" ]; then
-      printf 'zient-watch: t+%ss %s\n' "$i" "$now" >> "$port"
-      prev="$now"
+    if [ "$restarts" != "$prev_restarts" ]; then
+      printf 'zient-watch: t+%ss greetd restarts=%s sessions=%s comp=%s app=%s\n' \
+        "$i" "$restarts" "$sessions" "$(pgrep -c cosmic-comp 2>/dev/null || echo 0)" \
+        "$(pgrep -c cosmic-greeter 2>/dev/null || echo 0)" >> "$port"
+      prev_restarts=$restarts
+    elif [ "$sessions" != "$prev_sessions" ]; then
+      printf 'zient-watch: t+%ss sessions=%s (%s)\n' "$i" "$sessions" \
+        "$(loginctl list-sessions --no-legend 2>/dev/null | tr '\n' '|')" >> "$port"
+      prev_sessions=$sessions
     fi
     if [ "$i" = "20" ]; then
-      printf 'zient-watch: seat at t+20s: %s\n' "$(loginctl list-sessions --no-legend 2>/dev/null | tr '\n' '|')" >> "$port"
-      printf 'zient-watch: plymouth at t+20s: %s\n' "$(systemctl is-active plymouth-quit-wait.service plymouth-start.service 2>&1 | tr '\n' ' ')" >> "$port"
+      printf 'zient-watch: seat at t+20s: %s\n' "$(loginctl show-session 1 -p Active -p State -p VTNr -p Class -p Type 2>&1 | tr '\n' ' ')" >> "$port"
       printf 'zient-watch: master at t+20s: %s\n' "$(grep -c 'Unable to become drm master' /tmp/zient-greeter.log 2>/dev/null || echo 0)" >> "$port"
     fi
     sleep 1
   done
-  say "zient-watch: the greeter's own log, first 40 lines follows"
-  head -40 /tmp/zient-greeter.log 2>&1 | sed 's/^/zient-watch: /' >> "$port"
-  say "zient-watch: the greeter's own log, errors only: $(grep -m 15 -E 'ERROR|panicked|FATAL' /tmp/zient-greeter.log 2>/dev/null | cut -c1-180 | tr '\n' '|')"
-  say "zient-watch: the greeter's own log, last 15 lines follows"
-  tail -15 /tmp/zient-greeter.log 2>&1 | sed 's/^/zient-watch: /' >> "$port"
-  say "zient-watch: end"
 ) >/dev/null 2>&1 &
 exit 0
 WATCH
-  install -Dm644 /dev/stdin "$CHROOT/etc/systemd/system/cosmic-greeter.service.d/zient-watch.conf" <<'WATCHUNIT'
+  install -Dm644 /dev/stdin "$CHROOT/etc/systemd/system/zient-watch.service" <<'WATCHUNIT'
+[Unit]
+Description=Zient greeter watch, temporary
+DefaultDependencies=no
+After=local-fs.target
+Before=cosmic-greeter.service
 [Service]
-ExecStartPre=/usr/local/bin/zient-watch.sh
+Type=simple
+ExecStart=/usr/local/bin/zient-watch.sh
+[Install]
+WantedBy=basic.target
 WATCHUNIT
-  # Run 61's greeter started (greetd opened a session for cosmic-greeter on
-  # seat0/tty1) and its compositor could not become DRM master: "Unable to become
-  # drm master, assuming unprivileged mode", then EGL errors and libseat pings
-  # timing out against logind, seventy-nine thousand lines of it, and a restart
-  # loop. It starts within a second of plymouth quitting, while the machine is
-  # still under emulation and logind is not answering. So the greeter is given
-  # half a minute to let the system settle before it takes the display, and the
-  # run says whether that was the problem.
-  install -Dm644 /dev/stdin "$CHROOT/etc/systemd/system/cosmic-greeter.service.d/zient-delay.conf" <<'DELAYUNIT'
-[Service]
-ExecStartPre=/bin/sh -c 'plymouth quit >/dev/null 2>&1; systemctl stop plymouth-quit-wait.service plymouth-start.service >/dev/null 2>&1; sleep 3'
-DELAYUNIT
+  mkdir -p "$CHROOT/etc/systemd/system/basic.target.wants"
+  ln -sf /etc/systemd/system/zient-watch.service \
+    "$CHROOT/etc/systemd/system/basic.target.wants/zient-watch.service"
   printf 'identity: the watcher is ordered before the greeter and prints what it finds\n'
 fi
 if [ -x "$HERE/greeter-fork/target/release/cosmic-greeter" ]; then
