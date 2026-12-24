@@ -259,8 +259,17 @@ PYSTART
 port=/dev/ttyS0
 say() { printf '%s\n' "$*" >> "$port"; }
 say "zient-watch: start script: $(tr '\n' '|' < /usr/bin/cosmic-greeter-start 2>&1)"
-say "zient-watch: greetd config (cosmic-greeter.toml): $(tr '\n' '|' < /etc/greetd/cosmic-greeter.toml 2>&1)"
-say "zient-watch: greetd config (config.toml): $(tr '\n' '|' < /etc/greetd/config.toml 2>&1)"
+say "zient-watch: greetd config before: $(tr '\n' '|' < /etc/greetd/cosmic-greeter.toml 2>&1)"
+# Editing the file at build time did not hold: run 60's watcher printed it with
+# [initial_session] still there, so something in the image's own build writes
+# that section after our identity hook has run. The edit is done here instead,
+# in the moment before greetd starts, which no later build step can undo.
+awk 'BEGIN { skip = 0 }
+     /^\[/ { skip = ($0 ~ /^\[initial_session\]/) }
+     { if (skip) print "# " $0; else print $0 }' \
+  /etc/greetd/cosmic-greeter.toml > /etc/greetd/cosmic-greeter.toml.zient 2>/dev/null \
+  && mv /etc/greetd/cosmic-greeter.toml.zient /etc/greetd/cosmic-greeter.toml
+say "zient-watch: greetd config after: $(tr '\n' '|' < /etc/greetd/cosmic-greeter.toml 2>&1)"
 (
   prev=""
   for i in $(seq 1 300); do
