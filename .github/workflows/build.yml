@@ -685,6 +685,19 @@ jobs:
           } > frames/frames-taken.txt 2>&1 || true
           cp "$GITHUB_WORKSPACE/work/frame-notes.txt" frames/ 2>/dev/null || true
           cp "$GITHUB_WORKSPACE/work/convert-errors.txt" frames/ 2>/dev/null || true
+          # Runs 63 and 64 took forty-four frames each and published none: the
+          # conversion loop uses a relative path, so if the step's working
+          # directory is not the checkout the glob matches nothing, every frame
+          # is skipped by its own size test, and not one error is printed. Here
+          # the paths are absolute and the pictures are made where they are
+          # published, so the pictures cannot go missing quietly again.
+          converted=0
+          for ppm in "$GITHUB_WORKSPACE"/work/frame-*.ppm; do
+            [ -s "$ppm" ] || continue
+            out="frames/$(basename "${ppm%.ppm}").png"
+            python3 -c 'import sys; from PIL import Image; Image.open(sys.argv[1]).save(sys.argv[2])' "$ppm" "$out" 2>>frames/convert-errors.txt && converted=$((converted + 1))
+          done
+          echo "converted here: $converted" >> frames/convert-errors.txt
           cp "$GITHUB_WORKSPACE"/work/frame-*.png frames/ 2>/dev/null || true
           cp "$GITHUB_WORKSPACE"/work/serial-iso.log frames/ 2>/dev/null || true
           cp "$GITHUB_WORKSPACE"/work/qemu-line.txt frames/ 2>/dev/null || true
