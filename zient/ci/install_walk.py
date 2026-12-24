@@ -1,0 +1,187 @@
+#!/usr/bin/env python3
+"""Walk Pop's installer to the end without a person, over QMP.
+
+The installer is a GTK application and has no unattended mode that this tree
+knows of, so it is driven the way a person drives it: look at the screen, find
+the button, click it, look again. The looking is OCR of the frame the run already
+takes; the clicking is QMP input events against the usb-tablet the harness
+attaches, which is why the coordinates are absolute.
+
+Every step is written to the log with what was seen and what was clicked, so the
+run reads as a record rather than a claim. Nothing here guesses a layout: if a
+page is not recognised, it says so and stops, and the frame stays on disk for a
+person to read.
+"""
+
+import json
+import os
+import socket
+import subprocess
+import sys
+import time
+
+# In the order they are tried. The first page the installer shows is the language
+# list, whose button says Select; the disk page says Erase and Install; the last
+# page says Restart.
+WANTED = [
+    "Erase and Install",
+    "Clean Install",
+    "Erase and install",
+    "Restart",
+    "Select",
+    "Continue",
+    "Next",
+]
+
+# Words that mean the installer has finished with the disk.
+DONE_WORDS = ["Installation complete", "Installation Complete", "Restart"]
+
+
+class Qmp:
+    def __init__(self, path):
+        self.sock = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
+        self.sock.settimeout(30)
+        self.sock.connect(path)
+        self.file = self.sock.makefile("rwb", buffering=0)
+        json.loads(self.file.readline())  # greeting
+        self.cmd("qmp_capabilities")
+
+    def cmd(self, name, args=None):
+        message = {"execute": name}
+        if args:
+            message["arguments"] = args
+        self.file.write((json.dumps(message) + "\n").encode())
+        reply = json.loads(self.file.readline())
+        if "error" in reply:
+            raise RuntimeError(f"{name}: {reply['error']}")
+        return reply
+
+    def screendump(self, path):
+        self.cmd("screendump", {"filename": path})
+
+    def click(self, x, y):
+        self.cmd(
+            "input-send-event",
+            {
+                "events": [
+                    {"type": "abs", "data": {"axis": "x", "value": int(x)}},
+                    {"type": "abs", "data": {"axis": "y", "value": int(y)}},
+                ]
+            },
+        )
+        for down in (True, False):
+            self.cmd(
+                "input-send-event",
+                {"events": [{"type": "btn", "data": {"down": down, "button": "left"}}]},
+            )
+            time.sleep(0.1)
+
+
+def ocr_words(png):
+    """Return [(text, left, top, width, height)] from tesseract's tsv output."""
+    out = subprocess.run(
+        ["tesseract", png, "-", "tsv"],
+        capture_output=True,
+        text=True,
+        timeout=120,
+    )
+    words = []
+    for line in out.stdout.splitlines()[1:]:
+        parts = line.split("\t")
+        if len(parts) < 12:
+            continue
+        text = parts[11].strip()
+        if not text:
+            continue
+        try:
+            left, top, width, height = (int(parts[6]), int(parts[7]), int(parts[8]), int(parts[9]))
+        except ValueError:
+            continue
+        words.append((text, left, top, width, height))
+    return words
+
+
+def find(words, phrase):
+    """Find a phrase, as one word or as a run of words on the same line."""
+    wanted = phrase.lower().split()
+    for i in range(len(words)):
+        run = []
+        for j in range(i, min(i + len(wanted), len(words))):
+            run.append(words[j])
+        if [w[0].lower().strip(".,:") for w in run] != wanted:
+            continue
+        tops = [w[2] for w in run]
+        if max(tops) - min(tops) > 12:
+            continue
+        left = min(w[1] for w in run)
+        top = min(w[2] for w in run)
+        right = max(w[1] + w[3] for w in run)
+        bottom = max(w[2] + w[4] for w in run)
+        return ((left + right) // 2, (top + bottom) // 2)
+    return None
+
+
+def main():
+    socket_path = sys.argv[1]
+    work = sys.argv[2]
+    rounds = int(sys.argv[3]) if len(sys.argv) > 3 else 200
+    os.makedirs(work, exist_ok=True)
+    qmp = Qmp(socket_path)
+    log = open(os.path.join(work, "install-walk.txt"), "a", buffering=1)
+
+    def say(text):
+        print(text, flush=True)
+        log.write(text + "\n")
+
+    installed = False
+    misses = 0
+    for step in range(rounds):
+        ppm = os.path.join(work, f"walk-{step:03d}.ppm")
+        png = os.path.join(work, f"walk-{step:03d}.png")
+        try:
+            qmp.screendump(ppm)
+        except Exception as err:  # noqa: BLE001 - the run should say why, not crash
+            say(f"step {step}: screendump failed: {err}")
+            return 1
+        subprocess.run(
+            ["python3", "-c", "import sys; from PIL import Image; Image.open(sys.argv[1]).save(sys.argv[2])", ppm, png],
+            check=False,
+        )
+        if not os.path.exists(png):
+            say(f"step {step}: no picture from {ppm}")
+            return 1
+        words = ocr_words(png)
+        seen = " ".join(w[0] for w in words)[:400]
+        say(f"step {step}: saw: {seen}")
+        if any(done.lower() in seen.lower() for done in DONE_WORDS):
+            installed = True
+        target = None
+        for phrase in WANTED:
+            spot = find(words, phrase)
+            if spot:
+                target = (phrase, spot)
+                break
+        if not target:
+            # A booting installer shows pages with nothing to click for minutes
+            # at a time under emulation, so a miss is only fatal once it has
+            # happened many times running.
+            misses += 1
+            say(f"step {step}: nothing to click ({misses} in a row); the frame is {png}")
+            if misses >= 20:
+                return 2 if not installed else 0
+            time.sleep(15)
+            continue
+        misses = 0
+        phrase, (x, y) = target
+        say(f"step {step}: clicking {phrase!r} at {x},{y}")
+        qmp.click(x, y)
+        if phrase.lower().startswith("restart"):
+            say("step: clicked restart, the installer is done")
+            return 0
+        time.sleep(20)
+    say("walk: ran out of rounds without reaching the end")
+    return 3
+
+
+if __name__ == "__main__":
+    sys.exit(main())

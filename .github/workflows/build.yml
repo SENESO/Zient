@@ -22,8 +22,10 @@ jobs:
     # Run 20 hit the old 120-minute ceiling: the ISO build is ~40 minutes, the
     # boot and its fifteen-minute windows are another, and mounting a 3 GB ISO
     # plus its squashfs to read one config file is slower than it sounds. The
-    # ceiling is raised so a slow night is not mistaken for a broken build.
-    timeout-minutes: 200
+    # ceiling is raised so a slow night is not mistaken for a broken build, and
+    # raised again for the install: walking an installer to the end under
+    # emulation is a long wait on top of everything else.
+    timeout-minutes: 330
     steps:
       - uses: actions/checkout@v4
         with:
@@ -442,6 +444,57 @@ jobs:
           echo "ppm: $(ls work/frame-*.ppm 2>/dev/null | wc -l) png: $(ls work/frame-*.png 2>/dev/null | wc -l)" >> work/convert-errors.txt
           ls -l work/
 
+      - name: install it to a disk
+        if: always()
+        run: |
+          # The login screen belongs on an installed system, not on the live
+          # medium: there plymouth quits on its own, greetd owns the seat, and
+          # nothing logs in, so the screen stays up to be photographed. This step
+          # installs the ISO to a disk the boot half can then boot on its own.
+          set -uo pipefail
+          : > work/install-status.txt
+          iso=$(find build -name '*.iso' -type f | head -1)
+          if [ -z "$iso" ]; then echo "no ISO was built, so there is nothing to install" >> work/install-status.txt; exit 0; fi
+          sudo apt-get install -y -qq tesseract-ocr >> work/install-status.txt 2>&1 \
+            || echo "tesseract did not install; the walk will not be able to read a page" >> work/install-status.txt
+          rm -f work/disk.qcow2 work/qmp-install.sock work/qemu-install.pid
+          qemu-img create -f qcow2 work/disk.qcow2 25G >> work/install-status.txt 2>&1
+          code=$(ls /usr/share/OVMF/OVMF_CODE_4M.fd 2>/dev/null || ls /usr/share/OVMF/OVMF_CODE.fd)
+          cp "$(ls /usr/share/OVMF/OVMF_VARS_4M.fd 2>/dev/null || ls /usr/share/OVMF/OVMF_VARS.fd)" work/OVMF_VARS.fd
+          install_cmd="qemu-system-x86_64 -machine q35 -accel tcg -cpu max -smp 2 -m 4096 \
+            -display none -device qemu-xhci,id=xhci -device usb-tablet,bus=xhci.0 \
+            -vga none -device virtio-gpu-pci \
+            -drive if=pflash,format=raw,readonly=on,file=$code \
+            -drive if=pflash,format=raw,file=work/OVMF_VARS.fd \
+            -drive file=$iso,media=cdrom,if=none,id=cd0 -device ide-cd,drive=cd0,bus=ide.0 \
+            -drive file=work/disk.qcow2,if=none,id=disk0,format=qcow2 -device virtio-blk-pci,drive=disk0 \
+            -boot order=d \
+            -qmp unix:work/qmp-install.sock,server=on,wait=off -serial file:work/serial-install.log -pidfile work/qemu-install.pid"
+          printf '%s\n' "$install_cmd" | tr -s ' ' > work/install-line.txt
+          sh -c "$install_cmd" > work/qemu-install.log 2>&1 &
+          sleep 5
+          if [ ! -s work/qemu-install.pid ] || ! kill -0 "$(cat work/qemu-install.pid)" 2>/dev/null; then
+            echo "qemu exited before the installer started:" >> work/install-status.txt
+            cat work/qemu-install.log >> work/install-status.txt
+            exit 0
+          fi
+          python3 zient/ci/install_walk.py work/qmp-install.sock work 240 >> work/install-status.txt 2>&1
+          echo "walk exited $?" >> work/install-status.txt
+          kill "$(cat work/qemu-install.pid)" 2>/dev/null || true
+          sleep 5
+          qemu-img info work/disk.qcow2 >> work/install-status.txt 2>&1 || true
+          ls -l work/disk.qcow2 >> work/install-status.txt 2>&1 || true
+
+      - name: keep the installed disk for the boot half
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: installed-disk
+          path: work/disk.qcow2
+          if-no-files-found: warn
+          compression-level: 0
+          retention-days: 7
+
       - name: what the image itself says about its background
         if: always()
         run: |
@@ -671,6 +724,9 @@ jobs:
           cp "$GITHUB_WORKSPACE/build-status.txt" . 2>/dev/null || true
           cp "$GITHUB_WORKSPACE/splash-medium.txt" . 2>/dev/null || true 2>/dev/null || true
           cp "$GITHUB_WORKSPACE/greeter-facts.txt" . 2>/dev/null || true
+          cp "$GITHUB_WORKSPACE/work/install-status.txt" . 2>/dev/null || true
+          cp "$GITHUB_WORKSPACE/work/install-line.txt" . 2>/dev/null || true
+          cp "$GITHUB_WORKSPACE/work/serial-install.log" . 2>/dev/null || true
           cp "$GITHUB_WORKSPACE/apt-proof.txt" . 2>/dev/null || true
           mkdir -p frames
           # Run 63 published no frames at all and nothing said so: the notes were
@@ -722,3 +778,124 @@ jobs:
             build.log
             work-gpg.txt
           if-no-files-found: warn
+
+  # The boot half, on its own, from the disk the first job installed. Two jobs
+  # rather than one because an install plus a boot under emulation does not
+  # reliably fit in one run's ceiling, and because a boot half that can be re-run
+  # alone is what is wanted at three in the morning.
+  installed-boot:
+    needs: iso
+    if: always()
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: take the installed disk
+        uses: actions/download-artifact@v4
+        with:
+          name: installed-disk
+          path: work
+
+      - name: boot the installed system and photograph its login screen
+        if: always()
+        run: |
+          set -uo pipefail
+          mkdir -p work
+          : > work/installed-status.txt
+          if [ ! -s work/disk.qcow2 ]; then
+            echo "no installed disk was carried over from the build job, so there is nothing to boot" > work/installed-status.txt
+            exit 0
+          fi
+          code=$(ls /usr/share/OVMF/OVMF_CODE_4M.fd 2>/dev/null || ls /usr/share/OVMF/OVMF_CODE.fd)
+          cp "$(ls /usr/share/OVMF/OVMF_VARS_4M.fd 2>/dev/null || ls /usr/share/OVMF/OVMF_VARS.fd)" work/OVMF_VARS.fd
+          boot_cmd="qemu-system-x86_64 -machine q35 -accel tcg -cpu max -smp 2 -m 4096 \
+            -display none -device qemu-xhci,id=xhci -device usb-tablet,bus=xhci.0 \
+            -vga none -device virtio-gpu-pci \
+            -drive if=pflash,format=raw,readonly=on,file=$code \
+            -drive if=pflash,format=raw,file=work/OVMF_VARS.fd \
+            -drive file=work/disk.qcow2,if=none,id=disk0,format=qcow2 -device virtio-blk-pci,drive=disk0 \
+            -boot order=c \
+            -qmp unix:work/qmp-installed.sock,server=on,wait=off -serial file:work/serial-installed.log -pidfile work/qemu-installed.pid"
+          printf '%s\n' "$boot_cmd" | tr -s ' ' > work/installed-line.txt
+          sh -c "$boot_cmd" > work/qemu-installed.log 2>&1 &
+          sleep 5
+          if [ ! -s work/qemu-installed.pid ] || ! kill -0 "$(cat work/qemu-installed.pid)" 2>/dev/null; then
+            echo "qemu exited before the installed system started:" >> work/installed-status.txt
+            cat work/qemu-installed.log >> work/installed-status.txt
+            exit 0
+          fi
+          # Photograph from the greeter's own start line, and then on a cadence, so
+          # a screen that stays up is captured however long it takes to appear.
+          for _ in $(seq 1 900); do
+            grep -q 'Started cosmic-greeter.service' work/serial-installed.log 2>/dev/null && break
+            sleep 2
+          done
+          echo "greeter start line seen at $(date -u +%H:%M:%S)" >> work/installed-status.txt
+          for i in $(seq 1 25); do
+            python3 zient/ci/screendump.py --socket work/qmp-installed.sock --out "work/installed-greeter-${i}s.ppm" || true
+            printf 'installed greeter +%ss: %s\n' "$i" "$(python3 zient/ci/frame_is_desktop.py "work/installed-greeter-${i}s.ppm" 2>/dev/null || echo 'no frame')" >> work/installed-status.txt
+            sleep 1
+          done
+          for wait in 60 120 180 300 420 600; do
+            sleep "$wait"
+            python3 zient/ci/screendump.py --socket work/qmp-installed.sock --out "work/installed-${wait}s.ppm" || true
+            printf 'installed %ss: %s\n' "$wait" "$(python3 zient/ci/frame_is_desktop.py "work/installed-${wait}s.ppm" 2>/dev/null || echo 'no frame')" >> work/installed-status.txt
+          done
+          kill "$(cat work/qemu-installed.pid)" 2>/dev/null || true
+          sleep 5
+          # The disk is ours, so the program's own words come off it whether or
+          # not a frame shows: a black screen with the greeter's log is worth more
+          # than another silent run.
+          sudo modprobe nbd max_part=8 || true
+          sudo qemu-nbd -c /dev/nbd0 work/disk.qcow2 >> work/installed-status.txt 2>&1 || true
+          sleep 3
+          root=""
+          for part in /dev/nbd0p1 /dev/nbd0p2 /dev/nbd0p3 /dev/nbd0p4; do
+            [ -e "$part" ] || continue
+            sudo mkdir -p /mnt/installed
+            if sudo mount -o ro "$part" /mnt/installed 2>/dev/null; then
+              if [ -d /mnt/installed/etc ] || [ -d /mnt/installed/usr ]; then root="$part"; break; fi
+              sudo umount /mnt/installed || true
+            fi
+          done
+          if [ -n "$root" ]; then
+            echo "root filesystem mounted from $root" >> work/installed-status.txt
+            sudo cp /mnt/installed/tmp/zient-greeter.log work/installed-greeter.log 2>/dev/null || true
+            sudo journalctl --directory=/mnt/installed/var/log/journal -u cosmic-greeter.service --no-pager -n 200 > work/installed-journal.txt 2>&1 || true
+            sudo ls -l /mnt/installed/usr/bin/cosmic-greeter >> work/installed-status.txt 2>&1 || true
+            sudo umount /mnt/installed || true
+          else
+            echo "no root filesystem could be mounted from the disk" >> work/installed-status.txt
+          fi
+          sudo qemu-nbd -d /dev/nbd0 >> work/installed-status.txt 2>&1 || true
+          ls -l work/installed-*.ppm work/installed-greeter.log work/installed-journal.txt >> work/installed-status.txt 2>&1 || true
+
+      - name: publish the installed system's evidence
+        if: always()
+        run: |
+          set -eu
+          work=$(mktemp -d)
+          cd "$work"
+          git init -q .
+          remote="https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git"
+          git fetch -q "$remote" ci-build 2>/dev/null || true
+          git checkout -q -B ci-build FETCH_HEAD 2>/dev/null || git checkout -q -b ci-build
+          mkdir -p installed
+          cp "$GITHUB_WORKSPACE/work/installed-status.txt" installed/ 2>/dev/null || true
+          cp "$GITHUB_WORKSPACE/work/installed-line.txt" installed/ 2>/dev/null || true
+          cp "$GITHUB_WORKSPACE/work/serial-installed.log" installed/ 2>/dev/null || true
+          cp "$GITHUB_WORKSPACE/work/installed-greeter.log" installed/ 2>/dev/null || true
+          cp "$GITHUB_WORKSPACE/work/installed-journal.txt" installed/ 2>/dev/null || true
+          converted=0
+          for ppm in "$GITHUB_WORKSPACE"/work/installed-*.ppm; do
+            [ -s "$ppm" ] || continue
+            out="installed/$(basename "${ppm%.ppm}").png"
+            python3 -c 'import sys; from PIL import Image; Image.open(sys.argv[1]).save(sys.argv[2])' "$ppm" "$out" 2>>installed/convert-errors.txt && converted=$((converted + 1))
+          done
+          echo "converted here: $converted" >> installed/convert-errors.txt
+          printf 'run %s\ncommit %s\n' "${{ github.run_number }}" "$GITHUB_SHA" > installed/run.txt
+          git add -A
+          git -c user.name=zient-ci -c user.email=ci@zient commit -q -m "installed system, run ${{ github.run_number }}" || true
+          git push -q --force "$remote" "HEAD:ci-build"
+          echo "published installed/"
