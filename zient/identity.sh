@@ -196,6 +196,23 @@ fi
 # The screen. Only when the build produced it: a medium that carries a greeter we
 # did not build is the normal state, and it must stay buildable.
 echo "identity: the screen"
+# Temporary experiment switch, in the tree only while the login screen is being
+# photographed. The live medium autologins nine to twelve seconds after the
+# greeter starts (initial_session in greetd's config, from the medium's
+# `noprompt`), and run 56's twenty one-second frames showed a compositor with a
+# cursor and nothing drawn on it for the whole of that window. While this marker
+# is in the tree the medium stops at the login screen instead, so the screen
+# stays up long enough to be photographed and read. Remove the marker and the
+# medium autologins as it always did.
+if [ -e "$HERE/test/greeter-stays" ] && [ -e "$CHROOT/etc/greetd/config.toml" ]; then
+  awk 'BEGIN { skip = 0 }
+       /^\[/ { skip = ($0 ~ /^\[initial_session\]/) }
+       { if (skip) print "# " $0; else print $0 }' \
+    "$CHROOT/etc/greetd/config.toml" > "$CHROOT/etc/greetd/config.toml.zient"
+  mv "$CHROOT/etc/greetd/config.toml.zient" "$CHROOT/etc/greetd/config.toml"
+  printf 'identity: the greeter-stays marker is in the tree, so the medium stops at the login screen\n'
+  printf 'identity: greetd config now reads: %s\n' "$(tr '\n' '|' < "$CHROOT/etc/greetd/config.toml")"
+fi
 if [ -x "$HERE/greeter-fork/target/release/cosmic-greeter" ]; then
   install -Dm755 "$HERE/greeter-fork/target/release/cosmic-greeter" "$CHROOT/usr/local/bin/zient-greeter"
   install -Dm644 "$HERE/design/avatar-sample.jpg" "$CHROOT/usr/share/zient/avatar.jpg"
