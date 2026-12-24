@@ -430,10 +430,16 @@ jobs:
             tail -20 work/qemu-std.log || true
           fi
 
+          # Run 63 published notes and no pictures, and nothing in the run said
+          # why: a conversion that fails quietly is an absence that reads like a
+          # blank screen. The compiler's own words go into convert-errors.txt,
+          # which is published.
+          : > work/convert-errors.txt
           for ppm in work/frame-*.ppm; do
             [ -s "$ppm" ] || continue
-            python3 -c 'import sys; from PIL import Image; Image.open(sys.argv[1]).save(sys.argv[1][:-4] + ".png")' "$ppm" || true
+            python3 -c 'import sys; from PIL import Image; Image.open(sys.argv[1]).save(sys.argv[1][:-4] + ".png")' "$ppm" 2>>work/convert-errors.txt || true
           done
+          echo "ppm: $(ls work/frame-*.ppm 2>/dev/null | wc -l) png: $(ls work/frame-*.png 2>/dev/null | wc -l)" >> work/convert-errors.txt
           ls -l work/
 
       - name: what the image itself says about its background
@@ -667,7 +673,18 @@ jobs:
           cp "$GITHUB_WORKSPACE/greeter-facts.txt" . 2>/dev/null || true
           cp "$GITHUB_WORKSPACE/apt-proof.txt" . 2>/dev/null || true
           mkdir -p frames
+          # Run 63 published no frames at all and nothing said so: the notes were
+          # there, the pictures were not, and a missing frame is exactly the kind
+          # of absence that gets mistaken for a blank screen. So the count is
+          # published beside them, and a run where the pictures did not survive
+          # says so in a file rather than by silence.
+          {
+            echo "frames taken (ppm): $(ls "$GITHUB_WORKSPACE"/work/frame-*.ppm 2>/dev/null | wc -l)"
+            echo "frames published (png): $(ls "$GITHUB_WORKSPACE"/work/frame-*.png 2>/dev/null | wc -l)"
+            ls "$GITHUB_WORKSPACE"/work/frame-*.png 2>/dev/null | xargs -r -n1 basename | head -100
+          } > frames/frames-taken.txt 2>&1 || true
           cp "$GITHUB_WORKSPACE/work/frame-notes.txt" frames/ 2>/dev/null || true
+          cp "$GITHUB_WORKSPACE/work/convert-errors.txt" frames/ 2>/dev/null || true
           cp "$GITHUB_WORKSPACE"/work/frame-*.png frames/ 2>/dev/null || true
           cp "$GITHUB_WORKSPACE"/work/serial-iso.log frames/ 2>/dev/null || true
           cp "$GITHUB_WORKSPACE"/work/qemu-line.txt frames/ 2>/dev/null || true

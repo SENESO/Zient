@@ -290,6 +290,9 @@ say "zient-watch: plymouth when greetd starts: $(systemctl is-active plymouth-qu
   done
   say "zient-watch: the greeter's own log, first 40 lines follows"
   head -40 /tmp/zient-greeter.log 2>&1 | sed 's/^/zient-watch: /' >> "$port"
+  say "zient-watch: the greeter's own log, errors only: $(grep -m 15 -E 'ERROR|panicked|FATAL' /tmp/zient-greeter.log 2>/dev/null | cut -c1-180 | tr '\n' '|')"
+  say "zient-watch: the greeter's own log, last 15 lines follows"
+  tail -15 /tmp/zient-greeter.log 2>&1 | sed 's/^/zient-watch: /' >> "$port"
   say "zient-watch: end"
 ) >/dev/null 2>&1 &
 exit 0
