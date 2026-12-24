@@ -196,12 +196,12 @@ fi
 # The screen. Only when the build produced it: a medium that carries a greeter we
 # did not build is the normal state, and it must stay buildable.
 echo "identity: the screen"
-if [ -x "$HERE/greeter/target/release/zient-greeter" ]; then
-  install -Dm755 "$HERE/greeter/target/release/zient-greeter" "$CHROOT/usr/local/bin/zient-greeter"
+if [ -x "$HERE/greeter-fork/target/release/cosmic-greeter" ]; then
+  install -Dm755 "$HERE/greeter-fork/target/release/cosmic-greeter" "$CHROOT/usr/local/bin/zient-greeter"
   install -Dm644 "$HERE/design/avatar-sample.jpg" "$CHROOT/usr/share/zient/avatar.jpg"
-  # What the greeter session starts is this binary. Swapping it is how the first
-  # real frame is taken: the session, the compositor and the theme stay the
-  # system's, and the program on top is ours.
+  # What the greeter session starts is this binary. It is their greeter, forked
+  # and rebuilt with our layout, so the session, the compositor, the theme and
+  # the login path stay theirs and only what the screen shows is ours.
   if [ -e "$CHROOT/usr/bin/cosmic-greeter" ] && [ ! -e "$CHROOT/usr/bin/cosmic-greeter.system" ]; then
     mv "$CHROOT/usr/bin/cosmic-greeter" "$CHROOT/usr/bin/cosmic-greeter.system"
     ln -s /usr/local/bin/zient-greeter "$CHROOT/usr/bin/cosmic-greeter"
@@ -235,7 +235,7 @@ AUTOSTART
     printf 'identity: the screen also starts in the live session, for the photograph\n'
   fi
 else
-  printf 'identity: no screen binary in this checkout, so the medium keeps their greeter\n'
+  printf 'identity: the fork did not build in this checkout, so the medium keeps their greeter\n'
 fi
 
 # plymouthd says nothing about why it falls back, so while this is being worked

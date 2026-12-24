@@ -1,0 +1,9 @@
+https://github.com/pop-os/cosmic-greeter
+commit 55719f95d277c1b2b00aee866dd4aa7ef2fb193e
+2026-12-22
+"i18n: translation update from Hosted Weblate (#612)"
+
+This directory is cosmic-greeter, forked. It is GPL-3.0-only, as upstream is:
+every file keeps its SPDX header and the LICENSE beside this file is theirs.
+Our changes are confined to src/greeter.rs's menu() and to the small additions
+noted in README.zient.md, and they read as a diff against the commit above.

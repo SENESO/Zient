@@ -137,9 +137,10 @@ jobs:
 
       - name: build the screen itself
         run: |
-          # The login screen is a libcosmic program, so it is built with the
-          # same toolkit the desktop is built with, from the same revision the
-          # image's own greeter locks.
+          # The login screen is their greeter, forked: a libcosmic program, so
+          # it is built with the same toolkit the desktop is built with, from
+          # the same revision the image's own greeter locks. The fork keeps
+          # their session, compositor and login path; only its layout is ours.
           #
           # This step does not fail the run. An ISO without our screen is still
           # an ISO, and its frames still answer questions about the splash; what
@@ -158,14 +159,16 @@ jobs:
             curl -sSf https://sh.rustup.rs -o /tmp/rustup.sh && sh /tmp/rustup.sh -y --profile minimal --default-toolchain stable 2>&1 | tail -5
             . "$HOME/.cargo/env"
             rustc --version || true
-            cargo build --release --manifest-path zient/greeter/Cargo.toml > /tmp/cargo.log 2>&1
+            cargo build --release --manifest-path zient/greeter-fork/Cargo.toml > /tmp/cargo.log 2>&1
             echo "cargo exited $?"
             tail -60 /tmp/cargo.log
             df -h / | tail -1
           } > screen-build.log 2>&1
           cat screen-build.log
-          if [ -x zient/greeter/target/release/zient-greeter ]; then
-            echo "the screen built, $(stat -c%s zient/greeter/target/release/zient-greeter) bytes"
+          # Assert the artifact, not the exit status: a build that says nothing
+          # about the binary it produced is not evidence that there is one.
+          if [ -x zient/greeter-fork/target/release/cosmic-greeter ]; then
+            echo "the screen built, $(stat -c%s zient/greeter-fork/target/release/cosmic-greeter) bytes"
           else
             echo "::warning title=screen::the screen did not build; the compiler's words are in screen-build.log"
           fi
