@@ -9,11 +9,10 @@ description = "The Zient login screen, built with the same toolkit the desktop i
 # pinned to the revision the image's greeter locks. Same toolkit, same widgets,
 # same theme, by construction.
 libcosmic = { git = "https://github.com/pop-os/libcosmic", rev = "be7937d5c2495d002311709d0e68c3f8f845265a", default-features = false, features = [
-    "autosize",
     "winit",
-    "multi-window",
     "wayland",
+    "x11",
     "tokio",
-    "dbus-config",
+    "multi-window",
 ] }
 chrono = "0.4"

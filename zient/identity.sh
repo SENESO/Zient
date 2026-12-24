@@ -227,7 +227,7 @@ if [ -x "$HERE/greeter/target/release/zient-greeter" ]; then
 Type=Application
 Name=Zient screen
 Comment=Temporary: the login screen, shown inside the live session so it can be photographed.
-Exec=/usr/local/bin/zient-greeter
+Exec=/bin/sh -c "RUST_LOG=wgpu_hal=info,wgpu_core=info,cosmic=info /usr/local/bin/zient-greeter >> /tmp/zient-greeter.log 2>&1"
 Terminal=false
 NoDisplay=true
 X-GNOME-Autostart-enabled=true
