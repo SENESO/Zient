@@ -270,6 +270,7 @@ awk 'BEGIN { skip = 0 }
   /etc/greetd/cosmic-greeter.toml > /etc/greetd/cosmic-greeter.toml.zient 2>/dev/null \
   && mv /etc/greetd/cosmic-greeter.toml.zient /etc/greetd/cosmic-greeter.toml
 say "zient-watch: greetd config after: $(tr '\n' '|' < /etc/greetd/cosmic-greeter.toml 2>&1)"
+say "zient-watch: plymouth when greetd starts: $(systemctl is-active plymouth-quit-wait.service plymouth-start.service 2>&1 | tr '\n' ' ')"
 (
   prev=""
   for i in $(seq 1 300); do
@@ -307,7 +308,7 @@ WATCHUNIT
   # run says whether that was the problem.
   install -Dm644 /dev/stdin "$CHROOT/etc/systemd/system/cosmic-greeter.service.d/zient-delay.conf" <<'DELAYUNIT'
 [Service]
-ExecStartPre=/bin/sleep 30
+ExecStartPre=/bin/sh -c 'plymouth quit >/dev/null 2>&1; systemctl stop plymouth-quit-wait.service plymouth-start.service >/dev/null 2>&1; sleep 3'
 DELAYUNIT
   printf 'identity: the watcher is ordered before the greeter and prints what it finds\n'
 fi
