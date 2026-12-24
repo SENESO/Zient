@@ -68,76 +68,35 @@ fn main() -> cosmic::iced::Result {
     std::panic::set_hook(Box::new(|info| {
         say(&format!("panicked: {info}"));
     }));
-    say(&format!(
-        "starting, app id {APP_ID}, wayland display {:?}, seat {:?}",
-        std::env::var("WAYLAND_DISPLAY"),
-        std::env::var("XDG_SESSION_TYPE")
-    ));
     // This machine has no Vulkan adapter of its own; the compositor beside it
     // draws through GL. Ask wgpu for the GL backend rather than letting it pick
     // one it cannot have, and say which one was asked for.
     if std::env::var_os("WGPU_BACKEND").is_none() {
         std::env::set_var("WGPU_BACKEND", "gl");
     }
-    say(&format!("renderer: WGPU_BACKEND={:?}", std::env::var("WGPU_BACKEND")));
+    say(&format!(
+        "starting, app id {APP_ID}, runtime dir {:?}, display {:?}, session {:?}, wgpu {:?}",
+        std::env::var("XDG_RUNTIME_DIR"),
+        std::env::var("WAYLAND_DISPLAY"),
+        std::env::var("XDG_SESSION_TYPE"),
+        std::env::var("WGPU_BACKEND")
+    ));
     for line in INERT {
         say(&format!("inert: {line}"));
     }
-    // The session that starts this program starts a compositor beside it, and
-    // which of the two wins the race is not ours to know. So it waits.
-    let mut attempt = 0;
-    loop {
-        attempt += 1;
-        match cosmic::app::run::<App>(settings(), ()) {
-            Ok(()) => {
-                say("the screen exited cleanly");
-                return Ok(());
-            }
-            Err(error) => {
-                say(&format!("attempt {attempt} failed: {error}"));
-                if attempt >= 20 {
-                    return Err(error);
-                }
-                std::thread::sleep(std::time::Duration::from_millis(500));
-            }
+    // One attempt, and one only. winit allows a single event loop per process, so
+    // calling run() a second time panics with RecreationAttempt - which is what
+    // the retry loop I wrote did, and it hid the real failure behind its own.
+    match cosmic::app::run::<App>(settings(), ()) {
+        Ok(()) => {
+            say("the screen exited cleanly");
+            Ok(())
+        }
+        Err(error) => {
+            say(&format!("the screen stopped: {error}"));
+            Err(error)
         }
     }
-}
-
-/// The account this screen is for, read from the system and not typed in.
-///
-/// The name is the account's own: on the live medium that is "Live session",
-/// because that is what the medium's account is called, and a login screen that
-/// prints anything else is inventing a person.
-struct Account {
-    name: String,
-    picture: Option<String>,
-}
-
-fn account() -> Account {
-    if let Ok(passwd) = std::fs::read_to_string("/etc/passwd") {
-        for line in passwd.lines() {
-            let fields: Vec<&str> = line.split(':').collect();
-            if fields.len() < 7 {
-                continue;
-            }
-            let uid: u32 = fields[2].parse().unwrap_or(0);
-            if !(1000..65534).contains(&uid) {
-                continue;
-            }
-            let user = fields[0];
-            let gecos = fields[4].split(',').next().unwrap_or("").trim();
-            let name = if gecos.is_empty() { user.to_string() } else { gecos.to_string() };
-            let own = format!("{ICON_DIR}/{user}");
-            let picture = if std::path::Path::new(&own).exists() {
-                Some(own)
-            } else {
-                Some(STAND_IN.to_string())
-            };
-            return Account { name, picture };
-        }
-    }
-    Account { name: String::new(), picture: None }
 }
 
 fn now() -> (String, String) {
