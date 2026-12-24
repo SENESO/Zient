@@ -1,0 +1,35 @@
+    Updating crates.io index
+    Updating git repository `https://github.com/pop-os/libcosmic`
+    Updating git repository `https://github.com/pop-os/cosmic-protocols`
+    Updating git repository `https://github.com/pop-os/dbus-settings-bindings`
+    Updating git repository `https://github.com/pop-os/freedesktop-icons`
+    Updating git repository `https://github.com/jackpot51/rust-atomicwrites`
+    Updating git repository `https://github.com/pop-os/cosmic-settings-daemon`
+    Updating git repository `https://github.com/pop-os/window_clipboard.git`
+    Updating git repository `https://github.com/pop-os/softbuffer`
+    Updating git repository `https://github.com/iced-rs/cryoglyph.git`
+    Updating git repository `https://github.com/pop-os/winit.git`
+    Updating git repository `https://github.com/pop-os/libcosmic`
+    Updating git repository `https://github.com/pop-os/smithay-clipboard`
+    Updating git repository `https://github.com/wash2/accesskit`
+     Locking 664 packages to highest compatible versions
+   Compiling zient-greeter v0.1.0 (/home/runner/work/Zient/Zient/zient/greeter)
+warning: unused variable: `screen`
+   --> src/main.rs:267:13
+    |
+267 |         let screen = widget::column![
+    |             ^^^^^^ help: if this is intentional, prefix it with an underscore: `_screen`
+    |
+    = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
+
+warning: constant `WALLPAPER` is never used
+  --> src/main.rs:28:7
+   |
+28 | const WALLPAPER: &str = "/usr/share/backgrounds/zient/zient.png";
+   |       ^^^^^^^^^
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `zient-greeter` (bin "zient-greeter") generated 2 warnings (run `cargo fix --bin "zient-greeter" -p zient-greeter` to apply 1 suggestion)
+    Finished `release` profile [optimized] target(s) in 23.33s
+cargo exited 0
