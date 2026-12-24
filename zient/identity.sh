@@ -280,6 +280,11 @@ say "zient-watch: greetd config after: $(tr '\n' '|' < /etc/greetd/cosmic-greete
       printf 'zient-watch: t+%ss %s\n' "$i" "$now" >> "$port"
       prev="$now"
     fi
+    if [ "$i" = "20" ]; then
+      printf 'zient-watch: seat at t+20s: %s\n' "$(loginctl list-sessions --no-legend 2>/dev/null | tr '\n' '|')" >> "$port"
+      printf 'zient-watch: plymouth at t+20s: %s\n' "$(systemctl is-active plymouth-quit-wait.service plymouth-start.service 2>&1 | tr '\n' ' ')" >> "$port"
+      printf 'zient-watch: master at t+20s: %s\n' "$(grep -c 'Unable to become drm master' /tmp/zient-greeter.log 2>/dev/null || echo 0)" >> "$port"
+    fi
     sleep 1
   done
   say "zient-watch: the greeter's own log, first 40 lines follows"
@@ -292,6 +297,18 @@ WATCH
 [Service]
 ExecStartPre=/usr/local/bin/zient-watch.sh
 WATCHUNIT
+  # Run 61's greeter started (greetd opened a session for cosmic-greeter on
+  # seat0/tty1) and its compositor could not become DRM master: "Unable to become
+  # drm master, assuming unprivileged mode", then EGL errors and libseat pings
+  # timing out against logind, seventy-nine thousand lines of it, and a restart
+  # loop. It starts within a second of plymouth quitting, while the machine is
+  # still under emulation and logind is not answering. So the greeter is given
+  # half a minute to let the system settle before it takes the display, and the
+  # run says whether that was the problem.
+  install -Dm644 /dev/stdin "$CHROOT/etc/systemd/system/cosmic-greeter.service.d/zient-delay.conf" <<'DELAYUNIT'
+[Service]
+ExecStartPre=/bin/sleep 30
+DELAYUNIT
   printf 'identity: the watcher is ordered before the greeter and prints what it finds\n'
 fi
 if [ -x "$HERE/greeter-fork/target/release/cosmic-greeter" ]; then
