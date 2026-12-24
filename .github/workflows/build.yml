@@ -315,7 +315,14 @@ jobs:
           # under this emulated CPU the guest has drawn nothing at all by then.
           # So the boot is sampled every 30 seconds from 60s to 600s - the splash
           # is caught when it appears, instead of guessed at two moments.
-          for wait in 60 90 120 150 180 210 240 270 300 330 360 390 420 450 480 510 540 570 600 900; do
+          # Run 54 put our own greeter on the medium and no frame shows it: the
+          # live medium's boot line says noprompt, so greetd opens the session
+          # twelve seconds after cosmic-greeter.service starts (10:13:58 to
+          # 10:14:10 in run 54), and a frame every thirty seconds will always
+          # step over a twelve-second window. So the transition is sampled every
+          # two seconds from 300s to 392s, which is where the desktop appears in
+          # every run so far; the rest of the boot keeps its thirty-second steps.
+          for wait in 60 90 120 150 180 210 240 270 300 $(seq 302 2 392) 420 450 480 510 540 570 600 900; do
             sleep $((wait - previous))
             previous=$wait
             python3 zient/ci/screendump.py --socket work/qmp.sock --out "work/frame-${wait}s.ppm" || true

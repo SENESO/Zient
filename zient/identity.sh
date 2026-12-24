@@ -289,7 +289,7 @@ say "zient-probe: ShowStatus in system.conf: $(grep -i show_status /etc/systemd/
 say "zient-probe: every plymouth line in the journal follows"
 journalctl -b --no-pager 2>/dev/null | grep -i plymouth | head -20 | sed 's/^/zient-probe: /' >> "$port"
 say "zient-probe: greeter journal follows"
-journalctl -u cosmic-greeter.service --no-pager -n 15 2>&1 | sed 's/^/zient-probe: /' >> "$port"
+journalctl -u cosmic-greeter.service --no-pager -n 60 2>&1 | sed 's/^/zient-probe: /' >> "$port"
 if [ "$1" = "late" ]; then
   say "zient-probe: plymouth debug follows"
   tail -25 /var/log/plymouth-debug.log 2>&1 | sed 's/^/zient-probe: /' >> "$port"
