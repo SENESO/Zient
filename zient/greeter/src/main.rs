@@ -277,18 +277,10 @@ impl cosmic::Application for App {
         .width(Length::Fill)
         .height(Length::Fill);
 
-        // The wall fills the window without distortion and without bars, and
-        // the screen sits on top of it. Scaled to cover, never stretched.
-        let wall = widget::image(cosmic::iced::widget::image::Handle::from_path(WALLPAPER))
-            .content_fit(cosmic::iced::ContentFit::Cover)
-            .width(Length::Fill)
-            .height(Length::Fill);
-
         // For one run: the simplest thing the toolkit can draw, and nothing
         // else. The event loop runs and view() is called, so if this does not
         // appear the toolkit is not presenting at all; if it does appear, the
         // stack that held the wall and the screen was the thing drawing nothing.
-        let _ = (wall, screen);
         widget::container(widget::text::title1(self.time.clone()))
             .width(Length::Fill)
             .height(Length::Fill)
