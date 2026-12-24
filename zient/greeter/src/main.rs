@@ -99,6 +99,42 @@ fn main() -> cosmic::iced::Result {
     }
 }
 
+/// The account this screen is for, read from the system and not typed in.
+///
+/// The name is the account's own: on the live medium that is "Live session",
+/// because that is what the medium's account is called, and a login screen that
+/// prints anything else is inventing a person.
+struct Account {
+    name: String,
+    picture: Option<String>,
+}
+
+fn account() -> Account {
+    if let Ok(passwd) = std::fs::read_to_string("/etc/passwd") {
+        for line in passwd.lines() {
+            let fields: Vec<&str> = line.split(':').collect();
+            if fields.len() < 7 {
+                continue;
+            }
+            let uid: u32 = fields[2].parse().unwrap_or(0);
+            if !(1000..65534).contains(&uid) {
+                continue;
+            }
+            let user = fields[0];
+            let gecos = fields[4].split(',').next().unwrap_or("").trim();
+            let name = if gecos.is_empty() { user.to_string() } else { gecos.to_string() };
+            let own = format!("{ICON_DIR}/{user}");
+            let picture = if std::path::Path::new(&own).exists() {
+                Some(own)
+            } else {
+                Some(STAND_IN.to_string())
+            };
+            return Account { name, picture };
+        }
+    }
+    Account { name: String::new(), picture: None }
+}
+
 fn now() -> (String, String) {
     let local = Local::now();
     (
