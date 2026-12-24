@@ -315,17 +315,33 @@ jobs:
           # under this emulated CPU the guest has drawn nothing at all by then.
           # So the boot is sampled every 30 seconds from 60s to 600s - the splash
           # is caught when it appears, instead of guessed at two moments.
-          # Run 54 put our own greeter on the medium and no frame shows it: the
-          # live medium's boot line says noprompt, so greetd opens the session
-          # twelve seconds after cosmic-greeter.service starts (10:13:58 to
-          # 10:14:10 in run 54), and a frame every thirty seconds will always
-          # step over a twelve-second window. So the transition is sampled every
-          # two seconds from 300s to 392s, which is where the desktop appears in
-          # every run so far; the rest of the boot keeps its thirty-second steps.
-          for wait in 60 90 120 150 180 210 240 270 300 $(seq 302 2 392) 420 450 480 510 540 570 600 900; do
+          # Run 54 put our own greeter on the medium and no frame showed it, and
+          # run 55's fixed two-second window missed it too: the live boot line
+          # says noprompt, greetd opens the session nine to twelve seconds after
+          # cosmic-greeter.service starts, and where that lands in the boot moves
+          # by tens of seconds between runs (run 55's greeter ran at about 240s
+          # and the desktop was already up at 270s). A fixed window cannot hold a
+          # moving nine-second event, so the screen is photographed from the
+          # greeter's own start line instead, read out of the guest's serial log
+          # while it boots. Both this loop and the watcher take a lock around the
+          # QMP socket, because one screendump client at a time is what it takes.
+          (
+            for _ in $(seq 1 3600); do
+              grep -q 'Started cosmic-greeter.service' work/serial-iso.log 2>/dev/null && break
+              sleep 0.25
+            done
+            for i in $(seq 1 20); do
+              flock -w 60 work/qmp.lock python3 zient/ci/screendump.py --socket work/qmp.sock --out "work/frame-greeter-${i}s.ppm" || true
+              printf 'greeter +%ss: %s\n' "$i" "$(python3 zient/ci/frame_is_desktop.py "work/frame-greeter-${i}s.ppm" 2>/dev/null || echo 'no frame')" >> work/frame-notes.txt
+              sleep 1
+            done
+            echo 'greeter: twenty frames taken from the greeter start line' >> work/frame-notes.txt
+          ) &
+          greeter_watch=$!
+          for wait in 60 90 120 150 180 210 240 270 300 330 360 390 420 450 480 510 540 570 600 900; do
             sleep $((wait - previous))
             previous=$wait
-            python3 zient/ci/screendump.py --socket work/qmp.sock --out "work/frame-${wait}s.ppm" || true
+            flock -w 60 work/qmp.lock python3 zient/ci/screendump.py --socket work/qmp.sock --out "work/frame-${wait}s.ppm" || true
             verdict=$(python3 zient/ci/frame_is_desktop.py "work/frame-${wait}s.ppm" 2>/dev/null || echo "not-yet (no frame)")
             printf '%ss: %s\n' "$wait" "$verdict" >> work/frame-notes.txt
             # Run 22 kept the first frame that passed, which was a bare
@@ -339,6 +355,7 @@ jobs:
               printf 'chosen: %ss (distinct %s)\n' "$wait" "$distinct" >> work/frame-notes.txt
             fi
           done
+          wait "$greeter_watch" 2>/dev/null || true
           cat work/frame-notes.txt | tee -a "$GITHUB_STEP_SUMMARY"
 
           # The login mark. cosmic-greeter draws no logo and no OS name: its own
