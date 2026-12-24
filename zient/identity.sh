@@ -233,14 +233,21 @@ PYSTART
   # greetd is asked to stop at the login screen if its config carries an
   # initial_session. The medium's does not, so the autologin comes from somewhere
   # else, and the probe's sampler is there to find it.
-  if [ -e "$CHROOT/etc/greetd/config.toml" ]; then
+  # It is /etc/greetd/cosmic-greeter.toml that matters: their unit runs
+  # `greetd --config /etc/greetd/cosmic-greeter.toml`. Run 59's watcher printed
+  # that file and it does carry an [initial_session] - command "start-cosmic",
+  # user "pop-os" - which is the autologin, and which means greetd never starts
+  # the greeter at all. The earlier read that said the section was absent was
+  # reading a `head -30` cut of the file, not the file.
+  for greetd_conf in "$CHROOT/etc/greetd/cosmic-greeter.toml" "$CHROOT/etc/greetd/config.toml"; do
+    [ -e "$greetd_conf" ] || continue
     awk 'BEGIN { skip = 0 }
          /^\[/ { skip = ($0 ~ /^\[initial_session\]/) }
          { if (skip) print "# " $0; else print $0 }' \
-      "$CHROOT/etc/greetd/config.toml" > "$CHROOT/etc/greetd/config.toml.zient"
-    mv "$CHROOT/etc/greetd/config.toml.zient" "$CHROOT/etc/greetd/config.toml"
-    printf 'identity: greetd config now reads: %s\n' "$(tr '\n' '|' < "$CHROOT/etc/greetd/config.toml")"
-  fi
+      "$greetd_conf" > "$greetd_conf.zient"
+    mv "$greetd_conf.zient" "$greetd_conf"
+    printf 'identity: %s now reads: %s\n' "$greetd_conf" "$(tr '\n' '|' < "$greetd_conf")"
+  done
   # The boot probe runs at multi-user.target, which on this medium is after the
   # live session has already opened: run 58's sampler began with session 1
   # already there and never saw the greeter at all. So the watcher is ordered
@@ -252,7 +259,8 @@ PYSTART
 port=/dev/ttyS0
 say() { printf '%s\n' "$*" >> "$port"; }
 say "zient-watch: start script: $(tr '\n' '|' < /usr/bin/cosmic-greeter-start 2>&1)"
-say "zient-watch: greetd config: $(tr '\n' '|' < /etc/greetd/cosmic-greeter.toml 2>&1)"
+say "zient-watch: greetd config (cosmic-greeter.toml): $(tr '\n' '|' < /etc/greetd/cosmic-greeter.toml 2>&1)"
+say "zient-watch: greetd config (config.toml): $(tr '\n' '|' < /etc/greetd/config.toml 2>&1)"
 (
   prev=""
   for i in $(seq 1 300); do
