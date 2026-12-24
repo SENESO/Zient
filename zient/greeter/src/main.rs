@@ -73,6 +73,13 @@ fn main() -> cosmic::iced::Result {
         std::env::var("WAYLAND_DISPLAY"),
         std::env::var("XDG_SESSION_TYPE")
     ));
+    // This machine has no Vulkan adapter of its own; the compositor beside it
+    // draws through GL. Ask wgpu for the GL backend rather than letting it pick
+    // one it cannot have, and say which one was asked for.
+    if std::env::var_os("WGPU_BACKEND").is_none() {
+        std::env::set_var("WGPU_BACKEND", "gl");
+    }
+    say(&format!("renderer: WGPU_BACKEND={:?}", std::env::var("WGPU_BACKEND")));
     for line in INERT {
         say(&format!("inert: {line}"));
     }
