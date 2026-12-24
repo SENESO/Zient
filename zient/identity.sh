@@ -204,14 +204,43 @@ echo "identity: the screen"
 # is in the tree the medium stops at the login screen instead, so the screen
 # stays up long enough to be photographed and read. Remove the marker and the
 # medium autologins as it always did.
-if [ -e "$HERE/test/greeter-stays" ] && [ -e "$CHROOT/etc/greetd/config.toml" ]; then
-  awk 'BEGIN { skip = 0 }
-       /^\[/ { skip = ($0 ~ /^\[initial_session\]/) }
-       { if (skip) print "# " $0; else print $0 }' \
-    "$CHROOT/etc/greetd/config.toml" > "$CHROOT/etc/greetd/config.toml.zient"
-  mv "$CHROOT/etc/greetd/config.toml.zient" "$CHROOT/etc/greetd/config.toml"
-  printf 'identity: the greeter-stays marker is in the tree, so the medium stops at the login screen\n'
-  printf 'identity: greetd config now reads: %s\n' "$(tr '\n' '|' < "$CHROOT/etc/greetd/config.toml")"
+if [ -e "$HERE/test/greeter-stays" ]; then
+  # Their start script throws the greeter's output away:
+  #   exec cosmic-comp cosmic-greeter > /dev/null 2>&1
+  # which is why run 56's journal has no words from our binary at all - not a
+  # panic, not a warning, nothing. With this marker the output goes to
+  # /tmp/zient-greeter.log, and the late probe prints that file.
+  if [ -e "$CHROOT/usr/bin/cosmic-greeter-start" ]; then
+    python3 - "$CHROOT/usr/bin/cosmic-greeter-start" <<'PYSTART'
+import sys
+path = sys.argv[1]
+lines = []
+for line in open(path).read().splitlines(True):
+    if line.startswith('exec cosmic-comp'):
+        lines.append(
+            'RUST_LOG=${RUST_LOG:-info} exec cosmic-comp cosmic-greeter'
+            ' >> /tmp/zient-greeter.log 2>&1\n'
+        )
+    else:
+        lines.append(line)
+open(path, 'w').write(''.join(lines))
+PYSTART
+    printf 'identity: the greeter-stays marker is in the tree; their start script now reads: %s\n' \
+      "$(tr '\n' '|' < "$CHROOT/usr/bin/cosmic-greeter-start")"
+  else
+    printf 'identity: the greeter-stays marker is in the tree but /usr/bin/cosmic-greeter-start is not\n'
+  fi
+  # greetd is asked to stop at the login screen if its config carries an
+  # initial_session. The medium's does not, so the autologin comes from somewhere
+  # else, and the probe's sampler is there to find it.
+  if [ -e "$CHROOT/etc/greetd/config.toml" ]; then
+    awk 'BEGIN { skip = 0 }
+         /^\[/ { skip = ($0 ~ /^\[initial_session\]/) }
+         { if (skip) print "# " $0; else print $0 }' \
+      "$CHROOT/etc/greetd/config.toml" > "$CHROOT/etc/greetd/config.toml.zient"
+    mv "$CHROOT/etc/greetd/config.toml.zient" "$CHROOT/etc/greetd/config.toml"
+    printf 'identity: greetd config now reads: %s\n' "$(tr '\n' '|' < "$CHROOT/etc/greetd/config.toml")"
+  fi
 fi
 if [ -x "$HERE/greeter-fork/target/release/cosmic-greeter" ]; then
   install -Dm755 "$HERE/greeter-fork/target/release/cosmic-greeter" "$CHROOT/usr/local/bin/zient-greeter"
@@ -229,28 +258,13 @@ if [ -x "$HERE/greeter-fork/target/release/cosmic-greeter" ]; then
   printf 'identity: screen %s bytes, avatar %s bytes\n' \
     "$(stat -c%s "$CHROOT/usr/local/bin/zient-greeter")" \
     "$(stat -c%s "$CHROOT/usr/share/zient/avatar.jpg")"
-  # The live medium logs itself in about eight seconds after the greeter starts
-  # (`noprompt` on its boot line), so the greeter is on screen for seconds and no
-  # timed photograph can catch it. Rewriting the medium's boot entries was the
-  # first idea and it does not work: this hook runs before those files are
-  # written, so the edit lands on nothing. So while the marker is in the tree,
-  # the screen also starts in the live session itself - full screen, over the
-  # desktop - which is the same program, drawn by the same toolkit, on the same
-  # machine, and it stays up long enough to photograph. Remove the marker and
-  # only the greeter carries it, which is how it ships.
-  if [ -e "$HERE/test/no-autologin" ]; then
-    install -Dm644 /dev/stdin "$CHROOT/etc/xdg/autostart/zient-screen.desktop" <<'AUTOSTART'
-[Desktop Entry]
-Type=Application
-Name=Zient screen
-Comment=Temporary: the login screen, shown inside the live session so it can be photographed.
-Exec=/bin/sh -c "RUST_LOG=wgpu_hal=info,wgpu_core=info,cosmic=info /usr/local/bin/zient-greeter >> /tmp/zient-greeter.log 2>&1"
-Terminal=false
-NoDisplay=true
-X-GNOME-Autostart-enabled=true
-AUTOSTART
-    printf 'identity: the screen also starts in the live session, for the photograph\n'
-  fi
+  # The autostart entry that put the old standalone screen over the live session
+  # is gone with it. The fork's binary chooses its own mode from who is running
+  # it (src/main.rs: the greeter when the user is cosmic-greeter, the lock screen
+  # otherwise), so starting it inside the live session as pop-os would draw the
+  # lock screen, not this screen, and would write its output into the log the
+  # probe reads for the greeter. The login screen is photographed where it runs:
+  # see the greeter-stays marker above.
 else
   printf 'identity: the fork did not build in this checkout, so the medium keeps their greeter\n'
 fi
@@ -307,13 +321,45 @@ say "zient-probe: every plymouth line in the journal follows"
 journalctl -b --no-pager 2>/dev/null | grep -i plymouth | head -20 | sed 's/^/zient-probe: /' >> "$port"
 say "zient-probe: greeter journal follows"
 journalctl -u cosmic-greeter.service --no-pager -n 60 2>&1 | sed 's/^/zient-probe: /' >> "$port"
+say "zient-probe: autologin units: $(systemctl list-units --all --no-legend 2>/dev/null | grep -i -E 'autologin|casper|getty@tty1|greetd' | head -5 | tr '\n' ' ')"
+say "zient-probe: greetd processes: $(pgrep -a greetd 2>&1 | tr '\n' ' ')"
+say "zient-probe: greetd's own configs follow"
+cat /etc/greetd/cosmic-greeter.toml /etc/greetd/config.toml 2>&1 | sed 's/^/zient-probe: /' >> "$port"
+say "zient-probe: files that name noprompt: $(grep -rl noprompt /etc /usr/lib/systemd /lib/systemd 2>/dev/null | head -10 | tr '\n' ' ')"
+say "zient-probe: files that name autologin: $(grep -rl autologin /etc /usr/lib/systemd /lib/systemd 2>/dev/null | head -10 | tr '\n' ' ')"
+# Temporary, while the login screen is being photographed: their start script
+# throws the greeter's output away, so who ran and when is read from the process
+# table instead. Only changes are printed, so the serial log stays readable.
+(
+  prev=""
+  dumped=""
+  for i in $(seq 1 480); do
+    sessions=$(loginctl list-sessions --no-legend 2>/dev/null | wc -l)
+    now="comp=$(pgrep -c cosmic-comp 2>/dev/null || true) app=$(pgrep -c cosmic-greeter 2>/dev/null || true) greetd=$(systemctl is-active cosmic-greeter.service 2>&1) sessions=$sessions"
+    if [ "$now" != "$prev" ]; then
+      printf 'zient-probe: t+%ss %s\n' "$i" "$now" >> "$port"
+      prev="$now"
+    fi
+    # The session opens eleven seconds in and nobody has named what asks for it.
+    # The first time one exists, the guest is asked directly.
+    if [ "$sessions" -gt 0 ] && [ -z "$dumped" ]; then
+      dumped=1
+      printf 'zient-probe: the session that opened: %s\n' "$(loginctl list-sessions --no-legend 2>/dev/null | tr '\n' ' ')" >> "$port"
+      printf 'zient-probe: who opened it: %s\n' "$(journalctl -b --no-pager 2>/dev/null | grep -i -E 'autologin|noprompt|initial session|session opened|greetd' | tail -12 | tr '\n' '|')" >> "$port"
+      printf 'zient-probe: the session unit: %s\n' "$(systemctl status session-1.scope --no-pager 2>&1 | head -6 | tr '\n' '|')" >> "$port"
+    fi
+    sleep 1
+  done
+) >/dev/null 2>&1 &
 if [ "$1" = "late" ]; then
   say "zient-probe: plymouth debug follows"
   tail -25 /var/log/plymouth-debug.log 2>&1 | sed 's/^/zient-probe: /' >> "$port"
   say "zient-probe: late, so what the screen itself said:"
   cat /tmp/zient-greeter.log 2>&1 | sed 's/^/zient-probe: /' >> "$port"
   say "zient-probe: the session's own view: $(systemctl --user --machine=pop-os@.host is-active cosmic-session 2>&1)"
-  say "zient-probe: the autostart file: $(ls -l /etc/xdg/autostart/zient-screen.desktop 2>&1)"
+  say "zient-probe: the greeter's own log: $(wc -l < /tmp/zient-greeter.log 2>&1) lines"
+  say "zient-probe: the greeter's own log follows"
+  tail -40 /tmp/zient-greeter.log 2>&1 | sed 's/^/zient-probe: /' >> "$port"
 fi
 PROBE
 install -Dm644 /dev/stdin "$CHROOT/etc/systemd/system/zient-probe.service" <<'UNIT'
