@@ -36,7 +36,10 @@ What changed, in order:
    user picture, name, username field, password field, caps-lock notice, error,
    spinner and PAM notices, all from upstream's own code, unchanged.
 5. **The menu surface is the output**, not an 866-wide strip 32 pixels down, so
-   the clock and the person can reach the screen's own edges.
+   the clock and the person can reach the screen's own edges. Its position is
+   now fixed, so the size that message carried is no longer read (`_size`).
+6. **Two warnings run 53 printed are cleared**: the `MAX_WIDTH` import is gone
+   from this file's use list (nothing here is a fixed width any more).
 
 Everything else in `menu()` - the dropdowns, the dialogs for restart and
 shutdown, the popover, the id containers, the keyboard and session pickers - is

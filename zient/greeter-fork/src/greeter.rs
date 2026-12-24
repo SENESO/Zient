@@ -54,7 +54,7 @@ use wayland_client::Proxy;
 use wayland_client::protocol::wl_output::WlOutput;
 use zbus::{Connection, proxy};
 
-use crate::common::{self, Common, DEFAULT_MENU_ITEM_HEIGHT, MAX_WIDTH};
+use crate::common::{self, Common, DEFAULT_MENU_ITEM_HEIGHT};
 use crate::fl;
 
 static USERNAME_ID: LazyLock<iced::id::Id> = LazyLock::new(|| iced::id::Id::new("username-id"));
@@ -1946,7 +1946,8 @@ impl cosmic::Application for App {
                     tracing::error!("Randr error: {err}");
                 }
             },
-            Message::RepositionMenu(id, size) => {
+            // Zient: the menu surface never moves now, so its size is unused.
+            Message::RepositionMenu(id, _size) => {
                 let Some(subsurface_id) = self
                     .surface_id_pairs
                     .iter()

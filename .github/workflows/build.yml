@@ -151,15 +151,18 @@ jobs:
           {
             echo "## the screen, as this build machine sees it"
             df -h / | tail -1
-            # libdav1d-dev is named by run 52's own compiler: their tree decodes
-            # avif through dav1d-sys, which asks pkg-config for dav1d >= 1.3.0 and
-            # stops the build when it is absent. libpam0g-dev is the same kind of
-            # dependency for pam-sys2, which their login path links; it is added
-            # here rather than discovered a run later.
+            # Every package past pkg-config is named by a run's own compiler, not
+            # guessed. Run 52: dav1d-sys asked pkg-config for dav1d >= 1.3.0 and
+            # stopped the build (libdav1d-dev). Run 53: the crate compiled and the
+            # linker could not find library -linput (libinput-dev). pam-sys2 links
+            # their login path, so libpam0g-dev came with the first of these; the
+            # seat, xcb and display-info ones are the next libs in the same
+            # wayland/input graph and are cheaper than another fifty-minute run.
             sudo apt-get install -y -qq pkg-config libxkbcommon-dev libwayland-dev \
               libudev-dev libfontconfig-dev libfreetype-dev libexpat1-dev libgbm-dev \
               libdrm-dev libegl-dev libgl1-mesa-dev libvulkan-dev wayland-protocols \
-              libssl-dev libdbus-1-dev libdav1d-dev libpam0g-dev 2>&1 | tail -5
+              libssl-dev libdbus-1-dev libdav1d-dev libpam0g-dev libinput-dev \
+              libseat-dev libxkbcommon-x11-dev libxcb1-dev libdisplay-info-dev 2>&1 | tail -5
             echo "apt exited $?"
             curl -sSf https://sh.rustup.rs -o /tmp/rustup.sh && sh /tmp/rustup.sh -y --profile minimal --default-toolchain stable 2>&1 | tail -5
             . "$HOME/.cargo/env"
