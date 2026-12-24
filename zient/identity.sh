@@ -241,6 +241,41 @@ PYSTART
     mv "$CHROOT/etc/greetd/config.toml.zient" "$CHROOT/etc/greetd/config.toml"
     printf 'identity: greetd config now reads: %s\n' "$(tr '\n' '|' < "$CHROOT/etc/greetd/config.toml")"
   fi
+  # The boot probe runs at multi-user.target, which on this medium is after the
+  # live session has already opened: run 58's sampler began with session 1
+  # already there and never saw the greeter at all. So the watcher is ordered
+  # before the greeter by an ExecStartPre on its own unit, and it prints the
+  # start script it finds, so whether the rewrite above landed is a fact in the
+  # log rather than an assumption.
+  install -Dm755 /dev/stdin "$CHROOT/usr/local/bin/zient-watch.sh" <<'WATCH'
+#!/bin/sh
+port=/dev/ttyS0
+say() { printf '%s\n' "$*" >> "$port"; }
+say "zient-watch: start script: $(tr '\n' '|' < /usr/bin/cosmic-greeter-start 2>&1)"
+say "zient-watch: greetd config: $(tr '\n' '|' < /etc/greetd/cosmic-greeter.toml 2>&1)"
+(
+  prev=""
+  for i in $(seq 1 300); do
+    sessions=$(loginctl list-sessions --no-legend 2>/dev/null | wc -l)
+    if [ -s /tmp/zient-greeter.log ]; then lines=$(wc -l < /tmp/zient-greeter.log); else lines=0; fi
+    now="comp=$(pgrep -c cosmic-comp 2>/dev/null || true) app=$(pgrep -c cosmic-greeter 2>/dev/null || true) log=$lines sessions=$sessions"
+    if [ "$now" != "$prev" ]; then
+      printf 'zient-watch: t+%ss %s\n' "$i" "$now" >> "$port"
+      prev="$now"
+    fi
+    sleep 1
+  done
+  say "zient-watch: the greeter's own log, first 40 lines follows"
+  head -40 /tmp/zient-greeter.log 2>&1 | sed 's/^/zient-watch: /' >> "$port"
+  say "zient-watch: end"
+) >/dev/null 2>&1 &
+exit 0
+WATCH
+  install -Dm644 /dev/stdin "$CHROOT/etc/systemd/system/cosmic-greeter.service.d/zient-watch.conf" <<'WATCHUNIT'
+[Service]
+ExecStartPre=/usr/local/bin/zient-watch.sh
+WATCHUNIT
+  printf 'identity: the watcher is ordered before the greeter and prints what it finds\n'
 fi
 if [ -x "$HERE/greeter-fork/target/release/cosmic-greeter" ]; then
   install -Dm755 "$HERE/greeter-fork/target/release/cosmic-greeter" "$CHROOT/usr/local/bin/zient-greeter"
