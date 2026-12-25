@@ -48,7 +48,13 @@ What changed, in order:
 5. **The menu surface is the output**, not an 866-wide strip 32 pixels down, so
    the clock and the person can reach the screen's own edges. Its position is
    now fixed, so the size that message carried is no longer read (`_size`).
-6. **Two warnings run 53 printed are cleared**: the `MAX_WIDTH` import is gone
+6. **The optional buttons come from the account's own config.** The network
+   button is drawn only when that account wants it, read by the daemon from
+   `~/.config/zient/login-screen.ron` as that user - the same way it reads their
+   wallpaper - and carried to the screen with the rest of the user's data. A
+   missing or unparseable file means the default, which is every optional button
+   on. Accessibility, keyboard layout, restart and power are always drawn.
+7. **Two warnings run 53 printed are cleared**: the `MAX_WIDTH` import is gone
    from this file's use list (nothing here is a fixed width any more).
 
 Everything else in `menu()` - the dropdowns, the dialogs for restart and

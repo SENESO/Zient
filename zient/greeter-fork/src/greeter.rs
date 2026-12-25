@@ -525,6 +525,17 @@ impl App {
                 .unwrap_or_default();
             let date_time_column = self.common.time.date_time_widget(military_time);
 
+            // Zient: which optional buttons this account wants on its login
+            // screen. Read by the daemon as that user and carried here with the
+            // rest of the user's data, so the screen never reads a home
+            // directory itself.
+            let login_screen = self
+                .selected_username
+                .data_idx
+                .and_then(|i| self.flags.user_datas.get(i))
+                .map(|user_data| user_data.login_screen.clone())
+                .unwrap_or_default();
+
             let mut status_row = widget::row::with_capacity(2)
                 .padding(16.0)
                 .spacing(12.0)
@@ -535,7 +546,14 @@ impl App {
             // button of the same shape, size and colour here, without an action,
             // because knowing there is a connection before login is worth a
             // button and looking like one is worth more than being one.
-            if let Some(network_icon) = self.common.network_icon_opt.as_ref() {
+            //
+            // It is the one optional button today: the selected account's own
+            // config decides whether it is drawn, and anything unreadable leaves
+            // it drawn. The four fixed ones - accessibility, keyboard layout,
+            // restart and power - are drawn whatever the config says.
+            if login_screen.network
+                && let Some(network_icon) = self.common.network_icon_opt.as_ref()
+            {
                 status_row = status_row.push(
                     widget::button::custom(network_icon.clone()).padding(12.0),
                 );

@@ -85,6 +85,27 @@ impl UserFilter {
 }
 
 #[derive(Clone, Debug, Default, serde::Deserialize, serde::Serialize)]
+/// Which of the optional login-screen buttons this account wants.
+///
+/// Zient: power, restart, accessibility and keyboard layout are always drawn -
+/// you cannot turn a machine off from a login screen without one, and you cannot
+/// log in without the others. Everything else is a choice, stored per account in
+/// that account's own config directory so it survives a rebuild and follows the
+/// person rather than the machine.
+///
+/// A missing or unparseable file is not an error and not an empty row: it is the
+/// default, which is every optional button on.
+#[derive(Debug, Clone, PartialEq, Deserialize, Serialize)]
+pub struct LoginScreenConfig {
+    pub network: bool,
+}
+
+impl Default for LoginScreenConfig {
+    fn default() -> Self {
+        Self { network: true }
+    }
+}
+
 pub struct UserData {
     pub uid: u32,
     pub name: String,
@@ -101,9 +122,45 @@ pub struct UserData {
     pub time_applet_config: TimeAppletConfig,
     pub accessibility_zoom: ZoomConfig,
     pub kdl_output_lists: Vec<String>,
+    pub login_screen: LoginScreenConfig,
 }
 
 impl UserData {
+    /// Read this account's login-screen choices from its own config directory.
+    ///
+    /// The daemon runs as root and reads the file as data, the same way it reads
+    /// a user's wallpaper, so the greeter never needs to reach into a home
+    /// directory itself. Anything unreadable, missing or malformed leaves the
+    /// default in place.
+    pub fn load_login_screen_as_user(&mut self) {
+        let home = pwd::Passwd::from_name(&self.name)
+            .ok()
+            .flatten()
+            .and_then(|user| user.dir)
+            .filter(|dir| !dir.is_empty())
+            .unwrap_or_else(|| format!("/home/{}", self.name));
+        let path = Path::new(&home)
+            .join(".config")
+            .join("zient")
+            .join("login-screen.ron");
+        match fs::read_to_string(&path) {
+            Ok(text) => match ron::from_str::<LoginScreenConfig>(&text) {
+                Ok(config) => self.login_screen = config,
+                Err(err) => {
+                    tracing::warn!(
+                        "login-screen config at {:?} did not parse, keeping the fixed set: {:?}",
+                        path,
+                        err
+                    );
+                    self.login_screen = LoginScreenConfig::default();
+                }
+            },
+            Err(_) => {
+                self.login_screen = LoginScreenConfig::default();
+            }
+        }
+    }
+
     pub fn load_wallpapers_as_user(&mut self) {
         //TODO: reload changed background files?
         self.bg_path_data.retain(|path, _| {
@@ -269,6 +326,7 @@ impl UserData {
                 ),
             ));
         }
+        self.load_login_screen_as_user();
         self.load_wallpapers_as_user();
 
         match cosmic_config::Config::new("com.system76.CosmicComp", CosmicCompConfig::VERSION) {
