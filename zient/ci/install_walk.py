@@ -59,13 +59,19 @@ class Qmp:
     def screendump(self, path):
         self.cmd("screendump", {"filename": path})
 
-    def click(self, x, y):
+    def click(self, x, y, width, height):
+        # QMP's absolute axes run 0..32767 whatever the screen size, so a pixel
+        # coordinate sent raw lands within a few pixels of the top-left corner.
+        # Run 71 clicked 'Select' 109 times and never advanced a page: every one
+        # of those clicks went to the corner.
+        ax = int(x * 32767 / width)
+        ay = int(y * 32767 / height)
         self.cmd(
             "input-send-event",
             {
                 "events": [
-                    {"type": "abs", "data": {"axis": "x", "value": int(x)}},
-                    {"type": "abs", "data": {"axis": "y", "value": int(y)}},
+                    {"type": "abs", "data": {"axis": "x", "value": ax}},
+                    {"type": "abs", "data": {"axis": "y", "value": ay}},
                 ]
             },
         )
@@ -101,13 +107,25 @@ def ocr_words(png):
     return words
 
 
+def frame_size(png):
+    from PIL import Image
+
+    with Image.open(png) as picture:
+        return picture.size
+
 def find(words, phrase):
-    """Find a phrase, as one word or as a run of words on the same line."""
+    """Every place a phrase appears, lowest on the screen first.
+
+    The word on a button and the same word in a title are not the same target:
+    run 71 wanted the Select button and clicked the "Select a Language" title.
+    A button sits at the bottom of a page, so the lowest match wins.
+    """
     wanted = phrase.lower().split()
+    found = []
     for i in range(len(words)):
-        run = []
-        for j in range(i, min(i + len(wanted), len(words))):
-            run.append(words[j])
+        run = words[i:i + len(wanted)]
+        if len(run) != len(wanted):
+            continue
         if [w[0].lower().strip(".,:") for w in run] != wanted:
             continue
         tops = [w[2] for w in run]
@@ -117,8 +135,9 @@ def find(words, phrase):
         top = min(w[2] for w in run)
         right = max(w[1] + w[3] for w in run)
         bottom = max(w[2] + w[4] for w in run)
-        return ((left + right) // 2, (top + bottom) // 2)
-    return None
+        found.append(((left + right) // 2, (top + bottom) // 2))
+    found.sort(key=lambda spot: spot[1], reverse=True)
+    return found
 
 
 def main():
@@ -158,9 +177,9 @@ def main():
             installed = True
         target = None
         for phrase in WANTED:
-            spot = find(words, phrase)
-            if spot:
-                target = (phrase, spot)
+            spots = find(words, phrase)
+            if spots:
+                target = (phrase, spots[0])
                 break
         if not target:
             # Two different silences, and they need different patience. Before the
@@ -178,8 +197,9 @@ def main():
         misses = 0
         clicked += 1
         phrase, (x, y) = target
-        say(f"step {step}: clicking {phrase!r} at {x},{y}")
-        qmp.click(x, y)
+        width, height = frame_size(png)
+        say(f"step {step}: clicking {phrase!r} at {x},{y} of {width}x{height}")
+        qmp.click(x, y, width, height)
         if phrase.lower().startswith("restart"):
             say("step: clicked restart, the installer is done")
             return 0
