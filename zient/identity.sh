@@ -197,14 +197,15 @@ fi
 # did not build is the normal state, and it must stay buildable.
 echo "identity: the screen"
 # Temporary experiment switch, in the tree only while the login screen is being
-# photographed. The live medium autologins nine to twelve seconds after the
-# greeter starts (initial_session in greetd's config, from the medium's
-# `noprompt`), and run 56's twenty one-second frames showed a compositor with a
-# cursor and nothing drawn on it for the whole of that window. While this marker
-# is in the tree the medium stops at the login screen instead, so the screen
-# stays up long enough to be photographed and read. Remove the marker and the
-# medium autologins as it always did.
-if [ -e "$HERE/test/greeter-stays" ]; then
+# photographed on an installed system. Their start script ends with
+# `exec cosmic-comp cosmic-greeter > /dev/null 2>&1`, so the greeter's own words
+# are thrown away: a crash and a slow draw look identical from outside, which is
+# what cost this work a week of nights. While this marker is in the tree the
+# greeter's output goes to /tmp/zient-greeter.log, a watcher unit streams its
+# errors to the serial port and reports greetd's restart count, and the boot half
+# reads both off the installed disk. Remove the marker and the system ships
+# exactly as theirs does.
+if [ -e "$HERE/test/greeter-log" ]; then
   # Their start script throws the greeter's output away:
   #   exec cosmic-comp cosmic-greeter > /dev/null 2>&1
   # which is why run 56's journal has no words from our binary at all - not a
@@ -230,24 +231,10 @@ PYSTART
   else
     printf 'identity: the greeter-stays marker is in the tree but /usr/bin/cosmic-greeter-start is not\n'
   fi
-  # greetd is asked to stop at the login screen if its config carries an
-  # initial_session. The medium's does not, so the autologin comes from somewhere
-  # else, and the probe's sampler is there to find it.
-  # It is /etc/greetd/cosmic-greeter.toml that matters: their unit runs
-  # `greetd --config /etc/greetd/cosmic-greeter.toml`. Run 59's watcher printed
-  # that file and it does carry an [initial_session] - command "start-cosmic",
-  # user "pop-os" - which is the autologin, and which means greetd never starts
-  # the greeter at all. The earlier read that said the section was absent was
-  # reading a `head -30` cut of the file, not the file.
-  for greetd_conf in "$CHROOT/etc/greetd/cosmic-greeter.toml" "$CHROOT/etc/greetd/config.toml"; do
-    [ -e "$greetd_conf" ] || continue
-    awk 'BEGIN { skip = 0 }
-         /^\[/ { skip = ($0 ~ /^\[initial_session\]/) }
-         { if (skip) print "# " $0; else print $0 }' \
-      "$greetd_conf" > "$greetd_conf.zient"
-    mv "$greetd_conf.zient" "$greetd_conf"
-    printf 'identity: %s now reads: %s\n' "$greetd_conf" "$(tr '\n' '|' < "$greetd_conf")"
-  done
+  # Nothing here touches greetd's config any more. Commenting out its
+  # [initial_session] did hold the live medium at the login screen, and it also
+  # stopped the installer from ever starting, which is the opposite of what the
+  # install run needs. The screen is photographed on the installed system now.
   # The boot probe runs at multi-user.target, which on this medium is after the
   # live session has already opened: run 58's sampler began with session 1
   # already there and never saw the greeter at all. So the watcher is ordered
@@ -259,17 +246,7 @@ PYSTART
 port=/dev/ttyS0
 say() { printf '%s\n' "$*" >> "$port"; }
 say "zient-watch: start script: $(tr '\n' '|' < /usr/bin/cosmic-greeter-start 2>&1)"
-say "zient-watch: greetd config before: $(tr '\n' '|' < /etc/greetd/cosmic-greeter.toml 2>&1)"
-# Editing the file at build time did not hold: run 60's watcher printed it with
-# [initial_session] still there, so something in the image's own build writes
-# that section after our identity hook has run. The edit is done here instead,
-# in the moment before greetd starts, which no later build step can undo.
-awk 'BEGIN { skip = 0 }
-     /^\[/ { skip = ($0 ~ /^\[initial_session\]/) }
-     { if (skip) print "# " $0; else print $0 }' \
-  /etc/greetd/cosmic-greeter.toml > /etc/greetd/cosmic-greeter.toml.zient 2>/dev/null \
-  && mv /etc/greetd/cosmic-greeter.toml.zient /etc/greetd/cosmic-greeter.toml
-say "zient-watch: greetd config after: $(tr '\n' '|' < /etc/greetd/cosmic-greeter.toml 2>&1)"
+say "zient-watch: greetd config: $(tr '\n' '|' < /etc/greetd/cosmic-greeter.toml 2>&1)"
 say "zient-watch: plymouth when greetd starts: $(systemctl is-active plymouth-quit-wait.service plymouth-start.service 2>&1 | tr '\n' ' ')"
 # Run 61's watcher printed the greeter's log at the end of a five-minute window,
 # and the greeter restarts often enough that a restart took the watcher with it:

@@ -1,7 +1,0 @@
-# A switch, not a setting.
-#
-# While this file exists, zient/identity.sh rewrites the medium's own boot
-# entries to drop `noprompt`, so the live medium does not log itself in a few
-# seconds after the greeter starts. That is the only way a timed photograph can
-# catch the login screen. Remove this file and the medium logs itself in again,
-# which is how it ships.
