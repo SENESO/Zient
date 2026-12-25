@@ -963,6 +963,10 @@ jobs:
           # This step reads and reports; it does not gate anything on a pipeline's
           # status, so pipefail is turned off for it rather than left to bite.
           set +o pipefail
+          # -e would end this step on the first failed command and leave the
+          # status file it is writing empty: run 79's boot half failed and said
+          # nothing at all. It reports instead.
+          set +e
           set -uo pipefail
           mkdir -p work
           : > work/installed-status.txt
