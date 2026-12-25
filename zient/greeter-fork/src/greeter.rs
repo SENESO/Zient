@@ -525,11 +525,12 @@ impl App {
                 .unwrap_or_default();
             let date_time_column = self.common.time.date_time_widget(military_time);
 
-            // Zient: which optional buttons this account wants on its login
-            // screen. Read by the daemon as that user and carried here with the
-            // rest of the user's data, so the screen never reads a home
-            // directory itself.
-            let login_screen = self
+            // Zient: which optional buttons this account has turned off. Read by
+            // the daemon as that user and carried here with the rest of the
+            // user's data, so the screen never reads a home directory itself.
+            // Every button on the screen today is fixed, so this is read and not
+            // yet consulted; the first optional button will consult it here.
+            let _login_screen = self
                 .selected_username
                 .data_idx
                 .and_then(|i| self.flags.user_datas.get(i))
@@ -547,13 +548,12 @@ impl App {
             // because knowing there is a connection before login is worth a
             // button and looking like one is worth more than being one.
             //
-            // It is the one optional button today: the selected account's own
-            // config decides whether it is drawn, and anything unreadable leaves
-            // it drawn. The four fixed ones - accessibility, keyboard layout,
-            // restart and power - are drawn whatever the config says.
-            if login_screen.network
-                && let Some(network_icon) = self.common.network_icon_opt.as_ref()
-            {
+            // Network is fixed, like accessibility, keyboard layout, restart,
+            // power and the battery: a screen that hides whether there is a
+            // connection is hiding something someone checks before typing a
+            // password. The account's file names only buttons that are a choice,
+            // and there are none yet.
+            if let Some(network_icon) = self.common.network_icon_opt.as_ref() {
                 status_row = status_row.push(
                     widget::button::custom(network_icon.clone()).padding(12.0),
                 );

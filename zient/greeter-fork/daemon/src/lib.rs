@@ -85,25 +85,23 @@ impl UserFilter {
 }
 
 #[derive(Clone, Debug, Default, serde::Deserialize, serde::Serialize)]
-/// Which of the optional login-screen buttons this account wants.
+/// Which optional login-screen buttons this account has turned off.
 ///
-/// Zient: power, restart, accessibility and keyboard layout are always drawn -
-/// you cannot turn a machine off from a login screen without one, and you cannot
-/// log in without the others. Everything else is a choice, stored per account in
-/// that account's own config directory so it survives a rebuild and follows the
-/// person rather than the machine.
+/// Zient: power, restart, accessibility, keyboard layout, network and the battery
+/// (when the machine has one) are always drawn. You cannot turn a machine off
+/// from a login screen without a power button, you cannot log in without
+/// accessibility and a keyboard layout, and a screen that hides whether there is
+/// a connection or a charge is hiding the two things someone checks before they
+/// type a password. So none of those is a choice, and this file names only the
+/// buttons that are.
 ///
-/// A missing or unparseable file is not an error and not an empty row: it is the
-/// default, which is every optional button on.
-#[derive(Debug, Clone, PartialEq, Deserialize, Serialize)]
+/// There are no optional buttons yet. When one is added, its name goes here when
+/// a person turns it off, and it is drawn when its name is absent - so a missing,
+/// unreadable or empty file is the full screen, never an empty row.
+#[derive(Debug, Clone, Default, PartialEq, Deserialize, Serialize)]
 pub struct LoginScreenConfig {
-    pub network: bool,
-}
-
-impl Default for LoginScreenConfig {
-    fn default() -> Self {
-        Self { network: true }
-    }
+    #[serde(default)]
+    pub turned_off: Vec<String>,
 }
 
 pub struct UserData {
