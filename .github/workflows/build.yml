@@ -281,7 +281,12 @@ jobs:
         if: always()
         run: |
           set -eu
-          iso=$(find build -name '*.iso' -type f | head -1)
+                    # -print -quit, not a pipe to head: Actions runs this shell with -e
+          # and pipefail, so when head exits first find is killed by SIGPIPE and
+          # the pipeline returns 141, which ends the step on the spot with nothing
+          # written. Run 66's install step died exactly there, after truncating
+          # its own status file.
+          iso=$(find build -name '*.iso' -type f -print -quit)
           if [ -z "$iso" ]; then
             echo "no ISO was built, so there is nothing to photograph"
             exit 0
@@ -461,7 +466,12 @@ jobs:
           : > work/install-status.txt
           exec >> work/install-status.txt 2>&1
           set -x
-          iso=$(find build -name '*.iso' -type f | head -1)
+                    # -print -quit, not a pipe to head: Actions runs this shell with -e
+          # and pipefail, so when head exits first find is killed by SIGPIPE and
+          # the pipeline returns 141, which ends the step on the spot with nothing
+          # written. Run 66's install step died exactly there, after truncating
+          # its own status file.
+          iso=$(find build -name '*.iso' -type f -print -quit)
           if [ -z "$iso" ]; then echo "no ISO was built, so there is nothing to install"; exit 0; fi
           sudo apt-get install -y -qq tesseract-ocr \
             || echo "tesseract did not install; the walk will not be able to read a page"
@@ -509,7 +519,12 @@ jobs:
           set -eu
           # Not a guess about COSMIC's config format: the built image's own files,
           # listed. The next change sets the wallpaper from what this shows.
-          iso=$(find build -name '*.iso' -type f | head -1)
+                    # -print -quit, not a pipe to head: Actions runs this shell with -e
+          # and pipefail, so when head exits first find is killed by SIGPIPE and
+          # the pipeline returns 141, which ends the step on the spot with nothing
+          # written. Run 66's install step died exactly there, after truncating
+          # its own status file.
+          iso=$(find build -name '*.iso' -type f -print -quit)
           if [ -z "$iso" ]; then echo "no ISO, nothing to read"; exit 0; fi
           sudo mkdir -p /mnt/ziso /mnt/zroot
           sudo mount -o loop,ro "$iso" /mnt/ziso || { echo "could not mount the ISO"; exit 0; }
@@ -551,7 +566,12 @@ jobs:
           # read what the built image carries before changing anything in it.
           # No guess about which greeter it is, what draws its logo, or where a
           # name on it comes from.
-          iso=$(find build -name '*.iso' -type f | head -1)
+                    # -print -quit, not a pipe to head: Actions runs this shell with -e
+          # and pipefail, so when head exits first find is killed by SIGPIPE and
+          # the pipeline returns 141, which ends the step on the spot with nothing
+          # written. Run 66's install step died exactly there, after truncating
+          # its own status file.
+          iso=$(find build -name '*.iso' -type f -print -quit)
           if [ -z "$iso" ]; then echo "no ISO, nothing to read" > greeter-facts.txt; exit 0; fi
           sudo mkdir -p /mnt/ziso /mnt/zroot
           sudo mount -o loop,ro "$iso" /mnt/ziso || { echo "could not mount the ISO" > greeter-facts.txt; exit 0; }
