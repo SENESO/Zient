@@ -474,6 +474,12 @@ jobs:
           # medium: there plymouth quits on its own, greetd owns the seat, and
           # nothing logs in, so the screen stays up to be photographed. This step
           # installs the ISO to a disk the boot half can then boot on its own.
+          #
+          # -e is Actions' default and it is what turns one failed mount or test
+          # into a silent end: run 78's builder stopped one line short of the
+          # command that failed and said nothing. This step reports every command
+          # it runs, so it must not die on any of them.
+          set +e
           set -uo pipefail
           mkdir -p work
           # Run 66's install step ran for fifty-five minutes, failed, and left the
