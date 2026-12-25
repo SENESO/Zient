@@ -498,6 +498,23 @@ impl App {
         .discard()
     }
 
+    /// Whether this machine has a battery at all.
+    ///
+    /// Their power indicator says "0%" on a machine with none, which is true of
+    /// the number and false of the machine, so the answer comes from the kernel:
+    /// a power supply whose type is Battery.
+    fn machine_has_battery() -> bool {
+        std::fs::read_dir("/sys/class/power_supply")
+            .map(|entries| {
+                entries.flatten().any(|entry| {
+                    std::fs::read_to_string(entry.path().join("type"))
+                        .map(|kind| kind.trim() == "Battery")
+                        .unwrap_or(false)
+                })
+            })
+            .unwrap_or(false)
+    }
+
     fn menu(&self, id: SurfaceId) -> Element<'_, Message> {
         let (clock, status_row, button_row) = {
             let military_time = self
@@ -513,15 +530,23 @@ impl App {
                 .spacing(12.0)
                 .align_y(Alignment::Center);
 
+            // Zient: the network indicator is a status icon in their code, so it
+            // arrived as a bare glyph beside a row of round buttons. It is a
+            // button of the same shape, size and colour here, without an action,
+            // because knowing there is a connection before login is worth a
+            // button and looking like one is worth more than being one.
             if let Some(network_icon) = self.common.network_icon_opt.as_ref() {
-                status_row = status_row.push(network_icon.clone());
+                status_row = status_row.push(
+                    widget::button::custom(network_icon.clone()).padding(12.0),
+                );
             }
 
-            // Zient: a machine with no battery draws no battery. The VM reports
-            // one at zero percent, and an empty pill at a login screen says
-            // nothing true about the machine.
+            // Zient: a machine with no battery draws no battery. Their daemon
+            // reports one at zero percent in a VM, so the percentage cannot tell
+            // an empty battery from no battery; the kernel can, and that is what
+            // this asks.
             if let Some((power_icon, power_percent)) = &self.common.power_info_opt
-                && *power_percent > 0.0
+                && Self::machine_has_battery()
             {
                 status_row = status_row.push(
                     iced::widget::row![

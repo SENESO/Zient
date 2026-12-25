@@ -36,8 +36,11 @@ What changed, in order:
    cluster's own width sits on the left so the clock is centred on the screen
    rather than on the space the cluster leaves. The cluster keeps only what a
    login screen needs - accessibility, keyboard layout, restart, power - and the
-   battery is drawn only when there is a battery, because the VM reports one at
-   zero and an empty pill says nothing true.
+   battery is drawn only when the machine has one, which is asked of the kernel
+   rather than of the percentage, because their daemon reports a zero-percent
+   battery on a machine that has none. The network indicator is drawn as a button
+   of the same shape and size as the rest of the row, since in their code it is a
+   status glyph and arrived as a bare mark beside a row of round buttons.
 4. **The bottom edge** carries the person and the way in, centred: their existing
    user picture, name, username field, password field, caps-lock notice, error,
    spinner and PAM notices, all from upstream's own code, unchanged. An account
