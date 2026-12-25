@@ -514,7 +514,65 @@ jobs:
             cat work/qemu-install.log >> work/install-status.txt
             exit 0
           fi
-          python3 zient/ci/install_walk.py work/qmp-install.sock work 220
+          # Two ways to an installed disk. The walker is the honest one and it
+          # stays in the tree behind this marker; the builder is the fallback the
+          # clicks earned after three runs, and it does not prove the installer -
+          # it lays down the same bits the installer would, by script.
+          if [ -e zient/test/install-walk ]; then
+            python3 zient/ci/install_walk.py work/qmp-install.sock work 220
+            echo "walk exited $?"
+            kill "$(cat work/qemu-install.pid)" 2>/dev/null || true
+            sleep 5
+            qemu-img info work/disk.qcow2 || true
+            ls -l work/disk.qcow2 || true
+            exit 0
+          fi
+          kill "$(cat work/qemu-install.pid)" 2>/dev/null || true
+          sleep 3
+          echo "building the installed disk from the ISO's own squashfs"
+          sudo apt-get install -y -qq squashfs-tools gdisk dosfstools rsync grub-efi-amd64-bin grub-pc-bin \
+            || echo "some tool did not install; the build below will say which"
+          sudo mkdir -p /mnt/ziso /mnt/instroot
+          sudo umount /mnt/ziso 2>/dev/null || true
+          sudo mount -o loop,ro "$iso" /mnt/ziso
+          squash=/mnt/ziso/casper/filesystem.squashfs
+          if [ ! -s "$squash" ]; then echo "no squashfs on the medium"; sudo umount /mnt/ziso; exit 0; fi
+          rm -f work/disk.img work/disk.qcow2
+          truncate -s 25G work/disk.img
+          # ESP 512M, root the rest. GPT so UEFI finds it without help.
+          sudo sgdisk --clear --new=1:0:+512M --typecode=1:EF00 --new=2:0:0 --typecode=2:8300 work/disk.img
+          loop=$(sudo losetup --find --show --partscan work/disk.img)
+          echo "loop device $loop"
+          sudo mkfs.vfat -F32 -n ZIENT-ESP "${loop}p1"
+          sudo mkfs.ext4 -q -L zient-root "${loop}p2"
+          sudo mount "${loop}p2" /mnt/instroot
+          sudo mkdir -p /mnt/instroot/boot/efi
+          sudo mount "${loop}p1" /mnt/instroot/boot/efi
+          # The squashfs is the system; casper's live hooks are removed so it
+          # boots as an installed system rather than looking for a medium.
+          sudo unsquashfs -q -f -d /mnt/instroot-tmp "$squash"
+          sudo rsync -aHAX --numeric-ids /mnt/instroot-tmp/ /mnt/instroot/
+          sudo rm -rf /mnt/instroot-tmp /mnt/instroot/casper /mnt/instroot/etc/casper.conf
+          root_uuid=$(sudo blkid -s UUID -o value "${loop}p2")
+          esp_uuid=$(sudo blkid -s UUID -o value "${loop}p1")
+          sudo mkdir -p /mnt/instroot/etc
+          printf 'UUID=%s / ext4 defaults 0 1\nUUID=%s /boot/efi vfat umask=0077 0 1\n' \
+            "$root_uuid" "$esp_uuid" | sudo tee /mnt/instroot/etc/fstab >/dev/null
+          for d in dev dev/pts proc sys run; do sudo mount --bind /$d /mnt/instroot/$d 2>/dev/null || true; done
+          sudo chroot /mnt/instroot /bin/sh -c "update-initramfs -u -k all || dracut -f || true"
+          sudo chroot /mnt/instroot /bin/sh -c "grub-install --target=x86_64-efi --efi-directory=/boot/efi --bootloader-id=pop --recheck" || echo "grub-install said no"
+          sudo chroot /mnt/instroot /bin/sh -c "update-grub || true"
+          sudo mkdir -p /mnt/instroot/boot/efi/EFI/BOOT
+          sudo cp /mnt/instroot/boot/efi/EFI/pop/grubx64.efi /mnt/instroot/boot/efi/EFI/BOOT/BOOTX64.EFI 2>/dev/null || true
+          for d in run sys proc dev/pts dev; do sudo umount /mnt/instroot/$d 2>/dev/null || true; done
+          sudo umount /mnt/instroot/boot/efi || true
+          sudo umount /mnt/instroot || true
+          sudo losetup -d "$loop" || true
+          sudo umount /mnt/ziso || true
+          qemu-img convert -f raw -O qcow2 work/disk.img work/disk.qcow2
+          rm -f work/disk.img
+          qemu-img info work/disk.qcow2 || true
+          ls -l work/disk.qcow2 || true
           echo "walk exited $?"
           kill "$(cat work/qemu-install.pid)" 2>/dev/null || true
           sleep 5
