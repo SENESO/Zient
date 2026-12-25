@@ -30,11 +30,18 @@ What changed, in order:
 2. **The left column is split into three.** The clock, the status cluster
    (network, battery) and the button row are returned separately instead of
    stacked, so each can be placed on its own edge.
-3. **The top edge** carries the clock on the left and the status cluster with the
-   buttons on the right. Nothing is drawn between them.
+3. **The top edge** carries the date and the time in the middle of the screen and
+   the cluster on the right. The clock is their own time widget, the one their
+   lock screen draws, so the two screens read as one design; a spacer the
+   cluster's own width sits on the left so the clock is centred on the screen
+   rather than on the space the cluster leaves. The cluster keeps only what a
+   login screen needs - accessibility, keyboard layout, restart, power - and the
+   battery is drawn only when there is a battery, because the VM reports one at
+   zero and an empty pill says nothing true.
 4. **The bottom edge** carries the person and the way in, centred: their existing
    user picture, name, username field, password field, caps-lock notice, error,
-   spinner and PAM notices, all from upstream's own code, unchanged.
+   spinner and PAM notices, all from upstream's own code, unchanged. An account
+   with no picture gets its initials in a circle instead of an empty box.
 5. **The menu surface is the output**, not an 866-wide strip 32 pixels down, so
    the clock and the person can reach the screen's own edges. Its position is
    now fixed, so the size that message carried is no longer read (`_size`).

@@ -517,7 +517,12 @@ impl App {
                 status_row = status_row.push(network_icon.clone());
             }
 
-            if let Some((power_icon, power_percent)) = &self.common.power_info_opt {
+            // Zient: a machine with no battery draws no battery. The VM reports
+            // one at zero percent, and an empty pill at a login screen says
+            // nothing true about the machine.
+            if let Some((power_icon, power_percent)) = &self.common.power_info_opt
+                && *power_percent > 0.0
+            {
                 status_row = status_row.push(
                     iced::widget::row![
                         power_icon.clone(),
@@ -721,6 +726,10 @@ impl App {
 
             let accessibility_button = accessibility_dropdown;
 
+            // Zient: only what someone needs at a login screen. Their set also
+            // carries the on-screen keyboard, the user and session pickers and
+            // suspend; at this screen those are four more buttons for the same
+            // two decisions, which are already on the screen itself.
             let mut button_row = iced::widget::row![
                 widget::tooltip(
                     accessibility_button,
@@ -728,37 +737,13 @@ impl App {
                     widget::tooltip::Position::Top
                 ),
                 widget::tooltip(
-                    widget::button::custom(widget::icon::from_name("input-keyboard-symbolic"))
-                        .padding(12.0)
-                        .on_press(Message::Common(common::Message::OnScreenKeyboard)),
-                    text(fl!("on-screen-keyboard")),
-                    widget::tooltip::Position::Top,
-                ),
-                widget::tooltip(
                     input_button,
                     text(fl!("keyboard-layout")),
-                    widget::tooltip::Position::Top
-                ),
-                widget::tooltip(
-                    user_button,
-                    text(fl!("user")),
-                    widget::tooltip::Position::Top
-                ),
-                widget::tooltip(
-                    session_button,
-                    text(fl!("session")),
                     widget::tooltip::Position::Top
                 ),
             ];
             if self.flags.logind_available {
                 button_row = button_row
-                    .push(widget::tooltip(
-                        widget::button::custom(widget::icon::from_name("system-suspend-symbolic"))
-                            .padding(12.0)
-                            .on_press(Message::Suspend),
-                        text(fl!("suspend")),
-                        widget::tooltip::Position::Top,
-                    ))
                     .push(widget::tooltip(
                         widget::button::custom(widget::icon::from_name("system-reboot-symbolic"))
                             .padding(12.0)
@@ -818,15 +803,36 @@ impl App {
                                     .align_x(Alignment::Center),
                                 );
                             } else {
-                                // Empty transparent box for users without icons
+                                // Zient: an account with no picture gets its own
+                                // initials in a circle, not an empty box. The live
+                                // medium's account is "Live session" and has no
+                                // picture, and a blank space there reads as a
+                                // screen that failed to load something.
+                                let initials: String = user_data
+                                    .full_name
+                                    .split_whitespace()
+                                    .filter_map(|word| word.chars().next())
+                                    .take(2)
+                                    .collect::<String>()
+                                    .to_uppercase();
                                 column = column.push(
-                                    widget::container(
-                                        widget::space::horizontal().width(Length::Fixed(78.0)),
-                                    )
-                                    .padding(0.0)
-                                    .width(Length::Fill)
-                                    .height(Length::Fixed(78.0))
-                                    .align_x(Alignment::Center),
+                                    widget::container(widget::text(initials).size(30.0))
+                                        .padding(0.0)
+                                        .width(Length::Fixed(78.0))
+                                        .height(Length::Fixed(78.0))
+                                        .align_x(Alignment::Center)
+                                        .align_y(Alignment::Center)
+                                        .class(cosmic::theme::Container::Custom(Box::new(
+                                            |theme: &cosmic::Theme| {
+                                                let mut appearance = widget::container::Catalog::style(
+                                                    theme,
+                                                    &cosmic::theme::Container::Background,
+                                                );
+                                                appearance.border =
+                                                    iced::Border::default().rounded(39);
+                                                appearance
+                                            },
+                                        ))),
                                 );
                             }
                             column = column.push(
@@ -961,21 +967,30 @@ impl App {
             )
         };
 
+        // The width the top-right cluster takes, mirrored on the left so the
+        // clock sits in the middle of the screen.
+        const CLUSTER_WIDTH: f32 = 236.0;
         // Zient: the screen is the page, not a card sitting on it. There is no
         // panel, no border and no rounded box: the wallpaper is the background,
         // the time and the status sit on the top edge, and the person with the
         // way in sits on the bottom edge.
+        // Zient: the date and the time sit in the middle of the screen, in their
+        // own time widget - the same one their lock screen uses, so the two read
+        // as one design - and the cluster sits on the right edge. The spacer on
+        // the left is the cluster's own width, so the clock is centred on the
+        // screen and not on the space the cluster leaves behind.
         let top_row = widget::row::with_children(vec![
+            widget::space::horizontal().width(Length::Fixed(CLUSTER_WIDTH)).into(),
             widget::container(clock)
                 .width(Length::Fill)
-                .align_x(Alignment::Start)
+                .align_x(Alignment::Center)
                 .into(),
             widget::container(
                 widget::row::with_children(vec![status_row.into(), button_row.into()])
                     .spacing(16.0)
                     .align_y(Alignment::Center),
             )
-            .width(Length::Fill)
+            .width(Length::Fixed(CLUSTER_WIDTH))
             .align_x(Alignment::End)
             .into(),
         ])
