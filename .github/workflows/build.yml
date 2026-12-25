@@ -452,11 +452,19 @@ jobs:
           # nothing logs in, so the screen stays up to be photographed. This step
           # installs the ISO to a disk the boot half can then boot on its own.
           set -uo pipefail
+          mkdir -p work
+          # Run 66's install step ran for fifty-five minutes, failed, and left the
+          # status file empty: not one line of its own output survived, so there
+          # was nothing to read. Everything this step says now goes into that file
+          # from its first line, with the shell tracing itself, so a step that
+          # dies says where.
           : > work/install-status.txt
+          exec >> work/install-status.txt 2>&1
+          set -x
           iso=$(find build -name '*.iso' -type f | head -1)
-          if [ -z "$iso" ]; then echo "no ISO was built, so there is nothing to install" >> work/install-status.txt; exit 0; fi
-          sudo apt-get install -y -qq tesseract-ocr >> work/install-status.txt 2>&1 \
-            || echo "tesseract did not install; the walk will not be able to read a page" >> work/install-status.txt
+          if [ -z "$iso" ]; then echo "no ISO was built, so there is nothing to install"; exit 0; fi
+          sudo apt-get install -y -qq tesseract-ocr \
+            || echo "tesseract did not install; the walk will not be able to read a page"
           rm -f work/disk.qcow2 work/qmp-install.sock work/qemu-install.pid
           qemu-img create -f qcow2 work/disk.qcow2 25G >> work/install-status.txt 2>&1
           code=$(ls /usr/share/OVMF/OVMF_CODE_4M.fd 2>/dev/null || ls /usr/share/OVMF/OVMF_CODE.fd)
@@ -478,8 +486,8 @@ jobs:
             cat work/qemu-install.log >> work/install-status.txt
             exit 0
           fi
-          python3 zient/ci/install_walk.py work/qmp-install.sock work 240 >> work/install-status.txt 2>&1
-          echo "walk exited $?" >> work/install-status.txt
+          python3 zient/ci/install_walk.py work/qmp-install.sock work 140
+          echo "walk exited $?"
           kill "$(cat work/qemu-install.pid)" 2>/dev/null || true
           sleep 5
           qemu-img info work/disk.qcow2 >> work/install-status.txt 2>&1 || true
@@ -727,6 +735,16 @@ jobs:
           cp "$GITHUB_WORKSPACE/work/install-status.txt" . 2>/dev/null || true
           cp "$GITHUB_WORKSPACE/work/install-line.txt" . 2>/dev/null || true
           cp "$GITHUB_WORKSPACE/work/serial-install.log" . 2>/dev/null || true
+          cp "$GITHUB_WORKSPACE/work/install-walk.txt" . 2>/dev/null || true
+          mkdir -p install-frames
+          n=0
+          for ppm in "$GITHUB_WORKSPACE"/work/walk-*.ppm; do
+            [ -s "$ppm" ] || continue
+            n=$((n + 1))
+            [ "$n" -le 12 ] || break
+            python3 -c 'import sys; from PIL import Image; Image.open(sys.argv[1]).save(sys.argv[2])' "$ppm" "install-frames/$(basename "${ppm%.ppm}").png" 2>/dev/null || true
+          done
+          echo "install frames published: $(ls install-frames 2>/dev/null | wc -l)" > install-frames/count.txt
           cp "$GITHUB_WORKSPACE/apt-proof.txt" . 2>/dev/null || true
           mkdir -p frames
           # Run 63 published no frames at all and nothing said so: the notes were
@@ -792,6 +810,7 @@ jobs:
       - uses: actions/checkout@v4
 
       - name: take the installed disk
+        continue-on-error: true
         uses: actions/download-artifact@v4
         with:
           name: installed-disk
