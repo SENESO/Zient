@@ -155,6 +155,7 @@ def main():
     installed = False
     misses = 0
     clicked = 0
+    tried = set()
     for step in range(rounds):
         ppm = os.path.join(work, f"walk-{step:03d}.ppm")
         png = os.path.join(work, f"walk-{step:03d}.png")
@@ -177,7 +178,7 @@ def main():
             installed = True
         target = None
         for phrase in WANTED:
-            spots = find(words, phrase)
+            spots = [spot for spot in find(words, phrase) if spot not in tried]
             if spots:
                 target = (phrase, spots[0])
                 break
@@ -200,6 +201,29 @@ def main():
         width, height = frame_size(png)
         say(f"step {step}: clicking {phrase!r} at {x},{y} of {width}x{height}")
         qmp.click(x, y, width, height)
+        # A click that changes nothing means the target was wrong: run 72 clicked
+        # the words "Select a Language" ninety-three times and the page never
+        # moved. So the frame after the click is compared with the one before it,
+        # and a spot that changed nothing is not tried again.
+        time.sleep(3)
+        after_ppm = os.path.join(work, f"walk-{step:03d}-after.ppm")
+        after_png = os.path.join(work, f"walk-{step:03d}-after.png")
+        try:
+            qmp.screendump(after_ppm)
+            subprocess.run(
+                ["python3", "-c", "import sys; from PIL import Image; Image.open(sys.argv[1]).save(sys.argv[2])", after_ppm, after_png],
+                check=False,
+            )
+            after_words = ocr_words(after_png) if os.path.exists(after_png) else []
+            after_seen = " ".join(w[0] for w in after_words)
+            if after_seen == seen:
+                say(f"step {step}: the click changed nothing, so {phrase!r} at {x},{y} is not the button")
+                tried.add((x, y))
+            else:
+                say(f"step {step}: the page changed after the click")
+                tried.clear()
+        except Exception as err:  # noqa: BLE001
+            say(f"step {step}: could not check the click: {err}")
         if phrase.lower().startswith("restart"):
             say("step: clicked restart, the installer is done")
             return 0
