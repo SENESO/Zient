@@ -22,6 +22,11 @@ Before a medium leaves the machine:
       a login is not an offer. (Checked 2026-12-24 for
       `2cfc0f8ec62ecacaeaea9ab9b9dd309e1b42b8c4`: the page resolves
       anonymously and lists the tree.)
+- [ ] The same holds for the second fork, `zient/settings-fork/` (cosmic-settings,
+      shipped as `/usr/bin/cosmic-settings`), whose `UPSTREAM` records
+      `pop-os/cosmic-settings` at `455d8b6`. It is in the tree and not on any
+      medium yet: it has to be built and packaged first, so this line becomes
+      live the moment that deb lands in the ISO.
 - [ ] The same documentation says where the fork came from: `pop-os/cosmic-greeter`
       at `55719f95d277c1b2b00aee866dd4aa7ef2fb193e`, which is what
       `zient/greeter-fork/UPSTREAM` records. With the link above that is the
