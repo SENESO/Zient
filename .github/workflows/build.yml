@@ -570,6 +570,42 @@ jobs:
           sudo chroot /mnt/instroot /bin/sh -c "update-grub || true"
           sudo mkdir -p /mnt/instroot/boot/efi/EFI/BOOT
           sudo cp /mnt/instroot/boot/efi/EFI/pop/grubx64.efi /mnt/instroot/boot/efi/EFI/BOOT/BOOTX64.EFI 2>/dev/null || true
+          # Run 81 got as far as grub's own prompt: the bootloader is on the
+          # ESP, and its menu was empty, so grub dropped to a shell instead of
+          # loading a kernel. update-grub inside a chroot has no device to map
+          # and writes an empty menu rather than failing, so the menu is
+          # written here from the UUIDs this build already knows, and the
+          # kernel and initrd are named from what the squashfs actually has.
+          echo "## what the disk's /boot holds"
+          ls -l /mnt/instroot/boot 2>&1 | sed 's/^/   /'
+          echo "## what update-grub wrote"
+          ls -l /mnt/instroot/boot/grub/grub.cfg 2>&1 | sed 's/^/   /'
+          if ! sudo grep -q '^\s*linux' /mnt/instroot/boot/grub/grub.cfg 2>/dev/null; then
+            kernel=$(sudo ls /mnt/instroot/boot/vmlinuz* 2>/dev/null | grep -v efi | head -1)
+            initrd=$(sudo ls /mnt/instroot/boot/initrd.img* 2>/dev/null | head -1)
+            kernel=${kernel#/mnt/instroot}
+            initrd=${initrd#/mnt/instroot}
+            echo "## writing the menu by hand: kernel $kernel initrd $initrd root UUID $root_uuid"
+            if [ -n "$kernel" ] && [ -n "$initrd" ]; then
+              sudo mkdir -p /mnt/instroot/boot/grub
+              {
+                echo 'set default=0'
+                echo 'set timeout=3'
+                echo "search --no-floppy --fs-uuid --set=root $root_uuid"
+                echo "menuentry 'Zient' {"
+                echo "  linux $kernel root=UUID=$root_uuid ro quiet splash"
+                echo "  initrd $initrd"
+                echo '}'
+              } | sudo tee /mnt/instroot/boot/grub/grub.cfg >/dev/null
+              # and a copy where the ESP's own grub would look for one
+              sudo cp /mnt/instroot/boot/grub/grub.cfg /mnt/instroot/boot/efi/EFI/pop/grub.cfg
+              sudo cp /mnt/instroot/boot/grub/grub.cfg /mnt/instroot/boot/efi/EFI/BOOT/grub.cfg
+            else
+              echo "!! the squashfs has no kernel or initrd under /boot to point at"
+            fi
+          fi
+          echo "## the menu the disk boots with"
+          sudo cat /mnt/instroot/boot/grub/grub.cfg 2>&1 | sed 's/^/   /'
           for d in run sys proc dev/pts dev; do sudo umount /mnt/instroot/$d 2>/dev/null || true; done
           sudo umount /mnt/instroot/boot/efi || true
           sudo umount /mnt/instroot || true
