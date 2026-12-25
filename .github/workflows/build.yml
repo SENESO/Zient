@@ -606,6 +606,19 @@ jobs:
           fi
           echo "## the menu the disk boots with"
           sudo cat /mnt/instroot/boot/grub/grub.cfg 2>&1 | sed 's/^/   /'
+          # Run 82 wrote that menu and the disk still stopped at grub>'s prompt:
+          # the menu is on the root filesystem, and the firmware starts the ESP's
+          # own grub, whose prefix is on the ESP, so it never looks there. A stub
+          # in each place that grub could have been told to look sends it to the
+          # real menu, and the disk has exactly one root, so the UUID is not even
+          # needed to find it.
+          for where in boot/grub EFI/BOOT EFI/pop; do
+            sudo mkdir -p "/mnt/instroot/boot/efi/$where"
+            printf 'set root=(hd0,gpt2)\nconfigfile /boot/grub/grub.cfg\n' \
+              | sudo tee "/mnt/instroot/boot/efi/$where/grub.cfg" >/dev/null
+          done
+          echo "## what the ESP now holds"
+          sudo find /mnt/instroot/boot/efi -type f 2>&1 | sed 's|/mnt/instroot||' | sed 's/^/   /'
           for d in run sys proc dev/pts dev; do sudo umount /mnt/instroot/$d 2>/dev/null || true; done
           sudo umount /mnt/instroot/boot/efi || true
           sudo umount /mnt/instroot || true
@@ -1036,11 +1049,18 @@ jobs:
           fi
           # Photograph from the greeter's own start line, and then on a cadence, so
           # a screen that stays up is captured however long it takes to appear.
+          start_line=no
           for _ in $(seq 1 900); do
-            grep -q 'Started cosmic-greeter.service' work/serial-installed.log 2>/dev/null && break
+            grep -q 'Started cosmic-greeter.service' work/serial-installed.log 2>/dev/null && { start_line=yes; break; }
             sleep 2
           done
-          echo "greeter start line seen at $(date -u +%H:%M:%S)" >> work/installed-status.txt
+          if [ "$start_line" = yes ]; then
+            echo "greeter start line seen at $(date -u +%H:%M:%S)" >> work/installed-status.txt
+          else
+            echo "no greeter start line in thirty minutes; the frames below are what the machine showed instead" >> work/installed-status.txt
+            echo "-- the last twenty lines the machine printed --" >> work/installed-status.txt
+            tail -20 work/serial-installed.log >> work/installed-status.txt 2>&1 || true
+          fi
           for i in $(seq 1 25); do
             python3 zient/ci/screendump.py --socket work/qmp-installed.sock --out "work/installed-greeter-${i}s.ppm" || true
             printf 'installed greeter +%ss: %s\n' "$i" "$(python3 zient/ci/frame_is_desktop.py "work/installed-greeter-${i}s.ppm" 2>/dev/null || echo 'no frame')" >> work/installed-status.txt
