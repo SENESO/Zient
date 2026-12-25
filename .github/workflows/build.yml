@@ -514,7 +514,7 @@ jobs:
             cat work/qemu-install.log >> work/install-status.txt
             exit 0
           fi
-          python3 zient/ci/install_walk.py work/qmp-install.sock work 140
+          python3 zient/ci/install_walk.py work/qmp-install.sock work 220
           echo "walk exited $?"
           kill "$(cat work/qemu-install.pid)" 2>/dev/null || true
           sleep 5
@@ -811,11 +811,11 @@ jobs:
           cp "$GITHUB_WORKSPACE/work/serial-install.log" . 2>/dev/null || true
           cp "$GITHUB_WORKSPACE/work/install-walk.txt" . 2>/dev/null || true
           mkdir -p install-frames
-          n=0
-          for ppm in "$GITHUB_WORKSPACE"/work/walk-*.ppm; do
+          # The last dozen, not the first: a walker that stops leaves the page it
+          # stopped on, and that page is the evidence. Run 70 published twelve
+          # frames of a text console from the first minute of boot.
+          for ppm in $(ls "$GITHUB_WORKSPACE"/work/walk-*.ppm 2>/dev/null | tail -12); do
             [ -s "$ppm" ] || continue
-            n=$((n + 1))
-            [ "$n" -le 12 ] || break
             python3 -c 'import sys; from PIL import Image; Image.open(sys.argv[1]).save(sys.argv[2])' "$ppm" "install-frames/$(basename "${ppm%.ppm}").png" 2>/dev/null || true
           done
           echo "install frames published: $(ls install-frames 2>/dev/null | wc -l)" > install-frames/count.txt

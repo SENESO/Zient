@@ -135,6 +135,7 @@ def main():
 
     installed = False
     misses = 0
+    clicked = 0
     for step in range(rounds):
         ppm = os.path.join(work, f"walk-{step:03d}.ppm")
         png = os.path.join(work, f"walk-{step:03d}.png")
@@ -162,16 +163,20 @@ def main():
                 target = (phrase, spot)
                 break
         if not target:
-            # A booting installer shows pages with nothing to click for minutes
-            # at a time under emulation, so a miss is only fatal once it has
-            # happened many times running.
+            # Two different silences, and they need different patience. Before the
+            # first click the machine is still booting: run 70's walker gave up
+            # after five minutes of text console and never saw the installer at
+            # all. After a click the installer is working, which under emulation
+            # can be half an hour of progress bars with nothing to press.
             misses += 1
-            say(f"step {step}: nothing to click ({misses} in a row); the frame is {png}")
-            if misses >= 20:
+            limit = 45 if clicked == 0 else 150
+            say(f"step {step}: nothing to click ({misses} in a row, limit {limit}); the frame is {png}")
+            if misses >= limit:
                 return 2 if not installed else 0
-            time.sleep(15)
+            time.sleep(20)
             continue
         misses = 0
+        clicked += 1
         phrase, (x, y) = target
         say(f"step {step}: clicking {phrase!r} at {x},{y}")
         qmp.click(x, y)
