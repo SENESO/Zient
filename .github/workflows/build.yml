@@ -974,6 +974,12 @@ jobs:
             echo "no installed disk was carried over from the build job, so there is nothing to boot" > work/installed-status.txt
             exit 0
           fi
+          # This job is not the build job: it has none of that job's packages, and
+          # run 80 said so in one line - "qemu-system-x86_64: not found". The boot
+          # half installs what it needs to boot and to read a picture.
+          sudo apt-get update -qq || true
+          sudo apt-get install -y -qq qemu-system-x86 ovmf python3-pil nbd-client \
+            || echo "some tool did not install; the lines below will say which"
           code=$(ls /usr/share/OVMF/OVMF_CODE_4M.fd 2>/dev/null || ls /usr/share/OVMF/OVMF_CODE.fd)
           cp "$(ls /usr/share/OVMF/OVMF_VARS_4M.fd 2>/dev/null || ls /usr/share/OVMF/OVMF_VARS.fd)" work/OVMF_VARS.fd
           boot_cmd="qemu-system-x86_64 -machine q35 -accel tcg -cpu max -smp 2 -m 4096 \
