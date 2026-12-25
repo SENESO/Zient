@@ -260,7 +260,7 @@ jobs:
           # there. It is inside the initramfs we rebuilt, or it is not: this says
           # which, from the medium we just wrote, before anything is booted.
           set -eu
-          iso=$(ls build/pop-os/26.04/amd64/*.iso 2>/dev/null | head -1)
+          iso=$(ls build/pop-os/26.04/amd64/*.iso 2>/dev/null | head -1 || true)
           [ -n "$iso" ] || { echo "no ISO to read"; exit 0; }
           work=$(mktemp -d)
           sudo mount -o loop,ro "$iso" "$work"
@@ -268,7 +268,7 @@ jobs:
             echo "## the medium is $iso"
             echo "## the boot entries on it"
             grep -h -E '^\s*(linux|append)' "$work"/boot/grub/grub.cfg "$work"/isolinux/isolinux.cfg 2>/dev/null | sed 's/^\s*//' | head -6
-            initrd=$(ls "$work"/casper*/initrd* 2>/dev/null | head -1)
+            initrd=$(ls "$work"/casper*/initrd* 2>/dev/null | head -1 || true)
             echo "## the initramfs it boots: ${initrd#$work}"
             if [ -n "$initrd" ]; then
               echo "-- plymouth and our theme inside it"
@@ -293,12 +293,12 @@ jobs:
           # status, so pipefail is turned off for it rather than left to bite.
           set +o pipefail
           set -eu
-                    # -print -quit, not a pipe to head: Actions runs this shell with -e
+          # -print -quit, not a pipe to head: Actions runs this shell with -e
           # and pipefail, so when head exits first find is killed by SIGPIPE and
           # the pipeline returns 141, which ends the step on the spot with nothing
           # written. Run 66's install step died exactly there, after truncating
           # its own status file.
-          iso=$(find build -name '*.iso' -type f -print -quit)
+          iso=$(find build -name '*.iso' -type f -print -quit 2>/dev/null || true)
           if [ -z "$iso" ]; then
             echo "no ISO was built, so there is nothing to photograph"
             exit 0
@@ -484,12 +484,12 @@ jobs:
           : > work/install-status.txt
           exec >> work/install-status.txt 2>&1
           set -x
-                    # -print -quit, not a pipe to head: Actions runs this shell with -e
+          # -print -quit, not a pipe to head: Actions runs this shell with -e
           # and pipefail, so when head exits first find is killed by SIGPIPE and
           # the pipeline returns 141, which ends the step on the spot with nothing
           # written. Run 66's install step died exactly there, after truncating
           # its own status file.
-          iso=$(find build -name '*.iso' -type f -print -quit)
+          iso=$(find build -name '*.iso' -type f -print -quit 2>/dev/null || true)
           if [ -z "$iso" ]; then echo "no ISO was built, so there is nothing to install"; exit 0; fi
           sudo apt-get install -y -qq tesseract-ocr \
             || echo "tesseract did not install; the walk will not be able to read a page"
@@ -543,12 +543,12 @@ jobs:
           set -eu
           # Not a guess about COSMIC's config format: the built image's own files,
           # listed. The next change sets the wallpaper from what this shows.
-                    # -print -quit, not a pipe to head: Actions runs this shell with -e
+          # -print -quit, not a pipe to head: Actions runs this shell with -e
           # and pipefail, so when head exits first find is killed by SIGPIPE and
           # the pipeline returns 141, which ends the step on the spot with nothing
           # written. Run 66's install step died exactly there, after truncating
           # its own status file.
-          iso=$(find build -name '*.iso' -type f -print -quit)
+          iso=$(find build -name '*.iso' -type f -print -quit 2>/dev/null || true)
           if [ -z "$iso" ]; then echo "no ISO, nothing to read"; exit 0; fi
           sudo mkdir -p /mnt/ziso /mnt/zroot
           sudo mount -o loop,ro "$iso" /mnt/ziso || { echo "could not mount the ISO"; exit 0; }
@@ -596,12 +596,12 @@ jobs:
           # read what the built image carries before changing anything in it.
           # No guess about which greeter it is, what draws its logo, or where a
           # name on it comes from.
-                    # -print -quit, not a pipe to head: Actions runs this shell with -e
+          # -print -quit, not a pipe to head: Actions runs this shell with -e
           # and pipefail, so when head exits first find is killed by SIGPIPE and
           # the pipeline returns 141, which ends the step on the spot with nothing
           # written. Run 66's install step died exactly there, after truncating
           # its own status file.
-          iso=$(find build -name '*.iso' -type f -print -quit)
+          iso=$(find build -name '*.iso' -type f -print -quit 2>/dev/null || true)
           if [ -z "$iso" ]; then echo "no ISO, nothing to read" > greeter-facts.txt; exit 0; fi
           sudo mkdir -p /mnt/ziso /mnt/zroot
           sudo mount -o loop,ro "$iso" /mnt/ziso || { echo "could not mount the ISO" > greeter-facts.txt; exit 0; }
@@ -646,7 +646,7 @@ jobs:
             echo "## the command line the medium actually boots with"
             grep -h -n -E 'linux |linuxefi|append ' /mnt/ziso/boot/grub/grub.cfg /mnt/ziso/isolinux/isolinux.cfg 2>/dev/null | head -10
             echo "## plymouth inside the medium's own initramfs"
-            initrd=$(ls /mnt/ziso/casper/initrd* 2>/dev/null | head -1)
+            initrd=$(ls /mnt/ziso/casper/initrd* 2>/dev/null | head -1 || true)
             if [ -n "$initrd" ]; then
               case "$initrd" in
                 *.gz) lister='zcat' ;;
@@ -742,7 +742,7 @@ jobs:
           # Run 10 looked in build/.../chroot and found nothing, because a
           # failed build leaves its work in chroot.partial - the same "looked in
           # the wrong place and reported an absence" fault. So: find it.
-          chroot_dir=$(ls -d build/pop-os/26.04/amd64/chroot* 2>/dev/null | head -1)
+          chroot_dir=$(ls -d build/pop-os/26.04/amd64/chroot* 2>/dev/null | head -1 || true)
           echo "chroot directory: ${chroot_dir:-none}"
           {
             echo "## build/pop-os/26.04/amd64 contains"
