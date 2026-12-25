@@ -250,6 +250,12 @@ jobs:
       - name: what our own medium carries for the splash
         if: always()
         run: |
+          # A pipeline that ends in head, tail or grep -q can kill the step: the
+          # shell here runs with -e and pipefail, so when the last program exits
+          # early the first one is killed by SIGPIPE and the pipeline returns 141.
+          # This step reads and reports; it does not gate anything on a pipeline's
+          # status, so pipefail is turned off for it rather than left to bite.
+          set +o pipefail
           # The medium's boot line already says quiet splash, so the fault is not
           # there. It is inside the initramfs we rebuilt, or it is not: this says
           # which, from the medium we just wrote, before anything is booted.
@@ -280,6 +286,12 @@ jobs:
       - name: boot our own ISO and photograph it
         if: always()
         run: |
+          # A pipeline that ends in head, tail or grep -q can kill the step: the
+          # shell here runs with -e and pipefail, so when the last program exits
+          # early the first one is killed by SIGPIPE and the pipeline returns 141.
+          # This step reads and reports; it does not gate anything on a pipeline's
+          # status, so pipefail is turned off for it rather than left to bite.
+          set +o pipefail
           set -eu
                     # -print -quit, not a pipe to head: Actions runs this shell with -e
           # and pipefail, so when head exits first find is killed by SIGPIPE and
@@ -452,6 +464,12 @@ jobs:
       - name: install it to a disk
         if: always()
         run: |
+          # A pipeline that ends in head, tail or grep -q can kill the step: the
+          # shell here runs with -e and pipefail, so when the last program exits
+          # early the first one is killed by SIGPIPE and the pipeline returns 141.
+          # This step reads and reports; it does not gate anything on a pipeline's
+          # status, so pipefail is turned off for it rather than left to bite.
+          set +o pipefail
           # The login screen belongs on an installed system, not on the live
           # medium: there plymouth quits on its own, greetd owns the seat, and
           # nothing logs in, so the screen stays up to be photographed. This step
@@ -516,6 +534,12 @@ jobs:
       - name: what the image itself says about its background
         if: always()
         run: |
+          # A pipeline that ends in head, tail or grep -q can kill the step: the
+          # shell here runs with -e and pipefail, so when the last program exits
+          # early the first one is killed by SIGPIPE and the pipeline returns 141.
+          # This step reads and reports; it does not gate anything on a pipeline's
+          # status, so pipefail is turned off for it rather than left to bite.
+          set +o pipefail
           set -eu
           # Not a guess about COSMIC's config format: the built image's own files,
           # listed. The next change sets the wallpaper from what this shows.
@@ -561,6 +585,12 @@ jobs:
       - name: what the image itself says about its login screen
         if: always()
         run: |
+          # A pipeline that ends in head, tail or grep -q can kill the step: the
+          # shell here runs with -e and pipefail, so when the last program exits
+          # early the first one is killed by SIGPIPE and the pipeline returns 141.
+          # This step reads and reports; it does not gate anything on a pipeline's
+          # status, so pipefail is turned off for it rather than left to bite.
+          set +o pipefail
           set -eu
           # The login mark is next, and the same rule as the wallpaper applies:
           # read what the built image carries before changing anything in it.
@@ -643,6 +673,12 @@ jobs:
       - name: the version a person sees, and the repositories still resolve
         if: always()
         run: |
+          # A pipeline that ends in head, tail or grep -q can kill the step: the
+          # shell here runs with -e and pipefail, so when the last program exits
+          # early the first one is killed by SIGPIPE and the pipeline returns 141.
+          # This step reads and reports; it does not gate anything on a pipeline's
+          # status, so pipefail is turned off for it rather than left to bite.
+          set +o pipefail
           set -eu
           # The version a person reads and the version apt reads live in the same
           # file. He decided they stay the same number - the base's release - so
@@ -691,6 +727,12 @@ jobs:
       - name: if the build stopped, say what the chroot actually had
         if: always()
         run: |
+          # A pipeline that ends in head, tail or grep -q can kill the step: the
+          # shell here runs with -e and pipefail, so when the last program exits
+          # early the first one is killed by SIGPIPE and the pipeline returns 141.
+          # This step reads and reports; it does not gate anything on a pipeline's
+          # status, so pipefail is turned off for it rather than left to bite.
+          set +o pipefail
           set -eu
           # Runs 7, 8 and 9 all failed on the same unsigned-repository error, and
           # each time I changed something on a theory. This step stops the
@@ -728,6 +770,12 @@ jobs:
       - name: what came out
         if: always()
         run: |
+          # A pipeline that ends in head, tail or grep -q can kill the step: the
+          # shell here runs with -e and pipefail, so when the last program exits
+          # early the first one is killed by SIGPIPE and the pipeline returns 141.
+          # This step reads and reports; it does not gate anything on a pipeline's
+          # status, so pipefail is turned off for it rather than left to bite.
+          set +o pipefail
           set -eu
           echo "### build" >> "$GITHUB_STEP_SUMMARY"
           find build -type f -name '*.iso' -printf '%p %s bytes\n' 2>/dev/null | tee -a "$GITHUB_STEP_SUMMARY" || true
@@ -740,6 +788,12 @@ jobs:
       - name: publish what came out, where it can be read without a token
         if: always()
         run: |
+          # A pipeline that ends in head, tail or grep -q can kill the step: the
+          # shell here runs with -e and pipefail, so when the last program exits
+          # early the first one is killed by SIGPIPE and the pipeline returns 141.
+          # This step reads and reports; it does not gate anything on a pipeline's
+          # status, so pipefail is turned off for it rather than left to bite.
+          set +o pipefail
           set -eu
           work=$(mktemp -d)
           cd "$work"
@@ -839,6 +893,12 @@ jobs:
       - name: boot the installed system and photograph its login screen
         if: always()
         run: |
+          # A pipeline that ends in head, tail or grep -q can kill the step: the
+          # shell here runs with -e and pipefail, so when the last program exits
+          # early the first one is killed by SIGPIPE and the pipeline returns 141.
+          # This step reads and reports; it does not gate anything on a pipeline's
+          # status, so pipefail is turned off for it rather than left to bite.
+          set +o pipefail
           set -uo pipefail
           mkdir -p work
           : > work/installed-status.txt
@@ -913,6 +973,12 @@ jobs:
       - name: publish the installed system's evidence
         if: always()
         run: |
+          # A pipeline that ends in head, tail or grep -q can kill the step: the
+          # shell here runs with -e and pipefail, so when the last program exits
+          # early the first one is killed by SIGPIPE and the pipeline returns 141.
+          # This step reads and reports; it does not gate anything on a pipeline's
+          # status, so pipefail is turned off for it rather than left to bite.
+          set +o pipefail
           set -eu
           work=$(mktemp -d)
           cd "$work"
