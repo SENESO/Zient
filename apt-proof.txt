@@ -1,0 +1,53 @@
+## os-release, as the image carries it
+NAME="Zient"
+VERSION="26.04 LTS"
+ID=zient
+ID_LIKE="ubuntu pop"
+PRETTY_NAME="Zient 26.04 LTS"
+VERSION_ID="26.04"
+VERSION_CODENAME=resolute
+HOME_URL="https://zient.os/"
+SUPPORT_URL="https://zient.os/support"
+BUG_REPORT_URL="https://zient.os/issues"
+## the suites apt is pointed at
+URIs: http://apt.pop-os.org/proprietary
+Suites: resolute
+Components: main
+URIs: http://apt.pop-os.org/release
+Suites: resolute
+Components: main
+URIs: http://apt.pop-os.org/ubuntu
+Suites: resolute resolute-security resolute-updates resolute-backports
+Components: main restricted universe multiverse
+## apt-get update
+Hit:1 http://apt.pop-os.org/proprietary resolute InRelease
+Hit:2 http://apt.pop-os.org/release resolute InRelease
+Hit:3 http://apt.pop-os.org/ubuntu resolute InRelease
+Hit:4 http://apt.pop-os.org/ubuntu resolute-security InRelease
+Hit:5 http://apt.pop-os.org/ubuntu resolute-updates InRelease
+Hit:6 http://apt.pop-os.org/ubuntu resolute-backports InRelease
+Reading package lists...
+## apt-cache policy
+-- cosmic-term
+cosmic-term:
+  Installed: 1.12.0~1797952096~26.04~d40b703
+  Candidate: 1.12.0~1797952096~26.04~d40b703
+  Version table:
+ *** 1.12.0~1797952096~26.04~d40b703 1001
+       1001 http://apt.pop-os.org/release resolute/main amd64 Packages
+-- pop-desktop
+pop-desktop:
+  Installed: 3.0.0~1794436867~26.04~2c8c27e
+  Candidate: 3.0.0~1794436867~26.04~2c8c27e
+  Version table:
+ *** 3.0.0~1794436867~26.04~2c8c27e 1001
+       1001 http://apt.pop-os.org/release resolute/main amd64 Packages
+-- firefox
+firefox:
+  Installed: 1:162.0.2~1797893256~26.04~3523a40
+  Candidate: 1:162.0.2~1797893256~26.04~3523a40
+  Version table:
+ *** 1:162.0.2~1797893256~26.04~3523a40 1001
+       1001 http://apt.pop-os.org/release resolute/main amd64 Packages
+## the volume label and file name the medium carries
+pop-os_26.04_amd64.iso 3117514752 bytes

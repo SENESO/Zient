@@ -1,0 +1,200 @@
+Get:13 http://apt.pop-os.org/release resolute/main amd64 system76-power amd64 1.2.8~1797592678~26.04~03dd74e [1514 kB]
+Get:14 http://apt.pop-os.org/release resolute/main amd64 system76-wallpapers all 18.04.2~1761578402~26.04~c9a5b39 [12.8 MB]
+Get:15 http://apt.pop-os.org/ubuntu resolute/main amd64 efibootmgr amd64 18-4ubuntu1 [31.9 kB]
+Get:16 http://apt.pop-os.org/ubuntu resolute/main amd64 ethtool amd64 1:6.19-1 [323 kB]
+Get:17 http://apt.pop-os.org/ubuntu resolute/main amd64 gir1.2-notify-0.7 amd64 0.8.8-1 [4126 B]
+Get:18 http://apt.pop-os.org/ubuntu resolute/main amd64 grub-efi-amd64 amd64 2.14-2ubuntu1 [49.3 kB]
+Get:19 http://apt.pop-os.org/ubuntu resolute/main amd64 grub-efi-amd64-bin amd64 2.14-2ubuntu1 [935 kB]
+Get:20 http://apt.pop-os.org/ubuntu resolute/main amd64 grub-efi-amd64-signed amd64 1.215+2.14-2ubuntu1 [1441 kB]
+Get:21 http://apt.pop-os.org/ubuntu resolute/main amd64 grub-gfxpayload-lists amd64 0.7build3 [3518 B]
+Get:22 http://apt.pop-os.org/ubuntu resolute/main amd64 hdparm amd64 9.65+ds-1.1build1 [98.7 kB]
+Get:23 http://apt.pop-os.org/ubuntu resolute/main amd64 libfl2 amd64 2.6.4-8.2build2 [9936 B]
+Get:24 http://apt.pop-os.org/ubuntu resolute/main amd64 powermgmt-base all 1.38ubuntu2 [7878 B]
+Get:25 http://apt.pop-os.org/ubuntu resolute/main amd64 python3-debian all 1.0.1ubuntu2 [121 kB]
+Get:26 http://apt.pop-os.org/ubuntu resolute/main amd64 python3-distro all 1.9.0-1build1 [17.0 kB]
+Get:27 http://apt.pop-os.org/ubuntu resolute/main amd64 python3-systemd amd64 235-1build9 [43.6 kB]
+Get:28 http://apt.pop-os.org/ubuntu resolute/universe amd64 at amd64 3.2.5-2.2ubuntu2 [40.9 kB]
+Get:29 http://apt.pop-os.org/ubuntu resolute/universe amd64 dfu-programmer amd64 1.1.0-3 [43.8 kB]
+Get:30 http://apt.pop-os.org/ubuntu resolute/universe amd64 libx86-1 amd64 1.1+ds1-13build1 [82.7 kB]
+Get:31 http://apt.pop-os.org/ubuntu resolute/universe amd64 lm-sensors amd64 1:3.6.2-2build1 [92.7 kB]
+Get:32 http://apt.pop-os.org/ubuntu resolute/universe amd64 pm-utils all 1.4.1-21build1 [47.0 kB]
+Get:33 http://apt.pop-os.org/ubuntu resolute/universe amd64 python3-evdev amd64 1.9.3-1build1 [59.2 kB]
+Get:34 http://apt.pop-os.org/ubuntu resolute/universe amd64 python3-pydbus all 0.6.0-6 [14.1 kB]
+Get:35 http://apt.pop-os.org/ubuntu resolute/universe amd64 python3-xlib all 0.33-5 [120 kB]
+Get:36 http://apt.pop-os.org/ubuntu resolute/universe amd64 vbetool amd64 1.1-7build1 [10.6 kB]
+Get:37 http://apt.pop-os.org/ubuntu resolute/universe amd64 xbacklight amd64 1.2.3-1build1 [9338 B]
+Get:38 http://apt.pop-os.org/ubuntu resolute-updates/main amd64 grub-pc amd64 2.14-2ubuntu2.1 [124 kB]
+Get:39 http://apt.pop-os.org/ubuntu resolute-updates/main amd64 grub-pc-bin amd64 2.14-2ubuntu2.1 [1325 kB]
+Get:40 http://apt.pop-os.org/ubuntu resolute-updates/main amd64 postfix amd64 3.10.6-4ubuntu2.2 [1302 kB]
+Fetched 226 MB in 2s (110 MB/s)
++ popd
+/
++ '[' -n 'amd64-microcode intel-microcode iucode-tool' ']'
++ mkdir -p /iso/pool/restricted
++ chown -R _apt /iso/pool/restricted
++ pushd /iso/pool/restricted
+/iso/pool/restricted /
++ apt-get download amd64-microcode intel-microcode iucode-tool
+Get:1 http://apt.pop-os.org/ubuntu resolute/main amd64 amd64-microcode amd64 3.20251202.1ubuntu2 [458 kB]
+Get:2 http://apt.pop-os.org/ubuntu resolute/main amd64 intel-microcode amd64 3.20260210.1ubuntu2 [13.5 MB]
+Get:3 http://apt.pop-os.org/ubuntu resolute/main amd64 iucode-tool amd64 2.3.1-3build2 [44.2 kB]
+Fetched 14.0 MB in 0s (30.2 MB/s)
++ popd
+/
++ '[' -n 1 ']'
++ apt-get clean -y
++ rm -rf '/tmp/*'
++ rm -f /var/lib/dbus/machine-id
+# Unmount chroot
+"scripts/unmount.sh" "build/pop-os/26.04/amd64/pool.partial"
++ '[' -z build/pop-os/26.04/amd64/pool.partial ']'
+++ realpath build/pop-os/26.04/amd64/pool.partial
++ CHROOT=/home/runner/work/Zient/Zient/build/pop-os/26.04/amd64/pool.partial
++ '[' -d /home/runner/work/Zient/Zient/build/pop-os/26.04/amd64/pool.partial ']'
+++ mount
+++ grep /home/runner/work/Zient/Zient/build/pop-os/26.04/amd64/pool.partial
++ '[' -n 'devtmpfs on /home/runner/work/Zient/Zient/build/pop-os/26.04/amd64/pool.partial/dev type devtmpfs (rw,nosuid,noexec,relatime,size=7429220k,nr_inodes=1857305,mode=755,inode64)
+run on /home/runner/work/Zient/Zient/build/pop-os/26.04/amd64/pool.partial/run type tmpfs (rw,nosuid,nodev,relatime,mode=755,inode64)
+proc on /home/runner/work/Zient/Zient/build/pop-os/26.04/amd64/pool.partial/proc type proc (rw,nosuid,nodev,noexec,relatime)
+sys on /home/runner/work/Zient/Zient/build/pop-os/26.04/amd64/pool.partial/sys type sysfs (ro,nosuid,nodev,noexec,relatime)' ']'
++ sudo umount /home/runner/work/Zient/Zient/build/pop-os/26.04/amd64/pool.partial/dev
++ sudo umount /home/runner/work/Zient/Zient/build/pop-os/26.04/amd64/pool.partial/run
++ sudo umount /home/runner/work/Zient/Zient/build/pop-os/26.04/amd64/pool.partial/proc
++ sudo umount /home/runner/work/Zient/Zient/build/pop-os/26.04/amd64/pool.partial/sys
+++ mount
+++ grep /home/runner/work/Zient/Zient/build/pop-os/26.04/amd64/pool.partial
++ '[' -n '' ']'
+sudo rm -rf "build/pop-os/26.04/amd64/pool.partial"/root/.launchpadlib
+# Save package pool
+sudo mv "build/pop-os/26.04/amd64/pool.partial/iso/pool" "build/pop-os/26.04/amd64/pool.partial/pool"
+# Remove temp directory for modifications
+sudo rm -rf "build/pop-os/26.04/amd64/pool.partial/iso"
+sudo touch "build/pop-os/26.04/amd64/pool.partial"
+sudo mv "build/pop-os/26.04/amd64/pool.partial" "build/pop-os/26.04/amd64/pool"
+# Remove dists and pool directory
+sudo rm -rf "build/pop-os/26.04/amd64/iso/dists" "build/pop-os/26.04/amd64/iso/pool"
+# Copy package pool
+sudo cp -r "build/pop-os/26.04/amd64/pool/pool" "build/pop-os/26.04/amd64/iso/pool"
+sudo chown -R "root:root" "build/pop-os/26.04/amd64/iso/pool"
+# Fix pool paths
+./scripts/pool.sh "build/pop-os/26.04/amd64/iso/pool/"*
+~/work/Zient/Zient/build/pop-os/26.04/amd64/iso/pool/main ~/work/Zient/Zient
+renamed 'ethtool_1%3a6.19-1_amd64.deb' -> 'ethtool_1x3a6.19-1_amd64.deb'
+renamed 'lm-sensors_1%3a3.6.2-2build1_amd64.deb' -> 'lm-sensors_1x3a3.6.2-2build1_amd64.deb'
+~/work/Zient/Zient
+~/work/Zient/Zient/build/pop-os/26.04/amd64/iso/pool/restricted ~/work/Zient/Zient
+~/work/Zient/Zient
+# Update pool package lists
+cd "build/pop-os/26.04/amd64/iso" && \
+mkdir -p "dists/resolute" && \
+for pool in $(ls -1 pool); do \
+	mkdir -p "dists/resolute/$pool/binary-amd64" && \
+	apt-ftparchive packages "pool/$pool" > "dists/resolute/$pool/binary-amd64/Packages" && \
+	gzip -k "dists/resolute/$pool/binary-amd64/Packages" && \
+	sed "s|COMPONENT|$pool|g; s|LIVE_BOOT_PARAMS|root=live:CDLABEL=Zient_26\.04_amd64 rd.live.image rd.live.dir=/casper_pop-os_26.04_amd64 rd.live.squashimg=filesystem.squashfs rd.live.overlay rd.live.debug=1|g; s|CASPER_PATH|casper_pop-os_26.04_amd64|g; s|DISTRO_NAME|Zient|g; s|DISTRO_CODE|pop-os|g; s|DISTRO_VERSION|26.04|g; s|DISTRO_ARCH|amd64|g; s|DISTRO_DATE|20261226|g; s|DISTRO_EPOCH|1798297435|g; s|DISTRO_PARAMS|quiet splash|g; s|DISTRO_REPOS||g; s|DISTRO_PKGS|dracut systemd cosmic-term linux-system76 pop-desktop|g; s|UBUNTU_CODE|resolute|g; s|UBUNTU_NAME|Resolute Raccoon|g" "/home/runner/work/Zient/Zient/data/Release" > "dists/resolute/$pool/binary-amd64/Release"; \
+done; \
+apt-ftparchive \
+	-o "APT::FTPArchive::Release::Acquire-By-Hash=yes" \
+	-o "APT::FTPArchive::Release::Architectures=amd64" \
+	-o "APT::FTPArchive::Release::Codename=resolute" \
+	-o "APT::FTPArchive::Release::Components=$(ls -1 pool | tr $'\n' ' ')" \
+	-o "APT::FTPArchive::Release::Description=pop-os 26.04" \
+	-o "APT::FTPArchive::Release::Label=Ubuntu" \
+	-o "APT::FTPArchive::Release::Origin=Ubuntu" \
+	-o "APT::FTPArchive::Release::Suite=resolute" \
+	-o "APT::FTPArchive::Release::Version=26.04" \
+	release "dists/resolute" \
+	> "dists/resolute/Release" && \
+gpg --batch --yes --digest-algo sha512 --sign --detach-sign --armor --local-user "root" -o "dists/resolute/Release.gpg" "dists/resolute/Release" && \
+cd "dists" && \
+ln -s "resolute" stable && \
+ln -s "resolute" unstable
+touch "build/pop-os/26.04/amd64/iso_pool.tag"
+rm -rf "build/pop-os/26.04/amd64/grub.partial"
+mkdir "build/pop-os/26.04/amd64/grub.partial"
+rm -rf "build/pop-os/26.04/amd64/iso/efi"
+mkdir -p "build/pop-os/26.04/amd64/iso/efi/boot/"
+grub-mkimage \
+	--directory /usr/lib/grub/i386-pc \
+	--prefix /boot/grub \
+	--output "build/pop-os/26.04/amd64/grub.partial/eltorito.img" \
+	--format i386-pc-eltorito \
+	--compression auto \
+	--config data/grub/load.cfg \
+	biosdisk iso9660
+cp -r "data/efi/shimx64.efi.signed" "build/pop-os/26.04/amd64/iso/efi/boot/bootx64.efi"
+cp -r "/usr/lib/grub/x86_64-efi-signed/gcdx64.efi.signed" "build/pop-os/26.04/amd64/iso/efi/boot/grubx64.efi"
+mkfs.vfat -C "build/pop-os/26.04/amd64/grub.partial/efi.img" 4096
+mkfs.fat 4.2 (2021-01-31)
+mcopy -s -i "build/pop-os/26.04/amd64/grub.partial/efi.img" "build/pop-os/26.04/amd64/iso/efi" ::/
+touch "build/pop-os/26.04/amd64/grub.partial"
+mv "build/pop-os/26.04/amd64/grub.partial" "build/pop-os/26.04/amd64/grub"
+git submodule update --init data/grub-theme
+# Replace disk info
+rm -rf "build/pop-os/26.04/amd64/iso/.disk"
+mkdir -p "build/pop-os/26.04/amd64/iso/.disk"
+sed "s|LIVE_BOOT_PARAMS|root=live:CDLABEL=Zient_26\.04_amd64 rd.live.image rd.live.dir=/casper_pop-os_26.04_amd64 rd.live.squashimg=filesystem.squashfs rd.live.overlay rd.live.debug=1|g; s|CASPER_PATH|casper_pop-os_26.04_amd64|g; s|DISTRO_NAME|Zient|g; s|DISTRO_CODE|pop-os|g; s|DISTRO_VERSION|26.04|g; s|DISTRO_ARCH|amd64|g; s|DISTRO_DATE|20261226|g; s|DISTRO_EPOCH|1798297436|g; s|DISTRO_PARAMS|quiet splash|g; s|DISTRO_REPOS||g; s|DISTRO_PKGS|dracut systemd cosmic-term linux-system76 pop-desktop|g; s|UBUNTU_CODE|resolute|g; s|UBUNTU_NAME|Resolute Raccoon|g" "data/disk/info" > "build/pop-os/26.04/amd64/iso/.disk/info"
+# Update grub config
+rm -rf "build/pop-os/26.04/amd64/iso/boot/grub"
+mkdir -p "build/pop-os/26.04/amd64/iso/boot/grub"
+sed "s|LIVE_BOOT_PARAMS|root=live:CDLABEL=Zient_26\.04_amd64 rd.live.image rd.live.dir=/casper_pop-os_26.04_amd64 rd.live.squashimg=filesystem.squashfs rd.live.overlay rd.live.debug=1|g; s|CASPER_PATH|casper_pop-os_26.04_amd64|g; s|DISTRO_NAME|Zient|g; s|DISTRO_CODE|pop-os|g; s|DISTRO_VERSION|26.04|g; s|DISTRO_ARCH|amd64|g; s|DISTRO_DATE|20261226|g; s|DISTRO_EPOCH|1798297436|g; s|DISTRO_PARAMS|quiet splash|g; s|DISTRO_REPOS||g; s|DISTRO_PKGS|dracut systemd cosmic-term linux-system76 pop-desktop|g; s|UBUNTU_CODE|resolute|g; s|UBUNTU_NAME|Resolute Raccoon|g" "data/grub/grub.cfg" > "build/pop-os/26.04/amd64/iso/boot/grub/grub.cfg"
+cp "data/grub/loopback.cfg" "build/pop-os/26.04/amd64/iso/boot/grub/loopback.cfg"
+cp /usr/share/grub/unicode.pf2 "build/pop-os/26.04/amd64/iso/boot/grub/font.pf2"
+# Copy grub theme
+cp -r "data/grub-theme/usr/share/grub/themes" "build/pop-os/26.04/amd64/iso/boot/grub/themes"
+# Copy grub modules (BIOS)
+mkdir -p "build/pop-os/26.04/amd64/iso/boot/grub/i386-pc"
+cp "build/pop-os/26.04/amd64/grub/eltorito.img" "/usr/lib/grub/i386-pc/"*.mod "build/pop-os/26.04/amd64/iso/boot/grub/i386-pc/"
+# Copy grub modules (EFI)
+cp "build/pop-os/26.04/amd64/grub/efi.img" "build/pop-os/26.04/amd64/iso/boot/grub"
+mkdir -p "build/pop-os/26.04/amd64/iso/boot/grub/x86_64-efi"
+cp "/usr/lib/grub/x86_64-efi/"*.mod "build/pop-os/26.04/amd64/iso/boot/grub/x86_64-efi/"
+# Copy isolinux files
+rm -rf "build/pop-os/26.04/amd64/iso/isolinux"
+mkdir -p "build/pop-os/26.04/amd64/iso/isolinux"
+cp /usr/lib/ISOLINUX/isolinux.bin "build/pop-os/26.04/amd64/iso/isolinux/isolinux.bin"
+cp /usr/lib/syslinux/modules/bios/ldlinux.c32 "build/pop-os/26.04/amd64/iso/isolinux/ldlinux.c32"
+sed "s|LIVE_BOOT_PARAMS|root=live:CDLABEL=Zient_26\.04_amd64 rd.live.image rd.live.dir=/casper_pop-os_26.04_amd64 rd.live.squashimg=filesystem.squashfs rd.live.overlay rd.live.debug=1|g; s|CASPER_PATH|casper_pop-os_26.04_amd64|g; s|DISTRO_NAME|Zient|g; s|DISTRO_CODE|pop-os|g; s|DISTRO_VERSION|26.04|g; s|DISTRO_ARCH|amd64|g; s|DISTRO_DATE|20261226|g; s|DISTRO_EPOCH|1798297436|g; s|DISTRO_PARAMS|quiet splash|g; s|DISTRO_REPOS||g; s|DISTRO_PKGS|dracut systemd cosmic-term linux-system76 pop-desktop|g; s|UBUNTU_CODE|resolute|g; s|UBUNTU_NAME|Resolute Raccoon|g" "data/isolinux/isolinux.cfg" > "build/pop-os/26.04/amd64/iso/isolinux/isolinux.cfg"
+touch "build/pop-os/26.04/amd64/iso_data.tag"
+# Calculate md5sum
+cd "build/pop-os/26.04/amd64/iso" && \
+rm -f md5sum.txt && \
+find -type f -print0 | sort -z | xargs -0 md5sum > md5sum.txt
+touch "build/pop-os/26.04/amd64/iso_sum.tag"
+xorriso -as mkisofs \
+	-r -J -joliet-long -iso-level 3 \
+	-isohybrid-mbr /usr/lib/ISOLINUX/isohdpfx.bin \
+	-c isolinux/boot.cat -b isolinux/isolinux.bin \
+	-no-emul-boot -boot-load-size 4 -boot-info-table \
+	-eltorito-alt-boot -e boot/grub/efi.img \
+	-no-emul-boot -isohybrid-gpt-basdat \
+	-V "Zient_26.04_amd64" \
+	-o "build/pop-os/26.04/amd64/pop-os_26.04_amd64.iso.partial" "build/pop-os/26.04/amd64/iso" -- \
+	-volume_date all_file_dates ="1798297444"
+xorriso 1.5.6 : RockRidge filesystem manipulator, libburnia project.
+
+Drive current: -outdev 'stdio:build/pop-os/26.04/amd64/pop-os_26.04_amd64.iso.partial'
+Media current: stdio file, overwriteable
+Media status : is blank
+Media summary: 0 sessions, 0 data blocks, 0 data, 54.9g free
+xorriso : WARNING : -volid text is too long for Joliet (17 > 16)
+xorriso : WARNING : -volid text does not comply to ISO 9660 / ECMA 119 rules
+Added to ISO image: directory '/'='/home/runner/work/Zient/Zient/build/pop-os/26.04/amd64/iso'
+xorriso : UPDATE :     676 files added in 1 seconds
+xorriso : UPDATE :     676 files added in 1 seconds
+xorriso : NOTE : Copying to System Area: 432 bytes from file '/usr/lib/ISOLINUX/isohdpfx.bin'
+libisofs: WARNING : Cannot add /casper to Joliet tree. Symlinks can only be added to a Rock Ridge tree.
+libisofs: WARNING : More symbolic links were omitted from Joliet tree.
+libisofs: NOTE : Automatically adjusted MBR geometry to 1023/186/32
+libisofs: NOTE : Aligned image size to cylinder size by 1342 blocks
+libisofs: WARNING : Number of symbolic links omitted from Joliet tree: 3
+xorriso : UPDATE :  5.86% done
+xorriso : UPDATE :  52.24% done
+xorriso : UPDATE :  66.86% done
+xorriso : UPDATE :  80.06% done
+xorriso : UPDATE :  93.50% done
+ISO image produced: 1522224 sectors
+Written to medium : 1522224 sectors at LBA 0
+Writing to 'stdio:build/pop-os/26.04/amd64/pop-os_26.04_amd64.iso.partial' completed successfully.
+
+mv "build/pop-os/26.04/amd64/pop-os_26.04_amd64.iso.partial" "build/pop-os/26.04/amd64/pop-os_26.04_amd64.iso"

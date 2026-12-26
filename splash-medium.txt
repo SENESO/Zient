@@ -1,0 +1,10 @@
+## the medium is build/pop-os/26.04/amd64/pop-os_26.04_amd64.iso
+## the boot entries on it
+linux /casper_pop-os_26.04_amd64/vmlinuz.efi root=live:CDLABEL=Zient_26.04_amd64 rd.live.image rd.live.dir=/casper_pop-os_26.04_amd64 rd.live.squashimg=filesystem.squashfs rd.live.overlay rd.live.debug=1 hostname=pop-os username=pop-os noprompt quiet splash $extra_kernel_parameters ---
+append initrd=/casper_pop-os_26.04_amd64/initrd.gz root=live:CDLABEL=Zient_26.04_amd64 rd.live.image rd.live.dir=/casper_pop-os_26.04_amd64 rd.live.squashimg=filesystem.squashfs rd.live.overlay rd.live.debug=1 hostname=pop-os username=pop-os noprompt quiet splash ---
+## the initramfs it boots: /casper/initrd.gz
+-- plymouth and our theme inside it
+-- the counts
+plymouthd: 0
+plymouth dracut module: 0
+zient theme files: 0

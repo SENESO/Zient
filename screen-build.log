@@ -1,0 +1,76 @@
+## the screen, as this build machine sees it
+/dev/root       145G   60G   85G  42% /
+
+User sessions running outdated binaries:
+ runner @ user manager service: systemd[1194]
+
+No VM guests are running outdated hypervisor (qemu) binaries on this host.
+apt exited 0
+HOST_CFLAGS = None
+cargo:rerun-if-env-changed=CFLAGS_x86_64_unknown_linux_gnu
+CFLAGS_x86_64_unknown_linux_gnu = None
+cargo:rerun-if-env-changed=CFLAGS_x86_64-unknown-linux-gnu
+CFLAGS_x86_64-unknown-linux-gnu = None
+rustc 1.101.0 (4fe83d837 2026-12-22)
+cargo exited 0
+   Compiling color-eyre v0.6.5
+   Compiling cosmic-bg-config v1.11.0 (https://github.com/pop-os/cosmic-bg#24399032)
+   Compiling tracing-journald v0.3.2
+   Compiling cosmic-applets-config v1.11.0 (https://github.com/pop-os/cosmic-applets#cb3ea91a)
+   Compiling image-extras v0.1.1
+   Compiling taffy v0.15.1
+   Compiling zbus_systemd v0.26201.0
+   Compiling a11y-zbus v1.0.0 (https://github.com/pop-os/dbus-settings-bindings#6ccc9fbf)
+   Compiling pwd v1.4.0
+   Compiling roxmltree v0.21.2
+   Compiling float-cmp v0.10.0
+   Compiling css-color v0.2.8
+   Compiling apply v0.3.0
+   Compiling whitespace-conf v1.0.0
+   Compiling cosmic-greeter-daemon v1.12.0 (/home/runner/work/Zient/Zient/zient/greeter-fork/daemon)
+   Compiling cosmic-settings-accessibility-subscription v1.11.0 (https://github.com/pop-os/cosmic-settings#ee6ea8a3)
+   Compiling pam-client2 v0.5.6
+   Compiling cosmic-dbus-networkmanager v0.1.0 (https://github.com/pop-os/dbus-settings-bindings#6ccc9fbf)
+   Compiling icu v2.4.0
+   Compiling jxl-image-rs-integration v0.8.0
+   Compiling xkb-data v0.2.2
+   Compiling jiff-icu v0.2.4
+   Compiling cosmic-settings-daemon-config v1.11.0 (https://github.com/pop-os/cosmic-settings-daemon#212f39a2)
+   Compiling greetd_ipc v0.10.3
+   Compiling cosmic-greeter-config v1.12.0 (/home/runner/work/Zient/Zient/zient/greeter-fork/cosmic-greeter-config)
+   Compiling cosmic-osk-config v1.11.0 (https://github.com/pop-os/cosmic-osk#6b146a2b)
+   Compiling cosmic-settings-a11y-manager-subscription v1.11.0 (https://github.com/pop-os/cosmic-settings#ee6ea8a3)
+   Compiling cosmic-login1-zbus v1.0.0 (https://github.com/pop-os/dbus-settings-bindings#6ccc9fbf)
+   Compiling upower-zbus v1.0.0 (https://github.com/pop-os/dbus-settings-bindings#6ccc9fbf)
+   Compiling timedate1-zbus v1.0.0 (https://github.com/pop-os/dbus-settings-bindings#6ccc9fbf)
+   Compiling async-fn-stream v0.3.2
+   Compiling clap_lex v1.1.2
+warning: value assigned to `user_button` is never read
+   --> src/greeter.rs:714:17
+    |
+714 |                 user_button = user_button.popup(items);
+    |                 ^^^^^^^^^^^
+    |
+    = help: maybe it is overwritten before being read?
+    = note: `#[warn(unused_assignments)]` (part of `#[warn(unused)]`) on by default
+
+warning: value assigned to `session_button` is never read
+   --> src/greeter.rs:732:17
+    |
+732 |                 session_button = session_button.popup(dropdown_menu(items));
+    |                 ^^^^^^^^^^^^^^
+    |
+    = help: maybe it is overwritten before being read?
+
+warning: `cosmic-greeter` (lib) generated 2 warnings
+warning: unused dependency `cosmic-settings-accessibility-subscription`
+  --> Cargo.toml:49:1
+   |
+49 | cosmic-settings-accessibility-subscription = { git = "https://github.com/pop-os/cosmic-settings", default-features = false }
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `cargo::unused_dependencies` is set to `warn` by default
+help: consider removing the dependency on `cosmic-settings-accessibility-subscription`
+warning: `cosmic-greeter` (manifest) generated 1 warning
+    Finished `release` profile [optimized] target(s) in 7m 03s
+/dev/root       145G   63G   82G  44% /

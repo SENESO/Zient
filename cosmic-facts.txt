@@ -1,0 +1,108 @@
+## /usr/share/cosmic
+total 0
+drwxr-xr-x  82 root root 4737 Dec 26 14:36 .
+drwxr-xr-x 227 root root 4561 Dec 26 14:43 ..
+drwxr-xr-x   3 root root   25 Dec 26 14:36 com.system76.CosmicAppList
+drwxr-xr-x   3 root root   25 Dec 26 14:36 com.system76.CosmicBackground
+drwxr-xr-x   3 root root   25 Dec 26 14:36 com.system76.CosmicBackground.Dark
+drwxr-xr-x   3 root root   25 Dec 26 14:36 com.system76.CosmicBackground.Light
+drwxr-xr-x   3 root root   25 Dec 26 14:36 com.system76.CosmicComp
+drwxr-xr-x   3 root root   25 Dec 26 14:36 com.system76.CosmicPanel
+drwxr-xr-x   3 root root   25 Dec 26 14:36 com.system76.CosmicPanel.Dock
+drwxr-xr-x   3 root root   25 Dec 26 14:36 com.system76.CosmicPanel.Panel
+drwxr-xr-x   3 root root   25 Dec 26 14:36 com.system76.CosmicSettings.Shortcuts
+drwxr-xr-x   3 root root   25 Dec 26 14:36 com.system76.CosmicSettings.WindowRules
+drwxr-xr-x   4 root root   47 Dec 26 14:36 com.system76.CosmicTheme.Dark
+drwxr-xr-x   4 root root   35 Dec 26 14:36 com.system76.CosmicTheme.Dark.Builder
+drwxr-xr-x   4 root root   35 Dec 26 14:36 com.system76.CosmicTheme.Light
+drwxr-xr-x   4 root root   35 Dec 26 14:36 com.system76.CosmicTheme.Light.Builder
+drwxr-xr-x   3 root root   25 Dec 26 14:36 com.system76.CosmicTheme.Mode
+drwxr-xr-x   3 root root   25 Dec 26 14:36 com.system76.CosmicThemeBundle.cosmic-dark.Background
+drwxr-xr-x   3 root root   25 Dec 26 14:36 com.system76.CosmicThemeBundle.cosmic-dark.Builder
+## any cosmic config file with 'background' in its name
+/mnt/zroot/usr/lib/grub/x86_64-efi/gfxterm_background.mod
+/mnt/zroot/usr/lib/libreoffice/share/config/soffice.cfg/cui/ui/borderbackgrounddialog.ui
+/mnt/zroot/usr/lib/libreoffice/share/config/soffice.cfg/modules/simpress/ui/sidebarslidebackground.ui
+/mnt/zroot/usr/lib/libreoffice/share/gallery/backgrounds
+/mnt/zroot/usr/lib/libreoffice/share/gallery/backgrounds.sdg
+/mnt/zroot/usr/lib/libreoffice/share/gallery/backgrounds.sdv
+/mnt/zroot/usr/lib/libreoffice/share/gallery/backgrounds.str
+/mnt/zroot/usr/lib/libreoffice/share/gallery/backgrounds.thm
+/mnt/zroot/usr/lib/libreoffice/share/template/wizard/bitmap/tutorial_background.gif
+/mnt/zroot/usr/lib/systemd/user/background.slice
+/mnt/zroot/usr/share/backgrounds
+/mnt/zroot/usr/share/cosmic/com.system76.CosmicBackground
+/mnt/zroot/usr/share/cosmic/com.system76.CosmicBackground.Dark
+/mnt/zroot/usr/share/cosmic/com.system76.CosmicBackground.Light
+/mnt/zroot/usr/share/cosmic/com.system76.CosmicPanel.Dock/v1/background
+/mnt/zroot/usr/share/cosmic/com.system76.CosmicPanel.Panel/v1/background
+/mnt/zroot/usr/share/cosmic/com.system76.CosmicTheme.Dark/v1/background
+/mnt/zroot/usr/share/cosmic/com.system76.CosmicTheme.Dark/v2/background
+/mnt/zroot/usr/share/cosmic/com.system76.CosmicTheme.Dark/v2/transparent_background
+/mnt/zroot/usr/share/cosmic/com.system76.CosmicTheme.Light/v1/background
+/mnt/zroot/usr/share/cosmic/com.system76.CosmicTheme.Light/v2/background
+/mnt/zroot/usr/share/cosmic/com.system76.CosmicTheme.Light/v2/transparent_background
+/mnt/zroot/usr/share/cosmic/com.system76.CosmicThemeBundle.cosmic-dark.Background
+/mnt/zroot/usr/share/cosmic/com.system76.CosmicThemeBundle.cosmic-light.Background
+/mnt/zroot/usr/share/cosmic/com.system76.CosmicThemeBundle.dunes-dark.Background
+/mnt/zroot/usr/share/cosmic/com.system76.CosmicThemeBundle.dunes-light.Background
+/mnt/zroot/usr/share/cosmic/com.system76.CosmicThemeBundle.mirror-grove-dark.Background
+/mnt/zroot/usr/share/cosmic/com.system76.CosmicThemeBundle.mirror-grove-light.Background
+/mnt/zroot/usr/share/cosmic/com.system76.CosmicThemeBundle.still-peaks-dark.Background
+/mnt/zroot/usr/share/cosmic/com.system76.CosmicThemeBundle.still-peaks-light.Background
+## what a background setting is made of, from the image's own defaults
+-- com.system76.CosmicBackground
+/mnt/zroot/usr/share/cosmic/com.system76.CosmicBackground/v1/all
+   == /mnt/zroot/usr/share/cosmic/com.system76.CosmicBackground/v1/all
+(
+    output: "all",
+    source: Path("/usr/share/backgrounds/zient/zient.png"),
+    filter_by_theme: #true,
+    rotation_frequency: 3600,
+    transition_duration: 500,
+    filter_method: Lanczos,
+    scaling_mode: Zoom,
+    sampling_method: Alphanumeric,
+)
+
+-- com.system76.CosmicBackground.Dark
+/mnt/zroot/usr/share/cosmic/com.system76.CosmicBackground.Dark/v1/all
+   == /mnt/zroot/usr/share/cosmic/com.system76.CosmicBackground.Dark/v1/all
+(
+    output: "all",
+    source: Path("/usr/share/backgrounds/zient/zient.png"),
+    filter_by_theme: false,
+    rotation_frequency: 3600,
+    transition_duration: 500,
+    filter_method: Lanczos,
+    scaling_mode: Zoom,
+    sampling_method: Alphanumeric,
+)
+
+-- com.system76.CosmicBackground.Light
+/mnt/zroot/usr/share/cosmic/com.system76.CosmicBackground.Light/v1/all
+   == /mnt/zroot/usr/share/cosmic/com.system76.CosmicBackground.Light/v1/all
+(
+    output: "all",
+    source: Path("/usr/share/backgrounds/zient/zient.png"),
+    filter_by_theme: false,
+    rotation_frequency: 3600,
+    transition_duration: 500,
+    filter_method: Lanczos,
+    scaling_mode: Zoom,
+    sampling_method: Alphanumeric,
+)
+
+## a first session's cosmic config, if the image seeds one
+ls: cannot access '/mnt/zroot/etc/skel/.config/cosmic': No such file or directory
+## files that name CosmicBackground
+## the os-release we put in
+NAME="Zient"
+VERSION="26.04 LTS"
+ID=zient
+ID_LIKE="ubuntu pop"
+PRETTY_NAME="Zient 26.04 LTS"
+## our wallpaper in place
+total 8388
+-rw-r--r-- 1 root root 6695605 Dec 26 14:42 zient-2x.png
+-rw-r--r-- 1 root root 1892430 Dec 26 14:42 zient.png

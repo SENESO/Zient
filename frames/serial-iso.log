@@ -1,0 +1,345 @@
+[2J[01;01H[=3h[2J[01;01H[2J[01;01H[=3h[2J[01;01H[2J[01;01H[=3h[2J[01;01HBdsDxe: loading Boot0001 "UEFI QEMU DVD-ROM QM00001 " from PciRoot(0x0)/Pci(0x1F,0x2)/Sata(0x0,0xFFFF,0x0)
+BdsDxe: starting Boot0001 "UEFI QEMU DVD-ROM QM00001 " from PciRoot(0x0)/Pci(0x1F,0x2)/Sata(0x0,0xFFFF,0x0)
+zient-watch: start script: #!/bin/sh|rm -rf /run/cosmic-greeter/cosmic/com.system76.CosmicSettingsDaemon/v1/* > /dev/null 2>&1|RUST_LOG=${RUST_LOG:-info} exec cosmic-comp cosmic-greeter >> /tmp/zient-greeter.log 2>&1|
+zient-watch: greetd config: [terminal]|vt = "1"||[general]|service = "cosmic-greeter"||[default_session]|command = "cosmic-greeter-start"|user = "cosmic-greeter"||[initial_session]|command = "start-cosmic"|user = "pop-os"|
+zient-watch: plymouth when greetd starts: inactive active 
+zient-probe: cmdline: BOOT_IMAGE=/casper_pop-os_26.04_amd64/vmlinuz.efi root=live:CDLABEL=Zient_26.04_amd64 rd.live.image rd.live.dir=/casper_pop-os_26.04_amd64 rd.live.squashimg=filesystem.squashfs rd.live.overlay rd.live.debug=1 hostname=pop-os username=pop-os noprompt quiet splash ---
+zient-probe: quiet is on the command line
+zient-probe: plymouth-start active
+zient-probe: plymouth-quit-wait active
+zient-probe: cosmic-greeter.service active
+zient-probe: the screen on disk: lrwxrwxrwx 1 root root       28 Dec 26 14:43 /usr/bin/cosmic-greeter -> /usr/local/bin/zient-greeter -rwxr-xr-x 1 root root 44328080 Dec 26 14:43 /usr/local/bin/zient-greeter 
+zient-probe: cmdline: BOOT_IMAGE=/casper_pop-os_26.04_amd64/vmlinuz.efi root=live:CDLABEL=Zient_26.04_amd64 rd.live.image rd.live.dir=/casper_pop-os_26.04_amd64 rd.live.squashimg=filesystem.squashfs rd.live.overlay rd.live.debug=1 hostname=pop-os username=pop-os noprompt quiet splash ---
+zient-probe: quiet is on the command line
+zient-probe: plymouth-start active
+zient-probe: sessions: 1 1000 pop-os seat0 1577 user    tty1 no - 2 1000 pop-os -     1609 manager -    no - 
+zient-probe: plymouth-quit-wait active
+zient-probe: cosmic-greeter.service active
+zient-probe: who: 1000     seat0        2026-12-26 15:08 1000     tty1         2026-12-26 15:08 
+zient-probe: plymouth default theme: /usr/share/plymouth/themes/zient/zient.plymouth
+zient-probe: the screen on disk: lrwxrwxrwx 1 root root       28 Dec 26 14:43 /usr/bin/cosmic-greeter -> /usr/local/bin/zient-greeter -rwxr-xr-x 1 root root 44328080 Dec 26 14:43 /usr/local/bin/zient-greeter 
+zient-probe: sessions: 1 1000 pop-os seat0 1577 user    tty1 no - 2 1000 pop-os -     1609 manager -    no - 
+zient-probe: plymouth themes: /usr/local/bin/zient-probe.sh: 17: plymouth-set-default-theme: not found 
+zient-probe: who: 1000     seat0        2026-12-26 15:08 1000     tty1         2026-12-26 15:08 
+zient-probe: plymouth version: Splash control client
+USAGE: plymouth [OPTION...] [COMMAND [OPTION...]...]
+
+Options:
+  --help                         This help message
+  --debug                        Enable verbose debug logging
+  --get-splash-plugin-path       Get directory where splash plugins are installed
+  --newroot=<string>             Tell boot daemon that new root filesystem is mounted
+  --quit                         Tell boot daemon to quit
+  --ping                         Check if boot daemon is running
+  --has-active-vt                Check if boot daemon has an active vt
+  --sysinit                      Tell boot daemon root filesystem is mounted read-write
+  --show-splash                  Show splash screen
+  --hide-splash                  Hide splash screen
+  --ask-for-password             Ask user for password
+  --ignore-keystroke=<string>    Remove sensitivity to a keystroke
+  --update=<string>              Tell boot daemon an update about boot progress
+  --details                      Tell boot daemon there were errors during boot
+  --wait                         Wait for boot daemon to quit
+
+Available commands:
+  change-mode        Change the operation mode
+  system-update      Tell the daemon about updates progress
+  update             Tell daemon about boot status changes
+  update-root-fs     Tell daemon about root filesystem changes
+  show-splash        Tell daemon to show splash screen
+  hide-splash        Tell daemon to hide splash screen
+  ask-for-password   Ask user for password
+  ask-question       Ask user a question
+  display-message    Display a message
+  hide-message       Hide a message
+  watch-keystroke    Become sensitive to a keystroke
+  ignore-keystroke   Remove sensitivity to a keystroke
+  pause-progress     Pause boot progress bar
+  unpause-progress   Unpause boot progress bar
+  report-error       Tell boot daemon there were errors during boot
+  deactivate         Tell boot daemon to deactivate
+  reactivate         Tell boot daemon to reactivate
+  quit               Tell boot daemon to quit
+  reload             Tell the daemon to reload the theme
+
+Options for change-mode command:
+  --boot-up             Starting the system up
+  --shutdown            Shutting the system down
+  --reboot              Rebooting the system
+  --updates             Applying updates
+  --system-upgrade      Upgrading the OS to a new version
+  --firmware-upgrade    Upgrading firmware to a new version
+  --system-reset        Resetting the OS and erasing all user data
+
+Options for system-update command:
+  --progress=<integer>    The percentage progress of the updates
+
+Options for update command:
+  --status=<string>    Tell daemon the current boot status
+
+Options for update-root-fs command:
+  --new-root-dir=<string>    Root filesystem is about to change
+  --read-write               Root filesystem is no longer read-only
+
+Options for ask-for-password command:
+  --command=<string>             Command to send password to via standard input
+  --prompt=<string>              Message to display when asking for password
+  --number-of-tries=<integer>    Number of times to ask before giving up (requires --command)
+  --dont-pause-progress          Don't pause boot progress bar while asking
+
+Options for ask-question command:
+  --command=<string>       Command to send the answer to via standard input
+  --prompt=<string>        Message to display when asking the question
+  --dont-pause-progress    Don't pause boot progress bar while asking
+
+Options for display-message command:
+  --text=<string>    The message text
+
+Options for hide-message command:
+  --text=<string>    The message text
+
+Options for watch-keystroke command:
+  --command=<string>    Command to send keystroke to via standard input
+  --keys=<string>       Keys to become sensitive to
+
+Options for ignore-keystroke command:
+  --keys=<string>    Keys to remove sensitivity to
+
+Options for quit command:
+  --retain-splash    Don't explicitly hide boot splash on exit
+zient-probe: plymouth default theme: /usr/share/plymouth/themes/zient/zient.plymouth
+zient-probe: our theme files: header-image.png zient.plymouth 
+zient-probe: plymouth journal follows
+zient-probe: plymouth themes: /usr/local/bin/zient-probe.sh: 17: plymouth-set-default-theme: not found 
+zient-probe: plymouth version: Splash control client
+USAGE: plymouth [OPTION...] [COMMAND [OPTION...]...]
+
+Options:
+  --help                         This help message
+  --debug                        Enable verbose debug logging
+  --get-splash-plugin-path       Get directory where splash plugins are installed
+  --newroot=<string>             Tell boot daemon that new root filesystem is mounted
+  --quit                         Tell boot daemon to quit
+  --ping                         Check if boot daemon is running
+  --has-active-vt                Check if boot daemon has an active vt
+  --sysinit                      Tell boot daemon root filesystem is mounted read-write
+  --show-splash                  Show splash screen
+  --hide-splash                  Hide splash screen
+  --ask-for-password             Ask user for password
+  --ignore-keystroke=<string>    Remove sensitivity to a keystroke
+  --update=<string>              Tell boot daemon an update about boot progress
+  --details                      Tell boot daemon there were errors during boot
+  --wait                         Wait for boot daemon to quit
+
+Available commands:
+  change-mode        Change the operation mode
+  system-update      Tell the daemon about updates progress
+  update             Tell daemon about boot status changes
+  update-root-fs     Tell daemon about root filesystem changes
+  show-splash        Tell daemon to show splash screen
+  hide-splash        Tell daemon to hide splash screen
+  ask-for-password   Ask user for password
+  ask-question       Ask user a question
+  display-message    Display a message
+  hide-message       Hide a message
+  watch-keystroke    Become sensitive to a keystroke
+  ignore-keystroke   Remove sensitivity to a keystroke
+  pause-progress     Pause boot progress bar
+  unpause-progress   Unpause boot progress bar
+  report-error       Tell boot daemon there were errors during boot
+  deactivate         Tell boot daemon to deactivate
+  reactivate         Tell boot daemon to reactivate
+  quit               Tell boot daemon to quit
+  reload             Tell the daemon to reload the theme
+
+Options for change-mode command:
+  --boot-up             Starting the system up
+  --shutdown            Shutting the system down
+  --reboot              Rebooting the system
+  --updates             Applying updates
+  --system-upgrade      Upgrading the OS to a new version
+  --firmware-upgrade    Upgrading firmware to a new version
+  --system-reset        Resetting the OS and erasing all user data
+
+Options for system-update command:
+  --progress=<integer>    The percentage progress of the updates
+
+Options for update command:
+  --status=<string>    Tell daemon the current boot status
+
+Options for update-root-fs command:
+  --new-root-dir=<string>    Root filesystem is about to change
+  --read-write               Root filesystem is no longer read-only
+
+Options for ask-for-password command:
+  --command=<string>             Command to send password to via standard input
+  --prompt=<string>              Message to display when asking for password
+  --number-of-tries=<integer>    Number of times to ask before giving up (requires --command)
+  --dont-pause-progress          Don't pause boot progress bar while asking
+
+Options for ask-question command:
+  --command=<string>       Command to send the answer to via standard input
+  --prompt=<string>        Message to display when asking the question
+  --dont-pause-progress    Don't pause boot progress bar while asking
+
+Options for display-message command:
+  --text=<string>    The message text
+
+Options for hide-message command:
+  --text=<string>    The message text
+
+Options for watch-keystroke command:
+  --command=<string>    Command to send keystroke to via standard input
+  --keys=<string>       Keys to become sensitive to
+
+Options for ignore-keystroke command:
+  --keys=<string>    Keys to remove sensitivity to
+
+Options for quit command:
+  --retain-splash    Don't explicitly hide boot splash on exit
+zient-probe: Dec 26 15:04:51 pop-os systemd[1]: Starting plymouth-start.service - Show Plymouth Boot Screen...
+zient-probe: Dec 26 15:04:53 pop-os systemd[1]: Started plymouth-start.service - Show Plymouth Boot Screen.
+zient-probe: Dec 26 15:08:36 runnervmdxvd2 systemd[1]: Starting plymouth-quit-wait.service - Hold until boot process finishes up...
+zient-probe: Dec 26 15:08:38 runnervmdxvd2 systemd[1]: Finished plymouth-quit-wait.service - Hold until boot process finishes up.
+zient-probe: /dev/dri: by-path card0 renderD128 
+zient-probe: our theme files: header-image.png zient.plymouth 
+zient-probe: plymouth journal follows
+zient-probe: Dec 26 15:04:51 pop-os systemd[1]: Starting plymouth-start.service - Show Plymouth Boot Screen...
+zient-probe: Dec 26 15:04:53 pop-os systemd[1]: Started plymouth-start.service - Show Plymouth Boot Screen.
+zient-probe: Dec 26 15:08:36 runnervmdxvd2 systemd[1]: Starting plymouth-quit-wait.service - Hold until boot process finishes up...
+zient-probe: Dec 26 15:08:38 runnervmdxvd2 systemd[1]: Finished plymouth-quit-wait.service - Hold until boot process finishes up.
+zient-probe: /dev/fb: /dev/fb0 
+zient-probe: drm modules: virtio_gpu virtio_dma_buf 
+zient-probe: /dev/dri: by-path card0 renderD128 
+zient-probe: ShowStatus in system.conf: 
+zient-probe: every plymouth line in the journal follows
+zient-probe: /dev/fb: /dev/fb0 
+zient-probe: drm modules: virtio_gpu virtio_dma_buf 
+zient-probe: Dec 26 15:04:51 pop-os systemd[1]: Starting plymouth-start.service - Show Plymouth Boot Screen...
+zient-probe: Dec 26 15:04:52 pop-os systemd[1]: Received SIGRTMIN+20 from PID 359 (plymouthd).
+zient-probe: Dec 26 15:04:53 pop-os systemd[1]: Received SIGRTMIN+20 from PID 359 (plymouthd).
+zient-probe: Dec 26 15:04:53 pop-os systemd[1]: Started plymouth-start.service - Show Plymouth Boot Screen.
+zient-probe: Dec 26 15:04:53 pop-os systemd[1]: systemd-ask-password-console.path - Dispatch Password Requests to Console Directory Watch skipped, unmet condition check ConditionPathExists=!/run/plymouth/pid
+zient-probe: Dec 26 15:04:53 pop-os systemd[1]: Started systemd-ask-password-plymouth.path - Forward Password Requests to Plymouth Directory Watch.
+zient-probe: Dec 26 15:05:18 pop-os systemd[1]: Starting plymouth-switch-root.service - Plymouth switch root service...
+zient-probe: Dec 26 15:05:18 pop-os systemd[1]: Finished plymouth-switch-root.service - Plymouth switch root service.
+zient-probe: Dec 26 15:05:46 runnervmdxvd2 systemd[1]: systemd-ask-password-console.path - Dispatch Password Requests to Console Directory Watch skipped, unmet condition check ConditionPathExists=!/run/plymouth/pid
+zient-probe: Dec 26 15:05:46 runnervmdxvd2 systemd[1]: plymouth-switch-root.service: Deactivated successfully.
+zient-probe: Dec 26 15:05:46 runnervmdxvd2 systemd[1]: Stopped plymouth-switch-root.service - Plymouth switch root service.
+zient-probe: Dec 26 15:05:50 runnervmdxvd2 systemd[1]: Starting plymouth-read-write.service - Tell Plymouth To Write Out Runtime Data...
+zient-probe: Dec 26 15:05:54 runnervmdxvd2 systemd[1]: Received SIGRTMIN+20 from PID 359 (plymouthd).
+zient-probe: Dec 26 15:05:54 runnervmdxvd2 systemd[1]: Finished plymouth-read-write.service - Tell Plymouth To Write Out Runtime Data.
+zient-probe: Dec 26 15:06:33 runnervmdxvd2 systemd[1]: systemd-ask-password-console.path - Dispatch Password Requests to Console Directory Watch skipped, unmet condition check ConditionPathExists=!/run/plymouth/pid
+zient-probe: Dec 26 15:08:36 runnervmdxvd2 systemd[1]: Starting plymouth-quit-wait.service - Hold until boot process finishes up...
+zient-probe: Dec 26 15:08:36 runnervmdxvd2 systemd[1]: Starting plymouth-quit.service - Terminate Plymouth Boot Screen...
+zient-probe: Dec 26 15:08:37 runnervmdxvd2 systemd[1]: Received SIGRTMIN+21 from PID 359 (plymouthd).
+zient-probe: Dec 26 15:08:38 runnervmdxvd2 systemd[1]: Finished plymouth-quit-wait.service - Hold until boot process finishes up.
+zient-probe: Dec 26 15:08:38 runnervmdxvd2 systemd[1]: Finished plymouth-quit.service - Terminate Plymouth Boot Screen.
+zient-probe: greeter journal follows
+zient-probe: ShowStatus in system.conf: 
+zient-probe: every plymouth line in the journal follows
+zient-probe: Dec 26 15:08:38 runnervmdxvd2 systemd[1]: Started cosmic-greeter.service - COSMIC Greeter.
+zient-probe: Dec 26 15:08:52 runnervmdxvd2 greetd[1577]: pam_unix(cosmic-greeter:session): session opened for user pop-os(uid=1000) by pop-os(uid=0)
+zient-probe: autologin units:   getty@tty1.service                                                                  loaded    inactive   dead            Getty on tty1 
+zient-probe: Dec 26 15:04:51 pop-os systemd[1]: Starting plymouth-start.service - Show Plymouth Boot Screen...
+zient-probe: Dec 26 15:04:52 pop-os systemd[1]: Received SIGRTMIN+20 from PID 359 (plymouthd).
+zient-probe: Dec 26 15:04:53 pop-os systemd[1]: Received SIGRTMIN+20 from PID 359 (plymouthd).
+zient-probe: Dec 26 15:04:53 pop-os systemd[1]: Started plymouth-start.service - Show Plymouth Boot Screen.
+zient-probe: Dec 26 15:04:53 pop-os systemd[1]: systemd-ask-password-console.path - Dispatch Password Requests to Console Directory Watch skipped, unmet condition check ConditionPathExists=!/run/plymouth/pid
+zient-probe: Dec 26 15:04:53 pop-os systemd[1]: Started systemd-ask-password-plymouth.path - Forward Password Requests to Plymouth Directory Watch.
+zient-probe: Dec 26 15:05:18 pop-os systemd[1]: Starting plymouth-switch-root.service - Plymouth switch root service...
+zient-probe: Dec 26 15:05:18 pop-os systemd[1]: Finished plymouth-switch-root.service - Plymouth switch root service.
+zient-probe: Dec 26 15:05:46 runnervmdxvd2 systemd[1]: systemd-ask-password-console.path - Dispatch Password Requests to Console Directory Watch skipped, unmet condition check ConditionPathExists=!/run/plymouth/pid
+zient-probe: Dec 26 15:05:46 runnervmdxvd2 systemd[1]: plymouth-switch-root.service: Deactivated successfully.
+zient-probe: Dec 26 15:05:46 runnervmdxvd2 systemd[1]: Stopped plymouth-switch-root.service - Plymouth switch root service.
+zient-probe: Dec 26 15:05:50 runnervmdxvd2 systemd[1]: Starting plymouth-read-write.service - Tell Plymouth To Write Out Runtime Data...
+zient-probe: Dec 26 15:05:54 runnervmdxvd2 systemd[1]: Received SIGRTMIN+20 from PID 359 (plymouthd).
+zient-probe: Dec 26 15:05:54 runnervmdxvd2 systemd[1]: Finished plymouth-read-write.service - Tell Plymouth To Write Out Runtime Data.
+zient-probe: Dec 26 15:06:33 runnervmdxvd2 systemd[1]: systemd-ask-password-console.path - Dispatch Password Requests to Console Directory Watch skipped, unmet condition check ConditionPathExists=!/run/plymouth/pid
+zient-probe: Dec 26 15:08:36 runnervmdxvd2 systemd[1]: Starting plymouth-quit-wait.service - Hold until boot process finishes up...
+zient-probe: Dec 26 15:08:36 runnervmdxvd2 systemd[1]: Starting plymouth-quit.service - Terminate Plymouth Boot Screen...
+zient-probe: Dec 26 15:08:37 runnervmdxvd2 systemd[1]: Received SIGRTMIN+21 from PID 359 (plymouthd).
+zient-probe: Dec 26 15:08:38 runnervmdxvd2 systemd[1]: Finished plymouth-quit-wait.service - Hold until boot process finishes up.
+zient-probe: Dec 26 15:08:38 runnervmdxvd2 systemd[1]: Finished plymouth-quit.service - Terminate Plymouth Boot Screen.
+zient-probe: greeter journal follows
+zient-probe: Dec 26 15:08:38 runnervmdxvd2 systemd[1]: Started cosmic-greeter.service - COSMIC Greeter.
+zient-probe: Dec 26 15:08:52 runnervmdxvd2 greetd[1577]: pam_unix(cosmic-greeter:session): session opened for user pop-os(uid=1000) by pop-os(uid=0)
+zient-probe: autologin units:   getty@tty1.service                                                                  loaded    inactive   dead            Getty on tty1 
+zient-probe: greetd processes: 1552 greetd --config /etc/greetd/cosmic-greeter.toml 1577 /usr/bin/greetd --session-worker 11 
+zient-probe: greetd's own configs follow
+zient-probe: [terminal]
+zient-probe: vt = "1"
+zient-probe: 
+zient-probe: [general]
+zient-probe: service = "cosmic-greeter"
+zient-probe: 
+zient-probe: [default_session]
+zient-probe: command = "cosmic-greeter-start"
+zient-probe: user = "cosmic-greeter"
+zient-probe: 
+zient-probe: [initial_session]
+zient-probe: command = "start-cosmic"
+zient-probe: user = "pop-os"
+zient-probe: [terminal]
+zient-probe: # The VT to run the greeter on. Can be "next", "current" or a number
+zient-probe: # designating the VT.
+zient-probe: vt = 1
+zient-probe: 
+zient-probe: # The default session, also known as the greeter.
+zient-probe: [default_session]
+zient-probe: 
+zient-probe: # `agreety` is the bundled agetty/login-lookalike. You can replace `/bin/sh`
+zient-probe: # with whatever you want started, such as `sway`.
+zient-probe: command = "agreety --cmd /bin/sh"
+zient-probe: 
+zient-probe: # The user to run the command as. The privileges this user must have depends
+zient-probe: # on the greeter. A graphical greeter may for example require the user to be
+zient-probe: # in the `video` group.
+zient-probe: user = "greeter"
+zient-probe: greetd processes: 1552 greetd --config /etc/greetd/cosmic-greeter.toml 1577 /usr/bin/greetd --session-worker 11 
+zient-probe: greetd's own configs follow
+zient-probe: [terminal]
+zient-probe: vt = "1"
+zient-probe: 
+zient-probe: [general]
+zient-probe: service = "cosmic-greeter"
+zient-probe: 
+zient-probe: [default_session]
+zient-probe: command = "cosmic-greeter-start"
+zient-probe: user = "cosmic-greeter"
+zient-probe: 
+zient-probe: [initial_session]
+zient-probe: command = "start-cosmic"
+zient-probe: user = "pop-os"
+zient-probe: [terminal]
+zient-probe: # The VT to run the greeter on. Can be "next", "current" or a number
+zient-probe: # designating the VT.
+zient-probe: vt = 1
+zient-probe: 
+zient-probe: # The default session, also known as the greeter.
+zient-probe: [default_session]
+zient-probe: 
+zient-probe: # `agreety` is the bundled agetty/login-lookalike. You can replace `/bin/sh`
+zient-probe: # with whatever you want started, such as `sway`.
+zient-probe: command = "agreety --cmd /bin/sh"
+zient-probe: 
+zient-probe: # The user to run the command as. The privileges this user must have depends
+zient-probe: # on the greeter. A graphical greeter may for example require the user to be
+zient-probe: # in the `video` group.
+zient-probe: user = "greeter"
+zient-probe: files that name noprompt: 
+zient-probe: files that name noprompt: 
+zient-probe: files that name autologin: 
+zient-probe: files that name autologin: 
+zient-probe: plymouth debug follows
+zient-probe: tail: cannot open '/var/log/plymouth-debug.log' for reading: No such file or directory
+zient-probe: late, so what the screen itself said:
+zient-probe: cat: /tmp/zient-greeter.log: No such file or directory
+zient-probe: t+1s comp=1 app=1 greetd=active sessions=2
+zient-probe: the session that opened: 1 1000 pop-os seat0 1577 user    tty1 no - 2 1000 pop-os -     1609 manager -    no - 
+zient-probe: who opened it: Dec 26 15:04:43 pop-os kernel: Command line: BOOT_IMAGE=/casper_pop-os_26.04_amd64/vmlinuz.efi root=live:CDLABEL=Zient_26.04_amd64 rd.live.image rd.live.dir=/casper_pop-os_26.04_amd64 rd.live.squashimg=filesystem.squashfs rd.live.overlay rd.live.debug=1 hostname=pop-os username=pop-os noprompt quiet splash ---|Dec 26 15:04:43 pop-os kernel: Kernel command line: BOOT_IMAGE=/casper_pop-os_26.04_amd64/vmlinuz.efi root=live:CDLABEL=Zient_26.04_amd64 rd.live.image rd.live.dir=/casper_pop-os_26.04_amd64 rd.live.squashimg=filesystem.squashfs rd.live.overlay rd.live.debug=1 hostname=pop-os username=pop-os noprompt quiet splash ---|Dec 26 15:04:43 pop-os kernel: Unknown kernel command line parameters "noprompt splash --- username=pop-os", will be passed to user space.|Dec 26 15:04:44 pop-os kernel:     noprompt|Dec 26 15:04:44 pop-os dracut-cmdline[145]: Using kernel command line parameters:    BOOT_IMAGE=/casper_pop-os_26.04_amd64/vmlinuz.efi root=live:CDLABEL=Zient_26.04_amd64 rd.live.image rd.live.dir=/casper_pop-os_26.04_amd64 rd.live.squashimg=filesystem.squashfs rd.live.overlay rd.live.debug=1 hostname=pop-os username=pop-os noprompt quiet splash ---|Dec 26 15:08:52 runnervmdxvd2 greetd[1577]: pam_unix(cosmic-greeter:session): session opened for user pop-os(uid=1000) by pop-os(uid=0)|Dec 26 15:08:57 runnervmdxvd2 (systemd)[1609]: pam_unix(systemd-user:session): session opened for user pop-os(uid=1000) by pop-os(uid=0)|Dec 26 15:09:14 runnervmdxvd2 greetd[1577]: gkr-pam: couldn't unlock the login keyring.|
+zient-probe: the session unit: ● session-1.scope - Session 1 of User pop-os|     Loaded: loaded (/run/systemd/transient/session-1.scope; transient)|  Transient: yes|     Active: active (running) since Sat 2026-12-26 15:09:11 UTC; 1min 19s ago| Invocation: 316c34c2f545437f9d06cbb175f012da|      Tasks: 22|
+zient-probe: the session's own view: inactive
+zient-probe: the greeter's own log:  lines
+zient-probe: the greeter's own log follows
+zient-probe: tail: cannot open '/tmp/zient-greeter.log' for reading: No such file or directory

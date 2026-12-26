@@ -1,0 +1,80 @@
+make exited 0
+## the ISO it left
+-rw-r--r-- 1 root root 3117514752 Dec 26 15:04 build/pop-os/26.04/amd64/pop-os_26.04_amd64.iso
+## error lines in build.log
+1439:invoke-rc.d: initscript dbus, action "reload" failed.
+1444:Failed to open connection to "system" message bus: Failed to connect to socket /run/dbus/system_bus_socket: No such file or directory
+1445:invoke-rc.d: initscript dbus, action "force-reload" failed.
+1446:Failed to open connection to "system" message bus: Failed to connect to socket /run/dbus/system_bus_socket: No such file or directory
+2290:Failed to open connection to "system" message bus: Failed to connect to socket /run/dbus/system_bus_socket: No such file or directory
+2291:invoke-rc.d: initscript dbus, action "force-reload" failed.
+2292:Failed to open connection to "system" message bus: Failed to connect to socket /run/dbus/system_bus_socket: No such file or directory
+2389:  libencode-locale-perl libeot0 libepoxy0 libepubgen-0.1-1 liberror-perl
+2736:  libencode-locale-perl libeot0 libepoxy0 libepubgen-0.1-1 liberror-perl
+3886:Get:955 http://apt.pop-os.org/ubuntu resolute-security/main amd64 liberror-perl all 0.17030-1ubuntu0.26.04.1 [23.9 kB]
+6778:Error: Could not create NMClient object: Could not connect: No such file or directory
+6992:Failed to disable unit: Unit friendly-recovery.service does not exist
+6993:Failed to disable unit: Unit friendly-recovery.service does not exist
+7736:Selecting previously unselected package liberror-perl.
+7737:Preparing to unpack .../261-liberror-perl_0.17030-1ubuntu0.26.04.1_all.deb ...
+7738:Unpacking liberror-perl (0.17030-1ubuntu0.26.04.1) ...
+8745:Failed to open connection to "system" message bus: Failed to connect to socket /run/dbus/system_bus_socket: No such file or directory
+8746:invoke-rc.d: initscript dbus, action "force-reload" failed.
+8951:Failed to open connection to "system" message bus: Failed to connect to socket /run/dbus/system_bus_socket: No such file or directory
+8952:invoke-rc.d: initscript dbus, action "force-reload" failed.
+9416:Failed to open connection to "system" message bus: Failed to connect to socket /run/dbus/system_bus_socket: No such file or directory
+9417:invoke-rc.d: initscript dbus, action "force-reload" failed.
+9553:Setting up liberror-perl (0.17030-1ubuntu0.26.04.1) ...
+10228:update-alternatives: error: no alternatives for shimx64.efi.signed
+10798:14:41:09.933 FuEngine             failed to coldplug backend modem-manager: Could not connect: No such file or directory
+## what the identity hook said it did
+11053:identity: name
+11054:identity: mark
+11055:identity: wallpaper
+11058:identity: the name the live account is made with
+11059:identity: /usr/lib/dracut/modules.d/90pop-installer/pop-installer.sh now makes the account as useradd -m -c "Live
+11060:identity: the desktop's background
+11061:identity: CosmicBackground now names "/usr/share/backgrounds/zient/zient.png"
+11062:identity: CosmicBackground.Dark now names "/usr/share/backgrounds/zient/zient.png"
+11063:identity: CosmicBackground.Light now names "/usr/share/backgrounds/zient/zient.png"
+11064:identity: the boot splash
+11066:identity: splash theme zient, alternatives -> /usr/share/plymouth/themes/zient/zient.plymouth
+11067:identity: dracut said 66 lines, the last of them:
+11068:identity:   dracut[I]: *** Hardlinking files done ***
+11069:identity:   dracut[I]: *** Creating initramfs image file '/boot/initrd.img-7.3.9-76070309-generic.tmp' done ***
+11070:identity:   dracut[I]: *** Moving image file '/boot/initrd.img-7.3.9-76070309-generic.tmp' to '/boot/initrd.img-7.3.9-76070309-generic' ***
+11071:identity:   dracut[I]: *** Moving image file '/boot/initrd.img-7.3.9-76070309-generic.tmp' to '/boot/initrd.img-7.3.9-76070309-generic' done ***
+11072:identity: initrd for 7.3.9-76070309-generic, 2504 entries - plymouthd 4, our theme 4, their theme 11, virtio_gpu 1
+11073:identity: the medium carries the initramfs for 7.3.9-76070309-generic, 80674814 bytes
+11074:identity: the screen
+11075:identity: the greeter-stays marker is in the tree; their start script now reads: #!/bin/sh|rm -rf /run/cosmic-greeter/cosmic/com.system76.CosmicSettingsDaemon/v1/* > /dev/null 2>&1|RUST_LOG=${RUST_LOG:-info} exec cosmic-comp cosmic-greeter >> /tmp/zient-greeter.log 2>&1|
+11076:identity: the watcher is ordered before the greeter and prints what it finds
+11077:identity: the greeter session starts our screen, theirs kept as cosmic-greeter.system
+11078:identity: screen 44328080 bytes, avatar 119271 bytes
+11079:identity: plymouth debug
+11080:identity: plymouthd runs with --debug, log at /var/log/plymouth-debug.log
+11081:identity: the boot probe
+11082:identity: the probe is 4804 bytes, enabled, and writes to the serial line
+11083:identity: os-release says "Zient 26.04 LTS"
+11084:identity: wallpaper 1892430 bytes, mark 511 bytes
+## the last 20 lines of build.log
+xorriso : WARNING : -volid text does not comply to ISO 9660 / ECMA 119 rules
+Added to ISO image: directory '/'='/home/runner/work/Zient/Zient/build/pop-os/26.04/amd64/iso'
+xorriso : UPDATE :     676 files added in 1 seconds
+xorriso : UPDATE :     676 files added in 1 seconds
+xorriso : NOTE : Copying to System Area: 432 bytes from file '/usr/lib/ISOLINUX/isohdpfx.bin'
+libisofs: WARNING : Cannot add /casper to Joliet tree. Symlinks can only be added to a Rock Ridge tree.
+libisofs: WARNING : More symbolic links were omitted from Joliet tree.
+libisofs: NOTE : Automatically adjusted MBR geometry to 1023/186/32
+libisofs: NOTE : Aligned image size to cylinder size by 1342 blocks
+libisofs: WARNING : Number of symbolic links omitted from Joliet tree: 3
+xorriso : UPDATE :  5.86% done
+xorriso : UPDATE :  52.24% done
+xorriso : UPDATE :  66.86% done
+xorriso : UPDATE :  80.06% done
+xorriso : UPDATE :  93.50% done
+ISO image produced: 1522224 sectors
+Written to medium : 1522224 sectors at LBA 0
+Writing to 'stdio:build/pop-os/26.04/amd64/pop-os_26.04_amd64.iso.partial' completed successfully.
+
+mv "build/pop-os/26.04/amd64/pop-os_26.04_amd64.iso.partial" "build/pop-os/26.04/amd64/pop-os_26.04_amd64.iso"

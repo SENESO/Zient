@@ -1,0 +1,138 @@
+## installed packages that could own the login screen
+cosmic-greeter
+cosmic-greeter-daemon
+libplymouth5
+plymouth
+plymouth-label
+plymouth-theme-pop-basic
+plymouth-theme-spinner
+pop-plymouth-theme
+## what starts the session on the live medium
+/mnt/zroot/etc/systemd/system/zient-watch.service
+/mnt/zroot/usr/lib/systemd/system/accounts-daemon.service
+/mnt/zroot/usr/lib/systemd/system/cosmic-greeter-daemon.service
+/mnt/zroot/usr/lib/systemd/system/cosmic-greeter.service
+/mnt/zroot/etc/X11/default-display-manager
+/mnt/zroot/etc/apparmor.d/Xorg
+/mnt/zroot/etc/apparmor.d/abstractions/X
+/mnt/zroot/etc/apparmor.d/abstractions/gnome
+/mnt/zroot/etc/apparmor.d/abstractions/snap_browsers
+/mnt/zroot/etc/greetd/cosmic-greeter.toml
+/mnt/zroot/etc/group
+/mnt/zroot/etc/group-
+/mnt/zroot/etc/init.d/acpid
+/mnt/zroot/etc/init.d/openvpn
+/mnt/zroot/etc/passwd
+/mnt/zroot/etc/passwd-
+/mnt/zroot/etc/ssl/certs/ca-certificates.crt
+/mnt/zroot/etc/systemd/system/zient-watch.service
+## the greeter's own package file list
+/.
+/etc
+/etc/greetd
+/etc/greetd/cosmic-greeter.toml
+/etc/pam.d
+/etc/pam.d/cosmic-greeter
+/usr
+/usr/bin
+/usr/bin/cosmic-greeter
+/usr/bin/cosmic-greeter-start
+/usr/lib
+/usr/lib/systemd
+/usr/lib/systemd/system
+/usr/lib/systemd/system/cosmic-greeter.service
+/usr/lib/sysusers.d
+/usr/lib/sysusers.d/cosmic-greeter.conf
+/usr/lib/tmpfiles.d
+/usr/lib/tmpfiles.d/cosmic-greeter.conf
+/usr/share
+/usr/share/doc
+/usr/share/doc/cosmic-greeter
+/usr/share/doc/cosmic-greeter/changelog.gz
+/usr/share/doc/cosmic-greeter/copyright
+## its config, as the image ships it
+[terminal]
+vt = "1"
+
+[general]
+service = "cosmic-greeter"
+
+[default_session]
+command = "cosmic-greeter-start"
+user = "cosmic-greeter"
+#%PAM-1.0
+auth    requisite       pam_nologin.so
+auth	required	pam_succeed_if.so user != root quiet_success
+@include common-auth
+auth    optional        pam_gnome_keyring.so
+@include common-account
+# SELinux needs to be the first session rule. This ensures that any 
+# lingering context has been cleared. Without this it is possible 
+# that a module could execute code in the wrong domain.
+session [success=ok ignore=ignore module_unknown=ignore default=bad]        pam_selinux.so close
+session required        pam_loginuid.so
+# SELinux needs to intervene at login time to ensure that the process
+# starts in the proper default security context. Only sessions which are
+# intended to run in the user's context should be run after this.
+# pam_selinux.so changes the SELinux context of the used TTY and configures
+# SELinux in order to transition to the user context with the next execve()
+# call.
+session [success=ok ignore=ignore module_unknown=ignore default=bad]        pam_selinux.so open
+session optional        pam_keyinit.so force revoke
+session required        pam_limits.so
+## the greeter's own files
+ls: cannot access '/mnt/zroot/usr/share/cosmic-greeter': No such file or directory
+ls: cannot access '/mnt/zroot/etc/cosmic-greeter': No such file or directory
+/mnt/zroot/usr/share/dbus-1/system.d/com.system76.CosmicGreeter.conf
+/mnt/zroot/usr/share/doc/cosmic-greeter
+/mnt/zroot/usr/share/doc/cosmic-greeter-daemon
+/mnt/zroot/usr/share/gdm/greeter
+/mnt/zroot/usr/share/icons/Pop/128x128/categories/lightdm-gtk-greeter-settings.svg
+/mnt/zroot/usr/share/icons/Pop/16x16/categories/lightdm-gtk-greeter-settings.svg
+/mnt/zroot/usr/share/icons/Pop/24x24/categories/lightdm-gtk-greeter-settings.svg
+/mnt/zroot/usr/share/icons/Pop/256x256/categories/lightdm-gtk-greeter-settings.svg
+/mnt/zroot/usr/share/icons/Pop/32x32/categories/lightdm-gtk-greeter-settings.svg
+/mnt/zroot/usr/share/icons/Pop/48x48/categories/lightdm-gtk-greeter-settings.svg
+/mnt/zroot/usr/share/icons/Pop/64x64/categories/lightdm-gtk-greeter-settings.svg
+/mnt/zroot/usr/share/locale-langpack/en_AU/LC_MESSAGES/unity-greeter.mo
+/mnt/zroot/usr/share/locale-langpack/en_CA/LC_MESSAGES/unity-greeter.mo
+/mnt/zroot/usr/share/locale-langpack/en_GB/LC_MESSAGES/unity-greeter.mo
+/mnt/zroot/etc/greetd/cosmic-greeter.toml
+/mnt/zroot/etc/pam.d/cosmic-greeter
+/mnt/zroot/etc/systemd/system/multi-user.target.wants/cosmic-greeter-daemon.service
+## anything under the greeter that names a logo, a name or a brand
+## the greeter binary's own strings for paths
+-- /mnt/zroot/usr/bin/cosmic-greeter
+## the live account, and what the login screen will show for it
+total 0
+drwxr-xr-x 2 root root  3 Jul 13 16:43 .
+drwxr-xr-x 4 root root 41 Dec 26 14:36 ..
+## the mark we install
+-rw-r--r-- 1 root root 511 Dec 26 14:42 /mnt/zroot/usr/share/pixmaps/zient-mark.svg
+## the command line the medium actually boots with
+50:	linux /casper_pop-os_26.04_amd64/vmlinuz.efi root=live:CDLABEL=Zient_26.04_amd64 rd.live.image rd.live.dir=/casper_pop-os_26.04_amd64 rd.live.squashimg=filesystem.squashfs rd.live.overlay rd.live.debug=1 hostname=pop-os username=pop-os noprompt quiet splash $extra_kernel_parameters ---
+5:    append initrd=/casper_pop-os_26.04_amd64/initrd.gz root=live:CDLABEL=Zient_26.04_amd64 rd.live.image rd.live.dir=/casper_pop-os_26.04_amd64 rd.live.squashimg=filesystem.squashfs rd.live.overlay rd.live.debug=1 hostname=pop-os username=pop-os noprompt quiet splash ---
+## plymouth inside the medium's own initramfs
+## our splash, as the image carries it
+total 5
+-rw-r--r-- 1 root root 2287 Dec 26 14:42 header-image.png
+-rw-r--r-- 1 root root 1596 Dec 26 14:42 zient.plymouth
+[Daemon]
+Theme=zient
+ShowDelay=0
+lrwxrwxrwx 1 root root 47 Dec 26 14:42 /mnt/zroot/etc/alternatives/default.plymouth -> /usr/share/plymouth/themes/zient/zient.plymouth
+## plymouth themes, for the boot splash later
+total 0
+drwxr-xr-x 9 root root  149 Dec 26 14:42 .
+drwxr-xr-x 3 root root   67 Dec 26 14:36 ..
+drwxr-xr-x 2 root root   36 Dec 26 14:36 bgrt
+lrwxrwxrwx 1 root root   34 Mar 12  2026 default.plymouth -> /etc/alternatives/default.plymouth
+drwxr-xr-x 2 root root   39 Dec 26 14:36 details
+drwxr-xr-x 2 root root  239 Dec 26 14:36 pop-basic
+drwxr-xr-x 2 root root 3293 Dec 26 14:36 spinner
+drwxr-xr-x 2 root root   36 Dec 26 14:36 text
+drwxr-xr-x 2 root root   38 Dec 26 14:36 tribar
+drwxr-xr-x 2 root root   61 Dec 26 14:42 zient
+[Daemon]
+Theme=zient
+ShowDelay=0

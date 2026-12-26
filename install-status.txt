@@ -1,0 +1,643 @@
+++ find build -name '*.iso' -type f -print -quit
++ iso=build/pop-os/26.04/amd64/pop-os_26.04_amd64.iso
++ '[' -z build/pop-os/26.04/amd64/pop-os_26.04_amd64.iso ']'
++ sudo apt-get install -y -qq tesseract-ocr
+Selecting previously unselected package libgif7:amd64.
+(Reading database ... (Reading database ... 5%(Reading database ... 10%(Reading database ... 15%(Reading database ... 20%(Reading database ... 25%(Reading database ... 30%(Reading database ... 35%(Reading database ... 40%(Reading database ... 45%(Reading database ... 50%(Reading database ... 55%(Reading database ... 60%(Reading database ... 65%(Reading database ... 70%(Reading database ... 75%(Reading database ... 80%(Reading database ... 85%(Reading database ... 90%(Reading database ... 95%(Reading database ... 100%(Reading database ... 222496 files and directories currently installed.)
+Preparing to unpack .../0-libgif7_5.2.2-1ubuntu1.2_amd64.deb ...
+Unpacking libgif7:amd64 (5.2.2-1ubuntu1.2) ...
+Selecting previously unselected package liblept5:amd64.
+Preparing to unpack .../1-liblept5_1.82.0-3build4_amd64.deb ...
+Unpacking liblept5:amd64 (1.82.0-3build4) ...
+Selecting previously unselected package libtesseract5:amd64.
+Preparing to unpack .../2-libtesseract5_5.3.4-1build5_amd64.deb ...
+Unpacking libtesseract5:amd64 (5.3.4-1build5) ...
+Selecting previously unselected package tesseract-ocr-eng.
+Preparing to unpack .../3-tesseract-ocr-eng_1%3a4.1.0-2_all.deb ...
+Unpacking tesseract-ocr-eng (1:4.1.0-2) ...
+Selecting previously unselected package tesseract-ocr-osd.
+Preparing to unpack .../4-tesseract-ocr-osd_1%3a4.1.0-2_all.deb ...
+Unpacking tesseract-ocr-osd (1:4.1.0-2) ...
+Selecting previously unselected package tesseract-ocr.
+Preparing to unpack .../5-tesseract-ocr_5.3.4-1build5_amd64.deb ...
+Unpacking tesseract-ocr (5.3.4-1build5) ...
+Setting up tesseract-ocr-eng (1:4.1.0-2) ...
+Setting up libgif7:amd64 (5.2.2-1ubuntu1.2) ...
+Setting up tesseract-ocr-osd (1:4.1.0-2) ...
+Setting up liblept5:amd64 (1.82.0-3build4) ...
+Setting up libtesseract5:amd64 (5.3.4-1build5) ...
+Setting up tesseract-ocr (5.3.4-1build5) ...
+Processing triggers for man-db (2.12.0-4build2) ...
+Not building database; man-db/auto-update is not 'true'.
+Processing triggers for libc-bin (2.39-0ubuntu8.12) ...
+
+Running kernel seems to be up-to-date.
+
+Restarting services...
+
+Service restarts being deferred:
+ /etc/needrestart/restart.d/dbus.service
+ systemctl restart getty@tty1.service
+ systemctl restart hosted-compute-agent.service
+ systemctl restart networkd-dispatcher.service
+ systemctl restart serial-getty@ttyS0.service
+ systemctl restart systemd-logind.service
+ systemctl restart walinuxagent.service
+
+No containers need to be restarted.
+
+User sessions running outdated binaries:
+ runner @ user manager service: systemd[1194]
+
+No VM guests are running outdated hypervisor (qemu) binaries on this host.
++ rm -f work/disk.qcow2 work/qmp-install.sock work/qemu-install.pid
++ qemu-img create -f qcow2 work/disk.qcow2 25G
+Formatting 'work/disk.qcow2', fmt=qcow2 cluster_size=65536 extended_l2=off compression_type=zlib size=26843545600 lazy_refcounts=off refcount_bits=16
+++ ls /usr/share/OVMF/OVMF_CODE_4M.fd
++ code=/usr/share/OVMF/OVMF_CODE_4M.fd
+++ ls /usr/share/OVMF/OVMF_VARS_4M.fd
++ cp /usr/share/OVMF/OVMF_VARS_4M.fd work/OVMF_VARS.fd
++ install_cmd='qemu-system-x86_64 -machine q35 -accel tcg -cpu max -smp 2 -m 4096   -display none -device qemu-xhci,id=xhci -device usb-tablet,bus=xhci.0   -vga none -device virtio-gpu-pci   -drive if=pflash,format=raw,readonly=on,file=/usr/share/OVMF/OVMF_CODE_4M.fd   -drive if=pflash,format=raw,file=work/OVMF_VARS.fd   -drive file=build/pop-os/26.04/amd64/pop-os_26.04_amd64.iso,media=cdrom,if=none,id=cd0 -device ide-cd,drive=cd0,bus=ide.0   -drive file=work/disk.qcow2,if=none,id=disk0,format=qcow2 -device virtio-blk-pci,drive=disk0   -boot order=d   -qmp unix:work/qmp-install.sock,server=on,wait=off -serial file:work/serial-install.log -pidfile work/qemu-install.pid'
++ printf '%s\n' 'qemu-system-x86_64 -machine q35 -accel tcg -cpu max -smp 2 -m 4096   -display none -device qemu-xhci,id=xhci -device usb-tablet,bus=xhci.0   -vga none -device virtio-gpu-pci   -drive if=pflash,format=raw,readonly=on,file=/usr/share/OVMF/OVMF_CODE_4M.fd   -drive if=pflash,format=raw,file=work/OVMF_VARS.fd   -drive file=build/pop-os/26.04/amd64/pop-os_26.04_amd64.iso,media=cdrom,if=none,id=cd0 -device ide-cd,drive=cd0,bus=ide.0   -drive file=work/disk.qcow2,if=none,id=disk0,format=qcow2 -device virtio-blk-pci,drive=disk0   -boot order=d   -qmp unix:work/qmp-install.sock,server=on,wait=off -serial file:work/serial-install.log -pidfile work/qemu-install.pid'
++ tr -s ' '
++ sleep 5
++ sh -c 'qemu-system-x86_64 -machine q35 -accel tcg -cpu max -smp 2 -m 4096   -display none -device qemu-xhci,id=xhci -device usb-tablet,bus=xhci.0   -vga none -device virtio-gpu-pci   -drive if=pflash,format=raw,readonly=on,file=/usr/share/OVMF/OVMF_CODE_4M.fd   -drive if=pflash,format=raw,file=work/OVMF_VARS.fd   -drive file=build/pop-os/26.04/amd64/pop-os_26.04_amd64.iso,media=cdrom,if=none,id=cd0 -device ide-cd,drive=cd0,bus=ide.0   -drive file=work/disk.qcow2,if=none,id=disk0,format=qcow2 -device virtio-blk-pci,drive=disk0   -boot order=d   -qmp unix:work/qmp-install.sock,server=on,wait=off -serial file:work/serial-install.log -pidfile work/qemu-install.pid'
++ '[' '!' -s work/qemu-install.pid ']'
+++ cat work/qemu-install.pid
++ kill -0 93806
++ '[' -e zient/test/install-walk ']'
+++ cat work/qemu-install.pid
++ kill 93806
++ sleep 3
++ echo 'building the installed disk from the ISO'\''s own squashfs'
+building the installed disk from the ISO's own squashfs
++ sudo apt-get install -y -qq squashfs-tools gdisk dosfstools rsync grub-efi-amd64-bin grub-pc-bin
+(Reading database ... (Reading database ... 5%(Reading database ... 10%(Reading database ... 15%(Reading database ... 20%(Reading database ... 25%(Reading database ... 30%(Reading database ... 35%(Reading database ... 40%(Reading database ... 45%(Reading database ... 50%(Reading database ... 55%(Reading database ... 60%(Reading database ... 65%(Reading database ... 70%(Reading database ... 75%(Reading database ... 80%(Reading database ... 85%(Reading database ... 90%(Reading database ... 95%(Reading database ... 100%(Reading database ... 222597 files and directories currently installed.)
+Preparing to unpack .../rsync_3.2.8-0ubuntu0.24.04.2_amd64.deb ...
+Unpacking rsync (3.2.8-0ubuntu0.24.04.2) over (3.2.7-1ubuntu1.5) ...
+Setting up rsync (3.2.8-0ubuntu0.24.04.2) ...
+rsync.service is a disabled or a static unit not running, not starting it.
+Processing triggers for man-db (2.12.0-4build2) ...
+Not building database; man-db/auto-update is not 'true'.
+
+Running kernel seems to be up-to-date.
+
+Restarting services...
+
+Service restarts being deferred:
+ /etc/needrestart/restart.d/dbus.service
+ systemctl restart getty@tty1.service
+ systemctl restart hosted-compute-agent.service
+ systemctl restart networkd-dispatcher.service
+ systemctl restart serial-getty@ttyS0.service
+ systemctl restart systemd-logind.service
+ systemctl restart walinuxagent.service
+
+No containers need to be restarted.
+
+User sessions running outdated binaries:
+ runner @ user manager service: systemd[1194]
+
+No VM guests are running outdated hypervisor (qemu) binaries on this host.
++ sudo mkdir -p /mnt/ziso /mnt/instroot
++ sudo umount /mnt/ziso
++ true
++ sudo mount -o loop,ro build/pop-os/26.04/amd64/pop-os_26.04_amd64.iso /mnt/ziso
++ squash=/mnt/ziso/casper/filesystem.squashfs
++ '[' '!' -s /mnt/ziso/casper/filesystem.squashfs ']'
++ rm -f work/disk.img work/disk.qcow2
++ truncate -s 25G work/disk.img
++ sudo sgdisk --clear --new=1:0:+512M --typecode=1:EF00 --new=2:0:0 --typecode=2:8300 work/disk.img
+Creating new GPT entries in memory.
+Warning: The kernel is still using the old partition table.
+The new table will be used at the next reboot or after you
+run partprobe(8) or kpartx(8)
+The operation has completed successfully.
+++ sudo losetup --find --show --partscan work/disk.img
++ loop=/dev/loop1
++ echo 'loop device /dev/loop1'
+loop device /dev/loop1
++ sudo mkfs.vfat -F32 -n ZIENT-ESP /dev/loop1p1
+mkfs.fat 4.2 (2021-01-31)
++ sudo mkfs.ext4 -q -L zient-root /dev/loop1p2
++ sudo mount /dev/loop1p2 /mnt/instroot
++ sudo mkdir -p /mnt/instroot/boot/efi
++ sudo mount /dev/loop1p1 /mnt/instroot/boot/efi
++ sudo unsquashfs -q -f -d /mnt/instroot-tmp /mnt/ziso/casper/filesystem.squashfs
+[-                                                         ]    666/330681   0%[\                                                         ]   4223/330681   1%[=|                                                        ]   6906/330681   2%[=/                                                        ]  10397/330681   3%[==-                                                       ]  13668/330681   4%[==/                                                       ]  16753/330681   5%[===-                                                      ]  20126/330681   6%[===\                                                      ]  23191/330681   7%[====-                                                     ]  26477/330681   8%[=====/                                                    ]  29828/330681   9%[=====|                                                    ]  33169/330681  10%[=======-                                                  ]  42256/330681  12%[========-                                                 ]  48007/330681  14%[========|                                                 ]  49895/330681  15%[==========-                                               ]  58229/330681  17%[==========\                                               ]  61722/330681  18%[==========\                                               ]  62879/330681  19%[===========-                                              ]  66680/330681  20%[===========\                                              ]  69499/330681  21%[============-                                             ]  73942/330681  22%[=============\                                            ]  76168/330681  23%[=============|                                            ]  79721/330681  24%[===============-                                          ]  89553/330681  27%[================\                                         ]  96666/330681  29%[=================|                                        ] 102343/330681  30%[==================/                                       ] 105429/330681  31%[==================-                                       ] 105958/330681  32%[===================\                                      ] 114186/330681  34%[====================-                                     ] 117081/330681  35%[======================\                                   ] 128194/330681  38%[========================|                                 ] 142842/330681  43%[==========================/                               ] 155398/330681  46%[============================-                             ] 164435/330681  49%[==============================\                           ] 175345/330681  53%[===============================|                          ] 185377/330681  56%[=================================/                        ] 194986/330681  58%[===================================-                      ] 204906/330681  61%[===================================\                      ] 205741/330681  62%[=====================================|                    ] 216056/330681  65%[=======================================/                  ] 228563/330681  69%[========================================\                 ] 233164/330681  70%[=========================================|                ] 240392/330681  72%[============================================/             ] 255291/330681  77%[=============================================\            ] 261905/330681  79%[===============================================/          ] 273473/330681  82%[=================================================-        ] 287408/330681  86%[===================================================\      ] 297560/330681  89%[====================================================|     ] 306802/330681  92%[======================================================/   ] 315194/330681  95%[========================================================/ ] 327657/330681  99%[=========================================================-] 330681/330681 100%
++ sudo rsync -aHAX --numeric-ids /mnt/instroot-tmp/ /mnt/instroot/
++ sudo rm -rf /mnt/instroot-tmp /mnt/instroot/casper /mnt/instroot/etc/casper.conf
+++ sudo blkid -s UUID -o value /dev/loop1p2
++ root_uuid=260699b4-be04-41fb-a842-5a114d048f90
+++ sudo blkid -s UUID -o value /dev/loop1p1
++ esp_uuid=CF56-D07D
++ sudo mkdir -p /mnt/instroot/etc
++ printf 'UUID=%s / ext4 defaults 0 1\nUUID=%s /boot/efi vfat umask=0077 0 1\n' 260699b4-be04-41fb-a842-5a114d048f90 CF56-D07D
++ sudo tee /mnt/instroot/etc/fstab
++ echo '## the greeter'\''s start script on this disk'
+## the greeter's start script on this disk
++ sudo grep -rln 'cosmic-comp cosmic-greeter' /mnt/instroot/usr/bin /mnt/instroot/usr/lib /mnt/instroot/etc
++ sed 's/^/   /'
++ sed 's|/mnt/instroot||'
+   /usr/bin/cosmic-greeter-start
+++ sudo grep -rl 'cosmic-comp cosmic-greeter' /mnt/instroot/usr/bin /mnt/instroot/usr/lib /mnt/instroot/etc
++ for f in $(sudo grep -rl 'cosmic-comp cosmic-greeter' /mnt/instroot/usr/bin /mnt/instroot/usr/lib /mnt/instroot/etc 2> /dev/null)
++ sudo sed -i -e 's|> */dev/null *2>&1|>>/var/log/zient-greeter.log 2>\&1|' -e 's|/tmp/zient-greeter.log|/var/log/zient-greeter.log|g' /mnt/instroot/usr/bin/cosmic-greeter-start
++ echo '   patched /usr/bin/cosmic-greeter-start:'
+   patched /usr/bin/cosmic-greeter-start:
++ sudo grep -n cosmic-greeter /mnt/instroot/usr/bin/cosmic-greeter-start
++ sed 's/^/      /'
+      2:rm -rf /run/cosmic-greeter/cosmic/com.system76.CosmicSettingsDaemon/v1/* >>/var/log/zient-greeter.log 2>&1
+      3:RUST_LOG=${RUST_LOG:-info} exec cosmic-comp cosmic-greeter >> /var/log/zient-greeter.log 2>&1
++ sudo awk -F: '$3 >= 1000 && $3 < 60000 { found = 1 } END { exit !found }' /mnt/instroot/etc/passwd
++ for d in dev dev/pts proc sys
++ sudo mount --bind /dev /mnt/instroot/dev
++ for d in dev dev/pts proc sys
++ sudo mount --bind /dev/pts /mnt/instroot/dev/pts
++ for d in dev dev/pts proc sys
++ sudo mount --bind /proc /mnt/instroot/proc
++ for d in dev dev/pts proc sys
++ sudo mount --bind /sys /mnt/instroot/sys
++ sudo chroot /mnt/instroot /usr/sbin/useradd -m -u 1000 -s /bin/bash -c 'Zient Person' zient
++ sudo chroot /mnt/instroot /usr/bin/passwd -d zient
++ for d in sys proc dev/pts dev
++ sudo umount /mnt/instroot/sys
++ for d in sys proc dev/pts dev
++ sudo umount /mnt/instroot/proc
++ for d in sys proc dev/pts dev
++ sudo umount /mnt/instroot/dev/pts
++ for d in sys proc dev/pts dev
++ sudo umount /mnt/instroot/dev
++ echo '## the account this disk carries for the login screen'
++ sudo grep -E '^zient:' /mnt/instroot/etc/passwd
++ echo '## what greetd is told to run'
+## what greetd is told to run
++ sudo grep -rn command /mnt/instroot/etc/greetd
++ sed 's|/mnt/instroot||'
++ sed 's/^/   /'
+   /etc/greetd/config.toml:11:command = "agreety --cmd /bin/sh"
+   /etc/greetd/config.toml:13:# The user to run the command as. The privileges this user must have depends
+   /etc/greetd/cosmic-greeter.toml:8:command = "cosmic-greeter-start"
++ sudo touch /mnt/instroot/var/log/zient-greeter.log
++ sudo chmod 666 /mnt/instroot/var/log/zient-greeter.log
++ '[' -e /mnt/instroot/usr/bin/cosmic-greeter ']'
++ '[' -L /mnt/instroot/usr/bin/cosmic-greeter ']'
++ '[' -L /mnt/instroot/usr/bin/cosmic-greeter ']'
+++ sudo readlink /mnt/instroot/usr/bin/cosmic-greeter
++ real=/usr/local/bin/zient-greeter
++ echo '   /usr/bin/cosmic-greeter is a link to /usr/local/bin/zient-greeter'
+   /usr/bin/cosmic-greeter is a link to /usr/local/bin/zient-greeter
++ printf '#!/bin/sh\nRUST_LOG=${RUST_LOG:-info}\nexec %s "$@" >>/var/log/zient-greeter.log 2>&1\n' /usr/local/bin/zient-greeter
++ sudo tee /mnt/instroot/usr/bin/cosmic-greeter
++ sudo chmod 755 /mnt/instroot/usr/bin/cosmic-greeter
++ echo '   wrapped /usr/bin/cosmic-greeter, which now runs /usr/local/bin/zient-greeter, so its words reach the log'
+   wrapped /usr/bin/cosmic-greeter, which now runs /usr/local/bin/zient-greeter, so its words reach the log
++ echo '## the first-boot wizard on this disk'
+## the first-boot wizard on this disk
++ sudo grep -rls cosmic-initial-setup /mnt/instroot/usr/lib/systemd/system /mnt/instroot/etc/xdg/autostart
++ sed 's|/mnt/instroot||'
++ sed 's/^/   /'
+   /etc/xdg/autostart/com.system76.CosmicInitialSetup.desktop
++ sudo ln -sf /dev/null /mnt/instroot/etc/systemd/system/cosmic-initial-setup.service
++ sudo rm -f /mnt/instroot/etc/xdg/autostart/cosmic-initial-setup.desktop
++ echo '   masked cosmic-initial-setup.service and removed its autostart entry'
+   masked cosmic-initial-setup.service and removed its autostart entry
++ for d in dev dev/pts proc sys run
++ sudo mount --bind /dev /mnt/instroot/dev
++ for d in dev dev/pts proc sys run
++ sudo mount --bind /dev/pts /mnt/instroot/dev/pts
++ for d in dev dev/pts proc sys run
++ sudo mount --bind /proc /mnt/instroot/proc
++ for d in dev dev/pts proc sys run
++ sudo mount --bind /sys /mnt/instroot/sys
++ for d in dev dev/pts proc sys run
++ sudo mount --bind /run /mnt/instroot/run
++ sudo chroot /mnt/instroot /bin/sh -c 'update-initramfs -u -k all || dracut -f || true'
+update-initramfs: Generating /boot/initrd.img-7.3.9-76070309-generic
+kernelstub.Config    : INFO     Looking for configuration...
+kernelstub           : WARNING  Live mode is enabled!
+Kernelstub is running in live environment mode. This usually means that you are running a live disk, and kernelstub should not run. We are thus exiting with 0.
+If you are not running a live disk, please run `sudo kernelstub` to disable live mode.
++ sudo chroot /mnt/instroot /bin/sh -c 'grub-install --target=x86_64-efi --efi-directory=/boot/efi --bootloader-id=pop --recheck'
+Installing for x86_64-efi platform.
+grub-install: warning: EFI variables cannot be set on this system.
+grub-install: warning: You will have to complete the GRUB setup manually.
+Installation finished. No error reported.
++ sudo chroot /mnt/instroot /bin/sh -c 'update-grub || true'
+Sourcing file `/etc/default/grub'
+Generating grub configuration file ...
+Found linux image: /boot/vmlinuz-7.3.9-76070309-generic
+Found initrd image: /boot/initrd.img-7.3.9-76070309-generic
+Warning: os-prober will be executed to detect other bootable partitions.
+Its output will be used to detect bootable binaries on them and create new boot entries.
+Found Ubuntu 24.04.5 LTS (24.04) on /dev/sda1
+Adding boot menu entry for UEFI Firmware Settings ...
+done
++ sudo mkdir -p /mnt/instroot/boot/efi/EFI/BOOT
++ sudo cp /mnt/instroot/boot/efi/EFI/pop/grubx64.efi /mnt/instroot/boot/efi/EFI/BOOT/BOOTX64.EFI
++ echo '## what the disk'\''s /boot holds'
+## what the disk's /boot holds
++ ls -l /mnt/instroot/boot
++ sed 's/^/   /'
+   total 63956
+   -rw------- 1 root root 12203558 Dec 16 20:48 System.map-7.3.9-76070309-generic
+   -rw-r--r-- 1 root root   310204 Dec 16 20:48 config-7.3.9-76070309-generic
+   drwxr-xr-x 3 root root     4096 Jan  1  1970 efi
+   drwxr-xr-x 5 root root     4096 Dec 26 15:31 grub
+   lrwxrwxrwx 1 root root       33 Dec 26 14:38 initrd.img -> initrd.img-7.3.9-76070309-generic
+   -rw------- 1 root root 35002523 Dec 26 15:31 initrd.img-7.3.9-76070309-generic
+   lrwxrwxrwx 1 root root       33 Dec 26 14:38 initrd.img.old -> initrd.img-7.3.9-76070309-generic
+   lrwxrwxrwx 1 root root       30 Dec 26 14:38 vmlinuz -> vmlinuz-7.3.9-76070309-generic
+   -rw------- 1 root root 17957376 Dec 16 20:48 vmlinuz-7.3.9-76070309-generic
+   lrwxrwxrwx 1 root root       30 Dec 26 14:38 vmlinuz.old -> vmlinuz-7.3.9-76070309-generic
++ echo '## what update-grub wrote'
+## what update-grub wrote
++ ls -l /mnt/instroot/boot/grub/grub.cfg
++ sed 's/^/   /'
+   -rw------- 1 root root 10354 Dec 26 15:31 /mnt/instroot/boot/grub/grub.cfg
++ sudo grep -q '^\s*linux' /mnt/instroot/boot/grub/grub.cfg
++ echo '## the menu the disk boots with'
+## the menu the disk boots with
++ sudo cat /mnt/instroot/boot/grub/grub.cfg
++ sed 's/^/   /'
+   #
+   # DO NOT EDIT THIS FILE
+   #
+   # It is automatically generated by grub-mkconfig using templates
+   # from /etc/grub.d and settings from /etc/default/grub
+   #
+   
+   ### BEGIN /etc/grub.d/00_header ###
+   if [ -s $prefix/grubenv ]; then
+     set have_grubenv=true
+     load_env
+   fi
+   
+   if [ "${env_block}" ] ; then
+     set env_block="(${root})${env_block}"
+     export env_block
+     load_env -f "${env_block}"
+   fi
+   
+   if [ "${initrdfail}" = 2 ]; then
+      set initrdfail=
+   elif [ "${initrdfail}" = 1 ]; then
+      set next_entry="${prev_entry}"
+      set prev_entry=
+      save_env prev_entry
+      if [ "${next_entry}" ]; then
+         set initrdfail=2
+      fi
+   fi
+   if [ "${next_entry}" ] ; then
+      set default="${next_entry}"
+      set next_entry=
+      if [ "${env_block}" ] ; then
+        save_env -f "${env_block}" next_entry
+      else
+        save_env next_entry
+      fi
+      set boot_once=true
+   else
+      set default="0"
+   fi
+   
+   if [ x"${feature_menuentry_id}" = xy ]; then
+     menuentry_id_option="--id"
+   else
+     menuentry_id_option=""
+   fi
+   
+   export menuentry_id_option
+   
+   if [ "${prev_saved_entry}" ]; then
+     set saved_entry="${prev_saved_entry}"
+     save_env saved_entry
+     set prev_saved_entry=
+     save_env prev_saved_entry
+     set boot_once=true
+   fi
+   
+   function savedefault {
+     if [ -z "${boot_once}" ]; then
+       saved_entry="${chosen}"
+       if [ "${env_block}" ] ; then
+         save_env -f "${env_block}" saved_entry
+       else
+         save_env saved_entry
+       fi
+   
+     fi
+   }
+   function initrdfail {
+       if [ -n "${have_grubenv}" ]; then if [ -n "${partuuid}" ]; then
+         if [ -z "${initrdfail}" ]; then
+           set initrdfail=1
+           if [ -n "${boot_once}" ]; then
+             set prev_entry="${default}"
+             save_env prev_entry
+           fi
+         fi
+         save_env initrdfail
+       fi; fi
+   }
+   function recordfail {
+     set recordfail=1
+     if [ -n "${have_grubenv}" ]; then if [ -z "${boot_once}" ]; then save_env recordfail; fi; fi
+   }
+   function load_video {
+     if [ x$grub_platform = xefi ]; then
+       insmod efi_gop
+     elif [ x$feature_all_video_module = xy ]; then
+       insmod all_video
+     else
+       insmod efi_gop
+       insmod ieee1275_fb
+       insmod vbe
+       insmod vga
+       insmod video_bochs
+       insmod video_cirrus
+     fi
+   }
+   
+   if [ x$feature_default_font_path = xy ] ; then
+      font=unicode
+   else
+   insmod part_gpt
+   insmod ext2
+   search --no-floppy --fs-uuid --set=root 260699b4-be04-41fb-a842-5a114d048f90
+       font="/usr/share/grub/unicode.pf2"
+   fi
+   
+   if loadfont $font ; then
+     set gfxmode=auto
+     load_video
+     insmod gfxterm
+   fi
+   terminal_output gfxterm
+   if [ "${recordfail}" = 1 ] ; then
+     set timeout=30
+   else
+     if [ x$feature_timeout_style = xy ] ; then
+       set timeout_style=hidden
+       set timeout=0
+     # Fallback hidden-timeout code in case the timeout_style feature is
+     # unavailable.
+     elif sleep --interruptible 0 ; then
+       set timeout=0
+     fi
+   fi
+   ### END /etc/grub.d/00_header ###
+   
+   ### BEGIN /etc/grub.d/05_debian_theme ###
+   set menu_color_normal=cyan/blue
+   set menu_color_highlight=white/blue
+   ### END /etc/grub.d/05_debian_theme ###
+   
+   ### BEGIN /etc/grub.d/10_linux ###
+   if [ "${recordfail}" != 1 ]; then
+     if [ -e ${prefix}/gfxblacklist.txt ]; then
+       if [ ${grub_platform} != pc ]; then
+         set linux_gfx_mode=keep
+       elif hwmatch ${prefix}/gfxblacklist.txt 3; then
+         if [ ${match} = 0 ]; then
+           set linux_gfx_mode=keep
+         else
+           set linux_gfx_mode=text
+         fi
+       else
+         set linux_gfx_mode=text
+       fi
+     else
+       set linux_gfx_mode=keep
+     fi
+   else
+     set linux_gfx_mode=text
+   fi
+   export linux_gfx_mode
+   menuentry 'Zient GNU/Linux' --class zient --class gnu-linux --class gnu --class os $menuentry_id_option 'gnulinux-simple-260699b4-be04-41fb-a842-5a114d048f90' {
+   	recordfail
+   	load_video
+   	set gfxpayload=$linux_gfx_mode
+   	insmod gzio
+   	if [ x$grub_platform = xxen ]; then insmod xzio; insmod lzopio; fi
+   	insmod part_gpt
+   	insmod ext2
+   	search --no-floppy --fs-uuid --set=root 260699b4-be04-41fb-a842-5a114d048f90
+   	linux	/boot/vmlinuz-7.3.9-76070309-generic root=UUID=260699b4-be04-41fb-a842-5a114d048f90 ro  quiet splash
+   	initrd	/boot/initrd.img-7.3.9-76070309-generic
+   }
+   submenu 'Advanced options for Zient GNU/Linux' $menuentry_id_option 'gnulinux-advanced-260699b4-be04-41fb-a842-5a114d048f90' {
+   	menuentry 'Zient GNU/Linux, with Linux 7.3.9-76070309-generic' --class zient --class gnu-linux --class gnu --class os $menuentry_id_option 'gnulinux-7.3.9-76070309-generic-advanced-260699b4-be04-41fb-a842-5a114d048f90' {
+   		recordfail
+   		load_video
+   		set gfxpayload=$linux_gfx_mode
+   		insmod gzio
+   		if [ x$grub_platform = xxen ]; then insmod xzio; insmod lzopio; fi
+   		insmod part_gpt
+   		insmod ext2
+   		search --no-floppy --fs-uuid --set=root 260699b4-be04-41fb-a842-5a114d048f90
+   		echo	'Loading Linux 7.3.9-76070309-generic ...'
+   		linux	/boot/vmlinuz-7.3.9-76070309-generic root=UUID=260699b4-be04-41fb-a842-5a114d048f90 ro  quiet splash
+   		echo	'Loading initial ramdisk ...'
+   		initrd	/boot/initrd.img-7.3.9-76070309-generic
+   	}
+   	menuentry 'Zient GNU/Linux, with Linux 7.3.9-76070309-generic (recovery mode)' --class zient --class gnu-linux --class gnu --class os $menuentry_id_option 'gnulinux-7.3.9-76070309-generic-recovery-260699b4-be04-41fb-a842-5a114d048f90' {
+   		recordfail
+   		load_video
+   		insmod gzio
+   		if [ x$grub_platform = xxen ]; then insmod xzio; insmod lzopio; fi
+   		insmod part_gpt
+   		insmod ext2
+   		search --no-floppy --fs-uuid --set=root 260699b4-be04-41fb-a842-5a114d048f90
+   		echo	'Loading Linux 7.3.9-76070309-generic ...'
+   		linux	/boot/vmlinuz-7.3.9-76070309-generic root=UUID=260699b4-be04-41fb-a842-5a114d048f90 ro recovery nomodeset dis_ucode_ldr 
+   		echo	'Loading initial ramdisk ...'
+   		initrd	/boot/initrd.img-7.3.9-76070309-generic
+   	}
+   }
+   
+   ### END /etc/grub.d/10_linux ###
+   
+   ### BEGIN /etc/grub.d/10_linux_zfs ###
+   ### END /etc/grub.d/10_linux_zfs ###
+   
+   ### BEGIN /etc/grub.d/20_linux_xen ###
+   
+   ### END /etc/grub.d/20_linux_xen ###
+   
+   ### BEGIN /etc/grub.d/30_os-prober ###
+   menuentry 'Ubuntu 24.04.5 LTS (24.04) (on /dev/sda1)' --class ubuntu --class gnu-linux --class gnu --class os $menuentry_id_option 'osprober-gnulinux-simple-482d335d-e9cd-406c-88c5-d75bc514b4d6' {
+   	insmod part_gpt
+   	insmod ext2
+   	set root='hd0,gpt16'
+   	if [ x$feature_platform_search_hint = xy ]; then
+   	  search --no-floppy --fs-uuid --set=root --hint-bios=hd0,gpt16 --hint-efi=hd0,gpt16 --hint-baremetal=ahci0,gpt16  32760ae0-009c-48e9-af18-bc30519b0e05
+   	else
+   	  search --no-floppy --fs-uuid --set=root 32760ae0-009c-48e9-af18-bc30519b0e05
+   	fi
+   	linux /vmlinuz-7.0.0-1020-azure root=PARTUUID=96b537bb-1db9-4e30-9537-d39d2906171b ro console=tty1 console=ttyS0 earlyprintk=ttyS0 nvme_core.io_timeout=240 rootflags=nobarrier,data=writeback,journal_async_commit,commit=30 panic=-1
+   	initrd /initrd.img-7.0.0-1020-azure
+   }
+   submenu 'Advanced options for Ubuntu 24.04.5 LTS (24.04) (on /dev/sda1)' $menuentry_id_option 'osprober-gnulinux-advanced-482d335d-e9cd-406c-88c5-d75bc514b4d6' {
+   	menuentry 'Ubuntu (on /dev/sda1)' --class gnu-linux --class gnu --class os $menuentry_id_option 'osprober-gnulinux-/vmlinuz-7.0.0-1020-azure--482d335d-e9cd-406c-88c5-d75bc514b4d6' {
+   		insmod part_gpt
+   		insmod ext2
+   		set root='hd0,gpt16'
+   		if [ x$feature_platform_search_hint = xy ]; then
+   		  search --no-floppy --fs-uuid --set=root --hint-bios=hd0,gpt16 --hint-efi=hd0,gpt16 --hint-baremetal=ahci0,gpt16  32760ae0-009c-48e9-af18-bc30519b0e05
+   		else
+   		  search --no-floppy --fs-uuid --set=root 32760ae0-009c-48e9-af18-bc30519b0e05
+   		fi
+   		linux /vmlinuz-7.0.0-1020-azure root=PARTUUID=96b537bb-1db9-4e30-9537-d39d2906171b ro console=tty1 console=ttyS0 earlyprintk=ttyS0 nvme_core.io_timeout=240 rootflags=nobarrier,data=writeback,journal_async_commit,commit=30 panic=-1
+   		initrd /initrd.img-7.0.0-1020-azure
+   	}
+   	menuentry 'Ubuntu, with Linux 7.0.0-1020-azure (on /dev/sda1)' --class gnu-linux --class gnu --class os $menuentry_id_option 'osprober-gnulinux-/vmlinuz-7.0.0-1020-azure--482d335d-e9cd-406c-88c5-d75bc514b4d6' {
+   		insmod part_gpt
+   		insmod ext2
+   		set root='hd0,gpt16'
+   		if [ x$feature_platform_search_hint = xy ]; then
+   		  search --no-floppy --fs-uuid --set=root --hint-bios=hd0,gpt16 --hint-efi=hd0,gpt16 --hint-baremetal=ahci0,gpt16  32760ae0-009c-48e9-af18-bc30519b0e05
+   		else
+   		  search --no-floppy --fs-uuid --set=root 32760ae0-009c-48e9-af18-bc30519b0e05
+   		fi
+   		linux /vmlinuz-7.0.0-1020-azure root=PARTUUID=96b537bb-1db9-4e30-9537-d39d2906171b ro console=tty1 console=ttyS0 earlyprintk=ttyS0 nvme_core.io_timeout=240 rootflags=nobarrier,data=writeback,journal_async_commit,commit=30 panic=-1
+   		initrd /initrd.img-7.0.0-1020-azure
+   	}
+   	menuentry 'Ubuntu, with Linux 7.0.0-1020-azure (recovery mode) (on /dev/sda1)' --class gnu-linux --class gnu --class os $menuentry_id_option 'osprober-gnulinux-/vmlinuz-7.0.0-1020-azure-root=PARTUUID=96b537bb-1db9-4e30-9537-d39d2906171b ro recovery nomodeset dis_ucode_ldr console=tty1 console=ttyS0 earlyprintk=ttyS0 nvme_core.io_timeout=240 panic=-1-482d335d-e9cd-406c-88c5-d75bc514b4d6' {
+   		insmod part_gpt
+   		insmod ext2
+   		set root='hd0,gpt16'
+   		if [ x$feature_platform_search_hint = xy ]; then
+   		  search --no-floppy --fs-uuid --set=root --hint-bios=hd0,gpt16 --hint-efi=hd0,gpt16 --hint-baremetal=ahci0,gpt16  32760ae0-009c-48e9-af18-bc30519b0e05
+   		else
+   		  search --no-floppy --fs-uuid --set=root 32760ae0-009c-48e9-af18-bc30519b0e05
+   		fi
+   		linux /vmlinuz-7.0.0-1020-azure root=PARTUUID=96b537bb-1db9-4e30-9537-d39d2906171b ro recovery nomodeset dis_ucode_ldr console=tty1 console=ttyS0 earlyprintk=ttyS0 nvme_core.io_timeout=240 panic=-1
+   		initrd /initrd.img-7.0.0-1020-azure
+   	}
+   }
+   
+   set timeout_style=menu
+   if [ "${timeout}" = 0 ]; then
+     set timeout=10
+   fi
+   ### END /etc/grub.d/30_os-prober ###
+   
+   ### BEGIN /etc/grub.d/30_uefi-firmware ###
+   if [ "$grub_platform" = "efi" ]; then
+   	fwsetup --is-supported
+   	if [ "$?" = 0 ]; then
+   		menuentry 'UEFI Firmware Settings' $menuentry_id_option 'uefi-firmware' {
+   			fwsetup
+   		}
+   	fi
+   fi
+   ### END /etc/grub.d/30_uefi-firmware ###
+   
+   ### BEGIN /etc/grub.d/35_fwupd ###
+   ### END /etc/grub.d/35_fwupd ###
+   
+   ### BEGIN /etc/grub.d/40_custom ###
+   # This file provides an easy way to add custom menu entries.  Simply type the
+   # menu entries you want to add after this comment.  Be careful not to change
+   # the 'exec tail' line above.
+   ### END /etc/grub.d/40_custom ###
+   
+   ### BEGIN /etc/grub.d/41_custom ###
+   if [ -f  ${config_directory}/custom.cfg ]; then
+     source ${config_directory}/custom.cfg
+   elif [ -z "${config_directory}" -a -f  $prefix/custom.cfg ]; then
+     source $prefix/custom.cfg
+   fi
+   ### END /etc/grub.d/41_custom ###
++ for where in boot/grub EFI/BOOT EFI/pop
++ sudo mkdir -p /mnt/instroot/boot/efi/boot/grub
++ printf 'set root=(hd0,gpt2)\nconfigfile /boot/grub/grub.cfg\n'
++ sudo tee /mnt/instroot/boot/efi/boot/grub/grub.cfg
++ for where in boot/grub EFI/BOOT EFI/pop
++ sudo mkdir -p /mnt/instroot/boot/efi/EFI/BOOT
++ printf 'set root=(hd0,gpt2)\nconfigfile /boot/grub/grub.cfg\n'
++ sudo tee /mnt/instroot/boot/efi/EFI/BOOT/grub.cfg
++ for where in boot/grub EFI/BOOT EFI/pop
++ sudo mkdir -p /mnt/instroot/boot/efi/EFI/pop
++ printf 'set root=(hd0,gpt2)\nconfigfile /boot/grub/grub.cfg\n'
++ sudo tee /mnt/instroot/boot/efi/EFI/pop/grub.cfg
++ echo '## what the ESP now holds'
+## what the ESP now holds
++ sudo find /mnt/instroot/boot/efi -type f
++ sed 's|/mnt/instroot||'
++ sed 's/^/   /'
+   /boot/efi/EFI/pop/grubx64.efi
+   /boot/efi/EFI/pop/shimx64.efi
+   /boot/efi/EFI/pop/mmx64.efi
+   /boot/efi/EFI/pop/BOOTX64.CSV
+   /boot/efi/EFI/pop/grub.cfg
+   /boot/efi/EFI/BOOT/BOOTX64.EFI
+   /boot/efi/EFI/BOOT/fbx64.efi
+   /boot/efi/EFI/BOOT/mmx64.efi
+   /boot/efi/EFI/BOOT/grub.cfg
+   /boot/efi/boot/grub/grub.cfg
++ for d in run sys proc dev/pts dev
++ sudo umount /mnt/instroot/run
++ for d in run sys proc dev/pts dev
++ sudo umount /mnt/instroot/sys
++ for d in run sys proc dev/pts dev
++ sudo umount /mnt/instroot/proc
++ for d in run sys proc dev/pts dev
++ sudo umount /mnt/instroot/dev/pts
++ for d in run sys proc dev/pts dev
++ sudo umount /mnt/instroot/dev
++ sudo umount /mnt/instroot/boot/efi
++ sudo umount /mnt/instroot
++ sudo losetup -d /dev/loop1
++ sudo umount /mnt/ziso
++ qemu-img convert -f raw -O qcow2 work/disk.img work/disk.qcow2
++ rm -f work/disk.img
++ qemu-img info work/disk.qcow2
+image: work/disk.qcow2
+file format: qcow2
+virtual size: 25 GiB (26843545600 bytes)
+disk size: 8.38 GiB
+cluster_size: 65536
+Format specific information:
+    compat: 1.1
+    compression type: zlib
+    lazy refcounts: false
+    refcount bits: 16
+    corrupt: false
+    extended l2: false
+Child node '/file':
+    filename: work/disk.qcow2
+    protocol type: file
+    file length: 8.38 GiB (8993177600 bytes)
+    disk size: 8.38 GiB
++ ls -l work/disk.qcow2
+-rw-r--r-- 1 runner runner 8993177600 Dec 26 15:31 work/disk.qcow2
++ echo 'walk exited 0'
+walk exited 0
+++ cat work/qemu-install.pid
+cat: work/qemu-install.pid: No such file or directory
++ kill ''
++ true
++ sleep 5
++ qemu-img info work/disk.qcow2
+image: work/disk.qcow2
+file format: qcow2
+virtual size: 25 GiB (26843545600 bytes)
+disk size: 8.38 GiB
+cluster_size: 65536
+Format specific information:
+    compat: 1.1
+    compression type: zlib
+    lazy refcounts: false
+    refcount bits: 16
+    corrupt: false
+    extended l2: false
+Child node '/file':
+    filename: work/disk.qcow2
+    protocol type: file
+    file length: 8.38 GiB (8993177600 bytes)
+    disk size: 8.38 GiB
++ ls -l work/disk.qcow2
+-rw-r--r-- 1 runner runner 8993177600 Dec 26 15:31 work/disk.qcow2
