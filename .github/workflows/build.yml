@@ -1134,6 +1134,93 @@ jobs:
           sudo qemu-nbd -d /dev/nbd0 >> work/installed-status.txt 2>&1 || true
           ls -l work/installed-*.ppm work/installed-greeter.log work/installed-journal.txt >> work/installed-status.txt 2>&1 || true
 
+      # A proof that does not depend on the greeter at all, asked for after run
+      # 84's frame showed a wallpaper and nothing else: the same installed disk,
+      # booted with their own autologin for one ordinary user, so a desktop can
+      # be photographed. It is their mechanism - greetd's [initial_session] in
+      # /etc/greetd - applied to this job's copy of the disk, and every frame it
+      # publishes is labelled as autologin-for-the-photograph, not the shipped
+      # default.
+      - name: boot the same disk again with their autologin, for a photograph of the desktop
+        if: always()
+        run: |
+          set +o pipefail
+          set +e
+          set -uo pipefail
+          mkdir -p work
+          : > work/desktop-status.txt
+          if [ ! -s work/disk.qcow2 ]; then
+            echo "no installed disk to boot a second time" >> work/desktop-status.txt
+            exit 0
+          fi
+          kill "$(cat work/qemu-installed.pid)" 2>/dev/null || true
+          sleep 3
+          sudo apt-get install -y -qq qemu-utils nbd-client qemu-system-x86 ovmf python3-pil \
+            || echo "some tool did not install; the lines below will say which"
+          sudo modprobe nbd max_part=8 || true
+          sudo qemu-nbd -d /dev/nbd0 >> work/desktop-status.txt 2>&1 || true
+          sudo qemu-nbd -c /dev/nbd0 work/disk.qcow2 >> work/desktop-status.txt 2>&1 || true
+          sleep 3
+          root=""
+          for part in /dev/nbd0p1 /dev/nbd0p2 /dev/nbd0p3 /dev/nbd0p4; do
+            [ -e "$part" ] || continue
+            sudo mkdir -p /mnt/desktopdisk
+            if sudo mount "$part" /mnt/desktopdisk 2>/dev/null; then
+              if [ -d /mnt/desktopdisk/etc ]; then root="$part"; break; fi
+              sudo umount /mnt/desktopdisk || true
+            fi
+          done
+          if [ -z "$root" ]; then
+            echo "no root filesystem could be mounted to set autologin on" >> work/desktop-status.txt
+            sudo qemu-nbd -d /dev/nbd0 >> work/desktop-status.txt 2>&1 || true
+            exit 0
+          fi
+          account=$(sudo awk -F: '$3 >= 1000 && $3 < 60000 { print $1; exit }' /mnt/desktopdisk/etc/passwd)
+          echo "the account the photograph signs in as: ${account:-none}" >> work/desktop-status.txt
+          for f in /mnt/desktopdisk/etc/greetd/*.toml; do
+            echo "-- $f before this job touched it" >> work/desktop-status.txt
+            sudo cat "$f" >> work/desktop-status.txt 2>&1
+          done
+          if [ -n "$account" ]; then
+            for f in /mnt/desktopdisk/etc/greetd/*.toml; do
+              sudo python3 -c 'import re,sys; p=sys.argv[1]; t=open(p).read(); t=re.sub(r"(?ms)^\[initial_session\].*?(?=^\[|\Z)", "", t); open(p,"w").write(t)' "$f" 2>>work/desktop-status.txt
+              printf '\n[initial_session]\ncommand = "start-cosmic"\nuser = "%s"\n' "$account" | sudo tee -a "$f" >/dev/null
+              echo "-- $f as this job left it" >> work/desktop-status.txt
+              sudo cat "$f" >> work/desktop-status.txt 2>&1
+            done
+          fi
+          sudo umount /mnt/desktopdisk || true
+          sudo qemu-nbd -d /dev/nbd0 >> work/desktop-status.txt 2>&1 || true
+          code=$(ls /usr/share/OVMF/OVMF_CODE_4M.fd 2>/dev/null || ls /usr/share/OVMF/OVMF_CODE.fd)
+          cp "$(ls /usr/share/OVMF/OVMF_VARS_4M.fd 2>/dev/null || ls /usr/share/OVMF/OVMF_VARS.fd)" work/OVMF_VARS_DESKTOP.fd
+          boot_cmd="qemu-system-x86_64 -machine q35 -accel tcg -cpu max -smp 2 -m 4096 \
+            -display none -device qemu-xhci,id=xhci -device usb-tablet,bus=xhci.0 \
+            -vga none -device virtio-gpu-pci \
+            -drive if=pflash,format=raw,readonly=on,file=$code \
+            -drive if=pflash,format=raw,file=work/OVMF_VARS_DESKTOP.fd \
+            -drive file=work/disk.qcow2,if=none,id=disk0,format=qcow2 -device virtio-blk-pci,drive=disk0 \
+            -boot order=c \
+            -qmp unix:work/qmp-desktop.sock,server=on,wait=off -serial file:work/serial-desktop.log -pidfile work/qemu-desktop.pid"
+          printf '%s\n' "$boot_cmd" | tr -s ' ' > work/desktop-line.txt
+          sh -c "$boot_cmd" > work/qemu-desktop.log 2>&1 &
+          sleep 5
+          if [ ! -s work/qemu-desktop.pid ] || ! kill -0 "$(cat work/qemu-desktop.pid)" 2>/dev/null; then
+            echo "qemu exited before the autologin boot started:" >> work/desktop-status.txt
+            cat work/qemu-desktop.log >> work/desktop-status.txt
+            exit 0
+          fi
+          # Sixteen frames, fifteen seconds apart, from the moment the machine is
+          # up: four minutes of a desktop that takes about a minute to appear.
+          for i in $(seq 1 16); do
+            flock -w 60 work/qmp.lock python3 zient/ci/screendump.py --socket work/qmp-desktop.sock --out "work/desktop-${i}.ppm" || true
+            printf 'desktop +%ss: %s\n' "$((i * 15))" "$(python3 zient/ci/frame_is_desktop.py "work/desktop-${i}.ppm" 2>/dev/null || echo 'no frame')" >> work/desktop-status.txt
+            sleep 15
+          done
+          kill "$(cat work/qemu-desktop.pid)" 2>/dev/null || true
+          sleep 3
+          echo "-- the last twenty lines the machine printed --" >> work/desktop-status.txt
+          tail -20 work/serial-desktop.log >> work/desktop-status.txt 2>&1 || true
+
       - name: publish the installed system's evidence
         if: always()
         run: |
@@ -1163,6 +1250,29 @@ jobs:
             python3 -c 'import sys; from PIL import Image; Image.open(sys.argv[1]).save(sys.argv[2])' "$ppm" "$out" 2>>installed/convert-errors.txt && converted=$((converted + 1))
           done
           echo "converted here: $converted" >> installed/convert-errors.txt
+          # The autologin photograph, in its own directory with its own label, so
+          # nothing it shows can be mistaken for the shipped default.
+          mkdir -p desktop
+          cp "$GITHUB_WORKSPACE/work/desktop-status.txt" desktop/ 2>/dev/null || true
+          cp "$GITHUB_WORKSPACE/work/desktop-line.txt" desktop/ 2>/dev/null || true
+          cp "$GITHUB_WORKSPACE/work/serial-desktop.log" desktop/ 2>/dev/null || true
+          for ppm in "$GITHUB_WORKSPACE"/work/desktop-[0-9]*.ppm; do
+            [ -s "$ppm" ] || continue
+            out="desktop/$(basename "${ppm%.ppm}").png"
+            python3 -c 'import sys; from PIL import Image; Image.open(sys.argv[1]).save(sys.argv[2])' "$ppm" "$out" 2>>desktop/convert-errors.txt || true
+          done
+          {
+            echo 'These frames come from the same installed disk as installed/, booted a second'
+            echo 'time with greetd own autologin ([initial_session] in /etc/greetd) set to one'
+            echo 'ordinary user, so that a desktop could be photographed without waiting for'
+            echo 'the login screen.'
+            echo
+            echo 'This is autologin for the photograph. It is not the shipped default: the'
+            echo 'medium this disk was built from signs in at the login screen, not'
+            echo 'automatically. The change was made to this job copy of the disk and to'
+            echo 'nothing else.'
+          } > desktop/README.txt
+          printf 'run %s\ncommit %s\n' "${{ github.run_number }}" "$GITHUB_SHA" > desktop/run.txt
           printf 'run %s\ncommit %s\n' "${{ github.run_number }}" "$GITHUB_SHA" > installed/run.txt
           git add -A
           git -c user.name=zient-ci -c user.email=ci@zient commit -q -m "installed system, run ${{ github.run_number }}" || true
