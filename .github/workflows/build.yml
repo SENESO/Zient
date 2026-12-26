@@ -16,6 +16,15 @@ on:
 permissions:
   contents: write
 
+# One build at a time. Runs 68 and 69 were in flight together and overwrote each
+# other's branch, and 88, 89, 90, 91 and 92 did it again today: the branch only
+# ever holds the last publisher, so a frame can be read as belonging to a run it
+# never came from. A new push waits for the one already running instead of
+# racing it; if two arrive while one runs, only the newest is kept.
+concurrency:
+  group: build-${{ github.workflow }}
+  cancel-in-progress: false
+
 jobs:
   iso:
     runs-on: ubuntu-24.04
