@@ -29,620 +29,620 @@ warning: workspace (manifest) generated 1 warning
     Updating git repository `https://github.com/pop-os/smithay-clipboard`
     Updating git repository `https://github.com/wash2/accesskit`
  Downloading crates ...
-  Downloaded ouroboros v0.18.5
-  Downloaded option-ext v0.2.0
   Downloaded owned_ttf_parser v0.25.1
   Downloaded palette_math v0.7.7
-  Downloaded percent-encoding v2.3.2
+  Downloaded ouroboros v0.18.5
+  Downloaded option-ext v0.2.0
   Downloaded ordered-stream v0.2.0
-  Downloaded pastey v0.1.1
-  Downloaded shlex v2.0.1
-  Downloaded potential_utf v0.1.6
-  Downloaded pico-args v0.5.0
-  Downloaded parking v2.2.1
-  Downloaded phf_shared v0.13.1
+  Downloaded palette_derive v0.7.7
   Downloaded ab_glyph v0.2.32
   Downloaded ordered-float v5.5.1
-  Downloaded phf v0.13.1
-  Downloaded powerfmt v0.2.1
+  Downloaded proc-macro-crate v3.5.0
   Downloaded proc-macro-error-attr3 v3.1.1
   Downloaded ouroboros_macro v0.18.5
-  Downloaded pam-client2 v0.5.6
-  Downloaded pam-sys2 v1.0.2
-  Downloaded parking_lot_core v0.9.12
-  Downloaded pin-project-lite v0.2.18
-  Downloaded pkg-config v0.3.34
-  Downloaded ppv-lite86 v0.2.21
-  Downloaded profiling-procmacros v1.0.18
-  Downloaded rtoolbox v0.0.6
-  Downloaded scopeguard v1.2.0
   Downloaded owo-colors v4.4.0
-  Downloaded quick-error v2.0.1
+  Downloaded pkg-config v0.3.34
+  Downloaded proc-macro-error3 v3.1.1
+  Downloaded serde-xml-rs v0.6.0
+  Downloaded sha2 v0.11.1
+  Downloaded pam-client2 v0.5.6
+  Downloaded ppv-lite86 v0.2.21
+  Downloaded sctk-adwaita v0.11.1
+  Downloaded piper v0.2.5
+  Downloaded proc-macro2-diagnostics v0.10.1
+  Downloaded phf_shared v0.13.1
+  Downloaded pin-project-lite v0.2.18
+  Downloaded palette v0.7.7
+  Downloaded proc-macro2 v1.0.107
+  Downloaded scoped-tls v1.0.1
+  Downloaded procfs v0.18.0
+  Downloaded parking v2.2.1
+  Downloaded png v0.17.16
+  Downloaded png v0.18.1
+  Downloaded polling v3.11.0
+  Downloaded schemars v0.9.0
+  Downloaded profiling v1.0.18
   Downloaded rand_chacha v0.3.1
   Downloaded rustc-hash v2.1.3
-  Downloaded scoped-tls v1.0.1
-  Downloaded palette_derive v0.7.7
-  Downloaded paste v1.0.15
-  Downloaded piper v0.2.5
-  Downloaded proc-macro-crate v3.5.0
-  Downloaded proc-macro2-diagnostics v0.10.1
-  Downloaded same-file v1.0.6
-  Downloaded bit-set v0.8.0
-  Downloaded ref-cast v1.0.27
-  Downloaded rust-embed-impl v8.14.0
-  Downloaded renderdoc-sys v1.1.0
-  Downloaded btoi v0.5.0
-  Downloaded byteorder-lite v0.1.0
-  Downloaded serde_repr v0.1.21
-  Downloaded serde_spanned v1.1.3
-  Downloaded profiling v1.0.18
-  Downloaded pwd v1.4.0
+  Downloaded phf v0.13.1
   Downloaded ref-cast-impl v1.0.27
-  Downloaded parking_lot v0.12.5
-  Downloaded presser v0.3.1
-  Downloaded quote v1.0.47
-  Downloaded sharded-slab v0.1.7
-  Downloaded rand_core v0.6.4
+  Downloaded parking_lot_core v0.9.12
+  Downloaded quick-error v2.0.1
   Downloaded ravif v0.13.0
-  Downloaded rpassword v7.5.4
-  Downloaded rust-embed-utils v8.14.0
-  Downloaded rustc-hash v1.1.0
-  Downloaded rustversion v1.0.23
-  Downloaded serde-xml-rs v0.6.0
-  Downloaded rand_core v0.10.1
-  Downloaded raw-window-handle v0.6.2
-  Downloaded rgb v0.8.53
-  Downloaded atspi-proxies v0.13.0
-  Downloaded cfg-if v1.0.5
-  Downloaded dav1d-sys v0.8.3
-  Downloaded proc-macro-error3 v3.1.1
-  Downloaded serde_with_macros v3.25.0
-  Downloaded by_address v1.2.1
-  Downloaded color_quant v1.1.0
-  Downloaded dyn-clone v1.0.20
-  Downloaded polling v3.11.0
-  Downloaded rustc-demangle v0.1.28
   Downloaded self_cell v1.3.0
-  Downloaded sha2 v0.11.1
-  Downloaded byte-slice-cast v1.2.3
-  Downloaded calloop-wayland-source v0.4.1
-  Downloaded io-lifetimes v1.0.11
-  Downloaded roxmltree v0.20.0
-  Downloaded roxmltree v0.21.2
-  Downloaded serde_core v1.0.229
-  Downloaded bitflags v1.3.2
-  Downloaded blocking v1.7.0
-  Downloaded bytemuck_derive v1.12.1
-  Downloaded cfg_aliases v0.2.2
-  Downloaded core_maths v0.1.1
-  Downloaded cpufeatures v0.3.1
-  Downloaded image-webp v0.2.4
-  Downloaded indexmap v1.9.3
-  Downloaded input v0.10.0
-  Downloaded lebe v0.5.3
-  Downloaded libudev-sys v0.1.4
-  Downloaded linebender_resource_handle v0.1.1
-  Downloaded lyon_algorithms v1.0.22
-  Downloaded png v0.17.16
-  Downloaded proc-macro2 v1.0.107
-  Downloaded rangemap v1.9.0
-  Downloaded rayon-core v1.13.0
-  Downloaded resvg v0.45.1
-  Downloaded sctk-adwaita v0.11.1
-  Downloaded serde_derive v1.0.229
-  Downloaded procfs v0.18.0
-  Downloaded rand v0.8.8
-  Downloaded schemars v1.2.3
-  Downloaded bit_field v0.10.4
-  Downloaded clap_lex v1.1.2
-  Downloaded cursor-icon v1.2.0
-  Downloaded dirs v7.0.0
-  Downloaded document-features v0.2.12
-  Downloaded equator-macro v0.4.2
-  Downloaded derive_utils v0.16.0
-  Downloaded dirs-sys v0.5.0
-  Downloaded equator v0.4.2
-  Downloaded errno v0.3.15
-  Downloaded matchers v0.2.0
-  Downloaded procfs-core v0.18.0
-  Downloaded schemars v0.9.0
+  Downloaded serde_spanned v1.1.3
+  Downloaded serde_repr v0.1.21
+  Downloaded serde_with_macros v3.25.0
+  Downloaded raw-window-handle v0.6.2
   Downloaded serde v1.0.229
+  Downloaded darling_macro v0.24.1
+  Downloaded cursor-icon v1.2.0
+  Downloaded drm-fourcc v2.2.0
+  Downloaded percent-encoding v2.3.2
+  Downloaded potential_utf v0.1.6
+  Downloaded powerfmt v0.2.1
+  Downloaded rustversion v1.0.23
+  Downloaded same-file v1.0.6
+  Downloaded sharded-slab v0.1.7
+  Downloaded dirs v7.0.0
+  Downloaded shlex v2.0.1
+  Downloaded av-data v0.4.4
+  Downloaded bitreader v0.3.11
+  Downloaded by_address v1.2.1
+  Downloaded atspi-proxies v0.13.0
+  Downloaded autocfg v1.5.1
+  Downloaded avif-serialize v0.8.9
+  Downloaded bit_field v0.10.4
+  Downloaded derive_utils v0.16.0
+  Downloaded pastey v0.1.1
+  Downloaded procfs-core v0.18.0
+  Downloaded renderdoc-sys v1.1.0
+  Downloaded rgb v0.8.53
+  Downloaded av1-grain v0.2.5
+  Downloaded auto_enums v0.8.11
+  Downloaded bit-vec v0.8.0
+  Downloaded cfg-if v1.0.5
+  Downloaded blocking v1.7.0
+  Downloaded btoi v0.5.0
+  Downloaded built v0.8.1
+  Downloaded byte-slice-cast v1.2.3
+  Downloaded byteorder v1.5.0
+  Downloaded dirs-sys v0.5.0
+  Downloaded pam-sys2 v1.0.2
+  Downloaded calloop-wayland-source v0.4.1
+  Downloaded color-spantrace v0.3.0
+  Downloaded rtoolbox v0.0.6
+  Downloaded rust-embed-impl v8.14.0
+  Downloaded rust-embed-utils v8.14.0
+  Downloaded pwd v1.4.0
+  Downloaded bitflags v2.13.2
+  Downloaded core_maths v0.1.1
   Downloaded crypto-common v0.2.2
-  Downloaded darling_macro v0.21.3
-  Downloaded derive_builder_macro v0.20.2
-  Downloaded dlib v0.5.3
-  Downloaded endi v1.1.1
+  Downloaded dtor v0.8.1
+  Downloaded paste v1.0.15
+  Downloaded pico-args v0.5.0
+  Downloaded quote v1.0.47
+  Downloaded ref-cast v1.0.27
+  Downloaded rustc-hash v1.1.0
+  Downloaded bs58 v0.5.1
+  Downloaded bytes v1.12.2
+  Downloaded clap_lex v1.1.2
+  Downloaded profiling-procmacros v1.0.18
+  Downloaded scopeguard v1.2.0
+  Downloaded color_quant v1.1.0
+  Downloaded enumflags2 v0.7.12
   Downloaded jiff-icu v0.2.4
-  Downloaded lyon v1.0.19
-  Downloaded maybe-rayon v0.1.1
+  Downloaded rand_core v0.10.1
+  Downloaded presser v0.3.1
+  Downloaded rpassword v7.5.4
+  Downloaded backtrace v0.3.77
+  Downloaded cfg_aliases v0.2.2
+  Downloaded document-features v0.2.12
+  Downloaded rustc-demangle v0.1.28
+  Downloaded equator v0.4.2
+  Downloaded multiversion-macros v0.8.1
   Downloaded unicode-vo v0.1.0
   Downloaded block-buffer v0.12.1
-  Downloaded drm-fourcc v2.2.0
-  Downloaded enumflags2_derive v0.7.12
-  Downloaded utf8_iter v1.1.0
-  Downloaded darling_macro v0.24.1
-  Downloaded drm-sys v0.6.1
-  Downloaded equivalent v1.0.3
+  Downloaded dav1d v0.11.1
+  Downloaded derive_builder v0.20.2
+  Downloaded dlib v0.5.3
+  Downloaded utf_types v1.0.0
+  Downloaded rand_core v0.6.4
+  Downloaded mutate_once v0.1.2
+  Downloaded wayland-cursor v0.31.14
+  Downloaded dav1d-sys v0.8.3
+  Downloaded derive_builder_macro v0.20.2
+  Downloaded endi v1.1.1
+  Downloaded inotify v0.11.5
+  Downloaded litrs v1.0.1
+  Downloaded mime v0.3.18
+  Downloaded noop_proc_macro v0.3.0
+  Downloaded unic-langid v0.9.6
+  Downloaded wayland-csd-frame v0.3.0
+  Downloaded y4m v0.8.0
+  Downloaded rangemap v1.9.0
+  Downloaded basic-toml v0.1.10
+  Downloaded bit-set v0.8.0
+  Downloaded byteorder-lite v0.1.0
+  Downloaded darling_macro v0.21.3
+  Downloaded data-url v0.3.2
   Downloaded downcast-rs v1.2.1
   Downloaded drm-ffi v0.7.1
-  Downloaded dtor v0.8.1
-  Downloaded dav1d v0.11.1
-  Downloaded displaydoc v0.2.7
+  Downloaded dyn-clone v1.0.20
   Downloaded either v1.19.0
-  Downloaded xcursor v0.3.11
-  Downloaded png v0.18.1
-  Downloaded basic-toml v0.1.10
-  Downloaded bit-vec v0.8.0
-  Downloaded bitreader v0.3.11
-  Downloaded bytemuck v1.25.2
-  Downloaded byteorder v1.5.0
-  Downloaded cfg-expr v0.20.11
-  Downloaded color-spantrace v0.3.0
-  Downloaded concurrent-queue v2.5.0
-  Downloaded configparser v3.3.0
-  Downloaded crossbeam-deque v0.8.8
-  Downloaded crossbeam-utils v0.8.23
-  Downloaded ctor v0.10.1
-  Downloaded darling_macro v0.20.11
-  Downloaded data-url v0.3.2
-  Downloaded deranged v0.5.9
-  Downloaded derive_builder_core v0.20.2
-  Downloaded derive_setters v0.1.9
-  Downloaded digest v0.11.3
-  Downloaded enumflags2 v0.7.12
-  Downloaded error_set_impl v0.9.2
-  Downloaded etagere v0.2.15
-  Downloaded chacha20 v0.10.2
-  Downloaded derive_builder v0.20.2
-  Downloaded ixdtf v0.6.7
-  Downloaded memmap2 v0.8.0
-  Downloaded zbus-lockstep v0.5.2
+  Downloaded enumflags2_derive v0.7.12
+  Downloaded khronos-egl v6.0.0
+  Downloaded litemap v0.8.3
   Downloaded zbus-lockstep-macros v0.5.2
-  Downloaded rand v0.10.4
-  Downloaded siphasher v1.0.4
-  Downloaded type-map v0.5.1
-  Downloaded typeid v1.0.3
-  Downloaded async-fn-stream v0.3.2
-  Downloaded backtrace v0.3.77
+  Downloaded parking_lot v0.12.5
+  Downloaded roxmltree v0.20.0
+  Downloaded serde_json v1.0.154
+  Downloaded svg_fmt v0.4.5
   Downloaded base64 v0.22.1
   Downloaded base64 v0.23.1
-  Downloaded bitflags v2.13.2
-  Downloaded bitstream-io v4.10.0
-  Downloaded block2 v0.6.2
-  Downloaded borsh v1.8.1
-  Downloaded bs58 v0.5.1
-  Downloaded built v0.8.1
-  Downloaded bumpalo v3.20.4
-  Downloaded bytes v1.12.2
-  Downloaded calendrical_calculations v0.2.4
+  Downloaded bytemuck v1.25.2
+  Downloaded bytemuck_derive v1.12.1
   Downloaded calloop v0.14.5
-  Downloaded codespan-reporting v0.12.0
+  Downloaded concurrent-queue v2.5.0
+  Downloaded darling_macro v0.20.11
+  Downloaded digest v0.11.3
+  Downloaded image-extras v0.1.1
+  Downloaded indexmap v1.9.3
+  Downloaded udev v0.9.3
+  Downloaded wayland-protocols-wlr v0.3.12
+  Downloaded wayland-sys v0.31.11
+  Downloaded zerofrom-derive v0.1.8
+  Downloaded resvg v0.45.1
+  Downloaded schemars v1.2.3
+  Downloaded serde_core v1.0.229
+  Downloaded serde_derive v1.0.229
+  Downloaded temp-dir v0.1.16
+  Downloaded cpufeatures v0.3.1
+  Downloaded ctor v0.10.1
+  Downloaded deranged v0.5.9
+  Downloaded jxl_simd v0.8.0
+  Downloaded jxl_transforms v0.8.0
+  Downloaded kamadak-exif v0.6.2
+  Downloaded num-integer v0.1.47
+  Downloaded v_frame v0.3.9
+  Downloaded wayland-scanner v0.31.11
+  Downloaded zmij v1.0.23
+  Downloaded rand v0.8.8
+  Downloaded rayon-core v1.13.0
+  Downloaded roxmltree v0.21.2
+  Downloaded strict-num v0.1.1
+  Downloaded toml_datetime v1.1.3+spec-1.1.0
+  Downloaded array-init v2.1.0
+  Downloaded chacha20 v0.10.2
+  Downloaded derive_setters v0.1.9
+  Downloaded displaydoc v0.2.7
+  Downloaded drm-sys v0.6.1
+  Downloaded indexmap v2.14.2
+  Downloaded keyboard-types v0.8.3
+  Downloaded unic-langid-impl v0.9.6
+  Downloaded uuid v1.29.3
+  Downloaded zbus_names v4.3.5
+  Downloaded zerovec-derive v0.11.7
+  Downloaded rand v0.10.4
+  Downloaded as-slice v0.2.1
+  Downloaded bitflags v1.3.2
+  Downloaded configparser v3.3.0
   Downloaded const-oid v0.10.3
-  Downloaded crc32fast v1.5.6
-  Downloaded crossbeam-epoch v0.9.21
+  Downloaded crossbeam-utils v0.8.23
   Downloaded darling v0.20.11
   Downloaded darling v0.21.3
-  Downloaded darling v0.24.1
-  Downloaded darling_core v0.20.11
-  Downloaded darling_core v0.21.3
-  Downloaded darling_core v0.24.1
+  Downloaded equator-macro v0.4.2
+  Downloaded equivalent v1.0.3
+  Downloaded fnv v1.0.7
+  Downloaded miette v7.6.0
+  Downloaded yansi v1.0.1
+  Downloaded spirv v0.3.0+sdk-1.3.268.0
+  Downloaded thiserror v1.0.69
+  Downloaded tinystr v0.8.5
+  Downloaded tokio-stream v0.1.19
+  Downloaded toml v0.5.11
+  Downloaded toml v1.2.2+spec-1.1.0
+  Downloaded typeid v1.0.3
+  Downloaded aliasable v0.1.3
+  Downloaded as-raw-xcb-connection v1.0.1
+  Downloaded block2 v0.6.2
+  Downloaded calendrical_calculations v0.2.4
+  Downloaded cfg-expr v0.20.11
+  Downloaded codespan-reporting v0.12.0
+  Downloaded derive_builder_core v0.20.2
   Downloaded dispatch2 v0.3.1
+  Downloaded fluent-syntax v0.12.0
+  Downloaded kdl v6.7.1
+  Downloaded linebender_resource_handle v0.1.1
+  Downloaded memchr v2.8.3
+  Downloaded wayland-server v0.31.14
+  Downloaded web-time v1.1.0
+  Downloaded x11-dl v2.21.0
+  Downloaded rayon v1.12.0
+  Downloaded regex v1.13.2
+  Downloaded strsim v0.11.1
+  Downloaded tempfile v3.27.0
+  Downloaded termcolor v1.4.1
+  Downloaded arrayref v0.3.9
+  Downloaded arrayvec v0.7.8
+  Downloaded bitstream-io v4.10.0
+  Downloaded borsh v1.8.1
+  Downloaded crc32fast v1.5.6
+  Downloaded crossbeam-deque v0.8.8
+  Downloaded crossbeam-epoch v0.9.21
+  Downloaded darling v0.24.1
+  Downloaded darling_core v0.24.1
   Downloaded drm v0.11.1
-  Downloaded error_set v0.9.2
-  Downloaded euclid v0.22.14
-  Downloaded event-listener-strategy v0.5.4
-  Downloaded jxl_transforms v0.8.0
+  Downloaded find-msvc-tools v0.1.15
+  Downloaded foldhash v0.1.5
+  Downloaded font-types v0.11.3
+  Downloaded gpu-descriptor v0.3.2
+  Downloaded icu_decimal v2.4.0
+  Downloaded jiff-static v0.2.46
+  Downloaded zbus_systemd v0.26201.0
+  Downloaded darling_core v0.20.11
+  Downloaded icu_decimal_data v2.4.0
+  Downloaded icu_properties v2.4.0
+  Downloaded typenum v1.20.1
+  Downloaded zerotrie v0.2.5
+  Downloaded ron v0.12.3
+  Downloaded bumpalo v3.20.4
+  Downloaded darling_core v0.21.3
+  Downloaded foldhash v0.2.0
+  Downloaded icu_time v2.4.0
+  Downloaded icu_time_data v2.4.0
+  Downloaded idna v1.1.0
   Downloaded lilt v0.8.2
-  Downloaded lru v0.16.4
-  Downloaded lyon_path v1.0.19
-  Downloaded num-integer v0.1.47
-  Downloaded num-rational v0.4.2
-  Downloaded utf_types v1.0.0
-  Downloaded v_frame v0.3.9
-  Downloaded vergen v8.3.2
-  Downloaded zerofrom v0.1.8
-  Downloaded signal-hook-registry v1.4.8
-  Downloaded simd-adler32 v0.3.10
-  Downloaded simd_helpers v0.1.1
-  Downloaded simplecss v0.2.2
-  Downloaded synstructure v0.14.0
-  Downloaded sys-locale v0.3.2
-  Downloaded time-core v0.1.9
-  Downloaded tiny-skia-path v0.11.4
-  Downloaded tracing-error v0.2.1
-  Downloaded tracing-journald v0.3.2
-  Downloaded tracing-log v0.2.0
-  Downloaded async-channel v2.5.0
-  Downloaded async-executor v1.14.1
-  Downloaded autocfg v1.5.1
+  Downloaded no_std_io2 v0.9.4
+  Downloaded utf8_iter v1.1.0
+  Downloaded version_check v0.9.5
+  Downloaded serde_with v3.25.0
+  Downloaded ahash v0.8.13
   Downloaded cc v1.11.3
+  Downloaded gettext-rs v0.8.0
+  Downloaded gpu-allocator v0.28.0
+  Downloaded icu_locale_fallback_data v2.4.0
+  Downloaded version-compare v0.2.1
   Downloaded css-color v0.2.8
+  Downloaded gif v0.13.3
+  Downloaded icu_locale_fallback v2.4.0
+  Downloaded nom v8.0.0
+  Downloaded flate2 v1.1.11
+  Downloaded jxl_macros v0.8.0
+  Downloaded intl_pluralrules v7.0.2
+  Downloaded wayland-protocols-misc v0.3.12
+  Downloaded greetd_ipc v0.10.3
+  Downloaded walkdir v2.5.1
+  Downloaded wasm-bindgen-macro v0.2.130
+  Downloaded wasm-bindgen-shared v0.2.130
+  Downloaded xmlwriter v0.1.0
+  Downloaded rustybuzz v0.20.1
+  Downloaded fixed_decimal v0.7.3
+  Downloaded notify-types v2.3.1
+  Downloaded wayland-protocols-experimental v20250721.0.1
+  Downloaded time-core v0.1.9
+  Downloaded event-listener-strategy v0.5.4
+  Downloaded glow v0.16.0
+  Downloaded ashpd v0.14.3
+  Downloaded thread_local v1.1.10
+  Downloaded aho-corasick v1.1.5
+  Downloaded zbus_macros v5.19.0
+  Downloaded loop9 v0.1.5
+  Downloaded svgtypes v0.15.3
+  Downloaded lock_api v0.4.14
+  Downloaded tiny-xlib v0.2.5
+  Downloaded errno v0.3.15
+  Downloaded tiny-skia-path v0.11.4
+  Downloaded lru v0.16.4
+  Downloaded lyon v1.0.19
+  Downloaded simd_helpers v0.1.1
+  Downloaded time-macros v0.2.32
+  Downloaded hashbrown v0.12.3
+  Downloaded icu_casemap v2.4.0
+  Downloaded wayland-backend v0.3.17
+  Downloaded wayland-client v0.31.15
+  Downloaded tiny-skia-path v0.12.0
+  Downloaded error_set_impl v0.9.2
+  Downloaded chrono v0.4.45
+  Downloaded wasm-bindgen v0.2.130
+  Downloaded futures-task v0.3.34
+  Downloaded utf16_iter v1.1.0
+  Downloaded new_debug_unreachable v1.0.6
+  Downloaded icu_provider v2.4.0
+  Downloaded gpu-descriptor-types v0.2.0
+  Downloaded icu_collections v2.4.0
+  Downloaded locale_config v0.3.0
+  Downloaded quick-xml v0.41.0
+  Downloaded futures-io v0.3.34
+  Downloaded half v2.7.1
+  Downloaded jxl-image-rs-integration v0.8.0
+  Downloaded lazy_static v1.5.1
+  Downloaded zvariant_derive v5.15.1
+  Downloaded unicase v2.10.0
+  Downloaded float-cmp v0.9.0
+  Downloaded xkbcommon-dl v0.4.2
+  Downloaded float_next_after v1.0.0
+  Downloaded futures-macro v0.3.34
+  Downloaded futures-sink v0.3.34
+  Downloaded hexf-parse v0.2.1
+  Downloaded inotify-sys v0.1.8
+  Downloaded multiversion v0.8.1
+  Downloaded yoke-derive v0.8.4
+  Downloaded simd-adler32 v0.3.10
+  Downloaded thiserror v2.0.21
+  Downloaded gethostname v1.1.0
+  Downloaded guillotiere v0.6.2
+  Downloaded intl-memoizer v0.5.3
+  Downloaded itoa v1.0.19
+  Downloaded jobserver v0.1.35
+  Downloaded lebe v0.5.3
+  Downloaded lyon_path v1.0.19
+  Downloaded mime_guess v2.0.5
+  Downloaded vergen v8.3.2
+  Downloaded xcursor v0.3.11
+  Downloaded xdg v3.0.0
+  Downloaded yazi v0.2.2
+  Downloaded yoke v0.8.4
+  Downloaded zbus-lockstep v0.5.2
+  Downloaded zerovec v0.11.9
+  Downloaded zvariant_utils v4.2.0
+  Downloaded signal-hook-registry v1.4.8
+  Downloaded simplecss v0.2.2
+  Downloaded siphasher v1.0.4
+  Downloaded stable_deref_trait v1.2.1
+  Downloaded target-features v0.1.6
+  Downloaded target-lexicon v0.13.5
+  Downloaded thiserror-impl v1.0.69
+  Downloaded thiserror-impl v2.0.21
+  Downloaded aligned v0.4.3
+  Downloaded async-channel v2.5.0
+  Downloaded error_set v0.9.2
+  Downloaded fluent v0.17.0
+  Downloaded futures-lite v2.6.1
+  Downloaded getrandom v0.2.17
+  Downloaded getrandom v0.4.3
+  Downloaded hex v0.4.3
+  Downloaded hex_color v3.0.0
+  Downloaded icu_calendar_data v2.4.0
+  Downloaded icu_list v2.4.0
+  Downloaded idna_adapter v1.2.2
+  Downloaded ixdtf v0.6.7
+  Downloaded libudev-sys v0.1.4
+  Downloaded log v0.4.35
+  Downloaded lyon_geom v1.0.20
+  Downloaded notify v8.2.2
+  Downloaded num-conv v0.2.2
+  Downloaded num-derive v0.4.2
+  Downloaded objc2-core-foundation v0.3.2
+  Downloaded unicode-bidi v0.3.18
+  Downloaded wayland-protocols v0.32.13
+  Downloaded x11rb v0.13.2
+  Downloaded xkb-data v0.2.2
+  Downloaded xkbcommon v0.8.0
+  Downloaded xkbcommon v0.9.0
+  Downloaded xml-rs v0.8.29
+  Downloaded zbus_utils v6.1.0
+  Downloaded zcheapstr v1.4.0
+  Downloaded zeno v0.3.3
+  Downloaded zerofrom v0.1.8
+  Downloaded zlib-rs v0.6.9
+  Downloaded zune-core v0.4.12
+  Downloaded zune-core v0.5.3
+  Downloaded zune-inflate v0.2.54
+  Downloaded zune-jpeg v0.5.15
+  Downloaded static_assertions v1.1.0
+  Downloaded tokio-macros v2.7.2
+  Downloaded type-map v0.5.1
+  Downloaded async-broadcast v0.7.2
+  Downloaded async-process v2.5.0
+  Downloaded etagere v0.2.15
   Downloaded event-listener v5.4.2
   Downloaded eyre v0.6.14
   Downloaded fallible_collections v0.4.9
   Downloaded fastrand v2.5.0
-  Downloaded form_urlencoded v1.2.3
-  Downloaded futures-core v0.3.34
-  Downloaded futures-io v0.3.34
-  Downloaded futures-macro v0.3.34
-  Downloaded futures-sink v0.3.34
-  Downloaded icu_list v2.4.0
-  Downloaded icu_list_data v2.4.0
-  Downloaded icu_locale v2.4.0
-  Downloaded idna v1.1.0
-  Downloaded intl-memoizer v0.5.3
-  Downloaded intl_pluralrules v7.0.2
-  Downloaded itoa v1.0.19
-  Downloaded kamadak-exif v0.6.2
-  Downloaded lyon_geom v1.0.20
-  Downloaded num-derive v0.4.2
-  Downloaded num-traits v0.2.19
-  Downloaded uuid v1.29.3
-  Downloaded wayland-server v0.31.14
-  Downloaded xml-rs v0.8.29
-  Downloaded zune-inflate v0.2.54
-  Downloaded regex v1.13.2
-  Downloaded ron v0.12.3
-  Downloaded serde_json v1.0.154
-  Downloaded time-macros v0.2.32
-  Downloaded auto_enums v0.8.11
-  Downloaded font-types v0.11.3
+  Downloaded fdeflate v0.3.7
+  Downloaded fluent-bundle v0.16.0
   Downloaded font-types v0.12.7
   Downloaded fontconfig-parser v0.5.8
-  Downloaded freedesktop-desktop-entry v0.8.4
-  Downloaded futures-channel v0.3.34
-  Downloaded futures-executor v0.3.34
-  Downloaded futures-lite v2.6.1
-  Downloaded icu_decimal v2.4.0
-  Downloaded icu_decimal_data v2.4.0
+  Downloaded hashbrown v0.13.2
+  Downloaded hybrid-array v0.4.15
+  Downloaded icu_normalizer_data v2.4.0
+  Downloaded imgref v1.12.3
+  Downloaded jiff-static v1.0.3
   Downloaded libloading v0.8.9
-  Downloaded memchr v2.8.3
-  Downloaded num-conv v0.2.2
+  Downloaded memmap2 v0.9.12
+  Downloaded mio v1.2.5
+  Downloaded mp4parse v0.17.0
+  Downloaded nu-ansi-term v0.50.3
   Downloaded num_threads v0.1.8
   Downloaded unicode-linebreak v0.1.5
-  Downloaded whitespace-conf v1.0.0
-  Downloaded write16 v1.0.0
-  Downloaded xkeysym v0.2.1
-  Downloaded y4m v0.8.0
-  Downloaded zvariant_derive v5.15.1
-  Downloaded rayon v1.12.0
-  Downloaded fontdb v0.23.0
-  Downloaded futures v0.3.34
-  Downloaded litemap v0.8.3
-  Downloaded locale_config v0.3.0
-  Downloaded log v0.4.35
-  Downloaded unicode-script v0.5.9
-  Downloaded wayland-client v0.31.15
-  Downloaded zune-core v0.4.12
-  Downloaded zvariant_utils v4.2.0
-  Downloaded palette v0.7.7
-  Downloaded serde_with v3.25.0
-  Downloaded float-cmp v0.10.0
-  Downloaded float_next_after v1.0.0
-  Downloaded heck v0.4.1
-  Downloaded litrs v1.0.1
-  Downloaded lock_api v0.4.14
-  Downloaded wayland-protocols-wlr v0.3.12
-  Downloaded yoke v0.8.4
-  Downloaded zmij v1.0.23
-  Downloaded smol_str v0.3.7
-  Downloaded stable_deref_trait v1.2.1
-  Downloaded fdeflate v0.3.7
-  Downloaded find-crate v0.6.3
-  Downloaded futures-task v0.3.34
-  Downloaded gpu-descriptor v0.3.2
-  Downloaded icu_locale_core v2.4.0
-  Downloaded unicode-properties v0.1.5
-  Downloaded wayland-scanner v0.31.11
-  Downloaded zune-core v0.5.3
-  Downloaded wgpu v28.0.0
-  Downloaded zerotrie v0.2.5
-  Downloaded zerovec-derive v0.11.7
-  Downloaded atspi-common v0.13.0
-  Downloaded slab v0.4.12
-  Downloaded static_assertions v1.1.0
-  Downloaded chrono v0.4.45
-  Downloaded fluent-langneg v0.13.1
-  Downloaded foldhash v0.1.5
-  Downloaded zerocopy-derive v0.8.64
-  Downloaded fluent v0.17.0
-  Downloaded hex v0.4.3
-  Downloaded spirv v0.3.0+sdk-1.3.268.0
-  Downloaded gethostname v1.1.0
-  Downloaded heck v0.5.0
-  Downloaded fnv v1.0.7
-  Downloaded gpu-descriptor-types v0.2.0
-  Downloaded hexf-parse v0.2.1
-  Downloaded loop9 v0.1.5
-  Downloaded version-compare v0.2.1
-  Downloaded version_check v0.9.5
-  Downloaded wayland-protocols-plasma v0.3.12
-  Downloaded yansi v1.0.1
-  Downloaded yazi v0.2.2
-  Downloaded quick-xml v0.41.0
-  Downloaded strict-num v0.1.1
-  Downloaded strsim v0.11.1
-  Downloaded svg_fmt v0.4.5
-  Downloaded ttf-parser v0.25.1
-  Downloaded ab_glyph_rasterizer v0.1.10
-  Downloaded adler2 v2.0.1
-  Downloaded fluent-syntax v0.12.0
-  Downloaded foldhash v0.2.0
-  Downloaded getrandom v0.2.17
-  Downloaded gettext-rs v0.8.0
-  Downloaded greetd_ipc v0.10.3
-  Downloaded guillotiere v0.6.2
-  Downloaded half v2.7.1
-  Downloaded hex_color v3.0.0
-  Downloaded lyon_tessellation v1.0.23
-  Downloaded memmap2 v0.9.12
-  Downloaded unicode-segmentation v1.13.3
-  Downloaded utf16_iter v1.1.0
-  Downloaded wayland-cursor v0.31.14
-  Downloaded wayland-protocols-misc v0.3.12
-  Downloaded xdg v3.0.0
-  Downloaded xkb-data v0.2.2
-  Downloaded xmlwriter v0.1.0
-  Downloaded yoke-derive v0.8.4
-  Downloaded zbus_names v4.3.5
-  Downloaded zune-jpeg v0.4.21
-  Downloaded zune-jpeg v0.5.15
-  Downloaded slotmap v1.1.1
-  Downloaded smallvec v1.16.6
-  Downloaded socket2 v0.6.5
-  Downloaded system-deps v7.0.8
-  Downloaded tiny-xlib v0.2.5
-  Downloaded fluent-bundle v0.16.0
-  Downloaded getrandom v0.4.3
-  Downloaded gif v0.13.3
-  Downloaded gpu-allocator v0.28.0
-  Downloaded itertools v0.14.0
-  Downloaded walkdir v2.5.1
-  Downloaded web-time v1.1.0
-  Downloaded wgpu-core-deps-windows-linux-android v28.0.0
-  Downloaded x11-dl v2.21.0
+  Downloaded wasm-bindgen-macro-support v0.2.130
   Downloaded xkbcommon v0.7.0
-  Downloaded xkbcommon v0.8.0
-  Downloaded xkbcommon v0.9.0
-  Downloaded xkbcommon-dl v0.4.2
-  Downloaded zbus_macros v5.19.0
+  Downloaded xkeysym v0.2.1
   Downloaded zbus_macros v6.5.0
-  Downloaded zbus_systemd v0.26201.0
   Downloaded zbus_xml v5.2.1
-  Downloaded zcheapstr v1.4.0
-  Downloaded zerovec v0.11.9
+  Downloaded zune-jpeg v0.4.21
   Downloaded zvariant v5.15.1
-  Downloaded smithay-client-toolkit v0.20.0
-  Downloaded tiny-skia v0.12.0
-  Downloaded addr2line v0.27.1
-  Downloaded arg_enum_proc_macro v0.3.4
-  Downloaded array-init v2.1.0
-  Downloaded bstr v1.14.0
-  Downloaded exr v1.74.3
-  Downloaded glow v0.16.0
-  Downloaded hashbrown v0.12.3
-  Downloaded hashbrown v0.13.2
-  Downloaded hashbrown v0.15.5
-  Downloaded hashbrown v0.16.1
-  Downloaded hashbrown v0.17.2
-  Downloaded i18n-embed-impl v0.8.4
-  Downloaded miniz_oxide v0.8.9
-  Downloaded noop_proc_macro v0.3.0
-  Downloaded winnow v1.0.5
-  Downloaded zbus v5.19.0
-  Downloaded zeno v0.3.3
-  Downloaded zerofrom-derive v0.1.8
-  Downloaded zlib-rs v0.6.9
-  Downloaded svgtypes v0.15.3
-  Downloaded target-features v0.1.6
-  Downloaded temp-dir v0.1.16
-  Downloaded tempfile v3.27.0
-  Downloaded tiny-skia-path v0.12.0
-  Downloaded approx v0.5.1
-  Downloaded arrayref v0.3.9
-  Downloaded async-lock v3.5.0
-  Downloaded async-recursion v1.2.0
-  Downloaded async-trait v0.1.92
-  Downloaded atomic-waker v1.1.2
-  Downloaded futures-util v0.3.34
-  Downloaded icu_locale_fallback_data v2.4.0
-  Downloaded imagesize v0.13.0
-  Downloaded jobserver v0.1.35
-  Downloaded jxl-image-rs-integration v0.8.0
-  Downloaded miniz_oxide v0.9.1
-  Downloaded new_debug_unreachable v1.0.6
-  Downloaded notify v8.2.2
-  Downloaded notify-types v2.3.1
-  Downloaded nu-ansi-term v0.50.3
-  Downloaded unicase v2.10.0
-  Downloaded wayland-csd-frame v0.3.0
-  Downloaded target-lexicon v0.13.5
-  Downloaded termcolor v1.4.1
-  Downloaded thiserror v1.0.69
-  Downloaded thread_local v1.1.10
-  Downloaded aligned v0.4.3
-  Downloaded almost v0.2.0
-  Downloaded anyhow v1.0.105
-  Downloaded async-process v2.5.0
-  Downloaded async-signal v0.2.14
-  Downloaded async-task v4.7.1
-  Downloaded atspi v0.29.0
-  Downloaded gimli v0.34.0
-  Downloaded harfrust v0.5.2
-  Downloaded icu_calendar_data v2.4.0
-  Downloaded idna_adapter v1.2.2
-  Downloaded image-extras v0.1.1
-  Downloaded mio v1.2.5
-  Downloaded num-bigint v0.4.8
-  Downloaded wayland-backend v0.3.17
-  Downloaded wayland-sys v0.31.11
-  Downloaded which v8.0.6
-  Downloaded x11rb-protocol v0.13.2
-  Downloaded rustybuzz v0.20.1
-  Downloaded i18n-embed v0.16.0
-  Downloaded lazy_static v1.5.1
-  Downloaded unic-langid v0.9.6
+  Downloaded slab v0.4.12
+  Downloaded smol_str v0.3.7
+  Downloaded socket2 v0.6.5
+  Downloaded tinyvec v1.13.3
+  Downloaded tracing-journald v0.3.2
   Downloaded aligned-vec v0.6.4
   Downloaded apply v0.3.0
-  Downloaded glam v0.25.0
-  Downloaded mime_guess v2.0.5
-  Downloaded mp4parse v0.17.0
-  Downloaded nom v8.0.0
-  Downloaded writeable v0.6.4
-  Downloaded aliasable v0.1.3
-  Downloaded mime v0.3.18
-  Downloaded wayland-protocols-experimental v20250721.0.1
-  Downloaded winnow v0.7.15
-  Downloaded tracing-subscriber v0.3.23
-  Downloaded av-data v0.4.4
+  Downloaded arg_enum_proc_macro v0.3.4
+  Downloaded async-task v4.7.1
+  Downloaded async-trait v0.1.92
+  Downloaded bstr v1.14.0
   Downloaded i18n-config v0.4.8
   Downloaded i18n-embed-fl v0.10.1
-  Downloaded icu_casemap_data v2.4.0
-  Downloaded icu_locale_fallback v2.4.0
-  Downloaded multiversion-macros v0.8.1
-  Downloaded objc2-encode v4.1.0
-  Downloaded color-eyre v0.6.5
-  Downloaded icu_casemap v2.4.0
+  Downloaded i18n-embed-impl v0.8.4
+  Downloaded icu_properties_data v2.4.0
+  Downloaded ident_case v1.0.1
+  Downloaded kurbo v0.11.3
+  Downloaded lyon_algorithms v1.0.22
   Downloaded moxcms v0.8.1
+  Downloaded unicode-properties v0.1.5
+  Downloaded unicode-script v0.5.9
   Downloaded weezl v0.1.12
-  Downloaded x11rb v0.13.2
-  Downloaded zbus_utils v6.1.0
-  Downloaded tiny-skia v0.11.4
-  Downloaded toml_datetime v1.1.3+spec-1.1.0
-  Downloaded allocator-api2 v0.2.21
-  Downloaded as-raw-xcb-connection v1.0.1
-  Downloaded as-slice v0.2.1
-  Downloaded iana-time-zone v0.1.65
-  Downloaded icu_experimental v0.7.0
-  Downloaded inotify v0.11.5
-  Downloaded multiversion v0.8.1
-  Downloaded url v2.5.9
-  Downloaded wasm-bindgen-macro v0.2.130
-  Downloaded zruntime v0.2.4
-  Downloaded thiserror v2.0.21
-  Downloaded thiserror-impl v1.0.69
-  Downloaded tinystr v0.8.5
-  Downloaded tinyvec v1.13.3
-  Downloaded toml v0.5.11
-  Downloaded toml v1.2.2+spec-1.1.0
-  Downloaded toml_parser v1.1.6+spec-1.1.0
-  Downloaded toml_writer v1.2.0+spec-1.1.0
-  Downloaded tracing-attributes v0.1.31
-  Downloaded arrayvec v0.7.8
-  Downloaded hybrid-array v0.4.15
-  Downloaded icu_collections v2.4.0
-  Downloaded miette v7.6.0
-  Downloaded no_std_io2 v0.9.4
-  Downloaded thiserror-impl v2.0.21
-  Downloaded tokio-macros v2.7.2
-  Downloaded tracing-core v0.1.36
-  Downloaded ahash v0.8.13
-  Downloaded arc-swap v1.9.5
-  Downloaded async-broadcast v0.7.2
-  Downloaded icu_datetime v2.4.0
-  Downloaded icu_plurals_data v2.4.0
-  Downloaded jxl_macros v0.8.0
-  Downloaded libm v0.2.16
-  Downloaded unicode-width v0.1.14
-  Downloaded wasm-bindgen v0.2.130
-  Downloaded toml_edit v0.25.20+spec-1.1.0
-  Downloaded av1-grain v0.2.5
-  Downloaded jiff-static v1.0.3
-  Downloaded kdl v6.7.1
-  Downloaded khronos-egl v6.0.0
-  Downloaded unic-langid-impl v0.9.6
-  Downloaded wgpu-types v28.0.0
+  Downloaded wgpu-core-deps-windows-linux-android v28.0.0
+  Downloaded which v8.0.6
+  Downloaded whitespace-conf v1.0.0
+  Downloaded writeable v0.6.4
+  Downloaded zbus v5.19.0
   Downloaded regex-syntax v0.8.12
+  Downloaded rustix v0.38.44
+  Downloaded smithay-client-toolkit v0.20.0
+  Downloaded tracing-attributes v0.1.31
+  Downloaded almost v0.2.0
+  Downloaded async-executor v1.14.1
+  Downloaded async-fn-stream v0.3.2
+  Downloaded atomic-waker v1.1.2
+  Downloaded atspi v0.29.0
+  Downloaded euclid v0.22.14
+  Downloaded fluent-langneg v0.13.1
+  Downloaded futures-util v0.3.34
+  Downloaded i18n-embed v0.16.0
+  Downloaded io-lifetimes v1.0.11
+  Downloaded jxl v0.8.0
+  Downloaded libm v0.2.16
+  Downloaded num-bigint v0.4.8
+  Downloaded read-fonts v0.37.0
+  Downloaded rustix v1.1.6
+  Downloaded taffy v0.15.1
+  Downloaded tiny-skia v0.11.4
+  Downloaded toml_edit v0.25.20+spec-1.1.0
+  Downloaded av-scenechange v0.14.1
+  Downloaded find-crate v0.6.3
+  Downloaded float-cmp v0.10.0
+  Downloaded gimli v0.34.0
+  Downloaded hashbrown v0.15.5
+  Downloaded hashbrown v0.16.1
+  Downloaded jiff-core v0.1.8
+  Downloaded jiff-core v1.0.2
+  Downloaded matchers v0.2.0
+  Downloaded nix v0.31.4
+  Downloaded wgpu-types v28.0.0
+  Downloaded zerocopy-derive v0.8.64
   Downloaded skrifa v0.40.0
   Downloaded skrifa v0.44.0
   Downloaded async-io v2.6.0
-  Downloaded icu v2.4.0
-  Downloaded icu_collator_data v2.4.0
-  Downloaded icu_normalizer_data v2.4.0
-  Downloaded inotify-sys v0.1.8
-  Downloaded rustix v0.38.44
-  Downloaded syn v3.0.10
-  Downloaded float-cmp v0.9.0
-  Downloaded icu_pattern v0.5.1
-  Downloaded icu_plurals v2.4.0
-  Downloaded icu_time_data v2.4.0
-  Downloaded imgref v1.12.3
-  Downloaded indenter v0.3.4
-  Downloaded jxl_simd v0.8.0
-  Downloaded objc2-core-foundation v0.3.2
-  Downloaded read-fonts v0.37.0
-  Downloaded tokio-stream v0.1.19
-  Downloaded icu_provider v2.4.0
-  Downloaded typenum v1.20.1
-  Downloaded wayland-protocols v0.32.13
-  Downloaded rustix v1.1.6
-  Downloaded icu_normalizer v2.4.0
-  Downloaded jiff-static v0.2.46
-  Downloaded keyboard-types v0.8.3
-  Downloaded once_cell v1.21.4
-  Downloaded wasm-bindgen-shared v0.2.130
-  Downloaded zerocopy v0.8.64
-  Downloaded ashpd v0.14.3
-  Downloaded icu_properties v2.4.0
-  Downloaded mutate_once v0.1.2
-  Downloaded swash v0.2.10
-  Downloaded aho-corasick v1.1.5
-  Downloaded find-msvc-tools v0.1.15
-  Downloaded jxl v0.8.0
+  Downloaded fontdb v0.23.0
+  Downloaded freedesktop-desktop-entry v0.8.4
+  Downloaded heck v0.4.1
+  Downloaded maybe-rayon v0.1.1
   Downloaded unicode-ccc v0.4.0
-  Downloaded unicode-width v0.2.3
-  Downloaded av-scenechange v0.14.1
-  Downloaded ident_case v1.0.1
-  Downloaded jiff-core v0.1.8
-  Downloaded objc2 v0.6.5
-  Downloaded udev v0.9.3
-  Downloaded unicode-bidi-mirroring v0.4.0
-  Downloaded taffy v0.15.1
-  Downloaded unicode-bidi v0.3.18
-  Downloaded unicode-ident v1.0.27
-  Downloaded wgpu-hal v28.0.1
-  Downloaded avif-serialize v0.8.9
+  Downloaded winnow v0.7.15
   Downloaded read-fonts v0.41.0
-  Downloaded syn v2.0.119
-  Downloaded fixed_decimal v0.7.3
-  Downloaded flate2 v1.1.11
-  Downloaded icu_time v2.4.0
-  Downloaded wgpu-core v28.0.1
-  Downloaded image v0.25.10
-  Downloaded indexmap v2.14.2
+  Downloaded sys-locale v0.3.2
+  Downloaded allocator-api2 v0.2.21
+  Downloaded futures v0.3.34
+  Downloaded futures-channel v0.3.34
+  Downloaded futures-core v0.3.34
+  Downloaded glam v0.25.0
+  Downloaded harfrust v0.5.2
+  Downloaded heck v0.5.0
+  Downloaded icu_experimental v0.7.0
+  Downloaded memmap2 v0.8.0
+  Downloaded miniz_oxide v0.8.9
+  Downloaded write16 v1.0.0
+  Downloaded slotmap v1.1.1
+  Downloaded synstructure v0.14.0
+  Downloaded system-deps v7.0.8
   Downloaded time v0.3.55
-  Downloaded jiff-core v1.0.2
-  Downloaded kurbo v0.11.3
-  Downloaded nix v0.31.4
-  Downloaded wasm-bindgen-macro-support v0.2.130
+  Downloaded tiny-skia v0.12.0
+  Downloaded toml_parser v1.1.6+spec-1.1.0
+  Downloaded hashbrown v0.17.2
+  Downloaded icu_plurals_data v2.4.0
+  Downloaded indenter v0.3.4
+  Downloaded once_cell v1.21.4
+  Downloaded unicode-ident v1.0.27
+  Downloaded unicode-width v0.2.3
+  Downloaded ab_glyph_rasterizer v0.1.10
+  Downloaded ash v0.38.0+1.3.281
+  Downloaded async-recursion v1.2.0
+  Downloaded async-signal v0.2.14
+  Downloaded imagesize v0.13.0
+  Downloaded icu_locale v2.4.0
   Downloaded regex-automata v0.4.19
-  Downloaded icu_properties_data v2.4.0
+  Downloaded tracing-error v0.2.1
+  Downloaded adler2 v2.0.1
+  Downloaded async-lock v3.5.0
+  Downloaded form_urlencoded v1.2.3
+  Downloaded swash v0.2.10
+  Downloaded exr v1.74.3
+  Downloaded icu_plurals v2.4.0
+  Downloaded image-webp v0.2.4
+  Downloaded input v0.10.0
+  Downloaded wgpu v28.0.0
+  Downloaded icu_casemap_data v2.4.0
+  Downloaded icu_locale_core v2.4.0
+  Downloaded num-rational v0.4.2
+  Downloaded zruntime v0.2.4
+  Downloaded atspi-common v0.13.0
+  Downloaded ttf-parser v0.25.1
+  Downloaded approx v0.5.1
+  Downloaded tracing-subscriber v0.3.23
+  Downloaded futures-executor v0.3.34
+  Downloaded tracing-log v0.2.0
+  Downloaded unicode-bidi-mirroring v0.4.0
+  Downloaded zerocopy v0.8.64
+  Downloaded toml_writer v1.2.0+spec-1.1.0
+  Downloaded objc2-encode v4.1.0
+  Downloaded smallvec v1.16.6
+  Downloaded syn v3.0.10
+  Downloaded iana-time-zone v0.1.65
+  Downloaded icu_list_data v2.4.0
+  Downloaded color-eyre v0.6.5
+  Downloaded jiff v0.2.46
+  Downloaded icu_pattern v0.5.1
+  Downloaded addr2line v0.27.1
+  Downloaded objc2 v0.6.5
+  Downloaded wayland-protocols-plasma v0.3.12
+  Downloaded syn v2.0.119
+  Downloaded num-traits v0.2.19
+  Downloaded x11rb-protocol v0.13.2
+  Downloaded tracing-core v0.1.36
+  Downloaded anyhow v1.0.105
+  Downloaded miniz_oxide v0.9.1
+  Downloaded object v0.40.0
+  Downloaded arc-swap v1.9.5
+  Downloaded lyon_tessellation v1.0.23
+  Downloaded url v2.5.9
+  Downloaded wgpu-hal v28.0.1
+  Downloaded icu v2.4.0
+  Downloaded unicode-segmentation v1.13.3
+  Downloaded wgpu-core v28.0.1
+  Downloaded itertools v0.14.0
   Downloaded usvg v0.45.1
   Downloaded zbus v6.5.0
-  Downloaded object v0.40.0
-  Downloaded tracing v0.1.44
-  Downloaded tokio v1.54.1
-  Downloaded ash v0.38.0+1.3.281
-  Downloaded jiff v0.2.46
-  Downloaded rust-embed v8.14.0
+  Downloaded winnow v1.0.5
   Downloaded pxfm v0.1.30
-  Downloaded icu_collator v2.4.0
-  Downloaded naga v28.0.0
-  Downloaded icu_locale_data v2.4.0
+  Downloaded icu_datetime v2.4.0
+  Downloaded unicode-width v0.1.14
+  Downloaded rust-embed v8.14.0
   Downloaded jiff v1.0.3
-  Downloaded icu_calendar v2.4.0
-  Downloaded libc v0.2.191
+  Downloaded image v0.25.10
+  Downloaded naga v28.0.0
+  Downloaded icu_normalizer v2.4.0
   Downloaded input-sys v1.19.0
-  Downloaded rav1e v0.8.1
+  Downloaded libc v0.2.191
+  Downloaded tracing v0.1.44
+  Downloaded icu_collator_data v2.4.0
   Downloaded kurbo v0.10.4
-  Downloaded icu_datetime_data v2.4.0
-  Downloaded cosmic-text v0.19.0
+  Downloaded tokio v1.54.1
+  Downloaded rav1e v0.8.1
+  Downloaded icu_calendar v2.4.0
+  Downloaded icu_collator v2.4.0
   Downloaded linux-raw-sys v0.6.5
   Downloaded linux-raw-sys v0.4.15
-  Downloaded linux-raw-sys v0.12.1
+  Downloaded icu_locale_data v2.4.0
+  Downloaded icu_datetime_data v2.4.0
+  Downloaded cosmic-text v0.19.0
   Downloaded icu_segmenter_data v2.4.0
-  Downloaded icu_experimental_data v0.7.0
+  Downloaded linux-raw-sys v0.12.1
   Downloaded icu_segmenter v2.4.0
+  Downloaded icu_experimental_data v0.7.0
   Downloaded gettext-sys v0.27.0
    Compiling proc-macro2 v1.0.107
    Compiling quote v1.0.47
@@ -662,45 +662,45 @@ warning: workspace (manifest) generated 1 warning
    Compiling linux-raw-sys v0.12.1
    Compiling pin-project-lite v0.2.18
    Compiling libloading v0.8.9
-   Compiling cfg_aliases v0.2.2
    Compiling autocfg v1.5.1
+   Compiling cfg_aliases v0.2.2
    Compiling thiserror v2.0.21
    Compiling tracing-core v0.1.36
    Compiling tracing-attributes v0.1.31
+   Compiling num-traits v0.2.19
+   Compiling memchr v2.8.3
    Compiling bytemuck_derive v1.12.1
    Compiling serde_derive v1.0.229
    Compiling thiserror-impl v2.0.21
    Compiling bytemuck v1.25.2
-   Compiling num-traits v0.2.19
-   Compiling memchr v2.8.3
    Compiling tracing v0.1.44
-   Compiling shlex v2.0.1
    Compiling find-msvc-tools v0.1.15
+   Compiling shlex v2.0.1
    Compiling cc v1.11.3
    Compiling dlib v0.5.3
    Compiling wayland-sys v0.31.11
    Compiling parking_lot_core v0.9.12
-   Compiling scoped-tls v1.0.1
-   Compiling downcast-rs v1.2.1
-   Compiling quick-xml v0.41.0
    Compiling wayland-backend v0.3.17
+   Compiling downcast-rs v1.2.1
+   Compiling scoped-tls v1.0.1
+   Compiling quick-xml v0.41.0
    Compiling displaydoc v0.2.7
    Compiling memmap2 v0.9.12
+   Compiling wayland-client v0.31.15
    Compiling serde v1.0.229
    Compiling wayland-scanner v0.31.11
-   Compiling wayland-client v0.31.15
    Compiling scopeguard v1.2.0
    Compiling lock_api v0.4.14
    Compiling wayland-server v0.31.14
    Compiling parking_lot v0.12.5
    Compiling xkeysym v0.2.1
    Compiling winnow v1.0.5
-   Compiling raw-window-handle v0.6.2
    Compiling bytes v1.12.2
+   Compiling raw-window-handle v0.6.2
    Compiling wayland-protocols v0.32.13
-   Compiling futures-core v0.3.34
    Compiling thiserror v1.0.69
    Compiling xcursor v0.3.11
+   Compiling futures-core v0.3.34
    Compiling build_helpers v0.14.0 (https://github.com/pop-os/libcosmic#be7937d5)
    Compiling either v1.19.0
    Compiling cursor-icon v1.2.0
@@ -715,8 +715,8 @@ warning: workspace (manifest) generated 1 warning
    Compiling mio v1.2.5
    Compiling socket2 v0.6.5
    Compiling errno v0.3.15
-   Compiling signal-hook-registry v1.4.8
    Compiling zerofrom v0.1.8
+   Compiling signal-hook-registry v1.4.8
    Compiling calloop-wayland-source v0.4.1
    Compiling yoke-derive v0.8.4
    Compiling wayland-csd-frame v0.3.0
@@ -727,15 +727,15 @@ warning: workspace (manifest) generated 1 warning
    Compiling yoke v0.8.4
    Compiling zerovec-derive v0.11.7
    Compiling rand_core v0.10.1
-   Compiling getrandom v0.4.3
    Compiling tokio v1.54.1
-   Compiling rustc-hash v2.1.3
+   Compiling getrandom v0.4.3
    Compiling smol_str v0.3.7
    Compiling as-raw-xcb-connection v1.0.1
+   Compiling rustc-hash v2.1.3
    Compiling zerovec v0.11.9
    Compiling gethostname v1.1.0
-   Compiling x11rb-protocol v0.13.2
    Compiling siphasher v1.0.4
+   Compiling x11rb-protocol v0.13.2
    Compiling core_maths v0.1.1
    Compiling arrayvec v0.7.8
    Compiling futures-sink v0.3.34
@@ -751,23 +751,23 @@ warning: workspace (manifest) generated 1 warning
    Compiling wayland-protocols-experimental v20250721.0.1
    Compiling x11rb v0.13.2
    Compiling smithay-clipboard v0.8.0 (https://github.com/pop-os/smithay-clipboard?tag=sctk-0.20#859b02c8)
-   Compiling phf_shared v0.13.1
    Compiling mime v0.1.0 (https://github.com/pop-os/window_clipboard.git?tag=sctk-0.20#f68595ee)
-   Compiling zerocopy-derive v0.8.64
    Compiling dnd v0.1.0 (https://github.com/pop-os/window_clipboard.git?tag=sctk-0.20#f68595ee)
-   Compiling unicode-segmentation v1.13.3
+   Compiling phf_shared v0.13.1
+   Compiling zerocopy-derive v0.8.64
    Compiling by_address v1.2.1
+   Compiling unicode-segmentation v1.13.3
    Compiling palette_derive v0.7.7
-   Compiling clipboard_wayland v0.2.2 (https://github.com/pop-os/window_clipboard.git?tag=sctk-0.20#f68595ee)
    Compiling phf v0.13.1
+   Compiling clipboard_wayland v0.2.2 (https://github.com/pop-os/window_clipboard.git?tag=sctk-0.20#f68595ee)
    Compiling clipboard_x11 v0.4.2 (https://github.com/pop-os/window_clipboard.git?tag=sctk-0.20#f68595ee)
    Compiling cosmic-protocols v0.2.0 (https://github.com/pop-os/cosmic-protocols//?rev=c0cff4d#c0cff4db)
    Compiling iced_core v0.14.0 (https://github.com/pop-os/libcosmic#be7937d5)
    Compiling approx v0.5.1
-   Compiling web-time v1.1.0
    Compiling palette_math v0.7.7
-   Compiling palette v0.7.7
+   Compiling web-time v1.1.0
    Compiling lilt v0.8.2
+   Compiling palette v0.7.7
    Compiling cosmic-client-toolkit v0.2.0 (https://github.com/pop-os/cosmic-protocols//?rev=c0cff4d#c0cff4db)
    Compiling window_clipboard v0.4.1 (https://github.com/pop-os/window_clipboard.git?tag=sctk-0.20#f68595ee)
    Compiling futures-executor v0.3.34
@@ -776,12 +776,12 @@ warning: workspace (manifest) generated 1 warning
    Compiling writeable v0.6.4
    Compiling simd-adler32 v0.3.10
    Compiling hex v0.4.3
-   Compiling adler2 v2.0.1
    Compiling rustix v0.38.44
+   Compiling adler2 v2.0.1
    Compiling zbus_utils v6.1.0
    Compiling async-trait v0.1.92
-   Compiling iced_futures v0.14.0 (https://github.com/pop-os/libcosmic#be7937d5)
    Compiling linux-raw-sys v0.4.15
+   Compiling iced_futures v0.14.0 (https://github.com/pop-os/libcosmic#be7937d5)
    Compiling zbus_macros v6.5.0
    Compiling miniz_oxide v0.9.1
    Compiling zruntime v0.2.4
@@ -795,39 +795,39 @@ warning: workspace (manifest) generated 1 warning
    Compiling endi v1.1.1
    Compiling zbus v6.5.0
    Compiling ahash v0.8.13
-   Compiling ident_case v1.0.1
    Compiling litemap v0.8.3
+   Compiling ident_case v1.0.1
    Compiling icu_locale_core v2.4.0
    Compiling potential_utf v0.1.6
    Compiling ttf-parser v0.25.1
    Compiling zerotrie v0.2.5
    Compiling slotmap v1.1.1
    Compiling toml_parser v1.1.6+spec-1.1.0
-   Compiling crossbeam-utils v0.8.23
    Compiling toml_datetime v1.1.3+spec-1.1.0
    Compiling serde_spanned v1.1.3
+   Compiling crossbeam-utils v0.8.23
    Compiling toml v1.2.2+spec-1.1.0
    Compiling icu_provider v2.4.0
    Compiling cfg-expr v0.20.11
    Compiling flate2 v1.1.11
+   Compiling heck v0.5.0
    Compiling fastrand v2.5.0
+   Compiling crossbeam-epoch v0.9.21
    Compiling version-compare v0.2.1
    Compiling static_assertions v1.1.0
-   Compiling heck v0.5.0
-   Compiling crossbeam-epoch v0.9.21
    Compiling system-deps v7.0.8
    Compiling miniz_oxide v0.8.9
    Compiling fdeflate v0.3.7
    Compiling aho-corasick v1.1.5
    Compiling num-integer v0.1.47
    Compiling num-derive v0.4.2
-   Compiling regex-syntax v0.8.12
    Compiling crossbeam-deque v0.8.8
+   Compiling regex-syntax v0.8.12
    Compiling regex-automata v0.4.19
    Compiling num-bigint v0.4.8
    Compiling dav1d-sys v0.8.3
-   Compiling same-file v1.0.6
    Compiling rayon-core v1.13.0
+   Compiling same-file v1.0.6
    Compiling walkdir v2.5.1
    Compiling num-rational v0.4.2
    Compiling hashbrown v0.13.2
@@ -838,43 +838,43 @@ warning: workspace (manifest) generated 1 warning
    Compiling float-cmp v0.9.0
    Compiling byteorder-lite v0.1.0
    Compiling inotify-sys v0.1.8
-   Compiling av-data v0.4.4
-   Compiling image-webp v0.2.4
    Compiling strict-num v0.1.1
+   Compiling image-webp v0.2.4
+   Compiling av-data v0.4.4
    Compiling fallible_collections v0.4.9
    Compiling half v2.7.1
    Compiling bitreader v0.3.11
+   Compiling roxmltree v0.20.0
+   Compiling typeid v1.0.3
+   Compiling foldhash v0.2.0
    Compiling zune-core v0.5.3
    Compiling arrayref v0.3.9
    Compiling pxfm v0.1.30
-   Compiling typeid v1.0.3
-   Compiling roxmltree v0.20.0
-   Compiling foldhash v0.2.0
+   Compiling zune-jpeg v0.5.15
    Compiling moxcms v0.8.1
    Compiling fontconfig-parser v0.5.8
-   Compiling zune-jpeg v0.5.15
    Compiling mp4parse v0.17.0
    Compiling dav1d v0.11.1
    Compiling rayon v1.12.0
    Compiling png v0.18.1
    Compiling euclid v0.22.14
-   Compiling font-types v0.12.7
    Compiling font-types v0.11.3
-   Compiling icu_locale_fallback_data v2.4.0
-   Compiling xdg v3.0.0
-   Compiling utf_types v1.0.0
-   Compiling hashbrown v0.17.2
-   Compiling self_cell v1.3.0
+   Compiling font-types v0.12.7
    Compiling rustversion v1.0.23
-   Compiling option-ext v0.2.0
-   Compiling fnv v1.0.7
+   Compiling xdg v3.0.0
    Compiling unicode-script v0.5.9
    Compiling tinyvec v1.13.3
+   Compiling icu_locale_fallback_data v2.4.0
+   Compiling utf_types v1.0.0
+   Compiling option-ext v0.2.0
+   Compiling hashbrown v0.17.2
+   Compiling self_cell v1.3.0
+   Compiling fnv v1.0.7
    Compiling fontdb v0.23.0
-   Compiling dirs-sys v0.5.0
    Compiling indexmap v2.14.2
-   Compiling read-fonts v0.37.0
+   Compiling dirs-sys v0.5.0
    Compiling read-fonts v0.41.0
+   Compiling read-fonts v0.37.0
    Compiling image v0.25.10
    Compiling inotify v0.11.5
    Compiling tempfile v3.27.0
@@ -891,10 +891,10 @@ warning: workspace (manifest) generated 1 warning
    Compiling utf8_iter v1.1.0
    Compiling cosmic-settings-daemon-zbus v1.0.0 (https://github.com/pop-os/dbus-settings-bindings#6ccc9fbf)
    Compiling cosmic-config-derive v1.0.0 (https://github.com/pop-os/libcosmic#be7937d5)
-   Compiling yazi v0.2.2
-   Compiling sys-locale v0.3.2
-   Compiling lazy_static v1.5.1
    Compiling zeno v0.3.3
+   Compiling yazi v0.2.2
+   Compiling lazy_static v1.5.1
+   Compiling sys-locale v0.3.2
    Compiling swash v0.2.10
    Compiling cosmic-config v1.0.0 (https://github.com/pop-os/libcosmic#be7937d5)
    Compiling icu_collections v2.4.0
@@ -902,36 +902,36 @@ warning: workspace (manifest) generated 1 warning
    Compiling unic-langid v0.9.6
    Compiling harfrust v0.5.2
    Compiling skrifa v0.40.0
+   Compiling unicode-linebreak v0.1.5
    Compiling linebender_resource_handle v0.1.1
    Compiling rangemap v1.9.0
-   Compiling unicode-linebreak v0.1.5
    Compiling cosmic-text v0.19.0
    Compiling block-buffer v0.12.1
    Compiling crypto-common v0.2.2
    Compiling lyon_geom v1.0.20
    Compiling allocator-api2 v0.2.21
    Compiling ash v0.38.0+1.3.281
-   Compiling icu_properties_data v2.4.0
-   Compiling unicase v2.10.0
    Compiling mutate_once v0.1.2
    Compiling const-oid v0.10.3
    Compiling drm-sys v0.6.1
+   Compiling icu_properties_data v2.4.0
+   Compiling unicase v2.10.0
+   Compiling mime_guess v2.0.5
    Compiling digest v0.11.3
    Compiling kamadak-exif v0.6.2
-   Compiling mime_guess v2.0.5
    Compiling hashbrown v0.16.1
    Compiling lyon_path v1.0.19
    Compiling naga v28.0.0
    Compiling tiny-xlib v0.2.5
    Compiling x11-dl v2.21.0
-   Compiling drm-fourcc v2.2.0
+   Compiling icu_normalizer_data v2.4.0
    Compiling bit-vec v0.8.0
    Compiling unicode-width v0.2.3
    Compiling khronos-egl v6.0.0
    Compiling foldhash v0.1.5
-   Compiling icu_normalizer_data v2.4.0
-   Compiling linux-raw-sys v0.6.5
    Compiling cpufeatures v0.3.1
+   Compiling linux-raw-sys v0.6.5
+   Compiling drm-fourcc v2.2.0
    Compiling sha2 v0.11.1
    Compiling hashbrown v0.15.5
    Compiling codespan-reporting v0.12.0
@@ -940,24 +940,24 @@ warning: workspace (manifest) generated 1 warning
    Compiling tiny-skia-path v0.11.4
    Compiling kurbo v0.11.3
    Compiling wgpu-hal v28.0.1
-   Compiling keyboard-types v0.8.3
    Compiling spirv v0.3.0+sdk-1.3.268.0
    Compiling gpu-descriptor-types v0.2.0
-   Compiling dpi v0.1.2 (https://github.com/pop-os/winit.git?rev=9567503#9567503d)
+   Compiling keyboard-types v0.8.3
    Compiling hexf-parse v0.2.1
-   Compiling bitflags v1.3.2
    Compiling ctor v0.10.1
-   Compiling unicode-properties v0.1.5
    Compiling presser v0.3.1
-   Compiling unicode-bidi-mirroring v0.4.0
-   Compiling unicode-ccc v0.4.0
-   Compiling rustc-hash v1.1.0
    Compiling zmij v1.0.23
    Compiling mime v0.3.18
+   Compiling bitflags v1.3.2
+   Compiling rustc-hash v1.1.0
+   Compiling unicode-properties v0.1.5
+   Compiling unicode-bidi-mirroring v0.4.0
+   Compiling unicode-ccc v0.4.0
+   Compiling dpi v0.1.2 (https://github.com/pop-os/winit.git?rev=9567503#9567503d)
    Compiling rustybuzz v0.20.1
+   Compiling winit-core v0.31.0-beta.2 (https://github.com/pop-os/winit.git?rev=9567503#9567503d)
    Compiling gpu-allocator v0.28.0
    Compiling png v0.17.16
-   Compiling winit-core v0.31.0-beta.2 (https://github.com/pop-os/winit.git?rev=9567503#9567503d)
    Compiling gpu-descriptor v0.3.2
    Compiling svgtypes v0.15.3
    Compiling icu_properties v2.4.0
@@ -975,32 +975,32 @@ warning: workspace (manifest) generated 1 warning
    Compiling wgpu-types v28.0.0
    Compiling softbuffer v0.4.1 (https://github.com/pop-os/softbuffer?tag=cosmic-4.0#c2b2c19d)
    Compiling simplecss v0.2.2
+   Compiling serde_json v1.0.154
+   Compiling color_quant v1.1.0
+   Compiling ab_glyph_rasterizer v0.1.10
+   Compiling profiling v1.0.18
+   Compiling pico-args v0.5.0
+   Compiling imagesize v0.13.0
+   Compiling write16 v1.0.0
+   Compiling glow v0.16.0
+   Compiling anyhow v1.0.105
+   Compiling data-url v0.3.2
    Compiling temp-dir v0.1.16
    Compiling zune-core v0.4.12
-   Compiling ab_glyph_rasterizer v0.1.10
+   Compiling percent-encoding v2.3.2
+   Compiling renderdoc-sys v1.1.0
    Compiling base64 v0.22.1
-   Compiling profiling v1.0.18
-   Compiling glow v0.16.0
    Compiling weezl v0.1.12
    Compiling unicode-vo v0.1.0
    Compiling xmlwriter v0.1.0
    Compiling icu_calendar_data v2.4.0
-   Compiling serde_json v1.0.154
-   Compiling color_quant v1.1.0
-   Compiling percent-encoding v2.3.2
-   Compiling renderdoc-sys v1.1.0
-   Compiling pico-args v0.5.0
-   Compiling write16 v1.0.0
-   Compiling imagesize v0.13.0
-   Compiling anyhow v1.0.105
-   Compiling data-url v0.3.2
-   Compiling icu_normalizer v2.4.0
    Compiling usvg v0.45.1
    Compiling gif v0.13.3
-   Compiling ab_glyph v0.2.32
    Compiling zune-jpeg v0.4.21
    Compiling gettext-sys v0.27.0
    Compiling type-map v0.5.1
+   Compiling icu_normalizer v2.4.0
+   Compiling ab_glyph v0.2.32
    Compiling darling_macro v0.24.1
    Compiling winit-common v0.31.0-beta.2 (https://github.com/pop-os/winit.git?rev=9567503#9567503d)
    Compiling tiny-skia v0.12.0
@@ -1011,21 +1011,21 @@ warning: workspace (manifest) generated 1 warning
    Compiling darling_core v0.21.3
    Compiling darling_core v0.20.11
    Compiling matchers v0.2.0
-   Compiling basic-toml v0.1.10
    Compiling toml v0.5.11
+   Compiling basic-toml v0.1.10
    Compiling rgb v0.8.53
    Compiling tracing-log v0.2.0
    Compiling wgpu-core v28.0.1
    Compiling libudev-sys v0.1.4
    Compiling thread_local v1.1.10
    Compiling nu-ansi-term v0.50.3
-   Compiling io-lifetimes v1.0.11
    Compiling yansi v1.0.1
+   Compiling io-lifetimes v1.0.11
+   Compiling litrs v1.0.1
    Compiling icu_time_data v2.4.0
    Compiling itoa v1.0.19
-   Compiling litrs v1.0.1
-   Compiling i18n-config v0.4.8
    Compiling document-features v0.2.12
+   Compiling i18n-config v0.4.8
    Compiling tracing-subscriber v0.3.23
    Compiling resvg v0.45.1
    Compiling find-crate v0.6.3
@@ -1034,8 +1034,8 @@ warning: workspace (manifest) generated 1 warning
    Compiling sctk-adwaita v0.11.1
    Compiling fluent-syntax v0.12.0
    Compiling darling v0.24.1
-   Compiling intl-memoizer v0.5.3
    Compiling wgpu-core-deps-windows-linux-android v28.0.0
+   Compiling intl-memoizer v0.5.3
    Compiling fluent-langneg v0.13.1
    Compiling intl_pluralrules v7.0.2
    Compiling regex v1.13.2
@@ -1044,18 +1044,18 @@ warning: workspace (manifest) generated 1 warning
    Compiling calendrical_calculations v0.2.4
    Compiling winit v0.31.0-beta.2 (https://github.com/pop-os/winit.git?rev=9567503#9567503d)
    Compiling wgpu v28.0.0
-   Compiling heck v0.4.1
-   Compiling unicode-width v0.1.14
-   Compiling icu_plurals_data v2.4.0
    Compiling ixdtf v0.6.7
    Compiling icu_decimal_data v2.4.0
-   Compiling svg_fmt v0.4.5
    Compiling input-sys v1.19.0
-   Compiling icu_calendar v2.4.0
-   Compiling winit-wayland v0.31.0-beta.2 (https://github.com/pop-os/winit.git?rev=9567503#9567503d)
-   Compiling fluent-bundle v0.16.0
-   Compiling miette v7.6.0
+   Compiling unicode-width v0.1.14
+   Compiling icu_plurals_data v2.4.0
+   Compiling svg_fmt v0.4.5
+   Compiling heck v0.4.1
    Compiling ouroboros_macro v0.18.5
+   Compiling miette v7.6.0
+   Compiling winit-wayland v0.31.0-beta.2 (https://github.com/pop-os/winit.git?rev=9567503#9567503d)
+   Compiling icu_calendar v2.4.0
+   Compiling fluent-bundle v0.16.0
    Compiling iced_tiny_skia v0.14.0 (https://github.com/pop-os/libcosmic#be7937d5)
    Compiling locale_config v0.3.0
    Compiling serde_with_macros v3.25.0
@@ -1067,32 +1067,32 @@ warning: workspace (manifest) generated 1 warning
    Compiling bstr v1.14.0
    Compiling fixed_decimal v0.7.3
    Compiling hex_color v3.0.0
-   Compiling iced_winit v0.14.0 (https://github.com/pop-os/libcosmic#be7937d5)
    Compiling iced_widget v0.14.2 (https://github.com/pop-os/libcosmic#be7937d5)
+   Compiling iced_winit v0.14.0 (https://github.com/pop-os/libcosmic#be7937d5)
    Compiling eyre v0.6.14
    Compiling memmap2 v0.8.0
+   Compiling icu_list_data v2.4.0
+   Compiling time-core v0.1.9
+   Compiling icu_datetime_data v2.4.0
+   Compiling icu_collator_data v2.4.0
+   Compiling color-spantrace v0.3.0
+   Compiling powerfmt v0.2.1
+   Compiling aliasable v0.1.3
+   Compiling icu_casemap_data v2.4.0
    Compiling icu_segmenter_data v2.4.0
+   Compiling gimli v0.34.0
    Compiling num_threads v0.1.8
    Compiling deranged v0.5.9
    Compiling almost v0.2.0
    Compiling configparser v3.3.0
-   Compiling color-spantrace v0.3.0
    Compiling num-conv v0.2.2
-   Compiling aliasable v0.1.3
    Compiling winnow v0.7.15
    Compiling icu_locale_data v2.4.0
-   Compiling icu_list_data v2.4.0
-   Compiling time-core v0.1.9
-   Compiling icu_datetime_data v2.4.0
-   Compiling gimli v0.34.0
-   Compiling icu_collator_data v2.4.0
-   Compiling powerfmt v0.2.1
-   Compiling icu_casemap_data v2.4.0
    Compiling time v0.3.55
    Compiling addr2line v0.27.1
+   Compiling cosmic-theme v1.0.0 (https://github.com/pop-os/libcosmic#be7937d5)
    Compiling kdl v6.7.1
    Compiling ouroboros v0.18.5
-   Compiling cosmic-theme v1.0.0 (https://github.com/pop-os/libcosmic#be7937d5)
    Compiling xkbcommon v0.7.0
    Compiling icu_time v2.4.0
    Compiling udev v0.9.3
@@ -1110,33 +1110,33 @@ warning: workspace (manifest) generated 1 warning
    Compiling idna_adapter v1.2.2
    Compiling chacha20 v0.10.2
    Compiling arc-swap v1.9.5
-   Compiling iced_wgpu v0.14.0 (https://github.com/pop-os/libcosmic#be7937d5)
    Compiling iced v0.14.0 (https://github.com/pop-os/libcosmic#be7937d5)
+   Compiling iced_wgpu v0.14.0 (https://github.com/pop-os/libcosmic#be7937d5)
    Compiling xkbcommon v0.9.0
    Compiling object v0.40.0
    Compiling nix v0.31.4
    Compiling proc-macro-error-attr3 v3.1.1
-   Compiling jiff-core v0.1.8
    Compiling rustc-demangle v0.1.28
-   Compiling procfs v0.18.0
-   Compiling pam-sys2 v1.0.2
    Compiling jxl_simd v0.8.0
-   Compiling indenter v0.3.4
+   Compiling pam-sys2 v1.0.2
+   Compiling jiff-core v0.1.8
    Compiling owo-colors v4.4.0
    Compiling lru v0.16.4
+   Compiling indenter v0.3.4
+   Compiling procfs v0.18.0
    Compiling cryoglyph v0.1.0 (https://github.com/iced-rs/cryoglyph.git?rev=e429a025df36ab8145708acb309080ae3deec17a#e429a025)
-   Compiling jxl_transforms v0.8.0
    Compiling freedesktop-desktop-entry v0.8.4
-   Compiling backtrace v0.3.77
    Compiling jiff v0.2.46
+   Compiling backtrace v0.3.77
+   Compiling jxl_transforms v0.8.0
    Compiling proc-macro-error3 v3.1.1
    Compiling cosmic-settings-config v1.11.0 (https://github.com/pop-os/cosmic-settings-daemon#212f39a2)
    Compiling i18n-embed v0.16.0
    Compiling rand v0.10.4
    Compiling idna v1.1.0
+   Compiling icu_plurals v2.4.0
    Compiling input v0.10.0
    Compiling icu_decimal v2.4.0
-   Compiling icu_plurals v2.4.0
    Compiling error_set v0.9.2
    Compiling derive_builder_macro v0.20.2
    Compiling cosmic-randr-shell v1.11.0 (https://github.com/pop-os/cosmic-randr#f1a97655)
@@ -1150,26 +1150,26 @@ warning: workspace (manifest) generated 1 warning
    Compiling jxl_macros v0.8.0
    Compiling enumflags2_derive v0.7.12
    Compiling derive_utils v0.16.0
-   Compiling rtoolbox v0.0.6
    Compiling which v8.0.6
-   Compiling jiff-core v1.0.2
+   Compiling rtoolbox v0.0.6
    Compiling xml-rs v0.8.29
    Compiling array-init v2.1.0
-   Compiling jxl v0.8.0
+   Compiling jiff-core v1.0.2
    Compiling jiff v1.0.3
    Compiling serde-xml-rs v0.6.0
+   Compiling jxl v0.8.0
    Compiling cosmic-launch v0.1.0 (https://github.com/pop-os/libcosmic#be7937d5)
-   Compiling auto_enums v0.8.11
    Compiling rpassword v7.5.4
    Compiling enumflags2 v0.7.12
+   Compiling auto_enums v0.8.11
    Compiling cosmic-freedesktop-icons v0.4.0 (https://github.com/pop-os/freedesktop-icons#ab4c57b8)
    Compiling icu_datetime v2.4.0
    Compiling url v2.5.9
+   Compiling icu_locale v2.4.0
+   Compiling icu_segmenter v2.4.0
    Compiling icu_casemap v2.4.0
    Compiling icu_collator v2.4.0
-   Compiling icu_locale v2.4.0
    Compiling icu_list v2.4.0
-   Compiling icu_segmenter v2.4.0
    Compiling cosmic-comp-config v1.0.0 (https://github.com/pop-os/cosmic-comp#0681eaf6)
    Compiling cosmic-greeter v1.12.0 (/home/runner/work/Zient/Zient/zient/greeter-fork)
    Compiling derive_builder v0.20.2
@@ -1180,8 +1180,8 @@ warning: workspace (manifest) generated 1 warning
    Compiling cosmic-applets-config v1.11.0 (https://github.com/pop-os/cosmic-applets#cb3ea91a)
    Compiling image-extras v0.1.1
    Compiling taffy v0.15.1
-   Compiling zbus_systemd v0.26201.0
    Compiling a11y-zbus v1.0.0 (https://github.com/pop-os/dbus-settings-bindings#6ccc9fbf)
+   Compiling zbus_systemd v0.26201.0
    Compiling pwd v1.4.0
    Compiling roxmltree v0.21.2
    Compiling float-cmp v0.10.0
@@ -1198,12 +1198,12 @@ warning: workspace (manifest) generated 1 warning
    Compiling jiff-icu v0.2.4
    Compiling cosmic-settings-daemon-config v1.11.0 (https://github.com/pop-os/cosmic-settings-daemon#212f39a2)
    Compiling greetd_ipc v0.10.3
-   Compiling cosmic-greeter-config v1.12.0 (/home/runner/work/Zient/Zient/zient/greeter-fork/cosmic-greeter-config)
    Compiling cosmic-osk-config v1.11.0 (https://github.com/pop-os/cosmic-osk#6b146a2b)
+   Compiling cosmic-greeter-config v1.12.0 (/home/runner/work/Zient/Zient/zient/greeter-fork/cosmic-greeter-config)
    Compiling cosmic-settings-a11y-manager-subscription v1.11.0 (https://github.com/pop-os/cosmic-settings#ee6ea8a3)
    Compiling timedate1-zbus v1.0.0 (https://github.com/pop-os/dbus-settings-bindings#6ccc9fbf)
-   Compiling upower-zbus v1.0.0 (https://github.com/pop-os/dbus-settings-bindings#6ccc9fbf)
    Compiling cosmic-login1-zbus v1.0.0 (https://github.com/pop-os/dbus-settings-bindings#6ccc9fbf)
+   Compiling upower-zbus v1.0.0 (https://github.com/pop-os/dbus-settings-bindings#6ccc9fbf)
    Compiling async-fn-stream v0.3.2
    Compiling clap_lex v1.1.2
 warning: value assigned to `user_button` is never read
@@ -1233,5 +1233,5 @@ warning: unused dependency `cosmic-settings-accessibility-subscription`
    = note: `cargo::unused_dependencies` is set to `warn` by default
 help: consider removing the dependency on `cosmic-settings-accessibility-subscription`
 warning: `cosmic-greeter` (manifest) generated 1 warning
-    Finished `release` profile [optimized] target(s) in 7m 04s
+    Finished `release` profile [optimized] target(s) in 5m 34s
 cargo exited 0
