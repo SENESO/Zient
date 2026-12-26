@@ -1,0 +1,109 @@
+greeter start line seen at 15:41:48
+installed greeter +1s: not-yet (distinct colours 1, largest colour 1.00 of the frame)
+installed greeter +2s: not-yet (distinct colours 2, largest colour 1.00 of the frame)
+installed greeter +3s: not-yet (distinct colours 1, largest colour 1.00 of the frame)
+installed greeter +4s: not-yet (distinct colours 67, largest colour 1.00 of the frame)
+installed greeter +5s: not-yet (distinct colours 67, largest colour 1.00 of the frame)
+installed greeter +6s: not-yet (distinct colours 1, largest colour 1.00 of the frame)
+installed greeter +7s: not-yet (distinct colours 2, largest colour 0.99 of the frame)
+installed greeter +8s: not-yet (distinct colours 2, largest colour 0.99 of the frame)
+installed greeter +9s: not-yet (distinct colours 2, largest colour 0.99 of the frame)
+installed greeter +10s: not-yet (distinct colours 1, largest colour 1.00 of the frame)
+installed greeter +11s: not-yet (distinct colours 67, largest colour 1.00 of the frame)
+installed greeter +12s: not-yet (distinct colours 67, largest colour 1.00 of the frame)
+installed greeter +13s: not-yet (distinct colours 67, largest colour 1.00 of the frame)
+installed greeter +14s: not-yet (distinct colours 67, largest colour 1.00 of the frame)
+installed greeter +15s: not-yet (distinct colours 67, largest colour 1.00 of the frame)
+installed greeter +16s: not-yet (distinct colours 67, largest colour 1.00 of the frame)
+installed greeter +17s: not-yet (distinct colours 67, largest colour 1.00 of the frame)
+installed greeter +18s: not-yet (distinct colours 67, largest colour 1.00 of the frame)
+installed greeter +19s: desktop (distinct colours 8393, largest colour 0.01 of the frame)
+installed greeter +20s: desktop (distinct colours 8393, largest colour 0.01 of the frame)
+installed greeter +21s: desktop (distinct colours 8393, largest colour 0.01 of the frame)
+installed greeter +22s: desktop (distinct colours 8393, largest colour 0.01 of the frame)
+installed greeter +23s: desktop (distinct colours 8393, largest colour 0.01 of the frame)
+installed greeter +24s: desktop (distinct colours 8393, largest colour 0.01 of the frame)
+installed greeter +25s: not-yet (distinct colours 2, largest colour 0.99 of the frame)
+installed 60s: not-yet (distinct colours 67, largest colour 1.00 of the frame)
+installed 120s: not-yet (distinct colours 67, largest colour 1.00 of the frame)
+installed 180s: not-yet (distinct colours 2, largest colour 0.99 of the frame)
+installed 300s: not-yet (distinct colours 2, largest colour 0.99 of the frame)
+installed 420s: desktop (distinct colours 8393, largest colour 0.01 of the frame)
+installed 600s: not-yet (distinct colours 2, largest colour 0.99 of the frame)
+root filesystem mounted from /dev/nbd0p2
+-- the greeter's own last words, off the disk --
+Error trying to flush the wayland display: Broken pipe (os error 32)
+Error trying to flush the wayland display: Broken pipe (os error 32)
+Error trying to flush the wayland display: Broken pipe (os error 32)
+Error trying to flush the wayland display: Broken pipe (os error 32)
+Error trying to flush the wayland display: Broken pipe (os error 32)
+Error trying to flush the wayland display: Broken pipe (os error 32)
+Error trying to flush the wayland display: Broken pipe (os error 32)
+Error trying to flush the wayland display: Broken pipe (os error 32)
+Error trying to flush the wayland display: Broken pipe (os error 32)
+Error trying to flush the wayland display: Broken pipe (os error 32)
+Error trying to flush the wayland display: Broken pipe (os error 32)
+Error trying to flush the wayland display: Broken pipe (os error 32)
+Error trying to flush the wayland display: Broken pipe (os error 32)
+Error trying to flush the wayland display: Broken pipe (os error 32)
+Error trying to flush the wayland display: Broken pipe (os error 32)
+Error trying to flush the wayland display: Broken pipe (os error 32)
+Error trying to flush the wayland display: Broken pipe (os error 32)
+Error trying to flush the wayland display: Broken pipe (os error 32)
+Error trying to flush the wayland display: Broken pipe (os error 32)
+Error trying to flush the wayland display: Broken pipe (os error 32)
+Error trying to flush the wayland display: Broken pipe (os error 32)
+Error trying to flush the wayland display: Broken pipe (os error 32)
+Error trying to flush the wayland display: Broken pipe (os error 32)
+Error trying to flush the wayland display: Broken pipe (os error 32)
+Error trying to flush the wayland display: Broken pipe (os error 32)
+Error trying to flush the wayland display: Broken pipe (os error 32)
+Error trying to flush the wayland display: Broken pipe (os error 32)
+Error trying to flush the wayland display: Broken pipe (os error 32)
+Error trying to flush the wayland display: Broken pipe (os error 32)
+Error trying to flush the wayland display: Broken pipe (os error 32)
+Error trying to flush the wayland display: Broken pipe (os error 32)
+Error trying to flush the wayland display: Broken pipe (os error 32)
+Error trying to flush the wayland display: Broken pipe (os error 32)
+Error trying to flush the wayland display: Broken pipe (os error 32)
+Error trying to flush the wayland display: Broken pipe (os error 32)
+Error trying to flush the wayland display: Broken pipe (os error 32)
+Error trying to flush the wayland display: Broken pipe (os error 32)
+Error trying to flush the wayland display: Broken pipe (os error 32)
+Error trying to flush the wayland display: Broken pipe (os error 32)
+Error trying to flush the wayland display: Broken pipe (os error 32)
+lrwxrwxrwx 1 root root 28 Dec 26 14:43 /mnt/installed/usr/bin/cosmic-greeter -> /usr/local/bin/zient-greeter
+/dev/nbd0 disconnected
+-rw-r--r-- 1 runner runner 3072016 Dec 26 15:46 work/installed-120s.ppm
+-rw-r--r-- 1 runner runner 3072016 Dec 26 15:49 work/installed-180s.ppm
+-rw-r--r-- 1 runner runner 3072016 Dec 26 15:54 work/installed-300s.ppm
+-rw-r--r-- 1 runner runner 3072016 Dec 26 16:01 work/installed-420s.ppm
+-rw-r--r-- 1 runner runner 3072016 Dec 26 16:11 work/installed-600s.ppm
+-rw-r--r-- 1 runner runner 3072016 Dec 26 15:44 work/installed-60s.ppm
+-rw-r--r-- 1 runner runner 3072016 Dec 26 15:42 work/installed-greeter-10s.ppm
+-rw-r--r-- 1 runner runner 3072016 Dec 26 15:42 work/installed-greeter-11s.ppm
+-rw-r--r-- 1 runner runner 3072016 Dec 26 15:42 work/installed-greeter-12s.ppm
+-rw-r--r-- 1 runner runner 3072016 Dec 26 15:42 work/installed-greeter-13s.ppm
+-rw-r--r-- 1 runner runner 3072016 Dec 26 15:42 work/installed-greeter-14s.ppm
+-rw-r--r-- 1 runner runner 3072016 Dec 26 15:42 work/installed-greeter-15s.ppm
+-rw-r--r-- 1 runner runner 3072016 Dec 26 15:42 work/installed-greeter-16s.ppm
+-rw-r--r-- 1 runner runner 3072016 Dec 26 15:42 work/installed-greeter-17s.ppm
+-rw-r--r-- 1 runner runner 3072016 Dec 26 15:42 work/installed-greeter-18s.ppm
+-rw-r--r-- 1 runner runner 3072016 Dec 26 15:43 work/installed-greeter-19s.ppm
+-rw-r--r-- 1 runner runner 3072016 Dec 26 15:41 work/installed-greeter-1s.ppm
+-rw-r--r-- 1 runner runner 3072016 Dec 26 15:43 work/installed-greeter-20s.ppm
+-rw-r--r-- 1 runner runner 3072016 Dec 26 15:43 work/installed-greeter-21s.ppm
+-rw-r--r-- 1 runner runner 3072016 Dec 26 15:43 work/installed-greeter-22s.ppm
+-rw-r--r-- 1 runner runner 3072016 Dec 26 15:43 work/installed-greeter-23s.ppm
+-rw-r--r-- 1 runner runner 3072016 Dec 26 15:43 work/installed-greeter-24s.ppm
+-rw-r--r-- 1 runner runner 3072016 Dec 26 15:43 work/installed-greeter-25s.ppm
+-rw-r--r-- 1 runner runner 3072016 Dec 26 15:41 work/installed-greeter-2s.ppm
+-rw-r--r-- 1 runner runner 3072016 Dec 26 15:41 work/installed-greeter-3s.ppm
+-rw-r--r-- 1 runner runner 3072016 Dec 26 15:42 work/installed-greeter-4s.ppm
+-rw-r--r-- 1 runner runner 3072016 Dec 26 15:42 work/installed-greeter-5s.ppm
+-rw-r--r-- 1 runner runner 3072016 Dec 26 15:42 work/installed-greeter-6s.ppm
+-rw-r--r-- 1 runner runner 3072016 Dec 26 15:42 work/installed-greeter-7s.ppm
+-rw-r--r-- 1 runner runner 3072016 Dec 26 15:42 work/installed-greeter-8s.ppm
+-rw-r--r-- 1 runner runner 3072016 Dec 26 15:42 work/installed-greeter-9s.ppm
+-rw-r--r-- 1 root   root    341196 Dec 26 16:11 work/installed-greeter.log
+-rw-r--r-- 1 runner runner     596 Dec 26 16:11 work/installed-journal.txt

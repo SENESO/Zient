@@ -1,0 +1,103 @@
+/dev/nbd0 disconnected
+the account the photograph signs in as: zient
+the session command for the photograph: start-cosmic
+-- /mnt/desktopdisk/etc/greetd/config.toml before this job touched it
+[terminal]
+# The VT to run the greeter on. Can be "next", "current" or a number
+# designating the VT.
+vt = 1
+
+# The default session, also known as the greeter.
+[default_session]
+
+# `agreety` is the bundled agetty/login-lookalike. You can replace `/bin/sh`
+# with whatever you want started, such as `sway`.
+command = "agreety --cmd /bin/sh"
+
+# The user to run the command as. The privileges this user must have depends
+# on the greeter. A graphical greeter may for example require the user to be
+# in the `video` group.
+user = "greeter"
+-- /mnt/desktopdisk/etc/greetd/cosmic-greeter.toml before this job touched it
+[terminal]
+vt = "1"
+
+[general]
+service = "cosmic-greeter"
+
+[default_session]
+command = "cosmic-greeter-start"
+user = "cosmic-greeter"
+-- /mnt/desktopdisk/etc/greetd/config.toml as this job left it
+[terminal]
+# The VT to run the greeter on. Can be "next", "current" or a number
+# designating the VT.
+vt = 1
+
+# The default session, also known as the greeter.
+[default_session]
+
+# `agreety` is the bundled agetty/login-lookalike. You can replace `/bin/sh`
+# with whatever you want started, such as `sway`.
+command = "agreety --cmd /bin/sh"
+
+# The user to run the command as. The privileges this user must have depends
+# on the greeter. A graphical greeter may for example require the user to be
+# in the `video` group.
+user = "greeter"
+
+[initial_session]
+command = "start-cosmic"
+user = "zient"
+-- /mnt/desktopdisk/etc/greetd/cosmic-greeter.toml as this job left it
+[terminal]
+vt = "1"
+
+[general]
+service = "cosmic-greeter"
+
+[default_session]
+command = "cosmic-greeter-start"
+user = "cosmic-greeter"
+
+[initial_session]
+command = "start-cosmic"
+user = "zient"
+/dev/nbd0 disconnected
+desktop +15s: not-yet (distinct colours 5, largest colour 0.75 of the frame)
+desktop +30s: not-yet (distinct colours 2, largest colour 1.00 of the frame)
+desktop +45s: not-yet (distinct colours 4, largest colour 0.97 of the frame)
+desktop +60s: not-yet (distinct colours 4, largest colour 0.92 of the frame)
+desktop +75s: not-yet (distinct colours 2, largest colour 0.99 of the frame)
+desktop +90s: not-yet (distinct colours 67, largest colour 1.00 of the frame)
+desktop +105s: desktop (distinct colours 8393, largest colour 0.01 of the frame)
+desktop +120s: not-yet (distinct colours 2, largest colour 0.99 of the frame)
+desktop +135s: not-yet (distinct colours 67, largest colour 1.00 of the frame)
+desktop +150s: desktop (distinct colours 8393, largest colour 0.01 of the frame)
+desktop +165s: not-yet (distinct colours 67, largest colour 1.00 of the frame)
+desktop +180s: desktop (distinct colours 8393, largest colour 0.01 of the frame)
+desktop +195s: desktop (distinct colours 8393, largest colour 0.01 of the frame)
+desktop +210s: not-yet (distinct colours 67, largest colour 1.00 of the frame)
+desktop +225s: desktop (distinct colours 8393, largest colour 0.01 of the frame)
+desktop +240s: not-yet (distinct colours 67, largest colour 1.00 of the frame)
+-- the last twenty lines the machine printed --
+zient-probe: # designating the VT.
+zient-probe: vt = 1
+zient-probe: 
+zient-probe: # The default session, also known as the greeter.
+zient-probe: [default_session]
+zient-probe: 
+zient-probe: # `agreety` is the bundled agetty/login-lookalike. You can replace `/bin/sh`
+zient-probe: # with whatever you want started, such as `sway`.
+zient-probe: command = "agreety --cmd /bin/sh"
+zient-probe: 
+zient-probe: # The user to run the command as. The privileges this user must have depends
+zient-probe: # on the greeter. A graphical greeter may for example require the user to be
+zient-probe: # in the `video` group.
+zient-probe: user = "greeter"
+zient-probe: 
+zient-probe: [initial_session]
+zient-probe: command = "start-cosmic"
+zient-probe: user = "zient"
+zient-probe: files that name noprompt: 
+zient-probe: files that name autologin: 
