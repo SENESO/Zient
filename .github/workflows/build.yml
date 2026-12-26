@@ -639,6 +639,18 @@ jobs:
           # Pop's first-boot setup is what ends the session, not our screen. This
           # disk is not being set up, it is being photographed, so the wizard is
           # turned off here and the fact is printed.
+          # Run 96's greeter log says the compositor never got to draw: "Unable
+          # to become drm master, assuming unprivileged mode" and then "Failed to
+          # submit rendering". greetd's own config notes that a graphical greeter
+          # needs to be in the video group; on a disk built by script that
+          # membership can be missing, so it is printed and then made sure of.
+          echo "## the greeter account and the video group"
+          sudo grep -E '^(video|render):' /mnt/instroot/etc/group 2>&1 | sed 's/^/   /'
+          for d in dev dev/pts proc sys; do sudo mount --bind /$d /mnt/instroot/$d 2>/dev/null || true; done
+          sudo chroot /mnt/instroot /usr/sbin/usermod -aG video,render cosmic-greeter >> work/install-account.txt 2>&1 \
+            || sudo chroot /mnt/instroot /bin/sh -c "usermod -aG video,render cosmic-greeter" >> work/install-account.txt 2>&1
+          for d in sys proc dev/pts dev; do sudo umount /mnt/instroot/$d 2>/dev/null || true; done
+          sudo grep -E '^(video|render):' /mnt/instroot/etc/group 2>&1 | sed 's/^/   after: /'
           echo "## the first-boot wizard on this disk"
           sudo grep -rls 'cosmic-initial-setup' /mnt/instroot/usr/lib/systemd/system /mnt/instroot/etc/xdg/autostart 2>/dev/null | sed 's|/mnt/instroot||' | sed 's/^/   /'
           sudo ln -sf /dev/null /mnt/instroot/etc/systemd/system/cosmic-initial-setup.service
