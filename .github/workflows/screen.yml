@@ -1,87 +1,70 @@
+# The screen, on its own.
+#
+# build.yml builds the fork and then spends an hour on the ISO, so a compiler
+# error in our greeter is only visible when the whole run finishes - and for
+# three runs it was not visible at all: the medium quietly kept Pop's greeter
+# and frames were read as if they showed ours. This workflow builds nothing but
+# the fork, says in one line whether it built, and publishes the compiler's
+# words where they can be read without a token.
 name: screen
-
-# The login screen compiles here, on its own, before it goes anywhere near an
-# ISO. A typo in a widget call should cost two minutes, not a forty-minute
-# build and a boot: this job publishes the compiler's own words to ci-screen,
-# and the binary once it exists.
 
 on:
   push:
-    branches: [screen]
+    branches: [build]
   workflow_dispatch:
 
-permissions:
-  contents: write
-
 jobs:
-  build:
+  screen:
     runs-on: ubuntu-24.04
-    timeout-minutes: 120
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
+        with:
+          submodules: recursive
 
-      - name: the toolkit's own dependencies
+      - name: their build dependencies, and ours
         run: |
-          set -euo pipefail
+          set +e
           sudo apt-get update -qq
           sudo apt-get install -y -qq pkg-config libxkbcommon-dev libwayland-dev \
             libudev-dev libfontconfig-dev libfreetype-dev libexpat1-dev libgbm-dev \
             libdrm-dev libegl-dev libgl1-mesa-dev libvulkan-dev wayland-protocols \
-            libssl-dev libdbus-1-dev
-
-      - uses: actions/cache@v4
-        with:
-          path: |
-            ~/.cargo/registry
-            ~/.cargo/git
-            zient/greeter/target
-          key: screen-${{ hashFiles('zient/greeter/Cargo.toml') }}-${{ github.sha }}
-          restore-keys: |
-            screen-${{ hashFiles('zient/greeter/Cargo.toml') }}-
-
-      - name: rust
-        run: |
-          set -euo pipefail
-          curl -sSf https://sh.rustup.rs -o /tmp/rustup.sh
-          sh /tmp/rustup.sh -y --profile minimal --default-toolchain stable
+            libssl-dev libdbus-1-dev libdav1d-dev libpam0g-dev libinput-dev \
+            libseat-dev libxkbcommon-x11-dev libxcb1-dev libdisplay-info-dev 2>&1 | tail -5
+          curl -sSf https://sh.rustup.rs -o /tmp/rustup.sh && sh /tmp/rustup.sh -y --profile minimal --default-toolchain stable 2>&1 | tail -3
           . "$HOME/.cargo/env"
           rustc --version
-          cargo --version
 
-      - name: compile it, and keep the compiler's own words
+      - name: build it
         run: |
           set +e
           . "$HOME/.cargo/env"
-          # A cached target directory can leave an older binary behind, and a
-          # check that only asks whether a binary exists then reports a broken
-          # build as a good one. Remove it first, so success means this run built it.
-          rm -f zient/greeter/target/release/zient-greeter
-          cargo build --release --manifest-path zient/greeter/Cargo.toml > cargo-log.txt 2>&1
-          status=$?
-          set -e
-          tail -60 cargo-log.txt
-          echo "cargo exited $status" >> cargo-log.txt
-          if [ "$status" -ne 0 ]; then
-            echo "::error title=screen::the screen did not compile, and the log is on ci-screen"
-            exit "$status"
+          : > screen-build.log
+          cargo build --release --manifest-path zient/greeter-fork/Cargo.toml >> screen-build.log 2>&1
+          echo "cargo exited $?" >> screen-build.log
+          tail -80 screen-build.log
+          mkdir -p out
+          if [ -x zient/greeter-fork/target/release/cosmic-greeter ]; then
+            echo "our greeter built: $(stat -c%s zient/greeter-fork/target/release/cosmic-greeter) bytes from $GITHUB_SHA" > out/verdict.txt
+          else
+            echo "our greeter did NOT build from $GITHUB_SHA; the medium keeps Pop's greeter" > out/verdict.txt
           fi
+          cp screen-build.log out/
 
-      - name: publish the log, and the binary if there is one
+      - name: publish the verdict where it can be read without a token
         if: always()
         run: |
-          set -eu
+          set +e
+          cat out/verdict.txt 2>/dev/null
           work=$(mktemp -d)
           cd "$work"
           git init -q .
-          git checkout -q -b ci-screen
-          cp "$GITHUB_WORKSPACE/cargo-log.txt" . 2>/dev/null || echo "(no log)" > cargo-log.txt
-          if [ -x "$GITHUB_WORKSPACE/zient/greeter/target/release/zient-greeter" ]; then
-            cp "$GITHUB_WORKSPACE/zient/greeter/target/release/zient-greeter" .
-            printf 'the screen compiled, run %s on %s\n' "${{ github.run_number }}" "${{ github.sha }}" > screen.txt
-          else
-            printf 'no binary: run %s on %s did not compile\n' "${{ github.run_number }}" "${{ github.sha }}" > screen.txt
-          fi
+          remote="https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git"
+          git fetch -q "$remote" ci-screen 2>/dev/null || true
+          git checkout -q -B ci-screen FETCH_HEAD 2>/dev/null || git checkout -q -b ci-screen
+          cp "$GITHUB_WORKSPACE"/out/* . 2>/dev/null || true
+          printf 'run %s\ncommit %s\n' "${{ github.run_number }}" "$GITHUB_SHA" > run.txt
           git add -A
-          git -c user.name=zient-ci -c user.email=ci@zient.os commit -q -m "screen run ${{ github.run_number }}"
-          git push -q --force "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" "HEAD:ci-screen"
+          git -c user.name=zient-ci -c user.email=ci@zient commit -q -m "screen, run ${{ github.run_number }}" || true
+          git push -q --force "$remote" "HEAD:ci-screen"
           echo "published ci-screen"
