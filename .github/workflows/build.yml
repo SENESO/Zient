@@ -1115,31 +1115,6 @@ jobs:
           name: installed-disk
           path: work
 
-      - name: the two command lines, side by side
-        if: always()
-        run: |
-          set +o pipefail
-          set +e
-          mkdir -p work
-          : > work/display-compare.txt
-          live=work/qemu-line.txt
-          installed=work/installed-line.txt
-          echo "-- the live medium's boot line, as the iso job wrote it --" >> work/display-compare.txt
-          cat "$live" >> work/display-compare.txt 2>&1 || echo "(no live line)" >> work/display-compare.txt
-          echo "-- the installed disk's boot line, as this job will write it --" >> work/display-compare.txt
-          grep -E 'qemu-system|virtio-gpu|vga|display' .github/workflows/build.yml | grep -n 'boot_cmd=' >> work/display-compare.txt 2>&1 || true
-          live_display=$(grep -o -- '-device virtio-gpu[^ ]*\|-vga [^ ]*' "$live" 2>/dev/null | tr '\n' ' ')
-          inst_display=$(grep -o -- '-device virtio-gpu[^ ]*\|-vga [^ ]*' work/installed-line.txt 2>/dev/null | tr '\n' ' ')
-          echo "-- the display device on each --" >> work/display-compare.txt
-          echo "live:      ${live_display:-none found}" >> work/display-compare.txt
-          echo "installed: ${inst_display:-none found}" >> work/display-compare.txt
-          if [ "${live_display:-x}" = "${inst_display:-y}" ]; then
-            echo "verdict: the display device is the same on both; the difference is the installed system, not the device" >> work/display-compare.txt
-          else
-            echo "verdict: the display device DIFFERS; the installed boot should be given the live run's device" >> work/display-compare.txt
-          fi
-          cat work/display-compare.txt
-
       - name: boot the installed system and photograph its login screen
         if: always()
         run: |
@@ -1254,6 +1229,31 @@ jobs:
       # /etc/greetd - applied to this job's copy of the disk, and every frame it
       # publishes is labelled as autologin-for-the-photograph, not the shipped
       # default.
+      - name: the two command lines, side by side
+        if: always()
+        run: |
+          set +o pipefail
+          set +e
+          mkdir -p work
+          : > work/display-compare.txt
+          live=work/qemu-line.txt
+          installed=work/installed-line.txt
+          echo "-- the live medium's boot line, as the iso job wrote it --" >> work/display-compare.txt
+          cat "$live" >> work/display-compare.txt 2>&1 || echo "(no live line)" >> work/display-compare.txt
+          echo "-- the installed disk's boot line, as this job will write it --" >> work/display-compare.txt
+          cat work/installed-line.txt >> work/display-compare.txt 2>&1 || echo "(no installed line)" >> work/display-compare.txt
+          live_display=$(grep -o -- '-device virtio-gpu[^ ]*\|-vga [^ ]*' "$live" 2>/dev/null | tr '\n' ' ')
+          inst_display=$(grep -o -- '-device virtio-gpu[^ ]*\|-vga [^ ]*' work/installed-line.txt 2>/dev/null | tr '\n' ' ')
+          echo "-- the display device on each --" >> work/display-compare.txt
+          echo "live:      ${live_display:-none found}" >> work/display-compare.txt
+          echo "installed: ${inst_display:-none found}" >> work/display-compare.txt
+          if [ "${live_display:-x}" = "${inst_display:-y}" ]; then
+            echo "verdict: the display device is the same on both; the difference is the installed system, not the device" >> work/display-compare.txt
+          else
+            echo "verdict: the display device DIFFERS; the installed boot should be given the live run's device" >> work/display-compare.txt
+          fi
+          cat work/display-compare.txt
+
       - name: boot the same disk again with their autologin, for a photograph of the desktop
         if: always()
         run: |
