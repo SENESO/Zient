@@ -577,6 +577,21 @@ jobs:
             echo "   patched ${f#/mnt/instroot}:"
             sudo grep -n 'cosmic-greeter' "$f" 2>/dev/null | sed 's/^/      /'
           done
+          # Run 86 patched the start script and still found no log: either the
+          # greeter user cannot write /var/log, or greetd runs a different
+          # command than the script. Both are answered here - the file is made
+          # writable first, greetd's own command is printed, and the binary is
+          # wrapped as well so whichever name is run, its words are kept.
+          echo "## what greetd is told to run"
+          sudo grep -rn 'command' /mnt/instroot/etc/greetd 2>/dev/null | sed 's|/mnt/instroot||' | sed 's/^/   /'
+          sudo touch /mnt/instroot/var/log/zient-greeter.log
+          sudo chmod 666 /mnt/instroot/var/log/zient-greeter.log
+          if [ -x /mnt/instroot/usr/bin/cosmic-greeter ] && [ ! -e /mnt/instroot/usr/bin/cosmic-greeter.real ]; then
+            sudo mv /mnt/instroot/usr/bin/cosmic-greeter /mnt/instroot/usr/bin/cosmic-greeter.real
+            printf '#!/bin/sh\nexec /usr/bin/cosmic-greeter.real "$@" >>/var/log/zient-greeter.log 2>&1\n' | sudo tee /mnt/instroot/usr/bin/cosmic-greeter >/dev/null
+            sudo chmod 755 /mnt/instroot/usr/bin/cosmic-greeter
+            echo "   wrapped /usr/bin/cosmic-greeter so its words reach the log"
+          fi
           for d in dev dev/pts proc sys run; do sudo mount --bind /$d /mnt/instroot/$d 2>/dev/null || true; done
           sudo chroot /mnt/instroot /bin/sh -c "update-initramfs -u -k all || dracut -f || true"
           sudo chroot /mnt/instroot /bin/sh -c "grub-install --target=x86_64-efi --efi-directory=/boot/efi --bootloader-id=pop --recheck" || echo "grub-install said no"
