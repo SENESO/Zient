@@ -1185,7 +1185,24 @@ jobs:
             exit 0
           fi
           account=$(sudo awk -F: '$3 >= 1000 && $3 < 60000 { print $1; exit }' /mnt/desktopdisk/etc/passwd)
+          # Run 89 found no ordinary account at all: the medium's live user is
+          # made by casper at boot, and casper is removed from this disk, so
+          # there is nobody to sign in as. One is made here, on this job's copy
+          # of the disk, for the photograph only.
+          if [ -z "$account" ]; then
+            for d in dev dev/pts proc sys; do sudo mount --bind /$d /mnt/desktopdisk/$d 2>/dev/null || true; done
+            sudo chroot /mnt/desktopdisk /usr/sbin/useradd -m -u 1000 -s /bin/bash -c "Zient Photo" zientphoto >> work/desktop-status.txt 2>&1 \
+              || sudo chroot /mnt/desktopdisk /bin/sh -c "useradd -m -u 1000 -s /bin/bash -c 'Zient Photo' zientphoto" >> work/desktop-status.txt 2>&1
+            sudo chroot /mnt/desktopdisk /usr/bin/passwd -d zientphoto >> work/desktop-status.txt 2>&1 || true
+            for d in sys proc dev/pts dev; do sudo umount /mnt/desktopdisk/$d 2>/dev/null || true; done
+            account=$(sudo awk -F: '$3 >= 1000 && $3 < 60000 { print $1; exit }' /mnt/desktopdisk/etc/passwd)
+          fi
           echo "the account the photograph signs in as: ${account:-none}" >> work/desktop-status.txt
+          session_command=start-cosmic
+          if [ ! -x /mnt/desktopdisk/usr/bin/start-cosmic ]; then
+            if [ -x /mnt/desktopdisk/usr/bin/cosmic-session ]; then session_command=cosmic-session; fi
+          fi
+          echo "the session command for the photograph: $session_command" >> work/desktop-status.txt
           for f in /mnt/desktopdisk/etc/greetd/*.toml; do
             echo "-- $f before this job touched it" >> work/desktop-status.txt
             sudo cat "$f" >> work/desktop-status.txt 2>&1
@@ -1193,7 +1210,7 @@ jobs:
           if [ -n "$account" ]; then
             for f in /mnt/desktopdisk/etc/greetd/*.toml; do
               sudo python3 -c 'import re,sys; p=sys.argv[1]; t=open(p).read(); t=re.sub(r"(?ms)^\[initial_session\].*?(?=^\[|\Z)", "", t); open(p,"w").write(t)' "$f" 2>>work/desktop-status.txt
-              printf '\n[initial_session]\ncommand = "start-cosmic"\nuser = "%s"\n' "$account" | sudo tee -a "$f" >/dev/null
+              printf '\n[initial_session]\ncommand = "%s"\nuser = "%s"\n' "$session_command" "$account" | sudo tee -a "$f" >/dev/null
               echo "-- $f as this job left it" >> work/desktop-status.txt
               sudo cat "$f" >> work/desktop-status.txt 2>&1
             done
@@ -1273,8 +1290,8 @@ jobs:
           {
             echo 'These frames come from the same installed disk as installed/, booted a second'
             echo 'time with greetd own autologin ([initial_session] in /etc/greetd) set to one'
-            echo 'ordinary user, so that a desktop could be photographed without waiting for'
-            echo 'the login screen.'
+            echo 'ordinary user (created on this copy of the disk when the disk had none), so'
+            echo 'that a desktop could be photographed without waiting for the login screen.'
             echo
             echo 'This is autologin for the photograph. It is not the shipped default: the'
             echo 'medium this disk was built from signs in at the login screen, not'
