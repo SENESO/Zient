@@ -573,7 +573,7 @@ jobs:
           echo "## the greeter's start script on this disk"
           sudo grep -rln 'cosmic-comp cosmic-greeter' /mnt/instroot/usr/bin /mnt/instroot/usr/lib /mnt/instroot/etc 2>/dev/null | sed 's|/mnt/instroot||' | sed 's/^/   /'
           for f in $(sudo grep -rl 'cosmic-comp cosmic-greeter' /mnt/instroot/usr/bin /mnt/instroot/usr/lib /mnt/instroot/etc 2>/dev/null); do
-            sudo sed -i 's|> */dev/null *2>&1|>>/tmp/zient-greeter.log 2>\&1|' "$f"
+            sudo sed -i 's|> */dev/null *2>&1|>>/var/log/zient-greeter.log 2>\&1|' "$f"
             echo "   patched ${f#/mnt/instroot}:"
             sudo grep -n 'cosmic-greeter' "$f" 2>/dev/null | sed 's/^/      /'
           done
@@ -1103,12 +1103,12 @@ jobs:
           done
           if [ -n "$root" ]; then
             echo "root filesystem mounted from $root" >> work/installed-status.txt
-            sudo cp /mnt/installed/tmp/zient-greeter.log work/installed-greeter.log 2>/dev/null || true
+            sudo cp /mnt/installed/var/log/zient-greeter.log work/installed-greeter.log 2>/dev/null || true
             if [ -s work/installed-greeter.log ]; then
               echo "-- the greeter's own last words, off the disk --" >> work/installed-status.txt
               tail -40 work/installed-greeter.log >> work/installed-status.txt
             else
-              echo "the greeter left no log at /tmp/zient-greeter.log on this disk" >> work/installed-status.txt
+              echo "the greeter left no log at /var/log/zient-greeter.log on this disk" >> work/installed-status.txt
             fi
             sudo journalctl --directory=/mnt/installed/var/log/journal -u cosmic-greeter.service --no-pager -n 200 > work/installed-journal.txt 2>&1 || true
             sudo ls -l /mnt/installed/usr/bin/cosmic-greeter >> work/installed-status.txt 2>&1 || true
