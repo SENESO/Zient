@@ -57,6 +57,15 @@ What changed, in order:
    is, and a missing or unparseable file is the full screen, never an empty row.
 7. **Two warnings run 53 printed are cleared**: the `MAX_WIDTH` import is gone
    from this file's use list (nothing here is a fixed width any more).
+8. **The keyboard-layout watcher no longer takes the screen down with it.** In
+   `src/keyboard_layout_wayland.rs`, upstream unwraps both the compositor
+   connection and every dispatch on it. On an installed system the connection is
+   gone by the time that thread runs, so the greeter panicked with
+   `called Result::unwrap() on an Err value: Backend(Io(Os { code: 32, kind:
+   BrokenPipe }))` at that file's line 150, exited, and greetd restarted it 53
+   times in run 84 - a wallpaper, then a blank screen, over and over. Both
+   failures now end that one thread with a warning and leave the login screen
+   standing with the layout it already has. Nothing else in the file changes.
 
 Everything else in `menu()` - the dropdowns, the dialogs for restart and
 shutdown, the popover, the id containers, the keyboard and session pickers - is

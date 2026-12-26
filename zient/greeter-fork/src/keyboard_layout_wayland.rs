@@ -133,7 +133,21 @@ impl SeatHandler for AppData {
 }
 
 fn thread(conn: Connection, sender: mpsc::Sender<Event>) {
-    let (globals, mut event_queue) = registry_queue_init(&conn).unwrap();
+    // Zient: upstream unwraps both of these, and on an installed system the
+    // connection is already gone by the time this thread runs: the greeter
+    // panics with "called `Result::unwrap()` on an `Err` value:
+    // Backend(Io(Os { code: 32, kind: BrokenPipe }))" at this file's line 150,
+    // exits, and greetd restarts it - 53 times in run 84. A keyboard layout
+    // watcher that cannot reach the compositor is not a reason to take the
+    // login screen down with it, so both failures end this thread and leave the
+    // screen standing with the layout it already has.
+    let (globals, mut event_queue) = match registry_queue_init(&conn) {
+        Ok(pair) => pair,
+        Err(err) => {
+            tracing::warn!("keyboard layout: no compositor connection: {err}");
+            return;
+        }
+    };
     let qh = event_queue.handle();
     let registry_state = RegistryState::new(&globals);
     let seat_state = SeatState::new(&globals, &qh);
@@ -147,7 +161,10 @@ fn thread(conn: Connection, sender: mpsc::Sender<Event>) {
         sender,
     };
     loop {
-        event_queue.blocking_dispatch(&mut app_data).unwrap();
+        if let Err(err) = event_queue.blocking_dispatch(&mut app_data) {
+            tracing::warn!("keyboard layout: connection ended: {err}");
+            return;
+        }
     }
 }
 
