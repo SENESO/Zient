@@ -13,6 +13,9 @@ on:
     branches: [build]
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   screen:
     runs-on: ubuntu-24.04
@@ -63,8 +66,9 @@ jobs:
           git fetch -q "$remote" ci-screen 2>/dev/null || true
           git checkout -q -B ci-screen FETCH_HEAD 2>/dev/null || git checkout -q -b ci-screen
           cp "$GITHUB_WORKSPACE"/out/* . 2>/dev/null || true
+          ls -l
           printf 'run %s\ncommit %s\n' "${{ github.run_number }}" "$GITHUB_SHA" > run.txt
           git add -A
-          git -c user.name=zient-ci -c user.email=ci@zient commit -q -m "screen, run ${{ github.run_number }}" || true
-          git push -q --force "$remote" "HEAD:ci-screen"
-          echo "published ci-screen"
+          git -c user.name=zient-ci -c user.email=ci@zient commit -q -m "screen, run ${{ github.run_number }}"
+          git push --force "$remote" "HEAD:ci-screen" || echo "::error title=screen::the verdict could not be published"
+          git ls-remote --exit-code --heads "$remote" ci-screen >/dev/null && echo "published ci-screen"
