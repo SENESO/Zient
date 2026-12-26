@@ -564,6 +564,19 @@ jobs:
           sudo mkdir -p /mnt/instroot/etc
           printf 'UUID=%s / ext4 defaults 0 1\nUUID=%s /boot/efi vfat umask=0077 0 1\n' \
             "$root_uuid" "$esp_uuid" | sudo tee /mnt/instroot/etc/fstab >/dev/null
+          # Run 84 booted the installed system for the first time: systemd came
+          # up, greetd started the greeter, the greeter drew our wallpaper, and
+          # then it exited without a session and greetd restarted it - 53 times.
+          # The greeter's own words are what say why, and Pop's start script
+          # throws them away (`> /dev/null 2>&1`), so on this disk they go to a
+          # file instead. This changes the CI disk, not the ISO.
+          echo "## the greeter's start script on this disk"
+          sudo grep -rln 'cosmic-comp cosmic-greeter' /mnt/instroot/usr/bin /mnt/instroot/usr/lib /mnt/instroot/etc 2>/dev/null | sed 's|/mnt/instroot||' | sed 's/^/   /'
+          for f in $(sudo grep -rl 'cosmic-comp cosmic-greeter' /mnt/instroot/usr/bin /mnt/instroot/usr/lib /mnt/instroot/etc 2>/dev/null); do
+            sudo sed -i 's|> */dev/null *2>&1|>>/tmp/zient-greeter.log 2>\&1|' "$f"
+            echo "   patched ${f#/mnt/instroot}:"
+            sudo grep -n 'cosmic-greeter' "$f" 2>/dev/null | sed 's/^/      /'
+          done
           for d in dev dev/pts proc sys run; do sudo mount --bind /$d /mnt/instroot/$d 2>/dev/null || true; done
           sudo chroot /mnt/instroot /bin/sh -c "update-initramfs -u -k all || dracut -f || true"
           sudo chroot /mnt/instroot /bin/sh -c "grub-install --target=x86_64-efi --efi-directory=/boot/efi --bootloader-id=pop --recheck" || echo "grub-install said no"
@@ -1091,6 +1104,12 @@ jobs:
           if [ -n "$root" ]; then
             echo "root filesystem mounted from $root" >> work/installed-status.txt
             sudo cp /mnt/installed/tmp/zient-greeter.log work/installed-greeter.log 2>/dev/null || true
+            if [ -s work/installed-greeter.log ]; then
+              echo "-- the greeter's own last words, off the disk --" >> work/installed-status.txt
+              tail -40 work/installed-greeter.log >> work/installed-status.txt
+            else
+              echo "the greeter left no log at /tmp/zient-greeter.log on this disk" >> work/installed-status.txt
+            fi
             sudo journalctl --directory=/mnt/installed/var/log/journal -u cosmic-greeter.service --no-pager -n 200 > work/installed-journal.txt 2>&1 || true
             sudo ls -l /mnt/installed/usr/bin/cosmic-greeter >> work/installed-status.txt 2>&1 || true
             sudo umount /mnt/installed || true
