@@ -590,7 +590,7 @@ jobs:
           echo "## the greeter's start script on this disk"
           sudo grep -rln 'cosmic-comp cosmic-greeter' /mnt/instroot/usr/bin /mnt/instroot/usr/lib /mnt/instroot/etc 2>/dev/null | sed 's|/mnt/instroot||' | sed 's/^/   /'
           for f in $(sudo grep -rl 'cosmic-comp cosmic-greeter' /mnt/instroot/usr/bin /mnt/instroot/usr/lib /mnt/instroot/etc 2>/dev/null); do
-            sudo sed -i 's|> */dev/null *2>&1|>>/var/log/zient-greeter.log 2>\&1|' "$f"
+            sudo sed -i -e 's|> */dev/null *2>&1|>>/var/log/zient-greeter.log 2>\&1|' -e 's|/tmp/zient-greeter.log|/var/log/zient-greeter.log|g' "$f"
             echo "   patched ${f#/mnt/instroot}:"
             sudo grep -n 'cosmic-greeter' "$f" 2>/dev/null | sed 's/^/      /'
           done
@@ -617,12 +617,33 @@ jobs:
           sudo grep -rn 'command' /mnt/instroot/etc/greetd 2>/dev/null | sed 's|/mnt/instroot||' | sed 's/^/   /'
           sudo touch /mnt/instroot/var/log/zient-greeter.log
           sudo chmod 666 /mnt/instroot/var/log/zient-greeter.log
-          if [ -x /mnt/instroot/usr/bin/cosmic-greeter ] && [ ! -e /mnt/instroot/usr/bin/cosmic-greeter.real ]; then
-            sudo mv /mnt/instroot/usr/bin/cosmic-greeter /mnt/instroot/usr/bin/cosmic-greeter.real
-            printf '#!/bin/sh\nRUST_LOG=${RUST_LOG:-info}\nexec /usr/bin/cosmic-greeter.real "$@" >>/var/log/zient-greeter.log 2>&1\necho "cosmic-greeter exited $?" >>/var/log/zient-greeter.log\n' | sudo tee /mnt/instroot/usr/bin/cosmic-greeter >/dev/null
+          # Run 95 taught this block a lesson: on a disk that carries our screen,
+          # /usr/bin/cosmic-greeter is a symlink to /usr/local/bin/zient-greeter,
+          # and an absolute symlink read from the host is dangling, so -x said no
+          # and nothing was wrapped. The link is followed by hand now, and the
+          # wrapper is written where the start script looks.
+          if [ -e /mnt/instroot/usr/bin/cosmic-greeter ] || [ -L /mnt/instroot/usr/bin/cosmic-greeter ]; then
+            if [ -L /mnt/instroot/usr/bin/cosmic-greeter ]; then
+              real=$(sudo readlink /mnt/instroot/usr/bin/cosmic-greeter)
+              echo "   /usr/bin/cosmic-greeter is a link to $real"
+            else
+              real=/usr/bin/cosmic-greeter.real
+              sudo mv /mnt/instroot/usr/bin/cosmic-greeter /mnt/instroot/usr/bin/cosmic-greeter.real
+            fi
+            printf '#!/bin/sh\nRUST_LOG=${RUST_LOG:-info}\nexec %s "$@" >>/var/log/zient-greeter.log 2>&1\n' "$real" | sudo tee /mnt/instroot/usr/bin/cosmic-greeter >/dev/null
             sudo chmod 755 /mnt/instroot/usr/bin/cosmic-greeter
-            echo "   wrapped /usr/bin/cosmic-greeter so its words reach the log"
+            echo "   wrapped /usr/bin/cosmic-greeter, which now runs $real, so its words reach the log"
           fi
+          # Run 95's whole journal is full of cosmic-initial-setup losing its
+          # wayland connection and then "Stopped target cosmic-session.target":
+          # Pop's first-boot setup is what ends the session, not our screen. This
+          # disk is not being set up, it is being photographed, so the wizard is
+          # turned off here and the fact is printed.
+          echo "## the first-boot wizard on this disk"
+          sudo grep -rls 'cosmic-initial-setup' /mnt/instroot/usr/lib/systemd/system /mnt/instroot/etc/xdg/autostart 2>/dev/null | sed 's|/mnt/instroot||' | sed 's/^/   /'
+          sudo ln -sf /dev/null /mnt/instroot/etc/systemd/system/cosmic-initial-setup.service
+          sudo rm -f /mnt/instroot/etc/xdg/autostart/cosmic-initial-setup.desktop
+          echo "   masked cosmic-initial-setup.service and removed its autostart entry"
           for d in dev dev/pts proc sys run; do sudo mount --bind /$d /mnt/instroot/$d 2>/dev/null || true; done
           sudo chroot /mnt/instroot /bin/sh -c "update-initramfs -u -k all || dracut -f || true"
           sudo chroot /mnt/instroot /bin/sh -c "grub-install --target=x86_64-efi --efi-directory=/boot/efi --bootloader-id=pop --recheck" || echo "grub-install said no"
