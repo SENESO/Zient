@@ -644,6 +644,23 @@ jobs:
           # submit rendering". greetd's own config notes that a graphical greeter
           # needs to be in the video group; on a disk built by script that
           # membership can be missing, so it is printed and then made sure of.
+          # What the seat looks like from inside the machine, printed to the
+          # serial console once, so the display question is answered by the
+          # installed system rather than guessed at from outside it.
+          sudo mkdir -p /mnt/instroot/etc/systemd/system/multi-user.target.wants
+          printf '%s\n' \
+            '[Unit]' \
+            'Description=Zient diagnostics on the serial console' \
+            'After=multi-user.target greetd.service cosmic-greeter.service' \
+            '[Service]' \
+            'Type=oneshot' \
+            'RemainAfterExit=yes' \
+            "ExecStart=/bin/sh -c 'echo ZIENT-DIAG-BEGIN > /dev/console; ls -l /dev/dri >> /dev/console 2>&1; loginctl seat-status seat0 >> /dev/console 2>&1; cat /proc/cmdline >> /dev/console 2>&1; systemctl is-active cosmic-greeter.service >> /dev/console 2>&1; journalctl -b -u cosmic-greeter.service -n 20 --no-pager >> /dev/console 2>&1; echo ZIENT-DIAG-END > /dev/console'" \
+            '[Install]' \
+            'WantedBy=multi-user.target' \
+            | sudo tee /mnt/instroot/etc/systemd/system/zient-diag.service >/dev/null
+          sudo ln -sf /etc/systemd/system/zient-diag.service /mnt/instroot/etc/systemd/system/multi-user.target.wants/zient-diag.service
+          echo "## the serial probe is installed on this disk"
           echo "## the greeter account and the video group"
           sudo grep -E '^(video|render):' /mnt/instroot/etc/group 2>&1 | sed 's/^/   /'
           for d in dev dev/pts proc sys; do sudo mount --bind /$d /mnt/instroot/$d 2>/dev/null || true; done
@@ -731,7 +748,9 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: installed-disk
-          path: work/disk.qcow2
+          path: |
+            work/disk.qcow2
+            work/qemu-line.txt
           if-no-files-found: warn
           compression-level: 0
           retention-days: 7
@@ -1096,6 +1115,31 @@ jobs:
           name: installed-disk
           path: work
 
+      - name: the two command lines, side by side
+        if: always()
+        run: |
+          set +o pipefail
+          set +e
+          mkdir -p work
+          : > work/display-compare.txt
+          live=work/qemu-line.txt
+          installed=work/installed-line.txt
+          echo "-- the live medium's boot line, as the iso job wrote it --" >> work/display-compare.txt
+          cat "$live" >> work/display-compare.txt 2>&1 || echo "(no live line)" >> work/display-compare.txt
+          echo "-- the installed disk's boot line, as this job will write it --" >> work/display-compare.txt
+          grep -E 'qemu-system|virtio-gpu|vga|display' .github/workflows/build.yml | grep -n 'boot_cmd=' >> work/display-compare.txt 2>&1 || true
+          live_display=$(grep -o -- '-device virtio-gpu[^ ]*\|-vga [^ ]*' "$live" 2>/dev/null | tr '\n' ' ')
+          inst_display=$(grep -o -- '-device virtio-gpu[^ ]*\|-vga [^ ]*' work/installed-line.txt 2>/dev/null | tr '\n' ' ')
+          echo "-- the display device on each --" >> work/display-compare.txt
+          echo "live:      ${live_display:-none found}" >> work/display-compare.txt
+          echo "installed: ${inst_display:-none found}" >> work/display-compare.txt
+          if [ "${live_display:-x}" = "${inst_display:-y}" ]; then
+            echo "verdict: the display device is the same on both; the difference is the installed system, not the device" >> work/display-compare.txt
+          else
+            echo "verdict: the display device DIFFERS; the installed boot should be given the live run's device" >> work/display-compare.txt
+          fi
+          cat work/display-compare.txt
+
       - name: boot the installed system and photograph its login screen
         if: always()
         run: |
@@ -1330,6 +1374,7 @@ jobs:
           cp "$GITHUB_WORKSPACE/work/installed-greeter.log" installed/ 2>/dev/null || true
           cp "$GITHUB_WORKSPACE/work/installed-journal.txt" installed/ 2>/dev/null || true
           cp "$GITHUB_WORKSPACE/work/installed-journal-full.txt" installed/ 2>/dev/null || true
+          cp "$GITHUB_WORKSPACE/work/display-compare.txt" installed/ 2>/dev/null || true
           converted=0
           for ppm in "$GITHUB_WORKSPACE"/work/installed-*.ppm; do
             [ -s "$ppm" ] || continue
