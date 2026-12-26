@@ -599,13 +599,27 @@ jobs:
           # command than the script. Both are answered here - the file is made
           # writable first, greetd's own command is printed, and the binary is
           # wrapped as well so whichever name is run, its words are kept.
+          # Run 93 drew our login screen on an installed disk with no person on
+          # it: the medium's live account comes from casper, which this disk does
+          # not have, so the screen had no name, no picture and no wallpaper to
+          # follow - only a password field. A real installed system has an
+          # account, so this disk gets one, for the proofs only.
+          if ! sudo awk -F: '$3 >= 1000 && $3 < 60000 { found = 1 } END { exit !found }' /mnt/instroot/etc/passwd; then
+            for d in dev dev/pts proc sys; do sudo mount --bind /$d /mnt/instroot/$d 2>/dev/null || true; done
+            sudo chroot /mnt/instroot /usr/sbin/useradd -m -u 1000 -s /bin/bash -c "Zient Person" zient >> work/install-account.txt 2>&1 \
+              || sudo chroot /mnt/instroot /bin/sh -c "useradd -m -u 1000 -s /bin/bash -c 'Zient Person' zient" >> work/install-account.txt 2>&1
+            sudo chroot /mnt/instroot /usr/bin/passwd -d zient >> work/install-account.txt 2>&1 || true
+            for d in sys proc dev/pts dev; do sudo umount /mnt/instroot/$d 2>/dev/null || true; done
+            echo "## the account this disk carries for the login screen" >> work/install-account.txt
+            sudo grep -E '^zient:' /mnt/instroot/etc/passwd >> work/install-account.txt 2>&1 || true
+          fi
           echo "## what greetd is told to run"
           sudo grep -rn 'command' /mnt/instroot/etc/greetd 2>/dev/null | sed 's|/mnt/instroot||' | sed 's/^/   /'
           sudo touch /mnt/instroot/var/log/zient-greeter.log
           sudo chmod 666 /mnt/instroot/var/log/zient-greeter.log
           if [ -x /mnt/instroot/usr/bin/cosmic-greeter ] && [ ! -e /mnt/instroot/usr/bin/cosmic-greeter.real ]; then
             sudo mv /mnt/instroot/usr/bin/cosmic-greeter /mnt/instroot/usr/bin/cosmic-greeter.real
-            printf '#!/bin/sh\nexec /usr/bin/cosmic-greeter.real "$@" >>/var/log/zient-greeter.log 2>&1\n' | sudo tee /mnt/instroot/usr/bin/cosmic-greeter >/dev/null
+            printf '#!/bin/sh\nRUST_LOG=${RUST_LOG:-info}\nexec /usr/bin/cosmic-greeter.real "$@" >>/var/log/zient-greeter.log 2>&1\necho "cosmic-greeter exited $?" >>/var/log/zient-greeter.log\n' | sudo tee /mnt/instroot/usr/bin/cosmic-greeter >/dev/null
             sudo chmod 755 /mnt/instroot/usr/bin/cosmic-greeter
             echo "   wrapped /usr/bin/cosmic-greeter so its words reach the log"
           fi
@@ -1144,6 +1158,10 @@ jobs:
               echo "the greeter left no log at /var/log/zient-greeter.log on this disk" >> work/installed-status.txt
             fi
             sudo journalctl --directory=/mnt/installed/var/log/journal -u cosmic-greeter.service --no-pager -n 200 > work/installed-journal.txt 2>&1 || true
+            # The greeter's own unit says only that it exited. Whatever killed
+            # the session - the compositor, the seat, the GPU - is in the rest of
+            # the journal, so the whole of it is taken too.
+            sudo journalctl --directory=/mnt/installed/var/log/journal --no-pager -n 400 > work/installed-journal-full.txt 2>&1 || true
             sudo ls -l /mnt/installed/usr/bin/cosmic-greeter >> work/installed-status.txt 2>&1 || true
             sudo umount /mnt/installed || true
           else
@@ -1278,6 +1296,7 @@ jobs:
           cp "$GITHUB_WORKSPACE/work/serial-installed.log" installed/ 2>/dev/null || true
           cp "$GITHUB_WORKSPACE/work/installed-greeter.log" installed/ 2>/dev/null || true
           cp "$GITHUB_WORKSPACE/work/installed-journal.txt" installed/ 2>/dev/null || true
+          cp "$GITHUB_WORKSPACE/work/installed-journal-full.txt" installed/ 2>/dev/null || true
           converted=0
           for ppm in "$GITHUB_WORKSPACE"/work/installed-*.ppm; do
             [ -s "$ppm" ] || continue
