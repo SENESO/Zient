@@ -655,7 +655,7 @@ jobs:
             '[Service]' \
             'Type=oneshot' \
             'RemainAfterExit=yes' \
-            "ExecStart=/bin/sh -c 'echo ZIENT-DIAG-BEGIN > /dev/console; ls -l /dev/dri >> /dev/console 2>&1; loginctl seat-status seat0 >> /dev/console 2>&1; cat /proc/cmdline >> /dev/console 2>&1; systemctl is-active cosmic-greeter.service >> /dev/console 2>&1; journalctl -b -u cosmic-greeter.service -n 20 --no-pager >> /dev/console 2>&1; echo ZIENT-DIAG-END > /dev/console'" \
+            "ExecStart=/bin/sh -c 'O=/dev/ttyS0; [ -w $O ] || O=/dev/console; echo ZIENT-DIAG-BEGIN > $O; ls -l /dev/dri >> $O 2>&1; loginctl seat-status seat0 >> $O 2>&1; cat /proc/cmdline >> $O 2>&1; systemctl is-active cosmic-greeter.service >> $O 2>&1; journalctl -b -u cosmic-greeter.service -n 20 --no-pager >> $O 2>&1; echo ZIENT-DIAG-END > $O'" \
             '[Install]' \
             'WantedBy=multi-user.target' \
             | sudo tee /mnt/instroot/etc/systemd/system/zient-diag.service >/dev/null
