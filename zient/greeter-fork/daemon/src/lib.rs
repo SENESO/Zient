@@ -84,7 +84,6 @@ impl UserFilter {
     }
 }
 
-#[derive(Clone, Debug, Default, serde::Deserialize, serde::Serialize)]
 /// Which optional login-screen buttons this account has turned off.
 ///
 /// Zient: power, restart, accessibility, keyboard layout, network and the battery
@@ -98,12 +97,13 @@ impl UserFilter {
 /// There are no optional buttons yet. When one is added, its name goes here when
 /// a person turns it off, and it is drawn when its name is absent - so a missing,
 /// unreadable or empty file is the full screen, never an empty row.
-#[derive(Debug, Clone, Default, PartialEq, Deserialize, Serialize)]
+#[derive(Debug, Clone, Default, PartialEq, serde::Deserialize, serde::Serialize)]
 pub struct LoginScreenConfig {
     #[serde(default)]
     pub turned_off: Vec<String>,
 }
 
+#[derive(Clone, Debug, Default, serde::Deserialize, serde::Serialize)]
 pub struct UserData {
     pub uid: u32,
     pub name: String,
@@ -134,7 +134,7 @@ impl UserData {
         let home = pwd::Passwd::from_name(&self.name)
             .ok()
             .flatten()
-            .and_then(|user| user.dir)
+            .map(|user| user.dir)
             .filter(|dir| !dir.is_empty())
             .unwrap_or_else(|| format!("/home/{}", self.name));
         let path = Path::new(&home)

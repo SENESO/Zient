@@ -177,9 +177,17 @@ jobs:
           cat screen-build.log
           # Assert the artifact, not the exit status: a build that says nothing
           # about the binary it produced is not evidence that there is one.
+          mkdir -p work
           if [ -x zient/greeter-fork/target/release/cosmic-greeter ]; then
+            echo "our greeter built: $(stat -c%s zient/greeter-fork/target/release/cosmic-greeter) bytes from $(git rev-parse --short HEAD)" > work/screen-verdict.txt
             echo "the screen built, $(stat -c%s zient/greeter-fork/target/release/cosmic-greeter) bytes"
           else
+            # Run 89 booted a disk whose login screen was Pop's, not ours, because
+            # this build failed and the step only warned: seven compiler errors in
+            # the daemon, and three runs of frames were read as if they showed our
+            # layout. The verdict is a file in the branch now, so a frame can be
+            # checked against it instead of assumed.
+            echo "our greeter did NOT build: the medium carries Pop's greeter, and no frame shows our layout" > work/screen-verdict.txt
             echo "::warning title=screen::the screen did not build; the compiler's words are in screen-build.log"
           fi
 
@@ -994,6 +1002,7 @@ jobs:
           (cd "$GITHUB_WORKSPACE" && df -BG --output=avail / | tail -1) > disk-after.txt || true
           # Which run and which commit published this, in the branch itself: three
           # runs were in flight at once today and the branch only shows the last.
+          cp "$GITHUB_WORKSPACE/work/screen-verdict.txt" screen-verdict.txt 2>/dev/null || echo "no verdict file was written" > screen-verdict.txt
           printf 'run %s\ncommit %s\n' "${{ github.run_number }}" "$GITHUB_SHA" > run.txt
           git add -A
           git -c user.name=zient-ci -c user.email=ci@zient commit -q -m "build run ${{ github.run_number }}"
