@@ -613,6 +613,11 @@ jobs:
             echo "## the account this disk carries for the login screen" >> work/install-account.txt
             sudo grep -E '^zient:' /mnt/instroot/etc/passwd >> work/install-account.txt 2>&1 || true
           fi
+          echo "## the start script, as this disk will run it"
+          sudo cat /mnt/instroot/usr/bin/cosmic-greeter-start 2>&1 | sed 's/^/   /'
+          echo "## /usr/bin/cosmic-greeter, as this disk will run it"
+          sudo ls -l /mnt/instroot/usr/bin/cosmic-greeter 2>&1 | sed 's/^/   /'
+          sudo head -3 /mnt/instroot/usr/bin/cosmic-greeter 2>&1 | sed 's/^/   /'
           echo "## what greetd is told to run"
           sudo grep -rn 'command' /mnt/instroot/etc/greetd 2>/dev/null | sed 's|/mnt/instroot||' | sed 's/^/   /'
           sudo touch /mnt/instroot/var/log/zient-greeter.log
