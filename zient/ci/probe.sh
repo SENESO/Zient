@@ -93,5 +93,24 @@ run_attempt 03-hand-minimal \
   cat /proc/cmdline 2>&1
 } > "$OUT/05-display.txt" 2>&1
 
+# Is the greeter alive and waiting, or has it never asked the compositor for a
+# surface? The compositor owns the device now and still shows its own
+# background, so the next question is what the client is doing.
+{
+  echo "== the greeter process =="
+  pid=$(pgrep -f 'cosmic-greeter' | head -1)
+  echo "pid: ${pid:-none}"
+  if [ -n "$pid" ]; then
+    cat "/proc/$pid/status" 2>&1 | head -8
+    echo "-- waiting on --"
+    cat "/proc/$pid/wchan" 2>&1
+    echo
+    echo "-- its wayland connection --"
+    ls -l "/proc/$pid/fd" 2>&1 | head -20
+  fi
+  echo "== what the compositor says about surfaces =="
+  grep -iE 'surface|commit|map|wl_' /var/log/zient-greeter.log 2>&1 | tail -20
+} > "$OUT/06-greeter-process.txt" 2>&1
+
 date -u > "$OUT/99-done.txt"
 sync
