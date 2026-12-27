@@ -630,7 +630,7 @@ jobs:
               real=/usr/bin/cosmic-greeter.real
               sudo mv /mnt/instroot/usr/bin/cosmic-greeter /mnt/instroot/usr/bin/cosmic-greeter.real
             fi
-            printf '#!/bin/sh\nRUST_LOG=${RUST_LOG:-info,cosmic_comp::backend=debug,smithay::backend=debug,smithay::wayland::compositor=debug}\nexec %s "$@" >>/var/log/zient-greeter.log 2>&1\n' "$real" | sudo tee /mnt/instroot/usr/bin/cosmic-greeter >/dev/null
+            printf '#!/bin/sh\n{ loginctl seat-status seat0 2>&1; echo "active vt: $(fgconsole 2>&1)"; } >>/var/log/zient-greeter.log\nRUST_LOG=${RUST_LOG:-info,cosmic_comp::backend=debug,smithay::backend=debug,smithay::wayland::compositor=debug}\nexec %s "$@" >>/var/log/zient-greeter.log 2>&1\n' "$real" | sudo tee /mnt/instroot/usr/bin/cosmic-greeter >/dev/null
             sudo chmod 755 /mnt/instroot/usr/bin/cosmic-greeter
             echo "   wrapped /usr/bin/cosmic-greeter, which now runs $real, so its words reach the log"
           fi
@@ -668,6 +668,17 @@ jobs:
             || sudo chroot /mnt/instroot /bin/sh -c "usermod -aG video,render cosmic-greeter" >> work/install-account.txt 2>&1
           for d in sys proc dev/pts dev; do sudo umount /mnt/instroot/$d 2>/dev/null || true; done
           sudo grep -E '^(video|render):' /mnt/instroot/etc/group 2>&1 | sed 's/^/   after: /'
+          # Run 102's log says the DRM device is paused by logind: the session
+          # that owns the greeter is not the active one on the seat. A getty on
+          # the same VT is the usual cause on a disk no installer configured, so
+          # any getty that could take tty1 is masked here and the seat is printed
+          # by the wrapper on the next boot.
+          echo "## gettys that could take the greeter's VT"
+          sudo ls /mnt/instroot/etc/systemd/system/getty.target.wants /mnt/instroot/etc/systemd/system/multi-user.target.wants 2>/dev/null | grep -i getty | sed 's/^/   /'
+          for unit in getty@tty1.service serial-getty@tty1.service; do
+            sudo ln -sf /dev/null "/mnt/instroot/etc/systemd/system/$unit"
+          done
+          echo "   masked getty@tty1.service and serial-getty@tty1.service"
           echo "## the first-boot wizard on this disk"
           sudo grep -rls 'cosmic-initial-setup' /mnt/instroot/usr/lib/systemd/system /mnt/instroot/etc/xdg/autostart 2>/dev/null | sed 's|/mnt/instroot||' | sed 's/^/   /'
           sudo ln -sf /dev/null /mnt/instroot/etc/systemd/system/cosmic-initial-setup.service
