@@ -590,7 +590,7 @@ jobs:
           echo "## the greeter's start script on this disk"
           sudo grep -rln 'cosmic-comp cosmic-greeter' /mnt/instroot/usr/bin /mnt/instroot/usr/lib /mnt/instroot/etc 2>/dev/null | sed 's|/mnt/instroot||' | sed 's/^/   /'
           for f in $(sudo grep -rl 'cosmic-comp cosmic-greeter' /mnt/instroot/usr/bin /mnt/instroot/usr/lib /mnt/instroot/etc 2>/dev/null); do
-            sudo sed -i -e 's|> */dev/null *2>&1|>>/var/log/zient-greeter.log 2>\&1|' -e 's|/tmp/zient-greeter.log|/var/log/zient-greeter.log|g' -e 's|^RUST_LOG=\${RUST_LOG:-info} exec cosmic-comp cosmic-greeter|RUST_LOG=${RUST_LOG:-info} exec cosmic-comp /usr/bin/cosmic-greeter|' "$f"
+            sudo sed -i -e 's|> */dev/null *2>&1|>>/var/log/zient-greeter.log 2>\&1|' -e 's|/tmp/zient-greeter.log|/var/log/zient-greeter.log|g' -e 's|^RUST_LOG=\${RUST_LOG:-info} exec cosmic-comp cosmic-greeter|plymouth --quit >>/var/log/zient-greeter.log 2>\&1 || true\nRUST_LOG=${RUST_LOG:-info} exec cosmic-comp /usr/bin/cosmic-greeter|' "$f"
             echo "   patched ${f#/mnt/instroot}:"
             sudo grep -n 'cosmic-greeter' "$f" 2>/dev/null | sed 's/^/      /'
           done
