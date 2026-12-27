@@ -77,5 +77,21 @@ run_attempt 03-hand-minimal \
   systemctl is-active cosmic-greeter.service 2>&1
 } > "$OUT/04-restart-greetd.txt" 2>&1
 
+# Who owns the display device: cosmic-comp never becomes DRM master, so this is
+# the question that decides whether anything but the kernel's framebuffer can
+# ever appear.
+{
+  echo "== the display device =="
+  ls -l /dev/dri 2>&1
+  echo "-- who holds card0 --"
+  fuser -v /dev/dri/card0 2>&1
+  echo "-- the driver bound to card0 --"
+  ls -l /sys/class/drm/card0/device/driver 2>&1
+  echo "-- is plymouth still up --"
+  systemctl is-active plymouth-start.service plymouth-quit.service 2>&1
+  echo "-- the kernel command line --"
+  cat /proc/cmdline 2>&1
+} > "$OUT/05-display.txt" 2>&1
+
 date -u > "$OUT/99-done.txt"
 sync
