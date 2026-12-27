@@ -630,7 +630,7 @@ jobs:
               real=/usr/bin/cosmic-greeter.real
               sudo mv /mnt/instroot/usr/bin/cosmic-greeter /mnt/instroot/usr/bin/cosmic-greeter.real
             fi
-            printf '#!/bin/sh\nRUST_LOG=${RUST_LOG:-info}\nexec %s "$@" >>/var/log/zient-greeter.log 2>&1\n' "$real" | sudo tee /mnt/instroot/usr/bin/cosmic-greeter >/dev/null
+            printf '#!/bin/sh\nRUST_LOG=${RUST_LOG:-info,cosmic_comp::backend=debug,smithay::backend=debug,smithay::wayland::compositor=debug}\nexec %s "$@" >>/var/log/zient-greeter.log 2>&1\n' "$real" | sudo tee /mnt/instroot/usr/bin/cosmic-greeter >/dev/null
             sudo chmod 755 /mnt/instroot/usr/bin/cosmic-greeter
             echo "   wrapped /usr/bin/cosmic-greeter, which now runs $real, so its words reach the log"
           fi
@@ -1206,6 +1206,8 @@ jobs:
             if [ -s work/installed-greeter.log ]; then
               echo "-- the greeter's own last words, off the disk --" >> work/installed-status.txt
               tail -40 work/installed-greeter.log >> work/installed-status.txt
+              echo "-- and its first sixty lines, where the backend is chosen --" >> work/installed-status.txt
+              head -60 work/installed-greeter.log >> work/installed-status.txt
             else
               echo "the greeter left no log at /var/log/zient-greeter.log on this disk" >> work/installed-status.txt
             fi
