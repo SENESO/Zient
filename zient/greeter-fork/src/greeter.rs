@@ -1033,7 +1033,13 @@ impl App {
                     .spacing(16.0)
                     .align_y(Alignment::Center),
             )
-            .width(Length::Fixed(CLUSTER_WIDTH))
+            // Zient: the cluster takes its own width instead of the fixed
+            // width guessed for it above. Run 93's frame showed why: five
+            // buttons do not fit 236 pixels, and a fixed width clipped the last
+            // one off the screen's right edge. Shrink means the cluster is
+            // always whole; the left spacer stays the same 236 so the clock
+            // stays where it was.
+            .width(Length::Shrink)
             .align_x(Alignment::End)
             .into(),
         ])
