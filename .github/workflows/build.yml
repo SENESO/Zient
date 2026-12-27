@@ -613,6 +613,24 @@ jobs:
             echo "## the account this disk carries for the login screen" >> work/install-account.txt
             sudo grep -E '^zient:' /mnt/instroot/etc/passwd >> work/install-account.txt 2>&1 || true
           fi
+          # One boot, many questions: zient/ci/probe.sh runs inside the machine
+          # and leaves a file per attempt, so the greeter's script, its
+          # environment, the seat and the exit code are all answered by one run
+          # instead of five.
+          sudo install -Dm755 zient/ci/probe.sh /mnt/instroot/usr/local/bin/zient-probe.sh
+          printf '%s\n' \
+            '[Unit]' \
+            'Description=Zient probe: the greeter, asked several ways' \
+            'After=multi-user.target greetd.service cosmic-greeter.service' \
+            '[Service]' \
+            'Type=oneshot' \
+            'RemainAfterExit=yes' \
+            'ExecStart=/usr/local/bin/zient-probe.sh' \
+            '[Install]' \
+            'WantedBy=multi-user.target' \
+            | sudo tee /mnt/instroot/etc/systemd/system/zient-probe.service >/dev/null
+          sudo ln -sf /etc/systemd/system/zient-probe.service /mnt/instroot/etc/systemd/system/multi-user.target.wants/zient-probe.service
+          echo "## the probe script is installed on this disk"
           echo "## the start script, as this disk will run it"
           sudo cat /mnt/instroot/usr/bin/cosmic-greeter-start 2>&1 | sed 's/^/   /'
           echo "## /usr/bin/cosmic-greeter, as this disk will run it"
@@ -1232,6 +1250,7 @@ jobs:
             # the session - the compositor, the seat, the GPU - is in the rest of
             # the journal, so the whole of it is taken too.
             sudo journalctl --directory=/mnt/installed/var/log/journal --no-pager -n 400 > work/installed-journal-full.txt 2>&1 || true
+            sudo cp -r /mnt/installed/var/log/zient-probe work/probe 2>/dev/null || echo "the probe left no files" >> work/installed-status.txt
             sudo ls -l /mnt/installed/usr/bin/cosmic-greeter >> work/installed-status.txt 2>&1 || true
             sudo umount /mnt/installed || true
           else
@@ -1393,6 +1412,8 @@ jobs:
           cp "$GITHUB_WORKSPACE/work/installed-journal.txt" installed/ 2>/dev/null || true
           cp "$GITHUB_WORKSPACE/work/installed-journal-full.txt" installed/ 2>/dev/null || true
           cp "$GITHUB_WORKSPACE/work/display-compare.txt" installed/ 2>/dev/null || true
+          mkdir -p probe
+          cp -r "$GITHUB_WORKSPACE"/work/probe/* probe/ 2>/dev/null || echo "no probe files were carried over" > probe/none.txt
           converted=0
           for ppm in "$GITHUB_WORKSPACE"/work/installed-*.ppm; do
             [ -s "$ppm" ] || continue
