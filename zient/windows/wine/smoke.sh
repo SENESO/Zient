@@ -54,22 +54,26 @@ case "$v" in
   *) fail "zient-wine --version printed '$v', which is not $WINE_VERSION" ;;
 esac
 
-echo "== a prefix is created with no dialog"
-# Behaviour, not a usage string. Two things have to be true, and neither can be
-# read out of wineboot --help:
-#   the option is accepted (unpatched wineboot rejects it and exits 1), and
-#   nothing appears on the screen while the prefix is built.
-# The directory is created first on purpose: when the prefix does not exist at
-# all, Wine's loader creates it itself and runs wineboot --init without --quiet,
-# so the dialog comes from the loader and not from the call. The launcher does
-# the same thing, and this is where that is recorded.
-fresh="$work/fresh"
-mkdir -p "$fresh"
+echo "== a prefix exists"
+# Created without --quiet on purpose. When the prefix directory is empty or
+# missing, Wine's loader creates it itself and runs wineboot --init with its own
+# arguments, so the first dialog comes from the loader and not from the call we
+# make. That is why the quiet option is proved below, on a prefix that already
+# exists, where nothing else can put a window on the screen.
+if ! out=$(WINEPREFIX="$fresh" xv zient-wine wineboot --init 2>&1); then
+  printf '%s\n' "$out" | tail -20 | sed 's/^/   /'
+  fail "wineboot --init did not finish"
+fi
+[ -d "$fresh/drive_c/windows" ] || fail "no prefix at $fresh after wineboot"
+
+echo "== wineboot --quiet is accepted, and puts nothing on the screen"
+# --update runs the same update_wineprefix() path the first run does. Unpatched,
+# wineboot rejects --quiet and prints its usage; patched, it exits 0 with no
+# dialog. Both facts are checked, and the window count is differential because a
+# bare X server always reports one window that is not ours.
 WINEPREFIX="$fresh" xvfb-run -a bash -c '
-  # Count windows that appear while wineboot runs, not windows in total: a bare
-  # X server always reports one, and that one is not ours.
   base=$(xdotool search --onlyvisible --name ".*" 2>/dev/null | wc -l)
-  zient-wine wineboot --init --quiet & pid=$!
+  zient-wine wineboot --update --quiet & pid=$!
   extra=0
   while kill -0 "$pid" 2>/dev/null; do
     n=$(xdotool search --onlyvisible --name ".*" 2>/dev/null | wc -l)
@@ -82,14 +86,11 @@ WINEPREFIX="$fresh" xvfb-run -a bash -c '
 ' > "$work/quiet.log" 2>&1 || true
 sed 's/^/   /' "$work/quiet.log"
 grep -q 'rc=0' "$work/quiet.log" \
-  || fail "wineboot --init --quiet did not finish cleanly (its output is above; an unpatched wineboot refuses the option)"
+  || fail "wineboot --update --quiet did not finish cleanly (an unpatched wineboot refuses the option and prints its usage)"
 grep -q 'extra_windows=0' "$work/quiet.log" \
-  || fail "wineboot --init --quiet put a window on the screen while it worked"
-[ -d "$fresh/drive_c/windows" ] || fail "wineboot --init --quiet did not create a prefix"
+  || fail "wineboot --update --quiet put a window on the screen while it worked"
 
 echo "== and the option it accepted is in its usage text"
-# Secondary, and only after the behaviour above has passed: a usage line that
-# lies about an option is a small thing, but it is the thing a person reads.
 help=$(xv zient-wine wineboot --help 2>&1 || true)
 if ! printf '%s\n' "$help" | grep -q -- '--quiet'; then
   printf '%s\n' "$help" | tail -20 | sed 's/^/   /'

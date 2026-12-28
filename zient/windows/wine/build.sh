@@ -154,6 +154,27 @@ if [ ! -x "$winebin" ]; then
 fi
 echo "   $("$winebin" --version 2>/dev/null || echo '(wine would not run in this environment)')"
 
+echo "== the quiet patch is in the binary, not only in the tree"
+# Run 7 installed and ran, and its wineboot rejected --quiet: the patch was in
+# the source and not in the built program. That is cheaper to catch here, on the
+# installed file, than from a smoke test that can only report the symptom.
+usage_mark="Do not show the wait dialog"
+found=0
+for pe in "$stage$ZIENT_WINE_PREFIX/$WINE_VERSION"/lib/wine/*-windows/wineboot.exe; do
+  [ -f "$pe" ] || continue
+  if grep -aq "$usage_mark" "$pe"; then
+    found=$((found + 1))
+    echo "   $(basename "$(dirname "$pe")")/wineboot.exe carries the option"
+  else
+    echo "   $(basename "$(dirname "$pe")")/wineboot.exe does NOT carry the option" >&2
+  fi
+done
+if [ "$found" -eq 0 ]; then
+  echo "build.sh: no installed wineboot.exe carries the --quiet patch, so the queue did not reach the build" >&2
+  ls -l "$stage$ZIENT_WINE_PREFIX/$WINE_VERSION"/lib/wine/*-windows/wineboot.exe 2>&1 >&2 || true
+  exit 1
+fi
+
 echo "== what is actually in it"
 # A missing development library does not fail a Wine build. It removes a driver
 # and leaves a package that installs and then has no sound, no Vulkan or no
