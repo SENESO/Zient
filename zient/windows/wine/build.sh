@@ -154,24 +154,25 @@ if [ ! -x "$winebin" ]; then
 fi
 echo "   $("$winebin" --version 2>/dev/null || echo '(wine would not run in this environment)')"
 
-echo "== the quiet patch is in the binary, not only in the tree"
-# Run 7 installed and ran, and its wineboot rejected --quiet: the patch was in
-# the source and not in the built program. That is cheaper to catch here, on the
-# installed file, than from a smoke test that can only report the symptom.
-usage_mark="Do not show the wait dialog"
-found=0
-for pe in "$stage$ZIENT_WINE_PREFIX/$WINE_VERSION"/lib/wine/*-windows/wineboot.exe; do
-  [ -f "$pe" ] || continue
-  if grep -aq "$usage_mark" "$pe"; then
-    found=$((found + 1))
-    echo "   $(basename "$(dirname "$pe")")/wineboot.exe carries the option"
-  else
-    echo "   $(basename "$(dirname "$pe")")/wineboot.exe does NOT carry the option" >&2
-  fi
-done
-if [ "$found" -eq 0 ]; then
-  echo "build.sh: no installed wineboot.exe carries the --quiet patch, so the queue did not reach the build" >&2
-  ls -l "$stage$ZIENT_WINE_PREFIX/$WINE_VERSION"/lib/wine/*-windows/wineboot.exe 2>&1 >&2 || true
+echo "== the quiet patch is in the program, not only in the tree"
+# Run 7's package ran, and its wineboot rejected --quiet. Run 8 then looked for
+# the usage text inside the binary and did not find it, which says as much about
+# how Wine stores those strings as about the patch. So this runs it: the
+# wineboot built here, from the stage, asked for its help, on a display because
+# Wine needs one even for this.
+winebin_stage="$stage$ZIENT_WINE_PREFIX/$WINE_VERSION/bin/wine"
+probe="$workdir/probe-prefix"
+mkdir -p "$probe"
+help_out=$(WINEPREFIX="$probe" xvfb-run -a "$winebin_stage" wineboot --help 2>&1 || true)
+if printf '%s\n' "$help_out" | grep -q -- '--quiet'; then
+  echo "   the wineboot built here lists --quiet"
+else
+  echo "build.sh: the wineboot built here does not take --quiet. It said:" >&2
+  printf '%s\n' "$help_out" | tail -15 | sed 's/^/   /' >&2
+  for pe in "$stage$ZIENT_WINE_PREFIX/$WINE_VERSION"/lib/wine/*-windows/wineboot.exe; do
+    [ -f "$pe" ] || continue
+    echo "   $pe: $(stat -c %s "$pe") bytes, lines matching quiet in strings: $(strings "$pe" 2>/dev/null | grep -ci quiet || true)" >&2
+  done
   exit 1
 fi
 
