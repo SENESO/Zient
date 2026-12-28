@@ -68,7 +68,7 @@ jobs:
           # which is the aarch64 firmware and not on an amd64 image, so that one
           # is attempted and allowed to be absent.
           # python3-pil draws the wallpaper during the build (zient/wallpaper.py).
-          REQUIRED="debootstrap germinate isolinux mtools ovmf qemu-user-static squashfs-tools xorriso zsync grub-pc-bin python3-pil python3-numpy cpio qemu-system-x86 ovmf"
+          REQUIRED="debootstrap germinate isolinux mtools ovmf qemu-user-static squashfs-tools xorriso zsync grub-pc-bin python3-pil python3-numpy cpio qemu-system-x86 ovmf tesseract-ocr"
           case "$(dpkg --print-architecture)" in
             amd64) REQUIRED="$REQUIRED grub-efi-amd64-signed" ;;
             arm64) REQUIRED="$REQUIRED grub-efi-arm64-signed" ;;
@@ -315,6 +315,14 @@ jobs:
           # the pipeline returns 141, which ends the step on the spot with nothing
           # written. Run 66's install step died exactly there, after truncating
           # its own status file.
+          # The frames below are judged by reading words out of them, and that
+          # needs tesseract. It is installed here as well as in the job's own
+          # dependency step, because this step is where the pictures are read:
+          # without it the checker cannot read a frame at all, and every verdict
+          # below would say "no frame" for a reason that has nothing to do with
+          # the screen.
+          sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -qq tesseract-ocr \
+            || echo "tesseract did not install here; the frame checker cannot read a frame"
           iso=$(find build -name '*.iso' -type f -print -quit 2>/dev/null || true)
           if [ -z "$iso" ]; then
             echo "no ISO was built, so there is nothing to photograph"
