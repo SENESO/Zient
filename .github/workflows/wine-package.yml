@@ -64,7 +64,7 @@ jobs:
           # xkbregistry as well as xkbcommon, and without it configure stops with
           # "Wayland 64-bit development files not found" and --with-wayland makes
           # that fatal. Run 1 died there.
-          LIBS="libx11-dev libxext-dev libxrandr-dev libxrender-dev libxfixes-dev libxi-dev libxcursor-dev libxinerama-dev libxcomposite-dev libfreetype-dev libfontconfig-dev libgnutls28-dev libunwind-dev libasound2-dev libpulse-dev libdbus-1-dev libudev-dev libncurses-dev libwayland-dev wayland-protocols libxkbcommon-dev libxkbregistry-dev libvulkan-dev libgl-dev libegl-dev libgstreamer1.0-dev libgstreamer-plugins-base1.0-dev libusb-1.0-0-dev libpcsclite-dev ocl-icd-opencl-dev"
+          LIBS="libx11-dev libxext-dev libxrandr-dev libxrender-dev libxfixes-dev libxi-dev libxcursor-dev libxinerama-dev libxcomposite-dev libfreetype-dev libfontconfig-dev libgnutls28-dev libunwind-dev libasound2-dev libpulse-dev libdbus-1-dev libudev-dev libncurses-dev libwayland-dev wayland-protocols libxkbcommon-dev libxkbregistry-dev libvulkan-dev libgl-dev libegl-dev libgstreamer1.0-dev libgstreamer-plugins-base1.0-dev libusb-1.0-0-dev libpcsclite-dev ocl-icd-opencl-dev gcc-mingw-w64-i686 gcc-mingw-w64-x86-64"
           OPTIONAL="libosmesa6-dev libcups2-dev libkrb5-dev libsdl2-dev libxml2-dev libxslt1-dev libv4l-dev libgphoto2-dev liblcms2-dev libldap2-dev libnetapi-dev libsane-dev libpcap-dev libxt-dev libxmu-dev libxxf86vm-dev"
           # A wrong package name used to kill the job before the build with nothing
           # published but "(no build.log)": run 3 died on libusb-1.0-dev, which is
@@ -155,7 +155,7 @@ jobs:
           cd "$work"
           git init -q .
           git checkout -q -b ci-wine
-          tail -120 "$GITHUB_WORKSPACE/build.log" > build-tail.txt 2>/dev/null || echo "(no build.log)" > build-tail.txt
+          tail -250 "$GITHUB_WORKSPACE/build.log" > build-tail.txt 2>/dev/null || echo "(no build.log)" > build-tail.txt
           cp "$GITHUB_WORKSPACE/work/build/patches-applied.txt" patches-applied.txt 2>/dev/null || true
           cp "$GITHUB_WORKSPACE/ci.log" . 2>/dev/null || true
           cp "$GITHUB_WORKSPACE/package.log" . 2>/dev/null || true

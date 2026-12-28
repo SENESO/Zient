@@ -85,6 +85,7 @@ if ! ( cd "$tree" && ./configure \
       --prefix="$ZIENT_WINE_PREFIX/$WINE_VERSION" \
       --libdir="$ZIENT_WINE_PREFIX/$WINE_VERSION/lib" \
       --enable-archs=i386,x86_64 \
+      --with-mingw \
       --with-wayland \
       --without-oss \
       --disable-tests ) > "$workdir/configure.log" 2>&1; then
@@ -114,10 +115,21 @@ if [ -n "$notices" ]; then
   fi
 fi
 
+# Which compiler builds the Windows side is not a detail: the default is clang,
+# and clang 18 crashed (exit 139) on dlls/krnl386.exe16 in run 4. Recording the
+# choice here means the next log says which one was used without a second run.
+echo "== the compiler that builds Windows modules"
+grep -E "checking for .*(w64-mingw32|clang).*\.\.\." "$workdir/configure.log" | head -4 | sed 's/^/   /' || true
+
 echo "== make -j$jobs"
 if ! make -C "$tree" -j"$jobs" > "$workdir/build.log" 2>&1; then
-  echo "build.sh: make failed; the last lines:" >&2
-  tail -60 "$workdir/build.log" >&2
+  # The first error is the one worth reading; the last lines are usually the
+  # make job that gave up waiting for it. Both go to stdout, because that is
+  # what the workflow publishes.
+  echo "build.sh: make failed. The first errors in the log:" >&2
+  grep -m5 -E "error:|Error [0-9]+$" "$workdir/build.log" | head -10 >&2 || true
+  echo "build.sh: the last lines:" >&2
+  tail -40 "$workdir/build.log" >&2
   exit 1
 fi
 echo "   make finished, $(grep -c '' "$workdir/build.log") lines of log"
