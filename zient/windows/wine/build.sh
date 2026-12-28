@@ -154,25 +154,25 @@ if [ ! -x "$winebin" ]; then
 fi
 echo "   $("$winebin" --version 2>/dev/null || echo '(wine would not run in this environment)')"
 
-echo "== the quiet patch is in the program, not only in the tree"
-# Run 7's package ran, and its wineboot rejected --quiet. Run 8 then looked for
-# the usage text inside the binary and did not find it, which says as much about
-# how Wine stores those strings as about the patch. So this runs it: the
-# wineboot built here, from the stage, asked for its help, on a display because
-# Wine needs one even for this.
-winebin_stage="$stage$ZIENT_WINE_PREFIX/$WINE_VERSION/bin/wine"
-probe="$workdir/probe-prefix"
-mkdir -p "$probe"
-help_out=$(WINEPREFIX="$probe" xvfb-run -a "$winebin_stage" wineboot --help 2>&1 || true)
-if printf '%s\n' "$help_out" | grep -q -- '--quiet'; then
-  echo "   the wineboot built here lists --quiet"
-else
-  echo "build.sh: the wineboot built here does not take --quiet. It said:" >&2
-  printf '%s\n' "$help_out" | tail -15 | sed 's/^/   /' >&2
-  for pe in "$stage$ZIENT_WINE_PREFIX/$WINE_VERSION"/lib/wine/*-windows/wineboot.exe; do
-    [ -f "$pe" ] || continue
-    echo "   $pe: $(stat -c %s "$pe") bytes, lines matching quiet in strings: $(strings "$pe" 2>/dev/null | grep -ci quiet || true)" >&2
-  done
+echo "== the quiet patch is in the built program"
+# Run 7 ran and its wineboot rejected --quiet. Run 9 ran the wine from the stage
+# to ask, and that is not a fair test: the stage's wine looks for its builtins in
+# the installed directory, which does not exist until the package is installed,
+# so whatever answered may not have been this build at all. The file itself is
+# the fair test, in both encodings: Wine's PE programs can hold these strings as
+# single-byte or as UTF-16, and a search in one encoding proves nothing about the
+# other.
+prog_mark="wait dialog"
+found=0
+for pe in "$stage$ZIENT_WINE_PREFIX/$WINE_VERSION"/lib/wine/*-windows/wineboot.exe; do
+  [ -f "$pe" ] || continue
+  ascii=$(strings "$pe" 2>/dev/null | grep -c "$prog_mark" || true)
+  wide=$(strings -el "$pe" 2>/dev/null | grep -c "$prog_mark" || true)
+  echo "   $(basename "$(dirname "$pe")")/wineboot.exe: $ascii single-byte, $wide UTF-16 matches"
+  if [ "$ascii" -gt 0 ] || [ "$wide" -gt 0 ]; then found=$((found + 1)); fi
+done
+if [ "$found" -eq 0 ]; then
+  echo "build.sh: the wineboot built here does not contain the --quiet option, so the queue did not reach the program" >&2
   exit 1
 fi
 

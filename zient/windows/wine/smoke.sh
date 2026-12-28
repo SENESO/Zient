@@ -66,6 +66,17 @@ if ! out=$(WINEPREFIX="$fresh" xv zient-wine wineboot --init 2>&1); then
 fi
 [ -d "$fresh/drive_c/windows" ] || fail "no prefix at $fresh after wineboot"
 
+echo "== the installed wineboot is the one we built"
+# Printed before the behaviour below, because if the behaviour fails this is what
+# says whether the package carries the patch or the wrong program answered.
+wb=/opt/zient/wine/$WINE_VERSION/lib/wine/x86_64-windows/wineboot.exe
+if [ -f "$wb" ]; then
+  echo "   $(sha256sum "$wb" | cut -d' ' -f1)  $(stat -c %s "$wb") bytes"
+  echo "   $(strings "$wb" 2>/dev/null | grep -c "wait dialog" || true) single-byte, $(strings -el "$wb" 2>/dev/null | grep -c "wait dialog" || true) UTF-16 matches for the option"
+else
+  echo "   no $wb in the package"
+fi
+
 echo "== wineboot --quiet is accepted, and puts nothing on the screen"
 # --update runs the same update_wineprefix() path the first run does. Unpatched,
 # wineboot rejects --quiet and prints its usage; patched, it exits 0 with no
