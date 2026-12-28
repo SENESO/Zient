@@ -112,5 +112,20 @@ run_attempt 03-hand-minimal \
   grep -iE 'surface|commit|map|wl_' /var/log/zient-greeter.log 2>&1 | tail -20
 } > "$OUT/06-greeter-process.txt" 2>&1
 
+# The greeter's output, captured by this probe rather than by a redirect we
+# patch into their script: start it exactly as greetd does, in the greeter
+# user's session, and keep what it says.
+{
+  echo "== the greeter, started the way greetd starts it =="
+  date -u
+  su -s /bin/sh cosmic-greeter -c 'exec /usr/bin/cosmic-greeter-start' > "$OUT/07-greeter-output.txt" 2>&1 &
+  pid=$!
+  sleep 20
+  echo "-- still running: $(kill -0 $pid 2>/dev/null && echo yes || echo no) --" >> "$OUT/07-greeter-output.txt"
+  kill $pid 2>/dev/null || true
+  echo "-- what it said --"
+  head -60 "$OUT/07-greeter-output.txt" 2>&1
+} > "$OUT/07-greeter-run.txt" 2>&1
+
 date -u > "$OUT/99-done.txt"
 sync
