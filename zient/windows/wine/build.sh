@@ -77,13 +77,23 @@ if [ ${#patches[@]} -eq 0 ]; then
 fi
 for p in "${patches[@]}"; do
   name=$(basename "$p")
-  # --check first: a patch that no longer applies is a stopped build, not a
-  # merge to sort out later.
-  if ! ( cd "$tree" && git apply --check -p1 "$p" ); then
+  # GNU patch, not git apply. Inside a git checkout, git apply skips paths that
+  # the repository's ignore rules cover, and it says so on one line and exits 0.
+  # The work directory used to live under work/build, which this repository's
+  # .gitignore covers with "build", so every patch was reported as applied, none
+  # of them reached the tree, and the build compiled upstream's sources. That is
+  # the whole of the wineboot mystery from runs 5 to 9.
+  if ! patch -p1 --batch --forward --directory="$tree" < "$p"; then
     echo "build.sh: $name does not apply to wine-$WINE_VERSION" >&2
     exit 1
   fi
-  ( cd "$tree" && git apply -p1 "$p" )
+  # And prove it. A patch that is listed as applied and absent from the tree is
+  # the failure this line exists to make impossible: if the tree still accepts
+  # the patch in a dry run, the change did not take.
+  if patch -p1 --batch --forward --dry-run --directory="$tree" < "$p" > /dev/null 2>&1; then
+    echo "build.sh: $name was reported applied and the tree still accepts it, so it did not take" >&2
+    exit 1
+  fi
   subject=$(sed -n 's/^Subject: \[PATCH[^]]*\] //p' "$p" | head -1)
   printf '%s  %s\n' "$name" "$subject" >> "$workdir/patches-applied.txt"
   echo "   applied $name: $subject"
