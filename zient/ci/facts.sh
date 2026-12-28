@@ -55,6 +55,21 @@ for id in $(loginctl list-sessions --no-legend 2>/dev/null | awk '{print $1}'); 
   say "session $id:"
   loginctl show-session "$id" -p Id -p Class -p Type -p User -p Name -p Active -p Remote -p Seat -p TTY -p Service 2>&1 > "$O"
 done
+say "--- how the compositor got the card ---"
+cpid=$(pgrep -x cosmic-comp | head -1)
+say "cosmic-comp pid: ${cpid:-none}"
+say "card0 inode: $(stat -L -c '%d:%i' /dev/dri/card0 2>&1)"
+if [ -n "$cpid" ]; then
+  ls -l "/proc/$cpid/fd" 2>/dev/null | grep -E 'dri|card' > "$O" 2>&1
+  for fd in /proc/$cpid/fd/*; do
+    t=$(readlink "$fd" 2>/dev/null)
+    case "$t" in
+      /dev/dri/*) say "$fd -> $t inode $(stat -L -c '%d:%i' "$t" 2>&1)" ;;
+    esac
+  done
+fi
+say "--- did libseat take the device ---"
+journalctl -b --no-pager 2>/dev/null | grep -iE 'libseat|TakeDevice|take_device|logind' | tail -12 > "$O" 2>&1
 say "--- the start script ---"
 cat /usr/bin/cosmic-greeter-start > "$O" 2>&1
 say "--- greetd config ---"
