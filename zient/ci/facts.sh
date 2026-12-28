@@ -45,6 +45,16 @@ if [ -n "$pid" ]; then
 else
   say "no greeter process"
 fi
+say "--- pam stack for greetd ---"
+cat /etc/pam.d/greetd > "$O" 2>&1
+say "--- libpam-systemd ---"
+dpkg -l libpam-systemd 2>/dev/null | tail -2 > "$O" 2>&1
+ls -l /lib/*/security/pam_systemd.so /usr/lib/*/security/pam_systemd.so > "$O" 2>&1
+say "--- every session logind knows, with its class and user ---"
+for id in $(loginctl list-sessions --no-legend 2>/dev/null | awk '{print $1}'); do
+  say "session $id:"
+  loginctl show-session "$id" -p Id -p Class -p Type -p User -p Name -p Active -p Remote -p Seat -p TTY -p Service 2>&1 > "$O"
+done
 say "--- the start script ---"
 cat /usr/bin/cosmic-greeter-start > "$O" 2>&1
 say "--- greetd config ---"
