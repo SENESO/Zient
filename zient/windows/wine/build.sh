@@ -94,13 +94,24 @@ if ! ( cd "$tree" && ./configure \
 fi
 echo "   configure finished"
 
-# A driver that configure could not find does not fail the build, it disappears
-# from it. Checking the log now costs a second; checking the package later costs
-# a twenty-five minute build first. This is what run 1 needed and did not have.
-if grep -q "won't be supported\|won't support" "$workdir/configure.log"; then
-  echo "build.sh: configure dropped something the product needs:" >&2
-  grep "won't be supported\|won't support" "$workdir/configure.log" | sed 's/^/   /' >&2
-  exit 1
+# A driver configure cannot find does not fail the build, it disappears from it.
+# The first version of this check treated every notice as fatal and stopped a
+# configure that had finished, over OpenCL, smart cards, USB and ISDN. So the
+# list is explicit: these are the drivers the product is, and everything else is
+# a note that goes in the log and no further.
+drivers="the Wayland driver|the X11 driver|Vulkan won.t|Alsa won.t|Pulse won.t|OpenGL and Direct3D"
+notices=$(grep "won't be supported\|won't support" "$workdir/configure.log" || true)
+if [ -n "$notices" ]; then
+  rest=$(printf '%s\n' "$notices" | grep -Ev "$drivers" || true)
+  missing=$(printf '%s\n' "$notices" | grep -E "$drivers" || true)
+  if [ -n "$rest" ]; then
+    printf '%s\n' "$rest" | sed 's/^configure: /   note: /'
+  fi
+  if [ -n "$missing" ]; then
+    echo "build.sh: configure dropped a driver the product needs:" >&2
+    printf '%s\n' "$missing" | sed 's/^/   /' >&2
+    exit 1
+  fi
 fi
 
 echo "== make -j$jobs"
