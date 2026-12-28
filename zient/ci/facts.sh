@@ -46,7 +46,7 @@ else
   say "no greeter process"
 fi
 say "--- pam stack for greetd ---"
-cat /etc/pam.d/greetd > "$O" 2>&1
+cat /etc/pam.d/cosmic-greeter > "$O" 2>&1
 say "--- libpam-systemd ---"
 dpkg -l libpam-systemd 2>/dev/null | tail -2 > "$O" 2>&1
 ls -l /lib/*/security/pam_systemd.so /usr/lib/*/security/pam_systemd.so > "$O" 2>&1
