@@ -21,6 +21,8 @@ while [ $# -gt 0 ]; do
   esac
 done
 [ -n "$stage" ] && [ -n "$out" ] || { echo "package.sh: --stage and --out are required" >&2; exit 2; }
+case "$stage" in /*) ;; *) stage="$PWD/$stage" ;; esac
+case "$out" in /*) ;; *) out="$PWD/$out" ;; esac
 [ -d "$stage$ZIENT_WINE_PREFIX/$WINE_VERSION" ] \
   || { echo "package.sh: no installed tree at $stage$ZIENT_WINE_PREFIX/$WINE_VERSION" >&2; exit 2; }
 

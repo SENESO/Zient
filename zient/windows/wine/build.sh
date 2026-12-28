@@ -32,6 +32,15 @@ done
   || { echo "build.sh: --tarball, --workdir and --stage are required" >&2; exit 2; }
 [ -f "$tarball" ] || { echo "build.sh: no tarball at $tarball" >&2; exit 2; }
 
+# Make every path absolute before anything uses it. DESTDIR is handed to
+# `make -C "$tree"`, which resolves a relative one against the tree instead of
+# against where this script was started: run 5 built all of Wine and then
+# installed it into work/build/src/wine-11.0/work/stage.
+abs() { case "$1" in /*) printf '%s' "$1" ;; *) printf '%s/%s' "$PWD" "$1" ;; esac; }
+tarball=$(abs "$tarball")
+workdir=$(abs "$workdir")
+stage=$(abs "$stage")
+
 if [ "$(dpkg --print-architecture)" != amd64 ]; then
   echo "build.sh: this package is built for amd64; the arch list below is i386,x86_64" >&2
   exit 2
@@ -138,7 +147,11 @@ echo "== install into the stage"
 rm -rf "$stage"
 make -C "$tree" install DESTDIR="$stage" >> "$workdir/build.log" 2>&1
 winebin="$stage$ZIENT_WINE_PREFIX/$WINE_VERSION/bin/wine"
-[ -x "$winebin" ] || { echo "build.sh: nothing at $winebin after install" >&2; exit 1; }
+if [ ! -x "$winebin" ]; then
+  echo "build.sh: nothing at $winebin after install. The stage holds:" >&2
+  find "$stage" -maxdepth 5 -type d 2>/dev/null | head -20 >&2
+  exit 1
+fi
 echo "   $("$winebin" --version 2>/dev/null || echo '(wine would not run in this environment)')"
 
 echo "== what is actually in it"
