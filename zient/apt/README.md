@@ -58,6 +58,21 @@ Running the workflow by hand with no build behind it publishes no package and
 only refreshes the index and its signature. That is how the repository exists
 before the first package does, so the image is never pointed at a 404.
 
+One thing to know about that empty state. It publishes the compressed index
+alone, for two reasons that leave no alternative: GitHub's release upload
+endpoint refuses a zero-byte asset, so an empty `Packages` cannot be published,
+and apt refuses a `Packages` that is whitespace and nothing else
+("Encountered a section with no Package: header"), so it cannot be padded to a
+byte either. apt reads the compressed index happily, and prints one warning on
+every update until the first package arrives:
+
+    W: Skipping acquire of configured file 'Packages' as repository '...'
+       does not seem to provide it (sources.list entry misspelt?)
+
+That warning is the empty repository talking, not a broken address, and it goes
+away the moment there is one package, because then both index files are written
+and both are listed.
+
 ## The two gates
 
 The repository is what people install from, so two things cannot happen:

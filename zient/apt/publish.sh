@@ -231,12 +231,14 @@ if [ -n "$upload_order" ]; then
   # the packages first: a client that reads a new index before its package is
   # there gets a hash mismatch, and the other order costs nothing.
   for path in "${added[@]}"; do echo "$path" >> "$upload_order"; done
-  echo "$repo/Packages.gz" >> "$upload_order"
-  echo "$repo/Packages" >> "$upload_order"
-  echo "$release_at/Release" >> "$upload_order"
-  echo "$release_at/Release.gpg" >> "$upload_order"
-  echo "$release_at/InRelease" >> "$upload_order"
-  echo "$repo/zient-provenance.txt" >> "$upload_order"
+  # Only files that are there: an empty repository publishes the compressed
+  # index alone, because a zero-byte asset is refused by the upload endpoint.
+  for path in "$repo/Packages.gz" "$repo/Packages" "$release_at/Release"; do
+    [ -f "$path" ] && echo "$path" >> "$upload_order"
+  done
+  for path in "$release_at/Release.gpg" "$release_at/InRelease" "$repo/zient-provenance.txt"; do
+    [ -f "$path" ] && echo "$path" >> "$upload_order"
+  done
 fi
 
 say "done"

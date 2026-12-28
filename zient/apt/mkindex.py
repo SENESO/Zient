@@ -198,15 +198,30 @@ def main():
 
     if args.layout == "flat":
         target = repo
-        index_names = ["Packages", "Packages.gz"]
     else:
         target = os.path.join(repo, "dists", args.suite, args.component,
                               "binary-" + args.arch)
-        index_names = ["Packages", "Packages.gz"]
 
     os.makedirs(target, exist_ok=True)
-    with open(os.path.join(target, "Packages"), "w", encoding="utf-8") as handle:
-        handle.write(body)
+
+    # An empty repository publishes only the compressed index. Two things make
+    # that necessary and one makes it safe:
+    #   GitHub's release upload endpoint refuses a zero-byte asset, so an empty
+    #   Packages cannot be published at all;
+    #   apt refuses a Packages that is whitespace and nothing else
+    #   ("Encountered a section with no Package: header"), so it cannot be
+    #   padded to one byte either;
+    # and it is safe because apt asks for the compressed index when that is what
+    # the Release file lists, which is exactly what happens here. The moment
+    # there is one package, both files are written and both are listed.
+    written = ["Packages.gz"]
+    if stanzas:
+        with open(os.path.join(target, "Packages"), "w", encoding="utf-8") as handle:
+            handle.write(body)
+        written.insert(0, "Packages")
+    elif os.path.exists(os.path.join(target, "Packages")):
+        # a repository that had packages and now has none
+        os.unlink(os.path.join(target, "Packages"))
     with open(os.path.join(target, "Packages.gz"), "wb") as raw:
         with gzip.GzipFile(fileobj=raw, mode="wb", mtime=0, compresslevel=9) as packed:
             packed.write(body.encode())
@@ -220,12 +235,13 @@ def main():
     release_at = target if args.layout == "flat" else os.path.join(repo, "dists", args.suite)
     with open(os.path.join(release_at, "Release"), "w", encoding="utf-8") as handle:
         handle.write(write_release(target, args.suite, args.component, architectures,
-                                   args.description, index_names))
+                                   args.description, written))
 
     # Read the file back the way apt and dpkg read it. A file that does not
     # parse back to the packages that were put into it is not an index.
-    with open(os.path.join(target, "Packages"), encoding="utf-8") as handle:
-        paragraphs = [block for block in handle.read().split("\n\n") if block.strip()]
+    packages_path = os.path.join(target, "Packages")
+    text = open(packages_path, encoding="utf-8").read() if os.path.exists(packages_path) else ""
+    paragraphs = [block for block in text.split("\n\n") if block.strip()]
     if len(paragraphs) != len(stanzas):
         raise SystemExit("mkindex: wrote %d package(s) and the file parses back as %d; "
                          "refusing to leave a broken index" % (len(stanzas), len(paragraphs)))
