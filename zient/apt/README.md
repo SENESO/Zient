@@ -93,6 +93,70 @@ test must not read as a passed one.
 A published version always means one build. Publishing the same name and version
 with different bytes is refused; rebuild it as `-zient2`.
 
+## The first real publish
+
+Nothing here happens on its own until a package exists, and the Wine build is
+what produces the first one. When its workflow goes green, `apt-repo` runs on
+its own and publishes. This is the order to check it in, and what each step
+proves. Do not skip to step 5.
+
+**1. The run.** `apt-repo` in the Actions tab, or
+`gh run list --workflow apt-repo --limit 1`. Two jobs have to be green, not one:
+`publish` and `verify`. `verify` is the one that installs the package from the
+public URL on a machine with nothing on it.
+
+**2. The release holds a complete repository.** Open
+`https://github.com/SENESO/Zient/releases/tag/apt`. It must hold, together: the
+`.deb`, `Packages`, `Packages.gz`, `Release`, `Release.gpg`, `InRelease` and
+`zient-provenance.txt`. `Packages` and `InRelease` both missing is the signature
+of a publish that stopped before the index, which is what the first run did.
+
+**3. The index describes a package, not an empty repository.**
+
+    curl -sL https://github.com/SENESO/Zient/releases/download/apt/Packages
+
+One stanza, with `Filename`, `Size` and `SHA256`. If this prints nothing, the
+repository is still the empty one and everything below is meaningless.
+
+**4. apt reads it and has nothing to say.** This is the step that decides
+whether the repository is shippable, and it is where the empty-repository
+warning must be gone:
+
+    docker run --rm ubuntu:24.04 bash -c '
+      apt-get update -qq &&
+      apt-get install -y --no-install-recommends ca-certificates curl gnupg > /dev/null &&
+      curl -fsSL https://github.com/SENESO/Zient/releases/download/apt/zient-archive.gpg \
+        -o /etc/apt/trusted.gpg.d/zient-archive.gpg &&
+      printf "Types: deb\nURIs: https://github.com/SENESO/Zient/releases/download/apt/\nSuites: ./\nComponents: \nSigned-By: /etc/apt/trusted.gpg.d/zient-archive.gpg\n" \
+        > /etc/apt/sources.list.d/zient.sources &&
+      apt-get update'
+
+The last `apt-get update` must print no `W:` and no `E:` line for the Zient
+source. `W: Skipping acquire of configured file 'Packages'` means the index is
+still empty, so the publish did not carry a package.
+
+**5. Only now, the wiring.** Patch 0002 adds `ZIENT_PKGS_URI` and
+`ZIENT_PKGS_KEY` to `config/pop-os/26.04.mk` and the source block to
+`mk/chroot.mk`. It must not land before step 4 passes: it points the image at
+this address, and an address that answers 404, or one that makes apt warn on
+every update, takes the image build with it.
+
+**6. The real check, inside the image's own chroot.** Run the `build` workflow by
+hand and read the chroot step's `apt-get update` output. It must be clean for
+the Zient source. This is the only step that proves the build system writes the
+source file the way this README says it does.
+
+Then `zient-wine` can go into `DISTRO_PKGS`.
+
+### What went wrong the first time, so it is not rediscovered
+
+The first dispatch published no package, and failed at the upload: `HTTP 400,
+Bad Content-Length`, uploading `Packages`. An empty repository produces a
+zero-byte `Packages`, and GitHub's release upload endpoint refuses a zero-byte
+asset. The fix was not to upload it: an empty repository publishes the
+compressed index alone. That is why step 3 exists, and why the first publish
+must carry a package rather than be made to work empty.
+
 ## The signing key
 
 apt refuses an unsigned repository, so the index is signed with Zient's archive
