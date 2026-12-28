@@ -129,6 +129,12 @@ jobs:
           fi
           echo "the tarball matches WineHQ's signed manifest" | tee -a "$GITHUB_STEP_SUMMARY"
 
+      - name: the launcher's own decisions
+        # Cheap, and it runs before the twenty-five minute build: a launcher that
+        # cannot tell a program from a library should not cost a Wine compile to
+        # find out.
+        run: python3 zient/windows/launcher/test_zient_wine_run.py
+
       - name: build
         run: |
           set -o pipefail

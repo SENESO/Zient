@@ -1,0 +1,251 @@
+#!/usr/bin/env python3
+"""Open a Windows program the way Zient promises: the person opens the file.
+
+    zient-wine-run FILE [ARGS...]     run it
+    zient-wine-run --dry-run FILE     say what would happen, run nothing
+    zient-wine-run --install FILE     treat it as an installer
+
+What it does, in order:
+
+  1. Identifies the file from its own bytes, not only its name: a PE header says
+     whether it is 32-bit or 64-bit, and whether it is a program with a window, a
+     console program, or a library that is not meant to be started.
+  2. Chooses a runtime. Today there is one: zient-wine. The choice is a function
+     with one branch so that Proton, when it arrives, is added here and nowhere
+     else.
+  3. Makes sure the Windows environment exists. The directory is created before
+     wineboot is asked to fill it, because Wine's loader otherwise creates the
+     prefix itself and shows its own dialog while it does.
+  4. Runs it and waits. A console program is run directly so its output and exit
+     code are ours; a windowed program is started through Wine's shell so it
+     behaves like a program launched from the desktop.
+  5. For an installer, after it finishes it looks for the shortcuts it created
+     and writes launchers for them, which is the second half of the promise: the
+     program is not only run, it is there afterwards.
+
+Every failure ends with one short code, because a person who cannot fix a
+problem needs something they can quote, not a wall of output.
+"""
+
+from __future__ import annotations
+
+import json
+import os
+import struct
+import subprocess
+import sys
+from pathlib import Path
+
+WINE = "zient-wine"          # the binary this package installs
+WINE_RUNTIME = "wine"       # the runtime it is, as the launcher names it
+PREFIX_ENV = "ZIENT_WINE_PREFIX"
+DATA_HOME = os.environ.get("XDG_DATA_HOME") or os.path.expanduser("~/.local/share")
+DEFAULT_PREFIX = Path(DATA_HOME) / "zient" / "wine" / "prefixes" / "default"
+
+# The machine types we can name, from the PE header.
+MACHINES = {0x014C: "i386", 0x8664: "x86_64", 0xAA64: "arm64", 0x01C4: "arm"}
+SUBSYSTEMS = {1: "native", 2: "windows", 3: "console", 9: "windows-ce", 10: "efi"}
+
+INSTALLER_WORDS = ("setup", "install", "installer", "unins", "update", "patch")
+
+CODES = {
+    1: "no Windows runtime is installed",
+    2: "this file is not a Windows program",
+    3: "the Windows environment could not be prepared",
+    4: "the program failed",
+    5: "the program ran, and its launcher could not be created",
+}
+
+
+def fail(code: int, detail: str = "") -> int:
+    message = CODES.get(code, "unknown failure")
+    print(f"zient-wine-run: {message}", file=sys.stderr)
+    if detail:
+        print(f"  {detail}", file=sys.stderr)
+    print(f"ZIENT-WINE-{code}", file=sys.stderr)
+    return code
+
+
+def pe_info(path: Path) -> dict | None:
+    """Read what the file says about itself, or None if it is not a PE file."""
+    try:
+        with path.open("rb") as handle:
+            head = handle.read(0x40)
+            if len(head) < 0x40 or head[:2] != b"MZ":
+                return None
+            offset = struct.unpack_from("<I", head, 0x3C)[0]
+            handle.seek(offset)
+            coff = handle.read(24)
+            if len(coff) < 24 or coff[:4] != b"PE\0\0":
+                return None
+            machine, sections = struct.unpack_from("<HH", coff, 4)
+            characteristics = struct.unpack_from("<H", coff, 18)[0]
+            optional = handle.read(70)
+            subsystem = struct.unpack_from("<H", optional, 68)[0] if len(optional) >= 70 else 0
+    except OSError:
+        return None
+    return {
+        "machine": MACHINES.get(machine, f"0x{machine:04x}"),
+        "bits": 64 if machine in (0x8664, 0xAA64) else 32,
+        "sections": sections,
+        "library": bool(characteristics & 0x2000),
+        "subsystem": SUBSYSTEMS.get(subsystem, f"unknown({subsystem})"),
+    }
+
+
+def looks_like_installer(path: Path) -> bool:
+    if path.suffix.lower() == ".msi":
+        return True
+    stem = path.stem.lower()
+    return any(word in stem for word in INSTALLER_WORDS)
+
+
+def plan(path: Path, force_install: bool) -> dict:
+    """What to run, decided from the file and nothing else."""
+    suffix = path.suffix.lower()
+    info = pe_info(path)
+
+    if suffix == ".msi":
+        return {"kind": "installer", "runtime": WINE_RUNTIME,
+                "command": [WINE, "msiexec", "/i", str(path)], "wait": True,
+                "note": "an MSI package is installed by Windows Installer"}
+    if suffix in (".bat", ".cmd"):
+        return {"kind": "program", "runtime": WINE_RUNTIME,
+                "command": [WINE, "cmd", "/c", str(path)], "wait": True,
+                "note": "a batch file is run by the Windows command processor"}
+    if suffix == ".lnk":
+        return {"kind": "program", "runtime": WINE_RUNTIME,
+                "command": [WINE, "start", "/unix", str(path)], "wait": False,
+                "note": "a shortcut is handed to Wine's shell"}
+    if info is None:
+        raise ValueError("not a Windows program")
+    if info["library"]:
+        raise ValueError("this is a library, not a program")
+
+    installer = force_install or looks_like_installer(path)
+    if installer:
+        return {"kind": "installer", "runtime": WINE_RUNTIME, "info": info,
+                "command": [WINE, str(path)], "wait": True,
+                "note": "an installer is run directly, so its exit code is the answer"}
+    if info["subsystem"] == "console":
+        return {"kind": "program", "runtime": WINE_RUNTIME, "info": info,
+                "command": [WINE, str(path)], "wait": True,
+                "note": "a console program runs directly, so its output and exit code are ours"}
+    return {"kind": "program", "runtime": WINE_RUNTIME, "info": info,
+            "command": [WINE, "start", "/unix", str(path)], "wait": False,
+            "note": "a windowed program is started through Wine's shell"}
+
+
+def prefix_path() -> Path:
+    override = os.environ.get(PREFIX_ENV)
+    return Path(override) if override else DEFAULT_PREFIX
+
+
+def ensure_prefix(prefix: Path, runner=subprocess.run) -> bool:
+    """Create the Windows environment if it is not there yet.
+
+    The directory is made first. If it does not exist, Wine's loader creates it
+    itself and runs wineboot without --quiet, so its dialog appears and the
+    launcher is no longer the thing deciding what the person sees.
+    """
+    if (prefix / "system.reg").is_file():
+        return True
+    prefix.mkdir(parents=True, exist_ok=True)
+    print("zient-wine-run: preparing the Windows environment, once", file=sys.stderr)
+    try:
+        done = runner([WINE, "wineboot", "--init", "--quiet"],
+                      env={**os.environ, "WINEPREFIX": str(prefix), "WINEDEBUG": "-all"})
+    except OSError:
+        return False
+    return done.returncode == 0
+
+
+def start_menu_links(prefix: Path) -> list[Path]:
+    """Every shortcut the environment knows about, wherever Wine put it."""
+    links: list[Path] = []
+    for base in ("drive_c/ProgramData/Microsoft/Windows/Start Menu/Programs",
+                 "drive_c/users"):
+        root = prefix / base
+        if not root.is_dir():
+            continue
+        links.extend(p for p in root.rglob("*.lnk") if p.is_file())
+    return links
+
+
+def write_launchers(prefix: Path, since: float) -> list[Path]:
+    """Turn the shortcuts an installer made into launchers the desktop shows."""
+    apps = Path(os.environ.get("XDG_DATA_HOME") or os.path.expanduser("~/.local/share")) / "applications"
+    apps.mkdir(parents=True, exist_ok=True)
+    written: list[Path] = []
+    for link in start_menu_links(prefix):
+        try:
+            if link.stat().st_mtime < since:
+                continue
+        except OSError:
+            continue
+        name = link.stem.strip() or "Windows program"
+        target = apps / f"zient-windows-{abs(hash(str(link))) % 10**8:08d}.desktop"
+        target.write_text(
+            "[Desktop Entry]\n"
+            "Type=Application\n"
+            f"Name={name}\n"
+            "Exec=zient-wine-run %k\n"
+            "Terminal=false\n"
+            "Categories=Wine;\n"
+            f"Comment=Windows program installed on Zient\n"
+        )
+        written.append(target)
+    return written
+
+
+def main(argv: list[str]) -> int:
+    args = list(argv[1:])
+    dry_run = "--dry-run" in args
+    force_install = "--install" in args
+    args = [a for a in args if a not in ("--dry-run", "--install")]
+    if not args:
+        print(__doc__.strip().splitlines()[2].strip(), file=sys.stderr)
+        return 2
+
+    target = Path(args[0]).expanduser()
+    extra = args[1:]
+    if not target.is_file():
+        return fail(2, f"no such file: {target}")
+
+    try:
+        decision = plan(target, force_install)
+    except ValueError as exc:
+        return fail(2, str(exc))
+    if extra:
+        decision["command"] = decision["command"] + extra
+
+    prefix = prefix_path()
+    decision["prefix"] = str(prefix)
+
+    if dry_run:
+        print(json.dumps({k: v for k, v in decision.items() if k != "info"}, sort_keys=True))
+        return 0
+
+    if not ensure_prefix(prefix):
+        return fail(3, f"wineboot could not prepare {prefix}")
+
+    import time
+    started = time.time()
+    env = {**os.environ, "WINEPREFIX": str(prefix)}
+    try:
+        done = subprocess.run(decision["command"], env=env)
+    except OSError as exc:
+        return fail(1, str(exc))
+
+    if decision["kind"] == "installer" and done.returncode == 0:
+        written = write_launchers(prefix, started)
+        for item in written:
+            print(f"zient-wine-run: added {item.name}", file=sys.stderr)
+
+    if done.returncode != 0:
+        return fail(4, f"exit code {done.returncode}")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main(sys.argv))

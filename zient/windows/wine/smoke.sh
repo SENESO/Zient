@@ -123,6 +123,22 @@ case "$runtime" in
   *@PACKAGE_VERSION@*) fail "the prefix got the unsubstituted placeholder instead of a version" ;;
 esac
 
+echo "== the launcher opens a Windows program from its file"
+# A real PE program that ships with Wine, so this is the launcher doing its job
+# on a Windows program and not on a fixture made for the test.
+pe_dir=/opt/zient/wine/$WINE_VERSION/lib/wine/x86_64-windows
+decision=$(zient-wine-run --dry-run "$pe_dir/notepad.exe" 2>&1 || true)
+case "$decision" in
+  *'"runtime": "wine"'*) echo "   notepad.exe is planned as a Wine program" ;;
+  *) fail "the launcher does not plan a real Windows program for Wine (it said: $decision)" ;;
+esac
+launched=$(ZIENT_WINE_PREFIX="$fresh" xv zient-wine-run "$pe_dir/cmd.exe" /c ver 2>&1 | tr -d '\r' || true)
+echo "   $launched"
+case "$launched" in
+  *"10.0."*) ;;
+  *) fail "the launcher did not run a Windows program (it said: $launched)" ;;
+esac
+
 echo "== a Windows program runs and says what it is"
 # Wine's cmd prints the Windows version, not the Wine one: this is the check
 # that a real Windows program started and answered.

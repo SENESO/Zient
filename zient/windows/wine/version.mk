@@ -19,6 +19,12 @@ WINE_SHA512=a2c3db14f8cf0d19927466805c8f17c68ee7e93d1196d1162dd2279af497c21ec611
 WINE_MANIFEST_URL=https://dl.winehq.org/wine/source/11.0/sha512sums.asc
 WINE_MANIFEST_KEY=DA23579A74D4AD9AF9D3F945CEFAC8EAAF17519D
 
+# Our own revision of this Wine build, separate from upstream's version. It goes
+# up whenever the package's contents change, because the repository refuses to
+# publish the same version with different bytes: a rebuilt package is -zient2,
+# not -zient1 again.
+ZIENT_PACKAGE_REVISION=2
+
 # Where the package installs. A directory per version, never /usr, because
 # Zient will carry more than one Windows runtime (this Wine, and Proton for
 # games) and the launcher picks one per program.

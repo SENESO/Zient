@@ -34,6 +34,10 @@ screen or claim is allowed to exist without a run behind it.
   for what counts as proof, and a checker that refuses a rating with no run
   behind it.
 
-Not built yet, in this order: the double-click handler and launcher, Proton
-through umu, the Windows runtimes Wine asks for (mono and gecko) inside the
-image, and the store page that shows a program's rating before the download.
+- `launcher/` is the double-click handler: `zient-wine-run`, the MIME types it
+  claims, and the tests that pin its decisions down. It ships in the same
+  package as the runtime, because neither is useful alone.
+
+Not built yet, in this order: Proton through umu for games, the Windows runtimes
+Wine asks for (mono and gecko) inside the image, and the store page that shows a
+program's rating before the download.

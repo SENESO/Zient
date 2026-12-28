@@ -32,7 +32,7 @@ case "$out" in /*) ;; *) out="$PWD/$out" ;; esac
 work=$(mktemp -d)
 pkg="$work/pkg"
 arch=$(dpkg --print-architecture)
-version="$WINE_VERSION-zient1"
+version="$WINE_VERSION-zient${ZIENT_PACKAGE_REVISION:-1}"
 
 echo "== tree"
 install -d "$pkg$ZIENT_WINE_PREFIX"
@@ -57,6 +57,14 @@ fi
 exec "$root/$version/bin/wine" "$@"
 ZE_WRAPPER
 chmod 755 "$pkg/usr/bin/zient-wine"
+
+# The launcher is what a double-click reaches. It ships in this package because
+# the two are useless apart: the runtime without a handler is something a person
+# has to know how to call, and the handler without a runtime has nothing to run.
+install -m 755 "$here/../launcher/zient-wine-run" "$pkg/usr/bin/zient-wine-run"
+install -d "$pkg/usr/share/applications" "$pkg/usr/share/mime/packages"
+install -m 644 "$here/../launcher/zient-wine-run.desktop" "$pkg/usr/share/applications/"
+install -m 644 "$here/../launcher/zient-windows.xml" "$pkg/usr/share/mime/packages/zient-windows.xml"
 
 echo "== strip"
 # Wine is built with -g and the debug information is most of the package: 231 MB
@@ -125,6 +133,12 @@ if [ -z "$depends" ]; then
   echo "package.sh: falling back to a fixed dependency list: $depends" >&2
 fi
 
+# The launcher is Python, and dpkg-shlibdeps cannot see that.
+case ", $depends," in
+  *", python3,"*) ;;
+  *) depends="$depends, python3" ;;
+esac
+
 echo "== control"
 size=$(du -sk "$pkg" | cut -f1)
 install -d "$pkg/DEBIAN"
@@ -150,6 +164,18 @@ ZE_CONTROL
 echo "== build"
 install -d "$out"
 deb="$out/zient-wine_${version}_${arch}.deb"
+# A new MIME type and a new handler are only seen after these two run. Both are
+# best-effort: a system without them still installs, it just does not know yet.
+cat > "$pkg/DEBIAN/postinst" <<'ZE_POST'
+#!/bin/sh
+set -e
+if command -v update-mime-database > /dev/null 2>&1; then update-mime-database /usr/share/mime || true; fi
+if command -v update-desktop-database > /dev/null 2>&1; then update-desktop-database /usr/share/applications || true; fi
+exit 0
+ZE_POST
+cp "$pkg/DEBIAN/postinst" "$pkg/DEBIAN/postrm"
+chmod 755 "$pkg/DEBIAN/postinst" "$pkg/DEBIAN/postrm"
+
 dpkg-deb --root-owner-group -Zxz --build "$pkg" "$deb" > /dev/null
 rm -rf "$work"
 bytes=$(stat -c %s "$deb")
