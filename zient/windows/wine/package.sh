@@ -13,16 +13,19 @@ here=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 
 stage=""
 out=""
+debug_dir=""
 while [ $# -gt 0 ]; do
   case "$1" in
     --stage) stage=$2; shift 2 ;;
     --out)   out=$2;   shift 2 ;;
+    --debug-dir) debug_dir=$2; shift 2 ;;
     *) echo "package.sh: unknown argument $1" >&2; exit 2 ;;
   esac
 done
 [ -n "$stage" ] && [ -n "$out" ] || { echo "package.sh: --stage and --out are required" >&2; exit 2; }
 case "$stage" in /*) ;; *) stage="$PWD/$stage" ;; esac
 case "$out" in /*) ;; *) out="$PWD/$out" ;; esac
+[ -n "$debug_dir" ] && case "$debug_dir" in /*) ;; *) debug_dir="$PWD/$debug_dir" ;; esac
 [ -d "$stage$ZIENT_WINE_PREFIX/$WINE_VERSION" ] \
   || { echo "package.sh: no installed tree at $stage$ZIENT_WINE_PREFIX/$WINE_VERSION" >&2; exit 2; }
 
@@ -54,6 +57,43 @@ fi
 exec "$root/$version/bin/wine" "$@"
 ZE_WRAPPER
 chmod 755 "$pkg/usr/bin/zient-wine"
+
+echo "== strip"
+# Wine is built with -g and the debug information is most of the package: 231 MB
+# in run 6. Nobody on a released system reads it, and the image carries Wine on
+# every install. The symbols are kept, when a directory is given, so we can still
+# read a crash dump from our own builds; they are not shipped to anyone.
+elfs_stripped=0
+pe_stripped=0
+pe_skipped=0
+while IFS= read -r -d '' f; do
+  desc=$(file -b "$f" 2>/dev/null || true)
+  case "$desc" in
+    ELF*dynamically\ linked*)
+      if [ -n "$debug_dir" ]; then
+        rel=${f#"$pkg"/}
+        install -d "$debug_dir/$(dirname "$rel")"
+        objcopy --only-keep-debug "$f" "$debug_dir/$rel.debug" 2>/dev/null || true
+      fi
+      strip --strip-debug --remove-section=.comment --remove-section=.note "$f" 2>/dev/null || true
+      elfs_stripped=$((elfs_stripped + 1)) ;;
+    PE32*)
+      case "$desc" in
+        PE32+*) pe_strip=x86_64-w64-mingw32-strip ;;
+        *)      pe_strip=i686-w64-mingw32-strip ;;
+      esac
+      if command -v "$pe_strip" > /dev/null 2>&1; then
+        "$pe_strip" --strip-debug "$f" 2>/dev/null || true
+        pe_stripped=$((pe_stripped + 1))
+      else
+        pe_skipped=$((pe_skipped + 1))
+      fi ;;
+  esac
+done < <(find "$pkg" -type f -print0)
+echo "   stripped $elfs_stripped ELF files and $pe_stripped Windows modules"
+if [ "$pe_skipped" -gt 0 ]; then
+  echo "   warning: $pe_skipped Windows modules could not be stripped: no mingw strip on this machine"
+fi
 
 echo "== dependencies"
 # Wine's own binaries are ELF and need their libraries declared. The PE side
@@ -112,5 +152,19 @@ install -d "$out"
 deb="$out/zient-wine_${version}_${arch}.deb"
 dpkg-deb --root-owner-group -Zxz --build "$pkg" "$deb" > /dev/null
 rm -rf "$work"
+bytes=$(stat -c %s "$deb")
+mb=$(( (bytes + 1048575) / 1048576 ))
 echo "   $deb"
-echo "   $(sha256sum "$deb" | cut -d' ' -f1)  $(du -h "$deb" | cut -f1)"
+echo "   $(sha256sum "$deb" | cut -d' ' -f1)  ${mb} MB"
+
+# A size limit, not a note. The image carries this package on every install, and
+# a package that grows past what the image can afford has to stop here rather
+# than at the point where somebody notices the download.
+max_mb=${ZIENT_WINE_MAX_DEB_MB:-120}
+if [ "$mb" -gt "$max_mb" ]; then
+  echo "package.sh: the package is ${mb} MB, over the ${max_mb} MB limit" >&2
+  echo "package.sh: the largest files in it:" >&2
+  dpkg-deb -c "$deb" | awk '$3 > 0 {printf "   %6.1f MB  %s\n", $3/1048576, $6}' \
+    | sort -rn | head -10 >&2 || true
+  exit 1
+fi

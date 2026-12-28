@@ -31,6 +31,11 @@ jobs:
   package:
     runs-on: ubuntu-24.04
     timeout-minutes: 150
+    env:
+      # What the image can afford. A package over this fails the build rather
+      # than reaching the repository, so a size regression stops the run that
+      # caused it instead of shipping.
+      ZIENT_WINE_MAX_DEB_MB: "120"
     steps:
       - uses: actions/checkout@v4
 
@@ -135,7 +140,7 @@ jobs:
       - name: package
         run: |
           set -o pipefail
-          bash zient/windows/wine/package.sh --stage work/stage --out work/out 2>&1 | tee package.log
+          bash zient/windows/wine/package.sh --stage work/stage --out work/out --debug-dir work/debug 2>&1 | tee package.log
           ls -l work/out
 
       - name: install it and run it
@@ -172,6 +177,18 @@ jobs:
           git ls-remote --exit-code --heads "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" ci-wine \
             || { echo "::error title=wine::the push reported success and ci-wine is not on the remote"; exit 1; }
           echo "published ci-wine"
+
+      - name: keep the debug symbols, separately and not as a package
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          # Our own builds keep their symbols so a crash dump can be read later.
+          # They are not a .deb on purpose: the repository gate refuses a package
+          # with no smoke test, and a symbol archive has nothing to smoke-test.
+          name: zient-wine-symbols
+          path: work/debug/**
+          retention-days: 30
+          if-no-files-found: warn
 
       - name: keep the package and the logs
         if: always()

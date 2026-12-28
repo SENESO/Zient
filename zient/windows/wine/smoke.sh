@@ -55,25 +55,49 @@ case "$v" in
 esac
 
 echo "== a prefix is created with no dialog"
-# --init forces the prefix build; --quiet is our patch. Without it wineboot
-# refuses the option and exits 1, so this failing means the patch is gone.
-if ! out=$(xv zient-wine wineboot --init --quiet 2>&1); then
-  printf '%s\n' "$out" | tail -20 | sed 's/^/   /'
-  fail "wineboot --init --quiet did not finish"
-fi
-[ -d "$WINEPREFIX/drive_c/windows" ] || fail "no prefix at $WINEPREFIX after wineboot"
+# Behaviour, not a usage string. Two things have to be true, and neither can be
+# read out of wineboot --help:
+#   the option is accepted (unpatched wineboot rejects it and exits 1), and
+#   nothing appears on the screen while the prefix is built.
+# The directory is created first on purpose: when the prefix does not exist at
+# all, Wine's loader creates it itself and runs wineboot --init without --quiet,
+# so the dialog comes from the loader and not from the call. The launcher does
+# the same thing, and this is where that is recorded.
+fresh="$work/fresh"
+mkdir -p "$fresh"
+WINEPREFIX="$fresh" xvfb-run -a bash -c '
+  # Count windows that appear while wineboot runs, not windows in total: a bare
+  # X server always reports one, and that one is not ours.
+  base=$(xdotool search --onlyvisible --name ".*" 2>/dev/null | wc -l)
+  zient-wine wineboot --init --quiet & pid=$!
+  extra=0
+  while kill -0 "$pid" 2>/dev/null; do
+    n=$(xdotool search --onlyvisible --name ".*" 2>/dev/null | wc -l)
+    d=$((n - base))
+    [ "$d" -gt "$extra" ] && extra=$d
+    sleep 0.2
+  done
+  wait "$pid"; rc=$?
+  echo "extra_windows=$extra rc=$rc"
+' > "$work/quiet.log" 2>&1 || true
+sed 's/^/   /' "$work/quiet.log"
+grep -q 'rc=0' "$work/quiet.log" \
+  || fail "wineboot --init --quiet did not finish cleanly (its output is above; an unpatched wineboot refuses the option)"
+grep -q 'extra_windows=0' "$work/quiet.log" \
+  || fail "wineboot --init --quiet put a window on the screen while it worked"
+[ -d "$fresh/drive_c/windows" ] || fail "wineboot --init --quiet did not create a prefix"
 
-echo "== our wineboot takes --quiet"
-# Its own output, shown when the check fails: the last time this failed the log
-# said only that the option was missing, not what wineboot printed instead.
+echo "== and the option it accepted is in its usage text"
+# Secondary, and only after the behaviour above has passed: a usage line that
+# lies about an option is a small thing, but it is the thing a person reads.
 help=$(xv zient-wine wineboot --help 2>&1 || true)
 if ! printf '%s\n' "$help" | grep -q -- '--quiet'; then
   printf '%s\n' "$help" | tail -20 | sed 's/^/   /'
-  fail "wineboot does not list --quiet, so the quiet patch is not in the build"
+  fail "wineboot takes --quiet but does not list it in its usage text"
 fi
 
 echo "== the prefix records the runtime that built it"
-runtime=$(zient-wine reg query 'HKLM\Software\Zient' /v WineRuntime 2>/dev/null || true)
+runtime=$(WINEPREFIX="$fresh" zient-wine reg query 'HKLM\Software\Zient' /v WineRuntime 2>/dev/null || true)
 echo "   $runtime"
 case "$runtime" in
   *"$WINE_VERSION"*) ;;
@@ -86,7 +110,7 @@ esac
 echo "== a Windows program runs and says what it is"
 # Wine's cmd prints the Windows version, not the Wine one: this is the check
 # that a real Windows program started and answered.
-ver=$(xv zient-wine cmd /c ver 2>/dev/null | tr -d '\r' || true)
+ver=$(WINEPREFIX="$fresh" xv zient-wine cmd /c ver 2>/dev/null | tr -d '\r' || true)
 echo "   $ver"
 case "$ver" in
   *"10.0."*|*"Windows 10"*) ;;

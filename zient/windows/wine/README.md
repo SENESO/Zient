@@ -54,6 +54,17 @@ and a test in `smoke.sh` or the workflow. `build.sh` refuses to build an empty
 queue, which sounds odd until you notice what it prevents: a build that claims
 to be ours and is really upstream's.
 
+## Two things the launcher has to know
+
+- **Create the prefix directory before asking for it.** When the directory does
+  not exist, Wine's loader makes it itself and runs `wineboot --init` without
+  `--quiet`, so the first-run dialog comes from the loader and not from our
+  call. The launcher makes the directory, then runs `wineboot --init --quiet`,
+  which is what `smoke.sh` proves.
+- **The package is stripped.** Wine is built with `-g` and the debug information
+  was most of a 231 MB package. It is removed in `package.sh` and kept, when a
+  directory is given, as build symbols that are not shipped.
+
 ## What this package does not do yet
 
 - No Windows runtimes. Wine asks for mono and gecko on its own the first time a
@@ -63,6 +74,13 @@ to be ours and is really upstream's.
   double-click handler that decides between this and Proton does not exist yet.
 - No fonts, no `winetricks`-style prefix defaults. Anything a program needs
   beyond a plain prefix is a decision for the launcher, not for the package.
+- No Samba NetAPI. Wine's netapi support needs `libnetapi` development files,
+  which noble does not package (Debian does), so the driver is absent and
+  configure says so on every build. It matters for programs that browse a
+  Windows domain or talk to a domain controller, which is a corporate case and
+  not the consumer promise; a program that needs it fails at the network call,
+  not at install. Getting it means building Samba's netapi here or moving the
+  base, so it is written down rather than worked around.
 
 ## What is most likely to be wrong
 
