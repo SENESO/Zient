@@ -1361,7 +1361,7 @@ jobs:
           done
           if [ -z "$root" ]; then echo "no root filesystem" >> work/stock-status.txt; sudo qemu-nbd -d /dev/nbd0 || true; exit 0; fi
           echo "their binary: $(sudo ls -l /mnt/stock/usr/bin/cosmic-greeter.system 2>&1)" >> work/stock-status.txt
-          sudo sed -i 's|exec cosmic-comp /usr/bin/cosmic-greeter|exec cosmic-comp /usr/bin/cosmic-greeter.system|' /mnt/stock/usr/bin/cosmic-greeter-start
+          sudo sed -i 's|cosmic-comp cosmic-greeter|cosmic-comp /usr/bin/cosmic-greeter.system|' /mnt/stock/usr/bin/cosmic-greeter-start
           echo "-- the script this boot uses --" >> work/stock-status.txt
           sudo cat /mnt/stock/usr/bin/cosmic-greeter-start >> work/stock-status.txt 2>&1
           sudo umount /mnt/stock || true

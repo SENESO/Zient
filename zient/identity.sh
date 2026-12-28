@@ -210,7 +210,9 @@ if [ -e "$HERE/test/greeter-log" ]; then
   #   exec cosmic-comp cosmic-greeter > /dev/null 2>&1
   # which is why run 56's journal has no words from our binary at all - not a
   # panic, not a warning, nothing. With this marker the output goes to
-  # /tmp/zient-greeter.log, and the late probe prints that file.
+  # /var/log/zient-greeter.log - /var/log, not /tmp, because /tmp does not
+  # survive the poweroff and run 120's greeter wrote there and vanished - and
+  # the boot half reads that file off the disk.
   if [ -e "$CHROOT/usr/bin/cosmic-greeter-start" ]; then
     python3 - "$CHROOT/usr/bin/cosmic-greeter-start" <<'PYSTART'
 import sys
@@ -221,9 +223,16 @@ for line in open(path).read().splitlines(True):
     # it can hand the card over when the greeter is done. Either form is
     # rewritten to the logging one, without exec, so the hand-over still runs.
     if line.startswith('exec cosmic-comp') or line.startswith('cosmic-comp cosmic-greeter'):
+        # plymouth is still up when greetd starts the greeter - run 119's watcher
+        # printed "plymouth when greetd starts: inactive active" - and a
+        # compositor that cannot become DRM master draws nothing. The fork's own
+        # start script quits it, but this disk runs the start script out of Pop's
+        # cosmic-greeter package, not ours, so the line is put here as well.
+        if not any(l.startswith('plymouth --quit') for l in lines):
+            lines.append('plymouth --quit > /dev/null 2>&1 || true\n')
         lines.append(
             'RUST_LOG=${RUST_LOG:-info} cosmic-comp cosmic-greeter'
-            ' >> /tmp/zient-greeter.log 2>&1\n'
+            ' >> /var/log/zient-greeter.log 2>&1\n'
         )
     else:
         lines.append(line)
@@ -258,7 +267,7 @@ say "zient-watch: plymouth when greetd starts: $(systemctl is-active plymouth-qu
 # line the greeter writes goes to the serial port as it is written, and the
 # service's restart count is printed every time it changes.
 (
-  tail -n 0 -F /tmp/zient-greeter.log 2>/dev/null \
+  tail -n 0 -F /var/log/zient-greeter.log 2>/dev/null \
     | grep --line-buffered -E 'ERROR|WARN|panicked|FATAL' \
     | cut -c1-200 \
     | while IFS= read -r line; do printf 'zient-watch: log: %s\n' "$line" >> "$port"; done
@@ -281,7 +290,7 @@ say "zient-watch: plymouth when greetd starts: $(systemctl is-active plymouth-qu
     fi
     if [ "$i" = "20" ]; then
       printf 'zient-watch: seat at t+20s: %s\n' "$(loginctl show-session 1 -p Active -p State -p VTNr -p Class -p Type 2>&1 | tr '\n' ' ')" >> "$port"
-      printf 'zient-watch: master at t+20s: %s\n' "$(grep -c 'Unable to become drm master' /tmp/zient-greeter.log 2>/dev/null || echo 0)" >> "$port"
+      printf 'zient-watch: master at t+20s: %s\n' "$(grep -c 'Unable to become drm master' /var/log/zient-greeter.log 2>/dev/null || echo 0)" >> "$port"
     fi
     # Run 119 left the card question open: the frames showed a wallpaper and the
     # journal said the compositor could not become DRM master, but nothing said
@@ -296,7 +305,7 @@ say "zient-watch: plymouth when greetd starts: $(systemctl is-active plymouth-qu
       printf 'zient-watch: t+%ss compositors: %s\n' "$i" \
         "$(pgrep -a cosmic-comp 2>/dev/null | tr '\n' '|')" >> "$port"
       printf 'zient-watch: t+%ss greeter log tail: %s\n' "$i" \
-        "$(tail -n 3 /tmp/zient-greeter.log 2>/dev/null | tr '\n' '|')" >> "$port"
+        "$(tail -n 3 /var/log/zient-greeter.log 2>/dev/null | tr '\n' '|')" >> "$port"
     esac
     sleep 1
   done
@@ -311,6 +320,11 @@ After=local-fs.target
 Before=cosmic-greeter.service
 [Service]
 Type=simple
+# The script backgrounds its loops and exits 0, and systemd then treats the unit
+# as finished and kills what is left in its cgroup. That is why run 119 and run
+# 120 have no t+20s line and no card0 line on the serial port: the loop never
+# ran. KillMode=process kills only the script, so the loops keep writing.
+KillMode=process
 ExecStart=/usr/local/bin/zient-watch.sh
 [Install]
 WantedBy=basic.target
