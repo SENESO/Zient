@@ -302,6 +302,27 @@ WATCHUNIT
     "$CHROOT/etc/systemd/system/basic.target.wants/zient-watch.service"
   printf 'identity: the watcher is ordered before the greeter and prints what it finds\n'
 fi
+# The same facts on both systems, printed to the serial port, so the live
+# medium and the installed disk can be diffed instead of described.
+if [ -e "$HERE/ci/facts.sh" ]; then
+  install -Dm755 "$HERE/ci/facts.sh" "$CHROOT/usr/local/bin/zient-facts.sh"
+  mkdir -p "$CHROOT/etc/systemd/system/multi-user.target.wants"
+  printf '%s\n' \
+    '[Unit]' \
+    'Description=Zient facts on the serial port' \
+    'After=multi-user.target greetd.service cosmic-greeter.service' \
+    '[Service]' \
+    'Type=oneshot' \
+    'RemainAfterExit=yes' \
+    'ExecStart=/usr/local/bin/zient-facts.sh' \
+    '[Install]' \
+    'WantedBy=multi-user.target' \
+    > "$CHROOT/etc/systemd/system/zient-facts.service"
+  ln -sf /etc/systemd/system/zient-facts.service \
+    "$CHROOT/etc/systemd/system/multi-user.target.wants/zient-facts.service"
+  printf 'identity: the facts script is on the medium and runs at multi-user\n'
+fi
+
 if [ -x "$HERE/greeter-fork/target/release/cosmic-greeter" ]; then
   install -Dm755 "$HERE/greeter-fork/target/release/cosmic-greeter" "$CHROOT/usr/local/bin/zient-greeter"
   install -Dm644 "$HERE/design/avatar-sample.jpg" "$CHROOT/usr/share/zient/avatar.jpg"

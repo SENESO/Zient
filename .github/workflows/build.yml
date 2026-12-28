@@ -785,6 +785,7 @@ jobs:
           path: |
             work/disk.qcow2
             work/qemu-line.txt
+            work/serial-iso.log
           if-no-files-found: warn
           compression-level: 0
           retention-days: 7
@@ -1291,6 +1292,25 @@ jobs:
           fi
           cat work/display-compare.txt
 
+      - name: the two systems, diffed
+        if: always()
+        run: |
+          set +o pipefail
+          set +e
+          mkdir -p work
+          extract() {
+            awk '/FACTS: === begin ===/,/FACTS: === end ===/' "$1" 2>/dev/null | sed 's/^FACTS: //' | sed 's/\r$//'
+          }
+          extract work/serial-iso.log > work/facts-live.txt
+          extract work/serial-installed.log > work/facts-installed.txt
+          {
+            echo "-- live medium: $(wc -l < work/facts-live.txt) lines --"
+            echo "-- installed disk: $(wc -l < work/facts-installed.txt) lines --"
+            echo "-- the difference, live against installed --"
+            diff -u work/facts-live.txt work/facts-installed.txt || true
+          } > work/facts-diff.txt
+          head -80 work/facts-diff.txt
+
       - name: boot the same disk again with their autologin, for a photograph of the desktop
         if: always()
         run: |
@@ -1412,6 +1432,9 @@ jobs:
           cp "$GITHUB_WORKSPACE/work/installed-journal.txt" installed/ 2>/dev/null || true
           cp "$GITHUB_WORKSPACE/work/installed-journal-full.txt" installed/ 2>/dev/null || true
           cp "$GITHUB_WORKSPACE/work/display-compare.txt" installed/ 2>/dev/null || true
+          cp "$GITHUB_WORKSPACE/work/facts-diff.txt" installed/ 2>/dev/null || true
+          cp "$GITHUB_WORKSPACE/work/facts-live.txt" installed/ 2>/dev/null || true
+          cp "$GITHUB_WORKSPACE/work/facts-installed.txt" installed/ 2>/dev/null || true
           mkdir -p probe
           cp -r "$GITHUB_WORKSPACE"/work/probe/* probe/ 2>/dev/null || echo "no probe files were carried over" > probe/none.txt
           converted=0
