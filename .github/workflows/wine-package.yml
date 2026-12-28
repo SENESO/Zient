@@ -37,6 +37,7 @@ jobs:
       - name: what is being built
         run: |
           set -eu
+          exec > >(tee -a "$GITHUB_WORKSPACE/ci.log") 2>&1
           . zient/windows/wine/version.mk
           {
             echo "### zient-wine $WINE_VERSION"
@@ -53,6 +54,7 @@ jobs:
       - name: dependencies
         run: |
           set -eu
+          exec > >(tee -a "$GITHUB_WORKSPACE/ci.log") 2>&1
           sudo apt-get update
           # One at a time and reported one at a time: when a package name is
           # wrong on this image, the run has to say which one instead of dying
@@ -62,8 +64,25 @@ jobs:
           # xkbregistry as well as xkbcommon, and without it configure stops with
           # "Wayland 64-bit development files not found" and --with-wayland makes
           # that fatal. Run 1 died there.
-          LIBS="libx11-dev libxext-dev libxrandr-dev libxrender-dev libxfixes-dev libxi-dev libxcursor-dev libxinerama-dev libxcomposite-dev libfreetype-dev libfontconfig-dev libgnutls28-dev libunwind-dev libasound2-dev libpulse-dev libdbus-1-dev libudev-dev libncurses-dev libwayland-dev wayland-protocols libxkbcommon-dev libxkbregistry-dev libvulkan-dev libgl-dev libegl-dev libgstreamer1.0-dev libgstreamer-plugins-base1.0-dev libusb-1.0-dev libpcsclite-dev ocl-icd-opencl-dev libnetapi-dev"
-          OPTIONAL="libosmesa6-dev libcups2-dev libkrb5-dev libsdl2-dev libxml2-dev libxslt1-dev libv4l-dev libgphoto2-dev liblcms2-dev libldap2-dev libsane-dev libpcap-dev libxt-dev libxmu-dev libxxf86vm-dev"
+          LIBS="libx11-dev libxext-dev libxrandr-dev libxrender-dev libxfixes-dev libxi-dev libxcursor-dev libxinerama-dev libxcomposite-dev libfreetype-dev libfontconfig-dev libgnutls28-dev libunwind-dev libasound2-dev libpulse-dev libdbus-1-dev libudev-dev libncurses-dev libwayland-dev wayland-protocols libxkbcommon-dev libxkbregistry-dev libvulkan-dev libgl-dev libegl-dev libgstreamer1.0-dev libgstreamer-plugins-base1.0-dev libusb-1.0-0-dev libpcsclite-dev ocl-icd-opencl-dev"
+          OPTIONAL="libosmesa6-dev libcups2-dev libkrb5-dev libsdl2-dev libxml2-dev libxslt1-dev libv4l-dev libgphoto2-dev liblcms2-dev libldap2-dev libnetapi-dev libsane-dev libpcap-dev libxt-dev libxmu-dev libxxf86vm-dev"
+          # A wrong package name used to kill the job before the build with nothing
+          # published but "(no build.log)": run 3 died on libusb-1.0-dev, which is
+          # called libusb-1.0-0-dev here. Ask apt which names exist first, and say
+          # all of them at once.
+          # Only the two lists the build cannot do without are checked here: an
+          # optional name that does not exist on this image is not a reason to
+          # stop, and libnetapi-dev is exactly that (Debian has it, noble does
+          # not), so it stays in OPTIONAL and is simply not installed.
+          unknown=""
+          for package in $REQUIRED $LIBS; do
+            apt-cache show "$package" > /dev/null 2>&1 || unknown="$unknown $package"
+          done
+          if [ -n "$unknown" ]; then
+            echo "::error title=wine::these package names do not exist on this image:$unknown"
+            echo "- unknown package names:$unknown" >> "$GITHUB_STEP_SUMMARY"
+            exit 1
+          fi
           for package in $REQUIRED $LIBS $OPTIONAL; do
             if sudo DEBIAN_FRONTEND=noninteractive apt-get install -y "$package" > /dev/null 2>&1; then
               echo "installed $package"
@@ -82,6 +101,7 @@ jobs:
       - name: the source, and proof of which source it is
         run: |
           set -eu
+          exec > >(tee -a "$GITHUB_WORKSPACE/ci.log") 2>&1
           . zient/windows/wine/version.mk
           mkdir -p work
           curl -fsSL -o "work/wine-$WINE_VERSION.tar.xz" "$WINE_URL"
@@ -137,6 +157,7 @@ jobs:
           git checkout -q -b ci-wine
           tail -120 "$GITHUB_WORKSPACE/build.log" > build-tail.txt 2>/dev/null || echo "(no build.log)" > build-tail.txt
           cp "$GITHUB_WORKSPACE/work/build/patches-applied.txt" patches-applied.txt 2>/dev/null || true
+          cp "$GITHUB_WORKSPACE/ci.log" . 2>/dev/null || true
           cp "$GITHUB_WORKSPACE/package.log" . 2>/dev/null || true
           cp "$GITHUB_WORKSPACE/smoke.log" . 2>/dev/null || true
           if ls "$GITHUB_WORKSPACE"/work/out/*.deb > /dev/null 2>&1; then
