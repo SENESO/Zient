@@ -24,6 +24,11 @@ fi
 
 fail() { echo "smoke: $*" >&2; exit 1; }
 
+# Wine needs a display even for wineboot, and this machine has none. Every wine
+# command goes through xvfb: run 6 failed here because the first one did not,
+# and the prefix creation it triggered had nowhere to draw.
+xv() { xvfb-run -a "$@"; }
+
 [ -n "${ZIENT_DEB:-}" ] && echo "smoke: testing $ZIENT_DEB"
 
 work=$(mktemp -d)
@@ -49,18 +54,23 @@ case "$v" in
   *) fail "zient-wine --version printed '$v', which is not $WINE_VERSION" ;;
 esac
 
-echo "== our wineboot takes --quiet"
-if ! zient-wine wineboot --help 2>&1 | grep -q -- '--quiet'; then
-  fail "wineboot does not list --quiet, so the quiet patch is not in the build"
-fi
-
 echo "== a prefix is created with no dialog"
 # --init forces the prefix build; --quiet is our patch. Without it wineboot
 # refuses the option and exits 1, so this failing means the patch is gone.
-if ! xvfb-run -a zient-wine wineboot --init --quiet; then
+if ! out=$(xv zient-wine wineboot --init --quiet 2>&1); then
+  printf '%s\n' "$out" | tail -20 | sed 's/^/   /'
   fail "wineboot --init --quiet did not finish"
 fi
 [ -d "$WINEPREFIX/drive_c/windows" ] || fail "no prefix at $WINEPREFIX after wineboot"
+
+echo "== our wineboot takes --quiet"
+# Its own output, shown when the check fails: the last time this failed the log
+# said only that the option was missing, not what wineboot printed instead.
+help=$(xv zient-wine wineboot --help 2>&1 || true)
+if ! printf '%s\n' "$help" | grep -q -- '--quiet'; then
+  printf '%s\n' "$help" | tail -20 | sed 's/^/   /'
+  fail "wineboot does not list --quiet, so the quiet patch is not in the build"
+fi
 
 echo "== the prefix records the runtime that built it"
 runtime=$(zient-wine reg query 'HKLM\Software\Zient' /v WineRuntime 2>/dev/null || true)
@@ -76,7 +86,7 @@ esac
 echo "== a Windows program runs and says what it is"
 # Wine's cmd prints the Windows version, not the Wine one: this is the check
 # that a real Windows program started and answered.
-ver=$(xvfb-run -a zient-wine cmd /c ver 2>/dev/null | tr -d '\r' || true)
+ver=$(xv zient-wine cmd /c ver 2>/dev/null | tr -d '\r' || true)
 echo "   $ver"
 case "$ver" in
   *"10.0."*|*"Windows 10"*) ;;
