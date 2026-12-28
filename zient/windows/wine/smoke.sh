@@ -32,6 +32,10 @@ xv() { xvfb-run -a "$@"; }
 [ -n "${ZIENT_DEB:-}" ] && echo "smoke: testing $ZIENT_DEB"
 
 work=$(mktemp -d)
+# The prefix this test builds and then reads back. It is its own directory
+# because the first command below creates it deliberately: see the note there.
+fresh="$work/fresh"
+mkdir -p "$fresh"
 export WINEPREFIX="$work/prefix"
 export WINEDEBUG=-all
 export WINEDLLOVERRIDES="mscoree,mshtml="   # no mono or gecko download prompts in a smoke test
