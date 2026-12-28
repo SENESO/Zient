@@ -1311,6 +1311,60 @@ jobs:
           } > work/facts-diff.txt
           head -80 work/facts-diff.txt
 
+      # The decisive one: the same disk, the same greetd, the same start script,
+      # the same seat, and Pop's own greeter binary where ours sits. If theirs
+      # draws and ours does not, the fault is in our fork; if neither draws, the
+      # fault is in the disk. identity.sh keeps their binary as
+      # /usr/bin/cosmic-greeter.system, so nothing has to be downloaded.
+      - name: boot the same disk with Pop's own greeter
+        if: always()
+        run: |
+          set +o pipefail
+          set +e
+          : > work/stock-status.txt
+          if [ ! -s work/disk.qcow2 ]; then echo "no disk" >> work/stock-status.txt; exit 0; fi
+          kill "$(cat work/qemu-desktop.pid 2>/dev/null)" 2>/dev/null || true
+          kill "$(cat work/qemu-installed.pid 2>/dev/null)" 2>/dev/null || true
+          sleep 3
+          sudo modprobe nbd max_part=8 || true
+          sudo qemu-nbd -d /dev/nbd0 >> work/stock-status.txt 2>&1 || true
+          sudo qemu-nbd -c /dev/nbd0 work/disk.qcow2 >> work/stock-status.txt 2>&1 || true
+          sleep 3
+          root=""
+          for part in /dev/nbd0p1 /dev/nbd0p2 /dev/nbd0p3 /dev/nbd0p4; do
+            [ -e "$part" ] || continue
+            sudo mkdir -p /mnt/stock
+            if sudo mount "$part" /mnt/stock 2>/dev/null; then
+              if [ -d /mnt/stock/etc ]; then root="$part"; break; fi
+              sudo umount /mnt/stock || true
+            fi
+          done
+          if [ -z "$root" ]; then echo "no root filesystem" >> work/stock-status.txt; sudo qemu-nbd -d /dev/nbd0 || true; exit 0; fi
+          echo "their binary: $(sudo ls -l /mnt/stock/usr/bin/cosmic-greeter.system 2>&1)" >> work/stock-status.txt
+          sudo sed -i 's|exec cosmic-comp /usr/bin/cosmic-greeter|exec cosmic-comp /usr/bin/cosmic-greeter.system|' /mnt/stock/usr/bin/cosmic-greeter-start
+          echo "-- the script this boot uses --" >> work/stock-status.txt
+          sudo cat /mnt/stock/usr/bin/cosmic-greeter-start >> work/stock-status.txt 2>&1
+          sudo umount /mnt/stock || true
+          sudo qemu-nbd -d /dev/nbd0 >> work/stock-status.txt 2>&1 || true
+          code=$(ls /usr/share/OVMF/OVMF_CODE_4M.fd 2>/dev/null || ls /usr/share/OVMF/OVMF_CODE.fd)
+          cp "$(ls /usr/share/OVMF/OVMF_VARS_4M.fd 2>/dev/null || ls /usr/share/OVMF/OVMF_VARS.fd)" work/OVMF_VARS_STOCK.fd
+          boot_cmd="qemu-system-x86_64 -machine q35 -accel tcg -cpu max -smp 2 -m 4096 \
+            -display none -device qemu-xhci,id=xhci -device usb-tablet,bus=xhci.0 \
+            -vga none -device virtio-gpu-pci \
+            -drive if=pflash,format=raw,readonly=on,file=$code \
+            -drive if=pflash,format=raw,file=work/OVMF_VARS_STOCK.fd \
+            -drive file=work/disk.qcow2,if=none,id=disk0,format=qcow2 -device virtio-blk-pci,drive=disk0 \
+            -boot order=c \
+            -qmp unix:work/qmp-stock.sock,server=on,wait=off -serial file:work/serial-stock.log -pidfile work/qemu-stock.pid"
+          sh -c "$boot_cmd" > work/qemu-stock.log 2>&1 &
+          sleep 5
+          for i in 1 2 3 4 5 6; do
+            flock -w 60 work/qmp.lock python3 zient/ci/screendump.py --socket work/qmp-stock.sock --out "work/stock-${i}.ppm" || true
+            printf 'stock +%ss: %s\n' "$((i * 25))" "$(python3 zient/ci/frame_is_desktop.py "work/stock-${i}.ppm" 2>/dev/null || echo 'no frame')" >> work/stock-status.txt
+            sleep 25
+          done
+          kill "$(cat work/qemu-stock.pid)" 2>/dev/null || true
+
       - name: boot the same disk again with their autologin, for a photograph of the desktop
         if: always()
         run: |
@@ -1433,6 +1487,12 @@ jobs:
           cp "$GITHUB_WORKSPACE/work/installed-journal-full.txt" installed/ 2>/dev/null || true
           cp "$GITHUB_WORKSPACE/work/display-compare.txt" installed/ 2>/dev/null || true
           cp "$GITHUB_WORKSPACE/work/facts-diff.txt" installed/ 2>/dev/null || true
+          mkdir -p stock
+          cp "$GITHUB_WORKSPACE/work/stock-status.txt" stock/ 2>/dev/null || true
+          for ppm in "$GITHUB_WORKSPACE"/work/stock-[0-9]*.ppm; do
+            [ -s "$ppm" ] || continue
+            python3 -c 'import sys; from PIL import Image; Image.open(sys.argv[1]).save(sys.argv[2])' "$ppm" "stock/$(basename "${ppm%.ppm}").png" 2>>stock/convert-errors.txt || true
+          done
           cp "$GITHUB_WORKSPACE/work/facts-live.txt" installed/ 2>/dev/null || true
           cp "$GITHUB_WORKSPACE/work/facts-installed.txt" installed/ 2>/dev/null || true
           mkdir -p probe
