@@ -58,7 +58,11 @@ jobs:
           # wrong on this image, the run has to say which one instead of dying
           # with a message about a list.
           REQUIRED="build-essential pkg-config flex bison gettext python3 file dpkg-dev curl ca-certificates gnupg xvfb xdotool"
-          LIBS="libx11-dev libxext-dev libxrandr-dev libxrender-dev libxfixes-dev libxi-dev libxcursor-dev libxinerama-dev libxcomposite-dev libfreetype-dev libfontconfig-dev libgnutls28-dev libunwind-dev libasound2-dev libpulse-dev libdbus-1-dev libudev-dev libncurses-dev libwayland-dev wayland-protocols libxkbcommon-dev libvulkan-dev libgl-dev libegl-dev libgstreamer1.0-dev libgstreamer-plugins-base1.0-dev"
+          # libxkbregistry-dev is not optional decoration: Wine's Wayland check needs
+          # xkbregistry as well as xkbcommon, and without it configure stops with
+          # "Wayland 64-bit development files not found" and --with-wayland makes
+          # that fatal. Run 1 died there.
+          LIBS="libx11-dev libxext-dev libxrandr-dev libxrender-dev libxfixes-dev libxi-dev libxcursor-dev libxinerama-dev libxcomposite-dev libfreetype-dev libfontconfig-dev libgnutls28-dev libunwind-dev libasound2-dev libpulse-dev libdbus-1-dev libudev-dev libncurses-dev libwayland-dev wayland-protocols libxkbcommon-dev libxkbregistry-dev libvulkan-dev libgl-dev libegl-dev libgstreamer1.0-dev libgstreamer-plugins-base1.0-dev"
           OPTIONAL="libosmesa6-dev libcups2-dev libkrb5-dev libsdl2-dev libxml2-dev libxslt1-dev libv4l-dev libgphoto2-dev liblcms2-dev libldap2-dev libnetapi-dev libsane-dev libusb-1.0-dev libpcap-dev libxt-dev libxmu-dev libxxf86vm-dev"
           for package in $REQUIRED $LIBS $OPTIONAL; do
             if sudo DEBIAN_FRONTEND=noninteractive apt-get install -y "$package" > /dev/null 2>&1; then

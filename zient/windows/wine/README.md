@@ -69,6 +69,11 @@ to be ours and is really upstream's.
 The build environment, not the code. A Wine build is sensitive to which
 development libraries the runner has: a missing one does not fail the build, it
 silently drops a driver (no Wayland, no Vulkan, no sound) and the package still
-looks fine. `smoke.sh` catches the loud failures. The quiet ones will be found
+looks fine. The first real failure was exactly this: Wine's Wayland check wants
+`xkbregistry` as well as `xkbcommon`, the runner did not have it, and
+`--with-wayland` turned that into a stopped configure. The dependency list now
+carries it, and `build.sh` reads configure's own log and fails at the first
+driver it says it cannot support, before the twenty-five minute build instead of
+after it. `smoke.sh` catches the loud failures. The quiet ones will be found
 by the first real program that asks for something the build left out, which is
 why the compatibility database records the package hash with every run.

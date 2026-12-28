@@ -61,8 +61,12 @@ if command -v dpkg-shlibdeps >/dev/null 2>&1; then
   tmp=$(mktemp -d)
   mkdir -p "$tmp/debian"
   printf 'Source: zient-wine\n\nPackage: zient-wine\nArchitecture: any\n' > "$tmp/debian/control"
+  # Only dynamically linked files: wine-preloader is static, and a static
+  # binary makes dpkg-shlibdeps give up on the whole list instead of skipping it.
+  # `file` pads its output into columns once there is more than one path, so the
+  # space between the colon and ELF is not one space and not always the same.
   elfs=$(find "$pkg" -type f -print0 | xargs -0 file 2>/dev/null \
-         | grep -E ': ELF .*(executable|shared object)' | cut -d: -f1)
+         | grep -E ':[[:space:]]+ELF .*dynamically linked' | cut -d: -f1)
   if [ -n "$elfs" ]; then
     depends=$( cd "$tmp" && dpkg-shlibdeps -O $elfs 2>"$tmp/err" | sed -n 's/^shlibs:Depends=//p' || true )
     if [ -z "$depends" ]; then

@@ -94,6 +94,15 @@ if ! ( cd "$tree" && ./configure \
 fi
 echo "   configure finished"
 
+# A driver that configure could not find does not fail the build, it disappears
+# from it. Checking the log now costs a second; checking the package later costs
+# a twenty-five minute build first. This is what run 1 needed and did not have.
+if grep -q "won't be supported\|won't support" "$workdir/configure.log"; then
+  echo "build.sh: configure dropped something the product needs:" >&2
+  grep "won't be supported\|won't support" "$workdir/configure.log" | sed 's/^/   /' >&2
+  exit 1
+fi
+
 echo "== make -j$jobs"
 if ! make -C "$tree" -j"$jobs" > "$workdir/build.log" 2>&1; then
   echo "build.sh: make failed; the last lines:" >&2
