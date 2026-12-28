@@ -1,33 +1,102 @@
 #!/usr/bin/env python3
-"""Is this frame a desktop, or is it still booting?
+"""Is this frame a login screen or a desktop, or is it still booting?
 
-    zient/ci/frame_is_desktop.py work/frame-std-600s.ppm   -> prints desktop|not-yet
+    zient/ci/frame_is_desktop.py work/frame-std-600s.ppm   -> prints a verdict
 
-The rule is measured, not guessed. A splash screen and a console log are both
-almost entirely one colour - a logo on a ground, or white text on black - and a
-desktop is not: it carries a wallpaper, a panel, a dock and their edges. So the
-count of distinct colours separates them without knowing what any of them are.
+This check reads words out of the frame with tesseract and nothing else. It does
+not count colours and it does not look for panels. Run 119 showed why: the Zient
+wallpaper alone has 8,393 distinct colours and no interface on it, and the
+colour rule called that frame a desktop in all three boots of that run - our
+greeter, Pop's own greeter, and the autologin photograph - while the screen had
+nothing but the picture on it. A green run meant nothing.
+
+What every screen we are trying to reach carries is a clock: our login screen
+puts the time and the date in the top middle, and a COSMIC desktop puts the time
+in its top panel. A wallpaper carries no readable time. So the rule is: a word
+that reads as a clock (or a weekday or a month) in the top part of the frame. The
+words that were read are printed with the verdict, so the line says what it saw.
+
+No frame is a desktop because of its colours, its edges or its variety.
 """
+import re
+import subprocess
 import sys
 
 from PIL import Image
 
-DISTINCT_AT_LEAST = 200
+MIN_CONFIDENCE = 70
+CLOCK = re.compile(r"^\d{1,2}[:.]\d{2}$")
+DAYS = {
+    "monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday",
+    "mon", "tue", "tues", "wed", "thu", "thur", "thurs", "fri", "sat", "sun",
+}
+MONTHS = {
+    "january", "february", "march", "april", "may", "june", "july", "august",
+    "september", "october", "november", "december",
+    "jan", "feb", "mar", "apr", "jun", "jul", "aug", "sep", "sept", "oct", "nov", "dec",
+}
+TOP_SHARE = 0.45  # the clock sits in the top part of both screens
+
+
+def read_words(frame):
+    """Every word tesseract is sure of, with where it sits."""
+    try:
+        done = subprocess.run(
+            ["tesseract", frame, "-", "tsv"],
+            capture_output=True, text=True,
+        )
+    except FileNotFoundError:
+        raise SystemExit("frame_is_desktop: tesseract is not installed, so no frame can be read")
+    if done.returncode != 0:
+        raise SystemExit("frame_is_desktop: tesseract failed on %s: %s"
+                         % (frame, (done.stderr or "").strip()))
+    words = []
+    for line in done.stdout.splitlines()[1:]:
+        parts = line.split("\t")
+        if len(parts) < 12:
+            continue
+        text = parts[11].strip()
+        if not text:
+            continue
+        try:
+            confidence = float(parts[10])
+            top = int(parts[7])
+            height = int(parts[9])
+        except ValueError:
+            continue
+        if confidence < MIN_CONFIDENCE:
+            continue
+        words.append({"text": text, "confidence": confidence,
+                      "top": top, "height": height})
+    return words
 
 
 def main():
     if len(sys.argv) != 2:
         print("usage: frame_is_desktop.py FRAME")
         return 2
-    with Image.open(sys.argv[1]) as image:
-        picture = image.convert("RGB")
-        colours = picture.getcolors(maxcolors=1 << 20) or []
-        distinct = len(colours)
-        top = max(colours)[0] / float(picture.size[0] * picture.size[1]) if colours else 1.0
-    verdict = "desktop" if distinct >= DISTINCT_AT_LEAST and top < 0.90 else "not-yet"
-    print("%s (distinct colours %d, largest colour %.2f of the frame)" % (verdict, distinct, top))
+    frame = sys.argv[1]
+    with Image.open(frame) as image:
+        height = image.size[1]
+    words = read_words(frame)
+    shown = " ".join(w["text"] for w in words[:24]) or "(none)"
+    limit = height * TOP_SHARE
+    clock = None
+    for word in words:
+        centre = word["top"] + word["height"] / 2.0
+        if centre > limit:
+            continue
+        text = word["text"].strip(",.;")
+        if CLOCK.match(text) or text.lower() in DAYS or text.lower() in MONTHS:
+            clock = word
+            break
+    if clock is not None:
+        print("desktop (read %r at y=%d of %d; words: %s)"
+              % (clock["text"], clock["top"], height, shown))
+        return 0
+    print("not-yet (no clock and no date read out of the frame; words: %s)" % shown)
     return 0
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    raise SystemExit(main())

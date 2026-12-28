@@ -217,9 +217,12 @@ import sys
 path = sys.argv[1]
 lines = []
 for line in open(path).read().splitlines(True):
-    if line.startswith('exec cosmic-comp'):
+    # The script no longer uses exec: it runs the compositor as a child so that
+    # it can hand the card over when the greeter is done. Either form is
+    # rewritten to the logging one, without exec, so the hand-over still runs.
+    if line.startswith('exec cosmic-comp') or line.startswith('cosmic-comp cosmic-greeter'):
         lines.append(
-            'RUST_LOG=${RUST_LOG:-info} exec cosmic-comp cosmic-greeter'
+            'RUST_LOG=${RUST_LOG:-info} cosmic-comp cosmic-greeter'
             ' >> /tmp/zient-greeter.log 2>&1\n'
         )
     else:
@@ -280,6 +283,21 @@ say "zient-watch: plymouth when greetd starts: $(systemctl is-active plymouth-qu
       printf 'zient-watch: seat at t+20s: %s\n' "$(loginctl show-session 1 -p Active -p State -p VTNr -p Class -p Type 2>&1 | tr '\n' ' ')" >> "$port"
       printf 'zient-watch: master at t+20s: %s\n' "$(grep -c 'Unable to become drm master' /tmp/zient-greeter.log 2>/dev/null || echo 0)" >> "$port"
     fi
+    # Run 119 left the card question open: the frames showed a wallpaper and the
+    # journal said the compositor could not become DRM master, but nothing said
+    # who was holding /dev/dri/card0 while the greeter was up. These lines name
+    # the holders, the greeter's own session, and the greeter's last words, at
+    # four points in the boot rather than once.
+    case "$i" in 60|120|180|240)
+      printf 'zient-watch: t+%ss card0 holders: %s\n' "$i" \
+        "$(fuser -v /dev/dri/card0 2>&1 | tr '\n' '|')" >> "$port"
+      printf 'zient-watch: t+%ss greeter session: %s\n' "$i" \
+        "$(loginctl show-session "$(loginctl list-sessions --no-legend 2>/dev/null | awk '$3=="cosmic-greeter"{print $1; exit}')" -p Class -p Type -p Active -p State -p VTNr -p TTY -p Remote 2>&1 | tr '\n' ' ')" >> "$port"
+      printf 'zient-watch: t+%ss compositors: %s\n' "$i" \
+        "$(pgrep -a cosmic-comp 2>/dev/null | tr '\n' '|')" >> "$port"
+      printf 'zient-watch: t+%ss greeter log tail: %s\n' "$i" \
+        "$(tail -n 3 /tmp/zient-greeter.log 2>/dev/null | tr '\n' '|')" >> "$port"
+    esac
     sleep 1
   done
 ) >/dev/null 2>&1 &

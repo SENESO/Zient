@@ -380,15 +380,13 @@ jobs:
             flock -w 60 work/qmp.lock python3 zient/ci/screendump.py --socket work/qmp.sock --out "work/frame-${wait}s.ppm" || true
             verdict=$(python3 zient/ci/frame_is_desktop.py "work/frame-${wait}s.ppm" 2>/dev/null || echo "not-yet (no frame)")
             printf '%ss: %s\n' "$wait" "$verdict" >> work/frame-notes.txt
-            # Run 22 kept the first frame that passed, which was a bare
-            # wallpaper at 300s. The richest frame is the picture: a screen with
-            # a window on it carries more in it than a screen with only a
-            # wallpaper, and the detector's own colour count says which is which.
-            distinct=$(printf '%s' "$verdict" | sed -n 's/.*distinct colours \([0-9]*\).*/\1/p')
-            if printf '%s' "$verdict" | grep -q '^desktop' && [ -n "$distinct" ] && [ "$distinct" -gt "$best" ]; then
-              best=$distinct
+            # Run 119: this used to keep the frame with the most colours, and a
+            # wallpaper has more colours than anything else, so it kept the
+            # wallpaper every time. The frame kept now is the last one the
+            # checker read a clock out of, so the picture is chosen by words.
+            if printf '%s' "$verdict" | grep -q '^desktop'; then
               cp "work/frame-${wait}s.ppm" work/frame-desktop.ppm
-              printf 'chosen: %ss (distinct %s)\n' "$wait" "$distinct" >> work/frame-notes.txt
+              printf 'chosen: %ss (%s)\n' "$wait" "$verdict" >> work/frame-notes.txt
             fi
           done
           wait "$greeter_watch" 2>/dev/null || true
@@ -1174,7 +1172,7 @@ jobs:
           # run 80 said so in one line - "qemu-system-x86_64: not found". The boot
           # half installs what it needs to boot and to read a picture.
           sudo apt-get update -qq || true
-          sudo apt-get install -y -qq qemu-system-x86 ovmf python3-pil nbd-client \
+          sudo apt-get install -y -qq qemu-system-x86 ovmf python3-pil nbd-client tesseract-ocr \
             || echo "some tool did not install; the lines below will say which"
           code=$(ls /usr/share/OVMF/OVMF_CODE_4M.fd 2>/dev/null || ls /usr/share/OVMF/OVMF_CODE.fd)
           cp "$(ls /usr/share/OVMF/OVMF_VARS_4M.fd 2>/dev/null || ls /usr/share/OVMF/OVMF_VARS.fd)" work/OVMF_VARS.fd
@@ -1237,14 +1235,28 @@ jobs:
           done
           if [ -n "$root" ]; then
             echo "root filesystem mounted from $root" >> work/installed-status.txt
-            sudo cp /mnt/installed/var/log/zient-greeter.log work/installed-greeter.log 2>/dev/null || true
-            if [ -s work/installed-greeter.log ]; then
+            # Run 119: the log path was the harness's fault, not the greeter's.
+            # The start script writes /tmp/zient-greeter.log (identity.sh rewrites
+            # it, and the watcher on the serial port reads that same path), while
+            # this step looked only at /var/log/zient-greeter.log and reported
+            # "the greeter left no log" for a disk that had one. Both paths are
+            # read now, and the status says which of them existed.
+            for candidate in /mnt/installed/tmp/zient-greeter.log /mnt/installed/var/log/zient-greeter.log; do
+              if sudo test -e "$candidate"; then
+                echo "a greeter log exists on this disk at ${candidate#/mnt/installed}" >> work/installed-status.txt
+              else
+                echo "no greeter log on this disk at ${candidate#/mnt/installed}" >> work/installed-status.txt
+              fi
+            done
+            sudo cp /mnt/installed/tmp/zient-greeter.log work/installed-greeter.log 2>/dev/null || true
+            sudo cp /mnt/installed/var/log/zient-greeter.log work/installed-greeter-varlog.log 2>/dev/null || true
+            if [ -s work/installed-greeter.log ] || [ -s work/installed-greeter-varlog.log ]; then
               echo "-- the greeter's own last words, off the disk --" >> work/installed-status.txt
-              tail -40 work/installed-greeter.log >> work/installed-status.txt
+              tail -40 work/installed-greeter.log work/installed-greeter-varlog.log >> work/installed-status.txt 2>/dev/null
               echo "-- and its first sixty lines, where the backend is chosen --" >> work/installed-status.txt
-              head -60 work/installed-greeter.log >> work/installed-status.txt
+              head -60 work/installed-greeter.log work/installed-greeter-varlog.log >> work/installed-status.txt 2>/dev/null
             else
-              echo "the greeter left no log at /var/log/zient-greeter.log on this disk" >> work/installed-status.txt
+              echo "the greeter wrote no log at /tmp or /var/log on this disk" >> work/installed-status.txt
             fi
             sudo journalctl --directory=/mnt/installed/var/log/journal -u cosmic-greeter.service --no-pager -n 200 > work/installed-journal.txt 2>&1 || true
             # The greeter's own unit says only that it exited. Whatever killed
@@ -1364,6 +1376,36 @@ jobs:
             sleep 25
           done
           kill "$(cat work/qemu-stock.pid)" 2>/dev/null || true
+          sleep 2
+          # Run 119 booted this disk with their own binary and published six
+          # frames, but never read what their greeter said: the start script on
+          # this disk writes /tmp/zient-greeter.log, and nothing copied it off.
+          # Their words are the only thing that separates "their screen fails the
+          # same way" from "their screen was never started".
+          sudo modprobe nbd max_part=8 || true
+          sudo qemu-nbd -c /dev/nbd0 work/disk.qcow2 >> work/stock-status.txt 2>&1 || true
+          sleep 3
+          for part in /dev/nbd0p1 /dev/nbd0p2 /dev/nbd0p3 /dev/nbd0p4; do
+            [ -e "$part" ] || continue
+            sudo mkdir -p /mnt/stock-log
+            if sudo mount -o ro "$part" /mnt/stock-log 2>/dev/null; then
+              if [ -d /mnt/stock-log/etc ]; then
+                for candidate in /mnt/stock-log/tmp/zient-greeter.log /mnt/stock-log/var/log/zient-greeter.log; do
+                  if sudo test -s "$candidate"; then
+                    echo "-- their greeter's words at ${candidate#/mnt/stock-log} --" >> work/stock-status.txt
+                    sudo tail -40 "$candidate" >> work/stock-status.txt 2>&1 || true
+                  else
+                    echo "no words at ${candidate#/mnt/stock-log} on this disk" >> work/stock-status.txt
+                  fi
+                done
+                sudo grep -c 'Unable to become drm master' /mnt/stock-log/tmp/zient-greeter.log /mnt/stock-log/var/log/zient-greeter.log >> work/stock-status.txt 2>&1 || true
+                break
+              fi
+              sudo umount /mnt/stock-log || true
+            fi
+          done
+          sudo umount /mnt/stock-log 2>/dev/null || true
+          sudo qemu-nbd -d /dev/nbd0 >> work/stock-status.txt 2>&1 || true
 
       - name: boot the same disk again with their autologin, for a photograph of the desktop
         if: always()
@@ -1379,7 +1421,7 @@ jobs:
           fi
           kill "$(cat work/qemu-installed.pid)" 2>/dev/null || true
           sleep 3
-          sudo apt-get install -y -qq qemu-utils nbd-client qemu-system-x86 ovmf python3-pil \
+          sudo apt-get install -y -qq qemu-utils nbd-client qemu-system-x86 ovmf python3-pil tesseract-ocr \
             || echo "some tool did not install; the lines below will say which"
           sudo modprobe nbd max_part=8 || true
           sudo qemu-nbd -d /dev/nbd0 >> work/desktop-status.txt 2>&1 || true
