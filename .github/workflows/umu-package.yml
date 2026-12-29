@@ -42,11 +42,25 @@ jobs:
           python3 - <<'PY'
           import json
           pin = json.load(open('zient/windows/proton/version.json'))
-          print(f"umu {pin['umu_version']}")
-          print(f"  from {pin['umu_url']}")
-          print(f"  sha256 {pin['umu_sha256']}")
-          print(f"proton {pin['proton_version']} ({pin['proton_bytes']} bytes)")
-          print(f"  sha512 {pin['proton_sha512'][:32]}...")
+
+          def need(key):
+              # Run 1 of this workflow died on a bare KeyError because this step
+              # asked for names the pins file does not carry: umu_url,
+              # umu_sha256 and proton_bytes. A missing key now names itself and
+              # lists what the file does have.
+              if key not in pin:
+                  raise SystemExit(
+                      "umu-package: version.json has no %r; it carries %s"
+                      % (key, sorted(pin))
+                  )
+              return pin[key]
+
+          print(f"umu {need('umu_version')}")
+          print(f"  from {need('umu_deb_url')}")
+          print(f"  sha256 {need('umu_deb_sha256')}")
+          print(f"proton {need('proton_version')}")
+          print(f"  from {need('proton_url')}")
+          print(f"  sha512 {need('proton_sha512')[:32]}...")
           PY
 
       - name: take the pinned download and check it
