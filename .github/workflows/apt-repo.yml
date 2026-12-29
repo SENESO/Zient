@@ -126,20 +126,6 @@ jobs:
           done
           find artifacts -type f -name '*.deb' | sort | sed 's/^/   /'
 
-      # A package may depend on another package of ours: zient-wine-runtimes
-      # depends on zient-wine, and the gate installs it with apt resolving what it
-      # needs. Without this source apt cannot see zient-wine at all, so the gate
-      # reports "did not install" for a package that is perfectly good - which is
-      # what run 50 did.
-      - name: our own repository, so a package's dependencies can resolve
-        run: |
-          set -eu
-          sudo install -m 644 zient/apt/zient-archive.gpg /etc/apt/trusted.gpg.d/zient-archive.gpg
-          printf 'Types: deb\nURIs: %s\nSuites: ./\nComponents: \nSigned-By: /etc/apt/trusted.gpg.d/zient-archive.gpg\n' \
-            "$ZIENT_APT_URL" | sudo tee /etc/apt/sources.list.d/zient.sources > /dev/null
-          sudo apt-get update -qq
-          echo "   zient-wine policy: $(sudo apt-cache policy zient-wine | sed -n '2p')"
-
       - name: the gate
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
