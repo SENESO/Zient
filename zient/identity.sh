@@ -230,6 +230,20 @@ for line in open(path).read().splitlines(True):
         # cosmic-greeter package, not ours, so the line is put here as well.
         if not any(l.startswith('plymouth --quit') for l in lines):
             lines.append('plymouth --quit > /dev/null 2>&1 || true\n')
+        # Run 122's greeter said why it cannot draw, and the words are libseat's:
+        # "Could not open target tty: Permission denied", "Could not open tty0 to
+        # update VT", "Could not open VT for client", and then smithay's "Unable
+        # to become drm master, assuming unprivileged mode". Those are seatd's
+        # path. logind hands an active greeter session the card directly, so the
+        # backend is named here as an experiment on this disk, and the watcher
+        # prints what the compositor says with it.
+        if not any(l.startswith('LIBSEAT_BACKEND=') for l in lines):
+            lines.append('export LIBSEAT_BACKEND=logind\n')
+        # Run 122's greeter also said "Unable to parse your locale:
+        # ParserError(InvalidLanguage)" - a session with no locale at all. One
+        # line, and it is not the seat, so it is fixed here and nothing else is.
+        if not any(l.startswith('export LANG=') for l in lines):
+            lines.append('export LANG=C.UTF-8\n')
         lines.append(
             'RUST_LOG=${RUST_LOG:-info} cosmic-comp cosmic-greeter'
             ' >> /var/log/zient-greeter.log 2>&1\n'
@@ -260,6 +274,10 @@ say() { printf '%s\n' "$*" >> "$port"; }
 say "zient-watch: start script: $(tr '\n' '|' < /usr/bin/cosmic-greeter-start 2>&1)"
 say "zient-watch: greetd config: $(tr '\n' '|' < /etc/greetd/cosmic-greeter.toml 2>&1)"
 say "zient-watch: plymouth when greetd starts: $(systemctl is-active plymouth-quit-wait.service plymouth-start.service 2>&1 | tr '\n' ' ')"
+# This run's one attempt, labelled so a line can be traced to the change that
+# produced it: the greeter's compositor is started with LIBSEAT_BACKEND=logind
+# and LANG=C.UTF-8 in its environment. Everything below is that run's evidence.
+say "zient-watch: this run's attempt: LIBSEAT_BACKEND=logind and LANG=C.UTF-8 in the greeter's environment"
 # Run 61's watcher printed the greeter's log at the end of a five-minute window,
 # and the greeter restarts often enough that a restart took the watcher with it:
 # runs 63 and 64 published no log dump at all. This watcher is its own unit, so a
@@ -297,9 +315,24 @@ say "zient-watch: plymouth when greetd starts: $(systemctl is-active plymouth-qu
     # who was holding /dev/dri/card0 while the greeter was up. These lines name
     # the holders, the greeter's own session, and the greeter's last words, at
     # four points in the boot rather than once.
-    case "$i" in 60|120|180|240)
+    case "$i" in 20|60|120|180|240)
       printf 'zient-watch: t+%ss card0 holders: %s\n' "$i" \
         "$(fuser -v /dev/dri/card0 2>&1 | tr '\n' '|')" >> "$port"
+      # Run 122: libseat could not open the tty for the greeter. These four lines
+      # are what tell whether that is the greeter user's groups, the device
+      # permissions, a seatd that is not running, or the session logind gave us.
+      printf 'zient-watch: t+%ss greeter user: %s\n' "$i" \
+        "$(id cosmic-greeter 2>&1 | tr '\n' '|')" >> "$port"
+      printf 'zient-watch: t+%ss devices: %s\n' "$i" \
+        "$(ls -l /dev/dri/card0 /dev/tty0 2>&1 | tr '\n' '|')" >> "$port"
+      printf 'zient-watch: t+%ss seatd: %s\n' "$i" \
+        "$(systemctl is-active seatd seatd-libseat 2>&1 | tr '\n' ' ')" >> "$port"
+      printf 'zient-watch: t+%ss sysusers: %s\n' "$i" \
+        "$(systemctl is-active systemd-sysusers.service 2>&1 | tr '\n' ' ')" >> "$port"
+      # The question is what the greeter user can open, so these are asked as
+      # the greeter user, not from this root shell.
+      printf 'zient-watch: t+%ss as greeter: %s\n' "$i" \
+        "$(runuser -u cosmic-greeter -- sh -c 'id; ls -l /dev/tty0 /dev/dri/card0 2>&1; for d in /dev/tty0 /dev/dri/card0; do if [ -r "$d" ]; then echo "$d readable"; else echo "$d NOT readable"; fi; if [ -w "$d" ]; then echo "$d writable"; else echo "$d NOT writable"; fi; done' 2>&1 | tr '\n' '|')" >> "$port"
       printf 'zient-watch: t+%ss greeter session: %s\n' "$i" \
         "$(loginctl show-session "$(loginctl list-sessions --no-legend 2>/dev/null | awk '$3=="cosmic-greeter"{print $1; exit}')" -p Class -p Type -p Active -p State -p VTNr -p TTY -p Remote 2>&1 | tr '\n' ' ')" >> "$port"
       printf 'zient-watch: t+%ss compositors: %s\n' "$i" \

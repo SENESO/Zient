@@ -1243,6 +1243,15 @@ jobs:
           done
           if [ -n "$root" ]; then
             echo "root filesystem mounted from $root" >> work/installed-status.txt
+            # Run 122's greeter said libseat could not open the tty. Whether the
+            # greeter user is really in the video group on this disk is a
+            # different claim from our sysusers file declaring it, so the disk's
+            # own files are printed here rather than assumed.
+            echo "-- the greeter user on this disk --" >> work/installed-status.txt
+            sudo grep -E '^cosmic-greeter:' /mnt/installed/etc/passwd >> work/installed-status.txt 2>&1 || true
+            sudo grep -E '^cosmic-greeter:' /mnt/installed/etc/group >> work/installed-status.txt 2>&1 || true
+            sudo grep -E '^video:|^render:' /mnt/installed/etc/group >> work/installed-status.txt 2>&1 || true
+            sudo ls -l /mnt/installed/etc/systemd/system/*.wants/ 2>/dev/null | grep -i 'seatd\|greetd' >> work/installed-status.txt 2>&1 || true
             # Run 119: the log path was the harness's fault, not the greeter's.
             # The start script writes /tmp/zient-greeter.log (identity.sh rewrites
             # it, and the watcher on the serial port reads that same path), while
