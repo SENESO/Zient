@@ -4,11 +4,10 @@
    wine-11.0
 == a prefix exists
 == the installed wineboot is the one we built
-   e1af4e36e7ad8c061ede585237ac2794aa626d28416ff27b56aa53e459045d0e  446175 bytes
+   3c2c0e5546ce77538b3ea4f4ea935baa3cfe97d5b063f791d0cfd53d2d1c8d75  446175 bytes
    1 single-byte, 0 UTF-16 matches for the option
 == wineboot --quiet is accepted, and puts nothing on the screen
    extra_windows=0 rc=0
-   X connection to :99 broken (explicit kill or server shutdown).
    X connection to :99 broken (explicit kill or server shutdown).
 == and the option it accepted is in its usage text
 == the prefix records the runtime that built it
