@@ -156,14 +156,25 @@ for deb in "${debs[@]}"; do
       skipped+=("$package $version $arch")
       continue
     fi
+    # The versions printed here are the two this comparison actually saw, not a
+    # remembered pair: the published one is read from the package in the
+    # repository, the new one from the package handed in. A refusal that names
+    # the wrong revision sends the next person to bump a number that is already
+    # published, so nothing in this message is hardcoded.
+    published_version=$(dpkg-deb -f "$published_path" Version 2>/dev/null || printf '%s' "$version")
+    case "$package" in
+      zient-wine) revision_file="ZIENT_PACKAGE_REVISION in zient/windows/wine/version.mk" ;;
+      *)          revision_file="the package's own revision, in the same commit as the change" ;;
+    esac
     cat >&2 <<ZE_COLLISION
-publish.sh: $package $version $arch is already published, with different contents.
-  published: $match
-  this one:  $digest
+publish.sh: $package $arch is already published at $published_version with different contents.
+  published: $match   ($package $published_version $arch)
+  this one:  $digest   ($package $version $arch)
 The files inside the two packages differ, so this is a change shipped under a
-version that is already out - apt will never deliver it to anyone. Bump
-ZIENT_PACKAGE_REVISION (zient4 -> zient5) and publish that instead. Nothing was
-written.
+version that is already out - apt will never deliver it to anyone. Nothing was
+written. Give this build a version nobody has installed: bump
+  $revision_file
+and publish that instead.
 ZE_COLLISION
     sed -n '1,20p' /tmp/publish-contents.$$ >&2 || true
     rm -f /tmp/publish-contents.$$
