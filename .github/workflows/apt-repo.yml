@@ -282,10 +282,43 @@ jobs:
             exit 0
           fi
           mkdir -p /tmp/published
+          # A package can be built for a suite this runner is not, and the gate
+          # already knows which one from the package's own conf. The suite is read
+          # from that conf here rather than from a second list, so there is one
+          # place that says where a package is gated: run 18 of this workflow
+          # downloaded the resolute build on a noble runner and failed before the
+          # gate could say anything useful about it.
           for name in $names; do
-            ( cd /tmp/published && apt-get download "$name" )
-            deb=$(ls /tmp/published/${name}_*.deb | head -1)
-            echo "::group::installing $deb, downloaded from the published URL"
-            sudo bash zient/apt/gate.sh --deb "$deb"
-            echo "::endgroup::"
+            conf="zient/apt/packages.d/${name}.conf"
+            container=""
+            if [ -f "$conf" ]; then
+              container=$(sed -n 's/^GATE_CONTAINER=["'\'']\{0,1\}\([^"'\'']*\)["'\'']\{0,1\}$/\1/p' "$conf" | head -1)
+            fi
+            if [ -n "$container" ]; then
+              echo "::group::$name is gated in $container, so the download, the install and the smoke test happen there"
+              docker run --rm \
+                -v "$PWD:/src:ro" -v "/tmp/published:/published" -w /src \
+                -e ZIENT_GATE_IN_CONTAINER=1 -e ZIENT_APT_URL="$ZIENT_APT_URL" -e NAME="$name" \
+                "$container" bash -c '
+                  set -e
+                  export DEBIAN_FRONTEND=noninteractive
+                  apt-get update -qq
+                  apt-get install -y -qq --no-install-recommends ca-certificates curl gnupg dpkg > /dev/null
+                  install -m 644 /src/zient/apt/zient-archive.gpg /etc/apt/trusted.gpg.d/zient-archive.gpg
+                  printf "Types: deb\nURIs: %s\nSuites: ./\nComponents: \nSigned-By: /etc/apt/trusted.gpg.d/zient-archive.gpg\n" \
+                    "$ZIENT_APT_URL" > /etc/apt/sources.list.d/zient.sources
+                  apt-get update -qq
+                  cd /published && apt-get download "$NAME"
+                  deb=$(ls /published/${NAME}_*.deb | head -1)
+                  echo "   got $deb"
+                  bash /src/zient/apt/gate.sh --deb "$deb"
+                '
+              echo "::endgroup::"
+            else
+              ( cd /tmp/published && apt-get download "$name" )
+              deb=$(ls /tmp/published/${name}_*.deb | head -1)
+              echo "::group::installing $deb, downloaded from the published URL"
+              sudo bash zient/apt/gate.sh --deb "$deb"
+              echo "::endgroup::"
+            fi
           done
