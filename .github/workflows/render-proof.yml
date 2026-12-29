@@ -1,0 +1,56 @@
+# Prove the Windows graphics path without a GPU.
+#
+# Wine's Direct3D renders through OpenGL; with llvmpipe that OpenGL is software.
+# This workflow draws one frame through the Wine package a user installs, reads
+# the pixel back, and checks it. It is the strongest proof available before a
+# real game on real hardware, and it is not that proof: it draws one frame.
+#
+# It runs in ubuntu:26.04 rather than on the runner because the Wine package is
+# built for resolute: its binaries need glibc 2.38 and a 24.04 runner has 2.35.
+name: render-proof
+
+on:
+  push:
+    branches: [main, wine]
+    paths:
+      - 'zient/windows/wine/dxprobe.c'
+      - 'zient/windows/wine/render-proof.sh'
+      - '.github/workflows/render-proof.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: render-proof
+  cancel-in-progress: false
+
+jobs:
+  software-render:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: draw a Direct3D frame through llvmpipe
+        run: |
+          set -eu
+          exec > >(tee -a "$GITHUB_WORKSPACE/render.log") 2>&1
+          docker run --rm -v "$GITHUB_WORKSPACE:/src" -w /src ubuntu:26.04 \
+            bash /src/zient/windows/wine/render-proof.sh
+
+      - name: record the run
+        if: always()
+        run: |
+          set -eu
+          exec > >(tee -a "$GITHUB_WORKSPACE/ci.log") 2>&1
+          cd "$GITHUB_WORKSPACE"
+          git config user.name  "zient-ci"
+          git config user.email "ci@zient.invalid"
+          git checkout -q -b ci-render
+          [ -f render.log ] || echo "(no render.log: the run stopped before that step)" > render.log
+          git add -A render.log ci.log 2>/dev/null || true
+          git commit -q --allow-empty -m "render-proof: run ${{ github.run_number }} (${{ job.status }})"
+          git push -q --force "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" "HEAD:ci-render"
+          git ls-remote --exit-code --heads "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" ci-render \
+            || { echo "::error title=render::the push reported success and ci-render is not on the remote"; exit 1; }
