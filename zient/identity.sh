@@ -271,7 +271,11 @@ say "zient-watch: plymouth when greetd starts: $(systemctl is-active plymouth-qu
 # This run's one attempt, labelled so a line can be traced to the change that
 # produced it: the greeter's compositor is started with LIBSEAT_BACKEND=logind
 # and LANG=C.UTF-8 in its environment. Everything below is that run's evidence.
-say "zient-watch: this run's attempt: LIBSEAT_BACKEND=logind and LANG=C.UTF-8 in the greeter's environment"
+say "zient-watch: this run's attempt: seatd enabled only if the disk carries it, LANG=C.UTF-8 in the greeter's environment, and the greeter's environment read from logind's own session leader"
+# What greetd hands the greeter decides whether libseat can find its session, so
+# its unit and its own configuration are printed here rather than assumed.
+say "zient-watch: greetd unit env: $(systemctl show greetd -p Environment -p EnvironmentFile -p User --value 2>&1 | tr '\n' ' ')"
+say "zient-watch: greetd config files: $(ls -l /etc/greetd 2>&1 | tr '\n' '|')"
 # Run 61's watcher printed the greeter's log at the end of a five-minute window,
 # and the greeter restarts often enough that a restart took the watcher with it:
 # runs 63 and 64 published no log dump at all. This watcher is its own unit, so a
@@ -325,8 +329,16 @@ say "zient-watch: this run's attempt: LIBSEAT_BACKEND=logind and LANG=C.UTF-8 in
         "$(systemctl is-active systemd-sysusers.service 2>&1 | tr '\n' ' ')" >> "$port"
       printf 'zient-watch: t+%ss seatd socket: %s\n' "$i" \
         "$(ls -l /run/seatd.sock 2>&1 | tr '\n' '|')" >> "$port"
-      printf 'zient-watch: t+%ss greeter env: %s\n' "$i" \
-        "$(tr '\0' '\n' < /proc/"$(pgrep -n cosmic-comp 2>/dev/null || echo 1)"/environ 2>/dev/null | grep -E 'SEATD|XDG_SESSION_ID|XDG_RUNTIME_DIR|LIBSEAT|LANG' | tr '\n' '|')" >> "$port"
+      printf 'zient-watch: t+%ss seatd installed: %s\n' "$i" \
+        "$(dpkg -l seatd 2>&1 | tail -n 2 | tr '\n' '|'; ls -l /usr/lib/systemd/system/seatd.service /lib/systemd/system/seatd.service 2>&1 | tr '\n' '|')" >> "$port"
+      # Run 124's capture read a process that was already dead. The session's
+      # leader is named by logind, so its environment is read even when the
+      # compositor has exited - and that is where XDG_SESSION_ID lives, which is
+      # the one thing the logind backend needs and could not find.
+      greeter_session=$(loginctl list-sessions --no-legend 2>/dev/null | awk '$3=="cosmic-greeter" && $5=="greeter" {print $1; exit}')
+      leader=$(loginctl show-session "$greeter_session" -p Leader --value 2>/dev/null)
+      printf 'zient-watch: t+%ss greeter env (leader %s): %s\n' "$i" "$leader" \
+        "$(tr '\0' '\n' < "/proc/$leader/environ" 2>/dev/null | grep -E 'SEATD|XDG_SESSION_ID|XDG_RUNTIME_DIR|LIBSEAT|LANG' | tr '\n' '|')" >> "$port"
       # The question is what the greeter user can open, so these are asked as
       # the greeter user, not from this root shell.
       printf 'zient-watch: t+%ss as greeter: %s\n' "$i" \
@@ -366,10 +378,20 @@ WATCHUNIT
   # compositor never becomes DRM master. seatd is on this disk and inactive; it
   # exists so that a non-root compositor never touches the tty, the daemon does
   # it over a socket. Enabled here.
-  mkdir -p "$CHROOT/etc/systemd/system/multi-user.target.wants"
-  ln -sf /lib/systemd/system/seatd.service \
-    "$CHROOT/etc/systemd/system/multi-user.target.wants/seatd.service"
-  printf 'identity: seatd enabled, so the greeter never has to open the tty itself\n'
+  # Run 124 linked seatd into the wants directory and seatd was still inactive
+  # with no socket, so the disk may not carry it at all. The unit is looked for
+  # before it is enabled, and which case this is gets printed.
+  seatd_unit=""
+  for candidate in /usr/lib/systemd/system/seatd.service /lib/systemd/system/seatd.service; do
+    if [ -e "$CHROOT$candidate" ]; then seatd_unit="$candidate"; break; fi
+  done
+  if [ -n "$seatd_unit" ]; then
+    mkdir -p "$CHROOT/etc/systemd/system/multi-user.target.wants"
+    ln -sf "$seatd_unit" "$CHROOT/etc/systemd/system/multi-user.target.wants/seatd.service"
+    printf 'identity: seatd enabled from %s, so the greeter never has to open the tty itself\n' "$seatd_unit"
+  else
+    printf 'identity: this disk has no seatd.service at all, so nothing was enabled; libseat will use its built-in path\n'
+  fi
   mkdir -p "$CHROOT/etc/systemd/system/basic.target.wants"
   ln -sf /etc/systemd/system/zient-watch.service \
     "$CHROOT/etc/systemd/system/basic.target.wants/zient-watch.service"
