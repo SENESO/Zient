@@ -95,3 +95,8 @@ driver it says it cannot support, before the twenty-five minute build instead of
 after it. `smoke.sh` catches the loud failures. The quiet ones will be found
 by the first real program that asks for something the build left out, which is
 why the compatibility database records the package hash with every run.
+
+<!-- Reproducibility pair: this commit changes nothing the Wine build reads, so
+     the package it produces must be byte-identical to the one from 266090d. That
+     is the test that SOURCE_DATE_EPOCH works: same source, later commit, same
+     digest. -->
