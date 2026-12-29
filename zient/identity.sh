@@ -276,6 +276,27 @@ say "zient-watch: this run's attempt: seatd enabled only if the disk carries it,
 # its unit and its own configuration are printed here rather than assumed.
 say "zient-watch: greetd unit env: $(systemctl show greetd -p Environment -p EnvironmentFile -p User --value 2>&1 | tr '\n' ' ')"
 say "zient-watch: greetd config files: $(ls -l /etc/greetd 2>&1 | tr '\n' '|')"
+# The question that decides the login screen, asked from greetd's own side before
+# anything about seats or DRM is worth reading again: greetd is up, its units
+# exist, and no session is ever created for the greeter. So print what greetd is
+# told to run, whether that program is on this disk with its permissions, what it
+# says when it is run by hand, and greetd's own journal for the boot - a wrong
+# command path or argument is a one-line answer and three days of compositor work
+# would have been chasing its shadow.
+say "zient-watch: greetd journal, this boot: $(journalctl -b -u greetd --no-pager -o cat 2>&1 | tr '\n' '|' | cut -c1-2000)"
+greetd_cmd=$(sed -n 's/^command *= *"\{0,1\}\([^"]*\)"\{0,1\}$/\1/p' /etc/greetd/cosmic-greeter.toml 2>/dev/null | sed -n '1,1p')
+say "zient-watch: greetd command: ${greetd_cmd:-none}"
+if [ -n "$greetd_cmd" ]; then
+  greetd_bin=${greetd_cmd%% *}
+  say "zient-watch: greetd command on disk: $(ls -l "$greetd_bin" 2>&1)"
+  greetd_out=$(timeout 20 sh -c "$greetd_cmd" 2>&1); greetd_rc=$?
+  say "zient-watch: greetd command run by hand: rc=$greetd_rc $(printf '%s' "$greetd_out" | tr '\n' '|' | cut -c1-1200)"
+fi
+# The utmp line on the console frame is login(1) failing to record a session for
+# the autologin user, not greetd, so it is kept as evidence and not led with.
+say "zient-watch: utmp: $(ls -l /run/utmp /var/log/wtmp /var/log/btmp 2>&1 | tr '\n' '|')"
+say "zient-watch: utmp tmpfiles rules: $(grep -rl utmp /usr/lib/tmpfiles.d /etc/tmpfiles.d 2>/dev/null | tr '\n' ' ')"
+say "zient-watch: systemd-tmpfiles-setup: $(systemctl show -p ActiveState -p Result systemd-tmpfiles-setup.service 2>&1 | tr '\n' ' ')"
 # Run 61's watcher printed the greeter's log at the end of a five-minute window,
 # and the greeter restarts often enough that a restart took the watcher with it:
 # runs 63 and 64 published no log dump at all. This watcher is its own unit, so a
