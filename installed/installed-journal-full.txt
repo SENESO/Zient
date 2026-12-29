@@ -1,0 +1,400 @@
+Dec 29 19:27:27 runnervmdxvd2 cosmic-initial-setup[14352]:   ERROR  SCTK dispatch error: underlying IO error: Broken pipe (os error 32)
+Dec 29 19:27:27 runnervmdxvd2 cosmic-initial-setup[14352]:     at /build/cosmic-initial-setup-UNm1Qn/cosmic-initial-setup-1.12.0~1797952054~26.04~b9af6e5/vendor/iced_winit/src/platform_specific/wayland/event_loop/mod.rs:519 on
+Dec 29 19:27:27 runnervmdxvd2 cosmic-initial-setup[14352]: Error trying to flush the wayland display: Broken pipe (os error 32)
+Dec 29 19:27:27 runnervmdxvd2 cosmic-initial-setup[14352]:   ERROR  SCTK dispatch error: underlying IO error: Broken pipe (os error 32)
+Dec 29 19:27:27 runnervmdxvd2 cosmic-initial-setup[14352]:     at /build/cosmic-initial-setup-UNm1Qn/cosmic-initial-setup-1.12.0~1797952054~26.04~b9af6e5/vendor/iced_winit/src/platform_specific/wayland/event_loop/mod.rs:519 on
+Dec 29 19:27:27 runnervmdxvd2 cosmic-initial-setup[14352]: Error trying to flush the wayland display: Broken pipe (os error 32)
+Dec 29 19:27:27 runnervmdxvd2 cosmic-initial-setup[14352]:   ERROR  SCTK dispatch error: underlying IO error: Broken pipe (os error 32)
+Dec 29 19:27:27 runnervmdxvd2 cosmic-initial-setup[14352]:     at /build/cosmic-initial-setup-UNm1Qn/cosmic-initial-setup-1.12.0~1797952054~26.04~b9af6e5/vendor/iced_winit/src/platform_specific/wayland/event_loop/mod.rs:519 on
+Dec 29 19:27:27 runnervmdxvd2 cosmic-initial-setup[14352]: Error trying to flush the wayland display: Broken pipe (os error 32)
+Dec 29 19:27:27 runnervmdxvd2 cosmic-initial-setup[14352]:   ERROR  SCTK dispatch error: underlying IO error: Broken pipe (os error 32)
+Dec 29 19:27:27 runnervmdxvd2 cosmic-initial-setup[14352]:     at /build/cosmic-initial-setup-UNm1Qn/cosmic-initial-setup-1.12.0~1797952054~26.04~b9af6e5/vendor/iced_winit/src/platform_specific/wayland/event_loop/mod.rs:519 on
+Dec 29 19:27:27 runnervmdxvd2 cosmic-initial-setup[14352]: Error trying to flush the wayland display: Broken pipe (os error 32)
+Dec 29 19:27:27 runnervmdxvd2 cosmic-initial-setup[14352]:   ERROR  SCTK dispatch error: underlying IO error: Broken pipe (os error 32)
+Dec 29 19:27:27 runnervmdxvd2 cosmic-initial-setup[14352]:     at /build/cosmic-initial-setup-UNm1Qn/cosmic-initial-setup-1.12.0~1797952054~26.04~b9af6e5/vendor/iced_winit/src/platform_specific/wayland/event_loop/mod.rs:519 on
+Dec 29 19:27:27 runnervmdxvd2 cosmic-initial-setup[14352]: Error trying to flush the wayland display: Broken pipe (os error 32)
+Dec 29 19:27:27 runnervmdxvd2 cosmic-initial-setup[14352]:   ERROR  SCTK dispatch error: underlying IO error: Broken pipe (os error 32)
+Dec 29 19:27:27 runnervmdxvd2 cosmic-initial-setup[14352]:     at /build/cosmic-initial-setup-UNm1Qn/cosmic-initial-setup-1.12.0~1797952054~26.04~b9af6e5/vendor/iced_winit/src/platform_specific/wayland/event_loop/mod.rs:519 on
+Dec 29 19:27:27 runnervmdxvd2 cosmic-initial-setup[14352]: Error trying to flush the wayland display: Broken pipe (os error 32)
+Dec 29 19:27:27 runnervmdxvd2 cosmic-initial-setup[14352]:   ERROR  SCTK dispatch error: underlying IO error: Broken pipe (os error 32)
+Dec 29 19:27:27 runnervmdxvd2 cosmic-initial-setup[14352]:     at /build/cosmic-initial-setup-UNm1Qn/cosmic-initial-setup-1.12.0~1797952054~26.04~b9af6e5/vendor/iced_winit/src/platform_specific/wayland/event_loop/mod.rs:519 on
+Dec 29 19:27:27 runnervmdxvd2 cosmic-initial-setup[14352]: Error trying to flush the wayland display: Broken pipe (os error 32)
+Dec 29 19:27:27 runnervmdxvd2 cosmic-initial-setup[14352]:   ERROR  SCTK dispatch error: underlying IO error: Broken pipe (os error 32)
+Dec 29 19:27:27 runnervmdxvd2 cosmic-initial-setup[14352]:     at /build/cosmic-initial-setup-UNm1Qn/cosmic-initial-setup-1.12.0~1797952054~26.04~b9af6e5/vendor/iced_winit/src/platform_specific/wayland/event_loop/mod.rs:519 on
+Dec 29 19:27:27 runnervmdxvd2 cosmic-initial-setup[14352]: Error trying to flush the wayland display: Broken pipe (os error 32)
+Dec 29 19:27:27 runnervmdxvd2 cosmic-initial-setup[14352]:   ERROR  SCTK dispatch error: underlying IO error: Broken pipe (os error 32)
+Dec 29 19:27:27 runnervmdxvd2 cosmic-initial-setup[14352]:     at /build/cosmic-initial-setup-UNm1Qn/cosmic-initial-setup-1.12.0~1797952054~26.04~b9af6e5/vendor/iced_winit/src/platform_specific/wayland/event_loop/mod.rs:519 on
+Dec 29 19:27:27 runnervmdxvd2 cosmic-initial-setup[14352]: Error trying to flush the wayland display: Broken pipe (os error 32)
+Dec 29 19:27:27 runnervmdxvd2 cosmic-initial-setup[14352]:   ERROR  SCTK dispatch error: underlying IO error: Broken pipe (os error 32)
+Dec 29 19:27:27 runnervmdxvd2 cosmic-initial-setup[14352]:     at /build/cosmic-initial-setup-UNm1Qn/cosmic-initial-setup-1.12.0~1797952054~26.04~b9af6e5/vendor/iced_winit/src/platform_specific/wayland/event_loop/mod.rs:519 on
+Dec 29 19:27:27 runnervmdxvd2 cosmic-initial-setup[14352]: Error trying to flush the wayland display: Broken pipe (os error 32)
+Dec 29 19:27:27 runnervmdxvd2 cosmic-initial-setup[14352]:   ERROR  SCTK dispatch error: underlying IO error: Broken pipe (os error 32)
+Dec 29 19:27:27 runnervmdxvd2 cosmic-initial-setup[14352]:     at /build/cosmic-initial-setup-UNm1Qn/cosmic-initial-setup-1.12.0~1797952054~26.04~b9af6e5/vendor/iced_winit/src/platform_specific/wayland/event_loop/mod.rs:519 on
+Dec 29 19:27:27 runnervmdxvd2 cosmic-initial-setup[14352]: Error trying to flush the wayland display: Broken pipe (os error 32)
+Dec 29 19:27:27 runnervmdxvd2 cosmic-initial-setup[14352]:   ERROR  SCTK dispatch error: underlying IO error: Broken pipe (os error 32)
+Dec 29 19:27:27 runnervmdxvd2 cosmic-initial-setup[14352]:     at /build/cosmic-initial-setup-UNm1Qn/cosmic-initial-setup-1.12.0~1797952054~26.04~b9af6e5/vendor/iced_winit/src/platform_specific/wayland/event_loop/mod.rs:519 on
+Dec 29 19:27:27 runnervmdxvd2 cosmic-initial-setup[14352]: Error trying to flush the wayland display: Broken pipe (os error 32)
+Dec 29 19:27:27 runnervmdxvd2 cosmic-initial-setup[14352]:   ERROR  SCTK dispatch error: underlying IO error: Broken pipe (os error 32)
+Dec 29 19:27:27 runnervmdxvd2 cosmic-initial-setup[14352]:     at /build/cosmic-initial-setup-UNm1Qn/cosmic-initial-setup-1.12.0~1797952054~26.04~b9af6e5/vendor/iced_winit/src/platform_specific/wayland/event_loop/mod.rs:519 on
+Dec 29 19:27:27 runnervmdxvd2 cosmic-initial-setup[14352]: Error trying to flush the wayland display: Broken pipe (os error 32)
+Dec 29 19:27:27 runnervmdxvd2 cosmic-initial-setup[14352]:   ERROR  SCTK dispatch error: underlying IO error: Broken pipe (os error 32)
+Dec 29 19:27:27 runnervmdxvd2 cosmic-initial-setup[14352]:     at /build/cosmic-initial-setup-UNm1Qn/cosmic-initial-setup-1.12.0~1797952054~26.04~b9af6e5/vendor/iced_winit/src/platform_specific/wayland/event_loop/mod.rs:519 on
+Dec 29 19:27:27 runnervmdxvd2 cosmic-initial-setup[14352]: Error trying to flush the wayland display: Broken pipe (os error 32)
+Dec 29 19:27:27 runnervmdxvd2 cosmic-initial-setup[14352]:   ERROR  SCTK dispatch error: underlying IO error: Broken pipe (os error 32)
+Dec 29 19:27:27 runnervmdxvd2 cosmic-initial-setup[14352]:     at /build/cosmic-initial-setup-UNm1Qn/cosmic-initial-setup-1.12.0~1797952054~26.04~b9af6e5/vendor/iced_winit/src/platform_specific/wayland/event_loop/mod.rs:519 on
+Dec 29 19:27:27 runnervmdxvd2 cosmic-initial-setup[14352]: Error trying to flush the wayland display: Broken pipe (os error 32)
+Dec 29 19:27:27 runnervmdxvd2 cosmic-initial-setup[14352]:   ERROR  SCTK dispatch error: underlying IO error: Broken pipe (os error 32)
+Dec 29 19:27:27 runnervmdxvd2 cosmic-initial-setup[14352]:     at /build/cosmic-initial-setup-UNm1Qn/cosmic-initial-setup-1.12.0~1797952054~26.04~b9af6e5/vendor/iced_winit/src/platform_specific/wayland/event_loop/mod.rs:519 on
+Dec 29 19:27:27 runnervmdxvd2 cosmic-initial-setup[14352]: Error trying to flush the wayland display: Broken pipe (os error 32)
+Dec 29 19:27:27 runnervmdxvd2 cosmic-initial-setup[14352]:   ERROR  SCTK dispatch error: underlying IO error: Broken pipe (os error 32)
+Dec 29 19:27:27 runnervmdxvd2 cosmic-initial-setup[14352]:     at /build/cosmic-initial-setup-UNm1Qn/cosmic-initial-setup-1.12.0~1797952054~26.04~b9af6e5/vendor/iced_winit/src/platform_specific/wayland/event_loop/mod.rs:519 on
+Dec 29 19:27:27 runnervmdxvd2 cosmic-initial-setup[14352]: Error trying to flush the wayland display: Broken pipe (os error 32)
+Dec 29 19:27:27 runnervmdxvd2 cosmic-initial-setup[14352]:   ERROR  SCTK dispatch error: underlying IO error: Broken pipe (os error 32)
+Dec 29 19:27:27 runnervmdxvd2 cosmic-initial-setup[14352]:     at /build/cosmic-initial-setup-UNm1Qn/cosmic-initial-setup-1.12.0~1797952054~26.04~b9af6e5/vendor/iced_winit/src/platform_specific/wayland/event_loop/mod.rs:519 on
+Dec 29 19:27:27 runnervmdxvd2 cosmic-initial-setup[14352]: Error trying to flush the wayland display: Broken pipe (os error 32)
+Dec 29 19:27:27 runnervmdxvd2 cosmic-initial-setup[14352]:   ERROR  SCTK dispatch error: underlying IO error: Broken pipe (os error 32)
+Dec 29 19:27:27 runnervmdxvd2 cosmic-initial-setup[14352]:     at /build/cosmic-initial-setup-UNm1Qn/cosmic-initial-setup-1.12.0~1797952054~26.04~b9af6e5/vendor/iced_winit/src/platform_specific/wayland/event_loop/mod.rs:519 on
+Dec 29 19:27:27 runnervmdxvd2 cosmic-initial-setup[14352]: Error trying to flush the wayland display: Broken pipe (os error 32)
+Dec 29 19:27:27 runnervmdxvd2 cosmic-initial-setup[14352]:   ERROR  SCTK dispatch error: underlying IO error: Broken pipe (os error 32)
+Dec 29 19:27:27 runnervmdxvd2 cosmic-initial-setup[14352]:     at /build/cosmic-initial-setup-UNm1Qn/cosmic-initial-setup-1.12.0~1797952054~26.04~b9af6e5/vendor/iced_winit/src/platform_specific/wayland/event_loop/mod.rs:519 on
+Dec 29 19:27:27 runnervmdxvd2 cosmic-initial-setup[14352]: Error trying to flush the wayland display: Broken pipe (os error 32)
+Dec 29 19:27:27 runnervmdxvd2 cosmic-initial-setup[14352]:   ERROR  SCTK dispatch error: underlying IO error: Broken pipe (os error 32)
+Dec 29 19:27:27 runnervmdxvd2 cosmic-initial-setup[14352]:     at /build/cosmic-initial-setup-UNm1Qn/cosmic-initial-setup-1.12.0~1797952054~26.04~b9af6e5/vendor/iced_winit/src/platform_specific/wayland/event_loop/mod.rs:519 on
+Dec 29 19:27:27 runnervmdxvd2 cosmic-initial-setup[14352]: Error trying to flush the wayland display: Broken pipe (os error 32)
+Dec 29 19:27:27 runnervmdxvd2 cosmic-initial-setup[14352]:   ERROR  SCTK dispatch error: underlying IO error: Broken pipe (os error 32)
+Dec 29 19:27:27 runnervmdxvd2 cosmic-initial-setup[14352]:     at /build/cosmic-initial-setup-UNm1Qn/cosmic-initial-setup-1.12.0~1797952054~26.04~b9af6e5/vendor/iced_winit/src/platform_specific/wayland/event_loop/mod.rs:519 on
+Dec 29 19:27:27 runnervmdxvd2 cosmic-initial-setup[14352]: Error trying to flush the wayland display: Broken pipe (os error 32)
+Dec 29 19:27:27 runnervmdxvd2 cosmic-initial-setup[14352]:   ERROR  SCTK dispatch error: underlying IO error: Broken pipe (os error 32)
+Dec 29 19:27:27 runnervmdxvd2 cosmic-initial-setup[14352]:     at /build/cosmic-initial-setup-UNm1Qn/cosmic-initial-setup-1.12.0~1797952054~26.04~b9af6e5/vendor/iced_winit/src/platform_specific/wayland/event_loop/mod.rs:519 on
+Dec 29 19:27:27 runnervmdxvd2 cosmic-initial-setup[14352]: Error trying to flush the wayland display: Broken pipe (os error 32)
+Dec 29 19:27:27 runnervmdxvd2 cosmic-initial-setup[14352]:   ERROR  SCTK dispatch error: underlying IO error: Broken pipe (os error 32)
+Dec 29 19:27:27 runnervmdxvd2 cosmic-initial-setup[14352]:     at /build/cosmic-initial-setup-UNm1Qn/cosmic-initial-setup-1.12.0~1797952054~26.04~b9af6e5/vendor/iced_winit/src/platform_specific/wayland/event_loop/mod.rs:519 on
+Dec 29 19:27:27 runnervmdxvd2 cosmic-initial-setup[14352]: Error trying to flush the wayland display: Broken pipe (os error 32)
+Dec 29 19:27:27 runnervmdxvd2 cosmic-initial-setup[14352]:   ERROR  SCTK dispatch error: underlying IO error: Broken pipe (os error 32)
+Dec 29 19:27:27 runnervmdxvd2 cosmic-initial-setup[14352]:     at /build/cosmic-initial-setup-UNm1Qn/cosmic-initial-setup-1.12.0~1797952054~26.04~b9af6e5/vendor/iced_winit/src/platform_specific/wayland/event_loop/mod.rs:519 on
+Dec 29 19:27:27 runnervmdxvd2 cosmic-initial-setup[14352]: Error trying to flush the wayland display: Broken pipe (os error 32)
+Dec 29 19:27:27 runnervmdxvd2 cosmic-initial-setup[14352]:   ERROR  SCTK dispatch error: underlying IO error: Broken pipe (os error 32)
+Dec 29 19:27:27 runnervmdxvd2 cosmic-initial-setup[14352]:     at /build/cosmic-initial-setup-UNm1Qn/cosmic-initial-setup-1.12.0~1797952054~26.04~b9af6e5/vendor/iced_winit/src/platform_specific/wayland/event_loop/mod.rs:519 on
+Dec 29 19:27:27 runnervmdxvd2 cosmic-initial-setup[14352]: Error trying to flush the wayland display: Broken pipe (os error 32)
+Dec 29 19:27:27 runnervmdxvd2 cosmic-initial-setup[14352]:   ERROR  SCTK dispatch error: underlying IO error: Broken pipe (os error 32)
+Dec 29 19:27:27 runnervmdxvd2 cosmic-initial-setup[14352]:     at /build/cosmic-initial-setup-UNm1Qn/cosmic-initial-setup-1.12.0~1797952054~26.04~b9af6e5/vendor/iced_winit/src/platform_specific/wayland/event_loop/mod.rs:519 on
+Dec 29 19:27:27 runnervmdxvd2 cosmic-initial-setup[14352]: Error trying to flush the wayland display: Broken pipe (os error 32)
+Dec 29 19:27:27 runnervmdxvd2 cosmic-initial-setup[14352]:   ERROR  SCTK dispatch error: underlying IO error: Broken pipe (os error 32)
+Dec 29 19:27:27 runnervmdxvd2 cosmic-initial-setup[14352]:     at /build/cosmic-initial-setup-UNm1Qn/cosmic-initial-setup-1.12.0~1797952054~26.04~b9af6e5/vendor/iced_winit/src/platform_specific/wayland/event_loop/mod.rs:519 on
+Dec 29 19:27:27 runnervmdxvd2 cosmic-initial-setup[14352]: Error trying to flush the wayland display: Broken pipe (os error 32)
+Dec 29 19:27:27 runnervmdxvd2 cosmic-initial-setup[14352]:   ERROR  SCTK dispatch error: underlying IO error: Broken pipe (os error 32)
+Dec 29 19:27:27 runnervmdxvd2 cosmic-initial-setup[14352]:     at /build/cosmic-initial-setup-UNm1Qn/cosmic-initial-setup-1.12.0~1797952054~26.04~b9af6e5/vendor/iced_winit/src/platform_specific/wayland/event_loop/mod.rs:519 on
+Dec 29 19:27:27 runnervmdxvd2 cosmic-initial-setup[14352]: Error trying to flush the wayland display: Broken pipe (os error 32)
+Dec 29 19:27:27 runnervmdxvd2 cosmic-initial-setup[14352]:   ERROR  SCTK dispatch error: underlying IO error: Broken pipe (os error 32)
+Dec 29 19:27:27 runnervmdxvd2 cosmic-initial-setup[14352]:     at /build/cosmic-initial-setup-UNm1Qn/cosmic-initial-setup-1.12.0~1797952054~26.04~b9af6e5/vendor/iced_winit/src/platform_specific/wayland/event_loop/mod.rs:519 on
+Dec 29 19:27:27 runnervmdxvd2 cosmic-initial-setup[14352]: Error trying to flush the wayland display: Broken pipe (os error 32)
+Dec 29 19:27:27 runnervmdxvd2 cosmic-initial-setup[14352]:   ERROR  SCTK dispatch error: underlying IO error: Broken pipe (os error 32)
+Dec 29 19:27:27 runnervmdxvd2 cosmic-initial-setup[14352]:     at /build/cosmic-initial-setup-UNm1Qn/cosmic-initial-setup-1.12.0~1797952054~26.04~b9af6e5/vendor/iced_winit/src/platform_specific/wayland/event_loop/mod.rs:519 on
+Dec 29 19:27:27 runnervmdxvd2 cosmic-initial-setup[14352]: Error trying to flush the wayland display: Broken pipe (os error 32)
+Dec 29 19:27:27 runnervmdxvd2 cosmic-initial-setup[14352]:   ERROR  SCTK dispatch error: underlying IO error: Broken pipe (os error 32)
+Dec 29 19:27:27 runnervmdxvd2 cosmic-initial-setup[14352]:     at /build/cosmic-initial-setup-UNm1Qn/cosmic-initial-setup-1.12.0~1797952054~26.04~b9af6e5/vendor/iced_winit/src/platform_specific/wayland/event_loop/mod.rs:519 on
+Dec 29 19:27:27 runnervmdxvd2 cosmic-initial-setup[14352]: Error trying to flush the wayland display: Broken pipe (os error 32)
+Dec 29 19:27:27 runnervmdxvd2 cosmic-initial-setup[14352]:   ERROR  SCTK dispatch error: underlying IO error: Broken pipe (os error 32)
+Dec 29 19:27:27 runnervmdxvd2 cosmic-initial-setup[14352]:     at /build/cosmic-initial-setup-UNm1Qn/cosmic-initial-setup-1.12.0~1797952054~26.04~b9af6e5/vendor/iced_winit/src/platform_specific/wayland/event_loop/mod.rs:519 on
+Dec 29 19:27:27 runnervmdxvd2 cosmic-initial-setup[14352]: Error trying to flush the wayland display: Broken pipe (os error 32)
+Dec 29 19:27:27 runnervmdxvd2 cosmic-initial-setup[14352]:   ERROR  SCTK dispatch error: underlying IO error: Broken pipe (os error 32)
+Dec 29 19:27:27 runnervmdxvd2 cosmic-initial-setup[14352]:     at /build/cosmic-initial-setup-UNm1Qn/cosmic-initial-setup-1.12.0~1797952054~26.04~b9af6e5/vendor/iced_winit/src/platform_specific/wayland/event_loop/mod.rs:519 on
+Dec 29 19:27:27 runnervmdxvd2 cosmic-initial-setup[14352]: Error trying to flush the wayland display: Broken pipe (os error 32)
+Dec 29 19:27:27 runnervmdxvd2 cosmic-initial-setup[14352]:   ERROR  SCTK dispatch error: underlying IO error: Broken pipe (os error 32)
+Dec 29 19:27:27 runnervmdxvd2 cosmic-initial-setup[14352]:     at /build/cosmic-initial-setup-UNm1Qn/cosmic-initial-setup-1.12.0~1797952054~26.04~b9af6e5/vendor/iced_winit/src/platform_specific/wayland/event_loop/mod.rs:519 on
+Dec 29 19:27:27 runnervmdxvd2 cosmic-initial-setup[14352]: Error trying to flush the wayland display: Broken pipe (os error 32)
+Dec 29 19:27:27 runnervmdxvd2 cosmic-initial-setup[14352]:   ERROR  SCTK dispatch error: underlying IO error: Broken pipe (os error 32)
+Dec 29 19:27:27 runnervmdxvd2 cosmic-initial-setup[14352]:     at /build/cosmic-initial-setup-UNm1Qn/cosmic-initial-setup-1.12.0~1797952054~26.04~b9af6e5/vendor/iced_winit/src/platform_specific/wayland/event_loop/mod.rs:519 on
+Dec 29 19:27:27 runnervmdxvd2 cosmic-initial-setup[14352]: Error trying to flush the wayland display: Broken pipe (os error 32)
+Dec 29 19:27:27 runnervmdxvd2 cosmic-initial-setup[14352]:   ERROR  SCTK dispatch error: underlying IO error: Broken pipe (os error 32)
+Dec 29 19:27:27 runnervmdxvd2 cosmic-initial-setup[14352]:     at /build/cosmic-initial-setup-UNm1Qn/cosmic-initial-setup-1.12.0~1797952054~26.04~b9af6e5/vendor/iced_winit/src/platform_specific/wayland/event_loop/mod.rs:519 on
+Dec 29 19:27:27 runnervmdxvd2 cosmic-initial-setup[14352]: Error trying to flush the wayland display: Broken pipe (os error 32)
+Dec 29 19:27:27 runnervmdxvd2 cosmic-initial-setup[14352]:   ERROR  SCTK dispatch error: underlying IO error: Broken pipe (os error 32)
+Dec 29 19:27:27 runnervmdxvd2 cosmic-initial-setup[14352]:     at /build/cosmic-initial-setup-UNm1Qn/cosmic-initial-setup-1.12.0~1797952054~26.04~b9af6e5/vendor/iced_winit/src/platform_specific/wayland/event_loop/mod.rs:519 on
+Dec 29 19:27:27 runnervmdxvd2 cosmic-initial-setup[14352]: Error trying to flush the wayland display: Broken pipe (os error 32)
+Dec 29 19:27:27 runnervmdxvd2 cosmic-initial-setup[14352]:   ERROR  SCTK dispatch error: underlying IO error: Broken pipe (os error 32)
+Dec 29 19:27:27 runnervmdxvd2 cosmic-initial-setup[14352]:     at /build/cosmic-initial-setup-UNm1Qn/cosmic-initial-setup-1.12.0~1797952054~26.04~b9af6e5/vendor/iced_winit/src/platform_specific/wayland/event_loop/mod.rs:519 on
+Dec 29 19:27:27 runnervmdxvd2 cosmic-initial-setup[14352]: Error trying to flush the wayland display: Broken pipe (os error 32)
+Dec 29 19:27:27 runnervmdxvd2 cosmic-initial-setup[14352]:   ERROR  SCTK dispatch error: underlying IO error: Broken pipe (os error 32)
+Dec 29 19:27:27 runnervmdxvd2 cosmic-initial-setup[14352]:     at /build/cosmic-initial-setup-UNm1Qn/cosmic-initial-setup-1.12.0~1797952054~26.04~b9af6e5/vendor/iced_winit/src/platform_specific/wayland/event_loop/mod.rs:519 on
+Dec 29 19:27:27 runnervmdxvd2 cosmic-initial-setup[14352]: Error trying to flush the wayland display: Broken pipe (os error 32)
+Dec 29 19:27:27 runnervmdxvd2 cosmic-initial-setup[14352]:   ERROR  SCTK dispatch error: underlying IO error: Broken pipe (os error 32)
+Dec 29 19:27:27 runnervmdxvd2 cosmic-initial-setup[14352]:     at /build/cosmic-initial-setup-UNm1Qn/cosmic-initial-setup-1.12.0~1797952054~26.04~b9af6e5/vendor/iced_winit/src/platform_specific/wayland/event_loop/mod.rs:519 on
+Dec 29 19:27:27 runnervmdxvd2 cosmic-initial-setup[14352]: Error trying to flush the wayland display: Broken pipe (os error 32)
+Dec 29 19:27:27 runnervmdxvd2 cosmic-initial-setup[14352]:   ERROR  SCTK dispatch error: underlying IO error: Broken pipe (os error 32)
+Dec 29 19:27:27 runnervmdxvd2 cosmic-initial-setup[14352]:     at /build/cosmic-initial-setup-UNm1Qn/cosmic-initial-setup-1.12.0~1797952054~26.04~b9af6e5/vendor/iced_winit/src/platform_specific/wayland/event_loop/mod.rs:519 on
+Dec 29 19:27:27 runnervmdxvd2 cosmic-initial-setup[14352]: Error trying to flush the wayland display: Broken pipe (os error 32)
+Dec 29 19:27:27 runnervmdxvd2 cosmic-initial-setup[14352]:   ERROR  SCTK dispatch error: underlying IO error: Broken pipe (os error 32)
+Dec 29 19:27:27 runnervmdxvd2 cosmic-initial-setup[14352]:     at /build/cosmic-initial-setup-UNm1Qn/cosmic-initial-setup-1.12.0~1797952054~26.04~b9af6e5/vendor/iced_winit/src/platform_specific/wayland/event_loop/mod.rs:519 on
+Dec 29 19:27:27 runnervmdxvd2 cosmic-initial-setup[14352]: Error trying to flush the wayland display: Broken pipe (os error 32)
+Dec 29 19:27:27 runnervmdxvd2 cosmic-initial-setup[14352]:   ERROR  SCTK dispatch error: underlying IO error: Broken pipe (os error 32)
+Dec 29 19:27:27 runnervmdxvd2 cosmic-initial-setup[14352]:     at /build/cosmic-initial-setup-UNm1Qn/cosmic-initial-setup-1.12.0~1797952054~26.04~b9af6e5/vendor/iced_winit/src/platform_specific/wayland/event_loop/mod.rs:519 on
+Dec 29 19:27:27 runnervmdxvd2 cosmic-initial-setup[14352]: Error trying to flush the wayland display: Broken pipe (os error 32)
+Dec 29 19:27:27 runnervmdxvd2 cosmic-initial-setup[14352]:   ERROR  SCTK dispatch error: underlying IO error: Broken pipe (os error 32)
+Dec 29 19:27:27 runnervmdxvd2 cosmic-initial-setup[14352]:     at /build/cosmic-initial-setup-UNm1Qn/cosmic-initial-setup-1.12.0~1797952054~26.04~b9af6e5/vendor/iced_winit/src/platform_specific/wayland/event_loop/mod.rs:519 on
+Dec 29 19:27:27 runnervmdxvd2 cosmic-initial-setup[14352]: Error trying to flush the wayland display: Broken pipe (os error 32)
+Dec 29 19:27:27 runnervmdxvd2 cosmic-initial-setup[14352]:   ERROR  SCTK dispatch error: underlying IO error: Broken pipe (os error 32)
+Dec 29 19:27:27 runnervmdxvd2 cosmic-initial-setup[14352]:     at /build/cosmic-initial-setup-UNm1Qn/cosmic-initial-setup-1.12.0~1797952054~26.04~b9af6e5/vendor/iced_winit/src/platform_specific/wayland/event_loop/mod.rs:519 on
+Dec 29 19:27:27 runnervmdxvd2 cosmic-initial-setup[14352]: Error trying to flush the wayland display: Broken pipe (os error 32)
+Dec 29 19:27:27 runnervmdxvd2 cosmic-initial-setup[14352]:   ERROR  SCTK dispatch error: underlying IO error: Broken pipe (os error 32)
+Dec 29 19:27:27 runnervmdxvd2 cosmic-initial-setup[14352]:     at /build/cosmic-initial-setup-UNm1Qn/cosmic-initial-setup-1.12.0~1797952054~26.04~b9af6e5/vendor/iced_winit/src/platform_specific/wayland/event_loop/mod.rs:519 on
+Dec 29 19:27:27 runnervmdxvd2 cosmic-initial-setup[14352]: Error trying to flush the wayland display: Broken pipe (os error 32)
+Dec 29 19:27:27 runnervmdxvd2 cosmic-initial-setup[14352]:   ERROR  SCTK dispatch error: underlying IO error: Broken pipe (os error 32)
+Dec 29 19:27:27 runnervmdxvd2 cosmic-initial-setup[14352]:     at /build/cosmic-initial-setup-UNm1Qn/cosmic-initial-setup-1.12.0~1797952054~26.04~b9af6e5/vendor/iced_winit/src/platform_specific/wayland/event_loop/mod.rs:519 on
+Dec 29 19:27:27 runnervmdxvd2 cosmic-initial-setup[14352]: Error trying to flush the wayland display: Broken pipe (os error 32)
+Dec 29 19:27:27 runnervmdxvd2 cosmic-initial-setup[14352]:   ERROR  SCTK dispatch error: underlying IO error: Broken pipe (os error 32)
+Dec 29 19:27:27 runnervmdxvd2 cosmic-initial-setup[14352]:     at /build/cosmic-initial-setup-UNm1Qn/cosmic-initial-setup-1.12.0~1797952054~26.04~b9af6e5/vendor/iced_winit/src/platform_specific/wayland/event_loop/mod.rs:519 on
+Dec 29 19:27:27 runnervmdxvd2 cosmic-initial-setup[14352]: Error trying to flush the wayland display: Broken pipe (os error 32)
+Dec 29 19:27:27 runnervmdxvd2 cosmic-initial-setup[14352]:   ERROR  SCTK dispatch error: underlying IO error: Broken pipe (os error 32)
+Dec 29 19:27:27 runnervmdxvd2 cosmic-initial-setup[14352]:     at /build/cosmic-initial-setup-UNm1Qn/cosmic-initial-setup-1.12.0~1797952054~26.04~b9af6e5/vendor/iced_winit/src/platform_specific/wayland/event_loop/mod.rs:519 on
+Dec 29 19:27:27 runnervmdxvd2 cosmic-initial-setup[14352]: Error trying to flush the wayland display: Broken pipe (os error 32)
+Dec 29 19:27:27 runnervmdxvd2 cosmic-initial-setup[14352]:   ERROR  SCTK dispatch error: underlying IO error: Broken pipe (os error 32)
+Dec 29 19:27:27 runnervmdxvd2 cosmic-initial-setup[14352]:     at /build/cosmic-initial-setup-UNm1Qn/cosmic-initial-setup-1.12.0~1797952054~26.04~b9af6e5/vendor/iced_winit/src/platform_specific/wayland/event_loop/mod.rs:519 on
+Dec 29 19:27:27 runnervmdxvd2 cosmic-initial-setup[14352]: Error trying to flush the wayland display: Broken pipe (os error 32)
+Dec 29 19:27:27 runnervmdxvd2 cosmic-initial-setup[14352]:   ERROR  SCTK dispatch error: underlying IO error: Broken pipe (os error 32)
+Dec 29 19:27:27 runnervmdxvd2 cosmic-initial-setup[14352]:     at /build/cosmic-initial-setup-UNm1Qn/cosmic-initial-setup-1.12.0~1797952054~26.04~b9af6e5/vendor/iced_winit/src/platform_specific/wayland/event_loop/mod.rs:519 on
+Dec 29 19:27:27 runnervmdxvd2 cosmic-initial-setup[14352]: Error trying to flush the wayland display: Broken pipe (os error 32)
+Dec 29 19:27:27 runnervmdxvd2 cosmic-initial-setup[14352]:   ERROR  SCTK dispatch error: underlying IO error: Broken pipe (os error 32)
+Dec 29 19:27:27 runnervmdxvd2 cosmic-initial-setup[14352]:     at /build/cosmic-initial-setup-UNm1Qn/cosmic-initial-setup-1.12.0~1797952054~26.04~b9af6e5/vendor/iced_winit/src/platform_specific/wayland/event_loop/mod.rs:519 on
+Dec 29 19:27:27 runnervmdxvd2 cosmic-initial-setup[14352]: Error trying to flush the wayland display: Broken pipe (os error 32)
+Dec 29 19:27:27 runnervmdxvd2 cosmic-initial-setup[14352]:   ERROR  SCTK dispatch error: underlying IO error: Broken pipe (os error 32)
+Dec 29 19:27:27 runnervmdxvd2 cosmic-initial-setup[14352]:     at /build/cosmic-initial-setup-UNm1Qn/cosmic-initial-setup-1.12.0~1797952054~26.04~b9af6e5/vendor/iced_winit/src/platform_specific/wayland/event_loop/mod.rs:519 on
+Dec 29 19:27:27 runnervmdxvd2 cosmic-initial-setup[14352]: Error trying to flush the wayland display: Broken pipe (os error 32)
+Dec 29 19:27:27 runnervmdxvd2 cosmic-initial-setup[14352]:   ERROR  SCTK dispatch error: underlying IO error: Broken pipe (os error 32)
+Dec 29 19:27:27 runnervmdxvd2 cosmic-initial-setup[14352]:     at /build/cosmic-initial-setup-UNm1Qn/cosmic-initial-setup-1.12.0~1797952054~26.04~b9af6e5/vendor/iced_winit/src/platform_specific/wayland/event_loop/mod.rs:519 on
+Dec 29 19:27:27 runnervmdxvd2 cosmic-initial-setup[14352]: Error trying to flush the wayland display: Broken pipe (os error 32)
+Dec 29 19:27:27 runnervmdxvd2 cosmic-initial-setup[14352]:   ERROR  SCTK dispatch error: underlying IO error: Broken pipe (os error 32)
+Dec 29 19:27:27 runnervmdxvd2 cosmic-initial-setup[14352]:     at /build/cosmic-initial-setup-UNm1Qn/cosmic-initial-setup-1.12.0~1797952054~26.04~b9af6e5/vendor/iced_winit/src/platform_specific/wayland/event_loop/mod.rs:519 on
+Dec 29 19:27:27 runnervmdxvd2 cosmic-initial-setup[14352]: Error trying to flush the wayland display: Broken pipe (os error 32)
+Dec 29 19:27:27 runnervmdxvd2 cosmic-initial-setup[14352]:   ERROR  SCTK dispatch error: underlying IO error: Broken pipe (os error 32)
+Dec 29 19:27:27 runnervmdxvd2 cosmic-initial-setup[14352]:     at /build/cosmic-initial-setup-UNm1Qn/cosmic-initial-setup-1.12.0~1797952054~26.04~b9af6e5/vendor/iced_winit/src/platform_specific/wayland/event_loop/mod.rs:519 on
+Dec 29 19:27:27 runnervmdxvd2 cosmic-initial-setup[14352]: Error trying to flush the wayland display: Broken pipe (os error 32)
+Dec 29 19:27:27 runnervmdxvd2 cosmic-initial-setup[14352]:   ERROR  SCTK dispatch error: underlying IO error: Broken pipe (os error 32)
+Dec 29 19:27:27 runnervmdxvd2 cosmic-initial-setup[14352]:     at /build/cosmic-initial-setup-UNm1Qn/cosmic-initial-setup-1.12.0~1797952054~26.04~b9af6e5/vendor/iced_winit/src/platform_specific/wayland/event_loop/mod.rs:519 on
+Dec 29 19:27:27 runnervmdxvd2 cosmic-initial-setup[14352]: Error trying to flush the wayland display: Broken pipe (os error 32)
+Dec 29 19:27:27 runnervmdxvd2 cosmic-initial-setup[14352]:   ERROR  SCTK dispatch error: underlying IO error: Broken pipe (os error 32)
+Dec 29 19:27:27 runnervmdxvd2 cosmic-initial-setup[14352]:     at /build/cosmic-initial-setup-UNm1Qn/cosmic-initial-setup-1.12.0~1797952054~26.04~b9af6e5/vendor/iced_winit/src/platform_specific/wayland/event_loop/mod.rs:519 on
+Dec 29 19:27:27 runnervmdxvd2 cosmic-initial-setup[14352]: Error trying to flush the wayland display: Broken pipe (os error 32)
+Dec 29 19:27:27 runnervmdxvd2 cosmic-initial-setup[14352]:   ERROR  SCTK dispatch error: underlying IO error: Broken pipe (os error 32)
+Dec 29 19:27:27 runnervmdxvd2 cosmic-initial-setup[14352]:     at /build/cosmic-initial-setup-UNm1Qn/cosmic-initial-setup-1.12.0~1797952054~26.04~b9af6e5/vendor/iced_winit/src/platform_specific/wayland/event_loop/mod.rs:519 on
+Dec 29 19:27:27 runnervmdxvd2 cosmic-initial-setup[14352]: Error trying to flush the wayland display: Broken pipe (os error 32)
+Dec 29 19:27:27 runnervmdxvd2 cosmic-initial-setup[14352]:   ERROR  SCTK dispatch error: underlying IO error: Broken pipe (os error 32)
+Dec 29 19:27:27 runnervmdxvd2 cosmic-initial-setup[14352]:     at /build/cosmic-initial-setup-UNm1Qn/cosmic-initial-setup-1.12.0~1797952054~26.04~b9af6e5/vendor/iced_winit/src/platform_specific/wayland/event_loop/mod.rs:519 on
+Dec 29 19:27:27 runnervmdxvd2 cosmic-initial-setup[14352]: Error trying to flush the wayland display: Broken pipe (os error 32)
+Dec 29 19:27:27 runnervmdxvd2 cosmic-initial-setup[14352]:   ERROR  SCTK dispatch error: underlying IO error: Broken pipe (os error 32)
+Dec 29 19:27:27 runnervmdxvd2 cosmic-initial-setup[14352]:     at /build/cosmic-initial-setup-UNm1Qn/cosmic-initial-setup-1.12.0~1797952054~26.04~b9af6e5/vendor/iced_winit/src/platform_specific/wayland/event_loop/mod.rs:519 on
+Dec 29 19:27:27 runnervmdxvd2 cosmic-initial-setup[14352]: Error trying to flush the wayland display: Broken pipe (os error 32)
+Dec 29 19:27:27 runnervmdxvd2 cosmic-initial-setup[14352]:   ERROR  SCTK dispatch error: underlying IO error: Broken pipe (os error 32)
+Dec 29 19:27:27 runnervmdxvd2 cosmic-initial-setup[14352]:     at /build/cosmic-initial-setup-UNm1Qn/cosmic-initial-setup-1.12.0~1797952054~26.04~b9af6e5/vendor/iced_winit/src/platform_specific/wayland/event_loop/mod.rs:519 on
+Dec 29 19:27:27 runnervmdxvd2 cosmic-initial-setup[14352]: Error trying to flush the wayland display: Broken pipe (os error 32)
+Dec 29 19:27:27 runnervmdxvd2 cosmic-initial-setup[14352]:   ERROR  SCTK dispatch error: underlying IO error: Broken pipe (os error 32)
+Dec 29 19:27:27 runnervmdxvd2 cosmic-initial-setup[14352]:     at /build/cosmic-initial-setup-UNm1Qn/cosmic-initial-setup-1.12.0~1797952054~26.04~b9af6e5/vendor/iced_winit/src/platform_specific/wayland/event_loop/mod.rs:519 on
+Dec 29 19:27:27 runnervmdxvd2 cosmic-initial-setup[14352]: Error trying to flush the wayland display: Broken pipe (os error 32)
+Dec 29 19:27:27 runnervmdxvd2 cosmic-initial-setup[14352]:   ERROR  SCTK dispatch error: underlying IO error: Broken pipe (os error 32)
+Dec 29 19:27:27 runnervmdxvd2 cosmic-initial-setup[14352]:     at /build/cosmic-initial-setup-UNm1Qn/cosmic-initial-setup-1.12.0~1797952054~26.04~b9af6e5/vendor/iced_winit/src/platform_specific/wayland/event_loop/mod.rs:519 on
+Dec 29 19:27:27 runnervmdxvd2 cosmic-initial-setup[14352]: Error trying to flush the wayland display: Broken pipe (os error 32)
+Dec 29 19:27:27 runnervmdxvd2 cosmic-initial-setup[14352]:   ERROR  SCTK dispatch error: underlying IO error: Broken pipe (os error 32)
+Dec 29 19:27:27 runnervmdxvd2 cosmic-initial-setup[14352]:     at /build/cosmic-initial-setup-UNm1Qn/cosmic-initial-setup-1.12.0~1797952054~26.04~b9af6e5/vendor/iced_winit/src/platform_specific/wayland/event_loop/mod.rs:519 on
+Dec 29 19:27:27 runnervmdxvd2 cosmic-initial-setup[14352]: Error trying to flush the wayland display: Broken pipe (os error 32)
+Dec 29 19:27:27 runnervmdxvd2 cosmic-initial-setup[14352]:   ERROR  SCTK dispatch error: underlying IO error: Broken pipe (os error 32)
+Dec 29 19:27:27 runnervmdxvd2 cosmic-initial-setup[14352]:     at /build/cosmic-initial-setup-UNm1Qn/cosmic-initial-setup-1.12.0~1797952054~26.04~b9af6e5/vendor/iced_winit/src/platform_specific/wayland/event_loop/mod.rs:519 on
+Dec 29 19:27:27 runnervmdxvd2 cosmic-initial-setup[14352]: Error trying to flush the wayland display: Broken pipe (os error 32)
+Dec 29 19:27:27 runnervmdxvd2 cosmic-initial-setup[14352]:   ERROR  SCTK dispatch error: underlying IO error: Broken pipe (os error 32)
+Dec 29 19:27:27 runnervmdxvd2 cosmic-initial-setup[14352]:     at /build/cosmic-initial-setup-UNm1Qn/cosmic-initial-setup-1.12.0~1797952054~26.04~b9af6e5/vendor/iced_winit/src/platform_specific/wayland/event_loop/mod.rs:519 on
+Dec 29 19:27:27 runnervmdxvd2 cosmic-initial-setup[14352]: Error trying to flush the wayland display: Broken pipe (os error 32)
+Dec 29 19:27:27 runnervmdxvd2 cosmic-initial-setup[14352]:   ERROR  SCTK dispatch error: underlying IO error: Broken pipe (os error 32)
+Dec 29 19:27:27 runnervmdxvd2 cosmic-initial-setup[14352]:     at /build/cosmic-initial-setup-UNm1Qn/cosmic-initial-setup-1.12.0~1797952054~26.04~b9af6e5/vendor/iced_winit/src/platform_specific/wayland/event_loop/mod.rs:519 on
+Dec 29 19:27:27 runnervmdxvd2 cosmic-initial-setup[14352]: Error trying to flush the wayland display: Broken pipe (os error 32)
+Dec 29 19:27:27 runnervmdxvd2 cosmic-initial-setup[14352]:   ERROR  SCTK dispatch error: underlying IO error: Broken pipe (os error 32)
+Dec 29 19:27:27 runnervmdxvd2 cosmic-initial-setup[14352]:     at /build/cosmic-initial-setup-UNm1Qn/cosmic-initial-setup-1.12.0~1797952054~26.04~b9af6e5/vendor/iced_winit/src/platform_specific/wayland/event_loop/mod.rs:519 on
+Dec 29 19:27:27 runnervmdxvd2 cosmic-initial-setup[14352]: Error trying to flush the wayland display: Broken pipe (os error 32)
+Dec 29 19:27:27 runnervmdxvd2 cosmic-initial-setup[14352]:   ERROR  SCTK dispatch error: underlying IO error: Broken pipe (os error 32)
+Dec 29 19:27:27 runnervmdxvd2 cosmic-initial-setup[14352]:     at /build/cosmic-initial-setup-UNm1Qn/cosmic-initial-setup-1.12.0~1797952054~26.04~b9af6e5/vendor/iced_winit/src/platform_specific/wayland/event_loop/mod.rs:519 on
+Dec 29 19:27:27 runnervmdxvd2 cosmic-initial-setup[14352]: Error trying to flush the wayland display: Broken pipe (os error 32)
+Dec 29 19:27:27 runnervmdxvd2 cosmic-initial-setup[14352]:   ERROR  SCTK dispatch error: underlying IO error: Broken pipe (os error 32)
+Dec 29 19:27:27 runnervmdxvd2 cosmic-initial-setup[14352]:     at /build/cosmic-initial-setup-UNm1Qn/cosmic-initial-setup-1.12.0~1797952054~26.04~b9af6e5/vendor/iced_winit/src/platform_specific/wayland/event_loop/mod.rs:519 on
+Dec 29 19:27:27 runnervmdxvd2 cosmic-initial-setup[14352]: Error trying to flush the wayland display: Broken pipe (os error 32)
+Dec 29 19:27:27 runnervmdxvd2 cosmic-initial-setup[14352]:   ERROR  SCTK dispatch error: underlying IO error: Broken pipe (os error 32)
+Dec 29 19:27:27 runnervmdxvd2 cosmic-initial-setup[14352]:     at /build/cosmic-initial-setup-UNm1Qn/cosmic-initial-setup-1.12.0~1797952054~26.04~b9af6e5/vendor/iced_winit/src/platform_specific/wayland/event_loop/mod.rs:519 on
+Dec 29 19:27:27 runnervmdxvd2 cosmic-initial-setup[14352]: Error trying to flush the wayland display: Broken pipe (os error 32)
+Dec 29 19:27:27 runnervmdxvd2 cosmic-initial-setup[14352]:   ERROR  SCTK dispatch error: underlying IO error: Broken pipe (os error 32)
+Dec 29 19:27:27 runnervmdxvd2 cosmic-initial-setup[14352]:     at /build/cosmic-initial-setup-UNm1Qn/cosmic-initial-setup-1.12.0~1797952054~26.04~b9af6e5/vendor/iced_winit/src/platform_specific/wayland/event_loop/mod.rs:519 on
+Dec 29 19:27:27 runnervmdxvd2 cosmic-initial-setup[14352]: Error trying to flush the wayland display: Broken pipe (os error 32)
+Dec 29 19:27:27 runnervmdxvd2 cosmic-initial-setup[14352]:   ERROR  SCTK dispatch error: underlying IO error: Broken pipe (os error 32)
+Dec 29 19:27:27 runnervmdxvd2 cosmic-initial-setup[14352]:     at /build/cosmic-initial-setup-UNm1Qn/cosmic-initial-setup-1.12.0~1797952054~26.04~b9af6e5/vendor/iced_winit/src/platform_specific/wayland/event_loop/mod.rs:519 on
+Dec 29 19:27:27 runnervmdxvd2 cosmic-initial-setup[14352]: Error trying to flush the wayland display: Broken pipe (os error 32)
+Dec 29 19:27:27 runnervmdxvd2 cosmic-initial-setup[14352]:   ERROR  SCTK dispatch error: underlying IO error: Broken pipe (os error 32)
+Dec 29 19:27:27 runnervmdxvd2 cosmic-initial-setup[14352]:     at /build/cosmic-initial-setup-UNm1Qn/cosmic-initial-setup-1.12.0~1797952054~26.04~b9af6e5/vendor/iced_winit/src/platform_specific/wayland/event_loop/mod.rs:519 on
+Dec 29 19:27:27 runnervmdxvd2 cosmic-initial-setup[14352]: Error trying to flush the wayland display: Broken pipe (os error 32)
+Dec 29 19:27:27 runnervmdxvd2 cosmic-initial-setup[14352]:   ERROR  SCTK dispatch error: underlying IO error: Broken pipe (os error 32)
+Dec 29 19:27:27 runnervmdxvd2 cosmic-initial-setup[14352]:     at /build/cosmic-initial-setup-UNm1Qn/cosmic-initial-setup-1.12.0~1797952054~26.04~b9af6e5/vendor/iced_winit/src/platform_specific/wayland/event_loop/mod.rs:519 on
+Dec 29 19:27:27 runnervmdxvd2 cosmic-initial-setup[14352]: Error trying to flush the wayland display: Broken pipe (os error 32)
+Dec 29 19:27:27 runnervmdxvd2 cosmic-initial-setup[14352]:   ERROR  SCTK dispatch error: underlying IO error: Broken pipe (os error 32)
+Dec 29 19:27:27 runnervmdxvd2 cosmic-initial-setup[14352]:     at /build/cosmic-initial-setup-UNm1Qn/cosmic-initial-setup-1.12.0~1797952054~26.04~b9af6e5/vendor/iced_winit/src/platform_specific/wayland/event_loop/mod.rs:519 on
+Dec 29 19:27:27 runnervmdxvd2 cosmic-initial-setup[14352]: Error trying to flush the wayland display: Broken pipe (os error 32)
+Dec 29 19:27:27 runnervmdxvd2 cosmic-initial-setup[14352]:   ERROR  SCTK dispatch error: underlying IO error: Broken pipe (os error 32)
+Dec 29 19:27:27 runnervmdxvd2 cosmic-initial-setup[14352]:     at /build/cosmic-initial-setup-UNm1Qn/cosmic-initial-setup-1.12.0~1797952054~26.04~b9af6e5/vendor/iced_winit/src/platform_specific/wayland/event_loop/mod.rs:519 on
+Dec 29 19:27:27 runnervmdxvd2 cosmic-initial-setup[14352]: Error trying to flush the wayland display: Broken pipe (os error 32)
+Dec 29 19:27:27 runnervmdxvd2 cosmic-initial-setup[14352]:   ERROR  SCTK dispatch error: underlying IO error: Broken pipe (os error 32)
+Dec 29 19:27:27 runnervmdxvd2 cosmic-initial-setup[14352]:     at /build/cosmic-initial-setup-UNm1Qn/cosmic-initial-setup-1.12.0~1797952054~26.04~b9af6e5/vendor/iced_winit/src/platform_specific/wayland/event_loop/mod.rs:519 on
+Dec 29 19:27:27 runnervmdxvd2 cosmic-initial-setup[14352]: Error trying to flush the wayland display: Broken pipe (os error 32)
+Dec 29 19:27:27 runnervmdxvd2 cosmic-initial-setup[14352]:   ERROR  SCTK dispatch error: underlying IO error: Broken pipe (os error 32)
+Dec 29 19:27:27 runnervmdxvd2 cosmic-initial-setup[14352]:     at /build/cosmic-initial-setup-UNm1Qn/cosmic-initial-setup-1.12.0~1797952054~26.04~b9af6e5/vendor/iced_winit/src/platform_specific/wayland/event_loop/mod.rs:519 on
+Dec 29 19:27:27 runnervmdxvd2 cosmic-initial-setup[14352]: Error trying to flush the wayland display: Broken pipe (os error 32)
+Dec 29 19:27:27 runnervmdxvd2 cosmic-initial-setup[14352]:   ERROR  SCTK dispatch error: underlying IO error: Broken pipe (os error 32)
+Dec 29 19:27:27 runnervmdxvd2 cosmic-initial-setup[14352]:     at /build/cosmic-initial-setup-UNm1Qn/cosmic-initial-setup-1.12.0~1797952054~26.04~b9af6e5/vendor/iced_winit/src/platform_specific/wayland/event_loop/mod.rs:519 on
+Dec 29 19:27:27 runnervmdxvd2 cosmic-initial-setup[14352]: Error trying to flush the wayland display: Broken pipe (os error 32)
+Dec 29 19:27:27 runnervmdxvd2 cosmic-initial-setup[14352]:   ERROR  SCTK dispatch error: underlying IO error: Broken pipe (os error 32)
+Dec 29 19:27:27 runnervmdxvd2 cosmic-initial-setup[14352]:     at /build/cosmic-initial-setup-UNm1Qn/cosmic-initial-setup-1.12.0~1797952054~26.04~b9af6e5/vendor/iced_winit/src/platform_specific/wayland/event_loop/mod.rs:519 on
+Dec 29 19:27:27 runnervmdxvd2 cosmic-initial-setup[14352]: Error trying to flush the wayland display: Broken pipe (os error 32)
+Dec 29 19:27:27 runnervmdxvd2 cosmic-initial-setup[14352]:   ERROR  SCTK dispatch error: underlying IO error: Broken pipe (os error 32)
+Dec 29 19:27:27 runnervmdxvd2 cosmic-initial-setup[14352]:     at /build/cosmic-initial-setup-UNm1Qn/cosmic-initial-setup-1.12.0~1797952054~26.04~b9af6e5/vendor/iced_winit/src/platform_specific/wayland/event_loop/mod.rs:519 on
+Dec 29 19:27:27 runnervmdxvd2 cosmic-initial-setup[14352]: Error trying to flush the wayland display: Broken pipe (os error 32)
+Dec 29 19:27:27 runnervmdxvd2 cosmic-initial-setup[14352]:   ERROR  SCTK dispatch error: underlying IO error: Broken pipe (os error 32)
+Dec 29 19:27:27 runnervmdxvd2 cosmic-initial-setup[14352]:     at /build/cosmic-initial-setup-UNm1Qn/cosmic-initial-setup-1.12.0~1797952054~26.04~b9af6e5/vendor/iced_winit/src/platform_specific/wayland/event_loop/mod.rs:519 on
+Dec 29 19:27:27 runnervmdxvd2 cosmic-initial-setup[14352]: Error trying to flush the wayland display: Broken pipe (os error 32)
+Dec 29 19:27:27 runnervmdxvd2 cosmic-initial-setup[14352]:   ERROR  SCTK dispatch error: underlying IO error: Broken pipe (os error 32)
+Dec 29 19:27:27 runnervmdxvd2 cosmic-initial-setup[14352]:     at /build/cosmic-initial-setup-UNm1Qn/cosmic-initial-setup-1.12.0~1797952054~26.04~b9af6e5/vendor/iced_winit/src/platform_specific/wayland/event_loop/mod.rs:519 on
+Dec 29 19:27:27 runnervmdxvd2 cosmic-initial-setup[14352]: Error trying to flush the wayland display: Broken pipe (os error 32)
+Dec 29 19:27:27 runnervmdxvd2 cosmic-initial-setup[14352]:   ERROR  SCTK dispatch error: underlying IO error: Broken pipe (os error 32)
+Dec 29 19:27:27 runnervmdxvd2 cosmic-initial-setup[14352]:     at /build/cosmic-initial-setup-UNm1Qn/cosmic-initial-setup-1.12.0~1797952054~26.04~b9af6e5/vendor/iced_winit/src/platform_specific/wayland/event_loop/mod.rs:519 on
+Dec 29 19:27:27 runnervmdxvd2 cosmic-initial-setup[14352]: Error trying to flush the wayland display: Broken pipe (os error 32)
+Dec 29 19:27:27 runnervmdxvd2 cosmic-initial-setup[14352]:   ERROR  SCTK dispatch error: underlying IO error: Broken pipe (os error 32)
+Dec 29 19:27:27 runnervmdxvd2 cosmic-initial-setup[14352]:     at /build/cosmic-initial-setup-UNm1Qn/cosmic-initial-setup-1.12.0~1797952054~26.04~b9af6e5/vendor/iced_winit/src/platform_specific/wayland/event_loop/mod.rs:519 on
+Dec 29 19:27:27 runnervmdxvd2 cosmic-initial-setup[14352]: Error trying to flush the wayland display: Broken pipe (os error 32)
+Dec 29 19:27:27 runnervmdxvd2 cosmic-initial-setup[14352]:   ERROR  SCTK dispatch error: underlying IO error: Broken pipe (os error 32)
+Dec 29 19:27:27 runnervmdxvd2 cosmic-initial-setup[14352]:     at /build/cosmic-initial-setup-UNm1Qn/cosmic-initial-setup-1.12.0~1797952054~26.04~b9af6e5/vendor/iced_winit/src/platform_specific/wayland/event_loop/mod.rs:519 on
+Dec 29 19:27:27 runnervmdxvd2 cosmic-initial-setup[14352]: Error trying to flush the wayland display: Broken pipe (os error 32)
+Dec 29 19:27:27 runnervmdxvd2 cosmic-initial-setup[14352]:   ERROR  SCTK dispatch error: underlying IO error: Broken pipe (os error 32)
+Dec 29 19:27:27 runnervmdxvd2 cosmic-initial-setup[14352]:     at /build/cosmic-initial-setup-UNm1Qn/cosmic-initial-setup-1.12.0~1797952054~26.04~b9af6e5/vendor/iced_winit/src/platform_specific/wayland/event_loop/mod.rs:519 on
+Dec 29 19:27:27 runnervmdxvd2 cosmic-initial-setup[14352]: Error trying to flush the wayland display: Broken pipe (os error 32)
+Dec 29 19:27:27 runnervmdxvd2 cosmic-initial-setup[14352]:   ERROR  SCTK dispatch error: underlying IO error: Broken pipe (os error 32)
+Dec 29 19:27:27 runnervmdxvd2 cosmic-initial-setup[14352]:     at /build/cosmic-initial-setup-UNm1Qn/cosmic-initial-setup-1.12.0~1797952054~26.04~b9af6e5/vendor/iced_winit/src/platform_specific/wayland/event_loop/mod.rs:519 on
+Dec 29 19:27:27 runnervmdxvd2 cosmic-initial-setup[14352]: Error trying to flush the wayland display: Broken pipe (os error 32)
+Dec 29 19:27:27 runnervmdxvd2 cosmic-initial-setup[14352]:   ERROR  SCTK dispatch error: underlying IO error: Broken pipe (os error 32)
+Dec 29 19:27:27 runnervmdxvd2 cosmic-initial-setup[14352]:     at /build/cosmic-initial-setup-UNm1Qn/cosmic-initial-setup-1.12.0~1797952054~26.04~b9af6e5/vendor/iced_winit/src/platform_specific/wayland/event_loop/mod.rs:519 on
+Dec 29 19:27:27 runnervmdxvd2 cosmic-initial-setup[14352]: Error trying to flush the wayland display: Broken pipe (os error 32)
+Dec 29 19:27:27 runnervmdxvd2 cosmic-initial-setup[14352]:   ERROR  SCTK dispatch error: underlying IO error: Broken pipe (os error 32)
+Dec 29 19:27:27 runnervmdxvd2 cosmic-initial-setup[14352]:     at /build/cosmic-initial-setup-UNm1Qn/cosmic-initial-setup-1.12.0~1797952054~26.04~b9af6e5/vendor/iced_winit/src/platform_specific/wayland/event_loop/mod.rs:519 on
+Dec 29 19:27:27 runnervmdxvd2 cosmic-initial-setup[14352]: Error trying to flush the wayland display: Broken pipe (os error 32)
+Dec 29 19:27:27 runnervmdxvd2 cosmic-initial-setup[14352]:   ERROR  SCTK dispatch error: underlying IO error: Broken pipe (os error 32)
+Dec 29 19:27:27 runnervmdxvd2 cosmic-initial-setup[14352]:     at /build/cosmic-initial-setup-UNm1Qn/cosmic-initial-setup-1.12.0~1797952054~26.04~b9af6e5/vendor/iced_winit/src/platform_specific/wayland/event_loop/mod.rs:519 on
+Dec 29 19:27:27 runnervmdxvd2 cosmic-initial-setup[14352]: Error trying to flush the wayland display: Broken pipe (os error 32)
+Dec 29 19:27:27 runnervmdxvd2 cosmic-initial-setup[14352]:   ERROR  SCTK dispatch error: underlying IO error: Broken pipe (os error 32)
+Dec 29 19:27:27 runnervmdxvd2 cosmic-initial-setup[14352]:     at /build/cosmic-initial-setup-UNm1Qn/cosmic-initial-setup-1.12.0~1797952054~26.04~b9af6e5/vendor/iced_winit/src/platform_specific/wayland/event_loop/mod.rs:519 on
+Dec 29 19:27:27 runnervmdxvd2 cosmic-initial-setup[14352]: Error trying to flush the wayland display: Broken pipe (os error 32)
+Dec 29 19:27:27 runnervmdxvd2 cosmic-initial-setup[14352]:   ERROR  SCTK dispatch error: underlying IO error: Broken pipe (os error 32)
+Dec 29 19:27:27 runnervmdxvd2 cosmic-initial-setup[14352]:     at /build/cosmic-initial-setup-UNm1Qn/cosmic-initial-setup-1.12.0~1797952054~26.04~b9af6e5/vendor/iced_winit/src/platform_specific/wayland/event_loop/mod.rs:519 on
+Dec 29 19:27:27 runnervmdxvd2 cosmic-initial-setup[14352]: Error trying to flush the wayland display: Broken pipe (os error 32)
+Dec 29 19:27:27 runnervmdxvd2 cosmic-initial-setup[14352]:   ERROR  SCTK dispatch error: underlying IO error: Broken pipe (os error 32)
+Dec 29 19:27:27 runnervmdxvd2 cosmic-initial-setup[14352]:     at /build/cosmic-initial-setup-UNm1Qn/cosmic-initial-setup-1.12.0~1797952054~26.04~b9af6e5/vendor/iced_winit/src/platform_specific/wayland/event_loop/mod.rs:519 on
+Dec 29 19:27:27 runnervmdxvd2 cosmic-initial-setup[14352]: Error trying to flush the wayland display: Broken pipe (os error 32)
+Dec 29 19:27:27 runnervmdxvd2 cosmic-initial-setup[14352]:   ERROR  SCTK dispatch error: underlying IO error: Broken pipe (os error 32)
+Dec 29 19:27:27 runnervmdxvd2 cosmic-initial-setup[14352]:     at /build/cosmic-initial-setup-UNm1Qn/cosmic-initial-setup-1.12.0~1797952054~26.04~b9af6e5/vendor/iced_winit/src/platform_specific/wayland/event_loop/mod.rs:519 on
+Dec 29 19:27:27 runnervmdxvd2 cosmic-initial-setup[14352]: Error trying to flush the wayland display: Broken pipe (os error 32)
+Dec 29 19:27:27 runnervmdxvd2 cosmic-initial-setup[14352]:   ERROR  SCTK dispatch error: underlying IO error: Broken pipe (os error 32)
+Dec 29 19:27:27 runnervmdxvd2 cosmic-initial-setup[14352]:     at /build/cosmic-initial-setup-UNm1Qn/cosmic-initial-setup-1.12.0~1797952054~26.04~b9af6e5/vendor/iced_winit/src/platform_specific/wayland/event_loop/mod.rs:519 on
+Dec 29 19:27:27 runnervmdxvd2 cosmic-initial-setup[14352]: Error trying to flush the wayland display: Broken pipe (os error 32)
+Dec 29 19:27:27 runnervmdxvd2 cosmic-initial-setup[14352]:   ERROR  SCTK dispatch error: underlying IO error: Broken pipe (os error 32)
+Dec 29 19:27:27 runnervmdxvd2 cosmic-initial-setup[14352]:     at /build/cosmic-initial-setup-UNm1Qn/cosmic-initial-setup-1.12.0~1797952054~26.04~b9af6e5/vendor/iced_winit/src/platform_specific/wayland/event_loop/mod.rs:519 on
+Dec 29 19:27:27 runnervmdxvd2 cosmic-initial-setup[14352]: Error trying to flush the wayland display: Broken pipe (os error 32)
+Dec 29 19:27:27 runnervmdxvd2 cosmic-initial-setup[14352]:   ERROR  SCTK dispatch error: underlying IO error: Broken pipe (os error 32)
+Dec 29 19:27:27 runnervmdxvd2 cosmic-initial-setup[14352]:     at /build/cosmic-initial-setup-UNm1Qn/cosmic-initial-setup-1.12.0~1797952054~26.04~b9af6e5/vendor/iced_winit/src/platform_specific/wayland/event_loop/mod.rs:519 on
+Dec 29 19:27:27 runnervmdxvd2 cosmic-initial-setup[14352]: Error trying to flush the wayland display: Broken pipe (os error 32)
+Dec 29 19:27:27 runnervmdxvd2 cosmic-initial-setup[14352]:   ERROR  SCTK dispatch error: underlying IO error: Broken pipe (os error 32)
+Dec 29 19:27:27 runnervmdxvd2 cosmic-initial-setup[14352]:     at /build/cosmic-initial-setup-UNm1Qn/cosmic-initial-setup-1.12.0~1797952054~26.04~b9af6e5/vendor/iced_winit/src/platform_specific/wayland/event_loop/mod.rs:519 on
+Dec 29 19:27:27 runnervmdxvd2 cosmic-initial-setup[14352]: Error trying to flush the wayland display: Broken pipe (os error 32)
+Dec 29 19:27:27 runnervmdxvd2 cosmic-initial-setup[14352]:   ERROR  SCTK dispatch error: underlying IO error: Broken pipe (os error 32)
+Dec 29 19:27:27 runnervmdxvd2 cosmic-initial-setup[14352]:     at /build/cosmic-initial-setup-UNm1Qn/cosmic-initial-setup-1.12.0~1797952054~26.04~b9af6e5/vendor/iced_winit/src/platform_specific/wayland/event_loop/mod.rs:519 on
+Dec 29 19:27:27 runnervmdxvd2 cosmic-initial-setup[14352]: Error trying to flush the wayland display: Broken pipe (os error 32)
+Dec 29 19:27:27 runnervmdxvd2 cosmic-initial-setup[14352]:   ERROR  SCTK dispatch error: underlying IO error: Broken pipe (os error 32)
+Dec 29 19:27:27 runnervmdxvd2 cosmic-initial-setup[14352]:     at /build/cosmic-initial-setup-UNm1Qn/cosmic-initial-setup-1.12.0~1797952054~26.04~b9af6e5/vendor/iced_winit/src/platform_specific/wayland/event_loop/mod.rs:519 on
+Dec 29 19:27:27 runnervmdxvd2 cosmic-initial-setup[14352]: Error trying to flush the wayland display: Broken pipe (os error 32)
+Dec 29 19:27:27 runnervmdxvd2 cosmic-initial-setup[14352]:   ERROR  SCTK dispatch error: underlying IO error: Broken pipe (os error 32)
+Dec 29 19:27:27 runnervmdxvd2 cosmic-initial-setup[14352]:     at /build/cosmic-initial-setup-UNm1Qn/cosmic-initial-setup-1.12.0~1797952054~26.04~b9af6e5/vendor/iced_winit/src/platform_specific/wayland/event_loop/mod.rs:519 on
+Dec 29 19:27:27 runnervmdxvd2 cosmic-initial-setup[14352]: Error trying to flush the wayland display: Broken pipe (os error 32)
+Dec 29 19:27:27 runnervmdxvd2 cosmic-initial-setup[14352]:   ERROR  SCTK dispatch error: underlying IO error: Broken pipe (os error 32)
+Dec 29 19:27:27 runnervmdxvd2 cosmic-initial-setup[14352]:     at /build/cosmic-initial-setup-UNm1Qn/cosmic-initial-setup-1.12.0~1797952054~26.04~b9af6e5/vendor/iced_winit/src/platform_specific/wayland/event_loop/mod.rs:519 on
+Dec 29 19:27:27 runnervmdxvd2 cosmic-initial-setup[14352]: Error trying to flush the wayland display: Broken pipe (os error 32)
+Dec 29 19:27:27 runnervmdxvd2 cosmic-initial-setup[14352]:   ERROR  SCTK dispatch error: underlying IO error: Broken pipe (os error 32)
+Dec 29 19:27:27 runnervmdxvd2 cosmic-initial-setup[14352]:     at /build/cosmic-initial-setup-UNm1Qn/cosmic-initial-setup-1.12.0~1797952054~26.04~b9af6e5/vendor/iced_winit/src/platform_specific/wayland/event_loop/mod.rs:519 on
+Dec 29 19:27:27 runnervmdxvd2 cosmic-initial-setup[14352]: Error trying to flush the wayland display: Broken pipe (os error 32)
+Dec 29 19:27:27 runnervmdxvd2 cosmic-initial-setup[14352]:   ERROR  SCTK dispatch error: underlying IO error: Broken pipe (os error 32)
+Dec 29 19:27:27 runnervmdxvd2 cosmic-initial-setup[14352]:     at /build/cosmic-initial-setup-UNm1Qn/cosmic-initial-setup-1.12.0~1797952054~26.04~b9af6e5/vendor/iced_winit/src/platform_specific/wayland/event_loop/mod.rs:519 on
+Dec 29 19:27:27 runnervmdxvd2 cosmic-initial-setup[14352]: Error trying to flush the wayland display: Broken pipe (os error 32)
+Dec 29 19:27:27 runnervmdxvd2 cosmic-initial-setup[14352]:   ERROR  SCTK dispatch error: underlying IO error: Broken pipe (os error 32)
+Dec 29 19:27:27 runnervmdxvd2 cosmic-initial-setup[14352]:     at /build/cosmic-initial-setup-UNm1Qn/cosmic-initial-setup-1.12.0~1797952054~26.04~b9af6e5/vendor/iced_winit/src/platform_specific/wayland/event_loop/mod.rs:519 on
+Dec 29 19:27:27 runnervmdxvd2 cosmic-initial-setup[14352]: Error trying to flush the wayland display: Broken pipe (os error 32)
+Dec 29 19:27:27 runnervmdxvd2 cosmic-initial-setup[14352]:   ERROR  SCTK dispatch error: underlying IO error: Broken pipe (os error 32)
+Dec 29 19:27:27 runnervmdxvd2 cosmic-initial-setup[14352]:     at /build/cosmic-initial-setup-UNm1Qn/cosmic-initial-setup-1.12.0~1797952054~26.04~b9af6e5/vendor/iced_winit/src/platform_specific/wayland/event_loop/mod.rs:519 on
+Dec 29 19:27:27 runnervmdxvd2 cosmic-initial-setup[14352]: Error trying to flush the wayland display: Broken pipe (os error 32)
+Dec 29 19:27:27 runnervmdxvd2 cosmic-initial-setup[14352]:   ERROR  SCTK dispatch error: underlying IO error: Broken pipe (os error 32)
+Dec 29 19:27:27 runnervmdxvd2 cosmic-initial-setup[14352]:     at /build/cosmic-initial-setup-UNm1Qn/cosmic-initial-setup-1.12.0~1797952054~26.04~b9af6e5/vendor/iced_winit/src/platform_specific/wayland/event_loop/mod.rs:519 on
+Dec 29 19:27:27 runnervmdxvd2 cosmic-initial-setup[14352]: Error trying to flush the wayland display: Broken pipe (os error 32)
+Dec 29 19:27:27 runnervmdxvd2 cosmic-initial-setup[14352]:   ERROR  SCTK dispatch error: underlying IO error: Broken pipe (os error 32)
+Dec 29 19:27:27 runnervmdxvd2 cosmic-initial-setup[14352]:     at /build/cosmic-initial-setup-UNm1Qn/cosmic-initial-setup-1.12.0~1797952054~26.04~b9af6e5/vendor/iced_winit/src/platform_specific/wayland/event_loop/mod.rs:519 on
+Dec 29 19:27:27 runnervmdxvd2 cosmic-initial-setup[14352]: Error trying to flush the wayland display: Broken pipe (os error 32)
+Dec 29 19:27:27 runnervmdxvd2 cosmic-initial-setup[14352]:   ERROR  SCTK dispatch error: underlying IO error: Broken pipe (os error 32)
+Dec 29 19:27:27 runnervmdxvd2 cosmic-initial-setup[14352]:     at /build/cosmic-initial-setup-UNm1Qn/cosmic-initial-setup-1.12.0~1797952054~26.04~b9af6e5/vendor/iced_winit/src/platform_specific/wayland/event_loop/mod.rs:519 on
+Dec 29 19:27:27 runnervmdxvd2 cosmic-initial-setup[14352]: Error trying to flush the wayland display: Broken pipe (os error 32)
+Dec 29 19:27:27 runnervmdxvd2 cosmic-initial-setup[14352]:   ERROR  SCTK dispatch error: underlying IO error: Broken pipe (os error 32)
+Dec 29 19:27:27 runnervmdxvd2 cosmic-initial-setup[14352]:     at /build/cosmic-initial-setup-UNm1Qn/cosmic-initial-setup-1.12.0~1797952054~26.04~b9af6e5/vendor/iced_winit/src/platform_specific/wayland/event_loop/mod.rs:519 on
+Dec 29 19:27:27 runnervmdxvd2 cosmic-initial-setup[14352]: Error trying to flush the wayland display: Broken pipe (os error 32)
+Dec 29 19:27:27 runnervmdxvd2 cosmic-initial-setup[14352]:   ERROR  SCTK dispatch error: underlying IO error: Broken pipe (os error 32)
+Dec 29 19:27:27 runnervmdxvd2 cosmic-initial-setup[14352]:     at /build/cosmic-initial-setup-UNm1Qn/cosmic-initial-setup-1.12.0~1797952054~26.04~b9af6e5/vendor/iced_winit/src/platform_specific/wayland/event_loop/mod.rs:519 on
+Dec 29 19:27:27 runnervmdxvd2 cosmic-initial-setup[14352]: Error trying to flush the wayland display: Broken pipe (os error 32)
+Dec 29 19:27:27 runnervmdxvd2 cosmic-initial-setup[14352]:   ERROR  SCTK dispatch error: underlying IO error: Broken pipe (os error 32)
+Dec 29 19:27:27 runnervmdxvd2 cosmic-initial-setup[14352]:     at /build/cosmic-initial-setup-UNm1Qn/cosmic-initial-setup-1.12.0~1797952054~26.04~b9af6e5/vendor/iced_winit/src/platform_specific/wayland/event_loop/mod.rs:519 on
+Dec 29 19:27:27 runnervmdxvd2 cosmic-initial-setup[14352]: Error trying to flush the wayland display: Broken pipe (os error 32)
+Dec 29 19:27:27 runnervmdxvd2 cosmic-initial-setup[14352]:   ERROR  SCTK dispatch error: underlying IO error: Broken pipe (os error 32)
+Dec 29 19:27:27 runnervmdxvd2 cosmic-initial-setup[14352]:     at /build/cosmic-initial-setup-UNm1Qn/cosmic-initial-setup-1.12.0~1797952054~26.04~b9af6e5/vendor/iced_winit/src/platform_specific/wayland/event_loop/mod.rs:519 on
+Dec 29 19:27:27 runnervmdxvd2 cosmic-initial-setup[14352]: Error trying to flush the wayland display: Broken pipe (os error 32)
+Dec 29 19:27:27 runnervmdxvd2 cosmic-initial-setup[14352]:   ERROR  SCTK dispatch error: underlying IO error: Broken pipe (os error 32)
+Dec 29 19:27:27 runnervmdxvd2 cosmic-initial-setup[14352]:     at /build/cosmic-initial-setup-UNm1Qn/cosmic-initial-setup-1.12.0~1797952054~26.04~b9af6e5/vendor/iced_winit/src/platform_specific/wayland/event_loop/mod.rs:519 on
+Dec 29 19:27:27 runnervmdxvd2 cosmic-initial-setup[14352]: Error trying to flush the wayland display: Broken pipe (os error 32)
+Dec 29 19:27:27 runnervmdxvd2 cosmic-initial-setup[14352]:   ERROR  SCTK dispatch error: underlying IO error: Broken pipe (os error 32)
+Dec 29 19:27:27 runnervmdxvd2 cosmic-initial-setup[14352]:     at /build/cosmic-initial-setup-UNm1Qn/cosmic-initial-setup-1.12.0~1797952054~26.04~b9af6e5/vendor/iced_winit/src/platform_specific/wayland/event_loop/mod.rs:519 on
+Dec 29 19:27:27 runnervmdxvd2 cosmic-initial-setup[14352]: Error trying to flush the wayland display: Broken pipe (os error 32)
+Dec 29 19:27:27 runnervmdxvd2 cosmic-initial-setup[14352]:   ERROR  SCTK dispatch error: underlying IO error: Broken pipe (os error 32)
+Dec 29 19:27:27 runnervmdxvd2 cosmic-initial-setup[14352]:     at /build/cosmic-initial-setup-UNm1Qn/cosmic-initial-setup-1.12.0~1797952054~26.04~b9af6e5/vendor/iced_winit/src/platform_specific/wayland/event_loop/mod.rs:519 on
+Dec 29 19:27:27 runnervmdxvd2 cosmic-initial-setup[14352]: Error trying to flush the wayland display: Broken pipe (os error 32)
+Dec 29 19:27:27 runnervmdxvd2 cosmic-initial-setup[14352]:   ERROR  SCTK dispatch error: underlying IO error: Broken pipe (os error 32)
+Dec 29 19:27:27 runnervmdxvd2 cosmic-initial-setup[14352]:     at /build/cosmic-initial-setup-UNm1Qn/cosmic-initial-setup-1.12.0~1797952054~26.04~b9af6e5/vendor/iced_winit/src/platform_specific/wayland/event_loop/mod.rs:519 on
+Dec 29 19:27:27 runnervmdxvd2 cosmic-initial-setup[14352]: Error trying to flush the wayland display: Broken pipe (os error 32)
+Dec 29 19:27:27 runnervmdxvd2 cosmic-initial-setup[14352]:   ERROR  SCTK dispatch error: underlying IO error: Broken pipe (os error 32)
+Dec 29 19:27:27 runnervmdxvd2 cosmic-initial-setup[14352]:     at /build/cosmic-initial-setup-UNm1Qn/cosmic-initial-setup-1.12.0~1797952054~26.04~b9af6e5/vendor/iced_winit/src/platform_specific/wayland/event_loop/mod.rs:519 on
+Dec 29 19:27:27 runnervmdxvd2 cosmic-initial-setup[14352]: Error trying to flush the wayland display: Broken pipe (os error 32)
+Dec 29 19:27:27 runnervmdxvd2 cosmic-initial-setup[14352]:   ERROR  SCTK dispatch error: underlying IO error: Broken pipe (os error 32)
+Dec 29 19:27:27 runnervmdxvd2 cosmic-initial-setup[14352]:     at /build/cosmic-initial-setup-UNm1Qn/cosmic-initial-setup-1.12.0~1797952054~26.04~b9af6e5/vendor/iced_winit/src/platform_specific/wayland/event_loop/mod.rs:519 on
+Dec 29 19:27:27 runnervmdxvd2 cosmic-initial-setup[14352]: Error trying to flush the wayland display: Broken pipe (os error 32)
+Dec 29 19:27:27 runnervmdxvd2 cosmic-initial-setup[14352]:   ERROR  SCTK dispatch error: underlying IO error: Broken pipe (os error 32)
+Dec 29 19:27:27 runnervmdxvd2 cosmic-initial-setup[14352]:     at /build/cosmic-initial-setup-UNm1Qn/cosmic-initial-setup-1.12.0~1797952054~26.04~b9af6e5/vendor/iced_winit/src/platform_specific/wayland/event_loop/mod.rs:519 on
+Dec 29 19:27:27 runnervmdxvd2 cosmic-initial-setup[14352]: Error trying to flush the wayland display: Broken pipe (os error 32)
+Dec 29 19:27:27 runnervmdxvd2 cosmic-initial-setup[14352]:   ERROR  SCTK dispatch error: underlying IO error: Broken pipe (os error 32)
+Dec 29 19:27:27 runnervmdxvd2 cosmic-initial-setup[14352]:     at /build/cosmic-initial-setup-UNm1Qn/cosmic-initial-setup-1.12.0~1797952054~26.04~b9af6e5/vendor/iced_winit/src/platform_specific/wayland/event_loop/mod.rs:519 on
+Dec 29 19:27:27 runnervmdxvd2 cosmic-initial-setup[14352]: Error trying to flush the wayland display: Broken pipe (os error 32)
+Dec 29 19:27:27 runnervmdxvd2 cosmic-initial-setup[14352]:   ERROR  SCTK dispatch error: underlying IO error: Broken pipe (os error 32)
+Dec 29 19:27:27 runnervmdxvd2 cosmic-initial-setup[14352]:     at /build/cosmic-initial-setup-UNm1Qn/cosmic-initial-setup-1.12.0~1797952054~26.04~b9af6e5/vendor/iced_winit/src/platform_specific/wayland/event_loop/mod.rs:519 on
+Dec 29 19:27:27 runnervmdxvd2 cosmic-initial-setup[14352]: Error trying to flush the wayland display: Broken pipe (os error 32)
+Dec 29 19:27:27 runnervmdxvd2 cosmic-initial-setup[14352]:   ERROR  SCTK dispatch error: underlying IO error: Broken pipe (os error 32)
+Dec 29 19:27:27 runnervmdxvd2 cosmic-initial-setup[14352]:     at /build/cosmic-initial-setup-UNm1Qn/cosmic-initial-setup-1.12.0~1797952054~26.04~b9af6e5/vendor/iced_winit/src/platform_specific/wayland/event_loop/mod.rs:519 on
+Dec 29 19:27:27 runnervmdxvd2 cosmic-initial-setup[14352]: Error trying to flush the wayland display: Broken pipe (os error 32)
+Dec 29 19:27:27 runnervmdxvd2 cosmic-initial-setup[14352]:   ERROR  SCTK dispatch error: underlying IO error: Broken pipe (os error 32)
+Dec 29 19:27:27 runnervmdxvd2 cosmic-initial-setup[14352]:     at /build/cosmic-initial-setup-UNm1Qn/cosmic-initial-setup-1.12.0~1797952054~26.04~b9af6e5/vendor/iced_winit/src/platform_specific/wayland/event_loop/mod.rs:519 on
+Dec 29 19:27:27 runnervmdxvd2 cosmic-initial-setup[14352]: Error trying to flush the wayland display: Broken pipe (os error 32)
+Dec 29 19:27:27 runnervmdxvd2 cosmic-initial-setup[14352]:   ERROR  SCTK dispatch error: underlying IO error: Broken pipe (os error 32)
+Dec 29 19:27:27 runnervmdxvd2 cosmic-initial-setup[14352]:     at /build/cosmic-initial-setup-UNm1Qn/cosmic-initial-setup-1.12.0~1797952054~26.04~b9af6e5/vendor/iced_winit/src/platform_specific/wayland/event_loop/mod.rs:519 on
+Dec 29 19:27:27 runnervmdxvd2 cosmic-initial-setup[14352]: Error trying to flush the wayland display: Broken pipe (os error 32)
+Dec 29 19:27:27 runnervmdxvd2 cosmic-initial-setup[14352]:   ERROR  SCTK dispatch error: underlying IO error: Broken pipe (os error 32)
+Dec 29 19:27:27 runnervmdxvd2 cosmic-initial-setup[14352]:     at /build/cosmic-initial-setup-UNm1Qn/cosmic-initial-setup-1.12.0~1797952054~26.04~b9af6e5/vendor/iced_winit/src/platform_specific/wayland/event_loop/mod.rs:519 on
+Dec 29 19:27:27 runnervmdxvd2 cosmic-initial-setup[14352]:   ERROR  SCTK failed to send Control::AboutToWait. TrySendError { kind: Disconnected }
+Dec 29 19:27:27 runnervmdxvd2 cosmic-initial-setup[14352]:     at /build/cosmic-initial-setup-UNm1Qn/cosmic-initial-setup-1.12.0~1797952054~26.04~b9af6e5/vendor/iced_winit/src/platform_specific/wayland/event_loop/mod.rs:507 on
+Dec 29 19:27:27 runnervmdxvd2 cosmic-initial-setup[14352]: Error: EventLoop(ExitFailure(1))
+Dec 29 19:27:28 runnervmdxvd2 pop-flatpak-repos[14658]: error: Unable to load summary from remote flathub: Signature made Tue Dec 29 19:21:56 2026 using RSA key ID 562702E9E3ED7EE8
+Dec 29 19:27:28 runnervmdxvd2 pop-flatpak-repos[14658]: Can't check signature: public key not found
+Dec 29 19:27:29 runnervmdxvd2 flatpak[14915]: user: Added remote cosmic to https://apt.pop-os.org/cosmic/
+Dec 29 19:27:31 runnervmdxvd2 systemd[4431]: app-pop\x2dflatpak\x2drepos@autostart.service: Consumed 5.366s CPU time over 1min 13.830s wall clock time, 6.2M memory peak.
+Dec 29 19:27:33 runnervmdxvd2 systemd[1]: systemd-timedated.service: Deactivated successfully.
+Dec 29 19:27:33 runnervmdxvd2 systemd[1]: systemd-timedated.service: Consumed 1.007s CPU time over 32.732s wall clock time, 2.5M memory peak.
+Dec 29 19:28:38 runnervmdxvd2 systemd[4431]: com.system76.CosmicStatusNotifierWatcher.service: Consumed 3.151s CPU time over 12min 3.101s wall clock time, 3.9M memory peak.
+Dec 29 19:35:44 runnervmdxvd2 kernel: workqueue: drm_fb_helper_damage_work hogged CPU for >10000us 19 times, consider switching to WQ_UNBOUND

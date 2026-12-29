@@ -1,0 +1,103 @@
+/dev/nbd0 disconnected
+the account the photograph signs in as: zient
+the session command for the photograph: start-cosmic
+-- /mnt/desktopdisk/etc/greetd/config.toml before this job touched it
+[terminal]
+# The VT to run the greeter on. Can be "next", "current" or a number
+# designating the VT.
+vt = 1
+
+# The default session, also known as the greeter.
+[default_session]
+
+# `agreety` is the bundled agetty/login-lookalike. You can replace `/bin/sh`
+# with whatever you want started, such as `sway`.
+command = "agreety --cmd /bin/sh"
+
+# The user to run the command as. The privileges this user must have depends
+# on the greeter. A graphical greeter may for example require the user to be
+# in the `video` group.
+user = "greeter"
+-- /mnt/desktopdisk/etc/greetd/cosmic-greeter.toml before this job touched it
+[terminal]
+vt = "1"
+
+[general]
+service = "cosmic-greeter"
+
+[default_session]
+command = "cosmic-greeter-start"
+user = "cosmic-greeter"
+-- /mnt/desktopdisk/etc/greetd/config.toml as this job left it
+[terminal]
+# The VT to run the greeter on. Can be "next", "current" or a number
+# designating the VT.
+vt = 1
+
+# The default session, also known as the greeter.
+[default_session]
+
+# `agreety` is the bundled agetty/login-lookalike. You can replace `/bin/sh`
+# with whatever you want started, such as `sway`.
+command = "agreety --cmd /bin/sh"
+
+# The user to run the command as. The privileges this user must have depends
+# on the greeter. A graphical greeter may for example require the user to be
+# in the `video` group.
+user = "greeter"
+
+[initial_session]
+command = "start-cosmic"
+user = "zient"
+-- /mnt/desktopdisk/etc/greetd/cosmic-greeter.toml as this job left it
+[terminal]
+vt = "1"
+
+[general]
+service = "cosmic-greeter"
+
+[default_session]
+command = "cosmic-greeter-start"
+user = "cosmic-greeter"
+
+[initial_session]
+command = "start-cosmic"
+user = "zient"
+/dev/nbd0 disconnected
+desktop +15s: not-yet (no clock and no date read out of the frame; words: (none))
+desktop +30s: not-yet (no clock and no date read out of the frame; words: Display output is not active.)
+desktop +45s: not-yet (no clock and no date read out of the frame; words: Display output is not active.)
+desktop +60s: not-yet (no clock and no date read out of the frame; words: Display output is not active.)
+desktop +75s: not-yet (no clock and no date read out of the frame; words: [ Ok Listening on systemd-hostnamed.socket - Hostname Service Socket. Ok J] Listening on systemd-logind-varlink.socket - User Login Management Varl Ok Listening on systemd-machined.socket -)
+desktop +90s: not-yet (no clock and no date read out of the frame; words: (none))
+desktop +105s: not-yet (no clock and no date read out of the frame; words: i/o error: Error writing user zient to utmp file: ENOENT: No such file or directory)
+desktop +120s: not-yet (no clock and no date read out of the frame; words: i/o error: Error writing user zient to utmp file: ENOENT: No such file or directory)
+desktop +135s: not-yet (no clock and no date read out of the frame; words: (none))
+desktop +150s: not-yet (no clock and no date read out of the frame; words: (none))
+desktop +165s: not-yet (no clock and no date read out of the frame; words: (none))
+desktop +180s: not-yet (no clock and no date read out of the frame; words: (none))
+desktop +195s: not-yet (no clock and no date read out of the frame; words: (none))
+desktop +210s: not-yet (no clock and no date read out of the frame; words: (none))
+desktop +225s: not-yet (no clock and no date read out of the frame; words: (none))
+desktop +240s: not-yet (no clock and no date read out of the frame; words: (none))
+-- the last twenty lines the machine printed --
+FACTS: === end ===
+zient-watch: t+20s seatd: inactive inactive 
+zient-watch: t+20s sysusers: inactive 
+zient-watch: t+20s seatd socket: ls: cannot access '/run/seatd.sock': No such file or directory|
+zient-watch: t+20s seatd installed: +++-==============-============-============-=================================|un  seatd          <none>       <none>       (no description available)|ls: cannot access '/usr/lib/systemd/system/seatd.service': No such file or directory|ls: cannot access '/lib/systemd/system/seatd.service': No such file or directory|
+zient-watch: t+20s greeter env (leader ): 
+zient-watch: t+20s cgroups: greeter=none cgroup= greetd=none cgroup=
+zient-watch: t+20s session scope: Unit session-.scope could not be found.|
+zient-watch: t+20s session status: Failed to get path for session '': Caller does not belong to any known session.|
+zient-watch: t+20s session fields: Failed to get path for session '': Caller does not belong to any known session. 
+zient-watch: t+20s pam greetd: 
+zient-watch: t+20s pam systemd: /etc/pam.d/common-session common-session matches: 1
+zient-watch: t+20s uid984 cgroups: 
+zient-watch: t+20s greetd units: cosmic-greeter-daemon.service cosmic-greeter.service ● 
+zient-watch: t+20s as greeter: uid=984(cosmic-greeter) gid=984(cosmic-greeter) groups=984(cosmic-greeter),44(video),990(render)|crw-rw----+ 1 root video 226, 0 Dec 29 20:08 /dev/dri/card0|crw-------  1 root tty     4, 0 Dec 29 20:04 /dev/tty0|/dev/tty0 NOT readable|/dev/tty0 NOT writable|/dev/dri/card0 readable|/dev/dri/card0 writable|
+zient-watch: t+20s greeter session: VTNr=1 TTY=tty1 Remote=no Type=tty Class=greeter Active=yes State=active 
+zient-watch: t+20s compositors: 2601 cosmic-comp /usr/bin/cosmic-greeter.system|
+zient-watch: t+20s greeter log tail: [2m2026-12-29T20:09:13.537238Z[0m [32m INFO[0m [2mnotify::inotify[0m[2m:[0m unable to remove watch descriptor from inotify: Os { code: 22, kind: InvalidInput, message: "Invalid argument" }|[2m2026-12-29T20:09:13.573061Z[0m [32m INFO[0m [2mnotify::inotify[0m[2m:[0m unable to remove watch descriptor from inotify: Os { code: 22, kind: InvalidInput, message: "Invalid argument" }|[2m2026-12-29T20:09:13.615191Z[0m [32m INFO[0m [2mnotify::inotify[0m[2m:[0m unable to remove watch descriptor from inotify: Os { code: 22, kind: InvalidInput, message: "Invalid argument" }|
+zient-watch: t+22s sessions=1 (4  984 cosmic-greeter -     2380 manager-early -    no -|5 1000 zient          seat0 2816 user          tty1 no -|)
+zient-watch: t+23s sessions=3 (4  984 cosmic-greeter -     2380 manager-early -    no -|5 1000 zient          seat0 2816 user          tty1 no -|6 1000 zient          -     2891 manager       -    no -|)
