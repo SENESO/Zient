@@ -30,6 +30,13 @@ on:
     # second package means adding its workflow name here.
     workflows: ["wine-package", "umu-package", "runtimes-package"]
     types: [completed]
+  # A publish that nobody's push can cancel: every half hour, whatever is
+  # publishable gets published. Joining a concurrency group cancels any pending
+  # run in it, so on a busy stretch every publish triggered by a build can be
+  # replaced before it starts - runs 39 to 42 were all cancelled that way while
+  # packages sat green. This is the belt to the braces below.
+  schedule:
+    - cron: '*/30 * * * *'
   workflow_dispatch:
     inputs:
       run_id:
@@ -60,7 +67,7 @@ jobs:
   publish:
     # A build that failed publishes nothing, and a red publish on top of a red
     # build tells nobody anything they did not already know.
-    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
+    if: github.event_name == 'workflow_dispatch' || github.event_name == 'schedule' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-24.04
     timeout-minutes: 60
     outputs:
@@ -72,31 +79,73 @@ jobs:
           ref: ${{ github.event.repository.default_branch }}
           fetch-depth: 1
 
-      - name: which run, and what it built
+      - name: which runs, and what they built
         id: source
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           set -eu
+          # Every package this repository publishes from, newest successful run
+          # of each, plus an explicit dispatch. Publishing only the triggering
+          # run's artifacts made a cancelled publish cost a package; this makes
+          # it cost nothing, because the next publish carries it anyway.
+          runs=""
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ] && [ -n "${{ inputs.run_id }}" ]; then
+            runs="${{ inputs.run_id }}"
+          fi
+          for workflow in wine-package umu-package runtimes-package; do
+            id=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/$workflow.yml/runs?status=success&per_page=1" \
+                   --jq '.workflow_runs[0].id // empty' 2>/dev/null || true)
+            if [ -n "$id" ]; then
+              echo "   $workflow: newest successful run $id"
+              runs="$runs $id"
+            else
+              echo "   $workflow: no successful run yet"
+            fi
+          done
+          runs=$(printf '%s\n' $runs | sort -u | tr '\n' ' ' | sed 's/ *$//')
+          echo "runs=$runs" >> "$GITHUB_OUTPUT"
           if [ "${{ github.event_name }}" = "workflow_run" ]; then
-            echo "run=${{ github.event.workflow_run.id }}" >> "$GITHUB_OUTPUT"
             echo "commit=${{ github.event.workflow_run.head_sha }}" >> "$GITHUB_OUTPUT"
           else
-            echo "run=${{ inputs.run_id }}" >> "$GITHUB_OUTPUT"
             echo "commit=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
           fi
 
-      - name: the package the build produced
-        if: steps.source.outputs.run != ''
-        uses: actions/download-artifact@v4
-        with:
-          run-id: ${{ steps.source.outputs.run }}
-          github-token: ${{ secrets.GITHUB_TOKEN }}
-          repository: ${{ github.repository }}
-          path: artifacts
+      - name: the packages those runs produced
+        if: steps.source.outputs.runs != ''
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -eu
+          mkdir -p artifacts
+          for id in ${{ steps.source.outputs.runs }}; do
+            echo "::group::run $id"
+            gh run download "$id" --repo "$GITHUB_REPOSITORY" --dir "artifacts/$id" \
+              || echo "   run $id has no artifacts to download"
+            echo "::endgroup::"
+          done
+          find artifacts -type f -name '*.deb' | sort | sed 's/^/   /'
 
       - name: the gate
         run: |
           set -eu
           mapfile -t debs < <(find artifacts -type f -name '*.deb' 2>/dev/null | sort)
+          # The same package can arrive from more than one run; identical bytes
+          # are gated once. Different bytes under the same name are both gated,
+          # because that is a real conflict and it should be loud.
+          declare -A seen_sha=()
+          kept=()
+          for deb in "${debs[@]:-}"; do
+            [ -n "$deb" ] || continue
+            sha=$(sha256sum "$deb" | cut -d' ' -f1)
+            if [ -n "${seen_sha[$sha]:-}" ]; then
+              echo "   skipping $deb: the same bytes as ${seen_sha[$sha]}"
+              continue
+            fi
+            seen_sha[$sha]="$deb"
+            kept+=("$deb")
+          done
+          debs=("${kept[@]:-}")
           if [ "${#debs[@]}" -eq 0 ]; then
             echo "no package in this run. The index and its signature are refreshed without one,"
             echo "which is also how the repository gets created before the first package exists."
