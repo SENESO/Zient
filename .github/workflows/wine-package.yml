@@ -188,10 +188,10 @@ jobs:
         if: always()
         run: |
           set -eu
-          work=$(mktemp -d)
-          cd "$work"
-          git init -q .
-          git checkout -q -b ci-wine
+          # A staging directory, not a git repository: zient/ci/record.sh keeps one
+          # directory per run on ci-wine, so this run cannot erase the last one's log.
+          stage=$(mktemp -d)
+          cd "$stage"
           tail -250 "$GITHUB_WORKSPACE/build.log" > build-tail.txt 2>/dev/null || echo "(no build.log)" > build-tail.txt
           cp "$GITHUB_WORKSPACE/work/build/patches-applied.txt" patches-applied.txt 2>/dev/null || true
           cp "$GITHUB_WORKSPACE/ci.log" . 2>/dev/null || true
@@ -203,11 +203,14 @@ jobs:
             echo "no package was produced" > package.txt
           fi
           printf 'run %s\ncommit %s\n' "${{ github.run_number }}" "$GITHUB_SHA" > run.txt
-          git add -A
-          git -c user.name=zient-ci -c user.email=ci@zient commit -q -m "wine run ${{ github.run_number }}"
-          git push -q --force "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" "HEAD:ci-wine"
-          git ls-remote --exit-code --heads "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" ci-wine \
-            || { echo "::error title=wine::the push reported success and ci-wine is not on the remote"; exit 1; }
+          bash "$GITHUB_WORKSPACE/zient/ci/record.sh" \
+            --branch ci-wine \
+            --staging "$stage" \
+            --repo-url "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" \
+            --run-id "${{ github.run_id }}" \
+            --run-number "${{ github.run_number }}" \
+            --commit "${{ github.sha }}" \
+            --status "${{ job.status }}"
           echo "published ci-wine"
 
       - name: keep the debug symbols, separately and not as a package
