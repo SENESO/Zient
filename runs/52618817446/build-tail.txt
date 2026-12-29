@@ -1,0 +1,26 @@
+== checksum
+   sha256 and sha512 match version.mk
+== unpack
+== patches
+patching file programs/wineboot/wineboot.c
+   applied 0001-wineboot-quiet-option.patch: wineboot: add a quiet option that skips the wait dialog
+patching file loader/wine.inf.in
+   applied 0002-wine-inf-prefix-runtime.patch: wine.inf: record which runtime built the prefix
+== configure
+   SOURCE_DATE_EPOCH=1768262400 (Wine 11.0's release date, from version.mk)
+   configure finished
+   note: libcapi20 64-bit development files not found, ISDN won't be supported.
+   note: libnetapi not found, Samba NetAPI won't be supported.
+== the compiler that builds Windows modules
+   checking for i686-w64-mingw32-gcc... i686-w64-mingw32-gcc
+   checking for i686-w64-mingw32-gcc option to enable C99 features... none needed
+   checking for x86_64-w64-mingw32-gcc... x86_64-w64-mingw32-gcc
+   checking for x86_64-w64-mingw32-gcc option to enable C99 features... none needed
+== make -j4
+   make finished, 70607 lines of log
+== install into the stage
+   wine-11.0
+== the quiet patch is in the built program
+   x86_64-windows/wineboot.exe: 1 single-byte, 0 UTF-16 matches
+== what is actually in it
+   wayland, vulkan, alsa, pulse, x11 drivers present; 32-bit and 64-bit Windows modules present
