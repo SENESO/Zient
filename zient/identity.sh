@@ -289,8 +289,6 @@ say "zient-watch: greetd command: ${greetd_cmd:-none}"
 if [ -n "$greetd_cmd" ]; then
   greetd_bin=${greetd_cmd%% *}
   say "zient-watch: greetd command on disk: $(ls -l "$greetd_bin" 2>&1)"
-  greetd_out=$(timeout 20 sh -c "$greetd_cmd" 2>&1); greetd_rc=$?
-  say "zient-watch: greetd command run by hand: rc=$greetd_rc $(printf '%s' "$greetd_out" | tr '\n' '|' | cut -c1-1200)"
 fi
 # The utmp line on the console frame is login(1) failing to record a session for
 # the autologin user, not greetd, so it is kept as evidence and not led with.
@@ -315,6 +313,15 @@ say "zient-watch: systemd-tmpfiles-setup: $(systemctl show -p ActiveState -p Res
   for i in $(seq 1 900); do
     restarts=$(systemctl show -p NRestarts --value cosmic-greeter.service 2>/dev/null)
     sessions=$(loginctl list-sessions --no-legend 2>/dev/null | wc -l)
+    # Run greetd's own command by hand only after the frame window, and label it
+    # so nobody can mistake a greeter it starts for one greetd started: if this
+    # run produced a greeter after t+660s, that greeter is ours, not the boot's.
+    if [ "$i" -eq 660 ] && [ -n "${greetd_cmd:-}" ] && [ "${greetd_manual_done:-}" != "1" ]; then
+      greetd_manual_done=1
+      greetd_out=$(timeout 20 sh -c "$greetd_cmd" 2>&1); greetd_rc=$?
+      printf 'zient-watch: AFTER THE FRAMES, greetd command run by hand: rc=%s %s\n' \
+        "$greetd_rc" "$(printf '%s' "$greetd_out" | tr '\n' '|' | cut -c1-1200)" >> "$port"
+    fi
     if [ "$restarts" != "$prev_restarts" ]; then
       printf 'zient-watch: t+%ss greetd restarts=%s sessions=%s comp=%s app=%s\n' \
         "$i" "$restarts" "$sessions" "$(pgrep -c cosmic-comp 2>/dev/null || echo 0)" \
