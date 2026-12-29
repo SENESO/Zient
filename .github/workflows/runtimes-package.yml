@@ -67,8 +67,11 @@ jobs:
           # which is also how a user gets them, so this is the real thing.
           sudo apt-get update -qq
           sudo apt-get install -y --no-install-recommends ca-certificates curl gnupg > /dev/null
-          curl -fsSL https://github.com/SENESO/Zient/releases/download/apt/zient-archive.gpg \
-            | sudo tee /etc/apt/trusted.gpg.d/zient-archive.gpg > /dev/null
+          # The key is in this checkout, so use it: the release asset it used to
+          # be fetched from was never uploaded, which is a bug in the publish
+          # path that this same patch fixes. Reading the tree also means the test
+          # trusts exactly the key the repository says it trusts.
+          sudo install -m 644 zient/apt/zient-archive.gpg /etc/apt/trusted.gpg.d/zient-archive.gpg
           printf "Types: deb\nURIs: https://github.com/SENESO/Zient/releases/download/apt/\nSuites: ./\nComponents: \nSigned-By: /etc/apt/trusted.gpg.d/zient-archive.gpg\n" \
             | sudo tee /etc/apt/sources.list.d/zient.sources > /dev/null
           sudo apt-get update -qq
@@ -94,17 +97,17 @@ jobs:
           for f in ci.log package.log smoke.log; do
             [ -f "$f" ] || echo "(no $f: the run stopped before that step)" > "$f"
           done
-          # One file per .deb, under its own name, each with its own sha.
+          # What was built, by name and hash. The .deb itself stays out of the
+          # branch: it is 132 MB, and `git add -A` over a tree holding it and the
+          # 139 MB of MSIs is what made this step fail on the first run.
           : > runtimes-debs.txt
           for deb in work/out/*.deb; do
             [ -f "$deb" ] || continue
-            name=$(basename "$deb")
-            cp "$deb" "$name"
-            sha256sum "$name" >> runtimes-debs.txt
+            sha256sum "$deb" >> runtimes-debs.txt
           done
           if [ ! -s runtimes-debs.txt ]; then echo "(no .deb was built)" > runtimes-debs.txt; fi
           cat runtimes-debs.txt
-          git add -A
+          git add ci.log package.log smoke.log runtimes-debs.txt
           git commit -q --allow-empty -m "runtimes-package: run ${{ github.run_number }} (${{ job.status }})"
           git push -q --force "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" "HEAD:ci-runtimes"
           git ls-remote --exit-code --heads "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" ci-runtimes \

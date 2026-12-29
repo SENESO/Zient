@@ -212,6 +212,17 @@ jobs:
               gh release delete-asset apt "$name" --yes --repo "$GITHUB_REPOSITORY" || true
             done < "$RUNNER_TEMP/delete.txt"
           fi
+          # The public key is part of the repository, not a detail beside it: a
+          # person's sources line points Signed-By at this file, and the README
+          # tells them to fetch it from this release. It was never uploaded, so
+          # that address answered 404 and every install that followed the README
+          # failed at apt-get update - including this repository's own test in
+          # runtimes-package. Uploaded after the delete pass so a cleanup cannot
+          # take it away again.
+          gh release upload apt zient/apt/zient-archive.gpg --clobber --repo "$GITHUB_REPOSITORY"
+          gh release view apt --repo "$GITHUB_REPOSITORY" --json assets \
+            --jq '.assets[].name' | grep -qx 'zient-archive.gpg' \
+            || { echo "::error title=apt-repo::the key is not on the release, so nobody can trust the repository"; exit 1; }
           echo "published to $ZIENT_APT_URL"
 
       - name: what the repository now holds
