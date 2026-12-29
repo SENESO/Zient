@@ -52,6 +52,10 @@ DEFAULT_PREFIX = PREFIX_HOME / "default"
 # prefix has to be launched into that same prefix next time, or it starts in a
 # Windows that has never heard of it. The file is the memory of that.
 PROGRAMS_FILE = Path(DATA_HOME) / "zient" / "wine" / "programs.json"
+# Where the compatibility database is installed. An entry is keyed by the sha256
+# of the program's own file, so the launcher can recognise a program it has a
+# result for without asking anybody.
+COMPAT_DIR = Path(os.environ.get("ZIENT_COMPAT_DIR") or "/usr/share/zient/windows/compat")
 PROTON_HOME = Path(DATA_HOME) / "zient" / "proton"
 PINS_FILE = Path("/usr/share/zient/windows/proton.json")
 
@@ -166,6 +170,42 @@ def pins() -> dict:
         return {**PINS, **json.loads(PINS_FILE.read_text())}
     except (OSError, ValueError):
         return dict(PINS)
+
+
+def file_sha256(path: Path) -> str | None:
+    digest = hashlib.sha256()
+    try:
+        with path.open("rb") as handle:
+            for chunk in iter(lambda: handle.read(1024 * 1024), b""):
+                digest.update(chunk)
+    except OSError:
+        return None
+    return digest.hexdigest()
+
+
+def compat_entry(path: Path, directory: Path = None) -> dict | None:
+    """The database's entry for this program, if it has one.
+
+    The entry's id is the sha256 of the program, and the file it lives in is
+    named after the first twelve characters of that hash. Both are checked: a
+    file whose source sha256 is not this file's is somebody else's result, and
+    running a program on the strength of it would be the same as guessing.
+    """
+    directory = directory or COMPAT_DIR
+    digest = file_sha256(path)
+    if digest is None:
+        return None
+    candidate = directory / "entries" / f"exe-{digest[:12]}.json"
+    try:
+        entry = json.loads(candidate.read_text())
+    except (OSError, ValueError):
+        return None
+    source = entry.get("source") or {}
+    if str(source.get("sha256") or "") != digest:
+        return None
+    if str(entry.get("id") or "") != f"exe:{digest}":
+        return None
+    return entry
 
 
 def choose_runtime(path: Path, entry: dict | None, force: str | None) -> str:
@@ -441,8 +481,15 @@ def main(argv: list[str]) -> int:
     except ValueError as exc:
         return fail(2, str(exc))
 
-    runtime = choose_runtime(target, None, force_runtime)
+    entry = compat_entry(target)
+    runtime = choose_runtime(target, entry, force_runtime)
     decision["runtime"] = runtime
+    if entry is not None:
+        decision["compat"] = {
+            "id": entry.get("id"),
+            "rating": entry.get("rating"),
+            "runtime": (entry.get("runtime") or {}).get("version"),
+        }
 
     if runtime == PROTON_RUNTIME:
         pin = pins()

@@ -260,6 +260,63 @@ class Runtime(unittest.TestCase):
             self.assertIn("prefixes/wine/tool", json.loads(done.stdout)["prefix"])
 
 
+class Compatibility(unittest.TestCase):
+    """The database decides the runtime, and only for the file it was made for."""
+
+    def _database(self, root: Path, exe: Path, engine: str, sha: str | None = None) -> Path:
+        import hashlib
+        digest = sha or hashlib.sha256(exe.read_bytes()).hexdigest()
+        directory = root / "compat"
+        (directory / "entries").mkdir(parents=True)
+        entry = {
+            "id": f"exe:{digest}",
+            "name": "A program",
+            "runtime": {"engine": engine, "version": "11.0"},
+            "rating": "works",
+            "runs": [],
+            "source": {"type": "vendor", "url": "", "sha256": digest},
+        }
+        (directory / "entries" / f"exe-{digest[:12]}.json").write_text(json.dumps(entry))
+        return directory
+
+    def test_an_entry_is_found_by_the_program_s_own_hash(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            exe = pe_file(root / "game.exe")
+            directory = self._database(root, exe, "proton")
+            entry = launcher.compat_entry(exe, directory)
+            self.assertIsNotNone(entry)
+            self.assertEqual(launcher.choose_runtime(exe, entry, None), "proton")
+
+    def test_an_entry_for_a_different_file_is_not_used(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            exe = pe_file(root / "game.exe")
+            directory = self._database(root, exe, "proton", sha="c" * 64)
+            self.assertIsNone(launcher.compat_entry(exe, directory))
+            self.assertEqual(launcher.choose_runtime(exe, None, None), "wine")
+
+    def test_no_database_means_wine(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            exe = pe_file(root / "app.exe")
+            self.assertIsNone(launcher.compat_entry(exe, root / "nowhere"))
+            self.assertEqual(launcher.choose_runtime(exe, None, None), "wine")
+
+    def test_a_planned_run_says_which_entry_decided(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            exe = pe_file(root / "game.exe")
+            directory = self._database(root, exe, "proton")
+            env = {**os.environ, "XDG_DATA_HOME": str(root / "data"), "ZIENT_COMPAT_DIR": str(directory)}
+            done = subprocess.run([sys.executable, str(LAUNCHER), "--dry-run", str(exe)],
+                                  capture_output=True, text=True, env=env)
+            self.assertEqual(done.returncode, 0, done.stderr)
+            decision = json.loads(done.stdout)
+            self.assertEqual(decision["runtime"], "proton")
+            self.assertEqual(decision["compat"]["rating"], "works")
+
+
 class Proton(unittest.TestCase):
     def test_the_first_download_shows_a_window_when_there_is_a_desktop(self):
         with tempfile.TemporaryDirectory() as tmp:

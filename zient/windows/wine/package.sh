@@ -71,6 +71,13 @@ install -m 644 "$here/../launcher/zient-windows.xml" "$pkg/usr/share/mime/packag
 install -d "$pkg/usr/share/zient/windows"
 install -m 644 "$here/../proton/version.json" "$pkg/usr/share/zient/windows/proton.json"
 
+# The compatibility database, where the launcher looks for it. It ships empty
+# today, on purpose: an entry exists only after somebody ran the program, and
+# nothing has run yet. Shipping the directory means the launcher's lookup is the
+# real one from the first entry onward rather than a path that appears later.
+install -d "$pkg/usr/share/zient/windows/compat"
+cp -a "$here/../compat/entries" "$here/../compat/schema" "$pkg/usr/share/zient/windows/compat/"
+
 echo "== strip"
 # Wine is built with -g and the debug information is most of the package: 231 MB
 # in run 6. Nobody on a released system reads it, and the image carries Wine on
