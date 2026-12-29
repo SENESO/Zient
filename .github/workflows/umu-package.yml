@@ -67,8 +67,12 @@ jobs:
         run: |
           set -eu
           exec > >(tee -a "$GITHUB_WORKSPACE/ci.log") 2>&1
-          url=$(python3 -c "import json;print(json.load(open('zient/windows/proton/version.json'))['umu_url'])")
-          want=$(python3 -c "import json;print(json.load(open('zient/windows/proton/version.json'))['umu_sha256'])")
+          # The step above checks the keys it prints; this one reads the two it
+          # downloads with, through the same checker, so a wrong name fails here
+          # with the key named instead of as a KeyError after the fetch started.
+          url=$(python3 zient/windows/pins.py zient/windows/proton/version.json --get umu_deb_url)
+          want=$(python3 zient/windows/pins.py zient/windows/proton/version.json --get umu_deb_sha256)
+          echo "   umu $(python3 zient/windows/pins.py zient/windows/proton/version.json --get umu_version) from $url"
           mkdir -p work
           deb="work/$(basename "$url")"
           curl -fsSL --retry 3 --retry-delay 5 -o "$deb" "$url"
