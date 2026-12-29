@@ -991,6 +991,21 @@ jobs:
               fi
             done
             sudo chroot /mnt/merged /bin/bash -c 'dpkg -l zient-wine 2>&1 | tail -n 2; apt-cache policy zient-wine 2>&1 | head -6' || true
+            # The Windows layer is three packages, not one: zient-wine Recommends
+            # the runtimes (mono and gecko, so a .NET program never asks to
+            # download anything) and umu (so Proton has a client). A proof that
+            # only asks about zient-wine cannot tell a working layer from one
+            # where the first .NET program prompts the person to download mono.
+            echo "## the runtimes and umu, which are what make it zero setup"
+            sudo chroot /mnt/merged /bin/bash -c 'dpkg -l zient-wine-runtimes python3-umu-launcher 2>&1 | tail -n 4' || true
+            for path in /opt/zient/wine/11.0/share/wine/mono /opt/zient/wine/11.0/share/wine/gecko /usr/bin/umu-run; do
+              if [ -e "/mnt/merged$path" ]; then
+                ls -d "/mnt/merged$path" | sed 's|/mnt/merged||'
+                ls "/mnt/merged$path" | sed -n '1,3p'
+              else
+                echo "MISSING: $path"
+              fi
+            done
             if [ -x /mnt/merged/opt/zient/wine/11.0/bin/wine ] && [ -x /mnt/merged/usr/bin/zient-wine-run ]; then
               echo "verdict: the image carries the Windows layer, with wine and the launcher executable"
             else
