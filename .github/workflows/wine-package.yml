@@ -163,7 +163,11 @@ jobs:
           bash zient/windows/wine/smoke.sh 2>&1 | tee smoke.log
 
       - name: the compatibility database still holds
-        run: python3 zient/windows/compat/check.py --verbose
+        run: |
+          # The tests first: an empty database passes the checker, and that only
+          # means something if the checker would refuse a rating nobody ran.
+          python3 zient/windows/compat/test_check.py
+          python3 zient/windows/compat/check.py --verbose
 
       - name: publish the record, where it can be read without a token
         if: always()
