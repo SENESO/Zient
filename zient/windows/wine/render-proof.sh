@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Prove the Windows graphics path on a machine with no GPU.
 #
-#   render-proof.sh          (run as root, inside a resolute container)
+#   sudo render-proof.sh     (run as root, on a machine that can run the package)
 #
 # Wine's Direct3D 9 renders through OpenGL, and with llvmpipe that OpenGL is
 # software. dxprobe.exe asks Direct3D for a device, clears a render target to a
@@ -31,7 +31,8 @@ echo "   $(dpkg-query -W -f '${Package} ${Version}' zient-wine)"
 echo "   python3 is $(python3 -V 2>&1)"
 
 say "build the probe"
-x86_64-w64-mingw32-gcc -O1 -o /tmp/dxprobe.exe /src/zient/windows/wine/dxprobe.c -ld3d9 -lgdi32
+here=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
+x86_64-w64-mingw32-gcc -O1 -o /tmp/dxprobe.exe "$here/dxprobe.c" -ld3d9 -lgdi32
 file /tmp/dxprobe.exe | sed 's/^/   /'
 
 say "draw a frame with no GPU"

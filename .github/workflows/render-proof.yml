@@ -5,8 +5,11 @@
 # the pixel back, and checks it. It is the strongest proof available before a
 # real game on real hardware, and it is not that proof: it draws one frame.
 #
-# It runs in ubuntu:26.04 rather than on the runner because the Wine package is
-# built for resolute: its binaries need glibc 2.38 and a 24.04 runner has 2.35.
+# It runs on the runner rather than in a container, because the package already
+# runs there: wine-package's gate installs this same .deb on ubuntu-24.04 and
+# runs wineboot in it, and 24.04 carries glibc 2.39, past the 2.38 the package
+# needs. A container here would be a second way to say "run this in the package's
+# suite" for no gain.
 name: render-proof
 
 on:
@@ -36,8 +39,7 @@ jobs:
         run: |
           set -eu
           exec > >(tee -a "$GITHUB_WORKSPACE/render.log") 2>&1
-          docker run --rm -v "$GITHUB_WORKSPACE:/src" -w /src ubuntu:26.04 \
-            bash /src/zient/windows/wine/render-proof.sh
+          sudo bash zient/windows/wine/render-proof.sh
 
       - name: record the run
         if: always()
