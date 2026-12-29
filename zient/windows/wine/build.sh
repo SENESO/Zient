@@ -118,6 +118,27 @@ echo "== configure"
 export SOURCE_DATE_EPOCH=${SOURCE_DATE_EPOCH:-${WINE_RELEASE_EPOCH:-1768262400}}
 echo "   SOURCE_DATE_EPOCH=$SOURCE_DATE_EPOCH (Wine $WINE_VERSION's release date, from version.mk)"
 
+# The epoch alone does not reach the Windows side: runs 39 (266090d,
+# 54839093...3e40) and 41 (f1fc172, 8936b80c...2fc8) built the same source with
+# the same epoch one commit apart and produced different packages. The field
+# that carries a clock is the PE header's TimeDateStamp, and only the linker
+# writes it. The runner is noble, whose binutils-mingw-w64 is 2.41.90.20240122,
+# and 2.41's documentation for --insert-timestamp offers no SOURCE_DATE_EPOCH at
+# all - later releases do - so on this image the header gets the time of the
+# link and nothing tells it otherwise.
+#
+# --no-insert-timestamp has been in ld since 2.25 and writes a zero timestamp
+# instead of the time of the link, which is what a header should hold for a
+# build that is supposed to repeat. It goes through CROSSLDFLAGS because that is
+# what configure uses as the default for i386_LDFLAGS and x86_64_LDFLAGS, and
+# makedep puts those on the link line of every Windows module.
+#
+# SOURCE_DATE_EPOCH stays: it is what gcc uses for __DATE__ and __TIME__, and
+# nothing else in the tree reads the clock - widl sets `now` from time() and
+# never uses it, and no .rc under dlls/ uses __DATE__ or __TIME__.
+export CROSSLDFLAGS="${CROSSLDFLAGS:+$CROSSLDFLAGS }-Wl,--no-insert-timestamp"
+echo "   CROSSLDFLAGS=$CROSSLDFLAGS (the PE header gets no link clock)"
+
 if ! ( cd "$tree" && ./configure \
       --prefix="$ZIENT_WINE_PREFIX/$WINE_VERSION" \
       --libdir="$ZIENT_WINE_PREFIX/$WINE_VERSION/lib" \
@@ -170,6 +191,60 @@ if ! make -C "$tree" -j"$jobs" > "$workdir/build.log" 2>&1; then
   exit 1
 fi
 echo "   make finished, $(grep -c '' "$workdir/build.log") lines of log"
+
+echo "== the clock in the Windows modules"
+# What the modules carry, not what the build was told. A header holding 0 is a
+# header with no clock in it; a header holding the time of the link is a header
+# that will differ in the next build; a header holding the epoch is a linker that
+# took the variable. acledit.dll is the module the publish compared first
+# (apt-repo run 59), and it is one module read, not a scan of 1597.
+pe_timestamp() {
+  # A PE file's COFF header starts at the offset its DOS header holds at 0x3c,
+  # and the first field after the "PE\0\0" signature there is a 4-byte
+  # timestamp, so the timestamp sits at that offset plus 8. od reads it in host
+  # byte order, which is little-endian on the only architecture this script
+  # builds on, refused above.
+  local file=$1 lfanew ts
+  lfanew=$(od -An -tu4 -j60 -N4 "$file" 2>/dev/null | tr -d ' \n') || return 0
+  [ -n "$lfanew" ] || return 0
+  ts=$(od -An -tu4 -j$((lfanew + 8)) -N4 "$file" 2>/dev/null | tr -d ' \n') || return 0
+  printf '%s' "$ts"
+}
+seen=0
+zeros=0
+epochs=0
+clocked=""
+for arch in i386 x86_64; do
+  dll="$tree/dlls/acledit/$arch-windows/acledit.dll"
+  [ -f "$dll" ] || { echo "   $arch-windows/acledit.dll: not built"; continue; }
+  ts=$(pe_timestamp "$dll")
+  case "$ts" in
+    ''|*[!0-9]*)
+      echo "   $arch-windows/acledit.dll: no readable timestamp"
+      clocked="$clocked $arch"
+      continue ;;
+  esac
+  seen=$((seen + 1))
+  printf '   %s-windows/acledit.dll: PE timestamp %s (%s)\n' "$arch" "$ts" \
+    "$(date -u -d "@$ts" '+%Y-%m-%dT%H:%M:%SZ' 2>/dev/null || echo 'not a date')"
+  if [ "$ts" -eq 0 ]; then zeros=$((zeros + 1))
+  elif [ "$ts" -eq "$SOURCE_DATE_EPOCH" ]; then epochs=$((epochs + 1))
+  else clocked="$clocked $arch"; fi
+done
+if [ "$seen" -eq 0 ]; then
+  echo "build.sh: no PE header could be read, so this build says nothing about the clock" >&2
+elif [ -n "$clocked" ]; then
+  echo "build.sh: the PE header still carries a clock for$clocked, and it is neither 0 nor" >&2
+  echo "build.sh: SOURCE_DATE_EPOCH ($SOURCE_DATE_EPOCH), so the flag did not reach the" >&2
+  echo "build.sh: linker and two builds of this source will differ again. Not stopping on" >&2
+  echo "build.sh: it: a red run produces no digest, and the digests are what the pair compares." >&2
+elif [ "$zeros" -eq "$seen" ]; then
+  echo "   no link clock in the headers: every one read is 0"
+elif [ "$epochs" -eq "$seen" ]; then
+  echo "   the headers carry SOURCE_DATE_EPOCH ($SOURCE_DATE_EPOCH), not the time of the link"
+else
+  echo "   headers read $seen: $zeros at 0, $epochs at SOURCE_DATE_EPOCH, the rest printed above"
+fi
 
 echo "== install into the stage"
 rm -rf "$stage"
