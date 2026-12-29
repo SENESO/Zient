@@ -100,6 +100,21 @@ for p in "${patches[@]}"; do
 done
 
 echo "== configure"
+# Reproducible builds: the same source has to produce the same bytes, or a
+# differing digest cannot be read as a differing change. The compiled Windows
+# modules carry the build's clock in their PE headers, which is what made two
+# builds of one tree disagree (apt-repo run 55, i386-windows/acledit.dll and the
+# rest of the tree). SOURCE_DATE_EPOCH is the standard way to say "this is the
+# time"; mingw's ld uses it for the PE header, and anything using __DATE__ or
+# __TIME__ gets it too. The value is the commit's own time, so the same commit
+# always gives the same number - the same value package.sh pins the tree to.
+# The value comes from the repository's commit, the same expression package.sh
+# uses, so the build and the package agree on one number. The Wine tree itself is
+# an unpacked tarball with patches applied, not a git checkout, so asking it would
+# always fall through to the fallback.
+export SOURCE_DATE_EPOCH=${SOURCE_DATE_EPOCH:-$(git -C "$here/../../.." log -1 --format=%ct 2>/dev/null || echo 1767225600)}
+echo "   SOURCE_DATE_EPOCH=$SOURCE_DATE_EPOCH (from this commit, or the fixed fallback)"
+
 if ! ( cd "$tree" && ./configure \
       --prefix="$ZIENT_WINE_PREFIX/$WINE_VERSION" \
       --libdir="$ZIENT_WINE_PREFIX/$WINE_VERSION/lib" \

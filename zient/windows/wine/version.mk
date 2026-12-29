@@ -23,7 +23,7 @@ WINE_MANIFEST_KEY=DA23579A74D4AD9AF9D3F945CEFAC8EAAF17519D
 # up whenever the package's contents change, because the repository refuses to
 # publish the same version with different bytes: a rebuilt package is -zient2,
 # not -zient1 again.
-ZIENT_PACKAGE_REVISION=4
+ZIENT_PACKAGE_REVISION=5
 
 # Where the package installs. A directory per version, never /usr, because
 # Zient will carry more than one Windows runtime (this Wine, and Proton for
