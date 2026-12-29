@@ -105,6 +105,22 @@ $(BUILD)/chroot: $(BUILD)/debootstrap
 			/iso/repos.sh"; \
 	fi
 
+	# Zient's own packages, from the repository this repository publishes.
+	# A flat repository: ./ is the suite and the component is empty, which is
+	# how apt is told that the index sits beside the packages instead of under
+	# dists/. The key was put in place at the top of this rule.
+	if [ -n "${ZIENT_PKGS_URI}" ]; then \
+		sudo $(CHROOT) "$@.partial" /bin/bash -e -c \
+			"FILENAME=\"/etc/apt/sources.list.d/zient-packages.sources\" \
+			NAME=\"${DISTRO_NAME} Packages\" \
+			TYPES=\"deb\" \
+			URIS=\"${ZIENT_PKGS_URI}\" \
+			SUITES=\"./\" \
+			COMPONENTS=\"\" \
+			SIGNED_BY=\"${ZIENT_PKGS_KEY}\" \
+			/iso/repos.sh"; \
+	fi
+
 	# Run chroot script
 	sudo $(CHROOT) "$@.partial" /bin/bash -e -c \
 		"KEY=\"/iso/pop-keyring-2017-archive.gpg\" \
@@ -129,22 +145,6 @@ $(BUILD)/chroot: $(BUILD)/debootstrap
 			SUITES=\"${UBUNTU_CODE}\" \
 			COMPONENTS=\"main\" \
 			SIGNED_BY=\"${APPS_KEY}\" \
-			/iso/repos.sh"; \
-	fi
-
-	# Zient's own packages, from the repository this repository publishes.
-	# A flat repository: ./ is the suite and the component is empty, which is
-	# how apt is told that the index sits beside the packages instead of under
-	# dists/. The key was put in place at the top of this rule.
-	if [ -n "${ZIENT_PKGS_URI}" ]; then \
-		sudo $(CHROOT) "$@.partial" /bin/bash -e -c \
-			"FILENAME=\"/etc/apt/sources.list.d/zient-packages.sources\" \
-			NAME=\"${DISTRO_NAME} Packages\" \
-			TYPES=\"deb\" \
-			URIS=\"${ZIENT_PKGS_URI}\" \
-			SUITES=\"./\" \
-			COMPONENTS=\"\" \
-			SIGNED_BY=\"${ZIENT_PKGS_KEY}\" \
 			/iso/repos.sh"; \
 	fi
 
