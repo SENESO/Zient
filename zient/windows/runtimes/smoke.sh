@@ -96,10 +96,14 @@ say "the prefix carries both"
 # and reported "mono: not found" while gecko was found, which said nothing about
 # whether mono installed - only that it did not land where I assumed.
 echo "   everything under drive_c with mono or gecko in its name:"
+# No pipe into head here: under set -o pipefail a head that stops reading kills
+# the writer with EPIPE and takes the script down with it, which is exactly what
+# run 4 did - "sed: couldn't write 65 items to stdout: Broken pipe" - after both
+# add-ons had already installed.
 find "$prefix/drive_c" -maxdepth 8 \( -iname '*mono*' -o -iname '*gecko*' \) 2>/dev/null \
-  | sed "s|$prefix/drive_c|   |" | head -20
-found_mono=$(find "$prefix/drive_c" -maxdepth 8 -iname '*mono*' 2>/dev/null | head -1)
-found_gecko=$(find "$prefix/drive_c" -maxdepth 8 -iname '*gecko*' 2>/dev/null | head -1)
+  | sed "s|$prefix/drive_c|   |" || true
+found_mono=$(find "$prefix/drive_c" -maxdepth 8 -iname '*mono*' 2>/dev/null | head -1 || true)
+found_gecko=$(find "$prefix/drive_c" -maxdepth 8 -iname '*gecko*' 2>/dev/null | head -1 || true)
 echo "   mono:  ${found_mono:-not found}"
 echo "   gecko: ${found_gecko:-not found}"
 if [ -z "$found_mono" ]; then
