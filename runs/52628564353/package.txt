@@ -1,0 +1,2 @@
+8936b80cc9667218ad26de9110ed2a4d2e18b368fb0137281f07fc9323a42fc8  zient-wine_11.0-zient5_amd64.deb
+71M	zient-wine_11.0-zient5_amd64.deb
