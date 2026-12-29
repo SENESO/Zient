@@ -20,6 +20,21 @@ DEB822:=1
 APPS_URI:=http://apt.pop-os.org/proprietary
 APPS_KEY=/etc/apt/trusted.gpg.d/pop-keyring-2017-archive.gpg
 
+# Zient's own packages: a signed apt repository published by this repository's
+# CI, carrying the packages we build ourselves (zient-wine and the rest).
+# zient/apt/README.md says how it is built, signed and published.
+#
+# This is an address apt has to be able to reach. If the repository is not there
+# yet, the first apt-get update inside the chroot fails and the image build dies
+# with it, so the release is published before this line is used. Publishing an
+# empty repository is part of that: apt is happy with a repository that holds no
+# package, and not with one that answers 404.
+#
+# It is a flat repository, so the suite is ./ and the component is empty; that
+# is apt's own way of saying the index sits beside the packages.
+ZIENT_PKGS_URI:=https://github.com/SENESO/Zient/releases/download/apt/
+ZIENT_PKGS_KEY=/etc/apt/trusted.gpg.d/zient-archive.gpg
+
 # Repositories to be present in installed system
 RELEASE_URI:=http://apt.pop-os.org/release
 RELEASE_KEY=/etc/apt/trusted.gpg.d/pop-keyring-2017-archive.gpg
