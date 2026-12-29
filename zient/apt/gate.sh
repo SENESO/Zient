@@ -112,6 +112,22 @@ if [ -n "$SMOKE_DEPS" ]; then
   echo "   $SMOKE_DEPS"
 fi
 
+# A package of ours may depend on another package of ours - zient-wine-runtimes
+# depends on zient-wine - so the gate has to know where our repository is before
+# it installs anything. Run 50 of apt-repo failed here for exactly that reason:
+# dpkg refused the dependency, apt "corrected" it by removing the package, and
+# the gate reported a package that does not install. Nothing was wrong with the
+# package; the machine had no repository to resolve it from.
+repo_url=${ZIENT_APT_URL:-https://github.com/SENESO/Zient/releases/download/apt/}
+if [ ! -f /etc/apt/trusted.gpg.d/zient-archive.gpg ] && [ -f "$here/zient-archive.gpg" ]; then
+  say "our own repository, so a package can depend on another of ours"
+  install -m 644 "$here/zient-archive.gpg" /etc/apt/trusted.gpg.d/zient-archive.gpg
+  printf 'Types: deb\nURIs: %s\nSuites: ./\nComponents: \nSigned-By: /etc/apt/trusted.gpg.d/zient-archive.gpg\n' \
+    "$repo_url" > /etc/apt/sources.list.d/zient.sources
+  apt-get update -qq || fail "apt-get update failed against $repo_url"
+  echo "   $repo_url"
+fi
+
 say "install"
 if ! dpkg -i "$deb" > /tmp/gate-dpkg.log 2>&1; then
   # A package whose dependencies are not on a clean machine is not a broken
