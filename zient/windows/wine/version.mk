@@ -19,6 +19,14 @@ WINE_SHA512=a2c3db14f8cf0d19927466805c8f17c68ee7e93d1196d1162dd2279af497c21ec611
 WINE_MANIFEST_URL=https://dl.winehq.org/wine/source/11.0/sha512sums.asc
 WINE_MANIFEST_KEY=DA23579A74D4AD9AF9D3F945CEFAC8EAAF17519D
 
+# The clock this Wine is built with, in seconds since the epoch, so the same
+# source produces the same bytes whoever builds it and whenever. It is Wine
+# 11.0's own release date, 2026-01-13 00:00:00 UTC - a fact about the source,
+# recorded here with the rest of the pin, rather than the time of our commit
+# (which changes with every commit and would make every rebuild differ) or the
+# mtime of the extracted tarball (which depends on when it was extracted).
+WINE_RELEASE_EPOCH=1768262400
+
 # Our own revision of this Wine build, separate from upstream's version. It goes
 # up whenever the package's contents change, because the repository refuses to
 # publish the same version with different bytes: a rebuilt package is -zient2,

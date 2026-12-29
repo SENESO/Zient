@@ -112,8 +112,11 @@ echo "== configure"
 # uses, so the build and the package agree on one number. The Wine tree itself is
 # an unpacked tarball with patches applied, not a git checkout, so asking it would
 # always fall through to the fallback.
-export SOURCE_DATE_EPOCH=${SOURCE_DATE_EPOCH:-$(git -C "$here/../../.." log -1 --format=%ct 2>/dev/null || echo 1767225600)}
-echo "   SOURCE_DATE_EPOCH=$SOURCE_DATE_EPOCH (from this commit, or the fixed fallback)"
+# The source's own date, from version.mk, so a rebuild at a later commit still
+# produces the same bytes: our commit time is not part of the Wine source, and an
+# epoch taken from it would make every rebuild differ and the publish refuse.
+export SOURCE_DATE_EPOCH=${SOURCE_DATE_EPOCH:-${WINE_RELEASE_EPOCH:-1768262400}}
+echo "   SOURCE_DATE_EPOCH=$SOURCE_DATE_EPOCH (Wine $WINE_VERSION's release date, from version.mk)"
 
 if ! ( cd "$tree" && ./configure \
       --prefix="$ZIENT_WINE_PREFIX/$WINE_VERSION" \
