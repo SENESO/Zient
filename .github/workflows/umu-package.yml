@@ -132,12 +132,27 @@ jobs:
           git checkout -q -b ci-umu
           cp ci.log . 2>/dev/null || true
           cp smoke.log . 2>/dev/null || true
-          if ls work/*.deb > /dev/null 2>&1; then
-            cp work/*.deb umu-package.deb
-            sha256sum umu-package.deb > umu-package.sha256
-          fi
-          git add -A ci.log smoke.log umu-package.deb umu-package.sha256 2>/dev/null || true
-          git commit -q -m "umu-package: run ${{ github.run_number }} (${{ job.status }})" || echo "(nothing to commit)"
+          # One record per .deb, under its own name. This step used to copy
+          # `work/*.deb` to a single file, which was fine while there was one
+          # and died under set -eu once the run took two, and because it died
+          # the branch kept the previous run's record and the log nobody could
+          # read. A record that silently stays behind is worse than none.
+          : > umu-debs.txt
+          for deb in work/*.deb; do
+            [ -f "$deb" ] || continue
+            name=$(basename "$deb")
+            cp "$deb" "$name"
+            sha256sum "$name" >> umu-debs.txt
+          done
+          if [ ! -s umu-debs.txt ]; then echo "(no .deb was built)" > umu-debs.txt; fi
+          cat umu-debs.txt
+          for f in ci.log smoke.log; do
+            [ -f "$f" ] || echo "(no $f: the run stopped before that step)" > "$f"
+          done
+          git add -A
+          # --allow-empty on purpose: every run writes a record, even one that
+          # changes nothing, so the branch always names the run that produced it.
+          git commit -q --allow-empty -m "umu-package: run ${{ github.run_number }} (${{ job.status }})"
           git push -q --force "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" "HEAD:ci-umu"
           git ls-remote --exit-code --heads "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" ci-umu \
             || { echo "::error title=umu::the push reported success and ci-umu is not on the remote"; exit 1; }
