@@ -73,6 +73,9 @@ jobs:
           print(f"proton {need('proton_version')}")
           print(f"  from {need('proton_url')}")
           print(f"  sha512 {need('proton_sha512')[:32]}...")
+          # Required, not optional: the launcher's disk preflight refuses to
+          # download without it, so a pin that loses it breaks every game.
+          print(f"  {need('proton_bytes')} bytes")
           PY
 
       - name: take both pinned downloads and check them

@@ -240,6 +240,22 @@ def ensure_proton(pin: dict | None = None, fetch=None, say=print, progress=None)
         return target
 
     PROTON_HOME.mkdir(parents=True, exist_ok=True)
+    # The archive, what it unpacks to, and room to work: Proton is around twice
+    # its download size once extracted. The size is a required pin: without it
+    # there is no way to tell whether the disk can hold this, and a launcher that
+    # shrugs at a missing input and downloads anyway is how somebody's disk gets
+    # filled. A pin without it is a broken pin, and it says so.
+    if not pin.get("proton_bytes"):
+        say(f"zient-wine-run: the pins carry no proton_bytes for {pin.get('proton_version')}, "
+            "so there is no way to tell whether this disk can hold it; refusing rather than filling it",
+            file=sys.stderr)
+        return None
+    need = int(pin["proton_bytes"]) * 3
+    if not has_room(PROTON_HOME, need):
+        free = shutil.disk_usage(str(PROTON_HOME)).free
+        say(f"zient-wine-run: {pin['proton_version']} needs about {need // (1024 * 1024)} MB free "
+            f"under {PROTON_HOME} and there is {free // (1024 * 1024)} MB", file=sys.stderr)
+        return None
     archive = PROTON_HOME / f"{pin['proton_version']}.tar.gz.part"
     fetch = fetch or _fetch
     close = None
@@ -297,6 +313,21 @@ def _fetch(url: str, destination: Path, say=print, progress=None) -> bool:
     except OSError:
         return False
     return True
+
+
+def has_room(directory: Path, need_bytes: int) -> bool:
+    """Whether this filesystem can hold the download and what it unpacks into.
+
+    A 599 MB archive that unpacks to 1.2 GB on a disk with 700 MB free fails
+    somewhere in the middle with whatever tar has to say about it, minutes after
+    the person double-clicked. Asking first costs one call and gives an answer
+    that names the number.
+    """
+    try:
+        free = shutil.disk_usage(str(directory)).free
+    except OSError:
+        return True
+    return free >= need_bytes
 
 
 def desktop_progress(title: str, text: str):

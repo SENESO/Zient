@@ -10,5 +10,6 @@
   "umu_python": "3.14",
   "umu_ci_suite": "ubuntu-noble",
   "umu_ci_url": "https://github.com/Open-Wine-Components/umu-launcher/releases/download/1.4.4/python3-umu-launcher_1.4.4-1_amd64_ubuntu-noble.deb",
-  "umu_ci_sha256": "86b7a234f77fbcd13699654656192a12ed3852ec2bcc721506ae4f91436b3793"
+  "umu_ci_sha256": "86b7a234f77fbcd13699654656192a12ed3852ec2bcc721506ae4f91436b3793",
+  "proton_bytes": 599302131
 }

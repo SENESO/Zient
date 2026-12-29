@@ -350,6 +350,48 @@ class Compatibility(unittest.TestCase):
 
 
 class Proton(unittest.TestCase):
+    def test_pins_without_a_size_refuse_rather_than_download_blind(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            launcher.PROTON_HOME = root / "proton"
+            said = []
+            called = []
+            result = launcher.ensure_proton(
+                {"proton_version": "GE-Test-6",
+                 "proton_url": "https://example.invalid/p.tar.gz",
+                 "proton_sha512": "0" * 128},
+                fetch=lambda *a, **k: called.append(1) or True,
+                say=lambda message, **k: said.append(message))
+            self.assertIsNone(result)
+            self.assertEqual(called, [], "it downloaded without knowing whether the disk could hold it")
+            self.assertTrue(any("proton_bytes" in message for message in said), said)
+
+    def test_the_shipped_pins_carry_the_size_the_preflight_needs(self):
+        # The launcher reads this file on a real system, and the preflight refuses
+        # without it, so a pin change that drops it would break every game.
+        shipped = json.loads((LAUNCHER.parent.parent / "proton" / "version.json").read_text())
+        self.assertIn("proton_bytes", shipped)
+        self.assertGreater(int(shipped["proton_bytes"]), 0)
+
+    def test_a_disk_that_cannot_hold_it_says_so_before_downloading(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            launcher.PROTON_HOME = root / "proton"
+            pin = {"proton_version": "GE-Test-5",
+                   "proton_url": "https://example.invalid/p.tar.gz",
+                   "proton_sha512": "0" * 128,
+                   "proton_bytes": 10 ** 15}
+            called = []
+            result = launcher.ensure_proton(
+                pin, fetch=lambda *a, **k: called.append(1) or True, say=lambda *a, **k: None)
+            self.assertIsNone(result)
+            self.assertEqual(called, [], "it downloaded although there was no room")
+
+    def test_room_is_judged_against_the_size_asked_for(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            self.assertTrue(launcher.has_room(Path(tmp), 0))
+            self.assertFalse(launcher.has_room(Path(tmp), 10 ** 18))
+
     def test_the_first_download_shows_a_window_when_there_is_a_desktop(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
@@ -357,7 +399,8 @@ class Proton(unittest.TestCase):
             import hashlib
             pin = {"proton_version": "GE-Test-3",
                    "proton_url": "https://example.invalid/p.tar.gz",
-                   "proton_sha512": hashlib.sha512(data).hexdigest()}
+                   "proton_sha512": hashlib.sha512(data).hexdigest(),
+                   "proton_bytes": len(data)}
             launcher.PROTON_HOME = root / "proton"
             bin_dir = root / "bin"
             bin_dir.mkdir()
@@ -392,7 +435,8 @@ class Proton(unittest.TestCase):
             import hashlib
             pin = {"proton_version": "GE-Test-4",
                    "proton_url": "https://example.invalid/p.tar.gz",
-                   "proton_sha512": hashlib.sha512(data).hexdigest()}
+                   "proton_sha512": hashlib.sha512(data).hexdigest(),
+                   "proton_bytes": len(data)}
             launcher.PROTON_HOME = root / "proton"
             old = {k: os.environ.pop(k, None) for k in ("DISPLAY", "WAYLAND_DISPLAY")}
             try:
@@ -410,7 +454,8 @@ class Proton(unittest.TestCase):
             import hashlib
             pin = {"proton_version": "GE-Test-1",
                    "proton_url": "https://example.invalid/p.tar.gz",
-                   "proton_sha512": hashlib.sha512(data).hexdigest()}
+                   "proton_sha512": hashlib.sha512(data).hexdigest(),
+                   "proton_bytes": len(data)}
             launcher.PROTON_HOME = root / "proton"
             result = launcher.ensure_proton(pin, fetch=lambda url, dest, say, progress=None: (dest.write_bytes(data) or True), say=lambda *a, **k: None)
             self.assertIsNotNone(result)
@@ -422,7 +467,8 @@ class Proton(unittest.TestCase):
             data = tiny_proton_archive(root / "src.tar.gz", "GE-Test-2")
             pin = {"proton_version": "GE-Test-2",
                    "proton_url": "https://example.invalid/p.tar.gz",
-                   "proton_sha512": "0" * 128}
+                   "proton_sha512": "0" * 128,
+                   "proton_bytes": len(data)}
             launcher.PROTON_HOME = root / "proton"
             result = launcher.ensure_proton(pin, fetch=lambda url, dest, say, progress=None: (dest.write_bytes(data) or True), say=lambda *a, **k: None)
             self.assertIsNone(result)
