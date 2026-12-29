@@ -64,10 +64,43 @@ fi
 ARTIFACT=""
 SMOKE=""
 SMOKE_DEPS=""
+GATE_CONTAINER=""
 # shellcheck disable=SC1090
 . "$conf"
 [ -n "$SMOKE" ] || fail "$conf names no SMOKE script"
 [ -f "$here/../../$SMOKE" ] || fail "$conf names $SMOKE, which is not in the tree"
+
+# A package can be built for a suite this runner is not. umu-launcher's debs
+# carry compiled extensions tagged for one Python ABI, so the build Zient ships
+# cannot run on a 24.04 runner at all - no dependency fixes that. When a conf
+# names GATE_CONTAINER, the install and the smoke test happen inside that image
+# instead of on the runner, which is the same test on the machine the package is
+# for.
+if [ -n "$GATE_CONTAINER" ] && [ "${ZIENT_GATE_IN_CONTAINER:-}" != "1" ]; then
+  command -v docker > /dev/null 2>&1 \
+    || fail "$package declares GATE_CONTAINER=$GATE_CONTAINER and there is no docker to run it with"
+  tree=$(cd "$here/../.." && pwd)
+  debdir=$(cd "$(dirname "$deb")" && pwd)
+  inner=/deb/$(basename "$deb")
+  say "gate: $package is for $GATE_CONTAINER, so this runs inside it"
+  echo "   image $GATE_CONTAINER"
+  echo "   package $inner"
+  # Said where the run shows the image, because it is the one caveat: this is
+  # Ubuntu's resolute, not Pop's build of it. The ABI and the package's declared
+  # dependencies are the suite's, so executing here proves what running on a
+  # resolute-based system proves; anything that differs in Pop's python3 would
+  # need this image swapped, which is one line in the package's conf.
+  docker run --rm \
+    -v "$tree:/src" -v "$debdir:/deb:ro" -w /src \
+    -e ZIENT_GATE_IN_CONTAINER=1 \
+    "$GATE_CONTAINER" bash -c "
+      set -e
+      apt-get update -qq
+      apt-get install -y -qq --no-install-recommends dpkg ca-certificates > /dev/null
+      bash /src/zient/apt/gate.sh --deb $inner
+    "
+  exit $?
+fi
 
 if [ -n "$SMOKE_DEPS" ]; then
   say "test dependencies"

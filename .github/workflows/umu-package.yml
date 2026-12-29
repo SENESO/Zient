@@ -16,14 +16,13 @@
 #   each build carries the Python ABI its suite has, so the pin is coherent
 #   the noble twin installs on this runner and umu-run reports the pinned
 #     version - a real execution of real pinned bytes
-#   the resolute build, which is the one Zient ships, is verified by hash and by
-#     its ABI tag only: this runner has python 3.12 and that build needs 3.14,
-#     so its execution is proved on Zient, not here. The run says which is
-#     which rather than letting a pass cover both.
+#   the resolute build, which is the one Zient ships, installs and runs in a
+#     container of its own suite, because a 24.04 runner's python3 cannot import
+#     its compiled extensions. That is the gate's GATE_CONTAINER, declared in
+#     the package's conf, and it prints the image it used.
 #
-# Nothing here is handed to the apt repository: its gate installs the package on
-# a 24.04 runner, which the resolute build cannot run. Publishing it becomes
-# possible the day that gate can run inside a resolute environment.
+# The repository publishes it from here, on the same gate: a package that needs
+# a different suite than the runner's is not a reason to keep it outside.
 name: umu-package
 
 on:
@@ -115,11 +114,12 @@ jobs:
         run: |
           set -eu
           exec > >(tee -a "$GITHUB_WORKSPACE/smoke.log") 2>&1
-          # The build this runner can execute. The gate installs the file it is
-          # given, so it is given the noble twin and not the shipped build.
-          twin=work/$(basename "$(python3 zient/windows/pins.py zient/windows/proton/version.json --get umu_ci_url)")
-          ls -l "$twin"
-          sudo bash zient/apt/gate.sh --deb "$twin"
+          # The build Zient ships. gate.sh sees GATE_CONTAINER in the package's
+          # conf and installs and smokes it inside ubuntu:26.04, so this is the
+          # shipped bytes running on the suite they were built for.
+          shipped=work/$(basename "$(python3 zient/windows/pins.py zient/windows/proton/version.json --get umu_deb_url)")
+          ls -l "$shipped"
+          sudo bash zient/apt/gate.sh --deb "$shipped"
 
       - name: record the run
         if: always()
@@ -141,3 +141,11 @@ jobs:
           git push -q --force "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" "HEAD:ci-umu"
           git ls-remote --exit-code --heads "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" ci-umu \
             || { echo "::error title=umu::the push reported success and ci-umu is not on the remote"; exit 1; }
+
+      - name: hand the package to the repository
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: umu-launcher
+          path: work/python3-umu-launcher_*resolute*.deb
+          retention-days: 14
