@@ -152,6 +152,11 @@ case ", $depends," in
 esac
 
 echo "== control"
+# Recommends, not Depends: wine-mono and wine-gecko keep a .NET program or an
+# embedded browser from ever showing a download dialog, and umu-launcher is what
+# starts Proton for a game. They are separate packages because they are separate
+# concerns, and Wine runs without them - an install that cannot reach them is
+# still a working Wine, so they are recommendations rather than requirements.
 size=$(du -sk "$pkg" | cut -f1)
 install -d "$pkg/DEBIAN"
 cat > "$pkg/DEBIAN/control" <<ZE_CONTROL
@@ -162,6 +167,7 @@ Maintainer: Zient <root@zient.os>
 Installed-Size: $size
 Depends: $depends
 Provides: wine, wine64
+Recommends: zient-wine-runtimes, python3-umu-launcher
 Conflicts: wine, wine64, wine32, wine32:i386
 Section: otherosfs
 Priority: optional
