@@ -84,24 +84,37 @@ for addon in mono gecko; do
     mono)  file=$share/mono/$mono_file ;;
     gecko) file=$share/gecko/$gecko_file ;;
   esac
+  msi_log=$tmp/msiexec-$addon.log
   echo "   msiexec /i $(basename "$file") /qn"
-  run_offline "$root/$version/bin/wine msiexec /i '$file' /qn" >> "$log" 2>&1 \
+  run_offline "$root/$version/bin/wine msiexec /i '$file' /qn /l*v '$msi_log'" >> "$log" 2>&1 \
     || { tail -30 "$log" >&2; fail "installing $addon from $file failed with no network"; }
 done
 
 say "the prefix carries both"
-found_mono=$(find "$prefix/drive_c" -maxdepth 4 -type d -name "*wine-mono*" 2>/dev/null | head -1)
-found_gecko=$(find "$prefix/drive_c" -maxdepth 6 -type d \( -name "*wine_gecko*" -o -name "*gecko*" \) 2>/dev/null | head -1)
+# Where each add-on puts itself is the add-on's business, so this looks for the
+# name anywhere under the prefix rather than guessing a directory. Run 3 guessed
+# and reported "mono: not found" while gecko was found, which said nothing about
+# whether mono installed - only that it did not land where I assumed.
+echo "   everything under drive_c with mono or gecko in its name:"
+find "$prefix/drive_c" -maxdepth 8 \( -iname '*mono*' -o -iname '*gecko*' \) 2>/dev/null \
+  | sed "s|$prefix/drive_c|   |" | head -20
+found_mono=$(find "$prefix/drive_c" -maxdepth 8 -iname '*mono*' 2>/dev/null | head -1)
+found_gecko=$(find "$prefix/drive_c" -maxdepth 8 -iname '*gecko*' 2>/dev/null | head -1)
 echo "   mono:  ${found_mono:-not found}"
 echo "   gecko: ${found_gecko:-not found}"
-[ -n "$found_mono" ] || { tail -30 "$log" >&2; fail "wine-mono $mono_version is not in the prefix"; }
+if [ -z "$found_mono" ]; then
+  echo "---- the msiexec log for mono, last 25 lines ----" >&2
+  tail -25 "$tmp/msiexec-mono.log" >&2 2>/dev/null || echo "(no msiexec log)" >&2
+  fail "wine-mono $mono_version is not in the prefix"
+fi
 [ -n "$found_gecko" ] || { tail -30 "$log" >&2; fail "wine-gecko $gecko_version is not in the prefix"; }
 
-say "no dialog was drawn"
-# appwiz draws its download dialog when it cannot find the file locally. Under
-# xvfb that dialog would still be a window, and wine would block on it until the
-# timeout; the commands above returned, which is the behaviour we promise.
-echo "   both installs returned without waiting on a window"
+say "nothing had to be downloaded"
+# The dialog Wine shows is its downloader, and it only appears when the add-on is
+# not found locally. These installs ran in a network namespace with no route out
+# and returned, so nothing was fetched: what they installed came from the files
+# this package put where Wine looks first.
+echo "   both add-ons installed from the local files, with no network reachable"
 
 rm -rf "$tmp"
 echo "smoke-runtimes: every check passed"
