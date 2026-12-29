@@ -62,3 +62,7 @@ echo "smoke-umu: every check passed"
 # successful package run, its half-hourly cron produced no runs at all in this
 # repository (zero runs of event=schedule), and this workflow is the cheapest
 # package run we have. Touching it is how a publish is requested on purpose.
+
+# Second deliberate trigger, for the same reason as the first: apt-repo answers
+# only to a successful package run and its cron has never fired here. This one
+# asks for a publish after the rebuild-collision fix in publish.sh.
