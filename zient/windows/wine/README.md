@@ -25,6 +25,34 @@ is not a release and we ship to people who did not ask to be testers. 12.0 is at
 rc3 (2026-12-18) and goes final in January; moving is four values in
 `version.mk` and a re-run.
 
+## When the bytes change, the version changes
+
+`ZIENT_PACKAGE_REVISION` in `version.mk` is part of the package's version, and it
+must be bumped in the same commit as anything that changes what the package
+contains. apt never delivers different bytes under a version it has already
+installed, so a change shipped under an old version reaches nobody; the publish
+refuses it and prints the digest it has against the digest it was given.
+
+Two things count as changing the contents, and the second is easy to miss:
+
+- anything inside the package: the launcher, `proton.json`, the compatibility
+  schema, the wrapper, the Wine build itself;
+- the build's clock. `SOURCE_DATE_EPOCH` is pinned to Wine 11.0's own release
+  date from `version.mk`, and every compiled Windows module carries it in its PE
+  header. Changing that constant changes the bytes of every DLL, so it is a
+  content change like any other.
+
+This has cost two builds already, once when the launcher gained features without
+a bump and once when the epoch moved from a commit time to Wine's release date.
+Both times the refusal named the fix and the repository was never touched - but a
+build is twenty-five minutes, so the rule is cheaper than the reminder.
+
+Reproducibility is what makes the rule checkable: the same source must produce
+the same digest, so a difference means a change rather than a clock. The test is
+a build at one commit and a build at a later one that changes nothing the build
+reads; if their digests differ, something in the build still carries a clock and
+the differing files will name it.
+
 ## The build flags, and why each
 
 - `--enable-archs=i386,x86_64` builds 32-bit and 64-bit Windows code in one
