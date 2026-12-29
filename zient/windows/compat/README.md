@@ -53,12 +53,44 @@ becomes a lie that costs a person an evening.
 
 ## How a run gets made
 
-Today, by hand, on a machine running the image, and the workflow that builds the
-package prints the package hash that the entry has to name. The next step is to
-make the common case mechanical: a probe that installs a program in a
-disposable prefix, runs the same checks, and writes the record and the
-screenshot itself. When that exists, the rule stays the same: a run with no
-screenshot is not a pass, and a rating with no run is not published.
+By hand, on a machine running the image, with `record.py` doing the bookkeeping
+and `check.py` refusing anything that would not be publishable.
+
+1. Run the program the way a person would, keeping the terminal output:
+
+        zient-wine-run /path/to/program.exe 2>&1 | tee /tmp/zient-run.log
+
+   For a game, `zient-wine-run --proton /path/to/game.exe` does the same through
+   umu and Proton.
+
+2. Take a screenshot of it running. This is not optional for a pass: a pass with
+   no screenshot is refused, by `record.py` and by `check.py`.
+
+3. Record it. `record.py` hashes the program, reads the Zient commit, the Wine
+   version and package hash, the session, the GPU and its driver off the machine,
+   copies the log and the screenshot into `evidence/<run-id>/`, and writes the
+   entry. It prints what it read, so a wrong guess is visible before it is kept:
+
+        python3 zient/windows/compat/record.py \
+          --exe /path/to/program.exe --name "Notepad Plus Plus" \
+          --result pass --checks install,launch,menu,input \
+          --command "zient-wine-run /path/to/program.exe" \
+          --tester "your name" \
+          --log /tmp/zient-run.log --screenshot /tmp/zient-shot.png
+
+   Add `--kind game --runtime proton` for a game, and `--caveat id:text:minor`
+   for anything wrong that a person should know before installing.
+
+4. Commit `entries/` and `evidence/` together. `check.py` runs on every push and
+   in CI, and the entry is only published when it passes.
+
+`record.py` writes nothing when the checker would refuse the result: it builds
+the entry in a temporary directory, runs the checker over it, and only then puts
+it in the tree. So the failure mode is "no entry", never "an entry that should
+not be there".
+
+What a passing entry looks like is `schema/template.json` filled in, or the
+fixtures in `test_record.py`, which build one and check it.
 
 ## What is in here today
 

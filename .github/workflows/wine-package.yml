@@ -181,6 +181,7 @@ jobs:
           # The tests first: an empty database passes the checker, and that only
           # means something if the checker would refuse a rating nobody ran.
           python3 zient/windows/compat/test_check.py
+          python3 zient/windows/compat/test_record.py
           python3 zient/windows/compat/check.py --verbose
 
       - name: publish the record, where it can be read without a token
