@@ -132,12 +132,42 @@ for deb in "${debs[@]}"; do
     # catch - a code change shipped under a reused version - cannot be told apart
     # from a rebuild by a digest; that is what bumping ZIENT_PACKAGE_REVISION is
     # for, and zient-provenance.txt records which commit produced what is live.
-    echo "   WARNING: $package $version $arch is already published with different bytes"
-    echo "     published: $match"
-    echo "     this one:  $digest  (skipped, the published build stays)"
-    rebuilt+=("$package $version $arch")
-    skipped+=("$package $version $arch")
-    continue
+    # Different bytes is not yet a verdict. Two builds of the same tree can differ
+    # only by their timestamps - the package build now pins those, but a build
+    # from before that change is still on the release - so the contents are
+    # compared, not the digests. Identical contents are a rebuild and are skipped;
+    # different contents under a version that is already published are a real
+    # defect and stop the publish, because that is a change users would never
+    # receive.
+    published_path=$(find "$repo" -name "${package}_${version}_*.deb" -print 2>/dev/null | sed -n '1,1p')
+    contents_same=0
+    if [ -n "$published_path" ]; then
+      was=$(mktemp -d); now=$(mktemp -d)
+      if dpkg-deb -x "$published_path" "$was" 2>/dev/null && dpkg-deb -x "$deb" "$now" 2>/dev/null; then
+        diff -r -q "$was" "$now" > /tmp/publish-contents.$$ 2>&1 && contents_same=1
+      fi
+      rm -rf "$was" "$now"
+    fi
+    if [ "$contents_same" -eq 1 ]; then
+      echo "   $package $version $arch is a rebuild: the same contents, different bytes"
+      echo "     published: $match"
+      echo "     this one:  $digest  (skipped, the published build stays)"
+      rebuilt+=("$package $version $arch")
+      skipped+=("$package $version $arch")
+      continue
+    fi
+    cat >&2 <<ZE_COLLISION
+publish.sh: $package $version $arch is already published, with different contents.
+  published: $match
+  this one:  $digest
+The files inside the two packages differ, so this is a change shipped under a
+version that is already out - apt will never deliver it to anyone. Bump
+ZIENT_PACKAGE_REVISION (zient4 -> zient5) and publish that instead. Nothing was
+written.
+ZE_COLLISION
+    sed -n '1,20p' /tmp/publish-contents.$$ >&2 || true
+    rm -f /tmp/publish-contents.$$
+    exit 1
   fi
 
   destination=$(place "$deb" "$package")

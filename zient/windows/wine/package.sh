@@ -194,6 +194,14 @@ ZE_POST
 cp "$pkg/DEBIAN/postinst" "$pkg/DEBIAN/postrm"
 chmod 755 "$pkg/DEBIAN/postinst" "$pkg/DEBIAN/postrm"
 
+# Reproducible: the same source should produce the same bytes, so that a
+# differing digest means different content rather than a different clock. Every
+# timestamp in the tree is set to one fixed value - the commit's own time, so the
+# same commit always gives the same number - and dpkg-deb is given the same value
+# through SOURCE_DATE_EPOCH for the ar header it writes.
+epoch=${SOURCE_DATE_EPOCH:-$(git -C "$here/../../.." log -1 --format=%ct 2>/dev/null || echo 1767225600)}
+export SOURCE_DATE_EPOCH=$epoch
+find "$pkg" -exec touch -h -d "@$epoch" {} + 2>/dev/null || true
 dpkg-deb --root-owner-group -Zxz --build "$pkg" "$deb" > /dev/null
 rm -rf "$work"
 bytes=$(stat -c %s "$deb")
