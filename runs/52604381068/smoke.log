@@ -1,4 +1,4 @@
--rw-r--r-- 1 runner runner 689942 Dec 29 17:01 work/python3-umu-launcher_1.4.4-1_amd64_ubuntu-resolute.deb
+-rw-r--r-- 1 runner runner 689942 Dec 29 20:12 work/python3-umu-launcher_1.4.4-1_amd64_ubuntu-resolute.deb
 == python3-umu-launcher 1.4.4-1 amd64
    work/python3-umu-launcher_1.4.4-1_amd64_ubuntu-resolute.deb
    5ec92ee8b2f3066d927d573cb485759dd96c3bdf73d25b0a39ec110fb974b502
@@ -28,6 +28,16 @@ debconf: falling back to frontend: Noninteractive
 == python3-umu-launcher 1.4.4-1 amd64
    /deb/python3-umu-launcher_1.4.4-1_amd64_ubuntu-resolute.deb
    5ec92ee8b2f3066d927d573cb485759dd96c3bdf73d25b0a39ec110fb974b502
+== our own repository, so a package can depend on another of ours
+   https://github.com/SENESO/Zient/releases/download/apt/
+   libc6: Installed: 2.43-2ubuntu2.7
+   libgcc-s1: Installed: 16-20260322-1ubuntu1
+   libzstd1: Installed: 1.5.7+dfsg-3
+   python3: Installed: (none)
+   python3-xlib: Installed: (none)
+   apparmor-profiles: Installed: (none)
+   libgl1-mesa-dri: Installed: (none)
+   libglx-mesa0: Installed: (none)
 == install
    dpkg wanted help with dependencies, letting apt resolve them
    installed

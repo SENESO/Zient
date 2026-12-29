@@ -1,6 +1,0 @@
-build
-
-# Python bytecode: a build artifact, never a source file. Run 13 carried a
-# compiled copy of zient-windows launcher into the tree; it does not belong.
-__pycache__/
-*.pyc
