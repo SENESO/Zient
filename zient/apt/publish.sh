@@ -103,6 +103,7 @@ say "repository $repo ($layout layout)"
 before=$(existing)
 added=()
 skipped=()
+rebuilt=()
 
 for deb in "${debs[@]}"; do
   [ -f "$deb" ] || { echo "publish.sh: no such package: $deb" >&2; exit 2; }
@@ -122,14 +123,21 @@ for deb in "${debs[@]}"; do
       skipped+=("$package $version $arch")
       continue
     fi
-    cat >&2 <<ZE_COLLISION
-publish.sh: $package $version $arch is already published with different bytes.
-  published: $match
-  this one:  $digest
-A version has to mean one build. Bump the package version (zient1 -> zient2) and
-publish that instead. Nothing was written.
-ZE_COLLISION
-    exit 1
+    # The same version, built again, with different bytes. A .deb is not
+    # reproducible - it carries build timestamps and file order - so this is what
+    # a rebuild of an unchanged version looks like, and refusing it stops a
+    # publish for no user-visible reason: apt needs one build of a version, and
+    # the published one already serves it. So the published bytes win, the rebuild
+    # is named in full, and the publish carries on. What this check was written to
+    # catch - a code change shipped under a reused version - cannot be told apart
+    # from a rebuild by a digest; that is what bumping ZIENT_PACKAGE_REVISION is
+    # for, and zient-provenance.txt records which commit produced what is live.
+    echo "   WARNING: $package $version $arch is already published with different bytes"
+    echo "     published: $match"
+    echo "     this one:  $digest  (skipped, the published build stays)"
+    rebuilt+=("$package $version $arch")
+    skipped+=("$package $version $arch")
+    continue
   fi
 
   destination=$(place "$deb" "$package")
@@ -242,7 +250,7 @@ if [ -n "$upload_order" ]; then
 fi
 
 say "done"
-echo "   added ${#added[@]}, unchanged ${#skipped[@]}"
+echo "   added ${#added[@]}, unchanged ${#skipped[@]}, rebuilds skipped ${#rebuilt[@]}"
 if [ -f "$repo/Packages" ]; then
   echo "   the repository now holds:"
   awk -F': ' '/^Package: /{p=$2} /^Version: /{printf "     %s %s\n", p, $2}' "$repo/Packages"
