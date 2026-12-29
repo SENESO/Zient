@@ -230,15 +230,9 @@ for line in open(path).read().splitlines(True):
         # cosmic-greeter package, not ours, so the line is put here as well.
         if not any(l.startswith('plymouth --quit') for l in lines):
             lines.append('plymouth --quit > /dev/null 2>&1 || true\n')
-        # Run 122's greeter said why it cannot draw, and the words are libseat's:
-        # "Could not open target tty: Permission denied", "Could not open tty0 to
-        # update VT", "Could not open VT for client", and then smithay's "Unable
-        # to become drm master, assuming unprivileged mode". Those are seatd's
-        # path. logind hands an active greeter session the card directly, so the
-        # backend is named here as an experiment on this disk, and the watcher
-        # prints what the compositor says with it.
-        if not any(l.startswith('LIBSEAT_BACKEND=') for l in lines):
-            lines.append('export LIBSEAT_BACKEND=logind\n')
+        # Run 123 tried LIBSEAT_BACKEND=logind here and it is proven wrong:
+        # "Backend 'logind' failed to open seat: No data available" and then
+        # "cosmic_comp: Failed to acquire session". The default path is kept.
         # Run 122's greeter also said "Unable to parse your locale:
         # ParserError(InvalidLanguage)" - a session with no locale at all. One
         # line, and it is not the seat, so it is fixed here and nothing else is.
@@ -329,6 +323,10 @@ say "zient-watch: this run's attempt: LIBSEAT_BACKEND=logind and LANG=C.UTF-8 in
         "$(systemctl is-active seatd seatd-libseat 2>&1 | tr '\n' ' ')" >> "$port"
       printf 'zient-watch: t+%ss sysusers: %s\n' "$i" \
         "$(systemctl is-active systemd-sysusers.service 2>&1 | tr '\n' ' ')" >> "$port"
+      printf 'zient-watch: t+%ss seatd socket: %s\n' "$i" \
+        "$(ls -l /run/seatd.sock 2>&1 | tr '\n' '|')" >> "$port"
+      printf 'zient-watch: t+%ss greeter env: %s\n' "$i" \
+        "$(tr '\0' '\n' < /proc/"$(pgrep -n cosmic-comp 2>/dev/null || echo 1)"/environ 2>/dev/null | grep -E 'SEATD|XDG_SESSION_ID|XDG_RUNTIME_DIR|LIBSEAT|LANG' | tr '\n' '|')" >> "$port"
       # The question is what the greeter user can open, so these are asked as
       # the greeter user, not from this root shell.
       printf 'zient-watch: t+%ss as greeter: %s\n' "$i" \
@@ -362,6 +360,16 @@ ExecStart=/usr/local/bin/zient-watch.sh
 [Install]
 WantedBy=basic.target
 WATCHUNIT
+  # Run 123 named the fault: as the greeter user /dev/dri/card0 is readable and
+  # writable but /dev/tty0 is not, and libseat's builtin path tries to manage the
+  # VT itself - "Could not open tty0 to update VT: Permission denied" - so the
+  # compositor never becomes DRM master. seatd is on this disk and inactive; it
+  # exists so that a non-root compositor never touches the tty, the daemon does
+  # it over a socket. Enabled here.
+  mkdir -p "$CHROOT/etc/systemd/system/multi-user.target.wants"
+  ln -sf /lib/systemd/system/seatd.service \
+    "$CHROOT/etc/systemd/system/multi-user.target.wants/seatd.service"
+  printf 'identity: seatd enabled, so the greeter never has to open the tty itself\n'
   mkdir -p "$CHROOT/etc/systemd/system/basic.target.wants"
   ln -sf /etc/systemd/system/zient-watch.service \
     "$CHROOT/etc/systemd/system/basic.target.wants/zient-watch.service"
