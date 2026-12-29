@@ -1,0 +1,8 @@
+== tree
+== control
+== build
+   /home/runner/work/Zient/Zient/work/out/zient-wine-runtimes_11.0-zient1_amd64.deb
+   46dbaf6757dc49d331a7142314a6fb2e974e46116b62a2040c6437478da2b9eb  132 MB
+-rw-r--r-- root/root  53898752 2026-12-29 17:24 ./opt/zient/wine/11.0/share/wine/gecko/wine-gecko-2.47.4-x86_64.msi
+-rw-r--r-- root/root  85504000 2026-12-29 17:24 ./opt/zient/wine/11.0/share/wine/mono/wine-mono-10.4.1-x86.msi
+-rw-r--r-- root/root       887 2026-12-29 17:24 ./usr/share/zient/windows/runtimes.json

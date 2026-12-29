@@ -1,0 +1,603 @@
+
+Running kernel seems to be up-to-date.
+
+Restarting services...
+ systemctl restart packagekit.service php8.3-fpm.service
+
+No containers need to be restarted.
+
+No user sessions are running outdated binaries.
+
+No VM guests are running outdated hypervisor (qemu) binaries on this host.
+Reading package lists...
+Building dependency tree...
+Reading state information...
+The following additional packages will be installed:
+  avahi-daemon gstreamer1.0-plugins-base ipp-usb libasyncns0 libavahi-client3
+  libavahi-common-data libavahi-common3 libavahi-core7 libcdparanoia0
+  libdaemon0 libexif12 libflac12t64 libgphoto2-6t64 libgphoto2-l10n
+  libgphoto2-port12t64 libgstreamer-plugins-base1.0-0 libieee1284-3t64
+  libmp3lame0 libmpg123-0t64 libnss-mdns libopus0 liborc-0.4-0t64 libpcsclite1
+  libpoppler-glib8t64 libpoppler134 libpulse0 libsane-common libsane1
+  libsndfile1 libtheora0 libvisual-0.4-0 libvorbisenc2 libxkbregistry0
+  ocl-icd-libopencl1 poppler-data sane-airscan sane-utils update-inetd
+Suggested packages:
+  avahi-autoipd gvfs gphoto2 libvisual-0.4-plugins avahi-autoipd | zeroconf
+  opus-tools pcscd pulseaudio hplip opencl-icd poppler-utils ghostscript
+  fonts-japanese-mincho | fonts-ipafont-mincho fonts-japanese-gothic
+  | fonts-ipafont-gothic fonts-arphic-ukai fonts-arphic-uming fonts-nanum
+  unpaper
+The following NEW packages will be installed:
+  avahi-daemon gstreamer1.0-plugins-base ipp-usb libasyncns0 libavahi-core7
+  libcdparanoia0 libdaemon0 libexif12 libflac12t64 libgphoto2-6t64
+  libgphoto2-l10n libgphoto2-port12t64 libgstreamer-plugins-base1.0-0
+  libieee1284-3t64 libmp3lame0 libmpg123-0t64 libnss-mdns libopus0
+  liborc-0.4-0t64 libpcsclite1 libpoppler-glib8t64 libpoppler134 libpulse0
+  libsane-common libsane1 libsndfile1 libtheora0 libvisual-0.4-0 libvorbisenc2
+  libxkbregistry0 ocl-icd-libopencl1 poppler-data sane-airscan sane-utils
+  update-inetd zient-wine
+The following packages will be upgraded:
+  libavahi-client3 libavahi-common-data libavahi-common3
+3 upgraded, 36 newly installed, 0 to remove and 231 not upgraded.
+Need to get 88.0 MB of archives.
+After this operation, 770 MB of additional disk space will be used.
+Get:1 file:/etc/apt/apt-mirrors.txt Mirrorlist [152 B]
+Get:2 http://us-west-2.ec2.archive.ubuntu.com/ubuntu noble/main amd64 libsane-common all 1.2.1-7build4 [906 kB]
+Get:3 http://us-west-2.ec2.archive.ubuntu.com/ubuntu noble/main amd64 poppler-data all 0.4.12-1 [2060 kB]
+Get:4 http://us-west-2.ec2.archive.ubuntu.com/ubuntu noble/main amd64 update-inetd all 4.53 [24.0 kB]
+Get:5 http://us-west-2.ec2.archive.ubuntu.com/ubuntu noble-updates/main amd64 libavahi-client3 amd64 0.8-13ubuntu6.3 [26.8 kB]
+Get:6 http://us-west-2.ec2.archive.ubuntu.com/ubuntu noble-updates/main amd64 libavahi-common3 amd64 0.8-13ubuntu6.3 [23.5 kB]
+Get:7 http://us-west-2.ec2.archive.ubuntu.com/ubuntu noble-updates/main amd64 libavahi-common-data amd64 0.8-13ubuntu6.3 [30.2 kB]
+Get:8 http://us-west-2.ec2.archive.ubuntu.com/ubuntu noble/main amd64 libieee1284-3t64 amd64 0.2.11-14.1build1 [22.0 kB]
+Get:9 http://us-west-2.ec2.archive.ubuntu.com/ubuntu noble-updates/main amd64 libexif12 amd64 0.6.24-1ubuntu0.24.04.1 [88.3 kB]
+Get:10 http://us-west-2.ec2.archive.ubuntu.com/ubuntu noble-updates/main amd64 libgphoto2-port12t64 amd64 2.5.31-2.1ubuntu1.3 [59.5 kB]
+Get:11 http://us-west-2.ec2.archive.ubuntu.com/ubuntu noble-updates/main amd64 libgphoto2-6t64 amd64 2.5.31-2.1ubuntu1.3 [735 kB]
+Get:12 http://us-west-2.ec2.archive.ubuntu.com/ubuntu noble-updates/main amd64 libpoppler134 amd64 24.02.0-1ubuntu9.11 [1118 kB]
+Get:13 http://us-west-2.ec2.archive.ubuntu.com/ubuntu noble-updates/main amd64 libpoppler-glib8t64 amd64 24.02.0-1ubuntu9.11 [156 kB]
+Get:14 http://us-west-2.ec2.archive.ubuntu.com/ubuntu noble/main amd64 libsane1 amd64 1.2.1-7build4 [2807 kB]
+Get:15 http://us-west-2.ec2.archive.ubuntu.com/ubuntu noble/main amd64 sane-utils amd64 1.2.1-7build4 [191 kB]
+Get:16 http://us-west-2.ec2.archive.ubuntu.com/ubuntu noble-updates/main amd64 libavahi-core7 amd64 0.8-13ubuntu6.3 [88.6 kB]
+Get:17 http://us-west-2.ec2.archive.ubuntu.com/ubuntu noble/main amd64 libdaemon0 amd64 0.14-7.1ubuntu4 [13.0 kB]
+Get:18 http://us-west-2.ec2.archive.ubuntu.com/ubuntu noble-updates/main amd64 avahi-daemon amd64 0.8-13ubuntu6.3 [66.1 kB]
+Get:19 http://us-west-2.ec2.archive.ubuntu.com/ubuntu noble/main amd64 libcdparanoia0 amd64 3.10.2+debian-14build3 [48.5 kB]
+Get:20 http://us-west-2.ec2.archive.ubuntu.com/ubuntu noble-updates/main amd64 liborc-0.4-0t64 amd64 1:0.4.38-1ubuntu0.1 [207 kB]
+Get:21 http://us-west-2.ec2.archive.ubuntu.com/ubuntu noble-updates/main amd64 libgstreamer-plugins-base1.0-0 amd64 1.24.2-1ubuntu0.9 [864 kB]
+Get:22 http://us-west-2.ec2.archive.ubuntu.com/ubuntu noble/main amd64 libopus0 amd64 1.4-1build1 [208 kB]
+Get:23 http://us-west-2.ec2.archive.ubuntu.com/ubuntu noble/main amd64 libtheora0 amd64 1.1.1+dfsg.1-16.1build3 [211 kB]
+Get:24 http://us-west-2.ec2.archive.ubuntu.com/ubuntu noble/main amd64 libvisual-0.4-0 amd64 0.4.2-2build1 [115 kB]
+Get:25 http://us-west-2.ec2.archive.ubuntu.com/ubuntu noble/main amd64 libvorbisenc2 amd64 1.3.7-1build3 [80.8 kB]
+Get:26 http://us-west-2.ec2.archive.ubuntu.com/ubuntu noble-updates/main amd64 gstreamer1.0-plugins-base amd64 1.24.2-1ubuntu0.9 [722 kB]
+Get:27 http://us-west-2.ec2.archive.ubuntu.com/ubuntu noble-updates/main amd64 ipp-usb amd64 0.9.24-0ubuntu3.3 [2180 kB]
+Get:28 http://us-west-2.ec2.archive.ubuntu.com/ubuntu noble/main amd64 libasyncns0 amd64 0.8-6build4 [11.3 kB]
+Get:29 http://us-west-2.ec2.archive.ubuntu.com/ubuntu noble/main amd64 libflac12t64 amd64 1.4.3+ds-2.1ubuntu2 [197 kB]
+Get:30 http://us-west-2.ec2.archive.ubuntu.com/ubuntu noble-updates/main amd64 libgphoto2-l10n all 2.5.31-2.1ubuntu1.3 [16.0 kB]
+Get:31 http://us-west-2.ec2.archive.ubuntu.com/ubuntu noble/main amd64 libmp3lame0 amd64 3.100-6build1 [142 kB]
+Get:32 http://us-west-2.ec2.archive.ubuntu.com/ubuntu noble-updates/main amd64 libmpg123-0t64 amd64 1.32.5-1ubuntu1.1 [169 kB]
+Get:33 http://us-west-2.ec2.archive.ubuntu.com/ubuntu noble/main amd64 libnss-mdns amd64 0.15.1-4build1 [23.1 kB]
+Get:34 http://us-west-2.ec2.archive.ubuntu.com/ubuntu noble/main amd64 libpcsclite1 amd64 2.0.3-1build1 [21.4 kB]
+Get:35 http://us-west-2.ec2.archive.ubuntu.com/ubuntu noble-updates/main amd64 libsndfile1 amd64 1.2.2-1ubuntu5.24.04.3 [210 kB]
+Get:36 http://us-west-2.ec2.archive.ubuntu.com/ubuntu noble-updates/main amd64 libpulse0 amd64 1:16.1+dfsg1-2ubuntu10.1 [292 kB]
+Get:37 http://us-west-2.ec2.archive.ubuntu.com/ubuntu noble/main amd64 libxkbregistry0 amd64 1.6.0-1build1 [14.2 kB]
+Get:38 http://us-west-2.ec2.archive.ubuntu.com/ubuntu noble/main amd64 sane-airscan amd64 0.99.29-0ubuntu4 [146 kB]
+Get:39 http://us-west-2.ec2.archive.ubuntu.com/ubuntu noble/universe amd64 ocl-icd-libopencl1 amd64 2.3.2-1build1 [38.5 kB]
+Get:40 https://github.com/SENESO/Zient/releases/download/apt ./ zient-wine 11.0-zient3 [73.6 MB]
+Preconfiguring packages ...
+Fetched 88.0 MB in 3s (32.9 MB/s)
+Selecting previously unselected package libsane-common.
+(Reading database ... (Reading database ... 5%(Reading database ... 10%(Reading database ... 15%(Reading database ... 20%(Reading database ... 25%(Reading database ... 30%(Reading database ... 35%(Reading database ... 40%(Reading database ... 45%(Reading database ... 50%(Reading database ... 55%(Reading database ... 60%(Reading database ... 65%(Reading database ... 70%(Reading database ... 75%(Reading database ... 80%(Reading database ... 85%(Reading database ... 90%(Reading database ... 95%(Reading database ... 100%(Reading database ... 216814 files and directories currently installed.)
+Preparing to unpack .../00-libsane-common_1.2.1-7build4_all.deb ...
+Unpacking libsane-common (1.2.1-7build4) ...
+Selecting previously unselected package poppler-data.
+Preparing to unpack .../01-poppler-data_0.4.12-1_all.deb ...
+Unpacking poppler-data (0.4.12-1) ...
+Selecting previously unselected package update-inetd.
+Preparing to unpack .../02-update-inetd_4.53_all.deb ...
+Unpacking update-inetd (4.53) ...
+Preparing to unpack .../03-libavahi-client3_0.8-13ubuntu6.3_amd64.deb ...
+Unpacking libavahi-client3:amd64 (0.8-13ubuntu6.3) over (0.8-13ubuntu6.2) ...
+Preparing to unpack .../04-libavahi-common3_0.8-13ubuntu6.3_amd64.deb ...
+Unpacking libavahi-common3:amd64 (0.8-13ubuntu6.3) over (0.8-13ubuntu6.2) ...
+Preparing to unpack .../05-libavahi-common-data_0.8-13ubuntu6.3_amd64.deb ...
+Unpacking libavahi-common-data:amd64 (0.8-13ubuntu6.3) over (0.8-13ubuntu6.2) ...
+Selecting previously unselected package libieee1284-3t64:amd64.
+Preparing to unpack .../06-libieee1284-3t64_0.2.11-14.1build1_amd64.deb ...
+Unpacking libieee1284-3t64:amd64 (0.2.11-14.1build1) ...
+Selecting previously unselected package libexif12:amd64.
+Preparing to unpack .../07-libexif12_0.6.24-1ubuntu0.24.04.1_amd64.deb ...
+Unpacking libexif12:amd64 (0.6.24-1ubuntu0.24.04.1) ...
+Selecting previously unselected package libgphoto2-port12t64:amd64.
+Preparing to unpack .../08-libgphoto2-port12t64_2.5.31-2.1ubuntu1.3_amd64.deb ...
+Unpacking libgphoto2-port12t64:amd64 (2.5.31-2.1ubuntu1.3) ...
+Selecting previously unselected package libgphoto2-6t64:amd64.
+Preparing to unpack .../09-libgphoto2-6t64_2.5.31-2.1ubuntu1.3_amd64.deb ...
+Unpacking libgphoto2-6t64:amd64 (2.5.31-2.1ubuntu1.3) ...
+Selecting previously unselected package libpoppler134:amd64.
+Preparing to unpack .../10-libpoppler134_24.02.0-1ubuntu9.11_amd64.deb ...
+Unpacking libpoppler134:amd64 (24.02.0-1ubuntu9.11) ...
+Selecting previously unselected package libpoppler-glib8t64:amd64.
+Preparing to unpack .../11-libpoppler-glib8t64_24.02.0-1ubuntu9.11_amd64.deb ...
+Unpacking libpoppler-glib8t64:amd64 (24.02.0-1ubuntu9.11) ...
+Selecting previously unselected package libsane1:amd64.
+Preparing to unpack .../12-libsane1_1.2.1-7build4_amd64.deb ...
+Unpacking libsane1:amd64 (1.2.1-7build4) ...
+Selecting previously unselected package sane-utils.
+Preparing to unpack .../13-sane-utils_1.2.1-7build4_amd64.deb ...
+Unpacking sane-utils (1.2.1-7build4) ...
+Selecting previously unselected package libavahi-core7:amd64.
+Preparing to unpack .../14-libavahi-core7_0.8-13ubuntu6.3_amd64.deb ...
+Unpacking libavahi-core7:amd64 (0.8-13ubuntu6.3) ...
+Selecting previously unselected package libdaemon0:amd64.
+Preparing to unpack .../15-libdaemon0_0.14-7.1ubuntu4_amd64.deb ...
+Unpacking libdaemon0:amd64 (0.14-7.1ubuntu4) ...
+Selecting previously unselected package avahi-daemon.
+Preparing to unpack .../16-avahi-daemon_0.8-13ubuntu6.3_amd64.deb ...
+Unpacking avahi-daemon (0.8-13ubuntu6.3) ...
+Selecting previously unselected package libcdparanoia0:amd64.
+Preparing to unpack .../17-libcdparanoia0_3.10.2+debian-14build3_amd64.deb ...
+Unpacking libcdparanoia0:amd64 (3.10.2+debian-14build3) ...
+Selecting previously unselected package liborc-0.4-0t64:amd64.
+Preparing to unpack .../18-liborc-0.4-0t64_1%3a0.4.38-1ubuntu0.1_amd64.deb ...
+Unpacking liborc-0.4-0t64:amd64 (1:0.4.38-1ubuntu0.1) ...
+Selecting previously unselected package libgstreamer-plugins-base1.0-0:amd64.
+Preparing to unpack .../19-libgstreamer-plugins-base1.0-0_1.24.2-1ubuntu0.9_amd64.deb ...
+Unpacking libgstreamer-plugins-base1.0-0:amd64 (1.24.2-1ubuntu0.9) ...
+Selecting previously unselected package libopus0:amd64.
+Preparing to unpack .../20-libopus0_1.4-1build1_amd64.deb ...
+Unpacking libopus0:amd64 (1.4-1build1) ...
+Selecting previously unselected package libtheora0:amd64.
+Preparing to unpack .../21-libtheora0_1.1.1+dfsg.1-16.1build3_amd64.deb ...
+Unpacking libtheora0:amd64 (1.1.1+dfsg.1-16.1build3) ...
+Selecting previously unselected package libvisual-0.4-0:amd64.
+Preparing to unpack .../22-libvisual-0.4-0_0.4.2-2build1_amd64.deb ...
+Unpacking libvisual-0.4-0:amd64 (0.4.2-2build1) ...
+Selecting previously unselected package libvorbisenc2:amd64.
+Preparing to unpack .../23-libvorbisenc2_1.3.7-1build3_amd64.deb ...
+Unpacking libvorbisenc2:amd64 (1.3.7-1build3) ...
+Selecting previously unselected package gstreamer1.0-plugins-base:amd64.
+Preparing to unpack .../24-gstreamer1.0-plugins-base_1.24.2-1ubuntu0.9_amd64.deb ...
+Unpacking gstreamer1.0-plugins-base:amd64 (1.24.2-1ubuntu0.9) ...
+Selecting previously unselected package ipp-usb.
+Preparing to unpack .../25-ipp-usb_0.9.24-0ubuntu3.3_amd64.deb ...
+Unpacking ipp-usb (0.9.24-0ubuntu3.3) ...
+Selecting previously unselected package libasyncns0:amd64.
+Preparing to unpack .../26-libasyncns0_0.8-6build4_amd64.deb ...
+Unpacking libasyncns0:amd64 (0.8-6build4) ...
+Selecting previously unselected package libflac12t64:amd64.
+Preparing to unpack .../27-libflac12t64_1.4.3+ds-2.1ubuntu2_amd64.deb ...
+Unpacking libflac12t64:amd64 (1.4.3+ds-2.1ubuntu2) ...
+Selecting previously unselected package libgphoto2-l10n.
+Preparing to unpack .../28-libgphoto2-l10n_2.5.31-2.1ubuntu1.3_all.deb ...
+Unpacking libgphoto2-l10n (2.5.31-2.1ubuntu1.3) ...
+Selecting previously unselected package libmp3lame0:amd64.
+Preparing to unpack .../29-libmp3lame0_3.100-6build1_amd64.deb ...
+Unpacking libmp3lame0:amd64 (3.100-6build1) ...
+Selecting previously unselected package libmpg123-0t64:amd64.
+Preparing to unpack .../30-libmpg123-0t64_1.32.5-1ubuntu1.1_amd64.deb ...
+Unpacking libmpg123-0t64:amd64 (1.32.5-1ubuntu1.1) ...
+Selecting previously unselected package libnss-mdns:amd64.
+Preparing to unpack .../31-libnss-mdns_0.15.1-4build1_amd64.deb ...
+Unpacking libnss-mdns:amd64 (0.15.1-4build1) ...
+Selecting previously unselected package libpcsclite1:amd64.
+Preparing to unpack .../32-libpcsclite1_2.0.3-1build1_amd64.deb ...
+Unpacking libpcsclite1:amd64 (2.0.3-1build1) ...
+Selecting previously unselected package libsndfile1:amd64.
+Preparing to unpack .../33-libsndfile1_1.2.2-1ubuntu5.24.04.3_amd64.deb ...
+Unpacking libsndfile1:amd64 (1.2.2-1ubuntu5.24.04.3) ...
+Selecting previously unselected package libpulse0:amd64.
+Preparing to unpack .../34-libpulse0_1%3a16.1+dfsg1-2ubuntu10.1_amd64.deb ...
+Unpacking libpulse0:amd64 (1:16.1+dfsg1-2ubuntu10.1) ...
+Selecting previously unselected package libxkbregistry0:amd64.
+Preparing to unpack .../35-libxkbregistry0_1.6.0-1build1_amd64.deb ...
+Unpacking libxkbregistry0:amd64 (1.6.0-1build1) ...
+Selecting previously unselected package sane-airscan.
+Preparing to unpack .../36-sane-airscan_0.99.29-0ubuntu4_amd64.deb ...
+Unpacking sane-airscan (0.99.29-0ubuntu4) ...
+Selecting previously unselected package ocl-icd-libopencl1:amd64.
+Preparing to unpack .../37-ocl-icd-libopencl1_2.3.2-1build1_amd64.deb ...
+Unpacking ocl-icd-libopencl1:amd64 (2.3.2-1build1) ...
+Selecting previously unselected package zient-wine.
+Preparing to unpack .../38-zient-wine_11.0-zient3_amd64.deb ...
+Unpacking zient-wine (11.0-zient3) ...
+Setting up libcdparanoia0:amd64 (3.10.2+debian-14build3) ...
+Setting up libieee1284-3t64:amd64 (0.2.11-14.1build1) ...
+Setting up libpoppler134:amd64 (24.02.0-1ubuntu9.11) ...
+Setting up libvisual-0.4-0:amd64 (0.4.2-2build1) ...
+Setting up update-inetd (4.53) ...
+Setting up libmpg123-0t64:amd64 (1.32.5-1ubuntu1.1) ...
+Setting up libgphoto2-l10n (2.5.31-2.1ubuntu1.3) ...
+Setting up poppler-data (0.4.12-1) ...
+Setting up liborc-0.4-0t64:amd64 (1:0.4.38-1ubuntu0.1) ...
+Setting up libpoppler-glib8t64:amd64 (24.02.0-1ubuntu9.11) ...
+Setting up libxkbregistry0:amd64 (1.6.0-1build1) ...
+Setting up libavahi-common-data:amd64 (0.8-13ubuntu6.3) ...
+Setting up libopus0:amd64 (1.4-1build1) ...
+Setting up libexif12:amd64 (0.6.24-1ubuntu0.24.04.1) ...
+Setting up libpcsclite1:amd64 (2.0.3-1build1) ...
+Setting up ocl-icd-libopencl1:amd64 (2.3.2-1build1) ...
+Setting up libasyncns0:amd64 (0.8-6build4) ...
+Setting up libtheora0:amd64 (1.1.1+dfsg.1-16.1build3) ...
+Setting up libgphoto2-port12t64:amd64 (2.5.31-2.1ubuntu1.3) ...
+Setting up libflac12t64:amd64 (1.4.3+ds-2.1ubuntu2) ...
+Setting up libsane-common (1.2.1-7build4) ...
+Setting up libdaemon0:amd64 (0.14-7.1ubuntu4) ...
+Setting up libnss-mdns:amd64 (0.15.1-4build1) ...
+Setting up libmp3lame0:amd64 (3.100-6build1) ...
+Setting up libvorbisenc2:amd64 (1.3.7-1build3) ...
+Setting up libavahi-common3:amd64 (0.8-13ubuntu6.3) ...
+Setting up libgstreamer-plugins-base1.0-0:amd64 (1.24.2-1ubuntu0.9) ...
+Setting up gstreamer1.0-plugins-base:amd64 (1.24.2-1ubuntu0.9) ...
+Setting up libgphoto2-6t64:amd64 (2.5.31-2.1ubuntu1.3) ...
+No diversion 'diversion of /lib/udev/hwdb.d/20-libgphoto2-6.hwdb to /lib/udev/hwdb.d/20-libgphoto2-6.hwdb.usr-is-merged by usr-is-merged', none removed.
+No diversion 'diversion of /lib/udev/rules.d/60-libgphoto2-6.rules to /lib/udev/rules.d/60-libgphoto2-6.rules.usr-is-merged by usr-is-merged', none removed.
+Setting up libsndfile1:amd64 (1.2.2-1ubuntu5.24.04.3) ...
+Setting up libavahi-core7:amd64 (0.8-13ubuntu6.3) ...
+Setting up libavahi-client3:amd64 (0.8-13ubuntu6.3) ...
+Setting up libpulse0:amd64 (1:16.1+dfsg1-2ubuntu10.1) ...
+Setting up sane-airscan (0.99.29-0ubuntu4) ...
+Setting up libsane1:amd64 (1.2.1-7build4) ...
+No diversion 'diversion of /lib/udev/hwdb.d/20-sane.hwdb to /lib/udev/hwdb.d/20-sane.hwdb.usr-is-merged by usr-is-merged', none removed.
+No diversion 'diversion of /lib/udev/rules.d/60-libsane1.rules to /lib/udev/rules.d/60-libsane1.rules.usr-is-merged by usr-is-merged', none removed.
+No diversion 'diversion of /lib/udev/rules.d/99-libsane1.rules to /lib/udev/rules.d/99-libsane1.rules.usr-is-merged by usr-is-merged', none removed.
+Adding scanner group...
+Setting up avahi-daemon (0.8-13ubuntu6.3) ...
+Created symlink /etc/systemd/system/dbus-org.freedesktop.Avahi.service → /usr/lib/systemd/system/avahi-daemon.service.
+Created symlink /etc/systemd/system/multi-user.target.wants/avahi-daemon.service → /usr/lib/systemd/system/avahi-daemon.service.
+Created symlink /etc/systemd/system/sockets.target.wants/avahi-daemon.socket → /usr/lib/systemd/system/avahi-daemon.socket.
+Setting up sane-utils (1.2.1-7build4) ...
+Adding saned group and user...
+saned.socket is a disabled or a static unit, not starting it.
+Setting up zient-wine (11.0-zient3) ...
+Setting up ipp-usb (0.9.24-0ubuntu3.3) ...
+ipp-usb.service is a disabled or a static unit, not starting it.
+Processing triggers for libc-bin (2.39-0ubuntu8.12) ...
+Processing triggers for man-db (2.12.0-4build2) ...
+Not building database; man-db/auto-update is not 'true'.
+Processing triggers for dbus (1.14.10-4ubuntu4.1) ...
+Processing triggers for shared-mime-info (2.4-4) ...
+Processing triggers for udev (255.4-1ubuntu8.19) ...
+Processing triggers for fontconfig (2.15.0-1.1ubuntu2) ...
+
+Running kernel seems to be up-to-date.
+
+No services need to be restarted.
+
+No containers need to be restarted.
+
+No user sessions are running outdated binaries.
+
+No VM guests are running outdated hypervisor (qemu) binaries on this host.
+zient-wine 11.0-zient3
+11.0
+== zient-wine-runtimes 11.0-zient1 amd64
+   work/out/zient-wine-runtimes_11.0-zient1_amd64.deb
+   46dbaf6757dc49d331a7142314a6fb2e974e46116b62a2040c6437478da2b9eb
+== test dependencies
+   xvfb
+== install
+   installed
+== smoke test: zient/windows/runtimes/smoke.sh
+   wine 11.0
+== the two add-ons are where this Wine looks for them
+   wine-mono-10.4.1-x86.msi  ok
+   wine-gecko-2.47.4-x86_64.msi  ok
+== with no network, Wine installs both into a fresh prefix
+   wineboot --init --quiet
+   msiexec /i wine-mono-10.4.1-x86.msi /qn
+   msiexec /i wine-gecko-2.47.4-x86_64.msi /qn
+== the prefix carries both
+   everything under drive_c with mono or gecko in its name:
+   /windows/system32/gecko
+   /windows/system32/gecko/2.47.4/wine_gecko
+   /windows/mono
+   /windows/mono/mono-2.0
+   /windows/mono/mono-2.0/support/winemono-support.cab
+   /windows/mono/mono-2.0/support/winemono-support.msi
+   /windows/mono/mono-2.0/bin/libmono-2.0-x86_64.dll
+   /windows/mono/mono-2.0/bin/libmono-2.0-x86.dll
+   /windows/mono/mono-2.0/lib/mono
+   /windows/mono/mono-2.0/lib/mono/4.5.2-api/Mono.Security.Win32.dll
+   /windows/mono/mono-2.0/lib/mono/4.5.2-api/Mono.Debugger.Soft.dll
+   /windows/mono/mono-2.0/lib/mono/4.5.2-api/Mono.Management.dll
+   /windows/mono/mono-2.0/lib/mono/4.5.2-api/Mono.Data.Tds.dll
+   /windows/mono/mono-2.0/lib/mono/4.5.2-api/Mono.Parallel.dll
+   /windows/mono/mono-2.0/lib/mono/4.5.2-api/Mono.Cairo.dll
+   /windows/mono/mono-2.0/lib/mono/4.5.2-api/Mono.Data.Sqlite.dll
+   /windows/mono/mono-2.0/lib/mono/4.5.2-api/Mono.WebBrowser.dll
+   /windows/mono/mono-2.0/lib/mono/4.5.2-api/Mono.Simd.dll
+   /windows/mono/mono-2.0/lib/mono/4.5.2-api/Mono.C5.dll
+   /windows/mono/mono-2.0/lib/mono/4.5.2-api/Mono.CompilerServices.SymbolWriter.dll
+   /windows/mono/mono-2.0/lib/mono/4.5.2-api/Mono.Messaging.RabbitMQ.dll
+   /windows/mono/mono-2.0/lib/mono/4.5.2-api/Mono.Options.dll
+   /windows/mono/mono-2.0/lib/mono/4.5.2-api/Mono.Security.dll
+   /windows/mono/mono-2.0/lib/mono/4.5.2-api/Mono.Tasklets.dll
+   /windows/mono/mono-2.0/lib/mono/4.5.2-api/Mono.CodeContracts.dll
+   /windows/mono/mono-2.0/lib/mono/4.5.2-api/Mono.CSharp.dll
+   /windows/mono/mono-2.0/lib/mono/4.5.2-api/Mono.Posix.dll
+   /windows/mono/mono-2.0/lib/mono/4.5.2-api/Mono.Http.dll
+   /windows/mono/mono-2.0/lib/mono/4.5.2-api/Mono.Messaging.dll
+   /windows/mono/mono-2.0/lib/mono/4.6-api/Mono.Security.Win32.dll
+   /windows/mono/mono-2.0/lib/mono/4.6-api/Mono.Debugger.Soft.dll
+   /windows/mono/mono-2.0/lib/mono/4.6-api/Mono.Management.dll
+   /windows/mono/mono-2.0/lib/mono/4.6-api/Mono.Data.Tds.dll
+   /windows/mono/mono-2.0/lib/mono/4.6-api/Mono.Parallel.dll
+   /windows/mono/mono-2.0/lib/mono/4.6-api/Mono.Cairo.dll
+   /windows/mono/mono-2.0/lib/mono/4.6-api/Mono.Data.Sqlite.dll
+   /windows/mono/mono-2.0/lib/mono/4.6-api/Mono.WebBrowser.dll
+   /windows/mono/mono-2.0/lib/mono/4.6-api/Mono.Simd.dll
+   /windows/mono/mono-2.0/lib/mono/4.6-api/Mono.C5.dll
+   /windows/mono/mono-2.0/lib/mono/4.6-api/Mono.CompilerServices.SymbolWriter.dll
+   /windows/mono/mono-2.0/lib/mono/4.6-api/Mono.Messaging.RabbitMQ.dll
+   /windows/mono/mono-2.0/lib/mono/4.6-api/Mono.Options.dll
+   /windows/mono/mono-2.0/lib/mono/4.6-api/Mono.Security.dll
+   /windows/mono/mono-2.0/lib/mono/4.6-api/Mono.Tasklets.dll
+   /windows/mono/mono-2.0/lib/mono/4.6-api/Mono.CodeContracts.dll
+   /windows/mono/mono-2.0/lib/mono/4.6-api/Mono.CSharp.dll
+   /windows/mono/mono-2.0/lib/mono/4.6-api/Mono.Posix.dll
+   /windows/mono/mono-2.0/lib/mono/4.6-api/Mono.Http.dll
+   /windows/mono/mono-2.0/lib/mono/4.6-api/Mono.Messaging.dll
+   /windows/mono/mono-2.0/lib/mono/4.8-api/Mono.Security.Win32.dll
+   /windows/mono/mono-2.0/lib/mono/4.8-api/Mono.Debugger.Soft.dll
+   /windows/mono/mono-2.0/lib/mono/4.8-api/Mono.Management.dll
+   /windows/mono/mono-2.0/lib/mono/4.8-api/Mono.Data.Tds.dll
+   /windows/mono/mono-2.0/lib/mono/4.8-api/Mono.Parallel.dll
+   /windows/mono/mono-2.0/lib/mono/4.8-api/Mono.Cairo.dll
+   /windows/mono/mono-2.0/lib/mono/4.8-api/Mono.Data.Sqlite.dll
+   /windows/mono/mono-2.0/lib/mono/4.8-api/Mono.WebBrowser.dll
+   /windows/mono/mono-2.0/lib/mono/4.8-api/Mono.Simd.dll
+   /windows/mono/mono-2.0/lib/mono/4.8-api/Mono.C5.dll
+   /windows/mono/mono-2.0/lib/mono/4.8-api/Mono.CompilerServices.SymbolWriter.dll
+   /windows/mono/mono-2.0/lib/mono/4.8-api/Mono.Messaging.RabbitMQ.dll
+   /windows/mono/mono-2.0/lib/mono/4.8-api/Mono.Options.dll
+   /windows/mono/mono-2.0/lib/mono/4.8-api/Mono.Security.dll
+   /windows/mono/mono-2.0/lib/mono/4.8-api/Mono.Tasklets.dll
+   /windows/mono/mono-2.0/lib/mono/4.8-api/Mono.CodeContracts.dll
+   /windows/mono/mono-2.0/lib/mono/4.8-api/Mono.CSharp.dll
+   /windows/mono/mono-2.0/lib/mono/4.8-api/Mono.Posix.dll
+   /windows/mono/mono-2.0/lib/mono/4.8-api/Mono.Http.dll
+   /windows/mono/mono-2.0/lib/mono/4.8-api/Mono.Messaging.dll
+   /windows/mono/mono-2.0/lib/mono/2.0-api/Mono.Security.Win32.dll
+   /windows/mono/mono-2.0/lib/mono/2.0-api/Mono.Debugger.Soft.dll
+   /windows/mono/mono-2.0/lib/mono/2.0-api/Mono.Management.dll
+   /windows/mono/mono-2.0/lib/mono/2.0-api/Mono.Data.Tds.dll
+   /windows/mono/mono-2.0/lib/mono/2.0-api/Mono.Parallel.dll
+   /windows/mono/mono-2.0/lib/mono/2.0-api/Mono.Cairo.dll
+   /windows/mono/mono-2.0/lib/mono/2.0-api/Mono.Data.Sqlite.dll
+   /windows/mono/mono-2.0/lib/mono/2.0-api/Mono.WebBrowser.dll
+   /windows/mono/mono-2.0/lib/mono/2.0-api/Mono.Simd.dll
+   /windows/mono/mono-2.0/lib/mono/2.0-api/Mono.C5.dll
+   /windows/mono/mono-2.0/lib/mono/2.0-api/Mono.CompilerServices.SymbolWriter.dll
+   /windows/mono/mono-2.0/lib/mono/2.0-api/Mono.Messaging.RabbitMQ.dll
+   /windows/mono/mono-2.0/lib/mono/2.0-api/Mono.Options.dll
+   /windows/mono/mono-2.0/lib/mono/2.0-api/Mono.Security.dll
+   /windows/mono/mono-2.0/lib/mono/2.0-api/Mono.Tasklets.dll
+   /windows/mono/mono-2.0/lib/mono/2.0-api/Mono.CodeContracts.dll
+   /windows/mono/mono-2.0/lib/mono/2.0-api/Mono.CSharp.dll
+   /windows/mono/mono-2.0/lib/mono/2.0-api/Mono.Posix.dll
+   /windows/mono/mono-2.0/lib/mono/2.0-api/Mono.Http.dll
+   /windows/mono/mono-2.0/lib/mono/2.0-api/Mono.Messaging.dll
+   /windows/mono/mono-2.0/lib/mono/4.7-api/Mono.Security.Win32.dll
+   /windows/mono/mono-2.0/lib/mono/4.7-api/Mono.Debugger.Soft.dll
+   /windows/mono/mono-2.0/lib/mono/4.7-api/Mono.Management.dll
+   /windows/mono/mono-2.0/lib/mono/4.7-api/Mono.Data.Tds.dll
+   /windows/mono/mono-2.0/lib/mono/4.7-api/Mono.Parallel.dll
+   /windows/mono/mono-2.0/lib/mono/4.7-api/Mono.Cairo.dll
+   /windows/mono/mono-2.0/lib/mono/4.7-api/Mono.Data.Sqlite.dll
+   /windows/mono/mono-2.0/lib/mono/4.7-api/Mono.WebBrowser.dll
+   /windows/mono/mono-2.0/lib/mono/4.7-api/Mono.Simd.dll
+   /windows/mono/mono-2.0/lib/mono/4.7-api/Mono.C5.dll
+   /windows/mono/mono-2.0/lib/mono/4.7-api/Mono.CompilerServices.SymbolWriter.dll
+   /windows/mono/mono-2.0/lib/mono/4.7-api/Mono.Messaging.RabbitMQ.dll
+   /windows/mono/mono-2.0/lib/mono/4.7-api/Mono.Options.dll
+   /windows/mono/mono-2.0/lib/mono/4.7-api/Mono.Security.dll
+   /windows/mono/mono-2.0/lib/mono/4.7-api/Mono.Tasklets.dll
+   /windows/mono/mono-2.0/lib/mono/4.7-api/Mono.CodeContracts.dll
+   /windows/mono/mono-2.0/lib/mono/4.7-api/Mono.CSharp.dll
+   /windows/mono/mono-2.0/lib/mono/4.7-api/Mono.Posix.dll
+   /windows/mono/mono-2.0/lib/mono/4.7-api/Mono.Http.dll
+   /windows/mono/mono-2.0/lib/mono/4.7-api/Mono.Messaging.dll
+   /windows/mono/mono-2.0/lib/mono/4.0-api/Mono.Security.Win32.dll
+   /windows/mono/mono-2.0/lib/mono/4.0-api/Mono.Debugger.Soft.dll
+   /windows/mono/mono-2.0/lib/mono/4.0-api/Mono.Management.dll
+   /windows/mono/mono-2.0/lib/mono/4.0-api/Mono.Data.Tds.dll
+   /windows/mono/mono-2.0/lib/mono/4.0-api/Mono.Parallel.dll
+   /windows/mono/mono-2.0/lib/mono/4.0-api/Mono.Cairo.dll
+   /windows/mono/mono-2.0/lib/mono/4.0-api/Mono.Data.Sqlite.dll
+   /windows/mono/mono-2.0/lib/mono/4.0-api/Mono.WebBrowser.dll
+   /windows/mono/mono-2.0/lib/mono/4.0-api/Mono.Simd.dll
+   /windows/mono/mono-2.0/lib/mono/4.0-api/Mono.C5.dll
+   /windows/mono/mono-2.0/lib/mono/4.0-api/Mono.CompilerServices.SymbolWriter.dll
+   /windows/mono/mono-2.0/lib/mono/4.0-api/Mono.Messaging.RabbitMQ.dll
+   /windows/mono/mono-2.0/lib/mono/4.0-api/Mono.Options.dll
+   /windows/mono/mono-2.0/lib/mono/4.0-api/Mono.Security.dll
+   /windows/mono/mono-2.0/lib/mono/4.0-api/Mono.Tasklets.dll
+   /windows/mono/mono-2.0/lib/mono/4.0-api/Mono.CodeContracts.dll
+   /windows/mono/mono-2.0/lib/mono/4.0-api/Mono.CSharp.dll
+   /windows/mono/mono-2.0/lib/mono/4.0-api/Mono.Posix.dll
+   /windows/mono/mono-2.0/lib/mono/4.0-api/Mono.Http.dll
+   /windows/mono/mono-2.0/lib/mono/4.0-api/Mono.Messaging.dll
+   /windows/mono/mono-2.0/lib/mono/4.5/mono-api-html.exe
+   /windows/mono/mono-2.0/lib/mono/4.5/Mono.Security.Win32.dll
+   /windows/mono/mono-2.0/lib/mono/4.5/Mono.Debugger.Soft.dll
+   /windows/mono/mono-2.0/lib/mono/4.5/Mono.Management.dll
+   /windows/mono/mono-2.0/lib/mono/4.5/Mono.Data.Tds.dll
+   /windows/mono/mono-2.0/lib/mono/4.5/Mono.Parallel.dll
+   /windows/mono/mono-2.0/lib/mono/4.5/Mono.Cairo.dll
+   /windows/mono/mono-2.0/lib/mono/4.5/Mono.Data.Sqlite.dll
+   /windows/mono/mono-2.0/lib/mono/4.5/Mono.WebBrowser.dll
+   /windows/mono/mono-2.0/lib/mono/4.5/monolinker.exe
+   /windows/mono/mono-2.0/lib/mono/4.5/Mono.Simd.dll
+   /windows/mono/mono-2.0/lib/mono/4.5/mono-shlib-cop.exe.config
+   /windows/mono/mono-2.0/lib/mono/4.5/monop.exe
+   /windows/mono/mono-2.0/lib/mono/4.5/mono-api-diff.exe
+   /windows/mono/mono-2.0/lib/mono/4.5/mono-symbolicate.exe
+   /windows/mono/mono-2.0/lib/mono/4.5/Mono.C5.dll
+   /windows/mono/mono-2.0/lib/mono/4.5/Mono.CompilerServices.SymbolWriter.dll
+   /windows/mono/mono-2.0/lib/mono/4.5/Mono.Messaging.RabbitMQ.dll
+   /windows/mono/mono-2.0/lib/mono/4.5/Mono.Options.dll
+   /windows/mono/mono-2.0/lib/mono/4.5/Mono.Security.dll
+   /windows/mono/mono-2.0/lib/mono/4.5/Mono.Tasklets.dll
+   /windows/mono/mono-2.0/lib/mono/4.5/Mono.CodeContracts.dll
+   /windows/mono/mono-2.0/lib/mono/4.5/Mono.CSharp.dll
+   /windows/mono/mono-2.0/lib/mono/4.5/mono-api-info.exe
+   /windows/mono/mono-2.0/lib/mono/4.5/Mono.Posix.dll
+   /windows/mono/mono-2.0/lib/mono/4.5/Mono.Http.dll
+   /windows/mono/mono-2.0/lib/mono/4.5/mono-shlib-cop.exe
+   /windows/mono/mono-2.0/lib/mono/4.5/Mono.Messaging.dll
+   /windows/mono/mono-2.0/lib/mono/4.5/mono-cil-strip.exe
+   /windows/mono/mono-2.0/lib/mono/4.5.1-api/Mono.Security.Win32.dll
+   /windows/mono/mono-2.0/lib/mono/4.5.1-api/Mono.Debugger.Soft.dll
+   /windows/mono/mono-2.0/lib/mono/4.5.1-api/Mono.Management.dll
+   /windows/mono/mono-2.0/lib/mono/4.5.1-api/Mono.Data.Tds.dll
+   /windows/mono/mono-2.0/lib/mono/4.5.1-api/Mono.Parallel.dll
+   /windows/mono/mono-2.0/lib/mono/4.5.1-api/Mono.Cairo.dll
+   /windows/mono/mono-2.0/lib/mono/4.5.1-api/Mono.Data.Sqlite.dll
+   /windows/mono/mono-2.0/lib/mono/4.5.1-api/Mono.WebBrowser.dll
+   /windows/mono/mono-2.0/lib/mono/4.5.1-api/Mono.Simd.dll
+   /windows/mono/mono-2.0/lib/mono/4.5.1-api/Mono.C5.dll
+   /windows/mono/mono-2.0/lib/mono/4.5.1-api/Mono.CompilerServices.SymbolWriter.dll
+   /windows/mono/mono-2.0/lib/mono/4.5.1-api/Mono.Messaging.RabbitMQ.dll
+   /windows/mono/mono-2.0/lib/mono/4.5.1-api/Mono.Options.dll
+   /windows/mono/mono-2.0/lib/mono/4.5.1-api/Mono.Security.dll
+   /windows/mono/mono-2.0/lib/mono/4.5.1-api/Mono.Tasklets.dll
+   /windows/mono/mono-2.0/lib/mono/4.5.1-api/Mono.CodeContracts.dll
+   /windows/mono/mono-2.0/lib/mono/4.5.1-api/Mono.CSharp.dll
+   /windows/mono/mono-2.0/lib/mono/4.5.1-api/Mono.Posix.dll
+   /windows/mono/mono-2.0/lib/mono/4.5.1-api/Mono.Http.dll
+   /windows/mono/mono-2.0/lib/mono/4.5.1-api/Mono.Messaging.dll
+   /windows/mono/mono-2.0/lib/mono/mono-configuration-crypto
+   /windows/mono/mono-2.0/lib/mono/mono-configuration-crypto/4.5/Mono.Configuration.Crypto.dll
+   /windows/mono/mono-2.0/lib/mono/mono-configuration-crypto/4.5/mono-configuration-crypto.exe
+   /windows/mono/mono-2.0/lib/mono/4.7.2-api/Mono.Security.Win32.dll
+   /windows/mono/mono-2.0/lib/mono/4.7.2-api/Mono.Debugger.Soft.dll
+   /windows/mono/mono-2.0/lib/mono/4.7.2-api/Mono.Management.dll
+   /windows/mono/mono-2.0/lib/mono/4.7.2-api/Mono.Data.Tds.dll
+   /windows/mono/mono-2.0/lib/mono/4.7.2-api/Mono.Parallel.dll
+   /windows/mono/mono-2.0/lib/mono/4.7.2-api/Mono.Cairo.dll
+   /windows/mono/mono-2.0/lib/mono/4.7.2-api/Mono.Data.Sqlite.dll
+   /windows/mono/mono-2.0/lib/mono/4.7.2-api/Mono.WebBrowser.dll
+   /windows/mono/mono-2.0/lib/mono/4.7.2-api/Mono.Simd.dll
+   /windows/mono/mono-2.0/lib/mono/4.7.2-api/Mono.C5.dll
+   /windows/mono/mono-2.0/lib/mono/4.7.2-api/Mono.CompilerServices.SymbolWriter.dll
+   /windows/mono/mono-2.0/lib/mono/4.7.2-api/Mono.Messaging.RabbitMQ.dll
+   /windows/mono/mono-2.0/lib/mono/4.7.2-api/Mono.Options.dll
+   /windows/mono/mono-2.0/lib/mono/4.7.2-api/Mono.Security.dll
+   /windows/mono/mono-2.0/lib/mono/4.7.2-api/Mono.Tasklets.dll
+   /windows/mono/mono-2.0/lib/mono/4.7.2-api/Mono.CodeContracts.dll
+   /windows/mono/mono-2.0/lib/mono/4.7.2-api/Mono.CSharp.dll
+   /windows/mono/mono-2.0/lib/mono/4.7.2-api/Mono.Posix.dll
+   /windows/mono/mono-2.0/lib/mono/4.7.2-api/Mono.Http.dll
+   /windows/mono/mono-2.0/lib/mono/4.7.2-api/Mono.Messaging.dll
+   /windows/mono/mono-2.0/lib/mono/4.7.1-api/Mono.Security.Win32.dll
+   /windows/mono/mono-2.0/lib/mono/4.7.1-api/Mono.Debugger.Soft.dll
+   /windows/mono/mono-2.0/lib/mono/4.7.1-api/Mono.Management.dll
+   /windows/mono/mono-2.0/lib/mono/4.7.1-api/Mono.Data.Tds.dll
+   /windows/mono/mono-2.0/lib/mono/4.7.1-api/Mono.Parallel.dll
+   /windows/mono/mono-2.0/lib/mono/4.7.1-api/Mono.Cairo.dll
+   /windows/mono/mono-2.0/lib/mono/4.7.1-api/Mono.Data.Sqlite.dll
+   /windows/mono/mono-2.0/lib/mono/4.7.1-api/Mono.WebBrowser.dll
+   /windows/mono/mono-2.0/lib/mono/4.7.1-api/Mono.Simd.dll
+   /windows/mono/mono-2.0/lib/mono/4.7.1-api/Mono.C5.dll
+   /windows/mono/mono-2.0/lib/mono/4.7.1-api/Mono.CompilerServices.SymbolWriter.dll
+   /windows/mono/mono-2.0/lib/mono/4.7.1-api/Mono.Messaging.RabbitMQ.dll
+   /windows/mono/mono-2.0/lib/mono/4.7.1-api/Mono.Options.dll
+   /windows/mono/mono-2.0/lib/mono/4.7.1-api/Mono.Security.dll
+   /windows/mono/mono-2.0/lib/mono/4.7.1-api/Mono.Tasklets.dll
+   /windows/mono/mono-2.0/lib/mono/4.7.1-api/Mono.CodeContracts.dll
+   /windows/mono/mono-2.0/lib/mono/4.7.1-api/Mono.CSharp.dll
+   /windows/mono/mono-2.0/lib/mono/4.7.1-api/Mono.Posix.dll
+   /windows/mono/mono-2.0/lib/mono/4.7.1-api/Mono.Http.dll
+   /windows/mono/mono-2.0/lib/mono/4.7.1-api/Mono.Messaging.dll
+   /windows/mono/mono-2.0/lib/mono/lldb/mono.py
+   /windows/mono/mono-2.0/lib/mono/4.5-api/Mono.Security.Win32.dll
+   /windows/mono/mono-2.0/lib/mono/4.5-api/Mono.Debugger.Soft.dll
+   /windows/mono/mono-2.0/lib/mono/4.5-api/Mono.Management.dll
+   /windows/mono/mono-2.0/lib/mono/4.5-api/Mono.Data.Tds.dll
+   /windows/mono/mono-2.0/lib/mono/4.5-api/Mono.Parallel.dll
+   /windows/mono/mono-2.0/lib/mono/4.5-api/Mono.Cairo.dll
+   /windows/mono/mono-2.0/lib/mono/4.5-api/Mono.Data.Sqlite.dll
+   /windows/mono/mono-2.0/lib/mono/4.5-api/Mono.WebBrowser.dll
+   /windows/mono/mono-2.0/lib/mono/4.5-api/Mono.Simd.dll
+   /windows/mono/mono-2.0/lib/mono/4.5-api/Mono.C5.dll
+   /windows/mono/mono-2.0/lib/mono/4.5-api/Mono.CompilerServices.SymbolWriter.dll
+   /windows/mono/mono-2.0/lib/mono/4.5-api/Mono.Messaging.RabbitMQ.dll
+   /windows/mono/mono-2.0/lib/mono/4.5-api/Mono.Options.dll
+   /windows/mono/mono-2.0/lib/mono/4.5-api/Mono.Security.dll
+   /windows/mono/mono-2.0/lib/mono/4.5-api/Mono.Tasklets.dll
+   /windows/mono/mono-2.0/lib/mono/4.5-api/Mono.CodeContracts.dll
+   /windows/mono/mono-2.0/lib/mono/4.5-api/Mono.CSharp.dll
+   /windows/mono/mono-2.0/lib/mono/4.5-api/Mono.Posix.dll
+   /windows/mono/mono-2.0/lib/mono/4.5-api/Mono.Http.dll
+   /windows/mono/mono-2.0/lib/mono/4.5-api/Mono.Messaging.dll
+   /windows/mono/mono-2.0/lib/mono/4.6.1-api/Mono.Security.Win32.dll
+   /windows/mono/mono-2.0/lib/mono/4.6.1-api/Mono.Debugger.Soft.dll
+   /windows/mono/mono-2.0/lib/mono/4.6.1-api/Mono.Management.dll
+   /windows/mono/mono-2.0/lib/mono/4.6.1-api/Mono.Data.Tds.dll
+   /windows/mono/mono-2.0/lib/mono/4.6.1-api/Mono.Parallel.dll
+   /windows/mono/mono-2.0/lib/mono/4.6.1-api/Mono.Cairo.dll
+   /windows/mono/mono-2.0/lib/mono/4.6.1-api/Mono.Data.Sqlite.dll
+   /windows/mono/mono-2.0/lib/mono/4.6.1-api/Mono.WebBrowser.dll
+   /windows/mono/mono-2.0/lib/mono/4.6.1-api/Mono.Simd.dll
+   /windows/mono/mono-2.0/lib/mono/4.6.1-api/Mono.C5.dll
+   /windows/mono/mono-2.0/lib/mono/4.6.1-api/Mono.CompilerServices.SymbolWriter.dll
+   /windows/mono/mono-2.0/lib/mono/4.6.1-api/Mono.Messaging.RabbitMQ.dll
+   /windows/mono/mono-2.0/lib/mono/4.6.1-api/Mono.Options.dll
+   /windows/mono/mono-2.0/lib/mono/4.6.1-api/Mono.Security.dll
+   /windows/mono/mono-2.0/lib/mono/4.6.1-api/Mono.Tasklets.dll
+   /windows/mono/mono-2.0/lib/mono/4.6.1-api/Mono.CodeContracts.dll
+   /windows/mono/mono-2.0/lib/mono/4.6.1-api/Mono.CSharp.dll
+   /windows/mono/mono-2.0/lib/mono/4.6.1-api/Mono.Posix.dll
+   /windows/mono/mono-2.0/lib/mono/4.6.1-api/Mono.Http.dll
+   /windows/mono/mono-2.0/lib/mono/4.6.1-api/Mono.Messaging.dll
+   /windows/mono/mono-2.0/lib/mono/4.6.2-api/Mono.Security.Win32.dll
+   /windows/mono/mono-2.0/lib/mono/4.6.2-api/Mono.Debugger.Soft.dll
+   /windows/mono/mono-2.0/lib/mono/4.6.2-api/Mono.Management.dll
+   /windows/mono/mono-2.0/lib/mono/4.6.2-api/Mono.Data.Tds.dll
+   /windows/mono/mono-2.0/lib/mono/4.6.2-api/Mono.Parallel.dll
+   /windows/mono/mono-2.0/lib/mono/4.6.2-api/Mono.Cairo.dll
+   /windows/mono/mono-2.0/lib/mono/4.6.2-api/Mono.Data.Sqlite.dll
+   /windows/mono/mono-2.0/lib/mono/4.6.2-api/Mono.WebBrowser.dll
+   /windows/mono/mono-2.0/lib/mono/4.6.2-api/Mono.Simd.dll
+   /windows/mono/mono-2.0/lib/mono/4.6.2-api/Mono.C5.dll
+   /windows/mono/mono-2.0/lib/mono/4.6.2-api/Mono.CompilerServices.SymbolWriter.dll
+   /windows/mono/mono-2.0/lib/mono/4.6.2-api/Mono.Messaging.RabbitMQ.dll
+   /windows/mono/mono-2.0/lib/mono/4.6.2-api/Mono.Options.dll
+   /windows/mono/mono-2.0/lib/mono/4.6.2-api/Mono.Security.dll
+   /windows/mono/mono-2.0/lib/mono/4.6.2-api/Mono.Tasklets.dll
+   /windows/mono/mono-2.0/lib/mono/4.6.2-api/Mono.CodeContracts.dll
+   /windows/mono/mono-2.0/lib/mono/4.6.2-api/Mono.CSharp.dll
+   /windows/mono/mono-2.0/lib/mono/4.6.2-api/Mono.Posix.dll
+   /windows/mono/mono-2.0/lib/mono/4.6.2-api/Mono.Http.dll
+   /windows/mono/mono-2.0/lib/mono/4.6.2-api/Mono.Messaging.dll
+   /windows/mono/mono-2.0/lib/mono/gac/WineMono.I18N.West
+   /windows/mono/mono-2.0/lib/mono/gac/Mono.Cecil
+   /windows/mono/mono-2.0/lib/mono/gac/WineMono.PEAPI
+   /windows/mono/mono-2.0/lib/mono/gac/WineMono.I18N
+   /windows/mono/mono-2.0/lib/mono/gac/WineMono.Security
+   /windows/mono/mono-2.0/lib/mono/gac/WineMono.I18N.Rare
+   /windows/mono/mono-2.0/lib/mono/gac/WineMono.FNA.NetStub
+   /windows/mono/mono-2.0/lib/mono/gac/WineMono.CompilerServices.SymbolWriter
+   /windows/mono/mono-2.0/lib/mono/gac/WineMono.I18N.Other
+   /windows/mono/mono-2.0/lib/mono/gac/WineMono.I18N.MidEast
+   /windows/mono/mono-2.0/lib/mono/gac/WineMono.Posix
+   /windows/mono/mono-2.0/lib/mono/gac/WineMono.Messaging
+   /windows/mono/mono-2.0/lib/mono/gac/WineMono.XBuild.Tasks
+   /windows/mono/mono-2.0/lib/mono/gac/WineMono.Messaging.RabbitMQ
+   /windows/mono/mono-2.0/lib/mono/gac/WineMono.FNA
+   /windows/mono/mono-2.0/lib/mono/gac/WineMono.I18N.CJK
+   /windows/mono/mono-2.0/lib/mono/gac/WineMono.Novell.Directory.Ldap
+   /windows/mono/mono-2.0/lib/mono/gac/WineMono.RabbitMQ.Client
+   /windows/mono/mono-2.0/lib/x86/MonoPosixHelper.dll
+   /windows/mono/mono-2.0/lib/x86/libmono-btls-shared.dll
+   /windows/mono/mono-2.0/lib/x86/monodx.dll
+   /windows/mono/mono-2.0/lib/x86_64/MonoPosixHelper.dll
+   /windows/mono/mono-2.0/lib/x86_64/libmono-btls-shared.dll
+   /windows/mono/mono-2.0/lib/x86_64/monodx.dll
+   /windows/mono/mono-2.0/etc/mono
+   /windows/syswow64/gecko
+   /windows/syswow64/monodebg.vxd
+   mono:  /tmp/tmp.dpeJDSmSsU/prefix/drive_c/windows/mono
+   gecko: /tmp/tmp.dpeJDSmSsU/prefix/drive_c/windows/system32/gecko
+== nothing had to be downloaded
+   both add-ons installed from the local files, with no network reachable
+smoke-runtimes: every check passed
+== gate: zient-wine-runtimes 11.0-zient1 passed
