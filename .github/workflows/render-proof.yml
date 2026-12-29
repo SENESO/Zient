@@ -46,13 +46,17 @@ jobs:
         run: |
           set -eu
           exec > >(tee -a "$GITHUB_WORKSPACE/ci.log") 2>&1
-          cd "$GITHUB_WORKSPACE"
-          git config user.name  "zient-ci"
-          git config user.email "ci@zient.invalid"
-          git checkout -q -b ci-render
-          [ -f render.log ] || echo "(no render.log: the run stopped before that step)" > render.log
-          git add -A render.log ci.log 2>/dev/null || true
-          git commit -q --allow-empty -m "render-proof: run ${{ github.run_number }} (${{ job.status }})"
-          git push -q --force "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" "HEAD:ci-render"
-          git ls-remote --exit-code --heads "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" ci-render \
-            || { echo "::error title=render::the push reported success and ci-render is not on the remote"; exit 1; }
+          stage=$(mktemp -d)
+          cp "$GITHUB_WORKSPACE/render.log" "$stage"/ 2>/dev/null \
+            || echo "(no render.log: the run stopped before that step)" > "$stage/render.log"
+          cp "$GITHUB_WORKSPACE/ci.log" "$stage"/ 2>/dev/null || true
+          bash "$GITHUB_WORKSPACE/zient/ci/record.sh" \
+            --branch ci-render \
+            --staging "$stage" \
+            --repo-url "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" \
+            --run-id "${{ github.run_id }}" \
+            --run-number "${{ github.run_number }}" \
+            --commit "${{ github.sha }}" \
+            --status "${{ job.status }}"
+          # One directory per run, so a later run cannot erase this one's log,
+          # and latest.txt names the run the branch is pointing at.

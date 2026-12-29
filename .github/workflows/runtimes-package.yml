@@ -90,29 +90,31 @@ jobs:
         run: |
           set -eu
           exec > >(tee -a "$GITHUB_WORKSPACE/ci.log") 2>&1
-          cd "$GITHUB_WORKSPACE"
-          git config user.name  "zient-ci"
-          git config user.email "ci@zient.invalid"
-          git checkout -q -b ci-runtimes
+          stage=$(mktemp -d)
           for f in ci.log package.log smoke.log; do
-            [ -f "$f" ] || echo "(no $f: the run stopped before that step)" > "$f"
+            cp "$GITHUB_WORKSPACE/$f" "$stage"/ 2>/dev/null \
+              || echo "(no $f: the run stopped before that step)" > "$stage/$f"
           done
           # What was built, by name and hash. The .deb itself stays out of the
           # branch: it is 132 MB, and `git add -A` over a tree holding it and the
           # 139 MB of MSIs is what made this step fail on the first run.
-          : > runtimes-debs.txt
+          : > "$stage/runtimes-debs.txt"
           for deb in work/out/*.deb; do
             [ -f "$deb" ] || continue
-            sha256sum "$deb" >> runtimes-debs.txt
+            sha256sum "$deb" >> "$stage/runtimes-debs.txt"
           done
-          if [ ! -s runtimes-debs.txt ]; then echo "(no .deb was built)" > runtimes-debs.txt; fi
-          cat runtimes-debs.txt
-          git add ci.log package.log smoke.log runtimes-debs.txt
-          git commit -q --allow-empty -m "runtimes-package: run ${{ github.run_number }} (${{ job.status }})"
-          git push -q --force "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" "HEAD:ci-runtimes"
-          git ls-remote --exit-code --heads "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" ci-runtimes \
-            || { echo "::error title=runtimes::the push reported success and ci-runtimes is not on the remote"; exit 1; }
-
+          if [ ! -s "$stage/runtimes-debs.txt" ]; then echo "(no .deb was built)" > "$stage/runtimes-debs.txt"; fi
+          cat "$stage/runtimes-debs.txt"
+          bash "$GITHUB_WORKSPACE/zient/ci/record.sh" \
+            --branch ci-runtimes \
+            --staging "$stage" \
+            --repo-url "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" \
+            --run-id "${{ github.run_id }}" \
+            --run-number "${{ github.run_number }}" \
+            --commit "${{ github.sha }}" \
+            --status "${{ job.status }}"
+          # One directory per run: a green run's log stays readable after the
+          # next run has pushed its own.
       - name: hand the package to the repository
         if: success()
         uses: actions/upload-artifact@v4
