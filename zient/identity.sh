@@ -348,13 +348,34 @@ say "zient-watch: greetd config files: $(ls -l /etc/greetd 2>&1 | tr '\n' '|')"
       # from libseat is what a process outside that session's scope looks like, so
       # the cgroup of the greeter, of greetd, and the session's own scope are
       # printed here.
-      greeter_pid=$(pgrep -n -u cosmic-greeter cosmic-comp 2>/dev/null)
-      greetd_pid=$(systemctl show greetd -p MainPID --value 2>/dev/null)
+      # Run 126: pgrep by name found nothing, and the unit is not called greetd.
+      # The greeter's processes are found by owner now, and the unit name is
+      # printed rather than assumed.
+      greeter_pid=$(for p in /proc/[0-9]*; do [ "$(stat -c %U "$p" 2>/dev/null)" = cosmic-greeter ] && echo "${p#/proc/}"; done | head -n 1)
+      greetd_pid=$(systemctl show -p MainPID --value "$(systemctl list-units --type=service --no-legend 2>/dev/null | awk '/greetd/{print $1; exit}')" 2>/dev/null)
       printf 'zient-watch: t+%ss cgroups: greeter=%s cgroup=%s greetd=%s cgroup=%s\n' "$i" \
         "${greeter_pid:-none}" "$(cat "/proc/${greeter_pid:-0}/cgroup" 2>/dev/null | tr '\n' '|')" \
         "${greetd_pid:-none}" "$(cat "/proc/${greetd_pid:-0}/cgroup" 2>/dev/null | tr '\n' '|')" >> "$port"
       printf 'zient-watch: t+%ss session scope: %s\n' "$i" \
         "$(systemctl status "session-${greeter_session}.scope" --no-pager -n 0 2>&1 | head -n 4 | tr '\n' '|')" >> "$port"
+      # Run 126 found a session with no scope. loginctl's own view of it - scope,
+      # cgroup, leader - is what says whether the session was registered without
+      # one, and greetd's real unit name is printed with it.
+      printf 'zient-watch: t+%ss session status: %s\n' "$i" \
+        "$(loginctl session-status "$greeter_session" 2>&1 | tr '\n' '|' | cut -c1-600)" >> "$port"
+      printf 'zient-watch: t+%ss session fields: %s\n' "$i" \
+        "$(loginctl show-session "$greeter_session" 2>&1 | tr '\n' ' ')" >> "$port"
+      # Run 126: no scope for the session libseat is told to use. pam_systemd is
+      # what creates session-N.scope, so greetd's own PAM file is printed in full
+      # and the module is looked for in it rather than assumed.
+      printf 'zient-watch: t+%ss pam greetd: %s\n' "$i" \
+        "$(tr '\n' '|' < /etc/pam.d/greetd 2>&1)" >> "$port"
+      printf 'zient-watch: t+%ss pam systemd: %s\n' "$i" \
+        "$(grep -l pam_systemd /etc/pam.d/greetd /etc/pam.d/common-session 2>/dev/null | tr '\n' ' '; grep -c pam_systemd /etc/pam.d/common-session 2>/dev/null | sed 's/^/common-session matches: /')" >> "$port"
+      printf 'zient-watch: t+%ss uid984 cgroups: %s\n' "$i" \
+        "$(for p in /proc/[0-9]*; do [ "$(stat -c %U "$p" 2>/dev/null)" = cosmic-greeter ] || continue; printf '%s=%s ' "${p#/proc/}" "$(cat "$p/cgroup" 2>/dev/null | tr '\n' ',' )"; done)" >> "$port"
+      printf 'zient-watch: t+%ss greetd units: %s\n' "$i" \
+        "$(systemctl list-units --type=service --no-legend 2>/dev/null | awk '/greet/{print $1}' | tr '\n' ' ')" >> "$port"
       # The question is what the greeter user can open, so these are asked as
       # the greeter user, not from this root shell.
       printf 'zient-watch: t+%ss as greeter: %s\n' "$i" \
