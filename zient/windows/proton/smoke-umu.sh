@@ -57,3 +57,8 @@ echo "   ${out%%$'\n'*}"
 [ -n "$out" ] || fail "umu-run produced nothing for --help"
 
 echo "smoke-umu: every check passed"
+
+# This line is a deliberate trigger, not litter: apt-repo can only publish from a
+# successful package run, its half-hourly cron produced no runs at all in this
+# repository (zero runs of event=schedule), and this workflow is the cheapest
+# package run we have. Touching it is how a publish is requested on purpose.
