@@ -1,0 +1,54 @@
+== the tools this needs, and the Wine a user would install
+
+Running kernel seems to be up-to-date.
+
+Restarting services...
+ systemctl restart packagekit.service php8.3-fpm.service
+
+No containers need to be restarted.
+
+No user sessions are running outdated binaries.
+
+No VM guests are running outdated hypervisor (qemu) binaries on this host.
+   key: from the checkout
+
+Running kernel seems to be up-to-date.
+
+No services need to be restarted.
+
+No containers need to be restarted.
+
+No user sessions are running outdated binaries.
+
+No VM guests are running outdated hypervisor (qemu) binaries on this host.
+   zient-wine 11.0-zient3
+   python3 is Python 3.12.3
+== build the probe
+   /tmp/dxprobe.exe: PE32+ executable (console) x86-64, for MS Windows, 19 sections
+== result one: a Direct3D frame on this machine's own GL
+   (whatever GL the runner has; not the no-GPU claim)
+   | wine: created the configuration directory '/tmp/prefix'
+   | libEGL warning: DRI3 error: Could not get DRI3 device
+   | libEGL warning: Ensure your X server supports DRI3 to get accelerated rendering
+   | adapter: NVIDIA GeForce GTX 470
+   | vendor: 0x10de device: 0x06cd
+   | pixel: 0x3366cc
+   | dxprobe: drew 0x3366cc and read it back
+   | X connection to :99 broken (explicit kill or server shutdown).
+   | X connection to :99 broken (explicit kill or server shutdown).
+   | X connection to :99 broken (explicit kill or server shutdown).
+   direct3d adapter: NVIDIA GeForce GTX 470
+   OpenGL vendor string: Mesa
+   OpenGL renderer string: llvmpipe (LLVM 20.1.2, 256 bits)
+   label: hardware-or-unknown GL; proves the Direct3D path, not the no-GPU path
+== result two: the same frame with Mesa's software renderer forced
+   | adapter: NVIDIA GeForce GTX 470
+   | vendor: 0x10de device: 0x06cd
+   | pixel: 0x3366cc
+   | dxprobe: drew 0x3366cc and read it back
+   | X connection to :100 broken (explicit kill or server shutdown).
+   direct3d adapter: NVIDIA GeForce GTX 470
+   OpenGL vendor string: Mesa
+   OpenGL renderer string: llvmpipe (LLVM 20.1.2, 256 bits)
+   renderer: llvmpipe (LLVM 20.1.2, 256 bits) - a software path, as this test claims
+render-proof: a Direct3D frame was drawn and read back on a software renderer
