@@ -52,7 +52,13 @@ DISTRO_PKGS=\
 	systemd \
 	cosmic-term \
 	linux-system76 \
-	pop-desktop
+	pop-desktop \
+	zient-wine
+
+# zient-wine comes from Zient's own repository, which this image now carries and
+# acquires from (ZIENT_PKGS_URI below). It is in DISTRO_PKGS rather than left
+# optional because the image ships the Windows layer: without it a .exe on the
+# desktop is an unknown file.
 
 # Packages to install after (to avoid dependency issues)
 POST_DISTRO_PKGS=system76-io-dkms

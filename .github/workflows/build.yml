@@ -477,6 +477,25 @@ jobs:
               echo "-- $package"
               sudo chroot /mnt/merged /bin/bash -c "apt-cache policy $package" 2>&1 | head -6 || true
             done
+            # The package list saying zient-wine is not the proof: the files are.
+            # Each of these is printed with what it found, and a missing one says
+            # MISSING rather than passing quietly.
+            echo "## the Windows layer, on the image"
+            for path in /opt/zient/wine/11.0/bin/wine /usr/bin/zient-wine-run \
+                        /usr/share/applications/zient-wine-run.desktop \
+                        /usr/share/mime/packages/zient-windows.xml; do
+              if [ -e "/mnt/merged$path" ]; then
+                ls -l "/mnt/merged$path" | sed 's|/mnt/merged||'
+              else
+                echo "MISSING: $path"
+              fi
+            done
+            sudo chroot /mnt/merged /bin/bash -c 'dpkg -l zient-wine 2>&1 | tail -n 2; apt-cache policy zient-wine 2>&1 | head -6' || true
+            if [ -x /mnt/merged/opt/zient/wine/11.0/bin/wine ] && [ -x /mnt/merged/usr/bin/zient-wine-run ]; then
+              echo "verdict: the image carries the Windows layer, with wine and the launcher executable"
+            else
+              echo "verdict: the Windows layer is NOT on the image - see the MISSING lines above"
+            fi
             echo "## the volume label and file name the medium carries"
             find build -name '*.iso' -printf '%f %s bytes\n' 2>/dev/null | head -3
             isoinfo -d -i "$iso" 2>/dev/null | grep -i 'volume id' || true
