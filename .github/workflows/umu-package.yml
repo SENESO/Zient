@@ -11,10 +11,19 @@
 # Wine build takes twenty-five minutes and this takes one, and the two would
 # otherwise share a failure.
 #
-# What it proves:
-#   the download is the file the pin describes, by sha256
-#   the package installs on this base and leaves a working umu-run behind
-#   umu-run is the version in the pin, not merely something called umu-run
+# What it proves, and what it cannot:
+#   both downloads are the files the pins describe, by sha256
+#   each build carries the Python ABI its suite has, so the pin is coherent
+#   the noble twin installs on this runner and umu-run reports the pinned
+#     version - a real execution of real pinned bytes
+#   the resolute build, which is the one Zient ships, is verified by hash and by
+#     its ABI tag only: this runner has python 3.12 and that build needs 3.14,
+#     so its execution is proved on Zient, not here. The run says which is
+#     which rather than letting a pass cover both.
+#
+# Nothing here is handed to the apt repository: its gate installs the package on
+# a 24.04 runner, which the resolute build cannot run. Publishing it becomes
+# possible the day that gate can run inside a resolute environment.
 name: umu-package
 
 on:
@@ -63,33 +72,54 @@ jobs:
           print(f"  sha512 {need('proton_sha512')[:32]}...")
           PY
 
-      - name: take the pinned download and check it
+      - name: take both pinned downloads and check them
         run: |
           set -eu
           exec > >(tee -a "$GITHUB_WORKSPACE/ci.log") 2>&1
-          # The step above checks the keys it prints; this one reads the two it
-          # downloads with, through the same checker, so a wrong name fails here
-          # with the key named instead of as a KeyError after the fetch started.
-          url=$(python3 zient/windows/pins.py zient/windows/proton/version.json --get umu_deb_url)
-          want=$(python3 zient/windows/pins.py zient/windows/proton/version.json --get umu_deb_sha256)
-          echo "   umu $(python3 zient/windows/pins.py zient/windows/proton/version.json --get umu_version) from $url"
           mkdir -p work
-          deb="work/$(basename "$url")"
-          curl -fsSL --retry 3 --retry-delay 5 -o "$deb" "$url"
-          got=$(sha256sum "$deb" | cut -d' ' -f1)
-          echo "   got  $got"
-          echo "   want $want"
-          if [ "$got" != "$want" ]; then
-            echo "::error title=umu::the download is not the file we pinned"
-            exit 1
-          fi
-          ls -l "$deb"
+          pins=zient/windows/proton/version.json
+          get() { python3 zient/windows/pins.py "$pins" --get "$1"; }
+
+          take() {
+            suite=$1 url=$2 want=$3 abi=$4
+            deb="work/$(basename "$url")"
+            echo "== $suite"
+            echo "   from $url"
+            curl -fsSL --retry 3 --retry-delay 5 -o "$deb" "$url"
+            got=$(sha256sum "$deb" | cut -d' ' -f1)
+            if [ "$got" != "$want" ]; then
+              echo "::error title=umu::the $suite download is not the file we pinned"
+              exit 1
+            fi
+            echo "   sha256 ok, $(stat -c %s "$deb") bytes"
+            # A build is pinned to its suite's Python ABI: the compiled
+            # extensions inside are tagged cpython-3xx, and that tag is what
+            # decides which machines can run it. Check the tag, not the suite name.
+            tags=$(dpkg-deb -c "$deb" | grep -o 'cpython-3[0-9]*' | sort -u | tr '\n' ' ')
+            echo "   built for $tags"
+            case " $tags " in
+              *" $abi "*) ;;
+              *) echo "::error title=umu::the $suite build carries $tags, not $abi"; exit 1 ;;
+            esac
+          }
+
+          take "$(get umu_suite)" "$(get umu_deb_url)" "$(get umu_deb_sha256)" "cpython-$(get umu_python | tr -d .)"
+          take "$(get umu_ci_suite)" "$(get umu_ci_url)" "$(get umu_ci_sha256)" "cpython-$(python3 -c 'import sys;print("%d%d" % sys.version_info[:2])')"
+
+          echo "== what will be executed here"
+          echo "   $(get umu_ci_suite): $(basename "$(get umu_ci_url)")"
+          echo "== what is verified by hash and ABI only"
+          echo "   $(get umu_suite): $(basename "$(get umu_deb_url)") - needs python $(get umu_python), this runner has $(python3 -V)"
 
       - name: it installs and it runs
         run: |
           set -eu
           exec > >(tee -a "$GITHUB_WORKSPACE/smoke.log") 2>&1
-          sudo bash zient/apt/gate.sh --deb work/*.deb
+          # The build this runner can execute. The gate installs the file it is
+          # given, so it is given the noble twin and not the shipped build.
+          twin=work/$(basename "$(python3 zient/windows/pins.py zient/windows/proton/version.json --get umu_ci_url)")
+          ls -l "$twin"
+          sudo bash zient/apt/gate.sh --deb "$twin"
 
       - name: record the run
         if: always()
@@ -111,11 +141,3 @@ jobs:
           git push -q --force "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" "HEAD:ci-umu"
           git ls-remote --exit-code --heads "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" ci-umu \
             || { echo "::error title=umu::the push reported success and ci-umu is not on the remote"; exit 1; }
-
-      - name: hand the package to the repository
-        if: success()
-        uses: actions/upload-artifact@v4
-        with:
-          name: umu-launcher
-          path: work/*.deb
-          retention-days: 14

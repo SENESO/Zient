@@ -19,11 +19,31 @@ echo "== umu-run is installed"
 command -v umu-run > /dev/null || fail "no umu-run on PATH"
 
 echo "== it is the version we pinned"
-v=$(umu-run --version 2>&1 | head -1 || true)
-echo "   $v"
+# The whole output, and its exit code. Run 3 of umu-package lost the cause of a
+# failure to a `| head -1`, which turned a Python traceback into one harmless
+# looking line. A test that hides why it failed costs a whole run.
+set +e
+v=$(umu-run --version 2>&1)
+rc=$?
+set -e
+echo "   exit $rc"
+printf '%s\n' "$v" | sed 's/^/   | /'
+if [ "$rc" -ne 0 ]; then
+  case "$v" in
+    *"pyzstd module"*|*"matches the architecture/OS/Python"*)
+      # umu ships compiled extensions tagged for one Python version, and the
+      # .deb is built per suite. A resolute build on a 24.04 machine fails
+      # exactly here, and says so in a paragraph rather than in one line.
+      built_for=$(dpkg -L python3-umu-launcher 2>/dev/null | grep -o 'cpython-3[0-9]*' | head -1 || true)
+      have=$(python3 -c 'import sys; print("cpython-%d%d" % sys.version_info[:2])')
+      fail "umu-run cannot import its compiled extensions: the package is built for ${built_for:-a Python this machine does not name} and this machine's python3 is $have. The build for this suite is a different .deb, not a missing dependency."
+      ;;
+  esac
+  fail "umu-run --version failed with exit $rc; the whole output is above"
+fi
 case "$v" in
   *"$want"*) ;;
-  *) fail "umu-run --version printed '$v', which is not $want" ;;
+  *) fail "umu-run --version does not name $want; the whole output is above" ;;
 esac
 
 echo "== it can see a Proton build and a prefix without one"

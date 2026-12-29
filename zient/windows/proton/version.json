@@ -5,5 +5,10 @@
   "proton_version": "GE-Proton11-20",
   "proton_url": "https://github.com/GloriousEggroll/proton-ge-custom/releases/download/GE-Proton11-20/GE-Proton11-20-x86_64.tar.gz",
   "proton_sha512": "8cc9094e25aebf227393b50ebcc4810758f45b39c7361031a063e0c4f91d718b38d1738abbadf52cfd5e0efa50bbaedb349e360b05c4d6ed7f493d5af1a08e0f",
-  "note": "umu-launcher 1.4.4 publishes a build for ubuntu-resolute, which is this base; the deb is vendored rather than rebuilt. GE-Proton is fetched at run time because it is 599 MB and most people never open a game."
+  "note": "umu-launcher publishes one build per suite, and each build is pinned to that suite's Python ABI: the compiled extensions inside are tagged cpython-3xx, so a build for one suite cannot be imported by another suite's python3. The suite name is therefore part of the pin, not a detail beside it. umu_suite is the build Zient ships (resolute, python 3.14). umu_ci_suite is the same version built for the CI runner (noble, python 3.12), which is the only one of the two that can execute there. GE-Proton is fetched at run time because it is 599 MB and most people never open a game.",
+  "umu_suite": "ubuntu-resolute",
+  "umu_python": "3.14",
+  "umu_ci_suite": "ubuntu-noble",
+  "umu_ci_url": "https://github.com/Open-Wine-Components/umu-launcher/releases/download/1.4.4/python3-umu-launcher_1.4.4-1_amd64_ubuntu-noble.deb",
+  "umu_ci_sha256": "86b7a234f77fbcd13699654656192a12ed3852ec2bcc721506ae4f91436b3793"
 }
