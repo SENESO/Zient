@@ -203,6 +203,6 @@ if [ "$mb" -gt "$max_mb" ]; then
   echo "package.sh: the package is ${mb} MB, over the ${max_mb} MB limit" >&2
   echo "package.sh: the largest files in it:" >&2
   dpkg-deb -c "$deb" | awk '$3 > 0 {printf "   %6.1f MB  %s\n", $3/1048576, $6}' \
-    | sort -rn | head -10 >&2 || true
+    | sort -rn | sed -n '1,10p' >&2 || true
   exit 1
 fi

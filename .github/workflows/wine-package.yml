@@ -162,6 +162,20 @@ jobs:
           sudo dpkg -i work/out/zient-wine_*.deb
           bash zient/windows/wine/smoke.sh 2>&1 | tee smoke.log
 
+      - name: no script pipes into head
+        run: |
+          # `find ... | head -1` under `set -euo pipefail` exits 141 and kills the
+          # script the moment the producer is still writing when head closes the
+          # pipe. It cost two runs today. `sed -n '1p'` bounds the output the same
+          # way and reads the whole stream, so the producer never sees SIGPIPE.
+          # `|| true` hides the failure but leaves the producer's exit ignored.
+          if grep -rn '| *head' zient/windows zient/apt --include='*.sh' | grep -v '^[^:]*:[0-9]*: *#';
+          then
+            echo "::error title=scripts::a script pipes into head; use sed -n '1p' or '1,Np'"
+            exit 1
+          fi
+          echo "no script pipes into head"
+
       - name: the compatibility database still holds
         run: |
           # The tests first: an empty database passes the checker, and that only

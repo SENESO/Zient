@@ -94,7 +94,7 @@ for p in "${patches[@]}"; do
     echo "build.sh: $name was reported applied and the tree still accepts it, so it did not take" >&2
     exit 1
   fi
-  subject=$(sed -n 's/^Subject: \[PATCH[^]]*\] //p' "$p" | head -1)
+  subject=$(sed -n 's/^Subject: \[PATCH[^]]*\] //p' "$p" | sed -n '1,1p')
   printf '%s  %s\n' "$name" "$subject" >> "$workdir/patches-applied.txt"
   echo "   applied $name: $subject"
 done
@@ -138,7 +138,7 @@ fi
 # and clang 18 crashed (exit 139) on dlls/krnl386.exe16 in run 4. Recording the
 # choice here means the next log says which one was used without a second run.
 echo "== the compiler that builds Windows modules"
-grep -E "checking for .*(w64-mingw32|clang).*\.\.\." "$workdir/configure.log" | head -4 | sed 's/^/   /' || true
+grep -E "checking for .*(w64-mingw32|clang).*\.\.\." "$workdir/configure.log" | sed -n '1,4p' | sed 's/^/   /' || true
 
 echo "== make -j$jobs"
 if ! make -C "$tree" -j"$jobs" > "$workdir/build.log" 2>&1; then
@@ -146,7 +146,7 @@ if ! make -C "$tree" -j"$jobs" > "$workdir/build.log" 2>&1; then
   # make job that gave up waiting for it. Both go to stdout, because that is
   # what the workflow publishes.
   echo "build.sh: make failed. The first errors in the log:" >&2
-  grep -m5 -E "error:|Error [0-9]+$" "$workdir/build.log" | head -10 >&2 || true
+  grep -m5 -E "error:|Error [0-9]+$" "$workdir/build.log" | sed -n '1,10p' >&2 || true
   echo "build.sh: the last lines:" >&2
   tail -40 "$workdir/build.log" >&2
   exit 1
@@ -159,7 +159,7 @@ make -C "$tree" install DESTDIR="$stage" >> "$workdir/build.log" 2>&1
 winebin="$stage$ZIENT_WINE_PREFIX/$WINE_VERSION/bin/wine"
 if [ ! -x "$winebin" ]; then
   echo "build.sh: nothing at $winebin after install. The stage holds:" >&2
-  find "$stage" -maxdepth 5 -type d 2>/dev/null | head -20 >&2
+  find "$stage" -maxdepth 5 -type d 2>/dev/null | sed -n '1,20p' >&2
   exit 1
 fi
 echo "   $("$winebin" --version 2>/dev/null || echo '(wine would not run in this environment)')"

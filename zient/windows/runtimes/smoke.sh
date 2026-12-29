@@ -102,8 +102,8 @@ echo "   everything under drive_c with mono or gecko in its name:"
 # add-ons had already installed.
 find "$prefix/drive_c" -maxdepth 8 \( -iname '*mono*' -o -iname '*gecko*' \) 2>/dev/null \
   | sed "s|$prefix/drive_c|   |" || true
-found_mono=$(find "$prefix/drive_c" -maxdepth 8 -iname '*mono*' 2>/dev/null | head -1 || true)
-found_gecko=$(find "$prefix/drive_c" -maxdepth 8 -iname '*gecko*' 2>/dev/null | head -1 || true)
+found_mono=$(find "$prefix/drive_c" -maxdepth 8 -iname '*mono*' 2>/dev/null | sed -n '1,1p' || true)
+found_gecko=$(find "$prefix/drive_c" -maxdepth 8 -iname '*gecko*' 2>/dev/null | sed -n '1,1p' || true)
 echo "   mono:  ${found_mono:-not found}"
 echo "   gecko: ${found_gecko:-not found}"
 if [ -z "$found_mono" ]; then

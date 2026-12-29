@@ -115,7 +115,7 @@ for deb in "${debs[@]}"; do
 
   # the same name and version, twice
   match=$(printf '%s\n' "$before" | awk -F'\t' -v p="$package" -v v="$version" -v a="$arch" \
-            '$1 == p && $2 == v && $3 == a { print $4 }' | head -1 || true)
+            '$1 == p && $2 == v && $3 == a { print $4 }' | sed -n '1,1p' || true)
   if [ -n "$match" ]; then
     if [ "$match" = "$digest" ]; then
       echo "   $package $version $arch is already published with these exact bytes"

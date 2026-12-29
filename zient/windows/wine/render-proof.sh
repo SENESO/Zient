@@ -59,7 +59,7 @@ printf '%s\n' "$out" | sed 's/^/   | /'
 [ "$rc" -eq 0 ] || fail "dxprobe exited $rc"
 
 say "what drew it"
-adapter=$(printf '%s\n' "$out" | sed -n 's/^adapter: //p' | head -1 || true)
+adapter=$(printf '%s\n' "$out" | sed -n 's/^adapter: //p' | sed -n '1,1p' || true)
 [ -n "$adapter" ] || fail "dxprobe printed no adapter line"
 echo "   $adapter"
 case "$adapter" in
