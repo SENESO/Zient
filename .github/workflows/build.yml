@@ -1079,10 +1079,11 @@ jobs:
           # status, so pipefail is turned off for it rather than left to bite.
           set +o pipefail
           set -eu
-          work=$(mktemp -d)
-          cd "$work"
-          git init -q .
-          git checkout -q -b ci-build
+          # A staging directory, not a git repository: zient/ci/record.sh puts
+          # this run's files under runs/<run id>/ on ci-build and carries what is
+          # already there, so run 130 can no longer erase run 129's record.
+          stage=$(mktemp -d)
+          cd "$stage"
           tail -200 "$GITHUB_WORKSPACE/build.log" > build-tail.txt 2>/dev/null || echo "(no build.log)" > build-tail.txt
           cp "$GITHUB_WORKSPACE/apt-diagnosis.txt" . 2>/dev/null || true
           cp "$GITHUB_WORKSPACE/cosmic-facts.txt" . 2>/dev/null || true
@@ -1139,11 +1140,14 @@ jobs:
           # runs were in flight at once today and the branch only shows the last.
           cp "$GITHUB_WORKSPACE/work/screen-verdict.txt" screen-verdict.txt 2>/dev/null || echo "no verdict file was written" > screen-verdict.txt
           printf 'run %s\ncommit %s\n' "${{ github.run_number }}" "$GITHUB_SHA" > run.txt
-          git add -A
-          git -c user.name=zient-ci -c user.email=ci@zient commit -q -m "build run ${{ github.run_number }}"
-          git push -q --force "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" "HEAD:ci-build"
-          git ls-remote --exit-code --heads "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" ci-build \
-            || { echo "::error title=build::the push reported success and ci-build is not on the remote"; exit 1; }
+          bash "$GITHUB_WORKSPACE/zient/ci/record.sh" \
+            --branch ci-build \
+            --staging "$stage" \
+            --repo-url "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" \
+            --run-id "${{ github.run_id }}" \
+            --run-number "${{ github.run_number }}" \
+            --commit "${{ github.sha }}" \
+            --status "${{ job.status }}"
           echo "published ci-build"
 
       - name: keep the log
@@ -1550,12 +1554,10 @@ jobs:
           # status, so pipefail is turned off for it rather than left to bite.
           set +o pipefail
           set -eu
-          work=$(mktemp -d)
-          cd "$work"
-          git init -q .
-          remote="https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git"
-          git fetch -q "$remote" ci-build 2>/dev/null || true
-          git checkout -q -B ci-build FETCH_HEAD 2>/dev/null || git checkout -q -b ci-build
+          # Staged the same way as the build half, into the same run directory:
+          # record.sh carries what this run already published and copies over it.
+          stage=$(mktemp -d)
+          cd "$stage"
           mkdir -p installed
           cp "$GITHUB_WORKSPACE/work/installed-status.txt" installed/ 2>/dev/null || true
           cp "$GITHUB_WORKSPACE/work/installed-line.txt" installed/ 2>/dev/null || true
@@ -1606,7 +1608,12 @@ jobs:
           } > desktop/README.txt
           printf 'run %s\ncommit %s\n' "${{ github.run_number }}" "$GITHUB_SHA" > desktop/run.txt
           printf 'run %s\ncommit %s\n' "${{ github.run_number }}" "$GITHUB_SHA" > installed/run.txt
-          git add -A
-          git -c user.name=zient-ci -c user.email=ci@zient commit -q -m "installed system, run ${{ github.run_number }}" || true
-          git push -q --force "$remote" "HEAD:ci-build"
+          bash "$GITHUB_WORKSPACE/zient/ci/record.sh" \
+            --branch ci-build \
+            --staging "$stage" \
+            --repo-url "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" \
+            --run-id "${{ github.run_id }}" \
+            --run-number "${{ github.run_number }}" \
+            --commit "${{ github.sha }}" \
+            --status "${{ job.status }}"
           echo "published installed/"
