@@ -303,6 +303,38 @@ class Compatibility(unittest.TestCase):
             self.assertIsNone(launcher.compat_entry(exe, root / "nowhere"))
             self.assertEqual(launcher.choose_runtime(exe, None, None), "wine")
 
+    def test_a_game_tested_on_another_proton_says_so(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            exe = pe_file(root / "game.exe")
+            directory = self._database(root, exe, "proton")
+            path = directory / "entries" / ("exe-" + launcher.file_sha256(exe)[:12] + ".json")
+            entry = json.loads(path.read_text())
+            entry["runtime"]["version"] = "GE-Proton10-1"
+            path.write_text(json.dumps(entry))
+            env = {**os.environ, "XDG_DATA_HOME": str(root / "data"), "ZIENT_COMPAT_DIR": str(directory)}
+            done = subprocess.run([sys.executable, str(LAUNCHER), "--dry-run", str(exe)],
+                                  capture_output=True, text=True, env=env)
+            self.assertEqual(done.returncode, 0, done.stderr)
+            decision = json.loads(done.stdout)
+            self.assertEqual(decision["drift"]["tested_on"], "GE-Proton10-1")
+            self.assertEqual(decision["drift"]["running"], launcher.pins()["proton_version"])
+
+    def test_a_game_tested_on_the_pinned_proton_has_no_drift(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            exe = pe_file(root / "game.exe")
+            directory = self._database(root, exe, "proton")
+            path = directory / "entries" / ("exe-" + launcher.file_sha256(exe)[:12] + ".json")
+            entry = json.loads(path.read_text())
+            entry["runtime"]["version"] = launcher.pins()["proton_version"]
+            path.write_text(json.dumps(entry))
+            env = {**os.environ, "XDG_DATA_HOME": str(root / "data"), "ZIENT_COMPAT_DIR": str(directory)}
+            done = subprocess.run([sys.executable, str(LAUNCHER), "--dry-run", str(exe)],
+                                  capture_output=True, text=True, env=env)
+            self.assertEqual(done.returncode, 0, done.stderr)
+            self.assertNotIn("drift", json.loads(done.stdout))
+
     def test_a_planned_run_says_which_entry_decided(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)

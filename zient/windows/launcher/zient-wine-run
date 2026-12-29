@@ -504,6 +504,17 @@ def main(argv: list[str]) -> int:
             "wait": True,
             "note": "a game runs through Proton outside Steam, with umu as the client",
         })
+        # A result measured on one Proton does not carry to another, the same way
+        # the database refuses to carry a Wine rating across versions. Running it
+        # anyway is right - the alternative is refusing to start a game because
+        # we shipped a newer runtime - but it must not be silent: whoever reads
+        # the log, or the plan, sees that this is not the build it was tested on.
+        tested_on = str(((entry or {}).get("runtime") or {}).get("version") or "")
+        if tested_on and tested_on != pin["proton_version"]:
+            decision["drift"] = {"tested_on": tested_on, "running": pin["proton_version"]}
+            print(f"zient-wine-run: this game was tested on {tested_on} and will run on "
+                  f"{pin['proton_version']}; the result in the database is not about this build",
+                  file=sys.stderr)
         if dry_run:
             print(json.dumps({k: v for k, v in decision.items() if k != "info"}, sort_keys=True))
             return 0
