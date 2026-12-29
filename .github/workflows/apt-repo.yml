@@ -127,8 +127,15 @@ jobs:
           find artifacts -type f -name '*.deb' | sort | sed 's/^/   /'
 
       - name: the gate
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          ZIENT_RECORD_BRANCH: ci-apt
         run: |
           set -eu
+          # Everything below is teed, and a failure puts its tail in the step
+          # summary and on ci-apt: a red gate whose reason needs a token is a red
+          # gate nobody can read.
+          source zient/ci/step-log.sh gate
           mapfile -t debs < <(find artifacts -type f -name '*.deb' 2>/dev/null | sort)
           # The same package can arrive from more than one run; identical bytes
           # are gated once. Different bytes under the same name are both gated,
@@ -183,10 +190,15 @@ jobs:
 
       - name: sign it and rebuild the index
         env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          ZIENT_RECORD_BRANCH: ci-apt
           ZIENT_APT_SIGNING_KEY: ${{ secrets.ZIENT_APT_SIGNING_KEY }}
           ZIENT_APT_SIGNING_KEY_PASSPHRASE: ${{ secrets.ZIENT_APT_SIGNING_KEY_PASSPHRASE }}
         run: |
           set -eu
+          # Run 48 failed here with nothing but "exit code 1" to show for it. The
+          # teed log and the summary are the answer to that.
+          source zient/ci/step-log.sh sign-index
           if [ -z "${ZIENT_APT_SIGNING_KEY:-}" ]; then
             echo "::error title=apt-repo::no signing key in ZIENT_APT_SIGNING_KEY, so nothing was published"
             echo "An unsigned repository is not a repository. Add the secret; zient/apt/README.md says which one and what it holds."
@@ -240,8 +252,10 @@ jobs:
       - name: publish it
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          ZIENT_RECORD_BRANCH: ci-apt
         run: |
           set -eu
+          source zient/ci/step-log.sh publish
           if ! gh release view apt --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1; then
             gh release create apt --repo "$GITHUB_REPOSITORY" \
               --title "Zient package repository" \
