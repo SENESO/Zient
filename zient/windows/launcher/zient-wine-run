@@ -48,6 +48,10 @@ PREFIX_ENV = "ZIENT_WINE_PREFIX"
 DATA_HOME = os.environ.get("XDG_DATA_HOME") or os.path.expanduser("~/.local/share")
 PREFIX_HOME = Path(DATA_HOME) / "zient" / "wine" / "prefixes"
 DEFAULT_PREFIX = PREFIX_HOME / "default"
+# Which program lives in which prefix. An application installed into its own
+# prefix has to be launched into that same prefix next time, or it starts in a
+# Windows that has never heard of it. The file is the memory of that.
+PROGRAMS_FILE = Path(DATA_HOME) / "zient" / "wine" / "programs.json"
 PROTON_HOME = Path(DATA_HOME) / "zient" / "proton"
 PINS_FILE = Path("/usr/share/zient/windows/proton.json")
 
@@ -249,9 +253,35 @@ def prefix_for(runtime: str, name: str) -> Path:
     disagree, and because one broken game should not poison the next.
     """
     if runtime == PROTON_RUNTIME:
-        safe = "".join(c if c.isalnum() or c in "-._" else "-" for c in name)[:64] or "game"
-        return PREFIX_HOME / "proton" / safe
+        return PREFIX_HOME / "proton" / slug(name, "game")
+    if name:
+        return PREFIX_HOME / "wine" / slug(name, "program")
     return DEFAULT_PREFIX
+
+
+def slug(name: str, fallback: str) -> str:
+    return "".join(c if c.isalnum() or c in "-._" else "-" for c in name)[:64] or fallback
+
+
+def programs(path: Path = None) -> dict:
+    path = path or PROGRAMS_FILE
+    try:
+        return json.loads(path.read_text())
+    except (OSError, ValueError):
+        return {}
+
+
+def recorded_prefix(target: Path, path: Path = None) -> Path | None:
+    entry = programs(path).get(str(target.resolve()))
+    return Path(entry) if entry else None
+
+
+def record_program(target: Path, prefix: Path, path: Path = None) -> None:
+    path = path or PROGRAMS_FILE
+    known = programs(path)
+    known[str(target.resolve())] = str(prefix)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(known, indent=2, sort_keys=True) + "\n")
 
 
 def prefix_path() -> Path:
@@ -325,6 +355,14 @@ def main(argv: list[str]) -> int:
         force_runtime = PROTON_RUNTIME
     if "--wine" in args:
         force_runtime = WINE_RUNTIME
+    as_name = None
+    if "--as" in args:
+        index = args.index("--as")
+        if index + 1 >= len(args):
+            print("zient-wine-run: --as needs a name", file=sys.stderr)
+            return 2
+        as_name = args[index + 1]
+        del args[index:index + 2]
     game_id = None
     if "--game-id" in args:
         index = args.index("--game-id")
@@ -381,7 +419,10 @@ def main(argv: list[str]) -> int:
         }
         env.pop("STORE", None)
     else:
-        prefix = prefix_path()
+        # An application goes back into the prefix it was installed into; a new
+        # one gets a prefix of its own when it is named. Without either, the
+        # shared prefix, which is where an unrecorded program belongs.
+        prefix = Path(os.environ[PREFIX_ENV]) if os.environ.get(PREFIX_ENV) else (recorded_prefix(target) or prefix_for("wine", as_name or ""))
         decision["prefix"] = str(prefix)
         if extra:
             decision["command"] = decision["command"] + extra
@@ -400,6 +441,8 @@ def main(argv: list[str]) -> int:
         return fail(1, str(exc))
 
     if decision["kind"] in ("installer",) and done.returncode == 0:
+        if as_name:
+            record_program(target, prefix)
         written = write_launchers(prefix, started)
         for item in written:
             print(f"zient-wine-run: added {item.name}", file=sys.stderr)

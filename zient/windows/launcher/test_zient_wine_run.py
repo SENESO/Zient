@@ -208,11 +208,56 @@ class Runtime(unittest.TestCase):
             entry = {"runtime": {"engine": "proton"}}
             self.assertEqual(launcher.choose_runtime(path, entry, "wine"), "wine")
 
-    def test_a_game_gets_its_own_prefix_and_an_application_shares(self):
-        self.assertEqual(launcher.prefix_for("wine", "notepad"), launcher.DEFAULT_PREFIX)
+    def test_an_unnamed_application_shares_and_a_named_one_does_not(self):
+        # A program nobody named belongs in the shared Windows, which is what a
+        # person expects after installing something. A program that was given a
+        # name gets its own, so its settings and its breakage stay its own.
+        self.assertEqual(launcher.prefix_for("wine", ""), launcher.DEFAULT_PREFIX)
+        own = launcher.prefix_for("wine", "Notepad Plus")
+        self.assertEqual(own.parent.name, "wine")
+        self.assertEqual(own.name, "Notepad-Plus")
+        self.assertNotEqual(own, launcher.DEFAULT_PREFIX)
+
+    def test_a_game_gets_its_own_prefix(self):
         game = launcher.prefix_for("proton", "Half-Life 2")
         self.assertEqual(game.parent.name, "proton")
         self.assertEqual(game.name, "Half-Life-2")
+
+    def test_a_program_is_remembered_in_the_prefix_it_was_installed_into(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            registry = root / "programs.json"
+            exe = pe_file(root / "tool.exe")
+            prefix = root / "prefixes" / "wine" / "tool"
+            self.assertIsNone(launcher.recorded_prefix(exe, registry))
+            launcher.record_program(exe, prefix, registry)
+            self.assertEqual(launcher.recorded_prefix(exe, registry), prefix)
+            self.assertEqual(json.loads(registry.read_text())[str(exe.resolve())], str(prefix))
+
+    def test_a_named_application_is_planned_into_its_own_prefix(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            path = pe_file(root / "tool.exe")
+            env = {**os.environ, "XDG_DATA_HOME": str(root / "data")}
+            done = subprocess.run([sys.executable, str(LAUNCHER), "--dry-run", "--as", "My Tool", str(path)],
+                                  capture_output=True, text=True, env=env)
+            self.assertEqual(done.returncode, 0, done.stderr)
+            decision = json.loads(done.stdout)
+            self.assertEqual(decision["runtime"], "wine")
+            self.assertIn("prefixes/wine/My-Tool", decision["prefix"])
+
+    def test_a_recorded_program_is_planned_back_into_its_prefix(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            path = pe_file(root / "tool.exe")
+            data = root / "data"
+            env = {**os.environ, "XDG_DATA_HOME": str(data)}
+            registry = data / "zient" / "wine" / "programs.json"
+            launcher.record_program(path, root / "prefixes" / "wine" / "tool", registry)
+            done = subprocess.run([sys.executable, str(LAUNCHER), "--dry-run", str(path)],
+                                  capture_output=True, text=True, env=env)
+            self.assertEqual(done.returncode, 0, done.stderr)
+            self.assertIn("prefixes/wine/tool", json.loads(done.stdout)["prefix"])
 
 
 class Proton(unittest.TestCase):
