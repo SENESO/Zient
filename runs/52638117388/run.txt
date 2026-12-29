@@ -1,0 +1,4 @@
+run 60
+commit 18f1a6ccfd8827dafb083f53cfc3ea042786977c
+step sign-index
+exit 1
