@@ -261,6 +261,58 @@ class Runtime(unittest.TestCase):
 
 
 class Proton(unittest.TestCase):
+    def test_the_first_download_shows_a_window_when_there_is_a_desktop(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            data = tiny_proton_archive(root / "src.tar.gz", "GE-Test-3")
+            import hashlib
+            pin = {"proton_version": "GE-Test-3",
+                   "proton_url": "https://example.invalid/p.tar.gz",
+                   "proton_sha512": hashlib.sha512(data).hexdigest()}
+            launcher.PROTON_HOME = root / "proton"
+            bin_dir = root / "bin"
+            bin_dir.mkdir()
+            seen = root / "percentages.txt"
+            fake = bin_dir / "zenity"
+            fake.write_text(f"#!/bin/sh\ncat > {seen}\n")
+            fake.chmod(0o755)
+            env = {"DISPLAY": ":0", "PATH": f"{bin_dir}:{os.environ['PATH']}"}
+            old = {k: os.environ.get(k) for k in env}
+            os.environ.update(env)
+            try:
+                def fetch(url, dest, say, progress=None):
+                    dest.write_bytes(data)
+                    if progress:
+                        progress(40)
+                        progress(100)
+                    return True
+                result = launcher.ensure_proton(pin, fetch=fetch, say=lambda *a, **k: None)
+            finally:
+                for k, v in old.items():
+                    if v is None:
+                        os.environ.pop(k, None)
+                    else:
+                        os.environ[k] = v
+            self.assertIsNotNone(result)
+            self.assertEqual(seen.read_text().split(), ["40", "100"])
+
+    def test_without_a_desktop_nothing_tries_to_draw(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            data = tiny_proton_archive(root / "src.tar.gz", "GE-Test-4")
+            import hashlib
+            pin = {"proton_version": "GE-Test-4",
+                   "proton_url": "https://example.invalid/p.tar.gz",
+                   "proton_sha512": hashlib.sha512(data).hexdigest()}
+            launcher.PROTON_HOME = root / "proton"
+            old = {k: os.environ.pop(k, None) for k in ("DISPLAY", "WAYLAND_DISPLAY")}
+            try:
+                self.assertIsNone(launcher.desktop_progress("t", "x"))
+            finally:
+                for k, v in old.items():
+                    if v is not None:
+                        os.environ[k] = v
+
     def test_a_matching_download_is_unpacked(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
@@ -271,7 +323,7 @@ class Proton(unittest.TestCase):
                    "proton_url": "https://example.invalid/p.tar.gz",
                    "proton_sha512": hashlib.sha512(data).hexdigest()}
             launcher.PROTON_HOME = root / "proton"
-            result = launcher.ensure_proton(pin, fetch=lambda url, dest, say: (dest.write_bytes(data) or True), say=lambda *a, **k: None)
+            result = launcher.ensure_proton(pin, fetch=lambda url, dest, say, progress=None: (dest.write_bytes(data) or True), say=lambda *a, **k: None)
             self.assertIsNotNone(result)
             self.assertTrue((result / "proton").is_file())
 
@@ -283,7 +335,7 @@ class Proton(unittest.TestCase):
                    "proton_url": "https://example.invalid/p.tar.gz",
                    "proton_sha512": "0" * 128}
             launcher.PROTON_HOME = root / "proton"
-            result = launcher.ensure_proton(pin, fetch=lambda url, dest, say: (dest.write_bytes(data) or True), say=lambda *a, **k: None)
+            result = launcher.ensure_proton(pin, fetch=lambda url, dest, say, progress=None: (dest.write_bytes(data) or True), say=lambda *a, **k: None)
             self.assertIsNone(result)
             self.assertFalse((root / "proton" / "GE-Test-2").exists())
 

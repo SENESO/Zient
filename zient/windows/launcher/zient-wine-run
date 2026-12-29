@@ -186,7 +186,7 @@ def proton_dir(pin: dict | None = None) -> Path:
     return PROTON_HOME / (pin or pins())["proton_version"]
 
 
-def ensure_proton(pin: dict | None = None, fetch=None, say=print) -> Path | None:
+def ensure_proton(pin: dict | None = None, fetch=None, say=print, progress=None) -> Path | None:
     """The Proton build this system runs, fetched once if it is not here.
 
     Proton is 599 MB. Bundling it would put that on every machine, including the
@@ -202,9 +202,20 @@ def ensure_proton(pin: dict | None = None, fetch=None, say=print) -> Path | None
     PROTON_HOME.mkdir(parents=True, exist_ok=True)
     archive = PROTON_HOME / f"{pin['proton_version']}.tar.gz.part"
     fetch = fetch or _fetch
+    close = None
+    if progress is None:
+        window = desktop_progress("Zient: preparing the game runtime",
+                                  f"Downloading {pin['proton_version']} once.\n"
+                                  f"Later games use the copy this leaves behind.")
+        if window is not None:
+            progress, close = window
     say(f"zient-wine-run: fetching {pin['proton_version']} once, this is the big one", file=sys.stderr)
-    if not fetch(pin["proton_url"], archive, say):
-        return None
+    try:
+        if not fetch(pin["proton_url"], archive, say, progress):
+            return None
+    finally:
+        if close is not None:
+            close()
 
     digest = hashlib.sha512()
     with archive.open("rb") as handle:
@@ -227,7 +238,7 @@ def ensure_proton(pin: dict | None = None, fetch=None, say=print) -> Path | None
     return target
 
 
-def _fetch(url: str, destination: Path, say=print) -> bool:
+def _fetch(url: str, destination: Path, say=print, progress=None) -> bool:
     try:
         with urllib.request.urlopen(url, timeout=60) as response, destination.open("wb") as out:
             total = int(response.headers.get("Content-Length") or 0)
@@ -239,10 +250,54 @@ def _fetch(url: str, destination: Path, say=print) -> bool:
                 out.write(chunk)
                 done += len(chunk)
                 if total:
-                    say(f"zient-wine-run: {done * 100 // total}%", file=sys.stderr)
+                    percent = done * 100 // total
+                    say(f"zient-wine-run: {percent}%", file=sys.stderr)
+                    if progress is not None:
+                        progress(percent)
     except OSError:
         return False
     return True
+
+
+def desktop_progress(title: str, text: str):
+    """A window that shows how far the first download has got.
+
+    The first game downloads 599 MB, and a double-click that shows nothing for
+    three minutes looks like a double-click that did nothing. There is a window
+    only when there is a desktop and something to draw it with; otherwise the
+    percentages go to the terminal, which is what a script wants anyway.
+    """
+    if not (os.environ.get("DISPLAY") or os.environ.get("WAYLAND_DISPLAY")):
+        return None
+    zenity = shutil.which("zenity")
+    if zenity is None:
+        return None
+    try:
+        proc = subprocess.Popen(
+            [zenity, "--progress", "--auto-close", "--no-cancel",
+             "--title", title, "--text", text, "--percentage=0"],
+            stdin=subprocess.PIPE, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, text=True)
+    except OSError:
+        return None
+
+    def report(percent) -> None:
+        try:
+            proc.stdin.write(f"{max(0, min(100, int(percent)))}\n")
+            proc.stdin.flush()
+        except (OSError, ValueError):
+            pass
+
+    def close() -> None:
+        try:
+            proc.stdin.close()
+        except (OSError, ValueError):
+            pass
+        try:
+            proc.wait(timeout=5)
+        except subprocess.TimeoutExpired:
+            proc.kill()
+
+    return report, close
 
 
 def prefix_for(runtime: str, name: str) -> Path:
