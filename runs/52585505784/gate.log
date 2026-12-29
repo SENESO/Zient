@@ -1,0 +1,79 @@
+::group::gate artifacts/52574318201/umu-launcher/python3-umu-launcher_1.4.4-1_amd64_ubuntu-resolute.deb
+== python3-umu-launcher 1.4.4-1 amd64
+   artifacts/52574318201/umu-launcher/python3-umu-launcher_1.4.4-1_amd64_ubuntu-resolute.deb
+   5ec92ee8b2f3066d927d573cb485759dd96c3bdf73d25b0a39ec110fb974b502
+== gate: python3-umu-launcher is for ubuntu:26.04, so this runs inside it
+   image ubuntu:26.04
+   package /deb/python3-umu-launcher_1.4.4-1_amd64_ubuntu-resolute.deb
+Unable to find image 'ubuntu:26.04' locally
+26.04: Pulling from library/ubuntu
+07873f573b71: Pulling fs layer
+061e132f6062: Pulling fs layer
+061e132f6062: Verifying Checksum
+061e132f6062: Download complete
+07873f573b71: Verifying Checksum
+07873f573b71: Download complete
+07873f573b71: Pull complete
+061e132f6062: Pull complete
+Digest: sha256:a8417def3fc37c2d8cf513fe69ef871d415a45a27847779fae461c5047710edd
+Status: Downloaded newer image for ubuntu:26.04
+debconf: unable to initialize frontend: Dialog
+debconf: (TERM is not set, so the dialog frontend is not usable.)
+debconf: falling back to frontend: Readline
+debconf: unable to initialize frontend: Readline
+debconf: (Can't locate Term/ReadLine.pm in @INC (you may need to install the Term::ReadLine module) (@INC entries checked: /etc/perl /usr/local/lib/x86_64-linux-gnu/perl/5.40.1 /usr/local/share/perl/5.40.1 /usr/lib/x86_64-linux-gnu/perl5/5.40 /usr/share/perl5 /usr/lib/x86_64-linux-gnu/perl-base /usr/lib/x86_64-linux-gnu/perl/5.40 /usr/share/perl/5.40 /usr/local/lib/site_perl) at /usr/share/perl5/Debconf/FrontEnd/Readline.pm line 8, <STDIN> line 5.)
+debconf: falling back to frontend: Teletype
+debconf: unable to initialize frontend: Teletype
+debconf: (This frontend requires a controlling tty.)
+debconf: falling back to frontend: Noninteractive
+== python3-umu-launcher 1.4.4-1 amd64
+   /deb/python3-umu-launcher_1.4.4-1_amd64_ubuntu-resolute.deb
+   5ec92ee8b2f3066d927d573cb485759dd96c3bdf73d25b0a39ec110fb974b502
+== install
+   dpkg wanted help with dependencies, letting apt resolve them
+   installed
+== smoke test: zient/windows/proton/smoke-umu.sh
+== umu-run is installed
+== it is the version we pinned
+   exit 0
+   | umu-launcher version 1.4.4 (3.14.4 (main, Aug 20 2026, 10:41:58) [GCC 15.2.0])
+== it can see a Proton build and a prefix without one
+   usage: umu-run [-h] [-v] [--config CONFIG] [winetricks]
+smoke-umu: every check passed
+== gate: python3-umu-launcher 1.4.4-1 passed
+::endgroup::
+::group::gate artifacts/52574318447/zient-wine-runtimes/zient-wine-runtimes_11.0-zient1_amd64.deb
+== zient-wine-runtimes 11.0-zient1 amd64
+   artifacts/52574318447/zient-wine-runtimes/zient-wine-runtimes_11.0-zient1_amd64.deb
+   46dbaf6757dc49d331a7142314a6fb2e974e46116b62a2040c6437478da2b9eb
+== test dependencies
+   xvfb
+== install
+   dpkg wanted help with dependencies, letting apt resolve them
+---- dpkg said ----
+Selecting previously unselected package zient-wine-runtimes.
+(Reading database ... 217194 files and directories currently installed.)
+Preparing to unpack .../zient-wine-runtimes_11.0-zient1_amd64.deb ...
+Unpacking zient-wine-runtimes (11.0-zient1) ...
+dpkg: dependency problems prevent configuration of zient-wine-runtimes:
+ zient-wine-runtimes depends on zient-wine (>= 11.0); however:
+  Package zient-wine is not installed.
+
+dpkg: error processing package zient-wine-runtimes (--install):
+ dependency problems - leaving unconfigured
+Errors were encountered while processing:
+ zient-wine-runtimes
+---- apt said ----
+Reading package lists...
+Building dependency tree...
+Reading state information...
+Correcting dependencies... Done
+The following packages will be REMOVED:
+  zient-wine-runtimes
+0 upgraded, 0 newly installed, 1 to remove and 253 not upgraded.
+1 not fully installed or removed.
+After this operation, 139 MB disk space will be freed.
+(Reading database ... (Reading database ... 5%(Reading database ... 10%(Reading database ... 15%(Reading database ... 20%(Reading database ... 25%(Reading database ... 30%(Reading database ... 35%(Reading database ... 40%(Reading database ... 45%(Reading database ... 50%(Reading database ... 55%(Reading database ... 60%(Reading database ... 65%(Reading database ... 70%(Reading database ... 75%(Reading database ... 80%(Reading database ... 85%(Reading database ... 90%(Reading database ... 95%(Reading database ... 100%(Reading database ... 217204 files and directories currently installed.)
+Removing zient-wine-runtimes (11.0-zient1) ...
+needrestart is being skipped since dpkg has failed
+gate: zient-wine-runtimes did not install
