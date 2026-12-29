@@ -66,6 +66,25 @@ else
   echo "record: $branch did not exist; this run creates it"
 fi
 
+# One-time clean of the old scheme. Before this, every record branch kept one
+# run's files at its root, so a branch that has been through both schemes holds
+# two naming schemes at once and someone will eventually read the stale one and
+# believe it is current. The first run of this scheme therefore drops everything
+# at the root except the record directory and the pointer, and leaves a marker so
+# it never does it again.
+marker=".record-scheme"
+if [ ! -f "$marker" ]; then
+  echo "record: first run of the per-run scheme on $branch; dropping the old root-level names"
+  for entry in $(git ls-tree --name-only HEAD 2>/dev/null || true); do
+    case "$entry" in
+      runs|latest.txt|"$marker") continue ;;
+    esac
+    echo "record: dropping old $entry"
+    git rm -r -q --ignore-unmatch "$entry"
+  done
+  printf 'one directory per run under runs/<run id>/; latest.txt names the newest\n' > "$marker"
+fi
+
 run_dir="runs/$run_id"
 mkdir -p "$run_dir"
 if [ -n "$staging" ] && [ -d "$staging" ]; then
