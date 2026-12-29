@@ -73,15 +73,25 @@ echo "   wineboot --init --quiet"
 run_offline "$root/$version/bin/wineboot --init --quiet" >> "$log" 2>&1 \
   || { tail -20 "$log" >&2; fail "wineboot failed in the fresh prefix"; }
 
+# Install them the way a program that needs them would end up doing: msiexec,
+# offline, from the file Wine found. `wine appwiz.cpl install_mono` was the first
+# attempt and it does not work that way - a .cpl is not an executable, and Wine
+# answers "no application associated with the specified file". What matters is
+# that the add-on installs from the local file with nowhere to download from, so
+# that is what is run.
 for addon in mono gecko; do
-  echo "   appwiz.cpl install_$addon"
-  run_offline "$root/$version/bin/wine appwiz.cpl install_$addon" >> "$log" 2>&1 \
-    || { tail -30 "$log" >&2; fail "wine appwiz.cpl install_$addon failed with no network"; }
+  case "$addon" in
+    mono)  file=$share/mono/$mono_file ;;
+    gecko) file=$share/gecko/$gecko_file ;;
+  esac
+  echo "   msiexec /i $(basename "$file") /qn"
+  run_offline "$root/$version/bin/wine msiexec /i '$file' /qn" >> "$log" 2>&1 \
+    || { tail -30 "$log" >&2; fail "installing $addon from $file failed with no network"; }
 done
 
 say "the prefix carries both"
 found_mono=$(find "$prefix/drive_c" -maxdepth 4 -type d -name "*wine-mono*" 2>/dev/null | head -1)
-found_gecko=$(find "$prefix/drive_c" -maxdepth 6 -type d -name "*wine_gecko*" -o -maxdepth 6 -type d -name "*gecko*" 2>/dev/null | head -1)
+found_gecko=$(find "$prefix/drive_c" -maxdepth 6 -type d \( -name "*wine_gecko*" -o -name "*gecko*" \) 2>/dev/null | head -1)
 echo "   mono:  ${found_mono:-not found}"
 echo "   gecko: ${found_gecko:-not found}"
 [ -n "$found_mono" ] || { tail -30 "$log" >&2; fail "wine-mono $mono_version is not in the prefix"; }

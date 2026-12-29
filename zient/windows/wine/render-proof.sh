@@ -22,7 +22,18 @@ say "the tools this needs, and the Wine a user would install"
 apt-get update -qq
 apt-get install -y -qq --no-install-recommends \
   ca-certificates curl gnupg xvfb gcc-mingw-w64-x86-64 libgl1-mesa-dri > /dev/null
-curl -fsSL "$repo/zient-archive.gpg" -o /etc/apt/trusted.gpg.d/zient-archive.gpg
+# The key from the checkout, because it is the key the repository says it
+# trusts, and because the copy on the release is only there after a publish has
+# run. Run 2 of this workflow failed on that 404.
+here=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
+tree_key=$here/../../apt/zient-archive.gpg
+if [ -f "$tree_key" ]; then
+  install -m 644 "$tree_key" /etc/apt/trusted.gpg.d/zient-archive.gpg
+  echo "   key: from the checkout"
+else
+  curl -fsSL "$repo/zient-archive.gpg" -o /etc/apt/trusted.gpg.d/zient-archive.gpg
+  echo "   key: from the release"
+fi
 printf 'Types: deb\nURIs: %s/\nSuites: ./\nComponents: \nSigned-By: /etc/apt/trusted.gpg.d/zient-archive.gpg\n' "$repo" \
   > /etc/apt/sources.list.d/zient.sources
 apt-get update -qq
@@ -31,7 +42,6 @@ echo "   $(dpkg-query -W -f '${Package} ${Version}' zient-wine)"
 echo "   python3 is $(python3 -V 2>&1)"
 
 say "build the probe"
-here=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 x86_64-w64-mingw32-gcc -O1 -o /tmp/dxprobe.exe "$here/dxprobe.c" -ld3d9 -lgdi32
 file /tmp/dxprobe.exe | sed 's/^/   /'
 
