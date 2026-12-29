@@ -36,6 +36,10 @@ on:
 permissions:
   contents: write
 
+concurrency:
+  group: umu-package
+  cancel-in-progress: false
+
 jobs:
   package:
     runs-on: ubuntu-24.04
@@ -105,10 +109,13 @@ jobs:
           take "$(get umu_suite)" "$(get umu_deb_url)" "$(get umu_deb_sha256)" "cpython-$(get umu_python | tr -d .)"
           take "$(get umu_ci_suite)" "$(get umu_ci_url)" "$(get umu_ci_sha256)" "cpython-$(python3 -c 'import sys;print("%d%d" % sys.version_info[:2])')"
 
-          echo "== what will be executed here"
-          echo "   $(get umu_ci_suite): $(basename "$(get umu_ci_url)")"
-          echo "== what is verified by hash and ABI only"
-          echo "   $(get umu_suite): $(basename "$(get umu_deb_url)") - needs python $(get umu_python), this runner has $(python3 -V)"
+          # The gate runs the shipped build inside a container of its own suite
+          # (GATE_CONTAINER in the package's conf), so both are executed - the
+          # twin on this runner, the shipped one in ubuntu:26.04. Said here so
+          # the summary above the smoke log does not go stale again.
+          echo "== what is executed, and where"
+          echo "   $(get umu_suite): $(basename "$(get umu_deb_url)") - in $(python3 zient/windows/pins.py zient/windows/proton/version.json --get umu_suite)"
+          echo "   $(get umu_ci_suite): $(basename "$(get umu_ci_url)") - on this runner, python $(python3 -V)"
 
       - name: it installs and it runs
         run: |

@@ -28,7 +28,7 @@ on:
   workflow_run:
     # Every package build that ends should get its chance to publish. Adding a
     # second package means adding its workflow name here.
-    workflows: ["wine-package", "umu-package"]
+    workflows: ["wine-package", "umu-package", "runtimes-package"]
     types: [completed]
   workflow_dispatch:
     inputs:

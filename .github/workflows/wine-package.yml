@@ -27,6 +27,13 @@ on:
 permissions:
   contents: write
 
+# One build at a time. Three pushes used to start three twenty-five minute
+# builds that each wrote ci-wine, and the record a person read depended on which
+# finished last. A newer push waits its turn instead of racing.
+concurrency:
+  group: wine-package
+  cancel-in-progress: false
+
 jobs:
   package:
     runs-on: ubuntu-24.04

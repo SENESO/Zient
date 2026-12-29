@@ -1,0 +1,119 @@
+# Build zient-wine-runtimes: wine-mono and wine-gecko, installed up front so the
+# download dialog a Windows program used to trigger never appears.
+#
+# The two files are WineHQ's own releases, pinned by sha256 to the versions Wine
+# 11.0 asks for by name (dlls/appwiz.cpl/addons.c in its source). We do not build
+# them and we do not repackage them: fetch, verify, install.
+#
+# What it proves, in order:
+#   the two downloads are the files the pins describe, by sha256 and by size
+#   the package installs on a machine with zient-wine from our repository
+#   with the network removed (`unshare -n`), Wine installs both add-ons into a
+#     fresh prefix by itself - which is the same code path that would otherwise
+#     show a person a download dialog
+name: runtimes-package
+
+on:
+  push:
+    branches: [main, wine]
+    paths:
+      - 'zient/windows/runtimes/**'
+      - 'zient/apt/packages.d/zient-wine-runtimes.conf'
+      - '.github/workflows/runtimes-package.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+# A newer push waits for the run in progress instead of racing it. Two of these
+# at once would both write ci-runtimes and both ask apt-repo to publish.
+concurrency:
+  group: runtimes-package
+  cancel-in-progress: false
+
+jobs:
+  package:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: the pins file has every key this workflow reads
+        run: |
+          set -eu
+          exec > >(tee -a "$GITHUB_WORKSPACE/ci.log") 2>&1
+          python3 zient/windows/pins.py zient/windows/runtimes/version.json \
+            --need mono_version,mono_file,mono_url,mono_sha256,mono_bytes,gecko_version,gecko_file,gecko_url,gecko_sha256,gecko_bytes
+
+      - name: fetch both, and refuse anything that is not the pinned file
+        run: |
+          set -eu
+          exec > >(tee -a "$GITHUB_WORKSPACE/ci.log") 2>&1
+          bash zient/windows/runtimes/fetch.sh --out work/msi
+
+      - name: build the package
+        run: |
+          set -eu
+          exec > >(tee -a "$GITHUB_WORKSPACE/package.log") 2>&1
+          bash zient/windows/runtimes/package.sh --msi-dir work/msi --out work/out
+          dpkg-deb -c work/out/*.deb | grep -E 'msi|runtimes.json'
+
+      - name: zient-wine, from the repository that will carry this
+        run: |
+          set -eu
+          exec > >(tee -a "$GITHUB_WORKSPACE/smoke.log") 2>&1
+          # The package depends on zient-wine, and its smoke test needs a Wine to
+          # install the add-ons into. Both come from our own published repository,
+          # which is also how a user gets them, so this is the real thing.
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends ca-certificates curl gnupg > /dev/null
+          curl -fsSL https://github.com/SENESO/Zient/releases/download/apt/zient-archive.gpg \
+            | sudo tee /etc/apt/trusted.gpg.d/zient-archive.gpg > /dev/null
+          printf "Types: deb\nURIs: https://github.com/SENESO/Zient/releases/download/apt/\nSuites: ./\nComponents: \nSigned-By: /etc/apt/trusted.gpg.d/zient-archive.gpg\n" \
+            | sudo tee /etc/apt/sources.list.d/zient.sources > /dev/null
+          sudo apt-get update -qq
+          sudo apt-get install -y zient-wine
+          dpkg-query -W -f '${Package} ${Version}\n' zient-wine
+          cat /opt/zient/wine/default
+
+      - name: it installs, and Wine installs both add-ons with no network
+        run: |
+          set -eu
+          exec > >(tee -a "$GITHUB_WORKSPACE/smoke.log") 2>&1
+          sudo bash zient/apt/gate.sh --deb work/out/*.deb
+
+      - name: record the run
+        if: always()
+        run: |
+          set -eu
+          exec > >(tee -a "$GITHUB_WORKSPACE/ci.log") 2>&1
+          cd "$GITHUB_WORKSPACE"
+          git config user.name  "zient-ci"
+          git config user.email "ci@zient.invalid"
+          git checkout -q -b ci-runtimes
+          for f in ci.log package.log smoke.log; do
+            [ -f "$f" ] || echo "(no $f: the run stopped before that step)" > "$f"
+          done
+          # One file per .deb, under its own name, each with its own sha.
+          : > runtimes-debs.txt
+          for deb in work/out/*.deb; do
+            [ -f "$deb" ] || continue
+            name=$(basename "$deb")
+            cp "$deb" "$name"
+            sha256sum "$name" >> runtimes-debs.txt
+          done
+          if [ ! -s runtimes-debs.txt ]; then echo "(no .deb was built)" > runtimes-debs.txt; fi
+          cat runtimes-debs.txt
+          git add -A
+          git commit -q --allow-empty -m "runtimes-package: run ${{ github.run_number }} (${{ job.status }})"
+          git push -q --force "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" "HEAD:ci-runtimes"
+          git ls-remote --exit-code --heads "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" ci-runtimes \
+            || { echo "::error title=runtimes::the push reported success and ci-runtimes is not on the remote"; exit 1; }
+
+      - name: hand the package to the repository
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: zient-wine-runtimes
+          path: work/out/*.deb
+          retention-days: 14
