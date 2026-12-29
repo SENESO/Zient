@@ -335,10 +335,26 @@ say "zient-watch: greetd config files: $(ls -l /etc/greetd 2>&1 | tr '\n' '|')"
       # leader is named by logind, so its environment is read even when the
       # compositor has exited - and that is where XDG_SESSION_ID lives, which is
       # the one thing the logind backend needs and could not find.
-      greeter_session=$(loginctl list-sessions --no-legend 2>/dev/null | awk '$3=="cosmic-greeter" && $5=="greeter" {print $1; exit}')
+      # Run 125 filtered the session list on column 5 being the class, and in that
+      # listing column 5 is the leader, so the leader came back empty and the
+      # environment was read from /proc//environ. The session is found by its user
+      # now and the leader is taken from logind itself.
+      greeter_session=$(loginctl list-sessions --no-legend 2>/dev/null | awk '$3=="cosmic-greeter" {print $1; exit}')
       leader=$(loginctl show-session "$greeter_session" -p Leader --value 2>/dev/null)
       printf 'zient-watch: t+%ss greeter env (leader %s): %s\n' "$i" "$leader" \
         "$(tr '\0' '\n' < "/proc/$leader/environ" 2>/dev/null | grep -E 'SEATD|XDG_SESSION_ID|XDG_RUNTIME_DIR|LIBSEAT|LANG' | tr '\n' '|')" >> "$port"
+      # libseat's logind backend resolves its session with sd_pid_get_session,
+      # which reads the cgroup. A perfect logind session and "No data available"
+      # from libseat is what a process outside that session's scope looks like, so
+      # the cgroup of the greeter, of greetd, and the session's own scope are
+      # printed here.
+      greeter_pid=$(pgrep -n -u cosmic-greeter cosmic-comp 2>/dev/null)
+      greetd_pid=$(systemctl show greetd -p MainPID --value 2>/dev/null)
+      printf 'zient-watch: t+%ss cgroups: greeter=%s cgroup=%s greetd=%s cgroup=%s\n' "$i" \
+        "${greeter_pid:-none}" "$(cat "/proc/${greeter_pid:-0}/cgroup" 2>/dev/null | tr '\n' '|')" \
+        "${greetd_pid:-none}" "$(cat "/proc/${greetd_pid:-0}/cgroup" 2>/dev/null | tr '\n' '|')" >> "$port"
+      printf 'zient-watch: t+%ss session scope: %s\n' "$i" \
+        "$(systemctl status "session-${greeter_session}.scope" --no-pager -n 0 2>&1 | head -n 4 | tr '\n' '|')" >> "$port"
       # The question is what the greeter user can open, so these are asked as
       # the greeter user, not from this root shell.
       printf 'zient-watch: t+%ss as greeter: %s\n' "$i" \
