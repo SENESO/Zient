@@ -176,5 +176,97 @@ class Prefix(unittest.TestCase):
             self.assertEqual(seen["env"]["WINEPREFIX"], str(prefix))
 
 
+def tiny_proton_archive(path: Path, version: str) -> bytes:
+    """A Proton tarball small enough to keep in a test: one file called proton."""
+    import io
+    import tarfile
+    buffer = io.BytesIO()
+    with tarfile.open(fileobj=buffer, mode="w:gz") as tar:
+        data = b"#!/bin/sh\necho proton\n"
+        info = tarfile.TarInfo(f"{version}/proton")
+        info.size = len(data)
+        tar.addfile(info, io.BytesIO(data))
+    path.write_bytes(buffer.getvalue())
+    return buffer.getvalue()
+
+
+class Runtime(unittest.TestCase):
+    def test_wine_is_the_default(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = pe_file(Path(tmp) / "app.exe")
+            self.assertEqual(launcher.choose_runtime(path, None, None), "wine")
+
+    def test_an_entry_that_says_proton_gets_proton(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = pe_file(Path(tmp) / "game.exe")
+            entry = {"runtime": {"engine": "proton", "version": "GE-Proton11-20"}}
+            self.assertEqual(launcher.choose_runtime(path, entry, None), "proton")
+
+    def test_the_flag_wins_over_the_entry(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = pe_file(Path(tmp) / "game.exe")
+            entry = {"runtime": {"engine": "proton"}}
+            self.assertEqual(launcher.choose_runtime(path, entry, "wine"), "wine")
+
+    def test_a_game_gets_its_own_prefix_and_an_application_shares(self):
+        self.assertEqual(launcher.prefix_for("wine", "notepad"), launcher.DEFAULT_PREFIX)
+        game = launcher.prefix_for("proton", "Half-Life 2")
+        self.assertEqual(game.parent.name, "proton")
+        self.assertEqual(game.name, "Half-Life-2")
+
+
+class Proton(unittest.TestCase):
+    def test_a_matching_download_is_unpacked(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            archive = root / "src.tar.gz"
+            data = tiny_proton_archive(archive, "GE-Test-1")
+            import hashlib
+            pin = {"proton_version": "GE-Test-1",
+                   "proton_url": "https://example.invalid/p.tar.gz",
+                   "proton_sha512": hashlib.sha512(data).hexdigest()}
+            launcher.PROTON_HOME = root / "proton"
+            result = launcher.ensure_proton(pin, fetch=lambda url, dest, say: (dest.write_bytes(data) or True), say=lambda *a, **k: None)
+            self.assertIsNotNone(result)
+            self.assertTrue((result / "proton").is_file())
+
+    def test_a_download_that_does_not_match_is_refused(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            data = tiny_proton_archive(root / "src.tar.gz", "GE-Test-2")
+            pin = {"proton_version": "GE-Test-2",
+                   "proton_url": "https://example.invalid/p.tar.gz",
+                   "proton_sha512": "0" * 128}
+            launcher.PROTON_HOME = root / "proton"
+            result = launcher.ensure_proton(pin, fetch=lambda url, dest, say: (dest.write_bytes(data) or True), say=lambda *a, **k: None)
+            self.assertIsNone(result)
+            self.assertFalse((root / "proton" / "GE-Test-2").exists())
+
+    def test_dry_run_plans_a_game_through_umu(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            path = pe_file(root / "game.exe")
+            env = {**os.environ, "XDG_DATA_HOME": str(root / "data")}
+            done = subprocess.run([sys.executable, str(LAUNCHER), "--dry-run", "--proton", str(path)],
+                                  capture_output=True, text=True, env=env)
+            self.assertEqual(done.returncode, 0, done.stderr)
+            decision = json.loads(done.stdout)
+            self.assertEqual(decision["runtime"], "proton")
+            self.assertEqual(decision["command"][0], "umu-run")
+            self.assertTrue(decision["proton"].endswith(launcher.pins()["proton_version"]))
+            self.assertIn("prefixes/proton", decision["prefix"])
+
+    def test_a_game_without_the_runtime_says_which_code(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            path = pe_file(root / "game.exe")
+            env = {**os.environ, "XDG_DATA_HOME": str(root / "data"), "PATH": str(root / "empty")}
+            (root / "empty").mkdir()
+            done = subprocess.run([sys.executable, str(LAUNCHER), "--proton", str(path)],
+                                  capture_output=True, text=True, env=env)
+            self.assertEqual(done.returncode, 6, done.stderr)
+            self.assertIn("ZIENT-WINE-6", done.stderr)
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

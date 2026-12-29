@@ -1,0 +1,103 @@
+# Take the game runtime package, prove it, and hand it to the repository.
+#
+# umu-launcher is what runs a Windows game outside Steam: it is the client that
+# starts a Proton build with the environment Proton expects. We do not build it.
+# Upstream publishes a .deb for this exact base (ubuntu-resolute), and
+# rebuilding a Rust and Python project we do not patch would mean tracking
+# someone else's build for no gain. What we own is the pin, the checksum, and
+# the test that says the bytes we took are the bytes we pinned and that they run.
+#
+# This workflow exists rather than folding into wine-package for one reason: a
+# Wine build takes twenty-five minutes and this takes one, and the two would
+# otherwise share a failure.
+#
+# What it proves:
+#   the download is the file the pin describes, by sha256
+#   the package installs on this base and leaves a working umu-run behind
+#   umu-run is the version in the pin, not merely something called umu-run
+name: umu-package
+
+on:
+  push:
+    branches: [main, wine]
+    paths:
+      - 'zient/windows/proton/**'
+      - '.github/workflows/umu-package.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  package:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: what is being taken
+        run: |
+          set -eu
+          exec > >(tee -a "$GITHUB_WORKSPACE/ci.log") 2>&1
+          python3 - <<'PY'
+          import json
+          pin = json.load(open('zient/windows/proton/version.json'))
+          print(f"umu {pin['umu_version']}")
+          print(f"  from {pin['umu_url']}")
+          print(f"  sha256 {pin['umu_sha256']}")
+          print(f"proton {pin['proton_version']} ({pin['proton_bytes']} bytes)")
+          print(f"  sha512 {pin['proton_sha512'][:32]}...")
+          PY
+
+      - name: take the pinned download and check it
+        run: |
+          set -eu
+          exec > >(tee -a "$GITHUB_WORKSPACE/ci.log") 2>&1
+          url=$(python3 -c "import json;print(json.load(open('zient/windows/proton/version.json'))['umu_url'])")
+          want=$(python3 -c "import json;print(json.load(open('zient/windows/proton/version.json'))['umu_sha256'])")
+          mkdir -p work
+          deb="work/$(basename "$url")"
+          curl -fsSL --retry 3 --retry-delay 5 -o "$deb" "$url"
+          got=$(sha256sum "$deb" | cut -d' ' -f1)
+          echo "   got  $got"
+          echo "   want $want"
+          if [ "$got" != "$want" ]; then
+            echo "::error title=umu::the download is not the file we pinned"
+            exit 1
+          fi
+          ls -l "$deb"
+
+      - name: it installs and it runs
+        run: |
+          set -eu
+          exec > >(tee -a "$GITHUB_WORKSPACE/smoke.log") 2>&1
+          sudo bash zient/apt/gate.sh --deb work/*.deb
+
+      - name: record the run
+        if: always()
+        run: |
+          set -eu
+          exec > >(tee -a "$GITHUB_WORKSPACE/ci.log") 2>&1
+          cd "$GITHUB_WORKSPACE"
+          git config user.name  "zient-ci"
+          git config user.email "ci@zient.invalid"
+          git checkout -q -b ci-umu
+          cp ci.log . 2>/dev/null || true
+          cp smoke.log . 2>/dev/null || true
+          if ls work/*.deb > /dev/null 2>&1; then
+            cp work/*.deb umu-package.deb
+            sha256sum umu-package.deb > umu-package.sha256
+          fi
+          git add -A ci.log smoke.log umu-package.deb umu-package.sha256 2>/dev/null || true
+          git commit -q -m "umu-package: run ${{ github.run_number }} (${{ job.status }})" || echo "(nothing to commit)"
+          git push -q --force "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" "HEAD:ci-umu"
+          git ls-remote --exit-code --heads "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" ci-umu \
+            || { echo "::error title=umu::the push reported success and ci-umu is not on the remote"; exit 1; }
+
+      - name: hand the package to the repository
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: umu-launcher
+          path: work/*.deb
+          retention-days: 14

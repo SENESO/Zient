@@ -66,6 +66,11 @@ install -d "$pkg/usr/share/applications" "$pkg/usr/share/mime/packages"
 install -m 644 "$here/../launcher/zient-wine-run.desktop" "$pkg/usr/share/applications/"
 install -m 644 "$here/../launcher/zient-windows.xml" "$pkg/usr/share/mime/packages/zient-windows.xml"
 
+# What the launcher fetches when a game asks for Proton: the pinned build and its
+# checksum, so a machine can decide that without the repository.
+install -d "$pkg/usr/share/zient/windows"
+install -m 644 "$here/../proton/version.json" "$pkg/usr/share/zient/windows/proton.json"
+
 echo "== strip"
 # Wine is built with -g and the debug information is most of the package: 231 MB
 # in run 6. Nobody on a released system reads it, and the image carries Wine on

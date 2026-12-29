@@ -132,6 +132,29 @@ case "$decision" in
   *'"runtime": "wine"'*) echo "   notepad.exe is planned as a Wine program" ;;
   *) fail "the launcher does not plan a real Windows program for Wine (it said: $decision)" ;;
 esac
+echo "== a game is planned through Proton, from the pins this package ships"
+# Dry run only. The point here is that the launcher reads the pin and builds the
+# umu command; fetching 599 MB of Proton is not something a package build does,
+# and umu itself is proved by its own package's smoke test.
+pin=$(python3 -c "import json;print(json.load(open('/usr/share/zient/windows/proton.json'))['proton_version'])")
+game=$(zient-wine-run --dry-run --proton "$pe_dir/notepad.exe" 2>&1 || true)
+case "$game" in
+  *'"runtime": "proton"'*) echo "   runtime: proton" ;;
+  *) fail "the launcher does not plan a game through Proton (it said: $game)" ;;
+esac
+case "$game" in
+  *"$pin"*) echo "   proton build: $pin" ;;
+  *) fail "the plan does not name the pinned Proton $pin (it said: $game)" ;;
+esac
+case "$game" in
+  *'umu-run'*) echo "   started by umu-run" ;;
+  *) fail "the plan does not start umu-run (it said: $game)" ;;
+esac
+case "$game" in
+  *prefixes/proton*) echo "   its own prefix" ;;
+  *) fail "a game does not get its own prefix (it said: $game)" ;;
+esac
+
 launched=$(ZIENT_WINE_PREFIX="$fresh" xv zient-wine-run "$pe_dir/cmd.exe" /c ver 2>&1 | tr -d '\r' || true)
 echo "   $launched"
 case "$launched" in

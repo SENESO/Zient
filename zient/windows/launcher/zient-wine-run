@@ -29,18 +29,27 @@ problem needs something they can quote, not a wall of output.
 
 from __future__ import annotations
 
+import hashlib
 import json
 import os
+import shutil
 import struct
 import subprocess
 import sys
+import tarfile
+import urllib.request
 from pathlib import Path
 
 WINE = "zient-wine"          # the binary this package installs
 WINE_RUNTIME = "wine"       # the runtime it is, as the launcher names it
+UMU = "umu-run"             # Proton outside Steam goes through this
+PROTON_RUNTIME = "proton"
 PREFIX_ENV = "ZIENT_WINE_PREFIX"
 DATA_HOME = os.environ.get("XDG_DATA_HOME") or os.path.expanduser("~/.local/share")
-DEFAULT_PREFIX = Path(DATA_HOME) / "zient" / "wine" / "prefixes" / "default"
+PREFIX_HOME = Path(DATA_HOME) / "zient" / "wine" / "prefixes"
+DEFAULT_PREFIX = PREFIX_HOME / "default"
+PROTON_HOME = Path(DATA_HOME) / "zient" / "proton"
+PINS_FILE = Path("/usr/share/zient/windows/proton.json")
 
 # The machine types we can name, from the PE header.
 MACHINES = {0x014C: "i386", 0x8664: "x86_64", 0xAA64: "arm64", 0x01C4: "arm"}
@@ -48,12 +57,23 @@ SUBSYSTEMS = {1: "native", 2: "windows", 3: "console", 9: "windows-ce", 10: "efi
 
 INSTALLER_WORDS = ("setup", "install", "installer", "unins", "update", "patch")
 
+# What Zient has agreed to run, pinned. The launcher reads the installed copy of
+# this and falls back to it when the file is not there, so a machine with only
+# this package still knows what to fetch.
+PINS = {
+    "proton_version": "GE-Proton11-20",
+    "proton_url": "https://github.com/GloriousEggroll/proton-ge-custom/releases/download/GE-Proton11-20/GE-Proton11-20-x86_64.tar.gz",
+    "proton_sha512": "8cc9094e25aebf227393b50ebcc4810758f45b39c7361031a063e0c4f91d718b38d1738abbadf52cfd5e0efa50bbaedb349e360b05c4d6ed7f493d5af1a08e0f",
+}
+
 CODES = {
     1: "no Windows runtime is installed",
     2: "this file is not a Windows program",
     3: "the Windows environment could not be prepared",
     4: "the program failed",
     5: "the program ran, and its launcher could not be created",
+    6: "the game runtime is not installed",
+    7: "the game runtime could not be downloaded or did not match its checksum",
 }
 
 
@@ -136,6 +156,104 @@ def plan(path: Path, force_install: bool) -> dict:
             "note": "a windowed program is started through Wine's shell"}
 
 
+def pins() -> dict:
+    """The pinned Proton build, from the installed file if there is one."""
+    try:
+        return {**PINS, **json.loads(PINS_FILE.read_text())}
+    except (OSError, ValueError):
+        return dict(PINS)
+
+
+def choose_runtime(path: Path, entry: dict | None, force: str | None) -> str:
+    """Wine or Proton, decided in one place.
+
+    The compatibility database is the authority: an entry that says proton means
+    the program was tested on Proton and needs it. Without an entry, Wine. The
+    flag exists for a person who knows what they are doing, and for the tests.
+    """
+    if force in (WINE_RUNTIME, PROTON_RUNTIME):
+        return force
+    if entry and (entry.get("runtime") or {}).get("engine") == PROTON_RUNTIME:
+        return PROTON_RUNTIME
+    return WINE_RUNTIME
+
+
+def proton_dir(pin: dict | None = None) -> Path:
+    return PROTON_HOME / (pin or pins())["proton_version"]
+
+
+def ensure_proton(pin: dict | None = None, fetch=None, say=print) -> Path | None:
+    """The Proton build this system runs, fetched once if it is not here.
+
+    Proton is 599 MB. Bundling it would put that on every machine, including the
+    ones that never open a game, so it is fetched the first time a game needs it
+    and kept. The download is checked against the pinned sha512 before it is
+    unpacked: a Proton build that is not the one we tested is worse than none.
+    """
+    pin = pin or pins()
+    target = proton_dir(pin)
+    if (target / "proton").is_file() or (target / "proton").exists():
+        return target
+
+    PROTON_HOME.mkdir(parents=True, exist_ok=True)
+    archive = PROTON_HOME / f"{pin['proton_version']}.tar.gz.part"
+    fetch = fetch or _fetch
+    say(f"zient-wine-run: fetching {pin['proton_version']} once, this is the big one", file=sys.stderr)
+    if not fetch(pin["proton_url"], archive, say):
+        return None
+
+    digest = hashlib.sha512()
+    with archive.open("rb") as handle:
+        for chunk in iter(lambda: handle.read(1024 * 1024), b""):
+            digest.update(chunk)
+    if digest.hexdigest() != pin["proton_sha512"]:
+        archive.unlink(missing_ok=True)
+        say("zient-wine-run: the download does not match its checksum", file=sys.stderr)
+        return None
+
+    with tarfile.open(archive) as tar:
+        for member in tar.getmembers():
+            if member.name.startswith("/") or ".." in Path(member.name).parts:
+                raise ValueError("the archive contains a path outside itself")
+        tar.extractall(PROTON_HOME, filter="data")
+    archive.unlink(missing_ok=True)
+    if not target.exists():
+        say(f"zient-wine-run: {pin['proton_version']} unpacked to something unexpected", file=sys.stderr)
+        return None
+    return target
+
+
+def _fetch(url: str, destination: Path, say=print) -> bool:
+    try:
+        with urllib.request.urlopen(url, timeout=60) as response, destination.open("wb") as out:
+            total = int(response.headers.get("Content-Length") or 0)
+            done = 0
+            while True:
+                chunk = response.read(1024 * 1024)
+                if not chunk:
+                    break
+                out.write(chunk)
+                done += len(chunk)
+                if total:
+                    say(f"zient-wine-run: {done * 100 // total}%", file=sys.stderr)
+    except OSError:
+        return False
+    return True
+
+
+def prefix_for(runtime: str, name: str) -> Path:
+    """Where this program's Windows environment lives.
+
+    Applications share one, because they agree about Windows well enough and a
+    prefix is a few hundred megabytes. A game gets its own, because games
+    disagree, and because one broken game should not poison the next.
+    """
+    if runtime == PROTON_RUNTIME:
+        safe = "".join(c if c.isalnum() or c in "-._" else "-" for c in name)[:64] or "game"
+        return PREFIX_HOME / "proton" / safe
+    return DEFAULT_PREFIX
+
+
 def prefix_path() -> Path:
     override = os.environ.get(PREFIX_ENV)
     return Path(override) if override else DEFAULT_PREFIX
@@ -202,7 +320,20 @@ def main(argv: list[str]) -> int:
     args = list(argv[1:])
     dry_run = "--dry-run" in args
     force_install = "--install" in args
-    args = [a for a in args if a not in ("--dry-run", "--install")]
+    force_runtime = None
+    if "--proton" in args:
+        force_runtime = PROTON_RUNTIME
+    if "--wine" in args:
+        force_runtime = WINE_RUNTIME
+    game_id = None
+    if "--game-id" in args:
+        index = args.index("--game-id")
+        if index + 1 >= len(args):
+            print("zient-wine-run: --game-id needs a value", file=sys.stderr)
+            return 2
+        game_id = args[index + 1]
+        del args[index:index + 2]
+    args = [a for a in args if a not in ("--dry-run", "--install", "--proton", "--wine")]
     if not args:
         print(__doc__.strip().splitlines()[2].strip(), file=sys.stderr)
         return 2
@@ -216,28 +347,59 @@ def main(argv: list[str]) -> int:
         decision = plan(target, force_install)
     except ValueError as exc:
         return fail(2, str(exc))
-    if extra:
-        decision["command"] = decision["command"] + extra
 
-    prefix = prefix_path()
-    decision["prefix"] = str(prefix)
+    runtime = choose_runtime(target, None, force_runtime)
+    decision["runtime"] = runtime
 
-    if dry_run:
-        print(json.dumps({k: v for k, v in decision.items() if k != "info"}, sort_keys=True))
-        return 0
-
-    if not ensure_prefix(prefix):
-        return fail(3, f"wineboot could not prepare {prefix}")
+    if runtime == PROTON_RUNTIME:
+        pin = pins()
+        name = game_id or target.stem
+        prefix = prefix_for(PROTON_RUNTIME, name)
+        decision.update({
+            "kind": "game",
+            "prefix": str(prefix),
+            "proton": str(proton_dir(pin)),
+            "game_id": name,
+            "command": [UMU, str(target)] + extra,
+            "wait": True,
+            "note": "a game runs through Proton outside Steam, with umu as the client",
+        })
+        if dry_run:
+            print(json.dumps({k: v for k, v in decision.items() if k != "info"}, sort_keys=True))
+            return 0
+        if shutil.which(UMU) is None:
+            return fail(6, f"{UMU} is not installed; the game runtime package provides it")
+        proton = ensure_proton(pin)
+        if proton is None:
+            return fail(7, f"{pin['proton_version']} could not be prepared under {PROTON_HOME}")
+        prefix.mkdir(parents=True, exist_ok=True)
+        env = {
+            **os.environ,
+            "PROTONPATH": str(proton),
+            "WINEPREFIX": str(prefix),
+            "GAMEID": name,
+        }
+        env.pop("STORE", None)
+    else:
+        prefix = prefix_path()
+        decision["prefix"] = str(prefix)
+        if extra:
+            decision["command"] = decision["command"] + extra
+        if dry_run:
+            print(json.dumps({k: v for k, v in decision.items() if k != "info"}, sort_keys=True))
+            return 0
+        if not ensure_prefix(prefix):
+            return fail(3, f"wineboot could not prepare {prefix}")
+        env = {**os.environ, "WINEPREFIX": str(prefix)}
 
     import time
     started = time.time()
-    env = {**os.environ, "WINEPREFIX": str(prefix)}
     try:
         done = subprocess.run(decision["command"], env=env)
     except OSError as exc:
         return fail(1, str(exc))
 
-    if decision["kind"] == "installer" and done.returncode == 0:
+    if decision["kind"] in ("installer",) and done.returncode == 0:
         written = write_launchers(prefix, started)
         for item in written:
             print(f"zient-wine-run: added {item.name}", file=sys.stderr)
