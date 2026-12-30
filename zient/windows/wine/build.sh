@@ -278,6 +278,14 @@ for arch in i386 x86_64; do
   # into head that cost two runs earlier.
   table=$("$objdump" -h "$dll" 2>/dev/null || true)
   printf '%s\n' "$table" | sed 's/^/     /'
+  # The section table cannot see the two fixed-width clock fields that are not the
+  # header: the export directory's own TimeDateStamp, which ld fills from the same
+  # value as the header, and each debug directory entry's TimeDateStamp, which is a
+  # field of its own that --no-insert-timestamp does not touch and which is in
+  # every module built with -g - that is, all of them. objdump -p prints both, and
+  # whether a REPRO entry is there, so one line tells the three remaining
+  # candidates apart in a single run instead of three.
+  "$objdump" -p "$dll" 2>/dev/null | sed -n '/The Data Directory/,$p' | sed 's/^/     /'
   case "$table" in
     *'.buildid'*)
       echo "     .buildid, byte for byte:"
