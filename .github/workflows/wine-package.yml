@@ -215,6 +215,9 @@ jobs:
           # digests, because a pair of builds has disagreed twice now and both
           # times the digest said "different" without saying what.
           cp "$GITHUB_WORKSPACE"/work/out/*.manifest.txt . 2>/dev/null || echo "no manifest was produced" > manifest-missing.txt
+          # The typelib itself, 52 KB, so two runs can be compared byte for byte
+          # offline rather than through a block map.
+          cp "$GITHUB_WORKSPACE"/work/out/*.tlb . 2>/dev/null || echo "no typelib was produced" > tlb-missing.txt
           printf 'run %s\ncommit %s\n' "${{ github.run_number }}" "$GITHUB_SHA" > run.txt
           bash "$GITHUB_WORKSPACE/zient/ci/record.sh" \
             --branch ci-wine \
@@ -246,6 +249,7 @@ jobs:
           path: |
             work/out/*.deb
             work/out/*.manifest.txt
+            work/out/*.tlb
             build.log
             package.log
             smoke.log
