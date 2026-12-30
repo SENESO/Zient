@@ -246,6 +246,47 @@ else
   echo "   headers read $seen: $zeros at 0, $epochs at SOURCE_DATE_EPOCH, the rest printed above"
 fi
 
+echo "== the section table of a Windows module"
+# The header timestamp is zero and two builds of the same source still differ -
+# 1597 modules at the same size and the same mode, everything else identical - so
+# what moves is a fixed-width field inside the modules, not a length and not a
+# path. The section table says where it lives, and a linker build id is the shape
+# that fits: a hash of fixed width, different in every build, changing nothing
+# else about the file.
+#
+# So print the table for acledit.dll on both architectures, and the bytes of a
+# .buildid section when the linker made one. This reads and changes nothing about
+# how anything is produced: whether the section is there decides which fix is the
+# right one, and the two fixes are different changes.
+for arch in i386 x86_64; do
+  dll="$tree/dlls/acledit/$arch-windows/acledit.dll"
+  [ -f "$dll" ] || { echo "   $arch-windows/acledit.dll: not built"; continue; }
+  case "$arch" in
+    i386)   objdump=i686-w64-mingw32-objdump ;;
+    x86_64) objdump=x86_64-w64-mingw32-objdump ;;
+  esac
+  if ! command -v "$objdump" > /dev/null 2>&1; then
+    echo "   $arch-windows/acledit.dll: no $objdump on this machine, so no section table"
+    continue
+  fi
+  echo "   $arch-windows/acledit.dll"
+  # The table is read once into a variable and matched with case, not piped into
+  # grep -q: under `set -euo pipefail` a grep that exits on its first match leaves
+  # objdump killed by SIGPIPE and the pipeline returning 141, so the section test
+  # would answer "no" on the runs where the section is there - the one direction
+  # that would rule the build id out wrongly. This is the same shape as the pipe
+  # into head that cost two runs earlier.
+  table=$("$objdump" -h "$dll" 2>/dev/null || true)
+  printf '%s\n' "$table" | sed 's/^/     /'
+  case "$table" in
+    *'.buildid'*)
+      echo "     .buildid, byte for byte:"
+      "$objdump" -s -j .buildid "$dll" 2>/dev/null | sed 's/^/     /' ;;
+    *)
+      echo "     no .buildid section in this module" ;;
+  esac
+done
+
 echo "== install into the stage"
 rm -rf "$stage"
 make -C "$tree" install DESTDIR="$stage" >> "$workdir/build.log" 2>&1
