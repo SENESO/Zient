@@ -127,5 +127,38 @@ run_attempt 03-hand-minimal \
   head -60 "$OUT/07-greeter-output.txt" 2>&1
 } > "$OUT/07-greeter-run.txt" 2>&1
 
+# Where the crash went. The greeter dies of a segfault in an llvmpipe thread and
+# nothing on the disk has said which process or which instruction: the kernel
+# prints the address, and a core is what turns an address into a stack. This
+# asks the two things that would hold one - systemd-coredump, and apport, which
+# Ubuntu uses by default - and prints whatever is there instead of assuming.
+{
+  echo "== where a core would be written =="
+  cat /proc/sys/kernel/core_pattern 2>&1
+  echo "== systemd-coredump =="
+  if command -v coredumpctl > /dev/null 2>&1; then
+    coredumpctl list --no-pager 2>&1 | tail -10
+    for name in cosmic-comp cosmic-greeter; do
+      echo "-- coredumpctl info $name --"
+      coredumpctl info "$name" 2>&1 | head -60
+    done
+  else
+    echo "coredumpctl is not installed"
+  fi
+  echo "== apport, which is what Ubuntu uses by default =="
+  ls -l /var/crash 2>&1 | head -10
+  for f in /var/crash/*.crash; do
+    [ -e "$f" ] || continue
+    echo "-- $f --"
+    grep -A40 -E '^StacktraceTop:|^Stacktrace:' "$f" 2>&1 | head -60
+  done
+  echo "== the kernel's own account of the segfault, with the library mapped =="
+  journalctl -k -b --no-pager 2>&1 | grep -iE 'segfault|traps|general protection' | tail -10
+  for lib in /usr/lib/x86_64-linux-gnu/libLLVM*.so* /usr/lib/x86_64-linux-gnu/dri/swrast_dri.so /usr/lib/x86_64-linux-gnu/libgallium*.so*; do
+    [ -e "$lib" ] || continue
+    echo "$lib $(stat -c%s "$lib") bytes $(sha256sum "$lib" | cut -c1-16)"
+  done
+} > "$OUT/08-crash.txt" 2>&1
+
 date -u > "$OUT/99-done.txt"
 sync
