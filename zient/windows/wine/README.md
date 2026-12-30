@@ -33,17 +33,22 @@ contains. apt never delivers different bytes under a version it has already
 installed, so a change shipped under an old version reaches nobody; the publish
 refuses it and prints the digest it has against the digest it was given.
 
-Two things count as changing the contents, and the second is easy to miss:
+One thing needs a bump: a change to what the package contains - the launcher,
+`proton.json`, the compatibility schema, the wrapper, a patch, or the Wine
+version itself.
 
-- anything inside the package: the launcher, `proton.json`, the compatibility
-  schema, the wrapper, the Wine build itself;
-- the build's clock. `SOURCE_DATE_EPOCH` is pinned to Wine 11.0's own release
-  date from `version.mk`, and every compiled Windows module carries it in its PE
-  header. Changing that constant changes the bytes of every DLL, so it is a
-  content change like any other.
+The build's clock is not one of them. `SOURCE_DATE_EPOCH` is pinned to Wine
+11.0's own release date in `version.mk`, and it is the time every step that reads
+a clock gets, but it does not reach the Windows modules' PE headers: the linker
+on this image takes no timestamp from it (binutils 2.41, whose
+`--insert-timestamp` documentation has no such case), so the build passes
+`--no-insert-timestamp` and every header holds zero. Moving the epoch changes no
+file's contents, so the publish sees a rebuild - the same contents in different
+bytes - and keeps the build it already has.
 
 This has cost two builds already, once when the launcher gained features without
-a bump and once when the epoch moved from a commit time to Wine's release date.
+a bump and once when the epoch moved from a commit time to Wine's release date,
+which changed the bytes then because the header still carried it.
 Both times the refusal named the fix and the repository was never touched - but a
 build is twenty-five minutes, so the rule is cheaper than the reminder.
 
@@ -51,7 +56,11 @@ Reproducibility is what makes the rule checkable: the same source must produce
 the same digest, so a difference means a change rather than a clock. The test is
 a build at one commit and a build at a later one that changes nothing the build
 reads; if their digests differ, something in the build still carries a clock and
-the differing files will name it.
+the differing files will name it. After `make`, the build reads the PE header
+timestamp of `acledit.dll` for both architectures and says which of the three it
+found - zero, the epoch, or the time of the link - because a header holding the
+time of the link is a build that will not repeat, and a log that says so costs
+one line instead of twenty-five minutes.
 
 ## The build flags, and why each
 
@@ -68,6 +77,10 @@ the differing files will name it.
   hand when a patch is added, not in the package build.
 - `--prefix=/opt/zient/wine/<version>` because more than one Windows runtime
   will live on the machine, and because nothing of ours belongs in `/usr`.
+- `-Wl,--no-insert-timestamp` in `CROSSLDFLAGS`, so the Windows linker writes a
+  zero into every PE header instead of the time of the link. It is not a
+  configure flag, but it belongs in this list: without it the header carries the
+  build's clock, and no two builds of one source agree.
 
 ## The patch queue
 
