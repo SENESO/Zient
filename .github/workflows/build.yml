@@ -614,10 +614,25 @@ jobs:
             for d in dev dev/pts proc sys; do sudo mount --bind /$d /mnt/instroot/$d 2>/dev/null || true; done
             sudo chroot /mnt/instroot /usr/sbin/useradd -m -u 1000 -s /bin/bash -c "Zient Person" zient >> work/install-account.txt 2>&1 \
               || sudo chroot /mnt/instroot /bin/sh -c "useradd -m -u 1000 -s /bin/bash -c 'Zient Person' zient" >> work/install-account.txt 2>&1
-            sudo chroot /mnt/instroot /usr/bin/passwd -d zient >> work/install-account.txt 2>&1 || true
+            # A real password, not an empty one. `passwd -d` was here and it made
+            # this disk's login automatic: greetd's pam_unix authenticated zient
+            # with no input at all ("user [zient] has blank password; authenticated
+            # without it"), the user session opened within seconds, logind paused
+            # the greeter's DRM device, and the greeter's compositor died having
+            # painted nothing but the wallpaper. Every login-screen frame taken
+            # before this line was of a machine nobody had to log in to.
+            # This is a throwaway account on a throwaway disk, created by this
+            # script because an unattended install leaves none; the password is
+            # here so that the greeter waits for input like it would for a person.
+            printf 'zient:zient\n' | sudo chroot /mnt/instroot /usr/sbin/chpasswd >> work/install-account.txt 2>&1 \
+              || printf 'zient:zient\n' | sudo chroot /mnt/instroot /usr/bin/chpasswd >> work/install-account.txt 2>&1 \
+              || echo "could not set a password for zient" >> work/install-account.txt
             for d in sys proc dev/pts dev; do sudo umount /mnt/instroot/$d 2>/dev/null || true; done
             echo "## the account this disk carries for the login screen" >> work/install-account.txt
             sudo grep -E '^zient:' /mnt/instroot/etc/passwd >> work/install-account.txt 2>&1 || true
+            # What the shadow field says, without printing a hash: EMPTY is the
+            # fault this line exists to catch, locked means no login at all.
+            sudo awk -F: '$1=="zient"{ if (length($2)==0) print "shadow field: EMPTY (no password - login would be automatic)"; else if ($2 ~ /^[!*]/) print "shadow field: locked"; else print "shadow field: set" }' /mnt/instroot/etc/shadow >> work/install-account.txt 2>&1 || true
           fi
           # One boot, many questions: zient/ci/probe.sh runs inside the machine
           # and leaves a file per attempt, so the greeter's script, its
@@ -1508,7 +1523,12 @@ jobs:
             for d in dev dev/pts proc sys; do sudo mount --bind /$d /mnt/desktopdisk/$d 2>/dev/null || true; done
             sudo chroot /mnt/desktopdisk /usr/sbin/useradd -m -u 1000 -s /bin/bash -c "Zient Photo" zientphoto >> work/desktop-status.txt 2>&1 \
               || sudo chroot /mnt/desktopdisk /bin/sh -c "useradd -m -u 1000 -s /bin/bash -c 'Zient Photo' zientphoto" >> work/desktop-status.txt 2>&1
-            sudo chroot /mnt/desktopdisk /usr/bin/passwd -d zientphoto >> work/desktop-status.txt 2>&1 || true
+            # Same reason as the installed disk: an empty password makes the login
+            # automatic and the photograph meaningless. The autologin this boot is
+            # arranged with works either way.
+            printf 'zientphoto:zientphoto\n' | sudo chroot /mnt/desktopdisk /usr/sbin/chpasswd >> work/desktop-status.txt 2>&1 \
+              || printf 'zientphoto:zientphoto\n' | sudo chroot /mnt/desktopdisk /usr/bin/chpasswd >> work/desktop-status.txt 2>&1 \
+              || echo "could not set a password for zientphoto" >> work/desktop-status.txt
             for d in sys proc dev/pts dev; do sudo umount /mnt/desktopdisk/$d 2>/dev/null || true; done
             account=$(sudo awk -F: '$3 >= 1000 && $3 < 60000 { print $1; exit }' /mnt/desktopdisk/etc/passwd)
           fi
