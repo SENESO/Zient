@@ -1,5 +1,5 @@
-run 19
-id 52781424883
-commit 4a8127138715b1e7f880ab0281d4f1d4b84d2112
-status success
-dir runs/52781424883
+run 20
+id 52782441831
+commit aace8ccbf222941effb93c682bd5673de27a5530
+status failure
+dir runs/52782441831

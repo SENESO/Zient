@@ -1,0 +1,2 @@
+== the file the package carries, read out of the .deb
+apparmor-check: the package installs no etc/apparmor.d/bwrap-userns-restrict-umu, so nothing enables the profile
