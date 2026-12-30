@@ -1,0 +1,21 @@
+Dec 30 02:47:24 runnervmdxvd2 systemd[1]: Started cosmic-greeter.service - COSMIC Greeter.
+Dec 30 02:47:26 runnervmdxvd2 greetd[1535]: pam_unix(cosmic-greeter:session): session opened for user cosmic-greeter(uid=984) by cosmic-greeter(uid=0)
+Dec 30 02:48:10 runnervmdxvd2 greetd[2103]: pam_unix(cosmic-greeter:auth): user [zient] has blank password; authenticated without it
+Dec 30 02:48:11 runnervmdxvd2 greetd[2103]: gkr-pam: no password is available for user
+Dec 30 02:48:15 runnervmdxvd2 greetd[2103]: pam_unix(cosmic-greeter:session): session opened for user zient(uid=1000) by zient(uid=0)
+Dec 30 02:48:59 runnervmdxvd2 systemd[1]: Stopping cosmic-greeter.service - COSMIC Greeter...
+Dec 30 02:48:59 runnervmdxvd2 systemd[1]: cosmic-greeter.service: Deactivated successfully.
+Dec 30 02:48:59 runnervmdxvd2 systemd[1]: Stopped cosmic-greeter.service - COSMIC Greeter.
+Dec 30 02:49:03 runnervmdxvd2 systemd[1]: Started cosmic-greeter.service - COSMIC Greeter.
+Dec 30 02:49:04 runnervmdxvd2 greetd[2717]: pam_unix(cosmic-greeter:session): session opened for user cosmic-greeter(uid=984) by cosmic-greeter(uid=0)
+Dec 30 02:49:35 runnervmdxvd2 greetd[3072]: pam_unix(cosmic-greeter:auth): user [zient] has blank password; authenticated without it
+Dec 30 02:49:36 runnervmdxvd2 greetd[3072]: gkr-pam: no password is available for user
+Dec 30 02:49:43 runnervmdxvd2 greetd[3072]: pam_unix(cosmic-greeter:session): session opened for user zient(uid=1000) by zient(uid=0)
+Dec 30 02:52:20 runnervmdxvd2 systemd[1]: Stopping cosmic-greeter.service - COSMIC Greeter...
+Dec 30 02:52:20 runnervmdxvd2 systemd[1]: cosmic-greeter.service: Deactivated successfully.
+Dec 30 02:52:20 runnervmdxvd2 systemd[1]: Stopped cosmic-greeter.service - COSMIC Greeter.
+Dec 30 02:52:22 runnervmdxvd2 systemd[1]: Started cosmic-greeter.service - COSMIC Greeter.
+Dec 30 02:52:23 runnervmdxvd2 greetd[5031]: pam_unix(cosmic-greeter:session): session opened for user cosmic-greeter(uid=984) by cosmic-greeter(uid=0)
+Dec 30 02:52:49 runnervmdxvd2 greetd[5425]: pam_unix(cosmic-greeter:auth): user [zient] has blank password; authenticated without it
+Dec 30 02:52:49 runnervmdxvd2 greetd[5425]: gkr-pam: no password is available for user
+Dec 30 02:52:54 runnervmdxvd2 greetd[5425]: pam_unix(cosmic-greeter:session): session opened for user zient(uid=1000) by zient(uid=0)

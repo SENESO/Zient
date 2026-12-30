@@ -1,0 +1,159 @@
+no greeter start line in thirty minutes; the frames below are what the machine showed instead
+-- the last twenty lines the machine printed --
+zient-watch: t+380s seat: vt-active=tty1 seat0=seat0 Sessions: *11 Devices: n/a ├─/sys/devices/pci0000:00/0000:00:02.0/usb1 │ usb:usb1 │ └─/sys/devices/pci0000:00/0000:00:02.0/usb1/1-1 │ usb:1-1 │ ├─/sys/devices/pci0000:00/0000:00:02.0/usb1/1-1/1-1:1.0/0003:0627:0001.0001/hidraw/hidraw0 │ │ hidraw:hidraw0 │ └─/sys/devices/pci0000:00/0000:00:02.0 greeter=Failed to get path for session '': Caller does not belong to any known session. 
+zient-watch: t+390s seat: vt-active=tty1 seat0=seat0 Sessions: *11 Devices: n/a ├─/sys/devices/pci0000:00/0000:00:02.0/usb1 │ usb:usb1 │ └─/sys/devices/pci0000:00/0000:00:02.0/usb1/1-1 │ usb:1-1 │ ├─/sys/devices/pci0000:00/0000:00:02.0/usb1/1-1/1-1:1.0/0003:0627:0001.0001/hidraw/hidraw0 │ │ hidraw:hidraw0 │ └─/sys/devices/pci0000:00/0000:00:02.0 greeter=Failed to get path for session '': Caller does not belong to any known session. 
+zient-watch: t+400s seat: vt-active=tty1 seat0=seat0 Sessions: *11 Devices: n/a ├─/sys/devices/pci0000:00/0000:00:02.0/usb1 │ usb:usb1 │ └─/sys/devices/pci0000:00/0000:00:02.0/usb1/1-1 │ usb:1-1 │ ├─/sys/devices/pci0000:00/0000:00:02.0/usb1/1-1/1-1:1.0/0003:0627:0001.0001/hidraw/hidraw0 │ │ hidraw:hidraw0 │ └─/sys/devices/pci0000:00/0000:00:02.0 greeter=Failed to get path for session '': Caller does not belong to any known session. 
+zient-watch: t+410s seat: vt-active=tty1 seat0=seat0 Sessions: *11 Devices: n/a ├─/sys/devices/pci0000:00/0000:00:02.0/usb1 │ usb:usb1 │ └─/sys/devices/pci0000:00/0000:00:02.0/usb1/1-1 │ usb:1-1 │ ├─/sys/devices/pci0000:00/0000:00:02.0/usb1/1-1/1-1:1.0/0003:0627:0001.0001/hidraw/hidraw0 │ │ hidraw:hidraw0 │ └─/sys/devices/pci0000:00/0000:00:02.0 greeter=Failed to get path for session '': Caller does not belong to any known session. 
+zient-watch: t+420s seat: vt-active=tty1 seat0=seat0 Sessions: *11 Devices: n/a ├─/sys/devices/pci0000:00/0000:00:02.0/usb1 │ usb:usb1 │ └─/sys/devices/pci0000:00/0000:00:02.0/usb1/1-1 │ usb:1-1 │ ├─/sys/devices/pci0000:00/0000:00:02.0/usb1/1-1/1-1:1.0/0003:0627:0001.0001/hidraw/hidraw0 │ │ hidraw:hidraw0 │ └─/sys/devices/pci0000:00/0000:00:02.0 greeter=Failed to get path for session '': Caller does not belong to any known session. 
+zient-watch: t+430s seat: vt-active=tty1 seat0=seat0 Sessions: *11 Devices: n/a ├─/sys/devices/pci0000:00/0000:00:02.0/usb1 │ usb:usb1 │ └─/sys/devices/pci0000:00/0000:00:02.0/usb1/1-1 │ usb:1-1 │ ├─/sys/devices/pci0000:00/0000:00:02.0/usb1/1-1/1-1:1.0/0003:0627:0001.0001/hidraw/hidraw0 │ │ hidraw:hidraw0 │ └─/sys/devices/pci0000:00/0000:00:02.0 greeter=Failed to get path for session '': Caller does not belong to any known session. 
+zient-watch: t+440s seat: vt-active=tty1 seat0=seat0 Sessions: *11 Devices: n/a ├─/sys/devices/pci0000:00/0000:00:02.0/usb1 │ usb:usb1 │ └─/sys/devices/pci0000:00/0000:00:02.0/usb1/1-1 │ usb:1-1 │ ├─/sys/devices/pci0000:00/0000:00:02.0/usb1/1-1/1-1:1.0/0003:0627:0001.0001/hidraw/hidraw0 │ │ hidraw:hidraw0 │ └─/sys/devices/pci0000:00/0000:00:02.0 greeter=Failed to get path for session '': Caller does not belong to any known session. 
+zient-watch: t+450s seat: vt-active=tty1 seat0=seat0 Sessions: *11 Devices: n/a ├─/sys/devices/pci0000:00/0000:00:02.0/usb1 │ usb:usb1 │ └─/sys/devices/pci0000:00/0000:00:02.0/usb1/1-1 │ usb:1-1 │ ├─/sys/devices/pci0000:00/0000:00:02.0/usb1/1-1/1-1:1.0/0003:0627:0001.0001/hidraw/hidraw0 │ │ hidraw:hidraw0 │ └─/sys/devices/pci0000:00/0000:00:02.0 greeter=Failed to get path for session '': Caller does not belong to any known session. 
+zient-watch: t+460s seat: vt-active=tty1 seat0=seat0 Sessions: *11 Devices: n/a ├─/sys/devices/pci0000:00/0000:00:02.0/usb1 │ usb:usb1 │ └─/sys/devices/pci0000:00/0000:00:02.0/usb1/1-1 │ usb:1-1 │ ├─/sys/devices/pci0000:00/0000:00:02.0/usb1/1-1/1-1:1.0/0003:0627:0001.0001/hidraw/hidraw0 │ │ hidraw:hidraw0 │ └─/sys/devices/pci0000:00/0000:00:02.0 greeter=Failed to get path for session '': Caller does not belong to any known session. 
+zient-watch: t+470s seat: vt-active=tty1 seat0=seat0 Sessions: *11 Devices: n/a ├─/sys/devices/pci0000:00/0000:00:02.0/usb1 │ usb:usb1 │ └─/sys/devices/pci0000:00/0000:00:02.0/usb1/1-1 │ usb:1-1 │ ├─/sys/devices/pci0000:00/0000:00:02.0/usb1/1-1/1-1:1.0/0003:0627:0001.0001/hidraw/hidraw0 │ │ hidraw:hidraw0 │ └─/sys/devices/pci0000:00/0000:00:02.0 greeter=Failed to get path for session '': Caller does not belong to any known session. 
+zient-watch: t+480s seat: vt-active=tty1 seat0=seat0 Sessions: *11 Devices: n/a ├─/sys/devices/pci0000:00/0000:00:02.0/usb1 │ usb:usb1 │ └─/sys/devices/pci0000:00/0000:00:02.0/usb1/1-1 │ usb:1-1 │ ├─/sys/devices/pci0000:00/0000:00:02.0/usb1/1-1/1-1:1.0/0003:0627:0001.0001/hidraw/hidraw0 │ │ hidraw:hidraw0 │ └─/sys/devices/pci0000:00/0000:00:02.0 greeter=Failed to get path for session '': Caller does not belong to any known session. 
+zient-watch: t+490s seat: vt-active=tty1 seat0=seat0 Sessions: *11 Devices: n/a ├─/sys/devices/pci0000:00/0000:00:02.0/usb1 │ usb:usb1 │ └─/sys/devices/pci0000:00/0000:00:02.0/usb1/1-1 │ usb:1-1 │ ├─/sys/devices/pci0000:00/0000:00:02.0/usb1/1-1/1-1:1.0/0003:0627:0001.0001/hidraw/hidraw0 │ │ hidraw:hidraw0 │ └─/sys/devices/pci0000:00/0000:00:02.0 greeter=Failed to get path for session '': Caller does not belong to any known session. 
+zient-watch: t+500s seat: vt-active=tty1 seat0=seat0 Sessions: *11 Devices: n/a ├─/sys/devices/pci0000:00/0000:00:02.0/usb1 │ usb:usb1 │ └─/sys/devices/pci0000:00/0000:00:02.0/usb1/1-1 │ usb:1-1 │ ├─/sys/devices/pci0000:00/0000:00:02.0/usb1/1-1/1-1:1.0/0003:0627:0001.0001/hidraw/hidraw0 │ │ hidraw:hidraw0 │ └─/sys/devices/pci0000:00/0000:00:02.0 greeter=Failed to get path for session '': Caller does not belong to any known session. 
+zient-watch: t+510s seat: vt-active=tty1 seat0=seat0 Sessions: *11 Devices: n/a ├─/sys/devices/pci0000:00/0000:00:02.0/usb1 │ usb:usb1 │ └─/sys/devices/pci0000:00/0000:00:02.0/usb1/1-1 │ usb:1-1 │ ├─/sys/devices/pci0000:00/0000:00:02.0/usb1/1-1/1-1:1.0/0003:0627:0001.0001/hidraw/hidraw0 │ │ hidraw:hidraw0 │ └─/sys/devices/pci0000:00/0000:00:02.0 greeter=Failed to get path for session '': Caller does not belong to any known session. 
+zient-watch: t+520s seat: vt-active=tty1 seat0=seat0 Sessions: *11 Devices: n/a ├─/sys/devices/pci0000:00/0000:00:02.0/usb1 │ usb:usb1 │ └─/sys/devices/pci0000:00/0000:00:02.0/usb1/1-1 │ usb:1-1 │ ├─/sys/devices/pci0000:00/0000:00:02.0/usb1/1-1/1-1:1.0/0003:0627:0001.0001/hidraw/hidraw0 │ │ hidraw:hidraw0 │ └─/sys/devices/pci0000:00/0000:00:02.0 greeter=Failed to get path for session '': Caller does not belong to any known session. 
+zient-watch: t+530s seat: vt-active=tty1 seat0=seat0 Sessions: *11 Devices: n/a ├─/sys/devices/pci0000:00/0000:00:02.0/usb1 │ usb:usb1 │ └─/sys/devices/pci0000:00/0000:00:02.0/usb1/1-1 │ usb:1-1 │ ├─/sys/devices/pci0000:00/0000:00:02.0/usb1/1-1/1-1:1.0/0003:0627:0001.0001/hidraw/hidraw0 │ │ hidraw:hidraw0 │ └─/sys/devices/pci0000:00/0000:00:02.0 greeter=Failed to get path for session '': Caller does not belong to any known session. 
+zient-watch: t+540s seat: vt-active=tty1 seat0=seat0 Sessions: *11 Devices: n/a ├─/sys/devices/pci0000:00/0000:00:02.0/usb1 │ usb:usb1 │ └─/sys/devices/pci0000:00/0000:00:02.0/usb1/1-1 │ usb:1-1 │ ├─/sys/devices/pci0000:00/0000:00:02.0/usb1/1-1/1-1:1.0/0003:0627:0001.0001/hidraw/hidraw0 │ │ hidraw:hidraw0 │ └─/sys/devices/pci0000:00/0000:00:02.0 greeter=Failed to get path for session '': Caller does not belong to any known session. 
+zient-watch: t+550s seat: vt-active=tty1 seat0=seat0 Sessions: *11 Devices: n/a ├─/sys/devices/pci0000:00/0000:00:02.0/usb1 │ usb:usb1 │ └─/sys/devices/pci0000:00/0000:00:02.0/usb1/1-1 │ usb:1-1 │ ├─/sys/devices/pci0000:00/0000:00:02.0/usb1/1-1/1-1:1.0/0003:0627:0001.0001/hidraw/hidraw0 │ │ hidraw:hidraw0 │ └─/sys/devices/pci0000:00/0000:00:02.0 greeter=Failed to get path for session '': Caller does not belong to any known session. 
+zient-watch: t+560s seat: vt-active=tty1 seat0=seat0 Sessions: *11 Devices: n/a ├─/sys/devices/pci0000:00/0000:00:02.0/usb1 │ usb:usb1 │ └─/sys/devices/pci0000:00/0000:00:02.0/usb1/1-1 │ usb:1-1 │ ├─/sys/devices/pci0000:00/0000:00:02.0/usb1/1-1/1-1:1.0/0003:0627:0001.0001/hidraw/hidraw0 │ │ hidraw:hidraw0 │ └─/sys/devices/pci0000:00/0000:00:02.0 greeter=Failed to get path for session '': Caller does not belong to any known session. 
+zient-watch: t+570s seat: vt-active=tty1 seat0=seat0 Sessions: *11 Devices: n/a ├─/sys/devices/pci0000:00/0000:00:02.0/usb1 │ usb:usb1 │ └─/sys/devices/pci0000:00/0000:00:02.0/usb1/1-1 │ usb:1-1 │ ├─/sys/devices/pci0000:00/0000:00:02.0/usb1/1-1/1-1:1.0/0003:0627:0001.0001/hidraw/hidraw0 │ │ hidraw:hidraw0 │ └─/sys/devices/pci0000:00/0000:00:02.0 greeter=Failed to get path for session '': Caller does not belong to any known session. 
+installed greeter +1s: not-yet (no clock and no date read out of the frame; words: (none))
+installed greeter +2s: not-yet (no clock and no date read out of the frame; words: (none))
+installed greeter +3s: not-yet (no clock and no date read out of the frame; words: (none))
+installed greeter +4s: not-yet (no clock and no date read out of the frame; words: (none))
+installed greeter +5s: not-yet (no clock and no date read out of the frame; words: (none))
+installed greeter +6s: not-yet (no clock and no date read out of the frame; words: (none))
+installed greeter +7s: not-yet (no clock and no date read out of the frame; words: (none))
+installed greeter +8s: not-yet (no clock and no date read out of the frame; words: (none))
+installed greeter +9s: not-yet (no clock and no date read out of the frame; words: (none))
+installed greeter +10s: not-yet (no clock and no date read out of the frame; words: (none))
+installed greeter +11s: not-yet (no clock and no date read out of the frame; words: (none))
+installed greeter +12s: not-yet (no clock and no date read out of the frame; words: (none))
+installed greeter +13s: not-yet (no clock and no date read out of the frame; words: (none))
+installed greeter +14s: not-yet (no clock and no date read out of the frame; words: (none))
+installed greeter +15s: not-yet (no clock and no date read out of the frame; words: (none))
+installed greeter +16s: not-yet (no clock and no date read out of the frame; words: (none))
+installed greeter +17s: not-yet (no clock and no date read out of the frame; words: (none))
+installed greeter +18s: not-yet (no clock and no date read out of the frame; words: (none))
+installed greeter +19s: not-yet (no clock and no date read out of the frame; words: (none))
+installed greeter +20s: not-yet (no clock and no date read out of the frame; words: (none))
+installed greeter +21s: not-yet (no clock and no date read out of the frame; words: (none))
+installed greeter +22s: not-yet (no clock and no date read out of the frame; words: (none))
+installed greeter +23s: not-yet (no clock and no date read out of the frame; words: (none))
+installed greeter +24s: not-yet (no clock and no date read out of the frame; words: (none))
+installed greeter +25s: not-yet (no clock and no date read out of the frame; words: (none))
+installed 60s: not-yet (no clock and no date read out of the frame; words: (none))
+installed 120s: not-yet (no clock and no date read out of the frame; words: (none))
+installed 180s: not-yet (no clock and no date read out of the frame; words: (none))
+installed 300s: not-yet (no clock and no date read out of the frame; words: (none))
+installed 420s: not-yet (no clock and no date read out of the frame; words: (none))
+installed 600s: not-yet (no clock and no date read out of the frame; words: (none))
+root filesystem mounted from /dev/nbd0p2
+-- the greeter user on this disk --
+cosmic-greeter:x:984:984:Cosmic Greeter Account:/var/lib/cosmic-greeter:/usr/sbin/nologin
+cosmic-greeter:x:984:
+video:x:44:cosmic-greeter,greeter
+render:x:990:cosmic-greeter
+no greeter log on this disk at /tmp/zient-greeter.log
+a greeter log exists on this disk at /var/log/zient-greeter.log
+-- the greeter's own last words, off the disk --
+-- and its first sixty lines, where the backend is chosen --
+==> work/installed-greeter-varlog.log <==
+[2m2026-12-30T02:52:35.640390Z[0m [31mERROR[0m [2mi18n_embed::requester[0m[2m:[0m Unable to parse your locale: ParserError(InvalidLanguage)
+[2m2026-12-30T02:52:35.648074Z[0m [32m INFO[0m [2mi18n_embed::requester[0m[2m:[0m Current Locale: []
+[2m2026-12-30T02:52:35.650939Z[0m [32m INFO[0m [2mi18n_embed[0m[2m:[0m Selecting translations for domain "cosmic_comp"
+[2m2026-12-30T02:52:35.918030Z[0m [32m INFO[0m [2mlibseat::log_handler[0m[2m:[0m [libseat/backend/seatd.c:64] Could not connect to socket /run/seatd.sock: No such file or directory
+[2m2026-12-30T02:52:35.919559Z[0m [32m INFO[0m [2mlibseat::log_handler[0m[2m:[0m [libseat/libseat.c:76] Backend 'seatd' failed to open seat, skipping
+[2m2026-12-30T02:52:35.985881Z[0m [32m INFO[0m [2mlibseat::log_handler[0m[2m:[0m [libseat/libseat.c:73] Seat opened with backend 'logind'
+[2m2026-12-30T02:52:36.405220Z[0m [33m WARN[0m [2msmithay::backend::drm::device::fd[0m[2m:[0m Unable to become drm master, assuming unprivileged mode
+[2m2026-12-30T02:52:37.417655Z[0m [33m WARN[0m [2msmithay::backend::egl::error[0m[2m:[0m Erroneous EGL call didn't set EGLError
+[2m2026-12-30T02:52:38.547927Z[0m [33m WARN[0m [2msmithay::backend::egl::error[0m[2m:[0m Erroneous EGL call didn't set EGLError
+[2m2026-12-30T02:52:39.025543Z[0m [33m WARN[0m [2msmithay::backend::drm::compositor[0m[2m:[0m Preferred format AB30 not available: NoSupportedPlaneFormat
+[2m2026-12-30T02:52:39.026972Z[0m [33m WARN[0m [2msmithay::backend::drm::compositor[0m[2m:[0m Preferred format AR30 not available: NoSupportedPlaneFormat
+[2m2026-12-30T02:52:39.027429Z[0m [33m WARN[0m [2msmithay::backend::drm::compositor[0m[2m:[0m Preferred format AB24 not available: NoSupportedPlaneFormat
+[2m2026-12-30T02:52:48.334584Z[0m [32m INFO[0m [2mnotify::inotify[0m[2m:[0m unable to remove watch descriptor from inotify: Os { code: 22, kind: InvalidInput, message: "Invalid argument" }
+[2m2026-12-30T02:52:48.375595Z[0m [32m INFO[0m [2mnotify::inotify[0m[2m:[0m unable to remove watch descriptor from inotify: Os { code: 22, kind: InvalidInput, message: "Invalid argument" }
+[2m2026-12-30T02:52:48.409589Z[0m [32m INFO[0m [2mnotify::inotify[0m[2m:[0m unable to remove watch descriptor from inotify: Os { code: 22, kind: InvalidInput, message: "Invalid argument" }
+[2026-12-30T02:52:48Z INFO  cosmic_osk] SeatAdded { seat: Seat("default") }
+[2m2026-12-30T02:52:48.530956Z[0m [32m INFO[0m [2mnotify::inotify[0m[2m:[0m unable to remove watch descriptor from inotify: Os { code: 22, kind: InvalidInput, message: "Invalid argument" }
+[2026-12-30T02:52:48Z INFO  cosmic_osk] DeviceAdded { device: Device("virtual keyboard") }
+[2026-12-30T02:52:48Z INFO  cosmic_osk]   has keyboard
+[2m2026-12-30T02:52:48.596966Z[0m [32m INFO[0m [2mnotify::inotify[0m[2m:[0m unable to remove watch descriptor from inotify: Os { code: 22, kind: InvalidInput, message: "Invalid argument" }
+[2m2026-12-30T02:52:48.638342Z[0m [32m INFO[0m [2mnotify::inotify[0m[2m:[0m unable to remove watch descriptor from inotify: Os { code: 22, kind: InvalidInput, message: "Invalid argument" }
+[2026-12-30T02:52:48Z INFO  cosmic_osk] DeviceAdded { device: Device("virtual pointer") }
+[2026-12-30T02:52:48Z INFO  cosmic_osk]   has button
+[2026-12-30T02:52:48Z INFO  cosmic_osk]   has pointer
+[2026-12-30T02:52:48Z INFO  cosmic_osk]   has scroll
+[2026-12-30T02:52:50Z INFO  cosmic_osk] im active: false
+[2m2026-12-30T02:52:50.290641Z[0m [33m WARN[0m [2mcosmic_comp::backend::kms::surface[0m[2m:[0m Failed to submit rendering: Failed to submit result for display
+
+Caused by:
+    0: The underlying drm surface encountered an error: Device is currently paused, operation rejected
+    1: Device is currently paused, operation rejected [3mname[0m[2m=[0m"Virtual-1"
+Io error: Broken pipe (os error 32)
+Io error: Broken pipe (os error 32)
+Error trying to flush the wayland display: Broken pipe (os error 32)
+Error trying to flush the wayland display: Broken pipe (os error 32)
+Error trying to flush the wayland display: Broken pipe (os error 32)
+Error trying to flush the wayland display: Broken pipe (os error 32)
+Error trying to flush the wayland display: Broken pipe (os error 32)
+Error trying to flush the wayland display: Broken pipe (os error 32)
+Error trying to flush the wayland display: Broken pipe (os error 32)
+Error trying to flush the wayland display: Broken pipe (os error 32)
+Error trying to flush the wayland display: Broken pipe (os error 32)
+Error trying to flush the wayland display: Broken pipe (os error 32)
+Error trying to flush the wayland display: Broken pipe (os error 32)
+Error trying to flush the wayland display: Broken pipe (os error 32)
+Error trying to flush the wayland display: Broken pipe (os error 32)
+Error trying to flush the wayland display: Broken pipe (os error 32)
+Error trying to flush the wayland display: Broken pipe (os error 32)
+Error trying to flush the wayland display: Broken pipe (os error 32)
+Error trying to flush the wayland display: Broken pipe (os error 32)
+Error trying to flush the wayland display: Broken pipe (os error 32)
+Error trying to flush the wayland display: Broken pipe (os error 32)
+Error trying to flush the wayland display: Broken pipe (os error 32)
+Error trying to flush the wayland display: Broken pipe (os error 32)
+Error trying to flush the wayland display: Broken pipe (os error 32)
+Error trying to flush the wayland display: Broken pipe (os error 32)
+Error trying to flush the wayland display: Broken pipe (os error 32)
+Error trying to flush the wayland display: Broken pipe (os error 32)
+Error trying to flush the wayland display: Broken pipe (os error 32)
+Error trying to flush the wayland display: Broken pipe (os error 32)
+lrwxrwxrwx 1 root root 28 Dec 30 01:47 /mnt/installed/usr/bin/cosmic-greeter -> /usr/local/bin/zient-greeter
+/dev/nbd0 disconnected
+ls: cannot access 'work/installed-greeter.log': No such file or directory
+-rw-r--r-- 1 runner runner 3072016 Dec 30 03:20 work/installed-120s.ppm
+-rw-r--r-- 1 runner runner 3072016 Dec 30 03:23 work/installed-180s.ppm
+-rw-r--r-- 1 runner runner 3072016 Dec 30 03:28 work/installed-300s.ppm
+-rw-r--r-- 1 runner runner 3072016 Dec 30 03:35 work/installed-420s.ppm
+-rw-r--r-- 1 runner runner 3072016 Dec 30 03:45 work/installed-600s.ppm
+-rw-r--r-- 1 runner runner 3072016 Dec 30 03:18 work/installed-60s.ppm
+-rw-r--r-- 1 runner runner 3072016 Dec 30 03:16 work/installed-greeter-10s.ppm
+-rw-r--r-- 1 runner runner 3072016 Dec 30 03:16 work/installed-greeter-11s.ppm
+-rw-r--r-- 1 runner runner 3072016 Dec 30 03:16 work/installed-greeter-12s.ppm
+-rw-r--r-- 1 runner runner 3072016 Dec 30 03:16 work/installed-greeter-13s.ppm
+-rw-r--r-- 1 runner runner 3072016 Dec 30 03:16 work/installed-greeter-14s.ppm
+-rw-r--r-- 1 runner runner 3072016 Dec 30 03:16 work/installed-greeter-15s.ppm
+-rw-r--r-- 1 runner runner 3072016 Dec 30 03:16 work/installed-greeter-16s.ppm
+-rw-r--r-- 1 runner runner 3072016 Dec 30 03:16 work/installed-greeter-17s.ppm
+-rw-r--r-- 1 runner runner 3072016 Dec 30 03:16 work/installed-greeter-18s.ppm
+-rw-r--r-- 1 runner runner 3072016 Dec 30 03:16 work/installed-greeter-19s.ppm
+-rw-r--r-- 1 runner runner 3072016 Dec 30 03:15 work/installed-greeter-1s.ppm
+-rw-r--r-- 1 runner runner 3072016 Dec 30 03:16 work/installed-greeter-20s.ppm
+-rw-r--r-- 1 runner runner 3072016 Dec 30 03:16 work/installed-greeter-21s.ppm
+-rw-r--r-- 1 runner runner 3072016 Dec 30 03:17 work/installed-greeter-22s.ppm
+-rw-r--r-- 1 runner runner 3072016 Dec 30 03:17 work/installed-greeter-23s.ppm
+-rw-r--r-- 1 runner runner 3072016 Dec 30 03:17 work/installed-greeter-24s.ppm
+-rw-r--r-- 1 runner runner 3072016 Dec 30 03:17 work/installed-greeter-25s.ppm
+-rw-r--r-- 1 runner runner 3072016 Dec 30 03:15 work/installed-greeter-2s.ppm
+-rw-r--r-- 1 runner runner 3072016 Dec 30 03:15 work/installed-greeter-3s.ppm
+-rw-r--r-- 1 runner runner 3072016 Dec 30 03:15 work/installed-greeter-4s.ppm
+-rw-r--r-- 1 runner runner 3072016 Dec 30 03:15 work/installed-greeter-5s.ppm
+-rw-r--r-- 1 runner runner 3072016 Dec 30 03:15 work/installed-greeter-6s.ppm
+-rw-r--r-- 1 runner runner 3072016 Dec 30 03:15 work/installed-greeter-7s.ppm
+-rw-r--r-- 1 runner runner 3072016 Dec 30 03:16 work/installed-greeter-8s.ppm
+-rw-r--r-- 1 runner runner 3072016 Dec 30 03:16 work/installed-greeter-9s.ppm
+-rw-r--r-- 1 runner runner    2342 Dec 30 03:45 work/installed-journal.txt
