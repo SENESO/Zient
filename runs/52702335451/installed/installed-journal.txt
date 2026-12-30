@@ -1,0 +1,200 @@
+Dec 30 09:37:27 ip-10-0-141-176 systemd[1]: cosmic-greeter.service: Scheduled restart job, restart counter is at 113.
+Dec 30 09:37:28 ip-10-0-141-176 systemd[1]: Started cosmic-greeter.service - COSMIC Greeter.
+Dec 30 09:37:29 ip-10-0-141-176 greetd[33847]: pam_unix(cosmic-greeter:session): session opened for user cosmic-greeter(uid=984) by cosmic-greeter(uid=0)
+Dec 30 09:37:29 ip-10-0-141-176 greetd[33847]: gkr-pam: couldn't unlock the login keyring.
+Dec 30 09:37:46 ip-10-0-141-176 greetd[33846]: error: check_children: greeter exited without creating a session
+Dec 30 09:37:46 ip-10-0-141-176 systemd[1]: cosmic-greeter.service: Deactivated successfully.
+Dec 30 09:37:46 ip-10-0-141-176 systemd[1]: cosmic-greeter.service: Consumed 1.139s CPU time over 20.664s wall clock time, 19.4M memory peak.
+Dec 30 09:37:48 ip-10-0-141-176 systemd[1]: cosmic-greeter.service: Scheduled restart job, restart counter is at 114.
+Dec 30 09:37:49 ip-10-0-141-176 systemd[1]: Started cosmic-greeter.service - COSMIC Greeter.
+Dec 30 09:37:50 ip-10-0-141-176 greetd[34004]: pam_unix(cosmic-greeter:session): session opened for user cosmic-greeter(uid=984) by cosmic-greeter(uid=0)
+Dec 30 09:37:50 ip-10-0-141-176 greetd[34004]: gkr-pam: couldn't unlock the login keyring.
+Dec 30 09:38:06 ip-10-0-141-176 greetd[34003]: error: check_children: greeter exited without creating a session
+Dec 30 09:38:06 ip-10-0-141-176 systemd[1]: cosmic-greeter.service: Deactivated successfully.
+Dec 30 09:38:06 ip-10-0-141-176 systemd[1]: cosmic-greeter.service: Consumed 1.101s CPU time over 19.840s wall clock time, 19.3M memory peak.
+Dec 30 09:38:07 ip-10-0-141-176 systemd[1]: cosmic-greeter.service: Scheduled restart job, restart counter is at 115.
+Dec 30 09:38:09 ip-10-0-141-176 systemd[1]: Started cosmic-greeter.service - COSMIC Greeter.
+Dec 30 09:38:10 ip-10-0-141-176 greetd[34160]: pam_unix(cosmic-greeter:session): session opened for user cosmic-greeter(uid=984) by cosmic-greeter(uid=0)
+Dec 30 09:38:10 ip-10-0-141-176 greetd[34160]: gkr-pam: couldn't unlock the login keyring.
+Dec 30 09:38:26 ip-10-0-141-176 greetd[34159]: error: check_children: greeter exited without creating a session
+Dec 30 09:38:26 ip-10-0-141-176 systemd[1]: cosmic-greeter.service: Deactivated successfully.
+Dec 30 09:38:26 ip-10-0-141-176 systemd[1]: cosmic-greeter.service: Consumed 1.106s CPU time over 20.273s wall clock time, 19.5M memory peak.
+Dec 30 09:38:28 ip-10-0-141-176 systemd[1]: cosmic-greeter.service: Scheduled restart job, restart counter is at 116.
+Dec 30 09:38:29 ip-10-0-141-176 systemd[1]: Started cosmic-greeter.service - COSMIC Greeter.
+Dec 30 09:38:29 ip-10-0-141-176 greetd[34326]: pam_unix(cosmic-greeter:session): session opened for user cosmic-greeter(uid=984) by cosmic-greeter(uid=0)
+Dec 30 09:38:30 ip-10-0-141-176 greetd[34326]: gkr-pam: couldn't unlock the login keyring.
+Dec 30 09:38:47 ip-10-0-141-176 greetd[34325]: error: check_children: greeter exited without creating a session
+Dec 30 09:38:47 ip-10-0-141-176 systemd[1]: cosmic-greeter.service: Deactivated successfully.
+Dec 30 09:38:47 ip-10-0-141-176 systemd[1]: cosmic-greeter.service: Consumed 1.086s CPU time over 20.480s wall clock time, 19.4M memory peak.
+Dec 30 09:38:48 ip-10-0-141-176 systemd[1]: cosmic-greeter.service: Scheduled restart job, restart counter is at 117.
+Dec 30 09:38:50 ip-10-0-141-176 systemd[1]: Started cosmic-greeter.service - COSMIC Greeter.
+Dec 30 09:38:50 ip-10-0-141-176 greetd[34483]: pam_unix(cosmic-greeter:session): session opened for user cosmic-greeter(uid=984) by cosmic-greeter(uid=0)
+Dec 30 09:38:50 ip-10-0-141-176 greetd[34483]: gkr-pam: couldn't unlock the login keyring.
+Dec 30 09:39:08 ip-10-0-141-176 greetd[34482]: error: check_children: greeter exited without creating a session
+Dec 30 09:39:08 ip-10-0-141-176 systemd[1]: cosmic-greeter.service: Deactivated successfully.
+Dec 30 09:39:08 ip-10-0-141-176 systemd[1]: cosmic-greeter.service: Consumed 1.127s CPU time over 20.966s wall clock time, 19.4M memory peak.
+Dec 30 09:39:09 ip-10-0-141-176 systemd[1]: cosmic-greeter.service: Scheduled restart job, restart counter is at 118.
+Dec 30 09:39:11 ip-10-0-141-176 systemd[1]: Started cosmic-greeter.service - COSMIC Greeter.
+Dec 30 09:39:11 ip-10-0-141-176 greetd[34640]: pam_unix(cosmic-greeter:session): session opened for user cosmic-greeter(uid=984) by cosmic-greeter(uid=0)
+Dec 30 09:39:11 ip-10-0-141-176 greetd[34640]: gkr-pam: couldn't unlock the login keyring.
+Dec 30 09:39:28 ip-10-0-141-176 greetd[34639]: error: check_children: greeter exited without creating a session
+Dec 30 09:39:28 ip-10-0-141-176 systemd[1]: cosmic-greeter.service: Deactivated successfully.
+Dec 30 09:39:28 ip-10-0-141-176 systemd[1]: cosmic-greeter.service: Consumed 1.117s CPU time over 20.051s wall clock time, 19.4M memory peak.
+Dec 30 09:39:29 ip-10-0-141-176 systemd[1]: cosmic-greeter.service: Scheduled restart job, restart counter is at 119.
+Dec 30 09:39:31 ip-10-0-141-176 systemd[1]: Started cosmic-greeter.service - COSMIC Greeter.
+Dec 30 09:39:31 ip-10-0-141-176 greetd[34795]: pam_unix(cosmic-greeter:session): session opened for user cosmic-greeter(uid=984) by cosmic-greeter(uid=0)
+Dec 30 09:39:31 ip-10-0-141-176 greetd[34795]: gkr-pam: couldn't unlock the login keyring.
+Dec 30 09:39:48 ip-10-0-141-176 greetd[34794]: error: check_children: greeter exited without creating a session
+Dec 30 09:39:48 ip-10-0-141-176 systemd[1]: cosmic-greeter.service: Deactivated successfully.
+Dec 30 09:39:48 ip-10-0-141-176 systemd[1]: cosmic-greeter.service: Consumed 1.116s CPU time over 20.053s wall clock time, 19.6M memory peak.
+Dec 30 09:39:49 ip-10-0-141-176 systemd[1]: cosmic-greeter.service: Scheduled restart job, restart counter is at 120.
+Dec 30 09:39:51 ip-10-0-141-176 systemd[1]: Started cosmic-greeter.service - COSMIC Greeter.
+Dec 30 09:39:51 ip-10-0-141-176 greetd[34951]: pam_unix(cosmic-greeter:session): session opened for user cosmic-greeter(uid=984) by cosmic-greeter(uid=0)
+Dec 30 09:39:51 ip-10-0-141-176 greetd[34951]: gkr-pam: couldn't unlock the login keyring.
+Dec 30 09:40:09 ip-10-0-141-176 greetd[34950]: error: check_children: greeter exited without creating a session
+Dec 30 09:40:09 ip-10-0-141-176 systemd[1]: cosmic-greeter.service: Deactivated successfully.
+Dec 30 09:40:09 ip-10-0-141-176 systemd[1]: cosmic-greeter.service: Consumed 1.122s CPU time over 20.861s wall clock time, 19.6M memory peak.
+Dec 30 09:40:10 ip-10-0-141-176 systemd[1]: cosmic-greeter.service: Scheduled restart job, restart counter is at 121.
+Dec 30 09:40:12 ip-10-0-141-176 systemd[1]: Started cosmic-greeter.service - COSMIC Greeter.
+Dec 30 09:40:12 ip-10-0-141-176 greetd[35107]: pam_unix(cosmic-greeter:session): session opened for user cosmic-greeter(uid=984) by cosmic-greeter(uid=0)
+Dec 30 09:40:12 ip-10-0-141-176 greetd[35107]: gkr-pam: couldn't unlock the login keyring.
+Dec 30 09:40:29 ip-10-0-141-176 greetd[35106]: error: check_children: greeter exited without creating a session
+Dec 30 09:40:29 ip-10-0-141-176 systemd[1]: cosmic-greeter.service: Deactivated successfully.
+Dec 30 09:40:29 ip-10-0-141-176 systemd[1]: cosmic-greeter.service: Consumed 1.094s CPU time over 19.755s wall clock time, 19.3M memory peak.
+Dec 30 09:40:30 ip-10-0-141-176 systemd[1]: cosmic-greeter.service: Scheduled restart job, restart counter is at 122.
+Dec 30 09:40:31 ip-10-0-141-176 systemd[1]: Started cosmic-greeter.service - COSMIC Greeter.
+Dec 30 09:40:32 ip-10-0-141-176 greetd[35263]: pam_unix(cosmic-greeter:session): session opened for user cosmic-greeter(uid=984) by cosmic-greeter(uid=0)
+Dec 30 09:40:32 ip-10-0-141-176 greetd[35263]: gkr-pam: couldn't unlock the login keyring.
+Dec 30 09:40:49 ip-10-0-141-176 greetd[35262]: error: check_children: greeter exited without creating a session
+Dec 30 09:40:49 ip-10-0-141-176 systemd[1]: cosmic-greeter.service: Deactivated successfully.
+Dec 30 09:40:49 ip-10-0-141-176 systemd[1]: cosmic-greeter.service: Consumed 1.075s CPU time over 20.232s wall clock time, 19.5M memory peak.
+Dec 30 09:40:50 ip-10-0-141-176 systemd[1]: cosmic-greeter.service: Scheduled restart job, restart counter is at 123.
+Dec 30 09:40:52 ip-10-0-141-176 systemd[1]: Started cosmic-greeter.service - COSMIC Greeter.
+Dec 30 09:40:52 ip-10-0-141-176 greetd[35419]: pam_unix(cosmic-greeter:session): session opened for user cosmic-greeter(uid=984) by cosmic-greeter(uid=0)
+Dec 30 09:40:52 ip-10-0-141-176 greetd[35419]: gkr-pam: couldn't unlock the login keyring.
+Dec 30 09:41:10 ip-10-0-141-176 greetd[35418]: error: check_children: greeter exited without creating a session
+Dec 30 09:41:10 ip-10-0-141-176 systemd[1]: cosmic-greeter.service: Deactivated successfully.
+Dec 30 09:41:10 ip-10-0-141-176 systemd[1]: cosmic-greeter.service: Consumed 1.104s CPU time over 20.777s wall clock time, 19.4M memory peak.
+Dec 30 09:41:11 ip-10-0-141-176 systemd[1]: cosmic-greeter.service: Scheduled restart job, restart counter is at 124.
+Dec 30 09:41:12 ip-10-0-141-176 systemd[1]: Started cosmic-greeter.service - COSMIC Greeter.
+Dec 30 09:41:13 ip-10-0-141-176 greetd[35575]: pam_unix(cosmic-greeter:session): session opened for user cosmic-greeter(uid=984) by cosmic-greeter(uid=0)
+Dec 30 09:41:13 ip-10-0-141-176 greetd[35575]: gkr-pam: couldn't unlock the login keyring.
+Dec 30 09:41:30 ip-10-0-141-176 greetd[35574]: error: check_children: greeter exited without creating a session
+Dec 30 09:41:30 ip-10-0-141-176 systemd[1]: cosmic-greeter.service: Deactivated successfully.
+Dec 30 09:41:30 ip-10-0-141-176 systemd[1]: cosmic-greeter.service: Consumed 1.093s CPU time over 20.034s wall clock time, 19.3M memory peak.
+Dec 30 09:41:31 ip-10-0-141-176 systemd[1]: cosmic-greeter.service: Scheduled restart job, restart counter is at 125.
+Dec 30 09:41:33 ip-10-0-141-176 systemd[1]: Started cosmic-greeter.service - COSMIC Greeter.
+Dec 30 09:41:33 ip-10-0-141-176 greetd[35731]: pam_unix(cosmic-greeter:session): session opened for user cosmic-greeter(uid=984) by cosmic-greeter(uid=0)
+Dec 30 09:41:33 ip-10-0-141-176 greetd[35731]: gkr-pam: couldn't unlock the login keyring.
+Dec 30 09:41:50 ip-10-0-141-176 greetd[35730]: error: check_children: greeter exited without creating a session
+Dec 30 09:41:50 ip-10-0-141-176 systemd[1]: cosmic-greeter.service: Deactivated successfully.
+Dec 30 09:41:50 ip-10-0-141-176 systemd[1]: cosmic-greeter.service: Consumed 1.093s CPU time over 19.990s wall clock time, 19.4M memory peak.
+Dec 30 09:41:51 ip-10-0-141-176 systemd[1]: cosmic-greeter.service: Scheduled restart job, restart counter is at 126.
+Dec 30 09:41:53 ip-10-0-141-176 systemd[1]: Started cosmic-greeter.service - COSMIC Greeter.
+Dec 30 09:41:53 ip-10-0-141-176 greetd[35888]: pam_unix(cosmic-greeter:session): session opened for user cosmic-greeter(uid=984) by cosmic-greeter(uid=0)
+Dec 30 09:41:53 ip-10-0-141-176 greetd[35888]: gkr-pam: couldn't unlock the login keyring.
+Dec 30 09:42:10 ip-10-0-141-176 greetd[35887]: error: check_children: greeter exited without creating a session
+Dec 30 09:42:10 ip-10-0-141-176 systemd[1]: cosmic-greeter.service: Deactivated successfully.
+Dec 30 09:42:10 ip-10-0-141-176 systemd[1]: cosmic-greeter.service: Consumed 1.054s CPU time over 20.025s wall clock time, 19.5M memory peak.
+Dec 30 09:42:11 ip-10-0-141-176 systemd[1]: cosmic-greeter.service: Scheduled restart job, restart counter is at 127.
+Dec 30 09:42:12 ip-10-0-141-176 systemd[1]: Started cosmic-greeter.service - COSMIC Greeter.
+Dec 30 09:42:13 ip-10-0-141-176 greetd[36044]: pam_unix(cosmic-greeter:session): session opened for user cosmic-greeter(uid=984) by cosmic-greeter(uid=0)
+Dec 30 09:42:13 ip-10-0-141-176 greetd[36044]: gkr-pam: couldn't unlock the login keyring.
+Dec 30 09:42:30 ip-10-0-141-176 greetd[36043]: error: check_children: greeter exited without creating a session
+Dec 30 09:42:30 ip-10-0-141-176 systemd[1]: cosmic-greeter.service: Deactivated successfully.
+Dec 30 09:42:30 ip-10-0-141-176 systemd[1]: cosmic-greeter.service: Consumed 1.093s CPU time over 20.229s wall clock time, 19.5M memory peak.
+Dec 30 09:42:31 ip-10-0-141-176 systemd[1]: cosmic-greeter.service: Scheduled restart job, restart counter is at 128.
+Dec 30 09:42:33 ip-10-0-141-176 systemd[1]: Started cosmic-greeter.service - COSMIC Greeter.
+Dec 30 09:42:33 ip-10-0-141-176 greetd[36201]: pam_unix(cosmic-greeter:session): session opened for user cosmic-greeter(uid=984) by cosmic-greeter(uid=0)
+Dec 30 09:42:33 ip-10-0-141-176 greetd[36201]: gkr-pam: couldn't unlock the login keyring.
+Dec 30 09:42:49 ip-10-0-141-176 greetd[36200]: error: check_children: greeter exited without creating a session
+Dec 30 09:42:49 ip-10-0-141-176 systemd[1]: cosmic-greeter.service: Deactivated successfully.
+Dec 30 09:42:49 ip-10-0-141-176 systemd[1]: cosmic-greeter.service: Consumed 1.078s CPU time over 19.247s wall clock time, 19.5M memory peak.
+Dec 30 09:42:51 ip-10-0-141-176 systemd[1]: cosmic-greeter.service: Scheduled restart job, restart counter is at 129.
+Dec 30 09:42:52 ip-10-0-141-176 systemd[1]: Started cosmic-greeter.service - COSMIC Greeter.
+Dec 30 09:42:53 ip-10-0-141-176 greetd[36359]: pam_unix(cosmic-greeter:session): session opened for user cosmic-greeter(uid=984) by cosmic-greeter(uid=0)
+Dec 30 09:42:53 ip-10-0-141-176 greetd[36359]: gkr-pam: couldn't unlock the login keyring.
+Dec 30 09:43:09 ip-10-0-141-176 greetd[36358]: error: check_children: greeter exited without creating a session
+Dec 30 09:43:09 ip-10-0-141-176 systemd[1]: cosmic-greeter.service: Deactivated successfully.
+Dec 30 09:43:09 ip-10-0-141-176 systemd[1]: cosmic-greeter.service: Consumed 1.355s CPU time over 19.919s wall clock time, 19.3M memory peak.
+Dec 30 09:43:11 ip-10-0-141-176 systemd[1]: cosmic-greeter.service: Scheduled restart job, restart counter is at 130.
+Dec 30 09:43:12 ip-10-0-141-176 systemd[1]: Started cosmic-greeter.service - COSMIC Greeter.
+Dec 30 09:43:12 ip-10-0-141-176 greetd[36525]: pam_unix(cosmic-greeter:session): session opened for user cosmic-greeter(uid=984) by cosmic-greeter(uid=0)
+Dec 30 09:43:12 ip-10-0-141-176 greetd[36525]: gkr-pam: couldn't unlock the login keyring.
+Dec 30 09:43:29 ip-10-0-141-176 greetd[36523]: error: check_children: greeter exited without creating a session
+Dec 30 09:43:29 ip-10-0-141-176 systemd[1]: cosmic-greeter.service: Deactivated successfully.
+Dec 30 09:43:29 ip-10-0-141-176 systemd[1]: cosmic-greeter.service: Consumed 1.099s CPU time over 19.749s wall clock time, 19.6M memory peak.
+Dec 30 09:43:30 ip-10-0-141-176 systemd[1]: cosmic-greeter.service: Scheduled restart job, restart counter is at 131.
+Dec 30 09:43:32 ip-10-0-141-176 systemd[1]: Started cosmic-greeter.service - COSMIC Greeter.
+Dec 30 09:43:32 ip-10-0-141-176 greetd[36681]: pam_unix(cosmic-greeter:session): session opened for user cosmic-greeter(uid=984) by cosmic-greeter(uid=0)
+Dec 30 09:43:32 ip-10-0-141-176 greetd[36681]: gkr-pam: couldn't unlock the login keyring.
+Dec 30 09:43:49 ip-10-0-141-176 greetd[36680]: error: check_children: greeter exited without creating a session
+Dec 30 09:43:49 ip-10-0-141-176 systemd[1]: cosmic-greeter.service: Deactivated successfully.
+Dec 30 09:43:49 ip-10-0-141-176 systemd[1]: cosmic-greeter.service: Consumed 1.054s CPU time over 20.175s wall clock time, 19.5M memory peak.
+Dec 30 09:43:51 ip-10-0-141-176 systemd[1]: cosmic-greeter.service: Scheduled restart job, restart counter is at 132.
+Dec 30 09:43:52 ip-10-0-141-176 systemd[1]: Started cosmic-greeter.service - COSMIC Greeter.
+Dec 30 09:43:52 ip-10-0-141-176 greetd[36838]: pam_unix(cosmic-greeter:session): session opened for user cosmic-greeter(uid=984) by cosmic-greeter(uid=0)
+Dec 30 09:43:53 ip-10-0-141-176 greetd[36838]: gkr-pam: couldn't unlock the login keyring.
+Dec 30 09:44:09 ip-10-0-141-176 greetd[36837]: error: check_children: greeter exited without creating a session
+Dec 30 09:44:09 ip-10-0-141-176 systemd[1]: cosmic-greeter.service: Deactivated successfully.
+Dec 30 09:44:09 ip-10-0-141-176 systemd[1]: cosmic-greeter.service: Consumed 1.071s CPU time over 19.340s wall clock time, 19.6M memory peak.
+Dec 30 09:44:10 ip-10-0-141-176 systemd[1]: cosmic-greeter.service: Scheduled restart job, restart counter is at 133.
+Dec 30 09:44:11 ip-10-0-141-176 systemd[1]: Started cosmic-greeter.service - COSMIC Greeter.
+Dec 30 09:44:12 ip-10-0-141-176 greetd[36993]: pam_unix(cosmic-greeter:session): session opened for user cosmic-greeter(uid=984) by cosmic-greeter(uid=0)
+Dec 30 09:44:12 ip-10-0-141-176 greetd[36993]: gkr-pam: couldn't unlock the login keyring.
+Dec 30 09:44:29 ip-10-0-141-176 greetd[36992]: error: check_children: greeter exited without creating a session
+Dec 30 09:44:29 ip-10-0-141-176 systemd[1]: cosmic-greeter.service: Deactivated successfully.
+Dec 30 09:44:29 ip-10-0-141-176 systemd[1]: cosmic-greeter.service: Consumed 1.094s CPU time over 19.995s wall clock time, 19.3M memory peak.
+Dec 30 09:44:30 ip-10-0-141-176 systemd[1]: cosmic-greeter.service: Scheduled restart job, restart counter is at 134.
+Dec 30 09:44:31 ip-10-0-141-176 systemd[1]: Started cosmic-greeter.service - COSMIC Greeter.
+Dec 30 09:44:32 ip-10-0-141-176 greetd[37149]: pam_unix(cosmic-greeter:session): session opened for user cosmic-greeter(uid=984) by cosmic-greeter(uid=0)
+Dec 30 09:44:32 ip-10-0-141-176 greetd[37149]: gkr-pam: couldn't unlock the login keyring.
+Dec 30 09:44:49 ip-10-0-141-176 greetd[37148]: error: check_children: greeter exited without creating a session
+Dec 30 09:44:49 ip-10-0-141-176 systemd[1]: cosmic-greeter.service: Deactivated successfully.
+Dec 30 09:44:49 ip-10-0-141-176 systemd[1]: cosmic-greeter.service: Consumed 1.091s CPU time over 20.520s wall clock time, 19.5M memory peak.
+Dec 30 09:44:50 ip-10-0-141-176 systemd[1]: cosmic-greeter.service: Scheduled restart job, restart counter is at 135.
+Dec 30 09:44:52 ip-10-0-141-176 systemd[1]: Started cosmic-greeter.service - COSMIC Greeter.
+Dec 30 09:44:52 ip-10-0-141-176 greetd[37305]: pam_unix(cosmic-greeter:session): session opened for user cosmic-greeter(uid=984) by cosmic-greeter(uid=0)
+Dec 30 09:44:52 ip-10-0-141-176 greetd[37305]: gkr-pam: couldn't unlock the login keyring.
+Dec 30 09:45:08 ip-10-0-141-176 greetd[37304]: error: check_children: greeter exited without creating a session
+Dec 30 09:45:08 ip-10-0-141-176 systemd[1]: cosmic-greeter.service: Deactivated successfully.
+Dec 30 09:45:08 ip-10-0-141-176 systemd[1]: cosmic-greeter.service: Consumed 1.052s CPU time over 18.934s wall clock time, 19.5M memory peak.
+Dec 30 09:45:09 ip-10-0-141-176 systemd[1]: cosmic-greeter.service: Scheduled restart job, restart counter is at 136.
+Dec 30 09:45:11 ip-10-0-141-176 systemd[1]: Started cosmic-greeter.service - COSMIC Greeter.
+Dec 30 09:45:12 ip-10-0-141-176 greetd[37461]: pam_unix(cosmic-greeter:session): session opened for user cosmic-greeter(uid=984) by cosmic-greeter(uid=0)
+Dec 30 09:45:12 ip-10-0-141-176 greetd[37461]: gkr-pam: couldn't unlock the login keyring.
+Dec 30 09:45:28 ip-10-0-141-176 greetd[37460]: error: check_children: greeter exited without creating a session
+Dec 30 09:45:28 ip-10-0-141-176 systemd[1]: cosmic-greeter.service: Deactivated successfully.
+Dec 30 09:45:28 ip-10-0-141-176 systemd[1]: cosmic-greeter.service: Consumed 1.106s CPU time over 19.980s wall clock time, 19.5M memory peak.
+Dec 30 09:45:29 ip-10-0-141-176 systemd[1]: cosmic-greeter.service: Scheduled restart job, restart counter is at 137.
+Dec 30 09:45:31 ip-10-0-141-176 systemd[1]: Started cosmic-greeter.service - COSMIC Greeter.
+Dec 30 09:45:31 ip-10-0-141-176 greetd[37627]: pam_unix(cosmic-greeter:session): session opened for user cosmic-greeter(uid=984) by cosmic-greeter(uid=0)
+Dec 30 09:45:31 ip-10-0-141-176 greetd[37627]: gkr-pam: couldn't unlock the login keyring.
+Dec 30 09:45:48 ip-10-0-141-176 greetd[37626]: error: check_children: greeter exited without creating a session
+Dec 30 09:45:48 ip-10-0-141-176 systemd[1]: cosmic-greeter.service: Deactivated successfully.
+Dec 30 09:45:48 ip-10-0-141-176 systemd[1]: cosmic-greeter.service: Consumed 1.058s CPU time over 19.914s wall clock time, 19.5M memory peak.
+Dec 30 09:45:49 ip-10-0-141-176 systemd[1]: cosmic-greeter.service: Scheduled restart job, restart counter is at 138.
+Dec 30 09:45:51 ip-10-0-141-176 systemd[1]: Started cosmic-greeter.service - COSMIC Greeter.
+Dec 30 09:45:51 ip-10-0-141-176 greetd[37783]: pam_unix(cosmic-greeter:session): session opened for user cosmic-greeter(uid=984) by cosmic-greeter(uid=0)
+Dec 30 09:45:51 ip-10-0-141-176 greetd[37783]: gkr-pam: couldn't unlock the login keyring.
+Dec 30 09:46:08 ip-10-0-141-176 greetd[37782]: error: check_children: greeter exited without creating a session
+Dec 30 09:46:08 ip-10-0-141-176 systemd[1]: cosmic-greeter.service: Deactivated successfully.
+Dec 30 09:46:08 ip-10-0-141-176 systemd[1]: cosmic-greeter.service: Consumed 1.096s CPU time over 20.302s wall clock time, 19.4M memory peak.
+Dec 30 09:46:10 ip-10-0-141-176 systemd[1]: cosmic-greeter.service: Scheduled restart job, restart counter is at 139.
+Dec 30 09:46:11 ip-10-0-141-176 systemd[1]: Started cosmic-greeter.service - COSMIC Greeter.
+Dec 30 09:46:11 ip-10-0-141-176 greetd[37939]: pam_unix(cosmic-greeter:session): session opened for user cosmic-greeter(uid=984) by cosmic-greeter(uid=0)
+Dec 30 09:46:12 ip-10-0-141-176 greetd[37939]: gkr-pam: couldn't unlock the login keyring.
+Dec 30 09:46:28 ip-10-0-141-176 greetd[37938]: error: check_children: greeter exited without creating a session
+Dec 30 09:46:28 ip-10-0-141-176 systemd[1]: cosmic-greeter.service: Deactivated successfully.
+Dec 30 09:46:28 ip-10-0-141-176 systemd[1]: cosmic-greeter.service: Consumed 1.066s CPU time over 19.208s wall clock time, 19.5M memory peak.
+Dec 30 09:46:29 ip-10-0-141-176 systemd[1]: cosmic-greeter.service: Scheduled restart job, restart counter is at 140.
+Dec 30 09:46:30 ip-10-0-141-176 systemd[1]: Started cosmic-greeter.service - COSMIC Greeter.
+Dec 30 09:46:31 ip-10-0-141-176 greetd[38095]: pam_unix(cosmic-greeter:session): session opened for user cosmic-greeter(uid=984) by cosmic-greeter(uid=0)
+Dec 30 09:46:31 ip-10-0-141-176 greetd[38095]: gkr-pam: couldn't unlock the login keyring.
+Dec 30 09:46:47 ip-10-0-141-176 greetd[38094]: error: check_children: greeter exited without creating a session
+Dec 30 09:46:47 ip-10-0-141-176 systemd[1]: cosmic-greeter.service: Deactivated successfully.
+Dec 30 09:46:47 ip-10-0-141-176 systemd[1]: cosmic-greeter.service: Consumed 1.112s CPU time over 19.708s wall clock time, 19.3M memory peak.
+Dec 30 09:46:49 ip-10-0-141-176 systemd[1]: cosmic-greeter.service: Scheduled restart job, restart counter is at 141.
+Dec 30 09:46:50 ip-10-0-141-176 systemd[1]: Started cosmic-greeter.service - COSMIC Greeter.
+Dec 30 09:46:50 ip-10-0-141-176 greetd[38251]: pam_unix(cosmic-greeter:session): session opened for user cosmic-greeter(uid=984) by cosmic-greeter(uid=0)
+Dec 30 09:46:51 ip-10-0-141-176 greetd[38251]: gkr-pam: couldn't unlock the login keyring.
