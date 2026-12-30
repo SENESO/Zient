@@ -633,6 +633,62 @@ jobs:
             # What the shadow field says, without printing a hash: EMPTY is the
             # fault this line exists to catch, locked means no login at all.
             sudo awk -F: '$1=="zient"{ if (length($2)==0) print "shadow field: EMPTY (no password - login would be automatic)"; else if ($2 ~ /^[!*]/) print "shadow field: locked"; else print "shadow field: set" }' /mnt/instroot/etc/shadow >> work/install-account.txt 2>&1 || true
+          # The greeter asks the account for two things it does not draw itself,
+          # and run 139's disk had neither: cosmic-greeter-daemon logged "failed
+          # to read wallpaper \"/var/cache/systemd/home/zient/login-background\"" and
+          # "failed to open icon \"/var/lib/AccountsService/icons/zient\"", and the
+          # screen fell back to a flat grey with the letters ZP. Both are made
+          # here from what the image already carries: the wallpaper it ships, and
+          # the mark, drawn from the same geometry zient/branding/zient-mark.svg
+          # defines (64x64, stroke 8, #D8A657) at eight times the size.
+          sudo install -Dm644 /mnt/instroot/usr/share/backgrounds/zient/zient.png \
+            /mnt/instroot/var/cache/systemd/home/zient/login-background
+          sudo mkdir -p /mnt/instroot/var/lib/AccountsService/icons
+          python3 - <<'ZE_MARK'
+          import math
+          from PIL import Image, ImageDraw
+          S, W = 8, 64 * 8
+          im = Image.new("RGBA", (W, W), (0, 0, 0, 0))
+          d = ImageDraw.Draw(im)
+          gold = (216, 166, 87, 255)
+          h = 4 * S
+          d.rectangle([14 * S, 16 * S - h, 50 * S, 16 * S + h], fill=gold)
+          d.rectangle([14 * S, 48 * S - h, 50 * S, 48 * S + h], fill=gold)
+          dx, dy = 14 * S - 50 * S, 48 * S - 16 * S
+          L = math.hypot(dx, dy)
+          px, py = -dy / L * h, dx / L * h
+          d.polygon([(50 * S + px, 16 * S + py), (14 * S + px, 48 * S + py),
+                     (14 * S - px, 48 * S - py), (50 * S - px, 16 * S - py)], fill=gold)
+          im.save("/mnt/instroot/var/lib/AccountsService/icons/zient", format="PNG")
+          print("   drew the mark:", im.size, "at /var/lib/AccountsService/icons/zient")
+          ZE_MARK
+          sudo chmod 644 /mnt/instroot/var/lib/AccountsService/icons/zient
+          sudo chmod 644 /mnt/instroot/var/cache/systemd/home/zient/login-background
+          # Read both back off the disk that will boot, so a file that was written
+          # is a file that is there and decodes.
+          if python3 - <<'ZE_READBACK'
+          import sys
+          from PIL import Image
+          bad = 0
+          for p in ("/mnt/instroot/var/cache/systemd/home/zient/login-background",
+                    "/mnt/instroot/var/lib/AccountsService/icons/zient"):
+              try:
+                  im = Image.open(p)
+                  im.load()
+                  print("   read back:", p.replace("/mnt/instroot", ""), im.format, im.size, im.mode)
+                  if im.format != "PNG" or min(im.size) < 32:
+                      bad += 1
+              except Exception as e:
+                  print("   MISSING or not an image:", p.replace("/mnt/instroot", ""), e)
+                  bad += 1
+          sys.exit(1 if bad else 0)
+          ZE_READBACK
+          then
+            echo "   the login background and the avatar are on the disk and decode"
+          else
+            echo "::error title=build::the greeter's background or avatar is not on the disk"
+            exit 1
+          fi
           fi
           # One boot, many questions: zient/ci/probe.sh runs inside the machine
           # and leaves a file per attempt, so the greeter's script, its
