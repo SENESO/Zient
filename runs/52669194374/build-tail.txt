@@ -1,0 +1,112 @@
+== checksum
+   sha256 and sha512 match version.mk
+== unpack
+== patches
+patching file programs/wineboot/wineboot.c
+   applied 0001-wineboot-quiet-option.patch: wineboot: add a quiet option that skips the wait dialog
+patching file loader/wine.inf.in
+   applied 0002-wine-inf-prefix-runtime.patch: wine.inf: record which runtime built the prefix
+== configure
+   SOURCE_DATE_EPOCH=1768262400 (Wine 11.0's release date, from version.mk)
+   CROSSLDFLAGS=-Wl,--no-insert-timestamp (the PE header gets no link clock)
+   configure finished
+   note: libcapi20 64-bit development files not found, ISDN won't be supported.
+   note: libnetapi not found, Samba NetAPI won't be supported.
+== the compiler that builds Windows modules
+   checking for i686-w64-mingw32-gcc... i686-w64-mingw32-gcc
+   checking for i686-w64-mingw32-gcc option to enable C99 features... none needed
+   checking for x86_64-w64-mingw32-gcc... x86_64-w64-mingw32-gcc
+   checking for x86_64-w64-mingw32-gcc option to enable C99 features... none needed
+== make -j4
+   make finished, 70607 lines of log
+== the clock in the Windows modules
+   i386-windows/acledit.dll: PE timestamp 0 (1970-01-01T00:00:00Z)
+   x86_64-windows/acledit.dll: PE timestamp 0 (1970-01-01T00:00:00Z)
+   no link clock in the headers: every one read is 0
+== the section table of a Windows module
+   i386-windows/acledit.dll
+     
+     /home/runner/work/Zient/Zient/work/build/src/wine-11.0/dlls/acledit/i386-windows/acledit.dll:     file format pei-i386
+     
+     Sections:
+     Idx Name          Size      VMA       LMA       File off  Algn
+       0 .text         00000d50  10001000  10001000  00001000  2**2
+                       CONTENTS, ALLOC, LOAD, READONLY, CODE
+       1 .data         00000050  10002000  10002000  00002000  2**2
+                       CONTENTS, ALLOC, LOAD, DATA
+       2 .rdata        000002ac  10003000  10003000  00003000  2**2
+                       CONTENTS, ALLOC, LOAD, READONLY, DATA
+       3 .eh_frame     0000047c  10004000  10004000  00004000  2**2
+                       CONTENTS, ALLOC, LOAD, READONLY, DATA
+       4 .bss          000000a0  10005000  10005000  00000000  2**2
+                       ALLOC
+       5 .edata        00000114  10006000  10006000  00005000  2**2
+                       CONTENTS, ALLOC, LOAD, READONLY, DATA
+       6 .idata        000002bc  10007000  10007000  00006000  2**2
+                       CONTENTS, ALLOC, LOAD, DATA
+       7 .reloc        00000130  10008000  10008000  00007000  2**2
+                       CONTENTS, ALLOC, LOAD, READONLY, DATA
+       8 .debug_aranges 000000f8  10009000  10009000  00008000  2**0
+                       CONTENTS, READONLY, DEBUGGING
+       9 .debug_info   000036f3  1000a000  1000a000  00009000  2**0
+                       CONTENTS, READONLY, DEBUGGING
+      10 .debug_abbrev 000009b1  1000e000  1000e000  0000d000  2**0
+                       CONTENTS, READONLY, DEBUGGING
+      11 .debug_line   00001187  1000f000  1000f000  0000e000  2**0
+                       CONTENTS, READONLY, DEBUGGING
+      12 .debug_str    00000038  10011000  10011000  00010000  2**0
+                       CONTENTS, READONLY, DEBUGGING
+      13 .debug_loc    000016c6  10012000  10012000  00011000  2**0
+                       CONTENTS, READONLY, DEBUGGING
+      14 .debug_ranges 000003a0  10014000  10014000  00013000  2**0
+                       CONTENTS, READONLY, DEBUGGING
+     no .buildid section in this module
+   x86_64-windows/acledit.dll
+     
+     /home/runner/work/Zient/Zient/work/build/src/wine-11.0/dlls/acledit/x86_64-windows/acledit.dll:     file format pei-x86-64
+     
+     Sections:
+     Idx Name          Size      VMA               LMA               File off  Algn
+       0 .text         00000e80  0000000180001000  0000000180001000  00001000  2**4
+                       CONTENTS, ALLOC, LOAD, READONLY, CODE
+       1 .data         00000070  0000000180002000  0000000180002000  00002000  2**4
+                       CONTENTS, ALLOC, LOAD, DATA
+       2 .rdata        000003c0  0000000180003000  0000000180003000  00003000  2**4
+                       CONTENTS, ALLOC, LOAD, READONLY, DATA
+       3 .eh_frame     00000090  0000000180004000  0000000180004000  00004000  2**2
+                       CONTENTS, ALLOC, LOAD, READONLY, DATA
+       4 .pdata        00000168  0000000180005000  0000000180005000  00005000  2**2
+                       CONTENTS, ALLOC, LOAD, READONLY, DATA
+       5 .xdata        0000010c  0000000180006000  0000000180006000  00006000  2**2
+                       CONTENTS, ALLOC, LOAD, READONLY, DATA
+       6 .bss          00000140  0000000180007000  0000000180007000  00000000  2**4
+                       ALLOC
+       7 .edata        00000114  0000000180008000  0000000180008000  00007000  2**2
+                       CONTENTS, ALLOC, LOAD, READONLY, DATA
+       8 .idata        00000374  0000000180009000  0000000180009000  00008000  2**2
+                       CONTENTS, ALLOC, LOAD, DATA
+       9 .reloc        00000020  000000018000a000  000000018000a000  00009000  2**2
+                       CONTENTS, ALLOC, LOAD, READONLY, DATA
+      10 .debug_aranges 000001a0  000000018000b000  000000018000b000  0000a000  2**0
+                       CONTENTS, READONLY, DEBUGGING
+      11 .debug_info   00003ade  000000018000c000  000000018000c000  0000b000  2**0
+                       CONTENTS, READONLY, DEBUGGING
+      12 .debug_abbrev 000009d3  0000000180010000  0000000180010000  0000f000  2**0
+                       CONTENTS, READONLY, DEBUGGING
+      13 .debug_line   00001207  0000000180011000  0000000180011000  00010000  2**0
+                       CONTENTS, READONLY, DEBUGGING
+      14 .debug_frame  00000410  0000000180013000  0000000180013000  00012000  2**0
+                       CONTENTS, READONLY, DEBUGGING
+      15 .debug_str    00000038  0000000180014000  0000000180014000  00013000  2**0
+                       CONTENTS, READONLY, DEBUGGING
+      16 .debug_loc    00002b91  0000000180015000  0000000180015000  00014000  2**0
+                       CONTENTS, READONLY, DEBUGGING
+      17 .debug_ranges 00000960  0000000180018000  0000000180018000  00017000  2**0
+                       CONTENTS, READONLY, DEBUGGING
+     no .buildid section in this module
+== install into the stage
+   wine-11.0
+== the quiet patch is in the built program
+   x86_64-windows/wineboot.exe: 1 single-byte, 0 UTF-16 matches
+== what is actually in it
+   wayland, vulkan, alsa, pulse, x11 drivers present; 32-bit and 64-bit Windows modules present
