@@ -1,0 +1,2 @@
+86b7a234f77fbcd13699654656192a12ed3852ec2bcc721506ae4f91436b3793  python3-umu-launcher_1.4.4-1_amd64_ubuntu-noble.deb
+5ec92ee8b2f3066d927d573cb485759dd96c3bdf73d25b0a39ec110fb974b502  python3-umu-launcher_1.4.4-1_amd64_ubuntu-resolute.deb
