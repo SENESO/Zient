@@ -50,14 +50,16 @@ if [ "${ZIENT_GAME_IN_CONTAINER:-}" != "1" ]; then
   echo "   image ubuntu:26.04, the one the umu package is gated in"
   echo "   tree $tree, the game's files in $work"
   # pressure-vessel, the layer that starts the game inside the Steam runtime,
-  # creates a user namespace with bwrap. Docker's default profiles and Ubuntu
-  # 24.04's restriction on unprivileged user namespaces both refuse that, which
-  # is how run 4 ended: "bwrap: No permissions to create a new namespace".
-  # These two options lift exactly those filters and nothing else - the
-  # container keeps its own filesystem, its user and its capabilities.
+  # creates a user namespace with bwrap and maps the user inside it. Run 4 was
+  # refused the namespace at all; with seccomp and apparmor unconfined the
+  # namespace is granted and the map is still refused - run 5 ended on "bwrap:
+  # setting up uid map: Permission denied", because the write to the uid map is
+  # made by a process the container's restrictions keep unprivileged.
+  # --privileged is what makes that write succeed. It is a disposable container
+  # that runs our pinned packages and a public-domain game, mounts the tree and
+  # the frames directory and nothing else, and is removed when the run ends.
   exec docker run --rm \
-    --security-opt seccomp=unconfined \
-    --security-opt apparmor=unconfined \
+    --privileged \
     -v "$tree:/src" \
     -v "$work:$work" \
     -e ZIENT_GAME_IN_CONTAINER=1 \
