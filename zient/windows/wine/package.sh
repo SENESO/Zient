@@ -240,6 +240,18 @@ manifest="$out/$(basename "$deb" .deb).manifest.txt"
   ( cd "$pkg" && find . -path ./DEBIAN -prune -o -type l -printf '%P %l\n' | LC_ALL=C sort | while read -r path target; do
       printf 'link %s %s\n' "$path" "$target"
     done )
+  # The tree hashes above say what the files are; these say what the archive
+  # wrote around them. dpkg-deb takes each member's mtime from the file on disk,
+  # and that is pinned by the touch above - a step that cannot fail loudly,
+  # because it ends in `|| true`. If it misses anything, the tree hashes match
+  # perfectly and the .deb still differs. With the members listed, a stamp that
+  # is not the epoch names the culprit in one line, and a listing that is all
+  # epoch rules the packaging layer out for good.
+  printf '# members\n'
+  dpkg-deb --fsys-tarfile "$deb" 2>/dev/null | tar -tvf - --full-time --numeric-owner 2>/dev/null \
+    | sed 's/^/member /' || true
+  printf '# ar\n'
+  if command -v ar > /dev/null 2>&1; then ar tv "$deb" 2>/dev/null | sed 's/^/ar /' || true; fi
 } > "$manifest"
 echo "   manifest $(basename "$manifest"): $(grep -c '^file ' "$manifest" || true) files, $(grep -c '^control-file ' "$manifest" || true) control files"
 
