@@ -290,7 +290,13 @@ echo "== control"
 # starts Proton for a game. They are separate packages because they are separate
 # concerns, and Wine runs without them - an install that cannot reach them is
 # still a working Wine, so they are recommendations rather than requirements.
-size=$(du -sk "$pkg" | cut -f1)
+# Installed-Size was the last number in this package that was not derived from
+# content. du counts allocated blocks, and two builds of a byte-identical tree
+# counted 695336 KiB and 695324 KiB - twelve kilobytes apart with every file the
+# same size and the same sha256 - which changed this line of the control file and
+# so the digest of the .deb. --apparent-size sums the files' sizes instead, so
+# the same tree gives the same number wherever and whenever it is built.
+size=$(du -sk --apparent-size "$pkg" | cut -f1)
 install -d "$pkg/DEBIAN"
 cat > "$pkg/DEBIAN/control" <<ZE_CONTROL
 Package: zient-wine
