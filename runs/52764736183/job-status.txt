@@ -1,0 +1,19 @@
+run 146 (52764736183)
+commit ae236ad
+this job: iso failure
+upstream: none
+run status: failure
+failed: iso (failure)
+
+What this run actually did, recorded after the fact because the record was wrong:
+the ISO half failed at "install it to a disk" - the greeter's avatar was drawn by
+a python running as the runner user and could not write into the chroot
+("PermissionError: [Errno 13] Permission denied"), and the read-back check failed
+the step rather than letting a half-done disk boot. The boot half then ran on the
+disk that had been kept, succeeded, and published its own job status over the
+run's, so latest.txt read "status success" for a run GitHub concluded as a
+failure.
+
+The cause was in the callers, not in record.sh: both jobs passed
+--status "${{ job.status }}". Fixed in cdc8582 on the build branch, which writes
+run_status from every job's result and names the failing job.
