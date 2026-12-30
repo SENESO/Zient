@@ -22,6 +22,11 @@ on:
     paths:
       - 'zient/windows/proton/umu-game-proof.sh'
       - '.github/workflows/umu-game-proof.yml'
+      # The launcher is what this workflow tests, so a change to it has to run
+      # this. Run 1 failed on a launcher bug and would not have re-run when the
+      # fix landed, which would have left the fix untested until someone
+      # remembered to dispatch it by hand.
+      - 'zient/windows/launcher/**'
   workflow_dispatch:
 
 permissions:
