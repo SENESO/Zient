@@ -142,7 +142,10 @@ echo "   $(sha256sum chocolate-doom.exe freedoom1.wad | sed 's/  /  /')"
 
 say "a display with no GPU behind it"
 export DISPLAY=:99
-Xvfb :99 -screen 0 1024x768x24 > "$work/xvfb.log" 2>&1 &
+# -ac because the game runs as an unprivileged user and the display belongs to
+# root: without it the connection is refused. This display lives inside the
+# container the proof runs in and is reachable from nowhere else.
+Xvfb :99 -screen 0 1024x768x24 -ac > "$work/xvfb.log" 2>&1 &
 xvfb_pid=$!
 trap 'kill "$xvfb_pid" 2>/dev/null || true' EXIT
 for _ in $(seq 1 30); do
@@ -167,8 +170,20 @@ say "start the game through the launcher's Proton path"
 # umu-run with the executable. Nothing here calls Proton directly.
 game_log=$work/game.log
 : > "$game_log"
-zient-wine-run --proton "$work/chocolate-doom.exe" \
-  -iwad "$work/freedoom1.wad" -nosound -nomouse -window > "$game_log" 2>&1 &
+# umu refuses to run as root, and the Steam runtime it starts refuses with it:
+# run 3 unpacked Proton, called umu-run, and died on "ERROR: This script should
+# never be run as the root user". A desktop user runs the launcher as
+# themselves, so the game runs as one unprivileged user here too. The installs
+# and the screenshots stay with this script, which is root.
+game_user=umu
+id -u "$game_user" > /dev/null 2>&1 || useradd -m -U -s /bin/bash "$game_user"
+game_home=$(getent passwd "$game_user" | cut -d: -f6)
+[ -n "$game_home" ] || fail "$game_user has no home directory to run in"
+chown -R "$game_user:$game_user" "$work"
+echo "   the game runs as $game_user, with $game_home as its home"
+su "$game_user" -c "HOME='$game_home' DISPLAY=:99 \
+  zient-wine-run --proton '$work/chocolate-doom.exe' \
+  -iwad '$work/freedoom1.wad' -nosound -nomouse -window" > "$game_log" 2>&1 &
 game_pid=$!
 echo "   launcher pid $game_pid, its output in game.log"
 
@@ -211,10 +226,10 @@ echo "   pixels that changed between the two frames: ${changed:-unknown}"
 
 say "what ran"
 pgrep -af 'chocolate-doom|umu-run|proton|wine' | sed 's/^/   /' || true
-echo "   proton: $(ls -1 "$HOME/.local/share/zient/proton" 2>/dev/null | tr '\n' ' ')"
+echo "   proton: $(ls -1 "$game_home/.local/share/zient/proton" 2>/dev/null | tr '\n' ' ')"
 # umu keeps its own log; it is the record of which Proton it launched and what it
 # did with it, so it is printed rather than summarised.
-for log in "$HOME"/.local/share/umu/*.log "$HOME"/.local/share/umu/umu.log; do
+for log in "$game_home"/.local/share/umu/*.log "$game_home"/.local/share/umu/umu.log; do
   [ -f "$log" ] || continue
   echo "   -- $log (last 40 lines)"
   tail -40 "$log" | sed 's/^/   | /'
