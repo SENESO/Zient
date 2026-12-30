@@ -23,6 +23,10 @@
 #
 # The repository publishes it from here, on the same gate: a package that needs
 # a different suite than the runner's is not a reason to keep it outside.
+# This run was started by a comment change: the check script lives in zient/apt/,
+# which is not in the path list below, so fixing the check alone starts nothing.
+# Worth adding zient/apt/** to that list, because otherwise a change to the check
+# is only ever exercised by the next change to this file.
 name: umu-package
 
 on:
