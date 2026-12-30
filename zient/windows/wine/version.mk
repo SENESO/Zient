@@ -31,7 +31,13 @@ WINE_RELEASE_EPOCH=1768262400
 # up whenever the package's contents change, because the repository refuses to
 # publish the same version with different bytes: a rebuilt package is -zient2,
 # not -zient1 again.
-ZIENT_PACKAGE_REVISION=5
+#
+# Revision 6: runs 59 (4061113) and 60 (21736ed) produced the same .deb sha256 and
+# byte-identical manifests, so the package is reproducible across separate
+# runners and this is the first revision that can say so. The bytes are not those
+# of zient5 - the packaging changed since it was published - which is exactly why
+# the revision goes up rather than the package being rebuilt in place.
+ZIENT_PACKAGE_REVISION=6
 
 # Where the package installs. A directory per version, never /usr, because
 # Zient will carry more than one Windows runtime (this Wine, and Proton for
