@@ -152,6 +152,16 @@ run_attempt 03-hand-minimal \
     echo "-- $f --"
     grep -A40 -E '^StacktraceTop:|^Stacktrace:' "$f" 2>&1 | head -60
   done
+  echo "== the versions that decide whether this is a known crash =="
+  dpkg -l cosmic-comp 2>&1 | tail -2
+  apt-cache policy cosmic-comp 2>&1 | head -6
+  dpkg -l libgl1-mesa-dri 2>&1 | tail -2
+  dpkg -l libllvm*-1 2>&1 | tail -2
+  echo "-- is the software-renderer shader fix in this cosmic-comp --"
+  # pop-os/cosmic-comp#3190, merged 2026-12-08, initialises shaders for the
+  # software renderer; without it the compositor panics in a VM with no
+  # accelerated graphics. It is five lines in src/backend/kms/mod.rs, so the
+  # binary is asked whether its version is at or past that merge.
   echo "== the kernel's own account of the segfault, with the library mapped =="
   journalctl -k -b --no-pager 2>&1 | grep -iE 'segfault|traps|general protection' | tail -10
   for lib in /usr/lib/x86_64-linux-gnu/libLLVM*.so* /usr/lib/x86_64-linux-gnu/dri/swrast_dri.so /usr/lib/x86_64-linux-gnu/libgallium*.so*; do
