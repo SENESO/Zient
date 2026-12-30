@@ -131,6 +131,21 @@ jobs:
           ls -l "$shipped"
           sudo bash zient/apt/gate.sh --deb "$shipped"
 
+      - name: the profile that lets a user make the namespace a game needs
+        run: |
+          set -eu
+          exec > >(tee -a "$GITHUB_WORKSPACE/apparmor.log") 2>&1
+          # umu starts a game inside the Steam runtime, which needs an
+          # unprivileged user namespace, and Ubuntu 24.04 and later refuse one
+          # unless the process carries a profile that allows it. The package
+          # carries that profile. If it is missing, dangling or does not load,
+          # every user's first game dies at bwrap with ZIENT-WINE-4 and nothing
+          # that says why, so this asks the question here instead of finding it
+          # in a bug report. The check tries the resolute container first and
+          # this machine second, and prints which one answered.
+          shipped=work/$(basename "$(python3 zient/windows/pins.py zient/windows/proton/version.json --get umu_deb_url)")
+          sudo bash zient/apt/apparmor-check.sh "$shipped"
+
       - name: record the run
         if: always()
         run: |
@@ -151,7 +166,7 @@ jobs:
           done
           if [ ! -s "$stage/umu-debs.txt" ]; then echo "(no .deb was built)" > "$stage/umu-debs.txt"; fi
           cat "$stage/umu-debs.txt"
-          for f in ci.log smoke.log; do
+          for f in ci.log smoke.log apparmor.log; do
             cp "$GITHUB_WORKSPACE/$f" "$stage"/ 2>/dev/null \
               || echo "(no $f: the run stopped before that step)" > "$stage/$f"
           done
