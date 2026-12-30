@@ -1,0 +1,40 @@
+gpg: keybox '/home/runner/work/_temp/gnupg/pubring.kbx' created
+gpg: /home/runner/work/_temp/gnupg/trustdb.gpg: trustdb created
+gpg: key BBF3DF651A9F5844: public key "Zient Archive Signing Key <apt@zient.invalid>" imported
+gpg: key BBF3DF651A9F5844: secret key imported
+gpg: Total number processed: 1
+gpg:               imported: 1
+gpg:       secret keys read: 1
+gpg:   secret keys imported: 1
+signing with 74757B42232D9ACCAE606DE3BBF3DF651A9F5844, the fingerprint committed at zient/apt/fingerprint.txt
+== repository /home/runner/work/Zient/Zient/repo (flat layout)
+   zient-wine-runtimes 11.0-zient1 amd64 is already published with these exact bytes
+   python3-umu-launcher 1.4.4-1 amd64 is already published with these exact bytes
+publish.sh: zient-wine amd64 is already published at 11.0-zient5 with different contents.
+  published: 2da0e72980f3cd1452e9d1d6db8396e364bf8eacc38690ea39587e0077c7448c   (zient-wine 11.0-zient5 amd64)
+  this one:  ddc2496b34c8217f56ed54b72f2a2548d133126aa34af4ec1d2a764ce8d438a4   (zient-wine 11.0-zient5 amd64)
+The files inside the two packages differ, so this is a change shipped under a
+version that is already out - apt will never deliver it to anyone. Nothing was
+written. Give this build a version nobody has installed: bump
+  ZIENT_PACKAGE_REVISION in zient/windows/wine/version.mk
+and publish that instead.
+Files /tmp/tmp.SeTObwpqFb/opt/zient/wine/11.0/lib/wine/i386-windows/acledit.dll and /tmp/tmp.D0I1XJIjl4/opt/zient/wine/11.0/lib/wine/i386-windows/acledit.dll differ
+Files /tmp/tmp.SeTObwpqFb/opt/zient/wine/11.0/lib/wine/i386-windows/aclui.dll and /tmp/tmp.D0I1XJIjl4/opt/zient/wine/11.0/lib/wine/i386-windows/aclui.dll differ
+Files /tmp/tmp.SeTObwpqFb/opt/zient/wine/11.0/lib/wine/i386-windows/activeds.dll and /tmp/tmp.D0I1XJIjl4/opt/zient/wine/11.0/lib/wine/i386-windows/activeds.dll differ
+Files /tmp/tmp.SeTObwpqFb/opt/zient/wine/11.0/lib/wine/i386-windows/activeds.tlb and /tmp/tmp.D0I1XJIjl4/opt/zient/wine/11.0/lib/wine/i386-windows/activeds.tlb differ
+Files /tmp/tmp.SeTObwpqFb/opt/zient/wine/11.0/lib/wine/i386-windows/actxprxy.dll and /tmp/tmp.D0I1XJIjl4/opt/zient/wine/11.0/lib/wine/i386-windows/actxprxy.dll differ
+Files /tmp/tmp.SeTObwpqFb/opt/zient/wine/11.0/lib/wine/i386-windows/adsldp.dll and /tmp/tmp.D0I1XJIjl4/opt/zient/wine/11.0/lib/wine/i386-windows/adsldp.dll differ
+Files /tmp/tmp.SeTObwpqFb/opt/zient/wine/11.0/lib/wine/i386-windows/adsldpc.dll and /tmp/tmp.D0I1XJIjl4/opt/zient/wine/11.0/lib/wine/i386-windows/adsldpc.dll differ
+Files /tmp/tmp.SeTObwpqFb/opt/zient/wine/11.0/lib/wine/i386-windows/advapi32.dll and /tmp/tmp.D0I1XJIjl4/opt/zient/wine/11.0/lib/wine/i386-windows/advapi32.dll differ
+Files /tmp/tmp.SeTObwpqFb/opt/zient/wine/11.0/lib/wine/i386-windows/advpack.dll and /tmp/tmp.D0I1XJIjl4/opt/zient/wine/11.0/lib/wine/i386-windows/advpack.dll differ
+Files /tmp/tmp.SeTObwpqFb/opt/zient/wine/11.0/lib/wine/i386-windows/amsi.dll and /tmp/tmp.D0I1XJIjl4/opt/zient/wine/11.0/lib/wine/i386-windows/amsi.dll differ
+Files /tmp/tmp.SeTObwpqFb/opt/zient/wine/11.0/lib/wine/i386-windows/amstream.dll and /tmp/tmp.D0I1XJIjl4/opt/zient/wine/11.0/lib/wine/i386-windows/amstream.dll differ
+Files /tmp/tmp.SeTObwpqFb/opt/zient/wine/11.0/lib/wine/i386-windows/apisetschema.dll and /tmp/tmp.D0I1XJIjl4/opt/zient/wine/11.0/lib/wine/i386-windows/apisetschema.dll differ
+Files /tmp/tmp.SeTObwpqFb/opt/zient/wine/11.0/lib/wine/i386-windows/apphelp.dll and /tmp/tmp.D0I1XJIjl4/opt/zient/wine/11.0/lib/wine/i386-windows/apphelp.dll differ
+Files /tmp/tmp.SeTObwpqFb/opt/zient/wine/11.0/lib/wine/i386-windows/appwiz.cpl and /tmp/tmp.D0I1XJIjl4/opt/zient/wine/11.0/lib/wine/i386-windows/appwiz.cpl differ
+Files /tmp/tmp.SeTObwpqFb/opt/zient/wine/11.0/lib/wine/i386-windows/appxdeploymentclient.dll and /tmp/tmp.D0I1XJIjl4/opt/zient/wine/11.0/lib/wine/i386-windows/appxdeploymentclient.dll differ
+Files /tmp/tmp.SeTObwpqFb/opt/zient/wine/11.0/lib/wine/i386-windows/arp.exe and /tmp/tmp.D0I1XJIjl4/opt/zient/wine/11.0/lib/wine/i386-windows/arp.exe differ
+Files /tmp/tmp.SeTObwpqFb/opt/zient/wine/11.0/lib/wine/i386-windows/aspnet_regiis.exe and /tmp/tmp.D0I1XJIjl4/opt/zient/wine/11.0/lib/wine/i386-windows/aspnet_regiis.exe differ
+Files /tmp/tmp.SeTObwpqFb/opt/zient/wine/11.0/lib/wine/i386-windows/atl.dll and /tmp/tmp.D0I1XJIjl4/opt/zient/wine/11.0/lib/wine/i386-windows/atl.dll differ
+Files /tmp/tmp.SeTObwpqFb/opt/zient/wine/11.0/lib/wine/i386-windows/atl100.dll and /tmp/tmp.D0I1XJIjl4/opt/zient/wine/11.0/lib/wine/i386-windows/atl100.dll differ
+Files /tmp/tmp.SeTObwpqFb/opt/zient/wine/11.0/lib/wine/i386-windows/atl110.dll and /tmp/tmp.D0I1XJIjl4/opt/zient/wine/11.0/lib/wine/i386-windows/atl110.dll differ
