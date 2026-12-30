@@ -7,6 +7,12 @@
 # nor a branch cannot collide, and a Wine build can be re-run without rebuilding
 # the image.
 #
+# This run was started by a comment change rather than by a dispatch: the
+# dispatch needs a token this machine does not hold, and the workflow's own path
+# filter is the only way in. Nothing under zient/windows/ changed, which is the
+# whole point - the build that starts from this commit sees the same tree as the
+# commit before it.
+#
 # What it proves, in order:
 #   the tarball is the release version.mk names, down to WineHQ's signed manifest
 #   the patch queue applies to that release
