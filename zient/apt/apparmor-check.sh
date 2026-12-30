@@ -96,11 +96,16 @@ fi
 say "3. what it says"
 cat "$profile"
 grep -q 'userns' "$profile" || fail "$profile does not mention userns, so it cannot be what allows the namespace"
-name=$(basename "$profile")
+# The name in the file, not the file's name: this profile is called `bwrap`
+# and lives in bwrap-userns-restrict, and aa-exec takes the name. Using the
+# filename made run 22 report "with the profile: refused" when the profile was
+# never applied at all.
+name=$(sed -n 's/^[[:space:]]*profile[[:space:]]\+\([^[:space:]]\+\).*/\1/p' "$profile" | head -1)
+[ -n "$name" ] || name=$(basename "$profile")
 note "profile name: $name"
 systemctl is-enabled apparmor 2>/dev/null | sed 's/^/   apparmor.service: /' || note "apparmor.service: not queryable here"
 say "4. does it parse and load"
-apparmor_parser -Q "$target" && note "parses"
+apparmor_parser -Q "$profile" && note "parses"
 # A container does not get securityfs mounted for it, so the kernel side of
 # apparmor has to be brought up before a profile can be loaded into it.
 mountpoint -q /sys/kernel/security || mount -t securityfs none /sys/kernel/security 2>/dev/null || true
@@ -159,7 +164,8 @@ note "profile: $target"
 cat "$target" | sed 's/^/   /'
 apparmor_parser -Q "$target" && note "parses"
 apparmor_parser -r "$target" || fail "the profile could not be loaded on this machine"
-name=$(basename "$target")
+name=$(sed -n 's/^[[:space:]]*profile[[:space:]]\+\([^[:space:]]\+\).*/\1/p' "$target" | head -1)
+[ -n "$name" ] || name=$(basename "$target")
 aa-status 2>/dev/null | grep -i "bwrap" | sed 's/^/   /' || note "aa-status does not list it"
 id -u mapcheck > /dev/null 2>&1 || useradd -m -U -s /bin/bash mapcheck
 without=refused
