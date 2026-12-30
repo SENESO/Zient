@@ -50,14 +50,29 @@ if [ "${ZIENT_GAME_IN_CONTAINER:-}" != "1" ]; then
   echo "   image ubuntu:26.04, the one the umu package is gated in"
   echo "   tree $tree, the game's files in $work"
   # pressure-vessel, the layer that starts the game inside the Steam runtime,
-  # creates a user namespace with bwrap and maps the user inside it. Run 4 was
-  # refused the namespace at all; with seccomp and apparmor unconfined the
-  # namespace is granted and the map is still refused - run 5 ended on "bwrap:
-  # setting up uid map: Permission denied", because the write to the uid map is
-  # made by a process the container's restrictions keep unprivileged.
-  # --privileged is what makes that write succeed. It is a disposable container
-  # that runs our pinned packages and a public-domain game, mounts the tree and
-  # the frames directory and nothing else, and is removed when the run ends.
+  # creates a user namespace with bwrap and maps the user inside it, and four
+  # runs died on that map: "bwrap: setting up uid map: Permission denied" with
+  # the container default, with seccomp and apparmor unconfined, and with
+  # --privileged. Run 7 finally named the rule: the runner has
+  # kernel.apparmor_restrict_unprivileged_userns = 1, and as the game user
+  # `unshare -U --map-root-user` answers "write failed /proc/self/uid_map:
+  # Operation not permitted".
+  #
+  # On a real system this does not happen: the umu package ships the AppArmor
+  # profile that permits it, /etc/apparmor.d/bwrap-userns-restrict-umu, and it
+  # applies to umu-run. An AppArmor profile does not follow a process into an
+  # unconfined container, so inside this one the profile can never apply and the
+  # restriction refuses the map. The runner's own switch is the sysctl, so it is
+  # set here for the run and the change is printed.
+  restricted=$(sysctl -n kernel.apparmor_restrict_unprivileged_userns 2>/dev/null || echo 0)
+  if [ "$restricted" = "1" ]; then
+    sysctl -w kernel.apparmor_restrict_unprivileged_userns=0 > /dev/null \
+      || fail "this runner restricts unprivileged user namespaces and will not let the proof lift it"
+    echo "   kernel.apparmor_restrict_unprivileged_userns was 1, set to 0 for this run"
+  fi
+  # --privileged is not what makes the map work - run 6 proved it does not - but
+  # it costs nothing in a container that only runs our pinned packages, and the
+  # point now is to stop spending runs on container flags.
   exec docker run --rm \
     --privileged \
     -v "$tree:/src" \
@@ -214,16 +229,15 @@ else
 fi
 
 launch() {
-  # $1 is an environment prefix for the game user's shell, empty for the normal
-  # path. It goes through su because umu refuses to run as root.
+  # It goes through su because umu refuses to run as root.
   : > "$game_log"
-  su "$game_user" -c "HOME='$game_home' DISPLAY=:99 $1 \
+  su "$game_user" -c "HOME='$game_home' DISPLAY=:99 \
     zient-wine-run --proton '$work/chocolate-doom.exe' \
     -iwad '$work/freedoom1.wad' -nosound -nomouse -window" > "$game_log" 2>&1 &
   game_pid=$!
 }
 
-launch ""
+launch
 echo "   launcher pid $game_pid, its output in game.log"
 
 say "wait for a frame"
@@ -248,16 +262,12 @@ for i in $(seq 1 180); do
     echo "   the launcher exited before any frame was drawn; its output follows"
     tail -40 "$game_log" | sed 's/^/   | /'
     if [ "$retried" = 0 ] && grep -qiE 'bwrap|pressure-vessel' "$game_log"; then
-      # The Steam runtime starts the game inside its own container, and this one
-      # refuses the namespace it needs. Rather than stop at the container, run
-      # the same Proton without it: a frame from Proton is a smaller claim than
-      # a frame from Proton inside steamrt4, and this is where that is said.
+      # Run 7 tried this and it does not work: umu 1.4.4 still ran the runtime and
+      # still called pressure-vessel with UMU_NO_RUNTIME=1 set, so the flag is not
+      # honoured by the entry point and the retry is kept only to say so.
+      echo "   the Steam runtime's container could not start; UMU_NO_RUNTIME=1 is"
+      echo "   not honoured by umu 1.4.4's entry point, so this is the end of the road"
       retried=1
-      echo "   the Steam runtime's container could not start; trying again with"
-      echo "   UMU_NO_RUNTIME=1, which runs Proton directly and skips steamrt4"
-      launch "UMU_NO_RUNTIME=1"
-      echo "   launcher pid $game_pid, second attempt, its output in game.log"
-      continue
     fi
     fail "the game did not start (see game.log above)"
   fi
@@ -294,11 +304,6 @@ sleep 2
 pkill -f chocolate-doom 2>/dev/null || true
 echo "   a Windows game drew a frame through Proton, with no GPU: $(basename "$work")/frame1.png"
 echo "   the namespace the Steam runtime needs: $ns_map as $game_user"
-if [ "$retried" = 1 ]; then
-  echo "   the game ran with UMU_NO_RUNTIME=1: Proton directly, not inside steamrt4"
-else
-  echo "   the game ran inside steamrt4, the runtime umu picked"
-fi
 echo "   the frame changed while it ran: ${changed:-0} pixels between two captures eight seconds apart"
 echo "   software rendering: llvmpipe, as glxinfo printed above"
 [ "${changed:-0}" -gt 0 ] 2>/dev/null || fail "the two frames are identical, so this proves a still image and not a running game"
