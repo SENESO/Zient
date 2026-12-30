@@ -483,13 +483,25 @@ jobs:
             echo "## the Windows layer, on the image"
             for path in /opt/zient/wine/11.0/bin/wine /usr/bin/zient-wine-run \
                         /usr/share/applications/zient-wine-run.desktop \
-                        /usr/share/mime/packages/zient-windows.xml; do
+                        /usr/share/mime/packages/zient-windows.xml \
+                        /opt/zient/wine/11.0/share/wine/mono/wine-mono-10.4.1-x86.msi \
+                        /opt/zient/wine/11.0/share/wine/gecko/wine-gecko-2.47.4-x86_64.msi; do
               if [ -e "/mnt/merged$path" ]; then
                 ls -l "/mnt/merged$path" | sed 's|/mnt/merged||'
               else
                 echo "MISSING: $path"
               fi
             done
+            # zient-wine only Recommends the runtimes, so the two .msi files above
+            # are what say the image carries them rather than inheriting them from
+            # a Recommends. umu-run is what the launcher calls for a Proton title;
+            # the check runs inside the image's own root, so it is the image's
+            # PATH that answers, not this runner's.
+            if sudo chroot /mnt/merged /bin/bash -c 'command -v umu-run'; then
+              echo "umu-run is on the image's PATH"
+            else
+              echo "MISSING: umu-run (python3-umu-launcher) is not on the image's PATH"
+            fi
             sudo chroot /mnt/merged /bin/bash -c 'dpkg -l zient-wine 2>&1 | tail -n 2; apt-cache policy zient-wine 2>&1 | head -6' || true
             if [ -x /mnt/merged/opt/zient/wine/11.0/bin/wine ] && [ -x /mnt/merged/usr/bin/zient-wine-run ]; then
               echo "verdict: the image carries the Windows layer, with wine and the launcher executable"
