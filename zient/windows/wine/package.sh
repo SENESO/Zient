@@ -200,6 +200,35 @@ else
   fi
 fi
 
+echo "== every page, hashed"
+# The page that differs is the answer, and this needs no structure parsing at all:
+# 4 KiB reads, one hash each. Page 0 is the headers, the signature or the section
+# table; the last page is the symbol table or the tail padding; a middle page is
+# section data, which the per-section hex would already have caught, so a middle
+# page would be a surprise worth having. One code path covers the modules and the
+# typelib, which matters because the eight .tlb files have no sections and no
+# linker in their history - if one mechanism explains both classes the fix is one
+# thing, and if it does not, these numbers say so.
+page_size=4096
+for page_file in \
+    "$pkg$ZIENT_WINE_PREFIX/$WINE_VERSION/lib/wine/i386-windows/acledit.dll" \
+    "$pkg$ZIENT_WINE_PREFIX/$WINE_VERSION/lib/wine/x86_64-windows/acledit.dll" \
+    "$pkg$ZIENT_WINE_PREFIX/$WINE_VERSION/lib/wine/i386-windows/activeds.tlb"; do
+  if [ ! -f "$page_file" ]; then
+    echo "   ${page_file#"$pkg"}: not in the tree"
+    continue
+  fi
+  page_bytes=$(stat -c %s "$page_file")
+  page_count=$(( (page_bytes + page_size - 1) / page_size ))
+  echo "   ${page_file#"$pkg"} ($page_bytes bytes, $page_count pages)"
+  page=0
+  while [ "$page" -lt "$page_count" ]; do
+    page_sum=$(dd if="$page_file" bs=$page_size skip="$page" count=1 2>/dev/null | sha256sum | cut -d' ' -f1)
+    printf '     page %4d %s\n' "$page" "$page_sum"
+    page=$((page + 1))
+  done
+done
+
 echo "== dependencies"
 # Wine's own binaries are ELF and need their libraries declared. The PE side
 # (.dll and .exe under share/wine) is static and must not be passed here.
