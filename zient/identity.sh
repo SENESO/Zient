@@ -46,6 +46,22 @@ RELEASE
 echo "identity: mark"
 install -Dm644 "$HERE/branding/zient-mark.svg" "$CHROOT/usr/share/pixmaps/zient-mark.svg"
 
+echo "identity: utmp"
+# login(1) writes a record of every session to /run/utmp, and when the file is
+# not there it says so on the console instead: "i/o error: Error writing user
+# zient (1000) to utmp file: ENOENT: No such file or directory" is on every frame
+# of the login screen and on the live medium's console too, for user pop-os. It
+# is not decoration - `who`, and the legacy half of loginctl, read that record -
+# and it is cheap to end. /run is a tmpfs, so the file cannot be shipped: the
+# rule that makes it has to be.
+install -Dm644 /dev/stdin "$CHROOT/usr/lib/sysusers.d/zient-utmp.conf" <<'ZE_SYSUSERS'
+g utmp 43
+ZE_SYSUSERS
+install -Dm644 /dev/stdin "$CHROOT/usr/lib/tmpfiles.d/zient-utmp.conf" <<'ZE_TMPFILES'
+f /run/utmp 0664 root utmp -
+ZE_TMPFILES
+printf 'identity: /run/utmp is created by a tmpfiles rule, 0664 root:utmp\n'
+
 echo "identity: wallpaper"
 OUT=$(mktemp -d)
 python3 "$HERE/wallpaper.py" --out "$OUT" --name zient
@@ -331,6 +347,17 @@ say "zient-watch: systemd-tmpfiles-setup: $(systemctl show -p ActiveState -p Res
       printf 'zient-watch: t+%ss sessions=%s (%s)\n' "$i" "$sessions" \
         "$(loginctl list-sessions --no-legend 2>/dev/null | tr '\n' '|')" >> "$port"
       prev_sessions=$sessions
+    fi
+    # A frame is only readable beside the seat. The screens alternate between the
+    # wallpaper and a console, which is a VT being taken away and given back, and
+    # nothing so far has said who held it at the second a picture was taken. So
+    # the seat, the active VT and the greeter's own session are printed on the
+    # same one-second cadence the frames are taken at, then every ten seconds.
+    if [ "$i" -le 60 ] || [ $((i % 10)) -eq 0 ]; then
+      printf 'zient-watch: t+%ss seat: vt-active=%s seat0=%s greeter=%s\n' "$i" \
+        "$(cat /sys/class/tty/tty0/active 2>/dev/null)" \
+        "$(loginctl seat-status seat0 2>&1 | tr -s ' \n' ' ' | cut -c1-300)" \
+        "$(loginctl show-session "$(loginctl list-sessions --no-legend 2>/dev/null | awk '$3=="cosmic-greeter"{print $1; exit}')" -p VTNr -p Active -p State -p Class 2>&1 | tr '\n' ' ')" >> "$port"
     fi
     if [ "$i" = "20" ]; then
       printf 'zient-watch: seat at t+20s: %s\n' "$(loginctl show-session 1 -p Active -p State -p VTNr -p Class -p Type 2>&1 | tr '\n' ' ')" >> "$port"

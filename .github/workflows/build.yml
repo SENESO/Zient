@@ -704,10 +704,13 @@ jobs:
           # by the wrapper on the next boot.
           echo "## gettys that could take the greeter's VT"
           sudo ls /mnt/instroot/etc/systemd/system/getty.target.wants /mnt/instroot/etc/systemd/system/multi-user.target.wants 2>/dev/null | grep -i getty | sed 's/^/   /'
-          for unit in getty@tty1.service serial-getty@tty1.service; do
+          # autovt is the unit systemd starts when a VT is switched to, and it is
+          # not covered by masking getty@tty1: it spawns the getty for whatever VT
+          # becomes active, so a switch is enough to put one on the greeter's VT.
+          for unit in getty@tty1.service serial-getty@tty1.service autovt@tty1.service autovt@tty2.service; do
             sudo ln -sf /dev/null "/mnt/instroot/etc/systemd/system/$unit"
           done
-          echo "   masked getty@tty1.service and serial-getty@tty1.service"
+          echo "   masked getty@tty1.service, serial-getty@tty1.service, autovt@tty1.service and autovt@tty2.service"
           echo "## the first-boot wizard on this disk"
           sudo grep -rls 'cosmic-initial-setup' /mnt/instroot/usr/lib/systemd/system /mnt/instroot/etc/xdg/autostart 2>/dev/null | sed 's|/mnt/instroot||' | sed 's/^/   /'
           sudo ln -sf /dev/null /mnt/instroot/etc/systemd/system/cosmic-initial-setup.service
