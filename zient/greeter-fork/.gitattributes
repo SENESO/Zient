@@ -1,2 +1,8 @@
 *.png filter=lfs diff=lfs merge=lfs -text
 *.jpg filter=lfs diff=lfs merge=lfs -text
+# The greeter's fallback background is not in LFS: its object was never pushed
+# to this repository, so every build embedded the 132-byte pointer as the image
+# and the login screen drew no background at all. It is a real file now - the
+# same wallpaper the image ships - so the compiler reads an image wherever it
+# is built, with no fetch to fail.
+res/background.png -filter -diff -merge -text
