@@ -1,0 +1,9 @@
+== tree
+== strip
+   stripped 45 ELF files and 1597 Windows modules
+== dependencies
+== control
+== build
+   manifest zient-wine_11.0-zient5_amd64.manifest.txt: 3976 files, 3 control files
+   /home/runner/work/Zient/Zient/work/out/zient-wine_11.0-zient5_amd64.deb
+   cf27f8a94f9931670bbe963cffba201ecc9d745f753ba1385155406ba1c30096  71 MB
