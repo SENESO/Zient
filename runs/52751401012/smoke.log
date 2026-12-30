@@ -1,14 +1,13 @@
 == the package is installed
-   zient-wine 11.0-zient4
+   zient-wine 11.0-zient6
 == it is our Wine, at our version
    wine-11.0
 == a prefix exists
 == the installed wineboot is the one we built
-   b39666fd1a1b78853085779bda311a5380724f2e633fcaea03434f2dbf9dce1c  446175 bytes
+   a0c2472ee6d5d4972874bb242b6e9e550798a13a34d55498b5f83e8c906b791f  446175 bytes
    1 single-byte, 0 UTF-16 matches for the option
 == wineboot --quiet is accepted, and puts nothing on the screen
    extra_windows=0 rc=0
-   X connection to :99 broken (explicit kill or server shutdown).
    X connection to :99 broken (explicit kill or server shutdown).
 == and the option it accepted is in its usage text
 == the prefix records the runtime that built it
