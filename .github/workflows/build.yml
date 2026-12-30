@@ -1516,6 +1516,14 @@ jobs:
           # only GALLIUM_DRIVER=softpipe set for this boot, does not crash, the
           # fault is in llvmpipe on this Mesa build rather than in our code or
           # the seat, and every Zient machine without a GPU would hit it.
+          #
+          # Run 151 taught this step two things the hard way: the remount that
+          # puts the shipped start script back failed, so the override leaked
+          # into the two boots that follow, and the greeter log was copied from
+          # the wrong side of a mount that never happened. The remount now
+          # retries, the restore is read back, and the log is copied as a tail
+          # from a line count taken before the boot, so this boot's own exits
+          # can be told apart from the earlier boot's.
           set +o pipefail
           set +e
           set -uo pipefail
@@ -1526,15 +1534,20 @@ jobs:
             exit 0
           fi
           sudo modprobe nbd max_part=8 || true
+          sudo qemu-nbd -d /dev/nbd0 >> work/softpipe-status.txt 2>&1 || true
           sudo qemu-nbd -c /dev/nbd0 work/disk.qcow2 >> work/softpipe-status.txt 2>&1 || true
+          sudo udevadm settle || sleep 3
           root=""
           sudo mkdir -p /mnt/softpipe
-          for part in /dev/nbd0p1 /dev/nbd0p2 /dev/nbd0p3 /dev/nbd0p4; do
-            [ -e "$part" ] || continue
-            if sudo mount "$part" /mnt/softpipe 2>/dev/null; then
-              if [ -f /mnt/softpipe/usr/bin/cosmic-greeter-start ]; then root=$part; break; fi
-              sudo umount /mnt/softpipe || true
-            fi
+          for attempt in 1 2 3 4 5 6 7 8 9 10; do
+            for part in /dev/nbd0p1 /dev/nbd0p2 /dev/nbd0p3 /dev/nbd0p4; do
+              [ -e "$part" ] || continue
+              if sudo mount "$part" /mnt/softpipe 2>/dev/null; then
+                if [ -f /mnt/softpipe/usr/bin/cosmic-greeter-start ]; then root=$part; break 2; fi
+                sudo umount /mnt/softpipe || true
+              fi
+            done
+            sleep 2
           done
           if [ -z "$root" ]; then
             echo "no root filesystem carrying a greeter start script" >> work/softpipe-status.txt
@@ -1543,6 +1556,11 @@ jobs:
           fi
           echo "root filesystem $root, mounted read-write for this diagnostic only" >> work/softpipe-status.txt
           sudo cp /mnt/softpipe/usr/bin/cosmic-greeter-start work/cosmic-greeter-start.saved
+          before=0
+          for candidate in /mnt/softpipe/var/log/zient-greeter.log /mnt/softpipe/tmp/zient-greeter.log; do
+            if sudo test -f "$candidate"; then before=$(sudo wc -l < "$candidate"); break; fi
+          done
+          echo "greeter log lines before this boot: $before" >> work/softpipe-status.txt
           sudo sed -i '1i export GALLIUM_DRIVER=softpipe' /mnt/softpipe/usr/bin/cosmic-greeter-start
           echo "-- the start script as this boot will run it --" >> work/softpipe-status.txt
           sudo head -4 /mnt/softpipe/usr/bin/cosmic-greeter-start >> work/softpipe-status.txt 2>&1
@@ -1574,32 +1592,52 @@ jobs:
             python3 zient/ci/frame_is_desktop.py "work/softpipe-${wait}s.ppm" 2>/dev/null \
               | sed "s/^/softpipe ${wait}s: /" >> work/softpipe-status.txt || true
           done
-          kill "$(cat work/qemu-softpipe.pid)" 2>/dev/null || true
-          sleep 3
+          softpid=$(cat work/qemu-softpipe.pid 2>/dev/null)
+          kill "$softpid" 2>/dev/null || true
+          for i in 1 2 3 4 5 6 7 8 9 10; do kill -0 "$softpid" 2>/dev/null || break; sleep 1; done
+          sleep 2
           sudo modprobe nbd max_part=8 || true
+          sudo qemu-nbd -d /dev/nbd0 >> work/softpipe-status.txt 2>&1 || true
           sudo qemu-nbd -c /dev/nbd0 work/disk.qcow2 >> work/softpipe-status.txt 2>&1 || true
-          if sudo mount "$root" /mnt/softpipe 2>/dev/null; then
+          sudo udevadm settle || sleep 3
+          mounted=""
+          for attempt in 1 2 3 4 5 6 7 8 9 10; do
+            if sudo mount "$root" /mnt/softpipe 2>/dev/null; then mounted=yes; break; fi
+            sleep 2
+          done
+          if [ -n "$mounted" ]; then
+            # This boot's own greeter exits: the log is appended to, so take the
+            # lines past the count recorded before the boot.
+            copied=""
+            for candidate in /mnt/softpipe/var/log/zient-greeter.log /mnt/softpipe/tmp/zient-greeter.log; do
+              if sudo test -f "$candidate"; then sudo cp "$candidate" work/softpipe-greeter.log; copied=$candidate; break; fi
+            done
+            if [ -n "$copied" ]; then
+              echo "greeter log copied from $copied" >> work/softpipe-status.txt
+              awk -v s="$before" 'NR>s' work/softpipe-greeter.log > work/softpipe-greeter-tail.log
+              echo "lines written during the softpipe boot: $(wc -l < work/softpipe-greeter-tail.log)" >> work/softpipe-status.txt
+              echo "-- the renderer this boot actually used --" >> work/softpipe-status.txt
+              grep -i -m5 -E 'renderer|softpipe|llvmpipe|GL_RENDERER' work/softpipe-greeter-tail.log >> work/softpipe-status.txt 2>&1 || true
+              echo "-- greeter exits during the softpipe boot --" >> work/softpipe-status.txt
+              grep -o 'greeter exit: rc=[0-9]*' work/softpipe-greeter-tail.log | sort | uniq -c >> work/softpipe-status.txt 2>&1 || true
+              echo "(no line above means the greeter never exited during this boot)" >> work/softpipe-status.txt
+            else
+              echo "the softpipe boot left no greeter log on the disk" >> work/softpipe-status.txt
+            fi
             # Put the shipped start script back: this was a diagnostic, not a
             # change to the disk the other steps photograph.
             sudo cp work/cosmic-greeter-start.saved /mnt/softpipe/usr/bin/cosmic-greeter-start
             sudo chmod 755 /mnt/softpipe/usr/bin/cosmic-greeter-start
-            sudo grep -c GALLIUM_DRIVER /mnt/softpipe/usr/bin/cosmic-greeter-start \
-              | sed 's/^/GALLIUM_DRIVER lines left in the start script: /' >> work/softpipe-status.txt
-            sudo cp /mnt/softpipe/var/log/zient-greeter.log work/softpipe-greeter.log 2>/dev/null || true
-            if [ -s work/softpipe-greeter.log ]; then
-              echo "-- the renderer this boot actually used --" >> work/softpipe-status.txt
-              grep -i -m5 -E 'renderer|softpipe|llvmpipe|GL_RENDERER' work/softpipe-greeter.log >> work/softpipe-status.txt 2>&1 || true
-              echo "-- greeter exits in this boot --" >> work/softpipe-status.txt
-              grep -c 'greeter exit: rc=' work/softpipe-greeter.log >> work/softpipe-status.txt 2>&1 || true
-              grep -o 'greeter exit: rc=[0-9]*' work/softpipe-greeter.log | sort | uniq -c >> work/softpipe-status.txt 2>&1 || true
-            else
-              echo "the softpipe boot left no greeter log" >> work/softpipe-status.txt
-            fi
+            echo "-- the start script after the restore, read back from the disk --" >> work/softpipe-status.txt
+            sudo head -2 /mnt/softpipe/usr/bin/cosmic-greeter-start >> work/softpipe-status.txt 2>&1
+            echo "GALLIUM_DRIVER lines left in the start script: $(sudo grep -c GALLIUM_DRIVER /mnt/softpipe/usr/bin/cosmic-greeter-start 2>/dev/null || echo 0)" >> work/softpipe-status.txt
             sudo umount /mnt/softpipe || true
           else
-            echo "could not remount the disk to restore the start script" >> work/softpipe-status.txt
+            echo "could not remount the disk to restore the start script: the override is still on it, and the boots that follow must strip it" >> work/softpipe-status.txt
           fi
           sudo qemu-nbd -d /dev/nbd0 >> work/softpipe-status.txt 2>&1 || true
+          echo "-- the kernel's account of this boot --" >> work/softpipe-status.txt
+          grep -i 'segfault' work/serial-softpipe.log >> work/softpipe-status.txt 2>&1 || echo "no segfault in the softpipe boot's serial log" >> work/softpipe-status.txt
           for ppm in work/softpipe-*.ppm; do
             [ -s "$ppm" ] || continue
             python3 -c 'import sys; from PIL import Image; Image.open(sys.argv[1]).save(sys.argv[1][:-4] + ".png")' "$ppm" >> work/softpipe-status.txt 2>&1 || true
@@ -1688,6 +1726,12 @@ jobs:
           done
           if [ -z "$root" ]; then echo "no root filesystem" >> work/stock-status.txt; sudo qemu-nbd -d /dev/nbd0 || true; exit 0; fi
           echo "their binary: $(sudo ls -l /mnt/stock/usr/bin/cosmic-greeter.system 2>&1)" >> work/stock-status.txt
+          # A diagnostic on this disk must never decide what the stock boot does:
+          # run 151's softpipe restore failed and the override leaked into this
+          # boot. Strip any forced renderer and say what was stripped.
+          leaked=$(sudo grep -c '^export GALLIUM_DRIVER=' /mnt/stock/usr/bin/cosmic-greeter-start 2>/dev/null || echo 0)
+          echo "forced-renderer lines stripped before this boot: $leaked" >> work/stock-status.txt
+          sudo sed -i '/^export GALLIUM_DRIVER=/d' /mnt/stock/usr/bin/cosmic-greeter-start
           sudo sed -i 's|cosmic-comp cosmic-greeter|cosmic-comp /usr/bin/cosmic-greeter.system|' /mnt/stock/usr/bin/cosmic-greeter-start
           echo "-- the script this boot uses --" >> work/stock-status.txt
           sudo cat /mnt/stock/usr/bin/cosmic-greeter-start >> work/stock-status.txt 2>&1
@@ -1876,6 +1920,8 @@ jobs:
           cp "$GITHUB_WORKSPACE/work/softpipe-status.txt" installed/ 2>/dev/null || true
           cp "$GITHUB_WORKSPACE"/work/softpipe-*.png installed/ 2>/dev/null || true
           cp "$GITHUB_WORKSPACE/work/softpipe-greeter.log" installed/ 2>/dev/null || true
+          cp "$GITHUB_WORKSPACE/work/softpipe-greeter-tail.log" installed/ 2>/dev/null || true
+          cp "$GITHUB_WORKSPACE/work/serial-softpipe.log" installed/ 2>/dev/null || true
           cp "$GITHUB_WORKSPACE/work/softpipe-line.txt" installed/ 2>/dev/null || true
           for ppm in "$GITHUB_WORKSPACE"/work/stock-[0-9]*.ppm; do
             [ -s "$ppm" ] || continue
