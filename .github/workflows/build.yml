@@ -1339,7 +1339,8 @@ jobs:
             --run-id "${{ github.run_id }}" \
             --run-number "${{ github.run_number }}" \
             --commit "${{ github.sha }}" \
-            --status "${{ job.status }}"
+            --status "${{ job.status }}" \
+            --job iso
           echo "published ci-build"
 
       - name: keep the log
@@ -1816,5 +1817,8 @@ jobs:
             --run-id "${{ github.run_id }}" \
             --run-number "${{ github.run_number }}" \
             --commit "${{ github.sha }}" \
-            --status "${{ job.status }}"
+            --status "${{ job.status }}" \
+            --job installed-boot \
+            --final \
+            --upstream "iso=${{ needs.iso.result }}"
           echo "published installed/"

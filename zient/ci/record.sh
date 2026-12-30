@@ -23,6 +23,9 @@ run_id=""
 run_number=""
 commit=""
 status="unknown"
+job=""
+upstream=""
+final=0
 keep=${ZIENT_RECORD_KEEP:-20}
 
 while [ $# -gt 0 ]; do
@@ -34,6 +37,9 @@ while [ $# -gt 0 ]; do
     --run-number) run_number=$2; shift 2 ;;
     --commit) commit=$2; shift 2 ;;
     --status) status=$2; shift 2 ;;
+    --job) job=$2; shift 2 ;;
+    --upstream) upstream=$2; shift 2 ;;
+    --final) final=1; shift ;;
     --keep) keep=$2; shift 2 ;;
     *) echo "record: unknown argument $1" >&2; exit 2 ;;
   esac
@@ -90,8 +96,46 @@ mkdir -p "$run_dir"
 if [ -n "$staging" ] && [ -d "$staging" ]; then
   cp -a "$staging"/. "$run_dir"/
 fi
-printf 'run %s\nid %s\ncommit %s\nstatus %s\ndir %s\n' \
-  "${run_number:-unknown}" "$run_id" "${commit:-unknown}" "$status" "$run_dir" > latest.txt
+# The run's status, not this job's. Run 146 was recorded as "status success" while
+# GitHub concluded the run as a failure: the ISO half failed, then the boot half
+# ran and wrote its own job status over the run's, because both callers passed
+# --status "${{ job.status }}". A record that calls a failed run a success is worse
+# than a red build - everything known about the product comes out of this file.
+run_status=success
+failed=""
+if [ "$status" = "failure" ] || [ "$status" = "cancelled" ]; then
+  run_status=failure
+  failed="${job:-this job} ($status)"
+fi
+if [ -n "$upstream" ]; then
+  IFS=',' read -ra pairs <<< "$upstream"
+  for pair in "${pairs[@]}"; do
+    name=${pair%%=*}
+    result=${pair#*=}
+    case "$result" in
+      failure|cancelled)
+        run_status=failure
+        failed="${failed:+$failed, }$name ($result)"
+        ;;
+    esac
+  done
+fi
+# A job that is not the last one cannot claim the run succeeded: the half that has
+# not run yet may still fail. "success-so-far" says exactly that.
+if [ "$final" != "1" ] && [ "$run_status" = "success" ]; then
+  run_status=success-so-far
+fi
+{
+  echo "run ${run_number:-unknown} ($run_id)"
+  echo "commit ${commit:-unknown}"
+  echo "this job: ${job:-unknown} ${status}"
+  if [ -n "$upstream" ]; then echo "upstream: $upstream"; fi
+  echo "run status: $run_status"
+  if [ -n "$failed" ]; then echo "failed: $failed"; fi
+} > "$run_dir/job-status.txt"
+printf 'run %s\nid %s\ncommit %s\nstatus %s\njob %s\njob_status %s\nrun_status %s\nupstream %s\ndir %s\n' \
+  "${run_number:-unknown}" "$run_id" "${commit:-unknown}" "$status" \
+  "${job:-unknown}" "$status" "$run_status" "${upstream:-none}" "$run_dir" > latest.txt
 
 git add -A
 # Drop everything older than the newest $keep runs. Run ids are numeric and grow,
@@ -104,7 +148,7 @@ if [ -d runs ]; then
 fi
 
 git -c user.name=zient-ci -c user.email=ci@zient.invalid \
-  commit -q --allow-empty -m "record: run ${run_number:-?} ($status)"
+  commit -q --allow-empty -m "record: run ${run_number:-?} (job ${job:-?}: $status; run: $run_status)"
 git push -q --force origin "HEAD:$branch"
 git ls-remote --exit-code --heads origin "$branch" > /dev/null \
   || { echo "record: the push reported success and $branch is not on the remote" >&2; exit 1; }
