@@ -53,7 +53,9 @@ DISTRO_PKGS=\
 	cosmic-term \
 	linux-system76 \
 	pop-desktop \
-	zient-wine
+	zient-wine \
+	zient-wine-runtimes \
+	python3-umu-launcher
 
 # zient-wine comes from Zient's own repository, which this image now carries and
 # acquires from (ZIENT_PKGS_URI below). It is in DISTRO_PKGS rather than left
