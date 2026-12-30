@@ -358,6 +358,21 @@ say "zient-watch: systemd-tmpfiles-setup: $(systemctl show -p ActiveState -p Res
         "$(cat /sys/class/tty/tty0/active 2>/dev/null)" \
         "$(loginctl seat-status seat0 2>&1 | tr -s ' \n' ' ' | cut -c1-300)" \
         "$(loginctl show-session "$(loginctl list-sessions --no-legend 2>/dev/null | awk '$3=="cosmic-greeter"{print $1; exit}')" -p VTNr -p Active -p State -p Class 2>&1 | tr '\n' ' ')" >> "$port"
+      # Which process is actually painting, and where it lives. The two answers
+      # lead to completely different fixes: if the compositor holding the output is
+      # the greeter session's, the greeter UI failed to connect or to commit a
+      # surface; if it is the user session's after the autologin, the greeter had
+      # already exited and the frame is of the wrong session entirely.
+      printf 'zient-watch: t+%ss painting: comps=%s ui=%s card0=%s\n' "$i" \
+        "$(pgrep -ax cosmic-comp 2>/dev/null | tr '\n' '|')" \
+        "$(pgrep -af 'cosmic-greeter' 2>/dev/null | tr '\n' '|')" \
+        "$(if command -v fuser > /dev/null 2>&1; then fuser /dev/dri/card0 2>&1 | tr '\n' '|'; else echo '(no fuser)'; fi)" >> "$port"
+      printf 'zient-watch: t+%ss where each one lives: %s\n' "$i" \
+        "$(for p in $(pgrep -x cosmic-comp 2>/dev/null) $(pgrep -f cosmic-greeter 2>/dev/null); do printf '%s=%s wchan=%s state=%s; ' "$p" "$(cut -d: -f3 /proc/$p/cgroup 2>/dev/null)" "$(cat /proc/$p/wchan 2>/dev/null)" "$(awk '/^State:/{print $2}' /proc/$p/status 2>/dev/null)"; done)" >> "$port"
+      if command -v ss > /dev/null 2>&1; then
+        printf 'zient-watch: t+%ss wayland peers: %s\n' "$i" \
+          "$(ss -xp 2>/dev/null | grep -c 'wayland' || true)" >> "$port"
+      fi
     fi
     if [ "$i" = "20" ]; then
       printf 'zient-watch: seat at t+20s: %s\n' "$(loginctl show-session 1 -p Active -p State -p VTNr -p Class -p Type 2>&1 | tr '\n' ' ')" >> "$port"

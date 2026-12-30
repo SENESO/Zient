@@ -1581,6 +1581,10 @@ jobs:
           cp "$GITHUB_WORKSPACE/work/installed-line.txt" installed/ 2>/dev/null || true
           cp "$GITHUB_WORKSPACE/work/serial-installed.log" installed/ 2>/dev/null || true
           cp "$GITHUB_WORKSPACE/work/installed-greeter.log" installed/ 2>/dev/null || true
+          # The whole greeter log, not the tail: the compositor and the greeter both
+          # write into it, so it is the one file that says what the UI did after it
+          # connected. Both paths the disk can carry are published.
+          cp "$GITHUB_WORKSPACE/work/installed-greeter-varlog.log" installed/ 2>/dev/null || true
           cp "$GITHUB_WORKSPACE/work/installed-journal.txt" installed/ 2>/dev/null || true
           cp "$GITHUB_WORKSPACE/work/installed-journal-full.txt" installed/ 2>/dev/null || true
           cp "$GITHUB_WORKSPACE/work/display-compare.txt" installed/ 2>/dev/null || true
