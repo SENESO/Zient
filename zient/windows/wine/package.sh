@@ -208,6 +208,11 @@ if [ -f "$tlb" ]; then
   # dumps diff to the byte and the field names itself, without another build.
   echo "   first 512 bytes, sixteen to a line"
   od -Ax -tx1 -v -N 512 -w16 "$tlb" | sed 's/^/     /'
+  # The output directory is made here and not only at the build step below,
+  # because this copy comes first: run 54 stopped on it with "No such file or
+  # directory" and never reached the page hashes, which is the number the pair
+  # was taken for. Creating it twice is free.
+  install -d "$out"
   cp "$tlb" "$out/activeds.tlb"
   echo "   copied ${tlb#"$pkg"} into $(basename "$out")/activeds.tlb for the record"
 else
