@@ -49,7 +49,15 @@ if [ "${ZIENT_GAME_IN_CONTAINER:-}" != "1" ]; then
   say "the suite Zient ships, because the packages are built for it"
   echo "   image ubuntu:26.04, the one the umu package is gated in"
   echo "   tree $tree, the game's files in $work"
+  # pressure-vessel, the layer that starts the game inside the Steam runtime,
+  # creates a user namespace with bwrap. Docker's default profiles and Ubuntu
+  # 24.04's restriction on unprivileged user namespaces both refuse that, which
+  # is how run 4 ended: "bwrap: No permissions to create a new namespace".
+  # These two options lift exactly those filters and nothing else - the
+  # container keeps its own filesystem, its user and its capabilities.
   exec docker run --rm \
+    --security-opt seccomp=unconfined \
+    --security-opt apparmor=unconfined \
     -v "$tree:/src" \
     -v "$work:$work" \
     -e ZIENT_GAME_IN_CONTAINER=1 \
