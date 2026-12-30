@@ -37,20 +37,34 @@ note "sha256 $(sha256sum "$iso" | cut -d' ' -f1)"
 say "what the medium carries"
 mkdir -p "$work/iso" "$work/root"
 mount -o loop,ro "$iso" "$work/iso" || fail "the ISO did not mount"
-squash=$(ls "$work/iso"/casper/filesystem.squashfs "$work/iso"/live/filesystem.squashfs 2>/dev/null | head -1)
-[ -n "$squash" ] || { umount "$work/iso"; fail "no filesystem.squashfs on the medium"; }
+# A for-loop over the candidates and a -f test, not `ls ... | head -1`: under
+# pipefail, ls exits 2 for the path that does not exist, the pipeline carries
+# that status, the assignment fails and set -e takes the whole run with it -
+# which is what build 147 did on this line before it could say anything.
+squash=""
+for candidate in "$work/iso/casper/filesystem.squashfs" "$work/iso/live/filesystem.squashfs"; do
+  if [ -f "$candidate" ]; then squash=$candidate; break; fi
+done
+if [ -z "$squash" ]; then umount "$work/iso" || true; fail "no filesystem.squashfs on the medium"; fi
 mount -o loop,ro "$squash" "$work/root" || { umount "$work/iso"; fail "the squashfs did not mount"; }
 note "$(head -1 "$work/root/etc/os-release" 2>/dev/null || echo '(no os-release)')"
 for package in zient-wine zient-wine-runtimes python3-umu-launcher; do
   # The image's own package list, read from the image rather than assumed.
-  version=$(grep -A1 "^Package: $package$" "$work/root/var/lib/dpkg/status" 2>/dev/null | awk '/^Version:/{print $2; exit}')
+  # grep exits 1 when the package is absent, and under pipefail that is the
+  # pipeline's status, so an image without the package would kill the run
+  # instead of reporting it as missing.
+  version=$( { grep -A1 "^Package: $package$" "$work/root/var/lib/dpkg/status" 2>/dev/null || true; } | awk '/^Version:/{print $2; exit}')
   note "$package: ${version:-not installed}"
 done
 kernel=""; initrd=""
 for folder in casper live; do
   if [ -d "$work/iso/$folder" ]; then
-    kernel=$(ls "$work/iso/$folder"/vmlinuz* 2>/dev/null | head -1)
-    initrd=$(ls "$work/iso/$folder"/initrd* 2>/dev/null | head -1)
+    for candidate in "$work/iso/$folder"/vmlinuz*; do
+      if [ -f "$candidate" ]; then kernel=$candidate; break; fi
+    done
+    for candidate in "$work/iso/$folder"/initrd*; do
+      if [ -f "$candidate" ]; then initrd=$candidate; break; fi
+    done
   fi
   [ -n "$kernel" ] && [ -n "$initrd" ] && break
 done
@@ -66,7 +80,7 @@ if [ ! -f "$share/game/chocolate-doom.exe" ]; then
   curl -fsSL -o "$work/doom.zip" \
     https://github.com/chocolate-doom/chocolate-doom/releases/download/chocolate-doom-3.0.1/chocolate-doom-3.0.1-win32.zip
   unzip -q -o "$work/doom.zip" -d "$work/doom"
-  found=$(find "$work/doom" -name 'chocolate-doom.exe' -print -quit)
+  found=$(find "$work/doom" -name 'chocolate-doom.exe' -print -quit 2>/dev/null || true)
   [ -n "$found" ] || fail "the Chocolate Doom archive has no chocolate-doom.exe"
   cp "$found" "$share/game/chocolate-doom.exe"
 fi
@@ -74,7 +88,7 @@ if [ ! -f "$share/game/freedoom1.wad" ]; then
   curl -fsSL -o "$work/freedoom.zip" \
     https://github.com/freedoom/freedoom/releases/download/v0.13.0/freedoom-0.13.0.zip
   unzip -q -o "$work/freedoom.zip" -d "$work/freedoom"
-  found=$(find "$work/freedoom" -name 'freedoom1.wad' -print -quit)
+  found=$(find "$work/freedoom" -name 'freedoom1.wad' -print -quit 2>/dev/null || true)
   [ -n "$found" ] || fail "the Freedoom archive has no freedoom1.wad"
   cp "$found" "$share/game/freedoom1.wad"
 fi
