@@ -1,0 +1,8 @@
+-- the live medium's boot line, as the iso job wrote it --
+qemu-system-x86_64 -machine q35 -accel tcg -cpu max -smp 2 -m 4096 -display none -device qemu-xhci,id=xhci -device usb-tablet,bus=xhci.0 -vga none -device virtio-gpu-pci -drive if=pflash,format=raw,readonly=on,file=/usr/share/OVMF/OVMF_CODE_4M.fd -drive file=build/pop-os/26.04/amd64/pop-os_26.04_amd64.iso,media=cdrom,if=none,id=cd0 -device ide-cd,drive=cd0,bus=ide.0 -qmp unix:work/qmp.sock,server=on,wait=off -serial file:work/serial-iso.log -pidfile work/qemu.pid
+-- the installed disk's boot line, as this job will write it --
+qemu-system-x86_64 -machine q35 -accel tcg -cpu max -smp 2 -m 4096 -display none -device qemu-xhci,id=xhci -device usb-tablet,bus=xhci.0 -vga none -device virtio-gpu-pci -drive if=pflash,format=raw,readonly=on,file=/usr/share/OVMF/OVMF_CODE_4M.fd -drive if=pflash,format=raw,file=work/OVMF_VARS.fd -drive file=work/disk.qcow2,if=none,id=disk0,format=qcow2 -device virtio-blk-pci,drive=disk0 -boot order=c -qmp unix:work/qmp-installed.sock,server=on,wait=off -serial file:work/serial-installed.log -pidfile work/qemu-installed.pid
+-- the display device on each --
+live:      -vga none -device virtio-gpu-pci 
+installed: -vga none -device virtio-gpu-pci 
+verdict: the display device is the same on both; the difference is the installed system, not the device

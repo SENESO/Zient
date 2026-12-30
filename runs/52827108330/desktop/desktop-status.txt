@@ -1,0 +1,103 @@
+/dev/nbd0 disconnected
+the account the photograph signs in as: zient
+the session command for the photograph: start-cosmic
+-- /mnt/desktopdisk/etc/greetd/config.toml before this job touched it
+[terminal]
+# The VT to run the greeter on. Can be "next", "current" or a number
+# designating the VT.
+vt = 1
+
+# The default session, also known as the greeter.
+[default_session]
+
+# `agreety` is the bundled agetty/login-lookalike. You can replace `/bin/sh`
+# with whatever you want started, such as `sway`.
+command = "agreety --cmd /bin/sh"
+
+# The user to run the command as. The privileges this user must have depends
+# on the greeter. A graphical greeter may for example require the user to be
+# in the `video` group.
+user = "greeter"
+-- /mnt/desktopdisk/etc/greetd/cosmic-greeter.toml before this job touched it
+[terminal]
+vt = "1"
+
+[general]
+service = "cosmic-greeter"
+
+[default_session]
+command = "cosmic-greeter-start"
+user = "cosmic-greeter"
+-- /mnt/desktopdisk/etc/greetd/config.toml as this job left it
+[terminal]
+# The VT to run the greeter on. Can be "next", "current" or a number
+# designating the VT.
+vt = 1
+
+# The default session, also known as the greeter.
+[default_session]
+
+# `agreety` is the bundled agetty/login-lookalike. You can replace `/bin/sh`
+# with whatever you want started, such as `sway`.
+command = "agreety --cmd /bin/sh"
+
+# The user to run the command as. The privileges this user must have depends
+# on the greeter. A graphical greeter may for example require the user to be
+# in the `video` group.
+user = "greeter"
+
+[initial_session]
+command = "start-cosmic"
+user = "zient"
+-- /mnt/desktopdisk/etc/greetd/cosmic-greeter.toml as this job left it
+[terminal]
+vt = "1"
+
+[general]
+service = "cosmic-greeter"
+
+[default_session]
+command = "cosmic-greeter-start"
+user = "cosmic-greeter"
+
+[initial_session]
+command = "start-cosmic"
+user = "zient"
+/dev/nbd0 disconnected
+desktop +15s: not-yet (no clock and no date read out of the frame; words: aZient GNU/Linux Advanced for Zient GNU/Linux Ubuntu LTS (on Advanced aptions for Ubuntu LTS (on UEFI Firmware Settings)
+desktop +30s: not-yet (no clock and no date read out of the frame; words: Display output is not active.)
+desktop +45s: not-yet (no clock and no date read out of the frame; words: Display output is not active.)
+desktop +60s: not-yet (no clock and no date read out of the frame; words: Starting To Write Out Runtime Data. Starting Set Up Additional Binary Starting systend-boot-update.service Automatic Boot Loader Update... Starting System Files and Directories... Starting ufw.service)
+desktop +75s: not-yet (no clock and no date read out of the frame; words: (none))
+desktop +90s: not-yet (no clock and no date read out of the frame; words: (none))
+desktop +105s: not-yet (no clock and no date read out of the frame; words: (none))
+desktop +120s: not-yet (no clock and no date read out of the frame; words: (none))
+desktop +135s: not-yet (no clock and no date read out of the frame; words: (none))
+desktop +150s: not-yet (no clock and no date read out of the frame; words: (none))
+desktop +165s: not-yet (no clock and no date read out of the frame; words: (none))
+desktop +180s: not-yet (no clock and no date read out of the frame; words: (none))
+desktop +195s: not-yet (no clock and no date read out of the frame; words: (none))
+desktop +210s: not-yet (no clock and no date read out of the frame; words: (none))
+desktop +225s: not-yet (no clock and no date read out of the frame; words: Zient Person Password:)
+desktop +240s: not-yet (no clock and no date read out of the frame; words: Zient Person Password:)
+-- the last twenty lines the machine printed --
+zient-watch: t+20s card0 holders:                      USER        PID ACCESS COMMAND|/dev/dri/card0:      root          1 F.... systemd|                     root        854 F.... systemd-logind|                     cosmic-greeter   2783 F...m cosmic-comp|
+zient-watch: t+20s greeter user: uid=984(cosmic-greeter) gid=984(cosmic-greeter) groups=984(cosmic-greeter),44(video),990(render)|
+zient-watch: t+20s devices: crw-rw----+ 1 root video 226, 0 Dec 30 23:43 /dev/dri/card0|crw-------  1 root tty     4, 0 Dec 30 23:39 /dev/tty0|
+zient-watch: t+20s seatd: inactive inactive 
+zient-watch: t+20s sysusers: inactive 
+zient-watch: t+20s seatd socket: ls: cannot access '/run/seatd.sock': No such file or directory|
+zient-watch: t+20s seatd installed: +++-==============-============-============-=================================|un  seatd          <none>       <none>       (no description available)|ls: cannot access '/usr/lib/systemd/system/seatd.service': No such file or directory|ls: cannot access '/lib/systemd/system/seatd.service': No such file or directory|
+zient-watch: t+20s greeter env (leader 2508): LANG=C.UTF-8|
+zient-watch: t+20s cgroups: greeter=2541 cgroup=0::/user.slice/user-984.slice/user@984.service/init.scope| greetd=none cgroup=
+zient-watch: t+20s session scope: ● session-3.scope - Session 3 of User cosmic-greeter|     Loaded: loaded (/run/systemd/transient/session-3.scope; transient)|  Transient: yes|     Active: active (running) since Wed 2026-12-30 23:42:49 UTC; 1min 20s ago|
+zient-watch: t+20s session status: 3 - cosmic-greeter (984)|  Since: Wed 2026-12-30 23:42:40 UTC; 1min 29s ago|  State: active| Leader: 2508 (greetd)|   Seat: seat0; vc1|    TTY: tty1| Remote: no|Service: cosmic-greeter|   Type: tty|  Class: greeter|   Idle: no|   Unit: session-3.scope|         ├─2508 /usr/bin/greetd --session-worker 11|         ├─2661 /bin/sh /usr/bin/cosmic-greeter-start|         ├─2783 cosmic-comp /usr/bin/cosmic-greeter.system|         ├─2909 Xwayland :0 -verbose -rootless -terminate -wm 51 -displayfd 59 -listenfd 56 -listenfd 57|         ├─2940 /usr/bin/cosmic-greeter.system|         └─2994 cosmic-osk over
+zient-watch: t+20s session fields: Id=3 User=984 Name=cosmic-greeter Timestamp=Wed 2026-12-30 23:42:40 UTC TimestampMonotonic=222876666 VTNr=1 Seat=seat0 TTY=tty1 Remote=no Service=cosmic-greeter Scope=session-3.scope Leader=2508 LeaderPIDFDId=1206 Audit=3 Type=tty Class=greeter Active=yes State=active IdleHint=no IdleSinceHint=1798673969757499 IdleSinceHintMonotonic=32092806 CanIdle=yes CanLock=no LockedHint=no 
+zient-watch: t+20s pam greetd: 
+zient-watch: t+20s pam systemd: /etc/pam.d/common-session common-session matches: 1
+zient-watch: t+20s uid984 cgroups: 2541=0::/user.slice/user-984.slice/user@984.service/init.scope, 2572=0::/user.slice/user-984.slice/user@984.service/init.scope, 2622=0::/user.slice/user-984.slice/user@984.service/session.slice/dbus-broker.service, 2626=0::/user.slice/user-984.slice/user@984.service/session.slice/dbus-broker.service, 2640=0::/user.slice/user-984.slice/user@984.service/session.slice/pipewire.service, 2642=0::/user.slice/user-984.slice/user@984.service/session.slice/wireplumber.service, 2644=0::/user.slice/user-984.slice/user@984.service/session.slice/filter-chain.service, 2645=0::/user.slice/user-984.slice/user@984.service/session.slice/pipewire-pulse.service, 2646=0::/user.slice/user-984.slice/user@984.service/app.slice/gnome-keyring-daemon.service, 2661=0::/user.slice/user-984.slice/session-3.scope, 2783=0::/user.slice/user-984.slice/session-3.scope, 2909=0::/user.slice/user-984.slice/session-3.scope, 2940=0::/user.slice/user-984.slice/session-3.scope, 2994=0::/user.slice/user-984.slice/session-3.scope, 
+zient-watch: t+20s greetd units: cosmic-greeter-daemon.service cosmic-greeter.service zient-probe.service 
+zient-watch: t+20s as greeter: uid=984(cosmic-greeter) gid=984(cosmic-greeter) groups=984(cosmic-greeter),44(video),990(render)|crw-rw----+ 1 root video 226, 0 Dec 30 23:43 /dev/dri/card0|crw-------  1 root tty     4, 0 Dec 30 23:39 /dev/tty0|/dev/tty0 NOT readable|/dev/tty0 NOT writable|/dev/dri/card0 readable|/dev/dri/card0 writable|
+zient-watch: t+20s greeter session: VTNr=1 TTY=tty1 Remote=no Type=tty Class=greeter Active=yes State=active 
+zient-watch: t+20s compositors: 2783 cosmic-comp /usr/bin/cosmic-greeter.system|
+zient-watch: t+20s greeter log tail: [2m2026-12-30T23:43:18.764309Z[0m [32m INFO[0m [2mnotify::inotify[0m[2m:[0m unable to remove watch descriptor from inotify: Os { code: 22, kind: InvalidInput, message: "Invalid argument" }|[2m2026-12-30T23:43:18.810821Z[0m [32m INFO[0m [2mnotify::inotify[0m[2m:[0m unable to remove watch descriptor from inotify: Os { code: 22, kind: InvalidInput, message: "Invalid argument" }|[2026-12-30T23:43:33Z INFO  cosmic_osk] im active: true|

@@ -1,0 +1,71 @@
+/dev/nbd0 disconnected
+their binary: -rwxr-xr-x 1 root root 38763744 Dec 22 15:04 /mnt/stock/usr/bin/cosmic-greeter.system
+-- the script this boot uses --
+export GALLIUM_DRIVER=softpipe
+#!/bin/sh
+rm -rf /run/cosmic-greeter/cosmic/com.system76.CosmicSettingsDaemon/v1/* > /dev/null 2>&1
+plymouth --quit > /dev/null 2>&1 || true
+export LANG=C.UTF-8
+{
+  echo "--- greeter start $(date -Is)"
+  echo "greeter env: HOME=${HOME:-unset} XDG_DATA_DIRS=${XDG_DATA_DIRS:-unset} XDG_RUNTIME_DIR=${XDG_RUNTIME_DIR:-unset} XDG_CONFIG_HOME=${XDG_CONFIG_HOME:-unset}"
+  echo "plymouth: $(plymouth --ping > /dev/null 2>&1 && echo running || echo not-running)"
+  echo "active vt: $(fgconsole 2>&1)"
+  loginctl seat-status seat0 2>&1 | sed -n '1,12p'
+} >> /var/log/zient-greeter.log
+RUST_LOG=${RUST_LOG:-info} cosmic-comp /usr/bin/cosmic-greeter.system >> /var/log/zient-greeter.log 2>&1
+rc=$?
+echo "--- greeter exit: rc=$rc at $(date -Is) (rc=139 is SIGSEGV, 134 SIGABRT, 143 SIGTERM)" >> /var/log/zient-greeter.log
+exit $rc
+/dev/nbd0 disconnected
+stock +25s: not-yet (no clock and no date read out of the frame; words: aZient GNU/Linux Advanced for Zient GNU/Linux Ubuntu LTS (on Advanced aptions for Ubuntu LTS (on UEFI Firmware Settings)
+stock +50s: not-yet (no clock and no date read out of the frame; words: Display output is not active.)
+stock +75s: not-yet (no clock and no date read out of the frame; words: OK OK OK OK OK OK OK OK OK OK OK OK OK OK OK OK OK OK OK OK ped ped ped ped)
+stock +100s: not-yet (no clock and no date read out of the frame; words: OK OK OK OK OK OK OK OK OK OK OK OK OK OK OK OK OK OK OK OK ped ped ped ped)
+stock +125s: not-yet (no clock and no date read out of the frame; words: OK OK OK OK OK OK OK OK OK OK OK OK OK OK OK OK OK OK OK OK ped ped ped ped)
+stock +150s: not-yet (no clock and no date read out of the frame; words: OK OK OK OK OK OK OK OK OK OK OK OK OK OK OK OK OK OK OK OK ped ped ped ped)
+no words at /tmp/zient-greeter.log on this disk
+-- their greeter's words at /var/log/zient-greeter.log --
+         │   ├─/sys/devices/pci0000:00/0000:00:02.0/usb1/1-1/1-1:1.0/0003:0627:0001.0001/hidraw/hidraw0
+         │   │ hidraw:hidraw0
+         │   └─/sys/devices/pci0000:00/0000:00:02.0/usb1/1-1/1-1:1.0/0003:0627:0001.0001/input/input4
+         │     input:input4 "QEMU QEMU USB Tablet"
+         ├─/sys/devices/pci0000:00/0000:00:02.0/usb2
+[2m2026-12-30T23:32:57.803890Z[0m [31mERROR[0m [2mi18n_embed::requester[0m[2m:[0m Unable to parse your locale: ParserError(InvalidLanguage)
+[2m2026-12-30T23:32:57.810472Z[0m [32m INFO[0m [2mi18n_embed::requester[0m[2m:[0m Current Locale: []
+[2m2026-12-30T23:32:57.811959Z[0m [32m INFO[0m [2mi18n_embed[0m[2m:[0m Selecting translations for domain "cosmic_comp"
+[2m2026-12-30T23:32:58.441009Z[0m [32m INFO[0m [2mlibseat::log_handler[0m[2m:[0m [libseat/backend/seatd.c:64] Could not connect to socket /run/seatd.sock: No such file or directory
+[2m2026-12-30T23:32:58.444651Z[0m [32m INFO[0m [2mlibseat::log_handler[0m[2m:[0m [libseat/libseat.c:76] Backend 'seatd' failed to open seat, skipping
+[2m2026-12-30T23:32:58.453974Z[0m [32m INFO[0m [2mlibseat::log_handler[0m[2m:[0m [libseat/libseat.c:76] Backend 'logind' failed to open seat, skipping
+[2m2026-12-30T23:32:58.471242Z[0m [32m INFO[0m [2mlibseat::log_handler[0m[2m:[0m [seatd/seat.c:48] Created VT-bound seat seat0
+[2m2026-12-30T23:32:58.475367Z[0m [32m INFO[0m [2mlibseat::log_handler[0m[2m:[0m [seatd/server.c:145] New client connected (pid: 2521, uid: 984, gid: 984)
+[2m2026-12-30T23:32:58.479014Z[0m [32m INFO[0m [2mlibseat::log_handler[0m[2m:[0m [libseat/backend/seatd.c:679] Started embedded seatd
+[2m2026-12-30T23:32:58.483629Z[0m [31mERROR[0m [2mlibseat::log_handler[0m[2m:[0m [common/terminal.c:162] Could not open target tty: Permission denied
+[2m2026-12-30T23:32:58.487752Z[0m [31mERROR[0m [2mlibseat::log_handler[0m[2m:[0m [seatd/seat.c:70] Could not open tty0 to update VT: Permission denied
+[2m2026-12-30T23:32:58.488561Z[0m [32m INFO[0m [2mlibseat::log_handler[0m[2m:[0m [seatd/seat.c:239] Added client 0 to seat0
+[2m2026-12-30T23:32:58.488976Z[0m [31mERROR[0m [2mlibseat::log_handler[0m[2m:[0m [common/terminal.c:162] Could not open target tty: Permission denied
+[2m2026-12-30T23:32:58.490980Z[0m [31mERROR[0m [2mlibseat::log_handler[0m[2m:[0m [seatd/seat.c:80] Could not open terminal for VT 0: Permission denied
+[2m2026-12-30T23:32:58.491388Z[0m [31mERROR[0m [2mlibseat::log_handler[0m[2m:[0m [seatd/seat.c:544] Could not open VT for client
+[2m2026-12-30T23:32:58.491719Z[0m [31mERROR[0m [2mlibseat::log_handler[0m[2m:[0m [common/terminal.c:162] Could not open target tty: Permission denied
+[2m2026-12-30T23:32:58.497312Z[0m [31mERROR[0m [2mlibseat::log_handler[0m[2m:[0m [seatd/seat.c:94] Could not open terminal to clean up VT 0: Permission denied
+[2m2026-12-30T23:32:58.498888Z[0m [32m INFO[0m [2mlibseat::log_handler[0m[2m:[0m [libseat/libseat.c:73] Seat opened with backend 'builtin'
+[2m2026-12-30T23:32:58.796612Z[0m [31mERROR[0m [2mlibseat::log_handler[0m[2m:[0m [seatd/seat.c:327] Could open device: client is not active
+[2m2026-12-30T23:32:58.805423Z[0m [31mERROR[0m [2mlibseat::log_handler[0m[2m:[0m [seatd/client.c:229] Could not open device: Operation not permitted
+[2m2026-12-30T23:32:58.815778Z[0m [31mERROR[0m [2mlibseat::log_handler[0m[2m:[0m [seatd/seat.c:327] Could open device: client is not active
+[2m2026-12-30T23:32:58.818430Z[0m [31mERROR[0m [2mlibseat::log_handler[0m[2m:[0m [seatd/client.c:229] Could not open device: Operation not permitted
+[2m2026-12-30T23:32:58.827778Z[0m [31mERROR[0m [2mlibseat::log_handler[0m[2m:[0m [seatd/seat.c:327] Could open device: client is not active
+[2m2026-12-30T23:32:58.828366Z[0m [31mERROR[0m [2mlibseat::log_handler[0m[2m:[0m [seatd/client.c:229] Could not open device: Operation not permitted
+[2m2026-12-30T23:32:58.834814Z[0m [31mERROR[0m [2mlibseat::log_handler[0m[2m:[0m [seatd/seat.c:327] Could open device: client is not active
+[2m2026-12-30T23:32:58.835328Z[0m [31mERROR[0m [2mlibseat::log_handler[0m[2m:[0m [seatd/client.c:229] Could not open device: Operation not permitted
+[2m2026-12-30T23:32:59.755462Z[0m [33m WARN[0m [2msmithay::backend::egl::error[0m[2m:[0m Erroneous EGL call didn't set EGLError
+[2m2026-12-30T23:32:59.830812Z[0m [33m WARN[0m [2msmithay::backend::egl::display[0m[2m:[0m Dmabuf import extension not available
+[2m2026-12-30T23:33:03.240192Z[0m [31mERROR[0m [2mcosmic_comp[0m[2m:[0m Error occured in main(): Backend initialized without output
+[2m2026-12-30T23:33:03.533668Z[0m [32m INFO[0m [2mlibseat::log_handler[0m[2m:[0m [seatd/client.c:496] Client disconnected
+[2m2026-12-30T23:33:03.534762Z[0m [31mERROR[0m [2mlibseat::log_handler[0m[2m:[0m [common/terminal.c:162] Could not open target tty: Permission denied
+[2m2026-12-30T23:33:03.544764Z[0m [31mERROR[0m [2mlibseat::log_handler[0m[2m:[0m [seatd/seat.c:94] Could not open terminal to clean up VT 0: Permission denied
+[2m2026-12-30T23:33:03.545300Z[0m [32m INFO[0m [2mlibseat::log_handler[0m[2m:[0m [seatd/seat.c:290] Removed client 0 from seat0
+[2m2026-12-30T23:33:03.545747Z[0m [32m INFO[0m [2mlibseat::log_handler[0m[2m:[0m [libseat/backend/seatd.c:691] Stopped embedded seatd
+--- greeter exit: rc=1 at 2026-12-30T23:33:04+00:00 (rc=139 is SIGSEGV, 134 SIGABRT, 143 SIGTERM)
+grep: /mnt/stock-log/tmp/zient-greeter.log: No such file or directory
+/mnt/stock-log/var/log/zient-greeter.log:1
+/dev/nbd0 disconnected

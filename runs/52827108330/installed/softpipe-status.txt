@@ -1,0 +1,39 @@
+root filesystem /dev/nbd0p2, mounted read-write for this diagnostic only
+-- the start script as this boot will run it --
+export GALLIUM_DRIVER=softpipe
+#!/bin/sh
+rm -rf /run/cosmic-greeter/cosmic/com.system76.CosmicSettingsDaemon/v1/* > /dev/null 2>&1
+plymouth --quit > /dev/null 2>&1 || true
+/dev/nbd0 disconnected
+{"return": {}}
+softpipe 10s: not-yet (no clock and no date read out of the frame; words: Display output is not active.)
+{"return": {}}
+softpipe 20s: not-yet (no clock and no date read out of the frame; words: Display output is not active.)
+{"return": {}}
+softpipe 40s: not-yet (no clock and no date read out of the frame; words: Display output is not active.)
+{"return": {}}
+softpipe 60s: not-yet (no clock and no date read out of the frame; words: dra ava wpa sui Starting Starting Starting Starting OK Finished cut-shutdoun.s OK Started hi-daemon.serv OK Started _supplicant.se OK Started mic-greeter-da OK Started OK Started)
+{"return": {}}
+softpipe 120s: not-yet (no clock and no date read out of the frame; words: (none))
+{"return": {}}
+softpipe 180s: not-yet (no clock and no date read out of the frame; words: (none))
+{"return": {}}
+softpipe 300s: desktop (read 'Wednesday,' at y=51 of 800; words: Wednesday, December 30 Zient Person)
+could not remount the disk to restore the start script
+/dev/nbd0 disconnected
+-rw-r--r-- 1 runner runner    3448 Dec 30 23:35 work/softpipe-10s.png
+-rw-r--r-- 1 runner runner 3072016 Dec 30 23:29 work/softpipe-10s.ppm
+-rw-r--r-- 1 runner runner 1976752 Dec 30 23:35 work/softpipe-120s.png
+-rw-r--r-- 1 runner runner 3072016 Dec 30 23:32 work/softpipe-120s.ppm
+-rw-r--r-- 1 runner runner 1971638 Dec 30 23:35 work/softpipe-180s.png
+-rw-r--r-- 1 runner runner 3072016 Dec 30 23:33 work/softpipe-180s.ppm
+-rw-r--r-- 1 runner runner    3448 Dec 30 23:35 work/softpipe-20s.png
+-rw-r--r-- 1 runner runner 3072016 Dec 30 23:29 work/softpipe-20s.ppm
+-rw-r--r-- 1 runner runner  943293 Dec 30 23:35 work/softpipe-300s.png
+-rw-r--r-- 1 runner runner 3072016 Dec 30 23:35 work/softpipe-300s.ppm
+-rw-r--r-- 1 runner runner    3448 Dec 30 23:35 work/softpipe-40s.png
+-rw-r--r-- 1 runner runner 3072016 Dec 30 23:29 work/softpipe-40s.ppm
+-rw-r--r-- 1 runner runner   29827 Dec 30 23:35 work/softpipe-60s.png
+-rw-r--r-- 1 runner runner 3072016 Dec 30 23:30 work/softpipe-60s.ppm
+-rw-r--r-- 1 runner runner     536 Dec 30 23:28 work/softpipe-line.txt
+-rw-r--r-- 1 runner runner    1336 Dec 30 23:35 work/softpipe-status.txt
