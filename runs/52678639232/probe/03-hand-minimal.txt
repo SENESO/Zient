@@ -1,0 +1,28 @@
+== attempt 03-hand-minimal ==
+Wed Dec 30 05:50:48 UTC 2026
+-- environment --
+USER=root
+SYSTEMD_EXEC_PID=3988
+TRIGGER_TIMER_REALTIME_USEC=1798609761175550
+JOURNAL_STREAM=12:40667
+MEMORY_PRESSURE_WATCH=/sys/fs/cgroup/system.slice/zient-probe-late.service/memory.pressure
+PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin
+INVOCATION_ID=1e3b887f738f45eb810d1b1150012d7d
+LANG=C.UTF-8
+TRIGGER_UNIT=zient-probe-late.timer
+PWD=/
+XDG_DATA_DIRS=/var/lib/flatpak/exports/share:/usr/local/share/:/usr/share/
+TRIGGER_TIMER_MONOTONIC_USEC=300200230
+MEMORY_PRESSURE_WRITE=c29tZSAyMDAwMDAgMjAwMDAwMAA=
+-- output --
+[31mThe application panicked (crashed).[0m
+Message:  [36mCreate event loop: NotSupported(NotSupportedError { reason: "neither WAYLAND_DISPLAY nor WAYLAND_SOCKET nor DISPLAY is set." })[0m
+Location: [35m/home/runner/.cargo/git/checkouts/libcosmic-41009aea1d72760b/be7937d/iced/winit/src/lib.rs[0m:[35m94[0m
+
+Backtrace omitted. Run with RUST_BACKTRACE=1 environment variable to display it.
+Run with RUST_BACKTRACE=full to include source snippets.
+
+thread 'main' (5054) panicked at /build/cosmic-osk-BcOVUv/cosmic-osk-1.12.0~1797951879~26.04~2b7526c/vendor/iced_winit/src/lib.rs:94:39:
+Create event loop: NotSupported(NotSupportedError { reason: "neither WAYLAND_DISPLAY nor WAYLAND_SOCKET nor DISPLAY is set." })
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+-- exit 101 --
