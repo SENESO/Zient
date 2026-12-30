@@ -1,0 +1,11 @@
+== the file the package carries, read out of the .deb
+   lrwxrwxrwx 1 root root 56 Oct 12  2024 /tmp/tmp.bmvUwrY7qv/root/etc/apparmor.d/bwrap-userns-restrict-umu -> /usr/share/apparmor/extra-profiles/bwrap-userns-restrict
+   it is a symlink to /usr/share/apparmor/extra-profiles/bwrap-userns-restrict
+   whether that target exists is checked where the package is installed, in the container below
+== the same five questions, in a container of the suite the package is built for
+== 1. the profile file
+lrwxrwxrwx 1 root root 56 Oct 12  2024 /etc/apparmor.d/bwrap-userns-restrict-umu -> /usr/share/apparmor/extra-profiles/bwrap-userns-restrict
+== 2. where it resolves
+   /usr/share/apparmor/extra-profiles/bwrap-userns-restrict
+apparmor-check: the profile resolves to /usr/share/apparmor/extra-profiles/bwrap-userns-restrict, which does not exist - a dangling link loads nothing
+apparmor-check: the check failed in ubuntu:26.04 (exit 1)
