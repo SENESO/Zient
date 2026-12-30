@@ -1,0 +1,12 @@
+== tree
+== strip
+   stripped 45 ELF files and 1597 Windows modules
+== the clocks inside the Windows modules
+   files scanned 3976, Windows modules 1597, files skipped 2379
+   header timestamp zeroed in 1597, export timestamp in 1331, 0 debug entries in 0 modules
+== dependencies
+== control
+== build
+   manifest zient-wine_11.0-zient5_amd64.manifest.txt: 3976 files, 3 control files
+   /home/runner/work/Zient/Zient/work/out/zient-wine_11.0-zient5_amd64.deb
+   0397eb41d80276ba6b5f87b5f0109881f5fa4abeb91c2aa19baefc2a9a6bfe17  71 MB
