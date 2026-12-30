@@ -461,6 +461,28 @@ class Proton(unittest.TestCase):
             self.assertIsNotNone(result)
             self.assertTrue((result / "proton").is_file())
 
+    def test_an_archive_whose_root_is_not_the_pinned_name_is_still_unpacked(self):
+        # GE-Proton11-20-x86_64.tar.gz unpacks to GE-Proton11-20-x86_64/, not to
+        # the pinned GE-Proton11-20. The first real game launch - run 1 of
+        # umu-game-proof - fetched and verified the 599 MB download and then
+        # refused it here, so the test that only ever built an archive named
+        # after the pin could not have caught it.
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            data = tiny_proton_archive(root / "src.tar.gz", "GE-Test-8-x86_64")
+            import hashlib
+            pin = {"proton_version": "GE-Test-8",
+                   "proton_url": "https://example.invalid/p.tar.gz",
+                   "proton_sha512": hashlib.sha512(data).hexdigest(),
+                   "proton_bytes": len(data)}
+            launcher.PROTON_HOME = root / "proton"
+            result = launcher.ensure_proton(pin, fetch=lambda url, dest, say, progress=None: (dest.write_bytes(data) or True), say=lambda *a, **k: None)
+            self.assertIsNotNone(result)
+            self.assertEqual(result, launcher.PROTON_HOME / "GE-Test-8")
+            self.assertTrue((result / "proton").is_file())
+            # One directory, named after the pin, and no staging left behind.
+            self.assertEqual(sorted(entry.name for entry in launcher.PROTON_HOME.iterdir()), ["GE-Test-8"])
+
     def test_a_download_that_does_not_match_is_refused(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)

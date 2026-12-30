@@ -37,6 +37,7 @@ import struct
 import subprocess
 import sys
 import tarfile
+import tempfile
 import urllib.request
 from pathlib import Path
 
@@ -282,15 +283,30 @@ def ensure_proton(pin: dict | None = None, fetch=None, say=print, progress=None)
         say("zient-wine-run: the download does not match its checksum", file=sys.stderr)
         return None
 
-    with tarfile.open(archive) as tar:
-        for member in tar.getmembers():
-            if member.name.startswith("/") or ".." in Path(member.name).parts:
-                raise ValueError("the archive contains a path outside itself")
-        tar.extractall(PROTON_HOME, filter="data")
-    archive.unlink(missing_ok=True)
-    if not target.exists():
-        say(f"zient-wine-run: {pin['proton_version']} unpacked to something unexpected", file=sys.stderr)
-        return None
+    # The archive's top directory is not the pinned name, and assuming it was is
+    # what broke the first real game launch: GE-Proton11-20-x86_64.tar.gz unpacks
+    # to GE-Proton11-20-x86_64/, not to GE-Proton11-20/, so the check for the
+    # pinned name failed after a 599 MB download had been fetched and verified.
+    # The directory is found by what it holds - a `proton` inside it - and given
+    # the pinned name here, so a pin never has to guess the name a release ships.
+    staging = Path(tempfile.mkdtemp(prefix=f".{pin['proton_version']}.", dir=PROTON_HOME))
+    try:
+        with tarfile.open(archive) as tar:
+            for member in tar.getmembers():
+                if member.name.startswith("/") or ".." in Path(member.name).parts:
+                    raise ValueError("the archive contains a path outside itself")
+            tar.extractall(staging, filter="data")
+        archive.unlink(missing_ok=True)
+        roots = [entry for entry in staging.iterdir() if (entry / "proton").exists()]
+        if len(roots) != 1:
+            found = ", ".join(sorted(entry.name for entry in staging.iterdir())) or "nothing"
+            say(f"zient-wine-run: {pin['proton_version']} unpacked to something unexpected: "
+                f"{len(roots)} directories hold a proton, the archive holds {found}",
+                file=sys.stderr)
+            return None
+        roots[0].rename(target)
+    finally:
+        shutil.rmtree(staging, ignore_errors=True)
     return target
 
 
