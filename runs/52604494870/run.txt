@@ -1,4 +1,0 @@
-run 51
-commit ded711a4de6dd751ba508423ab8d58e8b97b326b
-step sign-index
-exit 1
