@@ -169,7 +169,35 @@ else
       sum=$("$objdump" -s -j "$section" "$module" 2>/dev/null | sed -n '/^ [0-9a-f]/p' | sha256sum | cut -d' ' -f1)
       printf '     %-18s %s\n' "$section" "$sum"
     done
+    # The sections answer "did a section move"; this answers the other half. The
+    # headers are in no section hash, and two of the three fields in them that can
+    # differ between builds of one source are invisible everywhere else: CheckSum,
+    # which nothing in our pipeline recomputes, and the COFF symbol table pointer
+    # and count, which a tool that leaves symbols behind shows and nothing else
+    # does. A .winmd is the sharpest case - one section, and a header that is a
+    # static initialiser with everything but the checksum at a constant.
+    python3 "$here/pe-headers.py" "$module" | sed 's/^/     /'
   done
+  # The typelib is the one class of file the pass cannot reach: it is not a PE, so
+  # the signature test skips it, and yet it differs in every pair we have taken.
+  # widl pins its custom-data time to 2147483647 and its module MVID to a static
+  # GUID, so the moving bytes are somewhere no instrument has looked. Block hashes
+  # are enough: two runs' logs differ at an offset, and the sixteen bytes printed
+  # beside each block make that offset readable straight out of the log.
+  tlb="$pkg$ZIENT_WINE_PREFIX/$WINE_VERSION/lib/wine/i386-windows/activeds.tlb"
+  if [ -f "$tlb" ]; then
+    tlb_size=$(stat -c %s "$tlb")
+    echo "   ${tlb#"$pkg"} ($tlb_size bytes, 512-byte blocks)"
+    offset=0
+    while [ "$offset" -lt "$tlb_size" ]; do
+      sum=$(dd if="$tlb" bs=512 skip=$((offset / 512)) count=1 2>/dev/null | sha256sum | cut -d' ' -f1)
+      hex=$(dd if="$tlb" bs=1 skip="$offset" count=16 2>/dev/null | od -An -tx1 | tr -s ' \n' ' ')
+      printf '     %6d %s %s\n' "$offset" "$sum" "$hex"
+      offset=$((offset + 512))
+    done
+  else
+    echo "   no i386-windows/activeds.tlb in the tree"
+  fi
 fi
 
 echo "== dependencies"
