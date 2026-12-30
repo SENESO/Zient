@@ -178,6 +178,18 @@ jobs:
             curl -sSf https://sh.rustup.rs -o /tmp/rustup.sh && sh /tmp/rustup.sh -y --profile minimal --default-toolchain stable 2>&1 | tail -5
             . "$HOME/.cargo/env"
             rustc --version || true
+            # zient/greeter-fork/res/background.png is a Git LFS pointer in this
+            # tree - 132 bytes of text - and nothing here fetches LFS, so
+            # include_bytes! has been embedding the pointer as the greeter's
+            # fallback background. Fetch the one file and prove it is a PNG
+            # before the compiler sees it.
+            git lfs pull --include="zient/greeter-fork/res/*" 2>&1 | tail -3 || true
+            bg=zient/greeter-fork/res/background.png
+            if [ "$(head -c 4 "$bg" | od -An -tx1 | tr -d ' \n')" = "89504e47" ]; then
+              echo "res/background.png is a PNG, $(stat -c%s "$bg") bytes"
+            else
+              echo "res/background.png is NOT a PNG: $(stat -c%s "$bg") bytes, first line: $(head -1 "$bg")"
+            fi
             cargo build --release --manifest-path zient/greeter-fork/Cargo.toml > /tmp/cargo.log 2>&1
             echo "cargo exited $?"
             tail -60 /tmp/cargo.log
