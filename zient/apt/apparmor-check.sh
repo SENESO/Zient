@@ -41,16 +41,19 @@ trap 'rm -rf "$work"' EXIT
 say "the file the package carries, read out of the .deb"
 dpkg-deb -x "$deb" "$work/root"
 profile_rel=etc/apparmor.d/bwrap-userns-restrict-umu
-[ -e "$work/root/$profile_rel" ] || fail "the package installs no $profile_rel, so nothing enables the profile"
-ls -l "$work/root/$profile_rel" | sed 's/^ */   /'
-if [ -L "$work/root/$profile_rel" ]; then
-  target=$(readlink "$work/root/$profile_rel")
+profile=$work/root/$profile_rel
+# -L as well as -e: the package ships this as a symlink into apparmor-profiles,
+# and a symlink whose target is not on this machine still exists. Testing -e
+# alone reads a dangling link as "no file", which is the wrong answer and the
+# one this check got on its first run.
+if [ ! -e "$profile" ] && [ ! -L "$profile" ]; then
+  fail "the package installs no $profile_rel, so nothing enables the profile"
+fi
+ls -l "$profile" | sed 's/^ */   /'
+if [ -L "$profile" ]; then
+  target=$(readlink "$profile")
   note "it is a symlink to $target"
-  # The target comes from apparmor-profiles, which the package depends on. A
-  # dangling link is the quiet failure: the file exists, and it loads nothing.
-  case "$target" in
-    /*) [ -e "$work/root$target" ] || fail "the symlink points at $target, which this package does not carry; on a system without apparmor-profiles it dangles and loads nothing" ;;
-  esac
+  note "whether that target exists is checked where the package is installed, in the container below"
 fi
 
 say "the same five questions, in a container of the suite the package is built for"
