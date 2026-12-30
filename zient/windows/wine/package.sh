@@ -146,6 +146,7 @@ else
   for module in \
       "$pkg$ZIENT_WINE_PREFIX/$WINE_VERSION/lib/wine/i386-windows/acledit.dll" \
       "$pkg$ZIENT_WINE_PREFIX/$WINE_VERSION/lib/wine/x86_64-windows/acledit.dll" \
+      "$pkg$ZIENT_WINE_PREFIX/$WINE_VERSION/lib/wine/i386-windows/arp.exe" \
       "$winmd"; do
     if [ -z "$module" ]; then
       echo "   no .winmd in the tree"

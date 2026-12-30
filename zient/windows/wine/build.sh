@@ -286,6 +286,11 @@ for arch in i386 x86_64; do
   # whether a REPRO entry is there, so one line tells the three remaining
   # candidates apart in a single run instead of three.
   "$objdump" -p "$dll" 2>/dev/null | sed -n '/The Data Directory/,$p' | sed 's/^/     /'
+  # Run 48 printed "Time/Date stamp 3b71b319" for this field, which is 997307161,
+  # 2001-08-10 - so whatever writes the export directory's timestamp, it is not the
+  # current time and zeroing it may be zeroing a value that was never moving. It
+  # stays in the pass because it costs nothing and it is a clock field by
+  # definition, but the number above is the evidence for that claim.
   case "$table" in
     *'.buildid'*)
       echo "     .buildid, byte for byte:"
