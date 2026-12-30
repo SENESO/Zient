@@ -1,10 +1,10 @@
 == the package is installed
-   zient-wine 11.0-zient4
+   zient-wine 11.0-zient5
 == it is our Wine, at our version
    wine-11.0
 == a prefix exists
 == the installed wineboot is the one we built
-   99bdd120e41d31916bfa0df25fb7925f094c942683d5366c4548e4e40c468fca  446175 bytes
+   a0c2472ee6d5d4972874bb242b6e9e550798a13a34d55498b5f83e8c906b791f  446175 bytes
    1 single-byte, 0 UTF-16 matches for the option
 == wineboot --quiet is accepted, and puts nothing on the screen
    extra_windows=0 rc=0
