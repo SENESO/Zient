@@ -654,6 +654,38 @@ jobs:
           echo "## the probe script is installed on this disk"
           echo "## the start script, as this disk will run it"
           sudo cat /mnt/instroot/usr/bin/cosmic-greeter-start 2>&1 | sed 's/^/   /'
+          # The greeter dies about seventeen seconds in, its own log says nothing at
+          # the moment it goes, and greetd only says "greeter exited without
+          # creating a session". So the start script is replaced with the same
+          # script plus three facts it does not record: the environment the
+          # greeter actually gets, plymouth's state, and the greeter's own exit
+          # status - a number, and 128+11 for the signal, which is what the
+          # wrapper at /usr/bin/cosmic-greeter could never report because this
+          # script calls cosmic-comp directly and never runs it.
+          sudo tee /mnt/instroot/usr/bin/cosmic-greeter-start >/dev/null <<'ZE_START'
+          #!/bin/sh
+          rm -rf /run/cosmic-greeter/cosmic/com.system76.CosmicSettingsDaemon/v1/* > /dev/null 2>&1
+          plymouth --quit > /dev/null 2>&1 || true
+          export LANG=C.UTF-8
+          {
+            echo "--- greeter start $(date -Is)"
+            echo "greeter env: HOME=${HOME:-unset} XDG_DATA_DIRS=${XDG_DATA_DIRS:-unset} XDG_RUNTIME_DIR=${XDG_RUNTIME_DIR:-unset} XDG_CONFIG_HOME=${XDG_CONFIG_HOME:-unset}"
+            echo "plymouth: $(plymouth --ping > /dev/null 2>&1 && echo running || echo not-running)"
+            echo "active vt: $(fgconsole 2>&1)"
+            loginctl seat-status seat0 2>&1 | sed -n '1,12p'
+          } >> /var/log/zient-greeter.log
+          RUST_LOG=${RUST_LOG:-info} cosmic-comp cosmic-greeter >> /var/log/zient-greeter.log 2>&1
+          rc=$?
+          echo "--- greeter exit: rc=$rc at $(date -Is) (rc=139 is SIGSEGV, 134 SIGABRT, 143 SIGTERM)" >> /var/log/zient-greeter.log
+          exit $rc
+          ZE_START
+          sudo chmod 755 /mnt/instroot/usr/bin/cosmic-greeter-start
+          if sudo grep -q 'greeter exit: rc=' /mnt/instroot/usr/bin/cosmic-greeter-start; then
+            echo "   the start script records the greeter's exit status and environment"
+          else
+            echo "::error title=build::the start script lost its exit-status line"
+            exit 1
+          fi
           echo "## /usr/bin/cosmic-greeter, as this disk will run it"
           sudo ls -l /mnt/instroot/usr/bin/cosmic-greeter 2>&1 | sed 's/^/   /'
           sudo head -3 /mnt/instroot/usr/bin/cosmic-greeter 2>&1 | sed 's/^/   /'
