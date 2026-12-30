@@ -1,0 +1,35 @@
+== tree
+== strip
+   stripped 45 ELF files and 1597 Windows modules
+== the clocks inside the Windows modules
+   files scanned 3976, Windows modules 1597, files skipped 2379
+   header timestamp zeroed in 1597, export timestamp in 1331, 0 debug entries in 0 modules
+== the sections, hashed
+   /opt/zient/wine/11.0/lib/wine/i386-windows/acledit.dll
+     .text              f878175fdfcafc58af650a5037202adf0d09922c8a6eec575a1f0f0e535f3f47
+     .data              cd99d64004a18776df16c78d0e4155a45ff4132d3e42b3759afe26dc0b07bc29
+     .rdata             49cd5942841d259ec05d6c3df5a6f4ace880d9a00cef19b4f7e4db8b4418a494
+     .eh_frame          241a74d088b9ab7c9e6cf441d5e460d98e7918b4c5824db493ab4caa8be87dae
+     .bss               cc024e20e8f3e7bb1aa159e40f1b08bc8535d656f607fee1a77dded709371da1
+     .edata             799490c6cb0bdd556db377fad27767b6acafb308c2fd70491efb14f78a141014
+     .idata             e847f25f14a1f50063c9a6b793c319a1ff95700da728971c7ed15fda8f10b625
+     .reloc             fac8a3e739d9e66f81a37a7c5175c480b66210d275b27250bb46a0a99008e577
+   /opt/zient/wine/11.0/lib/wine/x86_64-windows/acledit.dll
+     .text              1b4a95dea6c708309040b3c576c21cf16e906a374f7edda60a74ea0f6cbe8c17
+     .data              89fa930801bfb58fae35863cad43d9bf425fe92cab23718a088fa3de56a0bbb6
+     .rdata             31ec41313c151535eaa9ac2785cc266537721672c71ec62a7573477c0bea1a5b
+     .eh_frame          89de81e4d871035b105bbb95d35d2dfd70eaf6de75f8882a75c7edff7667cdf6
+     .pdata             88777baac9cf98e40cb7f4e09c541ae11f11886304f2cb9d1cb1aff94cea51dc
+     .xdata             b8eae4143ceaaeb54a6e51c19c3add1b02928447fe91e3444833de1b2b7a4396
+     .bss               3d3b954e09d6965bf5a2ecd01c3784e97a8cc50073260f8af8a4082551721006
+     .edata             2168ed77dc7602e4f687034638954dcba9691f646de2b8abd221c6f90e2102ad
+     .idata             594c4b51d9516a57498e7505865db68864ca302c65f4dc3a4bc5f486779783c9
+     .reloc             7a09c5f990024f86da80001fd9b516d43b0d43e5df4d6c97cc450ebe1da4f558
+   /opt/zient/wine/11.0/share/wine/winmd/windows.ui.xaml.winmd
+     .text              a4a04a9c1eba2e0cdef60fe60ac11e023406dca5bc11e7935b258e1b94601cad
+== dependencies
+== control
+== build
+   manifest zient-wine_11.0-zient5_amd64.manifest.txt: 3976 files, 3 control files
+   /home/runner/work/Zient/Zient/work/out/zient-wine_11.0-zient5_amd64.deb
+   c1665e08cd5e19a5a85f69469259fbdbc0536b51a533996b99af1298bcea4057  71 MB
