@@ -2,8 +2,8 @@ run 148
 id 52815702107
 commit cdc8582225f9b06eb6ede05e1c63946415663099
 status success
-job iso
+job installed-boot
 job_status success
-run_status success-so-far
-upstream none
+run_status success
+upstream iso=success
 dir runs/52815702107
