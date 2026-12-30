@@ -692,17 +692,32 @@ jobs:
           # serial console once, so the display question is answered by the
           # installed system rather than guessed at from outside it.
           sudo mkdir -p /mnt/instroot/etc/systemd/system/multi-user.target.wants
-          printf '%s\n' \
-            '[Unit]' \
-            'Description=Zient diagnostics on the serial console' \
-            'After=multi-user.target greetd.service cosmic-greeter.service' \
-            '[Service]' \
-            'Type=oneshot' \
-            'RemainAfterExit=yes' \
-            "ExecStart=/bin/sh -c 'O=/dev/ttyS0; [ -w $O ] || O=/dev/console; echo ZIENT-DIAG-BEGIN > $O; ls -l /dev/dri >> $O 2>&1; loginctl seat-status seat0 >> $O 2>&1; cat /proc/cmdline >> $O 2>&1; systemctl is-active cosmic-greeter.service >> $O 2>&1; journalctl -b -u cosmic-greeter.service -n 20 --no-pager >> $O 2>&1; echo ZIENT-DIAG-END > $O'" \
-            '[Install]' \
-            'WantedBy=multi-user.target' \
-            | sudo tee /mnt/instroot/etc/systemd/system/zient-diag.service >/dev/null
+          # A quoted heredoc, so that $O reaches the unit as a variable instead of
+          # being expanded here. Run 139's printf had it in double quotes, the
+          # shell answered "O: unbound variable", and tee wrote an empty file: a
+          # unit systemd cannot parse and a serial console that says nothing. The
+          # unit is read back below, so an empty one fails the step rather than
+          # going quiet for another twenty runs.
+          sudo tee /mnt/instroot/etc/systemd/system/zient-diag.service >/dev/null <<'ZE_DIAG'
+          [Unit]
+          Description=Zient diagnostics on the serial console
+          After=multi-user.target greetd.service cosmic-greeter.service
+
+          [Service]
+          Type=oneshot
+          RemainAfterExit=yes
+          ExecStart=/bin/sh -c 'O=/dev/ttyS0; [ -w $O ] || O=/dev/console; echo ZIENT-DIAG-BEGIN > $O; ls -l /dev/dri >> $O 2>&1; loginctl seat-status seat0 >> $O 2>&1; cat /proc/cmdline >> $O 2>&1; systemctl is-active cosmic-greeter.service >> $O 2>&1; journalctl -b -u cosmic-greeter.service -n 20 --no-pager >> $O 2>&1; echo ZIENT-DIAG-END > $O'
+
+          [Install]
+          WantedBy=multi-user.target
+          ZE_DIAG
+          if sudo grep -q 'ZIENT-DIAG-BEGIN' /mnt/instroot/etc/systemd/system/zient-diag.service \
+             && sudo grep -q 'O=/dev/ttyS0' /mnt/instroot/etc/systemd/system/zient-diag.service; then
+            echo "   the serial probe unit carries its command, $(sudo stat -c %s /mnt/instroot/etc/systemd/system/zient-diag.service) bytes"
+          else
+            echo "::error title=build::the serial probe unit is empty or lost its command"
+            exit 1
+          fi
           sudo ln -sf /etc/systemd/system/zient-diag.service /mnt/instroot/etc/systemd/system/multi-user.target.wants/zient-diag.service
           echo "## the serial probe is installed on this disk"
           echo "## the greeter account and the video group"
@@ -1172,6 +1187,12 @@ jobs:
           # Which run and which commit published this, in the branch itself: three
           # runs were in flight at once today and the branch only shows the last.
           cp "$GITHUB_WORKSPACE/work/screen-verdict.txt" screen-verdict.txt 2>/dev/null || echo "no verdict file was written" > screen-verdict.txt
+          # What the disk's own account looks like, in the disk build's own words:
+          # the passwd line and the shadow field (set, locked or EMPTY), without a
+          # hash. Until now this went to a work file nobody published, so the one
+          # line that says whether the login screen can be walked past was
+          # written every run and read by no one.
+          cp "$GITHUB_WORKSPACE/work/install-account.txt" install-account.txt 2>/dev/null || echo "no account file was written" > install-account.txt
           printf 'run %s\ncommit %s\n' "${{ github.run_number }}" "$GITHUB_SHA" > run.txt
           bash "$GITHUB_WORKSPACE/zient/ci/record.sh" \
             --branch ci-build \
