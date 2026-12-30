@@ -202,6 +202,12 @@ jobs:
           else
             echo "no package was produced" > package.txt
           fi
+          # The manifest is what makes two builds comparable by name. It carries a
+          # sha256 for every file in the tree, the control fields that come from
+          # the runner's own libraries (Depends), and the control archive's own
+          # digests, because a pair of builds has disagreed twice now and both
+          # times the digest said "different" without saying what.
+          cp "$GITHUB_WORKSPACE"/work/out/*.manifest.txt . 2>/dev/null || echo "no manifest was produced" > manifest-missing.txt
           printf 'run %s\ncommit %s\n' "${{ github.run_number }}" "$GITHUB_SHA" > run.txt
           bash "$GITHUB_WORKSPACE/zient/ci/record.sh" \
             --branch ci-wine \
@@ -232,6 +238,7 @@ jobs:
           name: zient-wine
           path: |
             work/out/*.deb
+            work/out/*.manifest.txt
             build.log
             package.log
             smoke.log

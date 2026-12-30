@@ -203,6 +203,46 @@ epoch=${SOURCE_DATE_EPOCH:-${WINE_RELEASE_EPOCH:-1768262400}}
 export SOURCE_DATE_EPOCH=$epoch
 find "$pkg" -exec touch -h -d "@$epoch" {} + 2>/dev/null || true
 dpkg-deb --root-owner-group -Zxz --build "$pkg" "$deb" > /dev/null
+
+# What is inside, file by file, written beside the package so two builds can be
+# compared by name instead of by a digest that only says "different". Two pairs
+# have now disagreed on the digest (runs 39 and 41, then 42 and 43) and each time
+# the only way to name the file that moved was to guess at it.
+#
+# The control archive is in here for a reason that has nothing to do with the
+# files: Depends comes from dpkg-shlibdeps, which resolves against whatever
+# libraries the runner has installed at that moment, and the runner installs its
+# dependencies fresh from apt on every run. A publish in noble-updates between
+# two runs moves a shlibs minimum, Depends changes, and the digest changes while
+# every file in the tree is identical. Without the control lines that reads as
+# "identical tree, different bytes" with nothing to point at.
+manifest="$out/$(basename "$deb" .deb).manifest.txt"
+{
+  printf '# package %s %s %s\n' "$(dpkg-deb -f "$deb" Package)" "$version" "$arch"
+  printf '# deb %s\n' "$(basename "$deb")"
+  printf '# sha256 %s\n' "$(sha256sum "$deb" | cut -d' ' -f1)"
+  printf '# control\n'
+  for field in Package Version Architecture Depends Installed-Size; do
+    printf 'control %s %s\n' "$field" "$(dpkg-deb -f "$deb" "$field" 2>/dev/null || true)"
+  done
+  ctl=$(mktemp -d)
+  if dpkg-deb --control "$deb" "$ctl" 2>/dev/null; then
+    ( cd "$ctl" && find . -type f -printf '%P\n' | LC_ALL=C sort | while IFS= read -r f; do
+        printf 'control-file %s %s\n' "$(sha256sum "$f" | cut -d' ' -f1)" "$f"
+      done )
+  fi
+  rm -rf "$ctl"
+  printf '# tree\n'
+  # DEBIAN is not part of the data archive; its files are the control lines above.
+  ( cd "$pkg" && find . -path ./DEBIAN -prune -o -type f -printf '%m %s %P\n' | LC_ALL=C sort -k3 | while read -r mode size path; do
+      printf 'file %s %s %s %s\n' "$mode" "$size" "$(sha256sum "$path" | cut -d' ' -f1)" "$path"
+    done )
+  ( cd "$pkg" && find . -path ./DEBIAN -prune -o -type l -printf '%P %l\n' | LC_ALL=C sort | while read -r path target; do
+      printf 'link %s %s\n' "$path" "$target"
+    done )
+} > "$manifest"
+echo "   manifest $(basename "$manifest"): $(grep -c '^file ' "$manifest" || true) files, $(grep -c '^control-file ' "$manifest" || true) control files"
+
 rm -rf "$work"
 bytes=$(stat -c %s "$deb")
 mb=$(( (bytes + 1048575) / 1048576 ))
