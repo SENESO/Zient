@@ -191,10 +191,39 @@ game_home=$(getent passwd "$game_user" | cut -d: -f6)
 [ -n "$game_home" ] || fail "$game_user has no home directory to run in"
 chown -R "$game_user:$game_user" "$work"
 echo "   the game runs as $game_user, with $game_home as its home"
-su "$game_user" -c "HOME='$game_home' DISPLAY=:99 \
-  zient-wine-run --proton '$work/chocolate-doom.exe' \
-  -iwad '$work/freedoom1.wad' -nosound -nomouse -window" > "$game_log" 2>&1 &
-game_pid=$!
+
+# Whether this kernel lets an unprivileged user map itself inside a namespace is
+# what decides how the game can be launched, and runs 4, 5 and 6 all died in the
+# same place without saying which rule refused them - "bwrap: setting up uid
+# map: Permission denied" under three container settings, the last of them
+# --privileged. These are the rules, printed once, and then a test of the one
+# bwrap actually needs.
+echo "   -- what decides whether a namespace can be made"
+for setting in kernel.unprivileged_userns_clone kernel.apparmor_restrict_unprivileged_userns; do
+  value=$(sysctl -n "$setting" 2>/dev/null) || value="(no such setting)"
+  echo "      $setting = $value"
+done
+echo "      max_user_namespaces = $(cat /proc/sys/user/max_user_namespaces 2>/dev/null || echo '(unreadable)')"
+echo "      /proc mounted $(awk '$2=="/proc"{print $4}' /proc/mounts)"
+ns_map=refused
+if su "$game_user" -c 'unshare -U --map-root-user true' 2> "$work/unshare.err"; then
+  ns_map=allowed
+  echo "      unshare -U --map-root-user as $game_user: allowed"
+else
+  echo "      unshare -U --map-root-user as $game_user: refused - $(tr '\n' ' ' < "$work/unshare.err")"
+fi
+
+launch() {
+  # $1 is an environment prefix for the game user's shell, empty for the normal
+  # path. It goes through su because umu refuses to run as root.
+  : > "$game_log"
+  su "$game_user" -c "HOME='$game_home' DISPLAY=:99 $1 \
+    zient-wine-run --proton '$work/chocolate-doom.exe' \
+    -iwad '$work/freedoom1.wad' -nosound -nomouse -window" > "$game_log" 2>&1 &
+  game_pid=$!
+}
+
+launch ""
 echo "   launcher pid $game_pid, its output in game.log"
 
 say "wait for a frame"
@@ -209,6 +238,7 @@ lit() {
 frame1=$work/frame1.png
 frame2=$work/frame2.png
 found=0
+retried=0
 # Fifteen minutes, because the first run of this downloads GE-Proton and the
 # Steam runtime the launcher hands to umu - about a gigabyte - before the game
 # can draw anything, and a shorter wait would report the download as a failure.
@@ -217,6 +247,18 @@ for i in $(seq 1 180); do
   if ! kill -0 "$game_pid" 2>/dev/null; then
     echo "   the launcher exited before any frame was drawn; its output follows"
     tail -40 "$game_log" | sed 's/^/   | /'
+    if [ "$retried" = 0 ] && grep -qiE 'bwrap|pressure-vessel' "$game_log"; then
+      # The Steam runtime starts the game inside its own container, and this one
+      # refuses the namespace it needs. Rather than stop at the container, run
+      # the same Proton without it: a frame from Proton is a smaller claim than
+      # a frame from Proton inside steamrt4, and this is where that is said.
+      retried=1
+      echo "   the Steam runtime's container could not start; trying again with"
+      echo "   UMU_NO_RUNTIME=1, which runs Proton directly and skips steamrt4"
+      launch "UMU_NO_RUNTIME=1"
+      echo "   launcher pid $game_pid, second attempt, its output in game.log"
+      continue
+    fi
     fail "the game did not start (see game.log above)"
   fi
   shot "$frame1" || continue
@@ -251,6 +293,12 @@ kill "$game_pid" 2>/dev/null || true
 sleep 2
 pkill -f chocolate-doom 2>/dev/null || true
 echo "   a Windows game drew a frame through Proton, with no GPU: $(basename "$work")/frame1.png"
+echo "   the namespace the Steam runtime needs: $ns_map as $game_user"
+if [ "$retried" = 1 ]; then
+  echo "   the game ran with UMU_NO_RUNTIME=1: Proton directly, not inside steamrt4"
+else
+  echo "   the game ran inside steamrt4, the runtime umu picked"
+fi
 echo "   the frame changed while it ran: ${changed:-0} pixels between two captures eight seconds apart"
 echo "   software rendering: llvmpipe, as glxinfo printed above"
 [ "${changed:-0}" -gt 0 ] 2>/dev/null || fail "the two frames are identical, so this proves a still image and not a running game"
