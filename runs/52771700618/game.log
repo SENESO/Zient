@@ -1,0 +1,77 @@
+== the suite Zient ships, because the packages are built for it
+   image ubuntu:26.04, the one the umu package is gated in
+   tree /home/runner/work/Zient/Zient, the game's files in /tmp/umu-game
+Unable to find image 'ubuntu:26.04' locally
+26.04: Pulling from library/ubuntu
+07873f573b71: Pulling fs layer
+061e132f6062: Pulling fs layer
+061e132f6062: Verifying Checksum
+061e132f6062: Download complete
+07873f573b71: Verifying Checksum
+07873f573b71: Download complete
+07873f573b71: Pull complete
+061e132f6062: Pull complete
+Digest: sha256:a8417def3fc37c2d8cf513fe69ef871d415a45a27847779fae461c5047710edd
+Status: Downloaded newer image for ubuntu:26.04
+== the tools this needs, and the packages a user would install
+   key: from the checkout
+   zient-wine 11.0-zient6
+   python3-umu-launcher 1.4.4-1
+   umu-run: /usr/bin/umu-run, umu-launcher version 1.4.4 (3.14.4 (main, Aug 20 2026, 10:41:58) [GCC 15.2.0]) 
+   launcher: package 87c9f06c9757a00301f072cf69c0c452fc9ecb618714f2425fffefb60ec85516
+   launcher: tree    87c9f06c9757a00301f072cf69c0c452fc9ecb618714f2425fffefb60ec85516
+   launcher: the tree's copy is the published one
+== the game, and its free content
+   chocolate-doom.exe: PE32 executable for MS Windows 4.00 (GUI), Intel i386 (stripped to external PDB), 8 sections
+   08c06b45d3d3cc6b28130e3397eee18a01eed2f4ef8896964a79efdc27a8761f  chocolate-doom.exe
+7323bcc168c5a45ff10749b339960e98314740a734c30d4b9f3337001f9e703d  freedoom1.wad
+== a display with no GPU behind it
+   OpenGL vendor string: Mesa
+   OpenGL renderer string: llvmpipe (LLVM 22.1.2, 256 bits)
+== start the game through the launcher's Proton path
+   the game runs as umu, with /home/umu as its home
+   launcher pid 5581, its output in game.log
+== wait for a frame
+   t=15s: lit fraction 0
+   the launcher exited before any frame was drawn; its output follows
+   | zient-wine-run: 96%
+   | zient-wine-run: 96%
+   | zient-wine-run: 96%
+   | zient-wine-run: 96%
+   | zient-wine-run: 96%
+   | zient-wine-run: 96%
+   | zient-wine-run: 97%
+   | zient-wine-run: 97%
+   | zient-wine-run: 97%
+   | zient-wine-run: 97%
+   | zient-wine-run: 97%
+   | zient-wine-run: 97%
+   | zient-wine-run: 98%
+   | zient-wine-run: 98%
+   | zient-wine-run: 98%
+   | zient-wine-run: 98%
+   | zient-wine-run: 98%
+   | zient-wine-run: 99%
+   | zient-wine-run: 99%
+   | zient-wine-run: 99%
+   | zient-wine-run: 99%
+   | zient-wine-run: 99%
+   | zient-wine-run: 99%
+   | zient-wine-run: 100%
+   | INFO: umu-launcher version 1.4.4 (3.14.4 (main, Aug 20 2026, 10:41:58) [GCC 15.2.0])
+   | CRITICAL: steamrt4 validation failed
+   | CRITICAL: Could not find steamrt4_platform_* in '/home/umu/.local/share/umu/steamrt4'
+   | INFO: Setting up Unified Launcher for Windows Games on Linux...
+   | INFO: Downloading steamrt4 (4.0.20261209.273066), please wait...
+   | INFO: SteamLinuxRuntime_4.tar.xz: SHA256 is OK
+   | INFO: Verifying integrity of steamrt4_platform_4.0.20261209.273066...
+   | INFO: steamrt4_platform_4.0.20261209.273066: mtree is OK
+   | INFO: Using steamrt4 (latest)
+   | INFO: Running 'GE-Proton11-20-x86_64' using runtime 'steamrt4'
+   | INFO: Running 'steamrt4' using runtime 'host'
+   | pressure-vessel-wrap[5626]: E: Child process exited with code 1: bwrap: setting up uid map: Permission denied
+   | 
+   | zient-wine-run: the program failed
+   |   exit code 1
+   | ZIENT-WINE-4
+umu-game-proof: the game did not start (see game.log above)
