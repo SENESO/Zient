@@ -1,0 +1,78 @@
+== the tools this needs, and the packages a user would install
+
+Running kernel seems to be up-to-date.
+
+Restarting services...
+ systemctl restart packagekit.service php8.3-fpm.service
+
+No containers need to be restarted.
+
+No user sessions are running outdated binaries.
+
+No VM guests are running outdated hypervisor (qemu) binaries on this host.
+   key: from the checkout
+
+Running kernel seems to be up-to-date.
+
+No services need to be restarted.
+
+No containers need to be restarted.
+
+No user sessions are running outdated binaries.
+
+No VM guests are running outdated hypervisor (qemu) binaries on this host.
+   zient-wine 11.0-zient5
+   python3-umu-launcher 1.4.4-1
+   umu-run: /usr/bin/umu-run, Traceback (most recent call last):   File "/usr/lib/python3/dist-packages/umu/_v
+== the game, and its free content
+   chocolate-doom.exe: PE32 executable (GUI) Intel 80386 (stripped to external PDB), for MS Windows, 8 sections
+   08c06b45d3d3cc6b28130e3397eee18a01eed2f4ef8896964a79efdc27a8761f  chocolate-doom.exe
+7323bcc168c5a45ff10749b339960e98314740a734c30d4b9f3337001f9e703d  freedoom1.wad
+== a display with no GPU behind it
+   OpenGL vendor string: Mesa
+   OpenGL renderer string: llvmpipe (LLVM 20.1.2, 256 bits)
+== start the game through the launcher's Proton path
+   launcher pid 9479, its output in game.log
+== wait for a frame
+   the launcher exited before any frame was drawn; its output follows
+   | zient-wine-run: 93%
+   | zient-wine-run: 94%
+   | zient-wine-run: 94%
+   | zient-wine-run: 94%
+   | zient-wine-run: 94%
+   | zient-wine-run: 94%
+   | zient-wine-run: 95%
+   | zient-wine-run: 95%
+   | zient-wine-run: 95%
+   | zient-wine-run: 95%
+   | zient-wine-run: 95%
+   | zient-wine-run: 95%
+   | zient-wine-run: 96%
+   | zient-wine-run: 96%
+   | zient-wine-run: 96%
+   | zient-wine-run: 96%
+   | zient-wine-run: 96%
+   | zient-wine-run: 96%
+   | zient-wine-run: 97%
+   | zient-wine-run: 97%
+   | zient-wine-run: 97%
+   | zient-wine-run: 97%
+   | zient-wine-run: 97%
+   | zient-wine-run: 97%
+   | zient-wine-run: 98%
+   | zient-wine-run: 98%
+   | zient-wine-run: 98%
+   | zient-wine-run: 98%
+   | zient-wine-run: 98%
+   | zient-wine-run: 99%
+   | zient-wine-run: 99%
+   | zient-wine-run: 99%
+   | zient-wine-run: 99%
+   | zient-wine-run: 99%
+   | zient-wine-run: 99%
+   | zient-wine-run: 100%
+   | zient-wine-run: GE-Proton11-20 unpacked to something unexpected
+   | zient-wine-run: the game runtime could not be downloaded or did not match its checksum
+   |   GE-Proton11-20 could not be prepared under /home/runner/.local/share/zient/proton
+   | ZIENT-WINE-7
+umu-game-proof: the game did not start (see game.log above)
