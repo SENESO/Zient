@@ -1,0 +1,250 @@
+     	92a4	 2224  getenv
+     	92b0	 2311  memcmp
+     	92bc	 2314  memmove
+     	92c8	 2386  strchr
+     	92d4	 2387  strcmp
+     	92e0	 2391  strcspn
+     	92ec	 2395  strlen
+     
+      0000903c	00000000 00000000 00000000 00000000 00000000
+     
+     There is an export table in .edata at 0x180008000
+     
+     The Export Tables (interpreted .edata section contents)
+     
+     Export Flags 			0
+     Time/Date stamp 		3b71b319
+     Major/Minor 			0/0
+     Name 				0000000000008080 acledit.dll
+     Ordinal Base 			1
+     Number in:
+     	Export Address Table 		00000008
+     	[Name Pointer/Ordinal] Table	00000008
+     Table Addresses
+     	Export Address Table 		0000000000008028
+     	Name Pointer Table 		0000000000008048
+     	Ordinal Table 			0000000000008068
+     
+     Export Address Table -- Ordinal Base 1
+     	[   0] +base[   1] 1000 Export RVA
+     	[   1] +base[   2] 1018 Export RVA
+     	[   2] +base[   3] 1030 Export RVA
+     	[   3] +base[   4] 12f0 Export RVA
+     	[   4] +base[   5] 12b0 Export RVA
+     	[   5] +base[   6] 1048 Export RVA
+     	[   6] +base[   7] 1060 Export RVA
+     	[   7] +base[   8] 1078 Export RVA
+     
+     [Ordinal/Name Pointer] Table
+     	[   4] DllMain
+     	[   0] EditAuditInfo
+     	[   1] EditOwnerInfo
+     	[   2] EditPermissionInfo
+     	[   3] FMExtensionProcW
+     	[   5] SedDiscretionaryAclEditor
+     	[   6] SedSystemAclEditor
+     	[   7] SedTakeOwnership
+     
+     The Function Table (interpreted .pdata section contents)
+     vma:			BeginAddress	 EndAddress	  UnwindData
+      0000000180005000:	0000000180001000 0000000180001017 0000000180006000
+      000000018000500c:	0000000180001018 000000018000102f 0000000180006008
+      0000000180005018:	0000000180001030 0000000180001047 0000000180006010
+      0000000180005024:	0000000180001048 000000018000105f 0000000180006018
+      0000000180005030:	0000000180001060 0000000180001077 0000000180006020
+      000000018000503c:	0000000180001078 000000018000108f 0000000180006028
+      0000000180005048:	0000000180001098 00000001800010a8 0000000180006030
+      0000000180005054:	00000001800010b0 00000001800010c0 0000000180006034
+      0000000180005060:	00000001800010c8 00000001800010d8 0000000180006038
+      000000018000506c:	00000001800010e0 00000001800010ff 000000018000603c
+      0000000180005078:	0000000180001108 0000000180001127 0000000180006040
+      0000000180005084:	0000000180001130 0000000180001140 0000000180006044
+      0000000180005090:	0000000180001148 0000000180001158 0000000180006048
+      000000018000509c:	0000000180001160 0000000180001170 000000018000604c
+      00000001800050a8:	00000001800012b0 00000001800012d8 00000001800060f8
+      00000001800050b4:	00000001800012e0 00000001800012e5 0000000180006070
+      00000001800050c0:	00000001800012f0 000000018000133c 0000000180006068
+      00000001800050cc:	0000000180001340 00000001800013ba 00000001800060c8
+      00000001800050d8:	00000001800013c0 000000018000143d 00000001800060e8
+      00000001800050e4:	0000000180001440 00000001800014ba 00000001800060bc
+      00000001800050f0:	00000001800014c0 000000018000153a 00000001800060b0
+      00000001800050fc:	0000000180001540 0000000180001577 0000000180006100
+      0000000180005108:	0000000180001580 0000000180001aaa 0000000180006088
+      0000000180005114:	0000000180001ab0 0000000180001cba 00000001800060d4
+      0000000180005120:	0000000180001cc0 0000000180001d18 000000018000607c
+      000000018000512c:	0000000180001d20 0000000180001d5e 0000000180006074
+      0000000180005138:	0000000180001d60 0000000180001d85 00000001800060a8
+      0000000180005144:	0000000180001d90 0000000180001dbb 00000001800060a0
+      0000000180005150:	0000000180001dc0 0000000180001e06 000000018000605c
+      000000018000515c:	0000000180001e10 0000000180001e5b 0000000180006050
+     
+     Dump of .xdata
+      0000000180006000 (rva: 00006000): 0000000180001000 - 0000000180001017
+     	Version: 1, Flags: none
+     	Nbr codes: 1, Prologue size: 0x04, Frame offset: 0x0, Frame reg: none
+     	  pc+0x04: alloc small area: rsp = rsp - 0x28
+      0000000180006008 (rva: 00006008): 0000000180001018 - 000000018000102f
+     	Version: 1, Flags: none
+     	Nbr codes: 1, Prologue size: 0x04, Frame offset: 0x0, Frame reg: none
+     	  pc+0x04: alloc small area: rsp = rsp - 0x28
+      0000000180006010 (rva: 00006010): 0000000180001030 - 0000000180001047
+     	Version: 1, Flags: none
+     	Nbr codes: 1, Prologue size: 0x04, Frame offset: 0x0, Frame reg: none
+     	  pc+0x04: alloc small area: rsp = rsp - 0x28
+      0000000180006018 (rva: 00006018): 0000000180001048 - 000000018000105f
+     	Version: 1, Flags: none
+     	Nbr codes: 1, Prologue size: 0x04, Frame offset: 0x0, Frame reg: none
+     	  pc+0x04: alloc small area: rsp = rsp - 0x28
+      0000000180006020 (rva: 00006020): 0000000180001060 - 0000000180001077
+     	Version: 1, Flags: none
+     	Nbr codes: 1, Prologue size: 0x04, Frame offset: 0x0, Frame reg: none
+     	  pc+0x04: alloc small area: rsp = rsp - 0x28
+      0000000180006028 (rva: 00006028): 0000000180001078 - 000000018000108f
+     	Version: 1, Flags: none
+     	Nbr codes: 1, Prologue size: 0x04, Frame offset: 0x0, Frame reg: none
+     	  pc+0x04: alloc small area: rsp = rsp - 0x28
+      0000000180006030 (rva: 00006030): 0000000180001098 - 00000001800010a8
+     	Version: 1, Flags: none
+     	Nbr codes: 0, Prologue size: 0x00, Frame offset: 0x0, Frame reg: none
+      0000000180006034 (rva: 00006034): 00000001800010b0 - 00000001800010c0
+     	Version: 1, Flags: none
+     	Nbr codes: 0, Prologue size: 0x00, Frame offset: 0x0, Frame reg: none
+      0000000180006038 (rva: 00006038): 00000001800010c8 - 00000001800010d8
+     	Version: 1, Flags: none
+     	Nbr codes: 0, Prologue size: 0x00, Frame offset: 0x0, Frame reg: none
+      000000018000603c (rva: 0000603c): 00000001800010e0 - 00000001800010ff
+     	Version: 1, Flags: none
+     	Nbr codes: 0, Prologue size: 0x00, Frame offset: 0x0, Frame reg: none
+      0000000180006040 (rva: 00006040): 0000000180001108 - 0000000180001127
+     	Version: 1, Flags: none
+     	Nbr codes: 0, Prologue size: 0x00, Frame offset: 0x0, Frame reg: none
+      0000000180006044 (rva: 00006044): 0000000180001130 - 0000000180001140
+     	Version: 1, Flags: none
+     	Nbr codes: 0, Prologue size: 0x00, Frame offset: 0x0, Frame reg: none
+      0000000180006048 (rva: 00006048): 0000000180001148 - 0000000180001158
+     	Version: 1, Flags: none
+     	Nbr codes: 0, Prologue size: 0x00, Frame offset: 0x0, Frame reg: none
+      000000018000604c (rva: 0000604c): 0000000180001160 - 0000000180001170
+     	Version: 1, Flags: none
+     	Nbr codes: 0, Prologue size: 0x00, Frame offset: 0x0, Frame reg: none
+      00000001800060f8 (rva: 000060f8): 00000001800012b0 - 00000001800012d8
+     	Version: 1, Flags: none
+     	Nbr codes: 1, Prologue size: 0x04, Frame offset: 0x0, Frame reg: none
+     	  pc+0x04: alloc small area: rsp = rsp - 0x28
+      0000000180006070 (rva: 00006070): 00000001800012e0 - 00000001800012e5
+     	Version: 1, Flags: none
+     	Nbr codes: 0, Prologue size: 0x00, Frame offset: 0x0, Frame reg: none
+      0000000180006068 (rva: 00006068): 00000001800012f0 - 000000018000133c
+     	Version: 1, Flags: none
+     	Nbr codes: 1, Prologue size: 0x04, Frame offset: 0x0, Frame reg: none
+     	  pc+0x04: alloc small area: rsp = rsp - 0x48
+      00000001800060c8 (rva: 000060c8): 0000000180001340 - 00000001800013ba
+     	Version: 1, Flags: none
+     	Nbr codes: 4, Prologue size: 0x07, Frame offset: 0x0, Frame reg: none
+     	  pc+0x07: alloc small area: rsp = rsp - 0x20
+     	  pc+0x03: push rbx
+     	  pc+0x02: push rsi
+     	  pc+0x01: push rdi
+      00000001800060e8 (rva: 000060e8): 00000001800013c0 - 000000018000143d
+     	Version: 1, Flags: none
+     	Nbr codes: 5, Prologue size: 0x08, Frame offset: 0x0, Frame reg: none
+     	  pc+0x08: alloc small area: rsp = rsp - 0x38
+     	  pc+0x04: push rbx
+     	  pc+0x03: push rsi
+     	  pc+0x02: push rdi
+     	  pc+0x01: push rbp
+      00000001800060bc (rva: 000060bc): 0000000180001440 - 00000001800014ba
+     	Version: 1, Flags: none
+     	Nbr codes: 4, Prologue size: 0x07, Frame offset: 0x0, Frame reg: none
+     	  pc+0x07: alloc small area: rsp = rsp - 0x20
+     	  pc+0x03: push rbx
+     	  pc+0x02: push rsi
+     	  pc+0x01: push rdi
+      00000001800060b0 (rva: 000060b0): 00000001800014c0 - 000000018000153a
+     	Version: 1, Flags: none
+     	Nbr codes: 4, Prologue size: 0x07, Frame offset: 0x0, Frame reg: none
+     	  pc+0x07: alloc small area: rsp = rsp - 0x20
+     	  pc+0x03: push rbx
+     	  pc+0x02: push rsi
+     	  pc+0x01: push rdi
+      0000000180006100 (rva: 00006100): 0000000180001540 - 0000000180001577
+     	Version: 1, Flags: none
+     	Nbr codes: 3, Prologue size: 0x06, Frame offset: 0x0, Frame reg: none
+     	  pc+0x06: alloc small area: rsp = rsp - 0x38
+     	  pc+0x02: push rbx
+     	  pc+0x01: push rsi
+      0000000180006088 (rva: 00006088): 0000000180001580 - 0000000180001aaa
+     	Version: 1, Flags: none
+     	Nbr codes: 9, Prologue size: 0x10, Frame offset: 0x0, Frame reg: none
+     	  pc+0x10: alloc small area: rsp = rsp - 0x58
+     	  pc+0x0c: push rbx
+     	  pc+0x0b: push rsi
+     	  pc+0x0a: push rdi
+     	  pc+0x09: push rbp
+     	  pc+0x08: push r12
+     	  pc+0x06: push r13
+     	  pc+0x04: push r14
+     	  pc+0x02: push r15
+      00000001800060d4 (rva: 000060d4): 0000000180001ab0 - 0000000180001cba
+     	Version: 1, Flags: none
+     	Nbr codes: 8, Prologue size: 0x0f, Frame offset: 0x0, Frame reg: none
+     	  pc+0x0f: alloc large area: rsp = rsp - 0x108
+     	  pc+0x08: push rbx
+     	  pc+0x07: push rsi
+     	  pc+0x06: push rdi
+     	  pc+0x05: push rbp
+     	  pc+0x04: push r12
+     	  pc+0x02: push r13
+      000000018000607c (rva: 0000607c): 0000000180001cc0 - 0000000180001d18
+     	Version: 1, Flags: none
+     	Nbr codes: 3, Prologue size: 0x06, Frame offset: 0x0, Frame reg: none
+     	  pc+0x06: alloc small area: rsp = rsp - 0x28
+     	  pc+0x02: push rbx
+     	  pc+0x01: push rsi
+      0000000180006074 (rva: 00006074): 0000000180001d20 - 0000000180001d5e
+     	Version: 1, Flags: none
+     	Nbr codes: 2, Prologue size: 0x05, Frame offset: 0x0, Frame reg: none
+     	  pc+0x05: alloc small area: rsp = rsp - 0x20
+     	  pc+0x01: push rbx
+      00000001800060a8 (rva: 000060a8): 0000000180001d60 - 0000000180001d85
+     	Version: 1, Flags: none
+     	Nbr codes: 1, Prologue size: 0x04, Frame offset: 0x0, Frame reg: none
+     	  pc+0x04: alloc small area: rsp = rsp - 0x38
+      00000001800060a0 (rva: 000060a0): 0000000180001d90 - 0000000180001dbb
+     	Version: 1, Flags: none
+     	Nbr codes: 1, Prologue size: 0x04, Frame offset: 0x0, Frame reg: none
+     	  pc+0x04: alloc small area: rsp = rsp - 0x38
+      000000018000605c (rva: 0000605c): 0000000180001dc0 - 0000000180001e06
+     	Version: 1, Flags: none
+     	Nbr codes: 3, Prologue size: 0x06, Frame offset: 0x0, Frame reg: none
+     	  pc+0x06: alloc small area: rsp = rsp - 0x38
+     	  pc+0x02: push rbx
+     	  pc+0x01: push rsi
+      0000000180006050 (rva: 00006050): 0000000180001e10 - 0000000180001e5b
+     	Version: 1, Flags: none
+     	Nbr codes: 3, Prologue size: 0x08, Frame offset: 0x0, Frame reg: none
+     	  pc+0x08: alloc large area: rsp = rsp - 0x430
+     	  pc+0x01: push rbx
+     
+     
+     PE File Base Relocations (interpreted .reloc section contents)
+     
+     Virtual Address: 00002000 Chunk size 16 (0x10) Number of fixups 4
+     	reloc    0 offset   18 [2018] DIR64
+     	reloc    1 offset   20 [2020] DIR64
+     	reloc    2 offset   28 [2028] DIR64
+     	reloc    3 offset    0 [2000] ABSOLUTE
+     
+     Virtual Address: 00003000 Chunk size 16 (0x10) Number of fixups 4
+     	reloc    0 offset  300 [3300] DIR64
+     	reloc    1 offset  308 [3308] DIR64
+     	reloc    2 offset  310 [3310] DIR64
+     	reloc    3 offset  318 [3318] DIR64
+     
+     no .buildid section in this module
+== install into the stage
+   wine-11.0
+== the quiet patch is in the built program
+   x86_64-windows/wineboot.exe: 1 single-byte, 0 UTF-16 matches
+== what is actually in it
+   wayland, vulkan, alsa, pulse, x11 drivers present; 32-bit and 64-bit Windows modules present
