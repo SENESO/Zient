@@ -35,11 +35,36 @@ here=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 work=${WORK:-/tmp/umu-game}
 mkdir -p "$work"
 
+# The packages here are resolute's, not the runner's. umu-launcher's shipped build
+# carries compiled extensions tagged cpython-314, and a 24.04 runner has python
+# 3.12, so umu-run cannot even print its version there: run 2 of umu-game-proof
+# printed a traceback whose first frame was pyzstd failing to import its compiled
+# module. That is not a missing dependency and no apt-get fixes it. So the whole
+# proof runs inside the suite Zient ships, the same image the package gate names
+# (GATE_CONTAINER in zient/apt/packages.d/python3-umu-launcher.conf).
+if [ "${ZIENT_GAME_IN_CONTAINER:-}" != "1" ]; then
+  command -v docker > /dev/null 2>&1 \
+    || fail "this proof needs ubuntu:26.04 and there is no docker to run it with"
+  tree=$(cd "$here/../../.." && pwd)
+  say "the suite Zient ships, because the packages are built for it"
+  echo "   image ubuntu:26.04, the one the umu package is gated in"
+  echo "   tree $tree, the game's files in $work"
+  exec docker run --rm \
+    -v "$tree:/src" \
+    -v "$work:$work" \
+    -e ZIENT_GAME_IN_CONTAINER=1 \
+    -e WORK="$work" \
+    ubuntu:26.04 bash /src/zient/windows/proton/umu-game-proof.sh
+fi
+
 say "the tools this needs, and the packages a user would install"
 apt-get update -qq
 apt-get install -y -qq --no-install-recommends \
   ca-certificates curl gnupg xvfb x11-utils imagemagick procps \
-  libgl1-mesa-dri mesa-utils > /dev/null
+  libgl1-mesa-dri mesa-utils unzip file > /dev/null
+# unzip and file are here because the base image is not the runner: a GitHub
+# runner has them already, a bare ubuntu:26.04 does not, and the game's archive
+# and the executable's own description need both.
 # The key from the checkout, because it is the key the repository says it trusts,
 # and the copy on the release only exists after a publish has run.
 tree_key=$here/../../apt/zient-archive.gpg
@@ -58,7 +83,36 @@ for package in zient-wine python3-umu-launcher; do
   echo "   $(dpkg-query -W -f '${Package} ${Version}' "$package")"
 done
 command -v umu-run > /dev/null || fail "umu-run is not on PATH after installing python3-umu-launcher"
-echo "   umu-run: $(command -v umu-run), $(umu-run --version 2>&1 | tr '\n' ' ' | cut -c1-80)"
+# A version probe that prints a traceback and lets the run continue is a check
+# that cannot fail: run 2 recorded pyzstd's ImportError as if it were a version.
+# It now has to name the pinned version or the run stops here.
+pinned_umu=$(python3 -c "import json,sys;print(json.load(open(sys.argv[1]))['umu_version'])" "$here/version.json")
+umu_out=$(umu-run --version 2>&1 | tr '\n' ' ' | cut -c1-160)
+echo "   umu-run: $(command -v umu-run), $umu_out"
+case "$umu_out" in
+  "umu-launcher version $pinned_umu "*) ;;
+  *) fail "umu-run did not report the pinned version $pinned_umu: $umu_out" ;;
+esac
+# The package's launcher is what a user gets, but this workflow exists to test the
+# launcher in the tree. Run 2 proved why that matters: it installed zient-wine from
+# the repository, which still carried the launcher from before the Proton fix, and
+# re-ran run 1's failure line for line while the fix sat untested in the checkout.
+# So the tree's copy goes over the packaged one, and both digests are printed, so a
+# reader can tell which copy ran and whether it is the published one.
+tree_launcher=$here/../launcher/zient-wine-run
+installed_launcher=/usr/bin/zient-wine-run
+[ -f "$tree_launcher" ] || fail "the tree has no launcher at $tree_launcher"
+[ -f "$installed_launcher" ] || fail "zient-wine did not install $installed_launcher"
+package_sum=$(sha256sum "$installed_launcher" | cut -d' ' -f1)
+tree_sum=$(sha256sum "$tree_launcher" | cut -d' ' -f1)
+echo "   launcher: package $package_sum"
+echo "   launcher: tree    $tree_sum"
+install -m 755 "$tree_launcher" "$installed_launcher"
+if [ "$package_sum" = "$tree_sum" ]; then
+  echo "   launcher: the tree's copy is the published one"
+else
+  echo "   launcher: the tree's copy replaces the published one, so a fix is tested before a publish"
+fi
 
 say "the game, and its free content"
 # Chocolate Doom is a real game engine with a Windows build, GPL, and Freedoom is
