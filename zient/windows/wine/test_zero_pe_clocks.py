@@ -19,7 +19,7 @@ TOOL = os.path.join(HERE, 'zero-pe-clocks.py')
 
 
 def build_pe(magic=0x10b, nsec=1, header_ts=0x11223344, export_ts=0x55667788,
-             debug_ts=(0x99aabbcc, 0xddeeff00), size=0x800):
+             checksum=0xcafebabe, debug_ts=(0x99aabbcc, 0xddeeff00), size=0x800):
     """A module with one section, an export directory and two debug entries."""
     data = bytearray(size)
     struct.pack_into('<H', data, 0, 0x5a4d)          # MZ
@@ -39,6 +39,7 @@ def build_pe(magic=0x10b, nsec=1, header_ts=0x11223344, export_ts=0x55667788,
     else:
         nrva_off, dd_off = opt + 108, opt + 112
     struct.pack_into('<I', data, nrva_off, 16)
+    struct.pack_into('<I', data, opt + 64, checksum)
     # section: .text, RVA 0x1000, raw at 0x400, size 0x400
     sec = opt + opt_size
     data[sec:sec + 8] = b'.text\0\0\0'
@@ -76,14 +77,16 @@ class ZeroPeClocks(unittest.TestCase):
                 self.assertEqual(len(after), len(original), 'the size moved')
                 lfanew = 0x80
                 coff = lfanew + 4
+                opt = coff + 20
                 self.assertEqual(struct.unpack_from('<I', after, coff + 4)[0], 0)
+                self.assertEqual(struct.unpack_from('<I', after, opt + 64)[0], 0, 'checksum')
                 self.assertEqual(struct.unpack_from('<I', after, 0x500 + 4)[0], 0)
                 self.assertEqual(struct.unpack_from('<I', after, 0x600 + 4)[0], 0)
                 self.assertEqual(struct.unpack_from('<I', after, 0x600 + 28 + 4)[0], 0)
                 # everything outside those four-byte fields is untouched
                 changed = [i for i in range(len(original)) if original[i] != after[i]]
                 allowed = set()
-                for off in (coff + 4, 0x500 + 4, 0x600 + 4, 0x600 + 28 + 4):
+                for off in (coff + 4, opt + 64, 0x500 + 4, 0x600 + 4, 0x600 + 28 + 4):
                     allowed.update(range(off, off + 4))
                 self.assertTrue(set(changed) <= allowed, 'bytes outside the fields changed: %s' % (sorted(set(changed) - allowed)[:8]))
                 self.assertIn('Windows modules 1', r.stdout)
@@ -131,6 +134,7 @@ class ZeroPeClocks(unittest.TestCase):
             r = self.run_tool(d)
             self.assertIn('files scanned 1', r.stdout)
             self.assertIn('header timestamp zeroed in 1', r.stdout)
+            self.assertIn('checksum in 1', r.stdout)
             self.assertIn('export timestamp in 1', r.stdout)
             self.assertIn('2 debug entries in 1 modules', r.stdout)
 

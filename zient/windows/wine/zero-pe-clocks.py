@@ -83,13 +83,25 @@ def zero_module(path):
             break
         sections.append((u32(data, o + 12), u32(data, o + 8), u32(data, o + 16), u32(data, o + 20)))
 
-    result = {'header': 0, 'export': 0, 'debug': 0, 'debug_entries': 0}
+    result = {'header': 0, 'export': 0, 'checksum': 0, 'debug': 0, 'debug_entries': 0}
     before = bytes(data)
 
     # the COFF header's own timestamp
     if u32(data, coff + 4) != 0:
         result['header'] = 1
     put32(data, coff + 4, 0)
+
+    # The optional header's CheckSum. It is the one header field that can carry a
+    # clock indirectly: it is computed over the image, so if it was computed before
+    # the timestamp above was zeroed it holds that build's own time inside a field
+    # nothing in our pipeline ever touches - and two builds then differ in the
+    # headers while every section is identical, which is exactly what runs 49 and
+    # 50 showed. Nothing in our stack verifies it: Wine does not, and Windows only
+    # does for certain boot-start drivers, none of which we ship.
+    if opt + 68 <= len(data):
+        if u32(data, opt + 64) != 0:
+            result['checksum'] = 1
+        put32(data, opt + 64, 0)
 
     nrva = u32(data, nrva_off) if nrva_off + 4 <= len(data) else 0
     if nrva > 0 and dd_off + 8 <= len(data):
@@ -130,7 +142,7 @@ def main(argv):
         sys.stderr.write('zero-pe-clocks.py: %s is not a directory\n' % root)
         return 2
     scanned = modules = 0
-    headers = exports = debugs = debug_entries = 0
+    headers = exports = checksums = debugs = debug_entries = 0
     for dirpath, _dirnames, filenames in os.walk(root):
         for name in sorted(filenames):
             path = os.path.join(dirpath, name)
@@ -147,11 +159,12 @@ def main(argv):
             modules += 1
             headers += r['header']
             exports += r['export']
+            checksums += r['checksum']
             debugs += r['debug']
             debug_entries += r['debug_entries']
     print('   files scanned %d, Windows modules %d, files skipped %d' % (scanned, modules, scanned - modules))
-    print('   header timestamp zeroed in %d, export timestamp in %d, %d debug entries in %d modules'
-          % (headers, exports, debug_entries, debugs))
+    print('   header timestamp zeroed in %d, export timestamp in %d, checksum in %d, %d debug entries in %d modules'
+          % (headers, exports, checksums, debug_entries, debugs))
     return 0
 
 
