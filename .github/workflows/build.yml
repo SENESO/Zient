@@ -1505,6 +1505,108 @@ jobs:
           sudo qemu-nbd -d /dev/nbd0 >> work/installed-status.txt 2>&1 || true
           ls -l work/installed-*.ppm work/installed-greeter.log work/installed-journal.txt >> work/installed-status.txt 2>&1 || true
 
+      - name: the same greeter with softpipe, for one session only
+        if: always()
+        run: |
+          # Diagnostic, and labelled as one: the product's renderer is not
+          # changed and no shipped file is left altered. Run 147 showed the
+          # greeter dying of a SIGSEGV in an llvmpipe thread, at an address the
+          # kernel cannot attribute to any module - llvmpipe JITs shader code
+          # into anonymous memory. If the same greeter, on the same disk, with
+          # only GALLIUM_DRIVER=softpipe set for this boot, does not crash, the
+          # fault is in llvmpipe on this Mesa build rather than in our code or
+          # the seat, and every Zient machine without a GPU would hit it.
+          set +o pipefail
+          set +e
+          set -uo pipefail
+          mkdir -p work
+          : > work/softpipe-status.txt
+          if [ ! -s work/disk.qcow2 ]; then
+            echo "no installed disk to boot a second time" >> work/softpipe-status.txt
+            exit 0
+          fi
+          sudo modprobe nbd max_part=8 || true
+          sudo qemu-nbd -c /dev/nbd0 work/disk.qcow2 >> work/softpipe-status.txt 2>&1 || true
+          root=""
+          sudo mkdir -p /mnt/softpipe
+          for part in /dev/nbd0p1 /dev/nbd0p2 /dev/nbd0p3 /dev/nbd0p4; do
+            [ -e "$part" ] || continue
+            if sudo mount "$part" /mnt/softpipe 2>/dev/null; then
+              if [ -f /mnt/softpipe/usr/bin/cosmic-greeter-start ]; then root=$part; break; fi
+              sudo umount /mnt/softpipe || true
+            fi
+          done
+          if [ -z "$root" ]; then
+            echo "no root filesystem carrying a greeter start script" >> work/softpipe-status.txt
+            sudo qemu-nbd -d /dev/nbd0 >> work/softpipe-status.txt 2>&1 || true
+            exit 0
+          fi
+          echo "root filesystem $root, mounted read-write for this diagnostic only" >> work/softpipe-status.txt
+          sudo cp /mnt/softpipe/usr/bin/cosmic-greeter-start work/cosmic-greeter-start.saved
+          sudo sed -i '1i export GALLIUM_DRIVER=softpipe' /mnt/softpipe/usr/bin/cosmic-greeter-start
+          echo "-- the start script as this boot will run it --" >> work/softpipe-status.txt
+          sudo head -4 /mnt/softpipe/usr/bin/cosmic-greeter-start >> work/softpipe-status.txt 2>&1
+          sudo umount /mnt/softpipe || true
+          sudo qemu-nbd -d /dev/nbd0 >> work/softpipe-status.txt 2>&1 || true
+          code=$(ls /usr/share/OVMF/OVMF_CODE_4M.fd 2>/dev/null || ls /usr/share/OVMF/OVMF_CODE.fd)
+          cp "$(ls /usr/share/OVMF/OVMF_VARS_4M.fd 2>/dev/null || ls /usr/share/OVMF/OVMF_VARS.fd)" work/OVMF_VARS_SOFTPIPE.fd
+          soft_cmd="qemu-system-x86_64 -machine q35 -accel tcg -cpu max -smp 2 -m 4096 \
+            -display none -device qemu-xhci,id=xhci -device usb-tablet,bus=xhci.0 \
+            -vga none -device virtio-gpu-pci \
+            -drive if=pflash,format=raw,readonly=on,file=$code \
+            -drive if=pflash,format=raw,file=work/OVMF_VARS_SOFTPIPE.fd \
+            -drive file=work/disk.qcow2,if=none,id=disk0,format=qcow2 -device virtio-blk-pci,drive=disk0 \
+            -boot order=c \
+            -qmp unix:work/qmp-softpipe.sock,server=on,wait=off -serial file:work/serial-softpipe.log -pidfile work/qemu-softpipe.pid"
+          printf '%s\n' "$soft_cmd" | tr -s ' ' > work/softpipe-line.txt
+          sh -c "$soft_cmd" > work/qemu-softpipe.log 2>&1 &
+          sleep 5
+          if [ ! -s work/qemu-softpipe.pid ] || ! kill -0 "$(cat work/qemu-softpipe.pid)" 2>/dev/null; then
+            echo "qemu exited before the softpipe boot started:" >> work/softpipe-status.txt
+            tail -20 work/qemu-softpipe.log >> work/softpipe-status.txt 2>&1
+            exit 0
+          fi
+          previous=0
+          for wait in 10 20 40 60 120 180 300; do
+            sleep $((wait - previous))
+            previous=$wait
+            python3 zient/ci/screendump.py --socket work/qmp-softpipe.sock --out "work/softpipe-${wait}s.ppm" >> work/softpipe-status.txt 2>&1 || true
+            python3 zient/ci/frame_is_desktop.py "work/softpipe-${wait}s.ppm" 2>/dev/null \
+              | sed "s/^/softpipe ${wait}s: /" >> work/softpipe-status.txt || true
+          done
+          kill "$(cat work/qemu-softpipe.pid)" 2>/dev/null || true
+          sleep 3
+          sudo modprobe nbd max_part=8 || true
+          sudo qemu-nbd -c /dev/nbd0 work/disk.qcow2 >> work/softpipe-status.txt 2>&1 || true
+          if sudo mount "$root" /mnt/softpipe 2>/dev/null; then
+            # Put the shipped start script back: this was a diagnostic, not a
+            # change to the disk the other steps photograph.
+            sudo cp work/cosmic-greeter-start.saved /mnt/softpipe/usr/bin/cosmic-greeter-start
+            sudo chmod 755 /mnt/softpipe/usr/bin/cosmic-greeter-start
+            sudo grep -c GALLIUM_DRIVER /mnt/softpipe/usr/bin/cosmic-greeter-start \
+              | sed 's/^/GALLIUM_DRIVER lines left in the start script: /' >> work/softpipe-status.txt
+            sudo cp /mnt/softpipe/var/log/zient-greeter.log work/softpipe-greeter.log 2>/dev/null || true
+            if [ -s work/softpipe-greeter.log ]; then
+              echo "-- the renderer this boot actually used --" >> work/softpipe-status.txt
+              grep -i -m5 -E 'renderer|softpipe|llvmpipe|GL_RENDERER' work/softpipe-greeter.log >> work/softpipe-status.txt 2>&1 || true
+              echo "-- greeter exits in this boot --" >> work/softpipe-status.txt
+              grep -c 'greeter exit: rc=' work/softpipe-greeter.log >> work/softpipe-status.txt 2>&1 || true
+              grep -o 'greeter exit: rc=[0-9]*' work/softpipe-greeter.log | sort | uniq -c >> work/softpipe-status.txt 2>&1 || true
+            else
+              echo "the softpipe boot left no greeter log" >> work/softpipe-status.txt
+            fi
+            sudo umount /mnt/softpipe || true
+          else
+            echo "could not remount the disk to restore the start script" >> work/softpipe-status.txt
+          fi
+          sudo qemu-nbd -d /dev/nbd0 >> work/softpipe-status.txt 2>&1 || true
+          for ppm in work/softpipe-*.ppm; do
+            [ -s "$ppm" ] || continue
+            python3 -c 'import sys; from PIL import Image; Image.open(sys.argv[1]).save(sys.argv[1][:-4] + ".png")' "$ppm" >> work/softpipe-status.txt 2>&1 || true
+          done
+          ls -l work/softpipe-* >> work/softpipe-status.txt 2>&1 || true
+          cat work/softpipe-status.txt
+
       # A proof that does not depend on the greeter at all, asked for after run
       # 84's frame showed a wallpaper and nothing else: the same installed disk,
       # booted with their own autologin for one ordinary user, so a desktop can
@@ -1771,6 +1873,10 @@ jobs:
           cp "$GITHUB_WORKSPACE/work/facts-diff.txt" installed/ 2>/dev/null || true
           mkdir -p stock
           cp "$GITHUB_WORKSPACE/work/stock-status.txt" stock/ 2>/dev/null || true
+          cp "$GITHUB_WORKSPACE/work/softpipe-status.txt" installed/ 2>/dev/null || true
+          cp "$GITHUB_WORKSPACE"/work/softpipe-*.png installed/ 2>/dev/null || true
+          cp "$GITHUB_WORKSPACE/work/softpipe-greeter.log" installed/ 2>/dev/null || true
+          cp "$GITHUB_WORKSPACE/work/softpipe-line.txt" installed/ 2>/dev/null || true
           for ppm in "$GITHUB_WORKSPACE"/work/stock-[0-9]*.ppm; do
             [ -s "$ppm" ] || continue
             python3 -c 'import sys; from PIL import Image; Image.open(sys.argv[1]).save(sys.argv[2])' "$ppm" "stock/$(basename "${ppm%.ppm}").png" 2>>stock/convert-errors.txt || true
