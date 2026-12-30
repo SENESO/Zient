@@ -125,6 +125,52 @@ echo "== the clocks inside the Windows modules"
 # modules, and before the tree is pinned to the epoch and packed.
 python3 "$here/zero-pe-clocks.py" "$pkg"
 
+echo "== the sections, hashed"
+# The manifest names the file; this names the section. If two builds still differ
+# after the clock pass, one hash per section is enough to compare two runs without
+# either artifact, and the section whose hash moved is where the remaining field
+# lives. It reads the tree after strip and after the pass, so it measures what
+# ships rather than what was built.
+#
+# acledit.dll is the module every comparison so far has named first, and one
+# .winmd is here because widl writes those with no linker in the path - if they
+# are among the survivors, their cause is not one any linker reasoning covers.
+objdump=""
+for candidate in x86_64-w64-mingw32-objdump i686-w64-mingw32-objdump; do
+  if command -v "$candidate" > /dev/null 2>&1; then objdump=$candidate; break; fi
+done
+if [ -z "$objdump" ]; then
+  echo "   no mingw objdump on this machine, so no section hashes"
+else
+  winmd=$(find "$pkg$ZIENT_WINE_PREFIX/$WINE_VERSION/share/wine/winmd" -name '*.winmd' -print -quit 2>/dev/null || true)
+  for module in \
+      "$pkg$ZIENT_WINE_PREFIX/$WINE_VERSION/lib/wine/i386-windows/acledit.dll" \
+      "$pkg$ZIENT_WINE_PREFIX/$WINE_VERSION/lib/wine/x86_64-windows/acledit.dll" \
+      "$winmd"; do
+    if [ -z "$module" ]; then
+      echo "   no .winmd in the tree"
+      continue
+    fi
+    if [ ! -f "$module" ]; then
+      echo "   ${module#"$pkg"}: not in the tree"
+      continue
+    fi
+    echo "   ${module#"$pkg"}"
+    table=$("$objdump" -h "$module" 2>/dev/null || true)
+    if [ -z "$table" ]; then
+      echo "     no section table"
+      continue
+    fi
+    # Only the hex payload is hashed, not objdump's header lines: those carry the
+    # path, and a hash that moves because the build directory moved is the kind of
+    # false lead this whole exercise is about.
+    printf '%s\n' "$table" | awk '$1 ~ /^[0-9]+$/ { print $2 }' | while IFS= read -r section; do
+      sum=$("$objdump" -s -j "$section" "$module" 2>/dev/null | sed -n '/^ [0-9a-f]/p' | sha256sum | cut -d' ' -f1)
+      printf '     %-18s %s\n' "$section" "$sum"
+    done
+  done
+fi
+
 echo "== dependencies"
 # Wine's own binaries are ELF and need their libraries declared. The PE side
 # (.dll and .exe under share/wine) is static and must not be passed here.
