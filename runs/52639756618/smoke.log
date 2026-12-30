@@ -1,0 +1,31 @@
+== the package is installed
+   zient-wine 11.0-zient5
+== it is our Wine, at our version
+   wine-11.0
+== a prefix exists
+== the installed wineboot is the one we built
+   b6962463760ae3546d4b4cfb5ffc10d97a83f3c010ef548ec0e59d52d22aea01  446175 bytes
+   1 single-byte, 0 UTF-16 matches for the option
+== wineboot --quiet is accepted, and puts nothing on the screen
+   extra_windows=0 rc=0
+   X connection to :99 broken (explicit kill or server shutdown).
+   X connection to :99 broken (explicit kill or server shutdown).
+== and the option it accepted is in its usage text
+== the prefix records the runtime that built it
+   
+HKEY_LOCAL_MACHINE\Software\Zient
+    WineRuntime    REG_SZ    11.0
+
+== the launcher opens a Windows program from its file
+   notepad.exe is planned as a Wine program
+== a game is planned through Proton, from the pins this package ships
+   runtime: proton
+   proton build: GE-Proton11-20
+   started by umu-run
+   its own prefix
+   
+Microsoft Windows 10.0.19045
+== a Windows program runs and says what it is
+   
+Microsoft Windows 10.0.19045
+smoke: every check passed
