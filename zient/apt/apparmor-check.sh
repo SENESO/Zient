@@ -71,23 +71,40 @@ DEBIAN_FRONTEND=noninteractive apt-get install -y -qq --no-install-recommends \
 DEBIAN_FRONTEND=noninteractive apt-get install -y -qq /deb/*.deb > /dev/null \
   || fail "the package did not install"
 
-say "1. the profile file"
-ls -l /etc/apparmor.d/bwrap-userns-restrict-umu || fail "no profile file after install"
-say "2. where it resolves"
+say "1. the profile file the package installs"
+ls -l /etc/apparmor.d/bwrap-userns-restrict-umu || fail "the package installs no profile at all"
+say "2. whether it resolves on this suite"
 target=$(readlink -f /etc/apparmor.d/bwrap-userns-restrict-umu)
-note "$target"
-[ -f "$target" ] || fail "the profile resolves to $target, which does not exist - a dangling link loads nothing"
+if [ -f "$target" ]; then
+  note "$target"
+  profile=$target
+else
+  # Not a failure on its own: Ubuntu moved this profile. In 24.04 it lived in
+  # extra-profiles; in 26.04 the apparmor package ships it directly in
+  # /etc/apparmor.d and apparmor.service loads it at boot. The package's link
+  # was written for the older layout, so on 26.04 it dangles and the suite's
+  # own profile is what does the work. What matters is whether the suite has
+  # one, and whether it allows the map.
+  note "$target does not exist on this suite: the package's link dangles here"
+  profile=""
+  for candidate in /etc/apparmor.d/bwrap-userns-restrict /etc/apparmor.d/unprivileged_userns; do
+    if [ -f "$candidate" ]; then profile=$candidate; break; fi
+  done
+  [ -n "$profile" ] || fail "the package's link dangles and this suite ships no profile that allows bwrap a namespace, so a user's first game fails at bwrap with ZIENT-WINE-4"
+  note "the suite's own profile is $profile"
+fi
 say "3. what it says"
-cat "$target"
-grep -q 'userns' "$target" || fail "the profile does not mention userns, so it cannot be what allows the namespace"
-name=$(basename "$target")
+cat "$profile"
+grep -q 'userns' "$profile" || fail "$profile does not mention userns, so it cannot be what allows the namespace"
+name=$(basename "$profile")
 note "profile name: $name"
+systemctl is-enabled apparmor 2>/dev/null | sed 's/^/   apparmor.service: /' || note "apparmor.service: not queryable here"
 say "4. does it parse and load"
 apparmor_parser -Q "$target" && note "parses"
 # A container does not get securityfs mounted for it, so the kernel side of
 # apparmor has to be brought up before a profile can be loaded into it.
 mountpoint -q /sys/kernel/security || mount -t securityfs none /sys/kernel/security 2>/dev/null || true
-if load_out=$(apparmor_parser -r "$target" 2>&1); then
+if load_out=$(apparmor_parser -r "$profile" 2>&1); then
   note "loaded"
 else
   printf '%s\n' "$load_out" | sed 's/^/   /'

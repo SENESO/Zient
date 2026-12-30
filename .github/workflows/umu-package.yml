@@ -34,6 +34,10 @@ on:
     branches: [main, wine]
     paths:
       - 'zient/windows/proton/**'
+      # The check that runs in this workflow lives in zient/apt/, and without
+      # this a fix to the check could not start the workflow that runs it -
+      # which is how 0fc9116 sat unexercised until a comment was pushed.
+      - 'zient/apt/**'
       - '.github/workflows/umu-package.yml'
   workflow_dispatch:
 
