@@ -115,6 +115,16 @@ if [ "$pe_skipped" -gt 0 ]; then
   echo "   warning: $pe_skipped Windows modules could not be stripped: no mingw strip on this machine"
 fi
 
+echo "== the clocks inside the Windows modules"
+# Two builds of one source still differed in 1597 modules at the same size and the
+# same mode - the linked ones and the ten .winmd files widl writes, which no linker
+# touches - so this is not one tool's flag to fix. A pass over the finished tree
+# covers every producer, needs no cooperation from any of them, and its correctness
+# is checkable in one line: after it, two builds of one source must produce equal
+# manifests. It runs after strip because strip is the last thing that rewrites the
+# modules, and before the tree is pinned to the epoch and packed.
+python3 "$here/zero-pe-clocks.py" "$pkg"
+
 echo "== dependencies"
 # Wine's own binaries are ELF and need their libraries declared. The PE side
 # (.dll and .exe under share/wine) is static and must not be passed here.

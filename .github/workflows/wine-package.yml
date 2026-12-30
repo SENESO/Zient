@@ -142,6 +142,13 @@ jobs:
         # find out.
         run: python3 zient/windows/launcher/test_zient_wine_run.py
 
+      - name: the clock pass does not touch a byte it should not
+        # The pass rewrites bytes inside every module the package ships, so a wrong
+        # offset would not fail a build - it would corrupt a DLL quietly and the
+        # smoke test would find it much later. Modules are built with known
+        # timestamps at known places and the pass is checked against them.
+        run: python3 zient/windows/wine/test_zero_pe_clocks.py
+
       - name: build
         run: |
           set -o pipefail
