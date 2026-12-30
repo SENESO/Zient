@@ -105,7 +105,7 @@ name=$(sed -n 's/^[[:space:]]*profile[[:space:]]\+\([^[:space:]]\+\).*/\1/p' "$p
 note "profile name: $name"
 systemctl is-enabled apparmor 2>/dev/null | sed 's/^/   apparmor.service: /' || note "apparmor.service: not queryable here"
 say "4. does it parse and load"
-apparmor_parser -Q "$profile" && note "parses"
+if apparmor_parser -Q "$profile"; then note "parses"; else fail "$profile does not parse, so it would never load"; fi
 # A container does not get securityfs mounted for it, so the kernel side of
 # apparmor has to be brought up before a profile can be loaded into it.
 mountpoint -q /sys/kernel/security || mount -t securityfs none /sys/kernel/security 2>/dev/null || true
@@ -179,7 +179,7 @@ fi
 [ -n "$target" ] && [ -f "$target" ] || fail "this machine has no $(readlink "$work/root/$profile_rel" 2>/dev/null || echo "$profile_rel"); install apparmor-profiles"
 note "profile: $target"
 cat "$target" | sed 's/^/   /'
-apparmor_parser -Q "$target" && note "parses"
+if apparmor_parser -Q "$target"; then note "parses"; else fail "$target does not parse"; fi
 apparmor_parser -r "$target" || fail "the profile could not be loaded on this machine"
 name=$(sed -n 's/^[[:space:]]*profile[[:space:]]\+\([^[:space:]]\+\).*/\1/p' "$target" | head -1)
 [ -n "$name" ] || name=$(basename "$target")
