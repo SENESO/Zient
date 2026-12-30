@@ -202,6 +202,12 @@ if [ -f "$tlb" ]; then
   # no further build, and the first differing offset plus its surroundings names
   # the structure in one pass instead of a block map. The block hashes stay: they
   # cost nothing and they say whether the spread is uniform.
+  # The first 512 bytes in hex, sixteen to a line with their offsets. The page
+  # hashes say page 0 moves and nothing else does, and the first sixteen bytes are
+  # the same in both runs, so whatever changes sits inside this block. Two runs'
+  # dumps diff to the byte and the field names itself, without another build.
+  echo "   first 512 bytes, sixteen to a line"
+  od -Ax -tx1 -v -N 512 -w16 "$tlb" | sed 's/^/     /'
   cp "$tlb" "$out/activeds.tlb"
   echo "   copied ${tlb#"$pkg"} into $(basename "$out")/activeds.tlb for the record"
 else
