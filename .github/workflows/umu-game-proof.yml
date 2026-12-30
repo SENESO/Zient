@@ -1,0 +1,78 @@
+# Prove the game path on a machine with no GPU.
+#
+# The application path is proven by the render proof: one Direct3D frame through
+# llvmpipe. The game path is different in every part that matters - umu-run as the
+# client, GE-Proton as the runtime, a prefix of the game's own - and none of it is
+# proven by a package being present. So this runs a real game: Chocolate Doom with
+# Freedoom's free content, started through zient-wine-run --proton, which is the
+# launcher's own switch for the game runtime.
+#
+# It runs on the runner rather than a paid machine for the same reason the render
+# proof does: Xvfb plus llvmpipe is enough to prove the path runs, and a frame is
+# a frame whether a GPU drew it or not. It is labelled software rendering and the
+# workflow says so; a game on real hardware is a different claim, for a later run.
+#
+# The first run downloads GE-Proton and the Steam runtime - about a gigabyte - so
+# the job is given an hour rather than the thirty minutes the render proof needs.
+name: umu-game-proof
+
+on:
+  push:
+    branches: [main, wine]
+    paths:
+      - 'zient/windows/proton/umu-game-proof.sh'
+      - '.github/workflows/umu-game-proof.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: umu-game-proof
+  cancel-in-progress: false
+
+jobs:
+  game:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: a Windows game through Proton, with no GPU
+        run: |
+          set -eu
+          exec > >(tee -a "$GITHUB_WORKSPACE/game.log") 2>&1
+          sudo -E bash zient/windows/proton/umu-game-proof.sh
+
+      - name: record the run
+        if: always()
+        run: |
+          set -eu
+          exec > >(tee -a "$GITHUB_WORKSPACE/ci.log") 2>&1
+          stage=$(mktemp -d)
+          cp "$GITHUB_WORKSPACE/game.log" "$stage"/ 2>/dev/null \
+            || echo "(no game.log: the run stopped before that step)" > "$stage/game.log"
+          # The frames travel with the log: a verdict line that says a frame was
+          # drawn is worth more beside the frame itself.
+          cp /tmp/umu-game/frame1.png /tmp/umu-game/frame2.png "$stage"/ 2>/dev/null || true
+          cp "$GITHUB_WORKSPACE/ci.log" "$stage"/ 2>/dev/null || true
+          bash "$GITHUB_WORKSPACE/zient/ci/record.sh" \
+            --branch ci-game \
+            --staging "$stage" \
+            --repo-url "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" \
+            --run-id "${{ github.run_id }}" \
+            --run-number "${{ github.run_number }}" \
+            --commit "${{ github.sha }}" \
+            --status "${{ job.status }}"
+          # One directory per run, so a later run cannot erase this one's frames.
+
+      - name: keep the frames
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: umu-game-frames
+          path: |
+            /tmp/umu-game/frame1.png
+            /tmp/umu-game/frame2.png
+            /tmp/umu-game/game.log
+          if-no-files-found: warn
