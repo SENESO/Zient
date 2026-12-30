@@ -645,62 +645,6 @@ jobs:
             # What the shadow field says, without printing a hash: EMPTY is the
             # fault this line exists to catch, locked means no login at all.
             sudo awk -F: '$1=="zient"{ if (length($2)==0) print "shadow field: EMPTY (no password - login would be automatic)"; else if ($2 ~ /^[!*]/) print "shadow field: locked"; else print "shadow field: set" }' /mnt/instroot/etc/shadow >> work/install-account.txt 2>&1 || true
-          # The greeter asks the account for two things it does not draw itself,
-          # and run 139's disk had neither: cosmic-greeter-daemon logged "failed
-          # to read wallpaper \"/var/cache/systemd/home/zient/login-background\"" and
-          # "failed to open icon \"/var/lib/AccountsService/icons/zient\"", and the
-          # screen fell back to a flat grey with the letters ZP. Both are made
-          # here from what the image already carries: the wallpaper it ships, and
-          # the mark, drawn from the same geometry zient/branding/zient-mark.svg
-          # defines (64x64, stroke 8, #D8A657) at eight times the size.
-          sudo install -Dm644 /mnt/instroot/usr/share/backgrounds/zient/zient.png \
-            /mnt/instroot/var/cache/systemd/home/zient/login-background
-          sudo mkdir -p /mnt/instroot/var/lib/AccountsService/icons
-          python3 - <<'ZE_MARK'
-          import math
-          from PIL import Image, ImageDraw
-          S, W = 8, 64 * 8
-          im = Image.new("RGBA", (W, W), (0, 0, 0, 0))
-          d = ImageDraw.Draw(im)
-          gold = (216, 166, 87, 255)
-          h = 4 * S
-          d.rectangle([14 * S, 16 * S - h, 50 * S, 16 * S + h], fill=gold)
-          d.rectangle([14 * S, 48 * S - h, 50 * S, 48 * S + h], fill=gold)
-          dx, dy = 14 * S - 50 * S, 48 * S - 16 * S
-          L = math.hypot(dx, dy)
-          px, py = -dy / L * h, dx / L * h
-          d.polygon([(50 * S + px, 16 * S + py), (14 * S + px, 48 * S + py),
-                     (14 * S - px, 48 * S - py), (50 * S - px, 16 * S - py)], fill=gold)
-          im.save("/mnt/instroot/var/lib/AccountsService/icons/zient", format="PNG")
-          print("   drew the mark:", im.size, "at /var/lib/AccountsService/icons/zient")
-          ZE_MARK
-          sudo chmod 644 /mnt/instroot/var/lib/AccountsService/icons/zient
-          sudo chmod 644 /mnt/instroot/var/cache/systemd/home/zient/login-background
-          # Read both back off the disk that will boot, so a file that was written
-          # is a file that is there and decodes.
-          if python3 - <<'ZE_READBACK'
-          import sys
-          from PIL import Image
-          bad = 0
-          for p in ("/mnt/instroot/var/cache/systemd/home/zient/login-background",
-                    "/mnt/instroot/var/lib/AccountsService/icons/zient"):
-              try:
-                  im = Image.open(p)
-                  im.load()
-                  print("   read back:", p.replace("/mnt/instroot", ""), im.format, im.size, im.mode)
-                  if im.format != "PNG" or min(im.size) < 32:
-                      bad += 1
-              except Exception as e:
-                  print("   MISSING or not an image:", p.replace("/mnt/instroot", ""), e)
-                  bad += 1
-          sys.exit(1 if bad else 0)
-          ZE_READBACK
-          then
-            echo "   the login background and the avatar are on the disk and decode"
-          else
-            echo "::error title=build::the greeter's background or avatar is not on the disk"
-            exit 1
-          fi
           fi
           # One boot, many questions: zient/ci/probe.sh runs inside the machine
           # and leaves a file per attempt, so the greeter's script, its
@@ -752,6 +696,67 @@ jobs:
             echo "   the start script records the greeter's exit status and environment"
           else
             echo "::error title=build::the start script lost its exit-status line"
+            exit 1
+          fi
+
+          # The greeter asks the account for two things it does not draw itself,
+          # and run 139's disk had neither: cosmic-greeter-daemon logged "failed
+          # to read wallpaper \"/var/cache/systemd/home/zient/login-background\"" and
+          # "failed to open icon \"/var/lib/AccountsService/icons/zient\"", and the
+          # screen fell back to a flat grey with the letters ZP. Both are made
+          # here from what the image already carries: the wallpaper it ships, and
+          # the mark, drawn from the same geometry zient/branding/zient-mark.svg
+          # defines (64x64, stroke 8, #D8A657) at eight times the size.
+          sudo install -Dm644 /mnt/instroot/usr/share/backgrounds/zient/zient.png \
+            /mnt/instroot/var/cache/systemd/home/zient/login-background
+          sudo mkdir -p /mnt/instroot/var/lib/AccountsService/icons
+          # Drawn into the runner's own scratch space and installed from there:
+          # run 146 had this python write straight into the chroot and it died on
+          # "PermissionError: [Errno 13] Permission denied", because the step
+          # runs as the runner user and only the sudo lines are root.
+          python3 - <<'ZE_MARK'
+          import math
+          from PIL import Image, ImageDraw
+          S, W = 8, 64 * 8
+          im = Image.new("RGBA", (W, W), (0, 0, 0, 0))
+          d = ImageDraw.Draw(im)
+          gold = (216, 166, 87, 255)
+          h = 4 * S
+          d.rectangle([14 * S, 16 * S - h, 50 * S, 16 * S + h], fill=gold)
+          d.rectangle([14 * S, 48 * S - h, 50 * S, 48 * S + h], fill=gold)
+          dx, dy = 14 * S - 50 * S, 48 * S - 16 * S
+          L = math.hypot(dx, dy)
+          px, py = -dy / L * h, dx / L * h
+          d.polygon([(50 * S + px, 16 * S + py), (14 * S + px, 48 * S + py),
+                     (14 * S - px, 48 * S - py), (50 * S - px, 16 * S - py)], fill=gold)
+          im.save("/tmp/zient-mark-icon.png", format="PNG")
+          print("   drew the mark:", im.size, "at /tmp/zient-mark-icon.png")
+          ZE_MARK
+          sudo install -Dm644 /tmp/zient-mark-icon.png /mnt/instroot/var/lib/AccountsService/icons/zient
+          sudo chmod 644 /mnt/instroot/var/cache/systemd/home/zient/login-background
+          # Read both back off the disk that will boot, so a file that was written
+          # is a file that is there and decodes.
+          if python3 - <<'ZE_READBACK'
+          import sys
+          from PIL import Image
+          bad = 0
+          for p in ("/mnt/instroot/var/cache/systemd/home/zient/login-background",
+                    "/mnt/instroot/var/lib/AccountsService/icons/zient"):
+              try:
+                  im = Image.open(p)
+                  im.load()
+                  print("   read back:", p.replace("/mnt/instroot", ""), im.format, im.size, im.mode)
+                  if im.format != "PNG" or min(im.size) < 32:
+                      bad += 1
+              except Exception as e:
+                  print("   MISSING or not an image:", p.replace("/mnt/instroot", ""), e)
+                  bad += 1
+          sys.exit(1 if bad else 0)
+          ZE_READBACK
+          then
+            echo "   the login background and the avatar are on the disk and decode"
+          else
+            echo "::error title=build::the greeter's background or avatar is not on the disk"
             exit 1
           fi
           echo "## /usr/bin/cosmic-greeter, as this disk will run it"
@@ -1217,6 +1222,33 @@ jobs:
             echo "- no ISO at build/pop-os_26.04_amd64.iso; the tail of build.log is in the artifact" | tee -a "$GITHUB_STEP_SUMMARY"
           fi
 
+      - name: the game on the image itself, when the commit asks for it
+        if: contains(github.event.head_commit.message, '[game-proof]')
+        run: |
+          # Gated on the commit message so a normal push stays the build it was:
+          # this boots the ISO in QEMU and runs a Windows game on the system the
+          # image ships, which is another thirty to sixty minutes. The marker in
+          # the message is the whole dispatch mechanism, so no token is needed to
+          # ask for it.
+          set -uo pipefail
+          iso=$(find build -name '*.iso' -type f -print -quit)
+          if [ -z "$iso" ]; then
+            echo "::error title=build::there is no ISO to run a game on"
+            exit 1
+          fi
+          echo "iso $iso"
+          export WORK="$GITHUB_WORKSPACE/work-game"
+          mkdir -p "$WORK"
+          set +e
+          sudo -E bash zient/vm/game-proof.sh "$iso" > game-in-image.log 2>&1
+          rc=$?
+          set -e
+          tail -100 game-in-image.log
+          if [ "$rc" -ne 0 ]; then
+            echo "::error title=build::the game did not run on the image - see game-in-image.log"
+          fi
+          exit "$rc"
+
       - name: publish what came out, where it can be read without a token
         if: always()
         run: |
@@ -1287,6 +1319,12 @@ jobs:
           # Which run and which commit published this, in the branch itself: three
           # runs were in flight at once today and the branch only shows the last.
           cp "$GITHUB_WORKSPACE/work/screen-verdict.txt" screen-verdict.txt 2>/dev/null || echo "no verdict file was written" > screen-verdict.txt
+          # The game proof's own words and its two frames, when the commit asked
+          # for it. Absent on a normal build, and that is not an error.
+          cp "$GITHUB_WORKSPACE/game-in-image.log" game-in-image.log 2>/dev/null || true
+          for f in frame1.png frame2.png game.log; do
+            cp "$GITHUB_WORKSPACE/work-game/share/$f" "game-$f" 2>/dev/null || true
+          done
           # What the disk's own account looks like, in the disk build's own words:
           # the passwd line and the shadow field (set, locked or EMPTY), without a
           # hash. Until now this went to a work file nobody published, so the one

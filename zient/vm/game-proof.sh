@@ -1,0 +1,148 @@
+#!/usr/bin/env bash
+# Prove a Windows game runs on the system the image ships, not in a container.
+#
+#   sudo zient/vm/game-proof.sh <path to our ISO>
+#
+# What this is for: the container proof shows the launcher, umu and Proton fit
+# together in a container we control. It is a rehearsal. This one boots the ISO
+# that was just built, in the same QEMU harness the build already uses, and runs
+# the game on that system's own kernel and root filesystem. A frame from here is
+# a frame on Zient.
+#
+# The guest has no desktop: the image boots to a greeter and nothing can log in
+# for it. So the medium's own kernel is booted with a serial console and
+# multi-user.target, the work happens over that console, and the frames come
+# back through a 9p share. Everything the test installs inside the guest - Xvfb,
+# ImageMagick, the game user - is scaffolding and the report says so; the
+# launcher, umu, the runtimes and the kernel are the image's own.
+set -euo pipefail
+
+iso=${1:?usage: game-proof.sh <path to our ISO>}
+[ -f "$iso" ] || { echo "umu-game-proof: no such ISO: $iso" >&2; exit 1; }
+iso=$(cd "$(dirname "$iso")" && pwd)/$(basename "$iso")
+
+here=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
+work=${WORK:-$PWD/work-game}
+share=$work/share
+mkdir -p "$share/game"
+
+say() { echo "== $*"; }
+note() { echo "   $*"; }
+fail() { echo "umu-game-proof: $*" >&2; exit 1; }
+
+say "the medium"
+note "$(basename "$iso"), $(stat -c%s "$iso") bytes"
+note "sha256 $(sha256sum "$iso" | cut -d' ' -f1)"
+
+say "what the medium carries"
+mkdir -p "$work/iso" "$work/root"
+mount -o loop,ro "$iso" "$work/iso" || fail "the ISO did not mount"
+squash=$(ls "$work/iso"/casper/filesystem.squashfs "$work/iso"/live/filesystem.squashfs 2>/dev/null | head -1)
+[ -n "$squash" ] || { umount "$work/iso"; fail "no filesystem.squashfs on the medium"; }
+mount -o loop,ro "$squash" "$work/root" || { umount "$work/iso"; fail "the squashfs did not mount"; }
+note "$(head -1 "$work/root/etc/os-release" 2>/dev/null || echo '(no os-release)')"
+for package in zient-wine zient-wine-runtimes python3-umu-launcher; do
+  # The image's own package list, read from the image rather than assumed.
+  version=$(grep -A1 "^Package: $package$" "$work/root/var/lib/dpkg/status" 2>/dev/null | awk '/^Version:/{print $2; exit}')
+  note "$package: ${version:-not installed}"
+done
+kernel=""; initrd=""
+for folder in casper live; do
+  if [ -d "$work/iso/$folder" ]; then
+    kernel=$(ls "$work/iso/$folder"/vmlinuz* 2>/dev/null | head -1)
+    initrd=$(ls "$work/iso/$folder"/initrd* 2>/dev/null | head -1)
+  fi
+  [ -n "$kernel" ] && [ -n "$initrd" ] && break
+done
+umount "$work/root" || true
+umount "$work/iso" || true
+[ -n "$kernel" ] && [ -n "$initrd" ] || fail "the medium carries no kernel and initrd to boot"
+note "kernel $(basename "$kernel"), initrd $(basename "$initrd")"
+
+say "the game, and its free content"
+# The same two files the container proof uses, pinned to the same digests, so a
+# frame here and a frame there are the same game.
+if [ ! -f "$share/game/chocolate-doom.exe" ]; then
+  curl -fsSL -o "$work/doom.zip" \
+    https://github.com/chocolate-doom/chocolate-doom/releases/download/chocolate-doom-3.0.1/chocolate-doom-3.0.1-win32.zip
+  unzip -q -o "$work/doom.zip" -d "$work/doom"
+  found=$(find "$work/doom" -name 'chocolate-doom.exe' -print -quit)
+  [ -n "$found" ] || fail "the Chocolate Doom archive has no chocolate-doom.exe"
+  cp "$found" "$share/game/chocolate-doom.exe"
+fi
+if [ ! -f "$share/game/freedoom1.wad" ]; then
+  curl -fsSL -o "$work/freedoom.zip" \
+    https://github.com/freedoom/freedoom/releases/download/v0.13.0/freedoom-0.13.0.zip
+  unzip -q -o "$work/freedoom.zip" -d "$work/freedoom"
+  found=$(find "$work/freedoom" -name 'freedoom1.wad' -print -quit)
+  [ -n "$found" ] || fail "the Freedoom archive has no freedoom1.wad"
+  cp "$found" "$share/game/freedoom1.wad"
+fi
+exe_sum=$(sha256sum "$share/game/chocolate-doom.exe" | cut -d' ' -f1)
+wad_sum=$(sha256sum "$share/game/freedoom1.wad" | cut -d' ' -f1)
+[ "$exe_sum" = "08c06b45d3d3cc6b28130e3397eee18a01eed2f4ef8896964a79efdc27a8761f" ] \
+  || fail "chocolate-doom.exe is not the pinned file"
+[ "$wad_sum" = "7323bcc168c5a45ff10749b339960e98314740a734c30d4b9f3337001f9e703d" ] \
+  || fail "freedoom1.wad is not the pinned file"
+note "chocolate-doom.exe $exe_sum"
+note "freedoom1.wad $wad_sum"
+
+cp "$here/game-in-guest.sh" "$share/game-in-guest.sh"
+chmod 755 "$share/game-in-guest.sh"
+
+say "boot the medium's own kernel with a console, and nothing to log in to"
+rm -f "$work/serial.sock" "$work/serial.log" "$share/frame1.png" "$share/frame2.png" "$share/game.log"
+qemu_cmd="qemu-system-x86_64 -machine q35 -accel tcg -cpu max -smp 2 -m 4096 \
+  -display none -device qemu-xhci,id=xhci -device usb-tablet,bus=xhci.0 -vga std \
+  -kernel $kernel -initrd $initrd \
+  -append \"boot=casper console=ttyS0,115200 systemd.unit=multi-user.target systemd.debug_shell=ttyS0\" \
+  -drive file=$iso,media=cdrom,if=none,id=cd0 -device ide-cd,drive=cd0,bus=ide.0 \
+  -fsdev local,id=zient,path=$share,security_model=none \
+  -device virtio-9p-pci,fsdev=zient,mount_tag=zient \
+  -nic user,model=virtio-net-pci \
+  -serial unix:$work/serial.sock,server=on,wait=off -pidfile $work/qemu.pid"
+printf '%s\n' "$qemu_cmd" | tr -s ' ' > "$work/qemu-line.txt"
+cat "$work/qemu-line.txt"
+sh -c "$qemu_cmd" > "$work/qemu.log" 2>&1 &
+sleep 3
+if [ ! -s "$work/qemu.pid" ] || ! kill -0 "$(cat "$work/qemu.pid")" 2>/dev/null; then
+  cat "$work/qemu.log"
+  fail "qemu exited before the guest started"
+fi
+note "qemu pid $(cat "$work/qemu.pid")"
+
+say "drive the console"
+rc=0
+python3 "$here/console.py" \
+  --socket "$work/serial.sock" \
+  --log "$work/serial.log" \
+  --share-tag zient \
+  --script game-in-guest.sh \
+  --boot-timeout 1800 \
+  --run-timeout 2700 || rc=$?
+
+kill "$(cat "$work/qemu.pid")" 2>/dev/null || true
+sleep 3
+
+say "what came back"
+for frame in frame1.png frame2.png; do
+  if [ -s "$share/$frame" ]; then
+    note "$frame: $(stat -c%s "$share/$frame") bytes, $(file -b "$share/$frame" 2>/dev/null || echo 'type unknown')"
+  else
+    note "$frame: absent"
+  fi
+done
+if [ -s "$share/game.log" ]; then
+  echo "   -- the guest's own log, last 60 lines"
+  tail -60 "$share/game.log" | sed 's/^/   | /'
+fi
+
+say "verdict"
+if [ "$rc" -ne 0 ]; then
+  fail "the guest script exited $rc; the reason is in serial.log and game.log above"
+fi
+[ -s "$share/frame1.png" ] && [ -s "$share/frame2.png" ] \
+  || fail "the guest reported success but one of the two frames is missing, so this proves nothing"
+note "a Windows game drew a frame through Proton on the image's own system, with no GPU"
+note "the scaffolding, installed at test time and named as scaffolding: Xvfb, ImageMagick, the game user"
+echo "umu-game-proof: a game ran on the image"
