@@ -40,10 +40,11 @@ $(BUILD)/chroot: $(BUILD)/debootstrap
 	# has to be there. Run 157 built and shipped Pop's kernel anyway, because this
 	# copy was missing and the guard in chroot.sh skipped the provider instead of
 	# failing - the image booted vmlinuz-7.3.9-76070309-generic while the change
-	# looked applied.
-	sudo rm -rf "$@.partial/iso/zient"
-	sudo mkdir -p "$@.partial/iso/zient/kernel"
-	sudo cp -a "zient/kernel/zient-kernel-hwe" "$@.partial/iso/zient/kernel/"
+	# looked applied. Runs 160 and 161 then stopped at "cannot open
+	# /iso/zient/kernel/require-provider.sh": this rule copied the package directory
+	# alone, so the guard chroot.sh calls was never staged. The staging is a script
+	# now, and it checks what it staged before the chroot is entered.
+	sudo sh "zient/ci/stage-kernel.sh" "$@.partial/iso"
 
 	# Mount chroot
 	"scripts/mount.sh" "$@.partial"

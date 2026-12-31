@@ -1277,6 +1277,10 @@ jobs:
           set -uo pipefail
           iso=$(find build -name '*.iso' -type f -print -quit)
           if [ -z "$iso" ]; then
+            # Run 161 asked for the proof and failed here, and the published record
+            # said nothing about why: the log is only written once the proof starts.
+            # A red proof keeps the reason it went red.
+            echo "the proof did not start: no ISO was built, so there was nothing to run the game on" > game-in-image.log
             echo "::error title=build::there is no ISO to run a game on"
             exit 1
           fi

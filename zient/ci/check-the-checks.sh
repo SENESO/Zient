@@ -124,6 +124,26 @@ else
 fi
 expect "the failure names what went wrong" "$(cat "$work/guard.err")" 'ships the wrong kernel' present
 
+# --- the staging that puts the provider in front of the chroot: runs 160 and 161
+# --- stopped at "cannot open /iso/zient/kernel/require-provider.sh" because the
+# --- rule staged the package directory and not the guard beside it
+printf 'stage-kernel.sh\n'
+mkdir -p "$work/iso"
+if sh "$here/stage-kernel.sh" "$work/iso" >"$work/stage.out" 2>&1; then ok "the whole provider source is staged"; else no "the whole provider source is staged"; fi
+missing=0
+for p in $(grep -o '/iso/zient[^ "]*' "$here/../../scripts/chroot.sh" 2>/dev/null | sort -u); do
+  if [ ! -e "$work/iso/${p#/iso/}" ]; then no "the staging carries $p, which chroot.sh uses"; missing=1; fi
+done
+[ "$missing" -eq 0 ] && ok "every /iso/zient path chroot.sh uses is staged"
+rm -rf "$work/srcless"; cp -a "$here/../kernel" "$work/srcless"; rm -f "$work/srcless/require-provider.sh"
+mkdir -p "$work/iso2"
+if sh "$here/stage-kernel.sh" "$work/iso2" "$work/srcless" 2>"$work/stage.err"; then
+  no "a source without the guard fails the staging"
+else
+  ok "a source without the guard fails the staging"
+fi
+expect "the staging failure names the guard" "$(cat "$work/stage.err")" 'require-provider.sh' present
+
 # --- the greeter-log copy: every sibling on the disk must arrive, including the
 # --- one the probe makes before truncating
 printf 'greeter log copy\n'
