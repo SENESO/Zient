@@ -1,0 +1,7 @@
+++ find build -name '*.iso' -type f -print -quit
+++ true
++ iso=
++ '[' -z '' ']'
++ echo 'no ISO was built, so there is nothing to install'
+no ISO was built, so there is nothing to install
++ exit 0

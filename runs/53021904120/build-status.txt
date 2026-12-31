@@ -1,0 +1,27 @@
+make exited 2
+## the ISO it left
+ls: cannot access 'build/pop-os/26.04/amd64/*.iso': No such file or directory
+## error lines in build.log
+106:make: *** [mk/chroot.mk:58: build/pop-os/26.04/amd64/chroot] Error 2
+## what the identity hook said it did
+## the last 20 lines of build.log
++ dpkg --add-architecture i386
++ '[' -n '' ']'
++ '[' 0 -gt 0 ']'
++ '[' -n '' ']'
++ '[' -n 1 ']'
++ apt-get update -y
+Hit:1 http://apt.pop-os.org/ubuntu resolute InRelease
+Get:2 http://apt.pop-os.org/ubuntu resolute/main i386 Packages [1069 kB]
+Get:3 http://apt.pop-os.org/ubuntu resolute/main Translation-en [524 kB]
+Fetched 1593 kB in 0s (9527 kB/s)
+Reading package lists...
++ '[' -n 1 ']'
++ apt-get upgrade -y --allow-downgrades
+Reading package lists...
+Building dependency tree...
+Calculating upgrade...
+0 upgraded, 0 newly installed, 0 to remove and 0 not upgraded.
++ sh /iso/zient/kernel/require-provider.sh /iso/zient/kernel/zient-kernel-hwe
+sh: 0: cannot open /iso/zient/kernel/require-provider.sh: No such file
+make: *** [mk/chroot.mk:58: build/pop-os/26.04/amd64/chroot] Error 2
