@@ -1510,6 +1510,21 @@ jobs:
             done
             sudo cp /mnt/installed/tmp/zient-greeter.log work/installed-greeter.log 2>/dev/null || true
             sudo cp /mnt/installed/var/log/zient-greeter.log work/installed-greeter-varlog.log 2>/dev/null || true
+            # Run 154 could not show the line that proves the fallback fired: the
+            # probe truncates this log when it restarts greetd, and the truncation
+            # took the minutes around the crash with it. The probe now keeps a
+            # copy before truncating, and every sibling of the log is taken off
+            # the disk here, so the boot's own account survives whatever rotates
+            # or truncates it.
+            for sibling in /mnt/installed/var/log/zient-greeter.before-probe.log \
+                           /mnt/installed/var/log/zient-greeter.log.1 \
+                           /mnt/installed/var/log/zient-greeter.log.1.gz; do
+              [ -e "$sibling" ] || continue
+              sudo cp "$sibling" "work/installed-greeter-$(basename "$sibling")" 2>/dev/null || true
+            done
+            fallback_trigger='this boot now uses GALLIUM_DRIVER=softpipe'
+            where=$(grep -l "$fallback_trigger" work/installed-greeter*.log 2>/dev/null | tr '\n' ' ')
+            echo "the fallback's trigger line is in: ${where:-nowhere among the greeter logs copied off this disk}" >> work/installed-status.txt
             if [ -s work/installed-greeter.log ] || [ -s work/installed-greeter-varlog.log ]; then
               echo "-- the greeter's own last words, off the disk --" >> work/installed-status.txt
               tail -40 work/installed-greeter.log work/installed-greeter-varlog.log >> work/installed-status.txt 2>/dev/null
@@ -1965,6 +1980,8 @@ jobs:
           # write into it, so it is the one file that says what the UI did after it
           # connected. Both paths the disk can carry are published.
           cp "$GITHUB_WORKSPACE/work/installed-greeter-varlog.log" installed/ 2>/dev/null || true
+          cp "$GITHUB_WORKSPACE/work/installed-greeter-before-probe.log" installed/ 2>/dev/null || true
+          cp "$GITHUB_WORKSPACE/work/installed-greeter-log.1" installed/ 2>/dev/null || true
           cp "$GITHUB_WORKSPACE/work/installed-journal.txt" installed/ 2>/dev/null || true
           cp "$GITHUB_WORKSPACE/work/installed-journal-full.txt" installed/ 2>/dev/null || true
           cp "$GITHUB_WORKSPACE/work/display-compare.txt" installed/ 2>/dev/null || true

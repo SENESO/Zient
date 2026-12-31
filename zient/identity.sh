@@ -369,7 +369,19 @@ say "zient-watch: systemd-tmpfiles-setup: $(systemctl show -p ActiveState -p Res
     # run produced a greeter after t+660s, that greeter is ours, not the boot's.
     if [ "$i" -eq 660 ] && [ -n "${greetd_cmd:-}" ] && [ "${greetd_manual_done:-}" != "1" ]; then
       greetd_manual_done=1
-      greetd_out=$(timeout 20 sh -c "$greetd_cmd" 2>&1); greetd_rc=$?
+      # Run 154's rc=101 was this line, not the greeter: the command ran from the
+      # watcher with no HOME and no XDG_RUNTIME_DIR, and cosmic-greeter panics on
+      # a missing runtime dir ("RuntimeDirNotSet", src/lib.rs:313). It also wrote
+      # a start and an exit into the greeter's log that looked like greetd's. So
+      # the hand-run now carries the greeter user's environment and brackets
+      # itself in the log, so a tally can leave it out.
+      greeter_home=$(getent passwd cosmic-greeter | cut -d: -f6)
+      greeter_uid=$(id -u cosmic-greeter 2>/dev/null || echo 984)
+      printf -- '--- zient-watch: hand-run of the greeter command begins (not a greetd start)\n' >> /var/log/zient-greeter.log 2>/dev/null || true
+      greetd_out=$(timeout 20 env HOME="${greeter_home:-/var/lib/cosmic-greeter}" \
+        XDG_RUNTIME_DIR="/run/user/$greeter_uid" sh -c "$greetd_cmd" 2>&1); greetd_rc=$?
+      printf -- '--- zient-watch: hand-run of the greeter command ended rc=%s (not a greetd start)\n' \
+        "$greetd_rc" >> /var/log/zient-greeter.log 2>/dev/null || true
       printf 'zient-watch: AFTER THE FRAMES, greetd command run by hand: rc=%s %s\n' \
         "$greetd_rc" "$(printf '%s' "$greetd_out" | tr '\n' '|' | cut -c1-1200)" >> "$port"
     fi

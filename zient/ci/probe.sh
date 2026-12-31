@@ -66,6 +66,12 @@ run_attempt 03-hand-minimal \
 {
   echo "== attempt 04-restart-greetd =="
   date -u
+  # Run 154 lost the decisive line of its boot here: this truncation wiped the
+  # five minutes in which the greeter had segfaulted and the start script had
+  # fallen back to softpipe, so the boot could only be reconstructed from the
+  # marker file and the kernel's one segfault. Keep what is about to be
+  # truncated - the boot step copies this file off the disk too.
+  cp /var/log/zient-greeter.log /var/log/zient-greeter.before-probe.log 2>/dev/null || true
   : > /var/log/zient-greeter.log
   systemctl restart cosmic-greeter.service
   sleep 25
