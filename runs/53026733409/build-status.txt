@@ -1,0 +1,27 @@
+make exited 2
+## the ISO it left
+ls: cannot access 'build/pop-os/26.04/amd64/*.iso': No such file or directory
+## error lines in build.log
+84:make: *** [mk/chroot.mk:212: build/pop-os/26.04/amd64/live] Error 2
+## what the identity hook said it did
+## the last 20 lines of build.log
++ ln -sf /etc/machine-id /var/lib/dbus/machine-id
++ '[' '!' -f /run/systemd/resolve/stub-resolv.conf ']'
++ mkdir -p /run/systemd/resolve
++ echo 'nameserver 1.1.1.1'
++ ln -sf ../run/systemd/resolve/stub-resolv.conf /etc/resolv.conf
+++ dpkg --print-architecture
++ '[' amd64 == amd64 ']'
++ dpkg --add-architecture i386
++ '[' -n /iso/apt-cdrom.gpg ']'
++ echo 'Adding APT key: /iso/apt-cdrom.gpg'
+Adding APT key: /iso/apt-cdrom.gpg
++ cp -v /iso/apt-cdrom.gpg /etc/apt/trusted.gpg.d/
+'/iso/apt-cdrom.gpg' -> '/etc/apt/trusted.gpg.d/apt-cdrom.gpg'
++ '[' 0 -gt 0 ']'
++ '[' -n '' ']'
++ '[' -n '' ']'
++ '[' -n '' ']'
++ sh /iso/zient/kernel/require-provider.sh /iso/zient/kernel/zient-kernel-hwe
+sh: 0: cannot open /iso/zient/kernel/require-provider.sh: No such file
+make: *** [mk/chroot.mk:212: build/pop-os/26.04/amd64/live] Error 2

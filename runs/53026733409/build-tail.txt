@@ -1,0 +1,84 @@
+# Unmount chroot if mounted
+scripts/unmount.sh "build/pop-os/26.04/amd64/live.partial"
++ '[' -z build/pop-os/26.04/amd64/live.partial ']'
+++ realpath build/pop-os/26.04/amd64/live.partial
++ CHROOT=/home/runner/work/Zient/Zient/build/pop-os/26.04/amd64/live.partial
++ '[' -d /home/runner/work/Zient/Zient/build/pop-os/26.04/amd64/live.partial ']'
+++ mount
+++ grep /home/runner/work/Zient/Zient/build/pop-os/26.04/amd64/live.partial
++ '[' -n 'devtmpfs on /home/runner/work/Zient/Zient/build/pop-os/26.04/amd64/live.partial/dev type devtmpfs (rw,nosuid,noexec,relatime,size=7429220k,nr_inodes=1857305,mode=755,inode64)
+run on /home/runner/work/Zient/Zient/build/pop-os/26.04/amd64/live.partial/run type tmpfs (rw,nosuid,nodev,relatime,mode=755,inode64)
+proc on /home/runner/work/Zient/Zient/build/pop-os/26.04/amd64/live.partial/proc type proc (rw,nosuid,nodev,noexec,relatime)
+sys on /home/runner/work/Zient/Zient/build/pop-os/26.04/amd64/live.partial/sys type sysfs (ro,nosuid,nodev,noexec,relatime)' ']'
++ sudo umount /home/runner/work/Zient/Zient/build/pop-os/26.04/amd64/live.partial/dev
++ sudo umount /home/runner/work/Zient/Zient/build/pop-os/26.04/amd64/live.partial/run
++ sudo umount /home/runner/work/Zient/Zient/build/pop-os/26.04/amd64/live.partial/proc
++ sudo umount /home/runner/work/Zient/Zient/build/pop-os/26.04/amd64/live.partial/sys
+++ mount
+++ grep /home/runner/work/Zient/Zient/build/pop-os/26.04/amd64/live.partial
++ '[' -n '' ']'
+# Remove old chroot
+sudo rm -rf "build/pop-os/26.04/amd64/live" "build/pop-os/26.04/amd64/live.partial"
+# Copy chroot
+sudo cp -a "build/pop-os/26.04/amd64/chroot" "build/pop-os/26.04/amd64/live.partial"
+# Make temp directory for modifications
+sudo rm -rf "build/pop-os/26.04/amd64/live.partial/iso"
+sudo mkdir -p "build/pop-os/26.04/amd64/live.partial/iso"
+# Copy chroot script
+sudo cp "scripts/chroot.sh" "build/pop-os/26.04/amd64/live.partial/iso/chroot.sh"
+# Copy console-setup script
+sudo cp "scripts/console-setup.sh" "build/pop-os/26.04/amd64/live.partial/iso/console-setup.sh"
+# Mount chroot
+"scripts/mount.sh" "build/pop-os/26.04/amd64/live.partial"
++ '[' -z build/pop-os/26.04/amd64/live.partial ']'
+++ realpath build/pop-os/26.04/amd64/live.partial
++ CHROOT=/home/runner/work/Zient/Zient/build/pop-os/26.04/amd64/live.partial
++ '[' -d /home/runner/work/Zient/Zient/build/pop-os/26.04/amd64/live.partial ']'
++ sudo mount --bind /dev /home/runner/work/Zient/Zient/build/pop-os/26.04/amd64/live.partial/dev
++ sudo mount -t tmpfs run /home/runner/work/Zient/Zient/build/pop-os/26.04/amd64/live.partial/run -o mode=0755,nosuid,nodev
++ sudo mount -t proc proc /home/runner/work/Zient/Zient/build/pop-os/26.04/amd64/live.partial/proc -o nosuid,nodev,noexec
++ sudo mount -t sysfs sys /home/runner/work/Zient/Zient/build/pop-os/26.04/amd64/live.partial/sys -o nosuid,nodev,noexec,ro
+# Copy GPG public key for APT CDROM
+gpg --batch --yes --export "root" | sudo tee "build/pop-os/26.04/amd64/live.partial/iso/apt-cdrom.gpg" > /dev/null
+# Copy system76-power default modprobe.d configuration
+sudo cp "data/system76-power.conf" "build/pop-os/26.04/amd64/live.partial/etc/modprobe.d/system76-power.conf"
+# Copy ubuntu-drivers-common default prime-discrete configuration
+sudo cp "data/prime-discrete" "build/pop-os/26.04/amd64/live.partial/etc/prime-discrete"
+# Run chroot script
+sudo env -i PATH=/usr/sbin:/usr/bin:/sbin:/bin chroot "build/pop-os/26.04/amd64/live.partial" /bin/bash -e -c \
+	"KEY=\"/iso/apt-cdrom.gpg\" \
+	STAGING_BRANCHES=\"\" \
+	INSTALL=\"dmsetup dracut distinst expect gparted pop-installer pop-installer-dracut\" \
+	PURGE=\"fcitx5-pinyin-gui gdm3 gnome-online-accounts gnome-shell ibus-mozc imagemagick-7.q16 irqbalance mozc-utils-gui pop-installer-session snapd ubuntu-advantage-tools ubuntu-minimal ubuntu-session ubuntu-wallpapers unattended-upgrades xul-ext-ubufox yaru-theme-gnome-shell\" \
+	AUTOREMOVE=1 \
+	CLEAN=1 \
+	/iso/chroot.sh"
++ export DEBIAN_FRONTEND=noninteractive
++ DEBIAN_FRONTEND=noninteractive
++ export HOME=/root
++ HOME=/root
++ export LC_ALL=C
++ LC_ALL=C
+++ which dbus-uuidgen
++ '[' -n /usr/bin/dbus-uuidgen ']'
++ dbus-uuidgen
++ ln -sf /etc/machine-id /var/lib/dbus/machine-id
++ '[' '!' -f /run/systemd/resolve/stub-resolv.conf ']'
++ mkdir -p /run/systemd/resolve
++ echo 'nameserver 1.1.1.1'
++ ln -sf ../run/systemd/resolve/stub-resolv.conf /etc/resolv.conf
+++ dpkg --print-architecture
++ '[' amd64 == amd64 ']'
++ dpkg --add-architecture i386
++ '[' -n /iso/apt-cdrom.gpg ']'
++ echo 'Adding APT key: /iso/apt-cdrom.gpg'
+Adding APT key: /iso/apt-cdrom.gpg
++ cp -v /iso/apt-cdrom.gpg /etc/apt/trusted.gpg.d/
+'/iso/apt-cdrom.gpg' -> '/etc/apt/trusted.gpg.d/apt-cdrom.gpg'
++ '[' 0 -gt 0 ']'
++ '[' -n '' ']'
++ '[' -n '' ']'
++ '[' -n '' ']'
++ sh /iso/zient/kernel/require-provider.sh /iso/zient/kernel/zient-kernel-hwe
+sh: 0: cannot open /iso/zient/kernel/require-provider.sh: No such file
+make: *** [mk/chroot.mk:212: build/pop-os/26.04/amd64/live] Error 2
