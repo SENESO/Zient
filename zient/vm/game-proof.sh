@@ -48,16 +48,27 @@ done
 if [ -z "$squash" ]; then umount "$work/iso" || true; fail "no filesystem.squashfs on the medium"; fi
 mount -o loop,ro "$squash" "$work/root" || { umount "$work/iso"; fail "the squashfs did not mount"; }
 note "$(head -1 "$work/root/etc/os-release" 2>/dev/null || echo '(no os-release)')"
+# Run 163 printed "zient-wine: not installed" over an image whose own apt-proof.txt
+# shows zient-wine 11.0-zient6 installed. The reader was right; it never ran. The
+# file was not executable in git, the call swallowed the error with 2>/dev/null,
+# and "not installed" covered for a check that did not happen. Three things here
+# now: the reader runs through sh whatever its mode, a status file that is not
+# there fails the proof, and a reader that does not run fails the proof. Only the
+# reader itself may say a package is not installed.
+status_file=$work/root/var/lib/dpkg/status
+if [ ! -f "$status_file" ]; then
+  umount "$work/root" || true
+  umount "$work/iso" || true
+  fail "the image carries no /var/lib/dpkg/status, so its packages cannot be read at all"
+fi
+note "the image's own dpkg status lists $(grep -c '^Package:' "$status_file" || echo 0) packages"
 for package in zient-wine zient-wine-runtimes python3-umu-launcher; do
-  # The image's own package list, read from the image rather than assumed.
-  # grep exits 1 when the package is absent, and under pipefail that is the
-  # pipeline's status, so an image without the package would kill the run
-  # instead of reporting it as missing.
-  # The version reader lives in zient/ci/dpkg-version.sh so that
-  # zient/ci/check-the-checks.sh can run it against an installed package and an
-  # absent one; the inline version of this said "not installed" on every image.
-  version=$("$here/../ci/dpkg-version.sh" "$work/root/var/lib/dpkg/status" "$package" 2>/dev/null || echo "not installed")
-  note "$package: ${version:-not installed}"
+  if ! version=$(sh "$here/../ci/dpkg-version.sh" "$status_file" "$package"); then
+    umount "$work/root" || true
+    umount "$work/iso" || true
+    fail "the version reader did not run for $package; this is not the same as the package being absent"
+  fi
+  note "$package: $version"
 done
 kernel=""; initrd=""
 for folder in casper live; do
@@ -101,6 +112,31 @@ cp "$initrd" "$work/initrd" || {
 kernel=$work/vmlinuz
 initrd=$work/initrd
 note "booting the copies: $kernel ($(stat -c%s "$kernel") bytes), $initrd ($(stat -c%s "$initrd") bytes)"
+# The command line comes from the medium's own boot config, not from this
+# script's memory of the base. Run 163 booted with a hardcoded "boot=casper",
+# which is what config/pop-os/22.04.mk and 24.04.mk carry; the 26.04 tree boots
+# with dracut's live module, so the guest's initrd went looking for a root that
+# was not there, fell into the dracut emergency shell, and never reached a
+# prompt. The medium already knows how it boots. Read it there.
+boot_cfg=""
+while IFS= read -r candidate; do
+  [ -n "$candidate" ] || continue
+  if grep -q '^[[:space:]]*linux[[:space:]]' "$candidate" 2>/dev/null; then boot_cfg=$candidate; break; fi
+done <<BOOTCFG
+$(find "$work/iso" -type f \( -name grub.cfg -o -name loopback.cfg \) 2>/dev/null || true)
+BOOTCFG
+if [ -z "$boot_cfg" ]; then
+  umount "$work/root" || true
+  umount "$work/iso" || true
+  fail "the medium carries no boot config with a kernel line, so its own command line cannot be read"
+fi
+if ! append=$(sh "$here/live-cmdline.sh" "$boot_cfg"); then
+  umount "$work/root" || true
+  umount "$work/iso" || true
+  fail "the medium's command line could not be read from $boot_cfg"
+fi
+note "boot config $boot_cfg"
+note "command line $append"
 umount "$work/root" || true
 umount "$work/iso" || true
 
@@ -140,7 +176,7 @@ rm -f "$work/serial.sock" "$work/serial.log" "$share/frame1.png" "$share/frame2.
 qemu_cmd="qemu-system-x86_64 -machine q35 -accel tcg -cpu max -smp 2 -m 4096 \
   -display none -device qemu-xhci,id=xhci -device usb-tablet,bus=xhci.0 -vga std \
   -kernel $kernel -initrd $initrd \
-  -append \"boot=casper console=ttyS0,115200 systemd.unit=multi-user.target systemd.debug_shell=ttyS0\" \
+  -append \"$append\" \
   -drive file=$iso,media=cdrom,if=none,id=cd0 -device ide-cd,drive=cd0,bus=ide.0 \
   -fsdev local,id=zient,path=$share,security_model=none \
   -device virtio-9p-pci,fsdev=zient,mount_tag=zient \

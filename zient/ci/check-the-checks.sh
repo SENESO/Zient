@@ -164,6 +164,33 @@ left=$(rules_missing "$work/mk-bad.mk")
 [ -n "$left" ] && ok "a rule without the staging is named" || no "a rule without the staging is named"
 expect "the named rule is the one that copies chroot.sh" "$left" 'live' present
 
+# --- the guest's command line comes from the medium, not from this script's
+# --- memory of the base: run 163 booted a dracut live image with a hardcoded
+# --- casper line, the initrd could not find a root, and the guest never reached
+# --- a prompt
+printf 'live-cmdline.sh\n'
+cat > "$work/grub-2604.cfg" <<'CFG'
+menuentry 'Zient' {
+	linux /casper/vmlinuz.efi root=live:CDLABEL=Zient_26\.04_amd64 rd.live.image rd.live.dir=casper rd.live.squashimg=filesystem.squashfs hostname=zient username=zient noprompt quiet splash $extra_kernel_parameters ---
+	initrd /casper/initrd.gz
+}
+CFG
+got=$(sh "$here/../vm/live-cmdline.sh" "$work/grub-2604.cfg")
+expect "the 26.04 line keeps the live root"       "$got" 'root=live:CDLABEL=' present
+expect "the grub escape is gone from the label"   "$got" '\\' absent
+expect "quiet is dropped so the console carries it" "$got" 'quiet' absent
+expect "the grub placeholder is dropped"          "$got" 'extra_kernel_parameters' absent
+expect "the serial console is added"              "$got" 'console=ttyS0,115200' present
+printf '\tlinux /casper/vmlinuz boot=casper live-media-path=/casper\n' > "$work/grub-old.cfg"
+got=$(sh "$here/../vm/live-cmdline.sh" "$work/grub-old.cfg")
+expect "a 22.04 style line is passed through as the medium wrote it" "$got" 'boot=casper' present
+: > "$work/grub-empty.cfg"
+if sh "$here/../vm/live-cmdline.sh" "$work/grub-empty.cfg" >/dev/null 2>&1; then
+  no "a config with no kernel line fails"
+else
+  ok "a config with no kernel line fails"
+fi
+
 # --- the greeter-log copy: every sibling on the disk must arrive, including the
 # --- one the probe makes before truncating
 printf 'greeter log copy\n'
