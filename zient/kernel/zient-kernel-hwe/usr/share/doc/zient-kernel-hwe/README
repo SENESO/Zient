@@ -1,0 +1,10 @@
+Zient ships Canonical's signed HWE kernel for 26.04 (linux-generic-hwe-26.04),
+byte for byte, so the image boots on the shim's key with no MOK enrolment.
+
+This package exists for one reason: Pop's pop-server depends on
+"linux-system76 | linux-raspi", and without a package providing that name apt
+would install Pop's own unsigned mainline kernel alongside the signed one.
+
+Decision recorded 2026-12-23 (Eslam): take Canonical's signed kernel
+unmodified, keep everything else Pop's, rebuild third-party modules against
+the Ubuntu ABI. Reopened only if a module will not build.

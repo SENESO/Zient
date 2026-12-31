@@ -88,6 +88,22 @@ then
     apt-get upgrade -y --allow-downgrades
 fi
 
+# Zient: the kernel. The recorded decision of 2026-12-23 is to take Canonical's
+# signed HWE kernel unmodified, keep everything else Pop's, and rebuild third
+# party modules against the Ubuntu ABI. It cannot simply replace Pop's package:
+# pop-server depends on "linux-system76 | linux-raspi", so without a provider
+# apt installs Pop's own unsigned mainline kernel alongside the signed one. The
+# provider is built from zient/kernel/zient-kernel-hwe, installed first, and
+# carries that name so the dependency resolves to it.
+if [ -d /iso/zient/kernel/zient-kernel-hwe ]
+then
+    rm -rf /tmp/zient-kernel-hwe /tmp/zient-kernel-hwe.deb
+    cp -a /iso/zient/kernel/zient-kernel-hwe /tmp/zient-kernel-hwe
+    chown -R root:root /tmp/zient-kernel-hwe
+    dpkg-deb --build /tmp/zient-kernel-hwe /tmp/zient-kernel-hwe.deb
+    apt-get install -y /tmp/zient-kernel-hwe.deb
+fi
+
 # Install packages
 if [ -n "${INSTALL}" ]
 then

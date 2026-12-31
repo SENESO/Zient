@@ -1,0 +1,15 @@
+Package: zient-kernel-hwe
+Version: 1:1.0
+Architecture: all
+Maintainer: Zient build <build@zient.local>
+Installed-Size: 8
+Provides: linux-system76
+Depends: linux-generic-hwe-26.04
+Section: metapackages
+Priority: optional
+Description: Zient's kernel: Canonical's signed HWE kernel for 26.04
+ Pop's pop-server requires "linux-system76 | linux-raspi", so Canonical's
+ signed kernel cannot simply replace Pop's: this package provides the
+ linux-system76 name and depends on Canonical's signed HWE kernel, so the
+ dependency is satisfied without Pop's own unsigned mainline build ever
+ being installed.

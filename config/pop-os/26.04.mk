@@ -46,12 +46,17 @@ endif
 
 # Packages to install
 #TODO: cosmic-term is before pop-desktop to ensure it fulfills all x-terminal-emulator depends
-#TODO: linux-system76 is added since pop-server depends on linux-raspi for arm64
+# The kernel is Canonical's signed HWE build for 26.04, taken unmodified, as
+# decided on 2026-12-23: it boots on the shim's key with no MOK enrolment, and
+# keeps the Secure Boot story working on hardware that trusts only the 2023 CA.
+# It is not named here because pop-server depends on "linux-system76 |
+# linux-raspi": scripts/chroot.sh installs zient-kernel-hwe first, a provider
+# package that carries that name and depends on linux-generic-hwe-26.04, so
+# Pop's own unsigned mainline kernel is never installed.
 DISTRO_PKGS=\
 	dracut \
 	systemd \
 	cosmic-term \
-	linux-system76 \
 	pop-desktop \
 	zient-wine \
 	zient-wine-runtimes \
