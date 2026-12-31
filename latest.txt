@@ -1,9 +1,9 @@
-run 153
-id 52886165186
-commit 8b01fd77362e184829c864153824280a922750bc
+run 154
+id 52905593941
+commit 73c94a7199d6234001884755bd1d496cd29c5a4e
 status success
-job installed-boot
+job iso
 job_status success
-run_status success
-upstream iso=success
-dir runs/52886165186
+run_status success-so-far
+upstream none
+dir runs/52905593941
