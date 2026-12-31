@@ -36,6 +36,15 @@ $(BUILD)/chroot: $(BUILD)/debootstrap
 	sudo cp "scripts/chroot.sh" "$@.partial/iso/chroot.sh"
 	sudo cp "scripts/repos.sh" "$@.partial/iso/repos.sh"
 
+	# Zient: the kernel provider package is built inside the chroot, so its source
+	# has to be there. Run 157 built and shipped Pop's kernel anyway, because this
+	# copy was missing and the guard in chroot.sh skipped the provider instead of
+	# failing - the image booted vmlinuz-7.3.9-76070309-generic while the change
+	# looked applied.
+	sudo rm -rf "$@.partial/iso/zient"
+	sudo mkdir -p "$@.partial/iso/zient/kernel"
+	sudo cp -a "zient/kernel/zient-kernel-hwe" "$@.partial/iso/zient/kernel/"
+
 	# Mount chroot
 	"scripts/mount.sh" "$@.partial"
 

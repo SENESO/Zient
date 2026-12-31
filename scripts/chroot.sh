@@ -95,6 +95,13 @@ fi
 # apt installs Pop's own unsigned mainline kernel alongside the signed one. The
 # provider is built from zient/kernel/zient-kernel-hwe, installed first, and
 # carries that name so the dependency resolves to it.
+if [ ! -d /iso/zient/kernel/zient-kernel-hwe ]
+then
+    echo "zient: the kernel provider source is not in the chroot (/iso/zient/kernel/zient-kernel-hwe)." >&2
+    echo "zient: without it apt satisfies pop-server by installing Pop's own kernel, and the image ships the" >&2
+    echo "zient: wrong kernel while looking like the swap happened. Run 157 did exactly that." >&2
+    exit 1
+fi
 if [ -d /iso/zient/kernel/zient-kernel-hwe ]
 then
     rm -rf /tmp/zient-kernel-hwe /tmp/zient-kernel-hwe.deb
