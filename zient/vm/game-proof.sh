@@ -53,7 +53,15 @@ for package in zient-wine zient-wine-runtimes python3-umu-launcher; do
   # grep exits 1 when the package is absent, and under pipefail that is the
   # pipeline's status, so an image without the package would kill the run
   # instead of reporting it as missing.
-  version=$( { grep -A1 "^Package: $package$" "$work/root/var/lib/dpkg/status" 2>/dev/null || true; } | awk '/^Version:/{print $2; exit}')
+  # A dpkg status stanza is Package, Status, Version - so `grep -A1` stops one
+  # line short of the version and every installed package reads as absent. Run
+  # 156 printed "zient-wine: not installed" over an image whose own apt-proof.txt
+  # says "ii zient-wine 11.0-zient6". Read the stanza to its blank line instead.
+  version=$( { awk -v pkg="$package" '
+    $0 == "Package: " pkg { found = 1; next }
+    found && /^Version:/ { print $2; exit }
+    found && /^$/ { exit }
+  ' "$work/root/var/lib/dpkg/status" 2>/dev/null || true; } )
   note "$package: ${version:-not installed}"
 done
 kernel=""; initrd=""
@@ -68,10 +76,38 @@ for folder in casper live; do
   fi
   [ -n "$kernel" ] && [ -n "$initrd" ] && break
 done
+[ -n "$kernel" ] && [ -n "$initrd" ] || {
+  umount "$work/root" || true
+  umount "$work/iso" || true
+  fail "the medium carries no kernel and initrd to boot"
+}
+note "kernel $(basename "$kernel"), initrd $(basename "$initrd")"
+# Run 156 handed qemu a path inside the ISO mount and unmounted the ISO first, so
+# qemu could not open the kernel the script had just found: "could not open kernel
+# file '.../work-game/iso/casper/vmlinuz.efi': No such file or directory", and the
+# guest never started. Take both files out of the mount while it is still there,
+# and stop if either copy is missing - the guest must never start from a kernel we
+# did not verify we had.
+cp "$kernel" "$work/vmlinuz" || {
+  umount "$work/root" || true
+  umount "$work/iso" || true
+  fail "the medium's kernel did not copy out of the mount"
+}
+cp "$initrd" "$work/initrd" || {
+  umount "$work/root" || true
+  umount "$work/iso" || true
+  fail "the medium's initrd did not copy out of the mount"
+}
+[ -s "$work/vmlinuz" ] && [ -s "$work/initrd" ] || {
+  umount "$work/root" || true
+  umount "$work/iso" || true
+  fail "the copies of the medium's kernel and initrd are empty"
+}
+kernel=$work/vmlinuz
+initrd=$work/initrd
+note "booting the copies: $kernel ($(stat -c%s "$kernel") bytes), $initrd ($(stat -c%s "$initrd") bytes)"
 umount "$work/root" || true
 umount "$work/iso" || true
-[ -n "$kernel" ] && [ -n "$initrd" ] || fail "the medium carries no kernel and initrd to boot"
-note "kernel $(basename "$kernel"), initrd $(basename "$initrd")"
 
 say "the game, and its free content"
 # The same two files the container proof uses, pinned to the same digests, so a
