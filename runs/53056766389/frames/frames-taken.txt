@@ -1,0 +1,2 @@
+frames taken (ppm): 0
+frames published (png): 0

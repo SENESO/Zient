@@ -1,0 +1,35 @@
+make exited 2
+## the ISO it left
+ls: cannot access 'build/pop-os/26.04/amd64/*.iso': No such file or directory
+## error lines in build.log
+836:Failed to open connection to "system" message bus: Failed to connect to socket /run/dbus/system_bus_socket: No such file or directory
+837:invoke-rc.d: initscript dbus, action "reload" failed.
+1121:Failed to open connection to "system" message bus: Failed to connect to socket /run/dbus/system_bus_socket: No such file or directory
+1122:invoke-rc.d: initscript dbus, action "force-reload" failed.
+1123:Failed to open connection to "system" message bus: Failed to connect to socket /run/dbus/system_bus_socket: No such file or directory
+2238:Failed to open connection to "system" message bus: Failed to connect to socket /run/dbus/system_bus_socket: No such file or directory
+2239:invoke-rc.d: initscript dbus, action "force-reload" failed.
+2240:Failed to open connection to "system" message bus: Failed to connect to socket /run/dbus/system_bus_socket: No such file or directory
+2287:make: *** [mk/chroot.mk:79: build/pop-os/26.04/amd64/chroot] Error 1
+## what the identity hook said it did
+## the last 20 lines of build.log
++ apt-get update -y
+Hit:1 http://apt.pop-os.org/release resolute InRelease
+Hit:2 http://apt.pop-os.org/ubuntu resolute InRelease
+Hit:4 http://apt.pop-os.org/ubuntu resolute-security InRelease
+Hit:5 http://apt.pop-os.org/ubuntu resolute-updates InRelease
+Hit:6 http://apt.pop-os.org/ubuntu resolute-backports InRelease
+Hit:3 https://github.com/SENESO/Zient/releases/download/apt ./ InRelease
+Reading package lists...
+++ dpkg-query -W '-f=${Version}' linux-generic-hwe-26.04
++ zient_kernel_installed=7.0.0-14.14
+++ apt-cache policy linux-generic-hwe-26.04
+++ awk '/Candidate:/ { print $2; exit }'
++ zient_kernel_candidate=7.0.0-56.56
++ echo 'zient: linux-generic-hwe-26.04 installed=7.0.0-14.14 candidate=7.0.0-56.56'
+zient: linux-generic-hwe-26.04 installed=7.0.0-14.14 candidate=7.0.0-56.56
++ sh /iso/zient/kernel/require-version.sh 7.0.0-14.14 7.0.0-56.56
+zient: the kernel on this image is not the newest the archive offers, so it is not the
+zient: kernel the swap was agreed for. Installed 7.0.0-14.14, candidate 7.0.0-56.56.
+zient: fix the resolution, not the number; nothing downstream should work around it.
+make: *** [mk/chroot.mk:79: build/pop-os/26.04/amd64/chroot] Error 1

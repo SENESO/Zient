@@ -1,0 +1,50 @@
+## build/pop-os/26.04/amd64 contains
+total 8
+drwxr-xr-x 18 root root 4096 Dec 31 23:48 chroot.partial
+drwxr-xr-x 17 root root 4096 Dec 31 23:46 debootstrap
+## the chroot's apt key files
+total 16
+-rw-r--r-- 1 root root 2218 Dec 31 23:48 pop-keyring-2017-archive.gpg
+-rw-r--r-- 1 root root 1165 Nov 28  2023 ubuntu-keyring-2012-cdimage.gpg
+-rw-r--r-- 1 root root 1167 Nov 28  2023 ubuntu-keyring-2018-archive.gpg
+-rw-r--r-- 1 root root  246 Dec 31 23:48 zient-archive.gpg
+## root's secret keys, which make signs with
+sec:u:255:22:67555D0289A0D77A:1798760460:::u:::scESC:::+::ed25519:::0:
+fpr:::::::::D0CA820DFDB400F09453E36967555D0289A0D77A:
+grp:::::::::103BF24569327DFEF46BDA2007183EB714715A33:
+uid:u::::1798760460::BB9AAADAD4583FC30DEA55C701FF2EA487121BEC::root::::::::::0:
+ssb:u:255:18:72243176C6215817:1798760460::::::e:::+::cv25519::
+fpr:::::::::4E8DFB80CD51C8CC69AEB00C72243176C6215817:
+grp:::::::::8BF4B03C2DCBEC90B7EBB7A7A7FFFF3285090F58:
+ls: cannot access '/root/.gnupg': Permission denied
+## the host can export
+2218
+## sources files in the chroot
+== build/pop-os/26.04/amd64/chroot.partial/etc/apt/sources.list.d/pop-os-release.sources
+X-Repolib-Name: Zient Release Sources
+Enabled: yes
+Types: deb deb-src
+URIs: http://apt.pop-os.org/release
+Suites: resolute
+Components: main
+Signed-By: /etc/apt/trusted.gpg.d/pop-keyring-2017-archive.gpg
+== build/pop-os/26.04/amd64/chroot.partial/etc/apt/sources.list.d/system.sources
+X-Repolib-Name: Zient System Sources
+Enabled: yes
+Types: deb deb-src
+URIs: http://apt.pop-os.org/ubuntu
+Suites: resolute resolute-security resolute-updates resolute-backports
+Components: main restricted universe multiverse
+Signed-By: /etc/apt/trusted.gpg.d/ubuntu-keyring-2018-archive.gpg
+== build/pop-os/26.04/amd64/chroot.partial/etc/apt/sources.list.d/zient-packages.sources
+X-Repolib-Name: Zient Packages
+Enabled: yes
+Types: deb
+URIs: https://github.com/SENESO/Zient/releases/download/apt/
+Suites: ./
+Components: 
+Signed-By: /etc/apt/trusted.gpg.d/zient-archive.gpg
+## sources.list
+## what asked for the key
+build/pop-os/26.04/amd64/chroot.partial/etc/apt/sources.list.d/system.sources
+build/pop-os/26.04/amd64/chroot.partial/etc/apt/sources.list.d/pop-os-release.sources

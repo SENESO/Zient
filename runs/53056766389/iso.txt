@@ -1,0 +1,1 @@
+no image: the build produced no ISO, so the boot and the install steps were skipped and this run proves nothing about a boot
