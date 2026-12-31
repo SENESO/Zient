@@ -229,6 +229,21 @@ if [ -e "$HERE/test/greeter-log" ]; then
   # /var/log/zient-greeter.log - /var/log, not /tmp, because /tmp does not
   # survive the poweroff and run 120's greeter wrote there and vanished - and
   # the boot half reads that file off the disk.
+  #
+  # The greeter runs as the cosmic-greeter user and /var/log belongs to root, so
+  # the files it writes are created with its ownership by a tmpfiles rule. Run
+  # 163 photographed what happens without this: the start script's own fallback
+  # line came out on the installed disk as
+  #   /usr/bin/cosmic-greeter-start: 36: cannot create .log: Permission denied
+  # and the one record of why the renderer changed was never written at all.
+  install -Dm644 /dev/stdin "$CHROOT/usr/lib/tmpfiles.d/zient-greeter-logs.conf" <<'ZE_GREETER_LOGS'
+# The greeter's own logs, created with the greeter's ownership. f+ creates the
+# file if it is missing and fixes the mode and owner if it is not, so a disk
+# built before this rule still gets them.
+f+ /var/log/zient-greeter.log 0644 cosmic-greeter cosmic-greeter -
+f+ /var/log/zient-greeter-fallback.log 0644 cosmic-greeter cosmic-greeter -
+ZE_GREETER_LOGS
+  printf 'identity: greeter logs are created with the greeter ownership by a tmpfiles rule\n'
   if [ -e "$CHROOT/usr/bin/cosmic-greeter-start" ]; then
     python3 - "$CHROOT/usr/bin/cosmic-greeter-start" <<'PYSTART'
 import sys
