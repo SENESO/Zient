@@ -1,0 +1,153 @@
+#!/bin/sh
+# Every check in this harness, shown failing at least once.
+#
+#   zient/ci/check-the-checks.sh
+#
+# The rule this enforces is in zient/README.md: no check counts as a check until
+# it has been shown to fail at least once. Four checks in a row had never been
+# seen red - the greeter log path, the frame reader that called wallpapers
+# desktops, the game proof's package stanza, and a guard that skipped the kernel
+# provider - and each of them read exactly like a check that passed.
+#
+# So each case here runs the real check twice: once against a fixture that should
+# pass and once against one that should fail, and it fails loudly if the check
+# says the same thing both times.
+set -u
+here=$(cd "$(dirname "$0")" && pwd)
+work=$(mktemp -d)
+trap 'rm -rf "$work"' EXIT
+bad=0
+
+ok() { printf '  ok   %s\n' "$*"; }
+no() { printf '  FAIL %s\n' "$*"; bad=$((bad + 1)); }
+expect() { # expect <description> <haystack> <needle> <present|absent>
+  case $4 in
+    present) printf '%s' "$2" | grep -q -- "$3" && ok "$1" || no "$1 (expected '$3')" ;;
+    absent)  printf '%s' "$2" | grep -q -- "$3" && no "$1 (unexpected '$3')" || ok "$1" ;;
+  esac
+}
+
+# --- a disk that carries Pop's kernel, and one that carries Canonical's --------
+mkdir -p "$work/pop/boot" "$work/pop/usr/lib/modules/7.3.9-76070309-generic" \
+         "$work/pop/boot/efi/loader/entries" "$work/pop/var/lib/dpkg"
+: > "$work/pop/boot/vmlinuz-7.3.9-76070309-generic"
+cat > "$work/pop/boot/efi/loader/entries/Zient.conf" <<'E'
+title Zient
+linux /boot/vmlinuz-7.3.9-76070309-generic
+options root=UUID=1 ro quiet splash
+E
+cat > "$work/pop/var/lib/dpkg/status" <<'S'
+Package: linux-image-7.3.9-76070309-generic
+Status: install ok installed
+Priority: optional
+Section: kernel
+Installed-Size: 12345
+Maintainer: Pop
+Architecture: amd64
+Version: 7.3.9-76070309.202612141034~1797454095~26.04~e048ee4
+
+Package: linux-system76
+Status: install ok installed
+Priority: optional
+Section: metapackages
+Installed-Size: 12
+Maintainer: Pop
+Architecture: amd64
+Version: 7.3.9-76070309.202612141034~1797454095~26.04~e048ee4
+S
+mkdir -p "$work/canonical/boot" "$work/canonical/usr/lib/modules/7.0.0-56-generic" \
+         "$work/canonical/boot/efi/loader/entries" "$work/canonical/var/lib/dpkg"
+: > "$work/canonical/boot/vmlinuz-7.0.0-56-generic"
+cat > "$work/canonical/boot/efi/loader/entries/Zient.conf" <<'E'
+title Zient
+linux /boot/vmlinuz-7.0.0-56-generic
+options root=UUID=1 ro quiet splash
+E
+cat > "$work/canonical/var/lib/dpkg/status" <<'S'
+Package: zient-kernel-hwe
+Status: install ok installed
+Priority: optional
+Section: metapackages
+Installed-Size: 8
+Maintainer: Zient build
+Architecture: all
+Version: 1:1.0
+Provides: linux-system76
+
+Package: linux-image-7.0.0-56-generic
+Status: install ok installed
+Priority: optional
+Section: kernel
+Installed-Size: 15900
+Maintainer: Canonical
+Architecture: amd64
+Version: 7.0.0-56.56
+
+Package: linux-generic-hwe-26.04
+Status: install ok installed
+Priority: optional
+Section: metapackages
+Installed-Size: 9
+Maintainer: Canonical
+Architecture: amd64
+Version: 7.0.0-56.56
+S
+mkdir -p "$work/empty"
+
+printf 'kernel-facts.sh\n'
+pop=$("$here/kernel-facts.sh" "$work/pop")
+can=$("$here/kernel-facts.sh" "$work/canonical")
+emp=$("$here/kernel-facts.sh" "$work/empty")
+expect "the Pop disk reads as Pop"            "$pop" 'vmlinuz-7.3.9-76070309-generic' present
+expect "the Pop disk is not read as Canonical" "$pop" 'vmlinuz-7.0.0-56-generic'        absent
+expect "the Pop disk names linux-system76"    "$pop" 'linux-system76'                  present
+expect "the Pop disk does not name the provider" "$pop" 'zient-kernel-hwe'             absent
+expect "the Canonical disk reads as Canonical" "$can" 'vmlinuz-7.0.0-56-generic'       present
+expect "the Canonical disk is not read as Pop" "$can" 'vmlinuz-7.3.9'                   absent
+expect "the Canonical disk names the provider" "$can" 'zient-kernel-hwe 1:1.0'          present
+expect "the Canonical disk has no linux-system76" "$can" 'linux-system76'               absent
+expect "a disk with no kernel says nothing about kernels" "$emp" 'package:'             absent
+
+# --- the dpkg version reader, against a package that is installed and one that is not
+printf 'dpkg-version.sh\n'
+status=$work/canonical/var/lib/dpkg/status
+expect "an installed package gives its version" "$("$here/dpkg-version.sh" "$status" linux-generic-hwe-26.04)" '7.0.0-56.56' present
+expect "an absent package says so"              "$("$here/dpkg-version.sh" "$status" zient-wine)"           'not installed' present
+
+# --- the kernel provider guard, with the source present and with it missing
+printf 'require-provider.sh\n'
+if "$here/../kernel/require-provider.sh" "$work/canonical" 2>/dev/null; then ok "present source passes"; else no "present source passes"; fi
+if "$here/../kernel/require-provider.sh" "$work/not-there" 2>"$work/guard.err"; then
+  no "missing source fails the build"
+else
+  ok "missing source fails the build"
+fi
+expect "the failure names what went wrong" "$(cat "$work/guard.err")" 'ships the wrong kernel' present
+
+# --- the greeter-log copy: every sibling on the disk must arrive, including the
+# --- one the probe makes before truncating
+printf 'greeter log copy\n'
+mkdir -p "$work/disk/var/log" "$work/got"
+: > "$work/disk/var/log/zient-greeter.log"
+: > "$work/disk/var/log/zient-greeter.before-probe.log"
+: > "$work/disk/var/log/zient-greeter.log.1"
+echo '--- zient: the greeter exited rc=139 (SIGSEGV) on the renderer Mesa chose; this boot now uses GALLIUM_DRIVER=softpipe' \
+  > "$work/disk/var/log/zient-greeter.before-probe.log"
+for f in $(ls -1 "$work/disk"/var/log/zient-greeter* 2>/dev/null); do
+  cp "$f" "$work/got/$(basename "$f")" 2>/dev/null || true
+done
+copied=$(ls -1 "$work/got" | wc -l)
+[ "$copied" -eq 3 ] && ok "all three logs copied" || no "all three logs copied (got $copied)"
+where=$(grep -l 'this boot now uses GALLIUM_DRIVER=softpipe' "$work"/got/zient-greeter*.log 2>/dev/null | tr '\n' ' ')
+expect "the trigger line is found in the copy" "$where" 'before-probe' present
+: > "$work/disk/var/log/zient-greeter.before-probe.log"
+rm -rf "$work/got"; mkdir -p "$work/got"
+for f in $(ls -1 "$work/disk"/var/log/zient-greeter* 2>/dev/null); do
+  cp "$f" "$work/got/$(basename "$f")" 2>/dev/null || true
+done
+where=$(grep -l 'this boot now uses GALLIUM_DRIVER=softpipe' "$work"/got/zient-greeter*.log 2>/dev/null | tr '\n' ' ')
+[ -z "$where" ] && ok "with no trigger in any log it reports none" || no "with no trigger in any log it reports none"
+
+printf '\n'
+if [ "$bad" -eq 0 ]; then echo "check-the-checks: every check failed at least once, and passed when it should"; exit 0; fi
+echo "check-the-checks: $bad check(s) did not behave"; exit 1

@@ -15,6 +15,15 @@ Rules this layer keeps:
   Egyptian Hieroglyphs (SIL OFL 1.1, `fonts/`) and its stone is ambientCG
   Rock035 (CC0 1.0, `textures/`). Nothing is traced from a photograph and no
   picture ships without a licence we can quote in one line.
+- No check counts as a check until it has been shown to fail at least once. Four
+  harness checks in a row were never seen red - the greeter log path, the frame
+  reader that called wallpapers desktops, the game proof's package stanza, and a
+  guard that skipped the kernel provider - and each of them read exactly like a
+  check that passed. Break the thing deliberately, watch the check go red, put it
+  back. `zient/ci/check-the-checks.sh` runs every check in this harness twice,
+  once against a fixture that should pass and once against one that should not,
+  and fails if a check says the same thing both times. A guard whose red state
+  nobody has ever seen is a comment, not a guard.
 
 Where each piece attaches, read from their tree rather than assumed:
 

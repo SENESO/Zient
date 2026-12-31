@@ -95,21 +95,17 @@ fi
 # apt installs Pop's own unsigned mainline kernel alongside the signed one. The
 # provider is built from zient/kernel/zient-kernel-hwe, installed first, and
 # carries that name so the dependency resolves to it.
-if [ ! -d /iso/zient/kernel/zient-kernel-hwe ]
-then
-    echo "zient: the kernel provider source is not in the chroot (/iso/zient/kernel/zient-kernel-hwe)." >&2
-    echo "zient: without it apt satisfies pop-server by installing Pop's own kernel, and the image ships the" >&2
-    echo "zient: wrong kernel while looking like the swap happened. Run 157 did exactly that." >&2
-    exit 1
-fi
-if [ -d /iso/zient/kernel/zient-kernel-hwe ]
-then
-    rm -rf /tmp/zient-kernel-hwe /tmp/zient-kernel-hwe.deb
-    cp -a /iso/zient/kernel/zient-kernel-hwe /tmp/zient-kernel-hwe
-    chown -R root:root /tmp/zient-kernel-hwe
-    dpkg-deb --build /tmp/zient-kernel-hwe /tmp/zient-kernel-hwe.deb
-    apt-get install -y /tmp/zient-kernel-hwe.deb
-fi
+# Zient: the kernel provider source must be in the chroot. mk/chroot.mk puts it
+# there; if it is missing, this stops the build by name rather than letting apt
+# satisfy pop-server with Pop's own kernel and shipping the wrong kernel in a
+# green run. The guard lives in zient/kernel/require-provider.sh so that
+# zient/ci/check-the-checks.sh can watch it refuse.
+sh /iso/zient/kernel/require-provider.sh /iso/zient/kernel/zient-kernel-hwe
+rm -rf /tmp/zient-kernel-hwe /tmp/zient-kernel-hwe.deb
+cp -a /iso/zient/kernel/zient-kernel-hwe /tmp/zient-kernel-hwe
+chown -R root:root /tmp/zient-kernel-hwe
+dpkg-deb --build /tmp/zient-kernel-hwe /tmp/zient-kernel-hwe.deb
+apt-get install -y /tmp/zient-kernel-hwe.deb
 
 # Install packages
 if [ -n "${INSTALL}" ]

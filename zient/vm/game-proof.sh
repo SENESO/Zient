@@ -53,15 +53,10 @@ for package in zient-wine zient-wine-runtimes python3-umu-launcher; do
   # grep exits 1 when the package is absent, and under pipefail that is the
   # pipeline's status, so an image without the package would kill the run
   # instead of reporting it as missing.
-  # A dpkg status stanza is Package, Status, Version - so `grep -A1` stops one
-  # line short of the version and every installed package reads as absent. Run
-  # 156 printed "zient-wine: not installed" over an image whose own apt-proof.txt
-  # says "ii zient-wine 11.0-zient6". Read the stanza to its blank line instead.
-  version=$( { awk -v pkg="$package" '
-    $0 == "Package: " pkg { found = 1; next }
-    found && /^Version:/ { print $2; exit }
-    found && /^$/ { exit }
-  ' "$work/root/var/lib/dpkg/status" 2>/dev/null || true; } )
+  # The version reader lives in zient/ci/dpkg-version.sh so that
+  # zient/ci/check-the-checks.sh can run it against an installed package and an
+  # absent one; the inline version of this said "not installed" on every image.
+  version=$("$here/../ci/dpkg-version.sh" "$work/root/var/lib/dpkg/status" "$package" 2>/dev/null || echo "not installed")
   note "$package: ${version:-not installed}"
 done
 kernel=""; initrd=""
