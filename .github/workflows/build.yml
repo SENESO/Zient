@@ -1520,6 +1520,19 @@ jobs:
             # truncating never reached this step, and a fixed list of names is how
             # that happened - so take every file matching the log's name, say which
             # ones exist on the disk, and publish each under the same prefix.
+            # Which kernel this disk actually carries and which one its boot
+            # loader offers: the package list says what we asked for, this says
+            # what is on the disk, and the loader entry says what will boot.
+            echo "-- the kernels on this disk --" >> work/installed-status.txt
+            sudo ls -1 /mnt/installed/boot 2>/dev/null | sed 's/^/   \/boot: /' >> work/installed-status.txt
+            sudo ls -1 /mnt/installed/usr/lib/modules 2>/dev/null | sed 's/^/   modules: /' >> work/installed-status.txt
+            sudo grep -E '^Package: (linux-image-[0-9][^ ]*|linux-system76|zient-kernel-hwe|linux-generic-hwe-26\.04)$' -A2 \
+              /mnt/installed/var/lib/dpkg/status 2>/dev/null \
+              | grep -E '^Package:|^Version:' | paste - - | sed 's/^/   package: /' >> work/installed-status.txt 2>&1 || true
+            for entry in /mnt/installed/boot/efi/loader/entries/*.conf; do
+              [ -e "$entry" ] || continue
+              echo "   loader entry $(basename "$entry"): $(sudo grep -E '^(title|linux|options)' "$entry" 2>/dev/null | tr '\n' ' ')" >> work/installed-status.txt
+            done
             echo "-- greeter logs on this disk --" >> work/installed-status.txt
             for f in $(sudo sh -c 'ls -1 /mnt/installed/var/log/zient-greeter* 2>/dev/null'); do
               echo "   $f" >> work/installed-status.txt
