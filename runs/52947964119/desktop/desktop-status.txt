@@ -1,0 +1,103 @@
+/dev/nbd0 disconnected
+the account the photograph signs in as: zient
+the session command for the photograph: start-cosmic
+-- /mnt/desktopdisk/etc/greetd/config.toml before this job touched it
+[terminal]
+# The VT to run the greeter on. Can be "next", "current" or a number
+# designating the VT.
+vt = 1
+
+# The default session, also known as the greeter.
+[default_session]
+
+# `agreety` is the bundled agetty/login-lookalike. You can replace `/bin/sh`
+# with whatever you want started, such as `sway`.
+command = "agreety --cmd /bin/sh"
+
+# The user to run the command as. The privileges this user must have depends
+# on the greeter. A graphical greeter may for example require the user to be
+# in the `video` group.
+user = "greeter"
+-- /mnt/desktopdisk/etc/greetd/cosmic-greeter.toml before this job touched it
+[terminal]
+vt = "1"
+
+[general]
+service = "cosmic-greeter"
+
+[default_session]
+command = "cosmic-greeter-start"
+user = "cosmic-greeter"
+-- /mnt/desktopdisk/etc/greetd/config.toml as this job left it
+[terminal]
+# The VT to run the greeter on. Can be "next", "current" or a number
+# designating the VT.
+vt = 1
+
+# The default session, also known as the greeter.
+[default_session]
+
+# `agreety` is the bundled agetty/login-lookalike. You can replace `/bin/sh`
+# with whatever you want started, such as `sway`.
+command = "agreety --cmd /bin/sh"
+
+# The user to run the command as. The privileges this user must have depends
+# on the greeter. A graphical greeter may for example require the user to be
+# in the `video` group.
+user = "greeter"
+
+[initial_session]
+command = "start-cosmic"
+user = "zient"
+-- /mnt/desktopdisk/etc/greetd/cosmic-greeter.toml as this job left it
+[terminal]
+vt = "1"
+
+[general]
+service = "cosmic-greeter"
+
+[default_session]
+command = "cosmic-greeter-start"
+user = "cosmic-greeter"
+
+[initial_session]
+command = "start-cosmic"
+user = "zient"
+/dev/nbd0 disconnected
+desktop +15s: not-yet (tesseract read no words at all out of this frame; a frame with visible text that reads as empty means the reading failed, not that the screen is blank - look at the frame itself)
+desktop +30s: not-yet (no clock and no date read out of the frame; words: Display output is not active.)
+desktop +45s: not-yet (no clock and no date read out of the frame; words: Display output is not active.)
+desktop +60s: not-yet (no clock and no date read out of the frame; words: Display output is not active.)
+desktop +75s: not-yet (no clock and no date read out of the frame; words: Starting ufw.service — Uncomplicated [ OK 1 Started zient-watch.service - Zient greeter temporary. zient-watch.service [ OK 1 Finished finalrd.service - Create .untime dir for)
+desktop +90s: not-yet (no clock and no date read out of the frame; words: OK Finished - Restore /run/initramfs on dracut-shutdown.service OK Started avahi-daemon.service - Avahi mDNS/DNS-SD Stack. avahi-daemon.service OK Started cosmic-greeter-daemon.service - COSMIC Greeter Daemon. cosmic-greeter-daemon.service OK)
+desktop +105s: not-yet (tesseract read no words at all out of this frame; a frame with visible text that reads as empty means the reading failed, not that the screen is blank - look at the frame itself)
+desktop +120s: not-yet (tesseract read no words at all out of this frame; a frame with visible text that reads as empty means the reading failed, not that the screen is blank - look at the frame itself)
+desktop +135s: not-yet (tesseract read no words at all out of this frame; a frame with visible text that reads as empty means the reading failed, not that the screen is blank - look at the frame itself)
+desktop +150s: not-yet (tesseract read no words at all out of this frame; a frame with visible text that reads as empty means the reading failed, not that the screen is blank - look at the frame itself)
+desktop +165s: not-yet (tesseract read no words at all out of this frame; a frame with visible text that reads as empty means the reading failed, not that the screen is blank - look at the frame itself)
+desktop +180s: not-yet (tesseract read no words at all out of this frame; a frame with visible text that reads as empty means the reading failed, not that the screen is blank - look at the frame itself)
+desktop +195s: not-yet (tesseract read no words at all out of this frame; a frame with visible text that reads as empty means the reading failed, not that the screen is blank - look at the frame itself)
+desktop +210s: not-yet (tesseract read no words at all out of this frame; a frame with visible text that reads as empty means the reading failed, not that the screen is blank - look at the frame itself)
+desktop +225s: not-yet (tesseract read no words at all out of this frame; a frame with visible text that reads as empty means the reading failed, not that the screen is blank - look at the frame itself)
+desktop +240s: not-yet (tesseract read no words at all out of this frame; a frame with visible text that reads as empty means the reading failed, not that the screen is blank - look at the frame itself)
+-- the last twenty lines the machine printed --
+zient-watch: t+10s seat: vt-active=tty1 seat0=seat0 Devices: n/a ├─/sys/devices/pci0000:00/0000:00:02.0/usb1 │ usb:usb1 │ └─/sys/devices/pci0000:00/0000:00:02.0/usb1/1-1 │ usb:1-1 │ ├─/sys/devices/pci0000:00/0000:00:02.0/usb1/1-1/1-1:1.0/0003:0627:0001.0001/hidraw/hidraw0 │ │ hidraw:hidraw0 │ └─/sys/devices/pci0000:00/0000:00:02.0/usb1/1-1/1-1: greeter=Failed to get path for session '': Caller does not belong to any known session. 
+zient-watch: t+10s painting: comps= ui=794 /usr/bin/cosmic-greeter-daemon|2224 systemctl restart cosmic-greeter.service| card0=
+zient-watch: t+10s where each one lives: 794=/system.slice/cosmic-greeter-daemon.service wchan=futex_do_wait state=S; 2224=/system.slice/zient-probe.service wchan=poll_schedule_timeout.constprop.0 state=S; 
+zient-watch: t+10s wayland peers: 0
+zient-watch: t+11s seat: vt-active=tty1 seat0=seat0 Devices: n/a ├─/sys/devices/pci0000:00/0000:00:02.0/usb1 │ usb:usb1 │ └─/sys/devices/pci0000:00/0000:00:02.0/usb1/1-1 │ usb:1-1 │ ├─/sys/devices/pci0000:00/0000:00:02.0/usb1/1-1/1-1:1.0/0003:0627:0001.0001/hidraw/hidraw0 │ │ hidraw:hidraw0 │ └─/sys/devices/pci0000:00/0000:00:02.0/usb1/1-1/1-1: greeter=Failed to get path for session '': Caller does not belong to any known session. 
+zient-watch: t+11s painting: comps= ui=794 /usr/bin/cosmic-greeter-daemon|2224 systemctl restart cosmic-greeter.service| card0=
+zient-watch: t+11s where each one lives: 794=/system.slice/cosmic-greeter-daemon.service wchan=futex_do_wait state=S; 2224=/system.slice/zient-probe.service wchan=poll_schedule_timeout.constprop.0 state=S; 
+zient-watch: t+11s wayland peers: 0
+zient-watch: t+12s seat: vt-active=tty1 seat0=seat0 Devices: n/a ├─/sys/devices/pci0000:00/0000:00:02.0/usb1 │ usb:usb1 │ └─/sys/devices/pci0000:00/0000:00:02.0/usb1/1-1 │ usb:1-1 │ ├─/sys/devices/pci0000:00/0000:00:02.0/usb1/1-1/1-1:1.0/0003:0627:0001.0001/hidraw/hidraw0 │ │ hidraw:hidraw0 │ └─/sys/devices/pci0000:00/0000:00:02.0/usb1/1-1/1-1: greeter=Failed to get path for session '': Caller does not belong to any known session. 
+zient-watch: t+12s painting: comps= ui=794 /usr/bin/cosmic-greeter-daemon|2224 systemctl restart cosmic-greeter.service| card0=
+zient-watch: t+12s where each one lives: 794=/system.slice/cosmic-greeter-daemon.service wchan=futex_do_wait state=S; 2224=/system.slice/zient-probe.service wchan=poll_schedule_timeout.constprop.0 state=S; 
+zient-watch: t+12s wayland peers: 0
+zient-watch: t+13s seat: vt-active=tty1 seat0=seat0 Devices: n/a ├─/sys/devices/pci0000:00/0000:00:02.0/usb1 │ usb:usb1 │ └─/sys/devices/pci0000:00/0000:00:02.0/usb1/1-1 │ usb:1-1 │ ├─/sys/devices/pci0000:00/0000:00:02.0/usb1/1-1/1-1:1.0/0003:0627:0001.0001/hidraw/hidraw0 │ │ hidraw:hidraw0 │ └─/sys/devices/pci0000:00/0000:00:02.0/usb1/1-1/1-1: greeter=Failed to get path for session '': Caller does not belong to any known session. 
+zient-watch: t+13s painting: comps= ui=794 /usr/bin/cosmic-greeter-daemon|2224 systemctl restart cosmic-greeter.service| card0=
+zient-watch: t+13s where each one lives: 794=/system.slice/cosmic-greeter-daemon.service wchan=futex_do_wait state=S; 2224=/system.slice/zient-probe.service wchan=poll_schedule_timeout.constprop.0 state=S; 
+zient-watch: t+13s wayland peers: 0
+zient-watch: t+14s seat: vt-active=tty1 seat0=seat0 Devices: n/a ├─/sys/devices/pci0000:00/0000:00:02.0/usb1 │ usb:usb1 │ └─/sys/devices/pci0000:00/0000:00:02.0/usb1/1-1 │ usb:1-1 │ ├─/sys/devices/pci0000:00/0000:00:02.0/usb1/1-1/1-1:1.0/0003:0627:0001.0001/hidraw/hidraw0 │ │ hidraw:hidraw0 │ └─/sys/devices/pci0000:00/0000:00:02.0/usb1/1-1/1-1: greeter=Failed to get path for session '': Caller does not belong to any known session. 
+zient-watch: t+14s painting: comps= ui=794 /usr/bin/cosmic-greeter-daemon|2645 greetd --config /etc/greetd/cosmic-greeter.toml| card0=
+zient-watch: t+14s where each one lives: 794=/system.slice/cosmic-greeter-daemon.service wchan=futex_do_wait state=S; 2645=/system.slice/cosmic-greeter.service wchan=__skb_wait_for_more_packets state=S; 
+zient-watch: t+14s wayland peers: 0

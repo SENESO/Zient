@@ -1,0 +1,26 @@
+== attempt 02-hand-with-xdg ==
+Thu Dec 31 13:44:15 UTC 2026
+-- environment --
+USER=root
+SYSTEMD_EXEC_PID=2490
+TRIGGER_TIMER_REALTIME_USEC=1798724566328931
+JOURNAL_STREAM=12:27010
+MEMORY_PRESSURE_WATCH=/sys/fs/cgroup/system.slice/zient-probe-late.service/memory.pressure
+PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin
+INVOCATION_ID=28bfc989c06e4fbea99ef62066d8c4cf
+LANG=C.UTF-8
+TRIGGER_UNIT=zient-probe-late.timer
+PWD=/
+XDG_DATA_DIRS=/var/lib/flatpak/exports/share:/usr/local/share/:/usr/share/
+TRIGGER_TIMER_MONOTONIC_USEC=300672830
+MEMORY_PRESSURE_WRITE=c29tZSAyMDAwMDAgMjAwMDAwMAA=
+-- output --
+
+Session terminated, killing shell...[31mThe application panicked (crashed).[0m
+Message:  [36mCreate event loop: NotSupported(NotSupportedError { reason: "neither WAYLAND_DISPLAY nor WAYLAND_SOCKET nor DISPLAY is set." })[0m
+Location: [35m/home/runner/.cargo/git/checkouts/libcosmic-41009aea1d72760b/be7937d/iced/winit/src/lib.rs[0m:[35m94[0m
+
+Backtrace omitted. Run with RUST_BACKTRACE=1 environment variable to display it.
+Run with RUST_BACKTRACE=full to include source snippets.
+ ...killed.
+-- exit 124 --

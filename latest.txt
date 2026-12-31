@@ -2,8 +2,8 @@ run 157
 id 52947964119
 commit 8723137ad4b9a3dd9aa60b318a63d08ddd84bbcd
 status success
-job iso
+job installed-boot
 job_status success
-run_status success-so-far
-upstream none
+run_status success
+upstream iso=success
 dir runs/52947964119

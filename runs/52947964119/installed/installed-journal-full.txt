@@ -1,0 +1,400 @@
+Dec 31 13:42:24 ip-10-0-135-107 cosmic-greeter[2226]: SCTK dispatch error: underlying IO error: Broken pipe (os error 32)
+Dec 31 13:42:24 ip-10-0-135-107 cosmic-greeter[2226]: SCTK dispatch error: underlying IO error: Broken pipe (os error 32)
+Dec 31 13:42:24 ip-10-0-135-107 cosmic-greeter[2226]: SCTK dispatch error: underlying IO error: Broken pipe (os error 32)
+Dec 31 13:42:24 ip-10-0-135-107 cosmic-greeter[2226]: SCTK dispatch error: underlying IO error: Broken pipe (os error 32)
+Dec 31 13:42:24 ip-10-0-135-107 cosmic-greeter[2226]: SCTK dispatch error: underlying IO error: Broken pipe (os error 32)
+Dec 31 13:42:24 ip-10-0-135-107 cosmic-greeter[2226]: SCTK dispatch error: underlying IO error: Broken pipe (os error 32)
+Dec 31 13:42:24 ip-10-0-135-107 cosmic-greeter[2226]: SCTK dispatch error: underlying IO error: Broken pipe (os error 32)
+Dec 31 13:42:24 ip-10-0-135-107 cosmic-greeter[2226]: SCTK dispatch error: underlying IO error: Broken pipe (os error 32)
+Dec 31 13:42:24 ip-10-0-135-107 cosmic-greeter[2226]: SCTK dispatch error: underlying IO error: Broken pipe (os error 32)
+Dec 31 13:42:24 ip-10-0-135-107 cosmic-greeter[2226]: SCTK dispatch error: underlying IO error: Broken pipe (os error 32)
+Dec 31 13:42:24 ip-10-0-135-107 cosmic-greeter[2226]: SCTK dispatch error: underlying IO error: Broken pipe (os error 32)
+Dec 31 13:42:24 ip-10-0-135-107 cosmic-greeter[2226]: SCTK dispatch error: underlying IO error: Broken pipe (os error 32)
+Dec 31 13:42:24 ip-10-0-135-107 cosmic-greeter[2226]: SCTK dispatch error: underlying IO error: Broken pipe (os error 32)
+Dec 31 13:42:24 ip-10-0-135-107 cosmic-greeter[2226]: SCTK dispatch error: underlying IO error: Broken pipe (os error 32)
+Dec 31 13:42:24 ip-10-0-135-107 cosmic-greeter[2226]: SCTK dispatch error: underlying IO error: Broken pipe (os error 32)
+Dec 31 13:42:24 ip-10-0-135-107 cosmic-greeter[2226]: SCTK dispatch error: underlying IO error: Broken pipe (os error 32)
+Dec 31 13:42:24 ip-10-0-135-107 cosmic-greeter[2226]: SCTK dispatch error: underlying IO error: Broken pipe (os error 32)
+Dec 31 13:42:24 ip-10-0-135-107 cosmic-greeter[2226]: SCTK failed to send Control::AboutToWait. TrySendError { kind: Disconnected }
+Dec 31 13:42:27 ip-10-0-135-107 cosmic-comp[2411]: Unable to parse your locale: ParserError(InvalidLanguage)
+Dec 31 13:42:27 ip-10-0-135-107 cosmic-comp[2411]: Current Locale: []
+Dec 31 13:42:27 ip-10-0-135-107 cosmic-comp[2411]: Selecting translations for domain "cosmic_comp"
+Dec 31 13:42:28 ip-10-0-135-107 cosmic-comp[2411]: [libseat/backend/seatd.c:64] Could not connect to socket /run/seatd.sock: No such file or directory
+Dec 31 13:42:28 ip-10-0-135-107 cosmic-comp[2411]: [libseat/libseat.c:76] Backend 'seatd' failed to open seat, skipping
+Dec 31 13:42:28 ip-10-0-135-107 cosmic-comp[2411]: [libseat/libseat.c:73] Seat opened with backend 'logind'
+Dec 31 13:42:30 ip-10-0-135-107 cosmic-comp[2411]: Unable to become drm master, assuming unprivileged mode
+Dec 31 13:42:36 ip-10-0-135-107 systemd[1]: systemd-timedated.service: Deactivated successfully.
+Dec 31 13:42:36 ip-10-0-135-107 systemd[1]: systemd-timedated.service: Consumed 1.190s CPU time over 36.386s wall clock time, 2.5M memory peak.
+Dec 31 13:42:37 ip-10-0-135-107 cosmic-comp[2411]: Erroneous EGL call didn't set EGLError
+Dec 31 13:42:37 ip-10-0-135-107 cosmic-greeter[2397]: failed to load user data from daemon: 1:6777725: Unexpected missing field named `login_screen` in `UserData`
+Dec 31 13:42:37 ip-10-0-135-107 cosmic-greeter[2397]: failed to list dynamic UIDs from systemd-homed: FDO(ServiceUnknown("The name is not activatable"))
+Dec 31 13:42:37 ip-10-0-135-107 cosmic-greeter[2397]: session COSMIC using command ["/usr/bin/env", "XDG_SESSION_TYPE=wayland", "XDG_CURRENT_DESKTOP=COSMIC", "XDG_SESSION_DESKTOP=COSMIC", "start-cosmic"] env ["XDG_SESSION_TYPE=wayland", "XDG_CURRENT_DESKTOP=COSMIC", "XDG_SESSION_DESKTOP=COSMIC"]
+Dec 31 13:42:37 ip-10-0-135-107 cosmic-greeter[2397]: failed to read session directory "/usr/local/share/wayland-sessions": Os { code: 2, kind: NotFound, message: "No such file or directory" }
+Dec 31 13:42:37 ip-10-0-135-107 cosmic-greeter[2397]: failed to read session directory "/usr/share/xsessions": Os { code: 2, kind: NotFound, message: "No such file or directory" }
+Dec 31 13:42:37 ip-10-0-135-107 cosmic-greeter[2397]: failed to read session directory "/usr/local/share/xsessions": Os { code: 2, kind: NotFound, message: "No such file or directory" }
+Dec 31 13:42:39 ip-10-0-135-107 su[2389]: pam_unix(su:session): session closed for user cosmic-greeter
+Dec 31 13:42:41 ip-10-0-135-107 systemd[1]: session-c2.scope: Deactivated successfully.
+Dec 31 13:42:41 ip-10-0-135-107 systemd[1]: session-c2.scope: Consumed 7.044s CPU time over 20.521s wall clock time, 15.4M memory peak.
+Dec 31 13:42:41 ip-10-0-135-107 systemd-logind[1432]: Session c2 logged out. Waiting for processes to exit.
+Dec 31 13:42:41 ip-10-0-135-107 systemd-logind[1432]: Removed session c2.
+Dec 31 13:42:44 ip-10-0-135-107 su[2478]: (to cosmic-greeter) root on none
+Dec 31 13:42:44 ip-10-0-135-107 su[2478]: pam_unix(su:session): session opened for user cosmic-greeter(uid=984) by (uid=0)
+Dec 31 13:42:44 ip-10-0-135-107 systemd-logind[1432]: New session 'c3' of user 'cosmic-greeter' with class 'background-light' and type 'unspecified'.
+Dec 31 13:42:44 ip-10-0-135-107 systemd[1]: Started session-c3.scope - Session c3 of User cosmic-greeter.
+Dec 31 13:42:46 ip-10-0-135-107 cosmic-greeter[2484]: Current Locale: []
+Dec 31 13:42:46 ip-10-0-135-107 cosmic-greeter[2484]: Selecting translations for domain "cosmic_greeter"
+Dec 31 13:42:46 ip-10-0-135-107 cosmic-greeter-daemon[1416]: failed to list dynamic UIDs from systemd-homed: FDO(ServiceUnknown("The name is not activatable"))
+Dec 31 13:42:46 ip-10-0-135-107 systemd[1]: Starting zient-probe-late.service - Zient boot probe, late, temporary...
+Dec 31 13:42:55 ip-10-0-135-107 cosmic-comp[2411]: Erroneous EGL call didn't set EGLError
+Dec 31 13:42:55 ip-10-0-135-107 cosmic-comp[2411]: Dmabuf import extension not available
+Dec 31 13:43:03 ip-10-0-135-107 su[2478]: pam_unix(su:session): session closed for user cosmic-greeter
+Dec 31 13:43:05 ip-10-0-135-107 cosmic-comp[2411]: Preferred format AB30 not available: NoSupportedPlaneFormat
+Dec 31 13:43:05 ip-10-0-135-107 cosmic-comp[2411]: Preferred format AR30 not available: NoSupportedPlaneFormat
+Dec 31 13:43:05 ip-10-0-135-107 cosmic-comp[2411]: Preferred format AB24 not available: NoSupportedPlaneFormat
+Dec 31 13:43:06 ip-10-0-135-107 systemd-logind[1432]: Session c3 logged out. Waiting for processes to exit.
+Dec 31 13:43:07 ip-10-0-135-107 cosmic-greeter[2484]: failed to load user data from daemon: 1:6777725: Unexpected missing field named `login_screen` in `UserData`
+Dec 31 13:43:07 ip-10-0-135-107 cosmic-greeter[2484]: failed to list dynamic UIDs from systemd-homed: FDO(ServiceUnknown("The name is not activatable"))
+Dec 31 13:43:07 ip-10-0-135-107 cosmic-greeter[2484]: failed to read session directory "/usr/local/share/wayland-sessions": Os { code: 2, kind: NotFound, message: "No such file or directory" }
+Dec 31 13:43:07 ip-10-0-135-107 cosmic-greeter[2484]: session COSMIC using command ["/usr/bin/env", "XDG_SESSION_TYPE=wayland", "XDG_CURRENT_DESKTOP=COSMIC", "XDG_SESSION_DESKTOP=COSMIC", "start-cosmic"] env ["XDG_SESSION_TYPE=wayland", "XDG_CURRENT_DESKTOP=COSMIC", "XDG_SESSION_DESKTOP=COSMIC"]
+Dec 31 13:43:07 ip-10-0-135-107 cosmic-greeter[2484]: failed to read session directory "/usr/local/share/xsessions": Os { code: 2, kind: NotFound, message: "No such file or directory" }
+Dec 31 13:43:07 ip-10-0-135-107 cosmic-greeter[2484]: failed to read session directory "/usr/share/xsessions": Os { code: 2, kind: NotFound, message: "No such file or directory" }
+Dec 31 13:43:08 ip-10-0-135-107 cosmic-greeter[2484]: failed to get system locale, falling back to en-US
+Dec 31 13:43:08 ip-10-0-135-107 systemd[1]: Stopping cosmic-greeter.service - COSMIC Greeter...
+Dec 31 13:43:09 ip-10-0-135-107 systemd[1]: cosmic-greeter.service: Deactivated successfully.
+Dec 31 13:43:09 ip-10-0-135-107 systemd[1]: Stopped cosmic-greeter.service - COSMIC Greeter.
+Dec 31 13:43:09 ip-10-0-135-107 systemd[1]: cosmic-greeter.service: Consumed 2.198s CPU time over 2min 27.288s wall clock time, 21.3M memory peak.
+Dec 31 13:43:09 ip-10-0-135-107 systemd[1]: Starting gpu-manager.service - Detect the available GPUs and deal with any system changes...
+Dec 31 13:43:10 ip-10-0-135-107 systemd-logind[1432]: Session 1 logged out. Waiting for processes to exit.
+Dec 31 13:43:11 ip-10-0-135-107 systemd[1]: session-1.scope: Deactivated successfully.
+Dec 31 13:43:11 ip-10-0-135-107 systemd[1]: session-1.scope: Consumed 1min 30.112s CPU time over 2min 13.546s wall clock time, 1G memory peak.
+Dec 31 13:43:11 ip-10-0-135-107 systemd-logind[1432]: Removed session 1.
+Dec 31 13:43:11 ip-10-0-135-107 systemd[1]: session-c3.scope: Deactivated successfully.
+Dec 31 13:43:11 ip-10-0-135-107 systemd[1]: session-c3.scope: Consumed 7.370s CPU time over 26.911s wall clock time, 15.2M memory peak.
+Dec 31 13:43:11 ip-10-0-135-107 systemd-logind[1432]: Removed session c3.
+Dec 31 13:43:15 ip-10-0-135-107 systemd[1]: gpu-manager.service: Deactivated successfully.
+Dec 31 13:43:15 ip-10-0-135-107 systemd[1]: Finished gpu-manager.service - Detect the available GPUs and deal with any system changes.
+Dec 31 13:43:15 ip-10-0-135-107 systemd[1]: gpu-manager.service: Consumed 2.619s CPU time over 6.425s wall clock time, 46.8M memory peak.
+Dec 31 13:43:16 ip-10-0-135-107 systemd[1]: Started cosmic-greeter.service - COSMIC Greeter.
+Dec 31 13:43:17 ip-10-0-135-107 greetd[2612]: pam_unix(cosmic-greeter:session): session opened for user cosmic-greeter(uid=984) by cosmic-greeter(uid=0)
+Dec 31 13:43:17 ip-10-0-135-107 systemd-logind[1432]: New session '3' of user 'cosmic-greeter' with class 'greeter' and type 'tty'.
+Dec 31 13:43:17 ip-10-0-135-107 systemd[1]: Started session-3.scope - Session 3 of User cosmic-greeter.
+Dec 31 13:43:18 ip-10-0-135-107 greetd[2612]: gkr-pam: couldn't unlock the login keyring.
+Dec 31 13:43:18 ip-10-0-135-107 wireplumber[1849]: spa.bluez5: BlueZ system service is not available
+Dec 31 13:43:25 ip-10-0-135-107 im-config[2718]: @ IM_CONFIG_ENTRY='profile' XDG_SESSION_TYPE ='tty' UID=984 PID=2623 PPID=2612
+Dec 31 13:43:25 ip-10-0-135-107 im-config[2721]:   GTK_IM_MODULE='' QT_IM_MODULE='' CLUTTER_IM_MODULE='' SDL_IM_MODULE='' XMODIFIERS=''
+Dec 31 13:43:25 ip-10-0-135-107 im-config[2723]:   Set IM_CONFIG_CURRENT_DESKTOP <- 'UNDEFINED'
+Dec 31 13:43:26 ip-10-0-135-107 cosmic-comp[2741]: Unable to parse your locale: ParserError(InvalidLanguage)
+Dec 31 13:43:26 ip-10-0-135-107 cosmic-comp[2741]: Current Locale: []
+Dec 31 13:43:26 ip-10-0-135-107 cosmic-comp[2741]: Selecting translations for domain "cosmic_comp"
+Dec 31 13:43:27 ip-10-0-135-107 cosmic-comp[2741]: [libseat/backend/seatd.c:64] Could not connect to socket /run/seatd.sock: No such file or directory
+Dec 31 13:43:27 ip-10-0-135-107 cosmic-comp[2741]: [libseat/libseat.c:76] Backend 'seatd' failed to open seat, skipping
+Dec 31 13:43:27 ip-10-0-135-107 cosmic-comp[2741]: [libseat/libseat.c:73] Seat opened with backend 'logind'
+Dec 31 13:43:28 ip-10-0-135-107 cosmic-comp[2741]: Unable to become drm master, assuming unprivileged mode
+Dec 31 13:43:30 ip-10-0-135-107 cosmic-comp[2741]: Erroneous EGL call didn't set EGLError
+Dec 31 13:43:39 ip-10-0-135-107 cosmic-comp[2741]: Erroneous EGL call didn't set EGLError
+Dec 31 13:43:39 ip-10-0-135-107 cosmic-comp[2741]: Dmabuf import extension not available
+Dec 31 13:43:43 ip-10-0-135-107 cosmic-comp[2741]: Preferred format AB30 not available: NoSupportedPlaneFormat
+Dec 31 13:43:43 ip-10-0-135-107 cosmic-comp[2741]: Preferred format AR30 not available: NoSupportedPlaneFormat
+Dec 31 13:43:43 ip-10-0-135-107 cosmic-comp[2741]: Preferred format AB24 not available: NoSupportedPlaneFormat
+Dec 31 13:43:50 ip-10-0-135-107 su[2853]: (to cosmic-greeter) root on none
+Dec 31 13:43:51 ip-10-0-135-107 su[2853]: pam_unix(su:session): session opened for user cosmic-greeter(uid=984) by (uid=0)
+Dec 31 13:43:51 ip-10-0-135-107 systemd-logind[1432]: New session 'c4' of user 'cosmic-greeter' with class 'background-light' and type 'unspecified'.
+Dec 31 13:43:51 ip-10-0-135-107 systemd[1]: Started session-c4.scope - Session c4 of User cosmic-greeter.
+Dec 31 13:43:54 ip-10-0-135-107 cosmic-comp[2878]: Unable to parse your locale: ParserError(InvalidLanguage)
+Dec 31 13:43:54 ip-10-0-135-107 cosmic-comp[2878]: Current Locale: []
+Dec 31 13:43:54 ip-10-0-135-107 cosmic-comp[2878]: Selecting translations for domain "cosmic_comp"
+Dec 31 13:43:55 ip-10-0-135-107 cosmic-comp[2878]: [libseat/backend/seatd.c:64] Could not connect to socket /run/seatd.sock: No such file or directory
+Dec 31 13:43:55 ip-10-0-135-107 cosmic-comp[2878]: [libseat/libseat.c:76] Backend 'seatd' failed to open seat, skipping
+Dec 31 13:43:55 ip-10-0-135-107 cosmic-comp[2878]: [libseat/libseat.c:76] Backend 'logind' failed to open seat, skipping
+Dec 31 13:43:55 ip-10-0-135-107 cosmic-comp[2888]: [seatd/seat.c:48] Created VT-bound seat seat0
+Dec 31 13:43:55 ip-10-0-135-107 cosmic-comp[2888]: [seatd/server.c:145] New client connected (pid: 2878, uid: 984, gid: 984)
+Dec 31 13:43:55 ip-10-0-135-107 cosmic-comp[2888]: [libseat/backend/seatd.c:679] Started embedded seatd
+Dec 31 13:43:55 ip-10-0-135-107 cosmic-comp[2888]: [common/terminal.c:162] Could not open target tty: Permission denied
+Dec 31 13:43:55 ip-10-0-135-107 cosmic-comp[2888]: [seatd/seat.c:70] Could not open tty0 to update VT: Permission denied
+Dec 31 13:43:55 ip-10-0-135-107 cosmic-comp[2888]: [seatd/seat.c:239] Added client 0 to seat0
+Dec 31 13:43:55 ip-10-0-135-107 cosmic-comp[2888]: [common/terminal.c:162] Could not open target tty: Permission denied
+Dec 31 13:43:55 ip-10-0-135-107 cosmic-comp[2888]: [seatd/seat.c:80] Could not open terminal for VT 0: Permission denied
+Dec 31 13:43:55 ip-10-0-135-107 cosmic-comp[2888]: [seatd/seat.c:544] Could not open VT for client
+Dec 31 13:43:55 ip-10-0-135-107 cosmic-comp[2888]: [common/terminal.c:162] Could not open target tty: Permission denied
+Dec 31 13:43:55 ip-10-0-135-107 cosmic-comp[2888]: [seatd/seat.c:94] Could not open terminal to clean up VT 0: Permission denied
+Dec 31 13:43:55 ip-10-0-135-107 cosmic-comp[2878]: [libseat/libseat.c:73] Seat opened with backend 'builtin'
+Dec 31 13:43:55 ip-10-0-135-107 cosmic-comp[2888]: [seatd/seat.c:327] Could open device: client is not active
+Dec 31 13:43:55 ip-10-0-135-107 cosmic-comp[2888]: [seatd/client.c:229] Could not open device: Operation not permitted
+Dec 31 13:43:55 ip-10-0-135-107 cosmic-comp[2888]: [seatd/seat.c:327] Could open device: client is not active
+Dec 31 13:43:55 ip-10-0-135-107 cosmic-comp[2888]: [seatd/client.c:229] Could not open device: Operation not permitted
+Dec 31 13:43:55 ip-10-0-135-107 cosmic-comp[2888]: [seatd/seat.c:327] Could open device: client is not active
+Dec 31 13:43:55 ip-10-0-135-107 cosmic-comp[2888]: [seatd/client.c:229] Could not open device: Operation not permitted
+Dec 31 13:43:55 ip-10-0-135-107 cosmic-comp[2888]: [seatd/seat.c:327] Could open device: client is not active
+Dec 31 13:43:55 ip-10-0-135-107 cosmic-comp[2888]: [seatd/client.c:229] Could not open device: Operation not permitted
+Dec 31 13:43:57 ip-10-0-135-107 cosmic-greeter[2895]: Unable to parse your locale: ParserError(InvalidLanguage)
+Dec 31 13:43:57 ip-10-0-135-107 cosmic-greeter[2895]: Current Locale: []
+Dec 31 13:43:57 ip-10-0-135-107 cosmic-greeter[2895]: Selecting translations for domain "cosmic_greeter"
+Dec 31 13:43:57 ip-10-0-135-107 cosmic-comp[2878]: Erroneous EGL call didn't set EGLError
+Dec 31 13:43:57 ip-10-0-135-107 cosmic-greeter-daemon[1416]: failed to list dynamic UIDs from systemd-homed: FDO(ServiceUnknown("The name is not activatable"))
+Dec 31 13:43:57 ip-10-0-135-107 cosmic-comp[2878]: Dmabuf import extension not available
+Dec 31 13:44:04 ip-10-0-135-107 cosmic-comp[2878]: Error occured in main(): Backend initialized without output
+Dec 31 13:44:05 ip-10-0-135-107 cosmic-comp[2888]: [seatd/client.c:496] Client disconnected
+Dec 31 13:44:05 ip-10-0-135-107 cosmic-comp[2888]: [common/terminal.c:162] Could not open target tty: Permission denied
+Dec 31 13:44:05 ip-10-0-135-107 cosmic-comp[2888]: [seatd/seat.c:94] Could not open terminal to clean up VT 0: Permission denied
+Dec 31 13:44:05 ip-10-0-135-107 cosmic-comp[2888]: [seatd/seat.c:290] Removed client 0 from seat0
+Dec 31 13:44:05 ip-10-0-135-107 cosmic-comp[2888]: [libseat/backend/seatd.c:691] Stopped embedded seatd
+Dec 31 13:44:06 ip-10-0-135-107 su[2853]: pam_unix(su:session): session closed for user cosmic-greeter
+Dec 31 13:44:06 ip-10-0-135-107 systemd[1]: session-c4.scope: Deactivated successfully.
+Dec 31 13:44:06 ip-10-0-135-107 systemd[1]: session-c4.scope: Consumed 7.485s CPU time over 15.017s wall clock time, 156.9M memory peak.
+Dec 31 13:44:06 ip-10-0-135-107 systemd-logind[1432]: Session c4 logged out. Waiting for processes to exit.
+Dec 31 13:44:06 ip-10-0-135-107 systemd-logind[1432]: Removed session c4.
+Dec 31 13:44:08 ip-10-0-135-107 kernel: clocksource: Watchdog remote CPU 1 read timed out
+Dec 31 13:44:09 ip-10-0-135-107 cosmic-greeter[2895]: failed to load user data from daemon: 1:6777725: Unexpected missing field named `login_screen` in `UserData`
+Dec 31 13:44:10 ip-10-0-135-107 cosmic-greeter[2895]: failed to list dynamic UIDs from systemd-homed: FDO(ServiceUnknown("The name is not activatable"))
+Dec 31 13:44:10 ip-10-0-135-107 cosmic-greeter[2895]: failed to read session directory "/var/lib/cosmic-greeter/.local/share/flatpak/exports/share/wayland-sessions": Os { code: 2, kind: NotFound, message: "No such file or directory" }
+Dec 31 13:44:10 ip-10-0-135-107 cosmic-greeter[2895]: failed to read session directory "/var/lib/flatpak/exports/share/wayland-sessions": Os { code: 2, kind: NotFound, message: "No such file or directory" }
+Dec 31 13:44:10 ip-10-0-135-107 cosmic-greeter[2895]: failed to read session directory "/usr/local/share/wayland-sessions": Os { code: 2, kind: NotFound, message: "No such file or directory" }
+Dec 31 13:44:10 ip-10-0-135-107 cosmic-greeter[2895]: session COSMIC using command ["/usr/bin/env", "XDG_SESSION_TYPE=wayland", "XDG_CURRENT_DESKTOP=COSMIC", "XDG_SESSION_DESKTOP=COSMIC", "start-cosmic"] env ["XDG_SESSION_TYPE=wayland", "XDG_CURRENT_DESKTOP=COSMIC", "XDG_SESSION_DESKTOP=COSMIC"]
+Dec 31 13:44:10 ip-10-0-135-107 cosmic-greeter[2895]: failed to read session directory "/var/lib/cosmic-greeter/.local/share/flatpak/exports/share/xsessions": Os { code: 2, kind: NotFound, message: "No such file or directory" }
+Dec 31 13:44:10 ip-10-0-135-107 cosmic-greeter[2895]: failed to read session directory "/var/lib/flatpak/exports/share/xsessions": Os { code: 2, kind: NotFound, message: "No such file or directory" }
+Dec 31 13:44:10 ip-10-0-135-107 cosmic-greeter[2895]: failed to read session directory "/usr/local/share/xsessions": Os { code: 2, kind: NotFound, message: "No such file or directory" }
+Dec 31 13:44:10 ip-10-0-135-107 cosmic-greeter[2895]: failed to read session directory "/usr/share/xsessions": Os { code: 2, kind: NotFound, message: "No such file or directory" }
+Dec 31 13:44:12 ip-10-0-135-107 cosmic-greeter[2895]: No valid locale found in environment, using fallback
+Dec 31 13:44:13 ip-10-0-135-107 cosmic-greeter[2895]: System theme: None
+Dec 31 13:44:13 ip-10-0-135-107 cosmic-greeter[2895]: Failed to create watcher for com.system76.CosmicTheme.Dark
+Dec 31 13:44:13 ip-10-0-135-107 cosmic-greeter[2895]: Failed to create watcher for com.system76.CosmicTk
+Dec 31 13:44:13 ip-10-0-135-107 cosmic-greeter[2895]: Failed to create watcher for com.system76.CosmicTheme.Mode
+Dec 31 13:44:13 ip-10-0-135-107 cosmic-greeter[2895]: SCTK setup complete.
+Dec 31 13:44:13 ip-10-0-135-107 cosmic-comp[2741]: unable to remove watch descriptor from inotify: Os { code: 22, kind: InvalidInput, message: "Invalid argument" }
+Dec 31 13:44:13 ip-10-0-135-107 cosmic-comp[2741]: unable to remove watch descriptor from inotify: Os { code: 22, kind: InvalidInput, message: "Invalid argument" }
+Dec 31 13:44:14 ip-10-0-135-107 cosmic-greeter[2895]: output wl_output@39: created
+Dec 31 13:44:14 ip-10-0-135-107 cosmic-greeter[2895]: updating wallpaper for "Virtual-1"
+Dec 31 13:44:14 ip-10-0-135-107 cosmic-comp[2741]: unable to remove watch descriptor from inotify: Os { code: 22, kind: InvalidInput, message: "Invalid argument" }
+Dec 31 13:44:14 ip-10-0-135-107 cosmic-greeter[2895]: Failed to create watcher for com.system76.CosmicTheme.Dark
+Dec 31 13:44:14 ip-10-0-135-107 cosmic-greeter[2895]: Failed to create watcher for com.system76.CosmicTheme.Mode
+Dec 31 13:44:14 ip-10-0-135-107 cosmic-greeter[2895]: Failed to create watcher for com.system76.CosmicTk
+Dec 31 13:44:14 ip-10-0-135-107 cosmic-comp[2741]: unable to remove watch descriptor from inotify: Os { code: 22, kind: InvalidInput, message: "Invalid argument" }
+Dec 31 13:44:14 ip-10-0-135-107 cosmic-comp[2741]: unable to remove watch descriptor from inotify: Os { code: 22, kind: InvalidInput, message: "Invalid argument" }
+Dec 31 13:44:14 ip-10-0-135-107 cosmic-greeter[2895]: Failed to apply user display config
+Dec 31 13:44:14 ip-10-0-135-107 systemd[1]: Starting systemd-timedated.service - Time & Date Service...
+Dec 31 13:44:14 ip-10-0-135-107 cosmic-greeter[2895]: Failed to apply user display config
+Dec 31 13:44:14 ip-10-0-135-107 cosmic-greeter[2895]: Failed to find surface for blur action
+Dec 31 13:44:16 ip-10-0-135-107 cosmic-greeter[2895]: Failed to create watcher for com.system76.CosmicTheme.Dark
+Dec 31 13:44:16 ip-10-0-135-107 cosmic-greeter[2895]: Failed to create watcher for com.system76.CosmicTheme.Mode
+Dec 31 13:44:16 ip-10-0-135-107 cosmic-greeter[2895]: Failed to create watcher for com.system76.CosmicTk
+Dec 31 13:44:17 ip-10-0-135-107 cosmic-greeter[2895]: no rectangle for surface Id(3)
+Dec 31 13:44:17 ip-10-0-135-107 su[2994]: (to cosmic-greeter) root on none
+Dec 31 13:44:18 ip-10-0-135-107 su[2994]: pam_unix(su:session): session opened for user cosmic-greeter(uid=984) by (uid=0)
+Dec 31 13:44:18 ip-10-0-135-107 systemd-logind[1432]: New session 'c5' of user 'cosmic-greeter' with class 'background-light' and type 'unspecified'.
+Dec 31 13:44:18 ip-10-0-135-107 systemd[1]: Started session-c5.scope - Session c5 of User cosmic-greeter.
+Dec 31 13:44:19 ip-10-0-135-107 cosmic-greeter[2895]: focus surface found id Id(Custom(1, "input-Virtual-1"))
+Dec 31 13:44:19 ip-10-0-135-107 cosmic-greeter[3002]: Unable to parse your locale: ParserError(InvalidLanguage)
+Dec 31 13:44:19 ip-10-0-135-107 cosmic-greeter[3002]: Current Locale: []
+Dec 31 13:44:19 ip-10-0-135-107 cosmic-greeter[3002]: Selecting translations for domain "cosmic_greeter"
+Dec 31 13:44:19 ip-10-0-135-107 systemd[1]: Started systemd-timedated.service - Time & Date Service.
+Dec 31 13:44:19 ip-10-0-135-107 cosmic-greeter-daemon[1416]: failed to list dynamic UIDs from systemd-homed: FDO(ServiceUnknown("The name is not activatable"))
+Dec 31 13:44:20 ip-10-0-135-107 cosmic-greeter[2895]: Failed to create watcher for com.system76.CosmicTheme.Dark
+Dec 31 13:44:20 ip-10-0-135-107 cosmic-greeter[2895]: Failed to create watcher for com.system76.CosmicTheme.Mode
+Dec 31 13:44:20 ip-10-0-135-107 cosmic-greeter[2895]: Failed to create watcher for com.system76.CosmicTk
+Dec 31 13:44:28 ip-10-0-135-107 cosmic-greeter[2895]: Failed to create watcher for com.system76.CosmicTheme.Dark
+Dec 31 13:44:28 ip-10-0-135-107 cosmic-greeter[2895]: Failed to create watcher for com.system76.CosmicTheme.Mode
+Dec 31 13:44:28 ip-10-0-135-107 cosmic-greeter[2895]: Failed to create watcher for com.system76.CosmicTk
+Dec 31 13:44:35 ip-10-0-135-107 cosmic-greeter[3002]: failed to load user data from daemon: 1:6777725: Unexpected missing field named `login_screen` in `UserData`
+Dec 31 13:44:35 ip-10-0-135-107 cosmic-greeter[3002]: failed to list dynamic UIDs from systemd-homed: FDO(ServiceUnknown("The name is not activatable"))
+Dec 31 13:44:35 ip-10-0-135-107 cosmic-greeter[3002]: session COSMIC using command ["/usr/bin/env", "XDG_SESSION_TYPE=wayland", "XDG_CURRENT_DESKTOP=COSMIC", "XDG_SESSION_DESKTOP=COSMIC", "start-cosmic"] env ["XDG_SESSION_TYPE=wayland", "XDG_CURRENT_DESKTOP=COSMIC", "XDG_SESSION_DESKTOP=COSMIC"]
+Dec 31 13:44:35 ip-10-0-135-107 cosmic-greeter[3002]: failed to read session directory "/usr/local/share/wayland-sessions": Os { code: 2, kind: NotFound, message: "No such file or directory" }
+Dec 31 13:44:35 ip-10-0-135-107 cosmic-greeter[3002]: failed to read session directory "/usr/share/xsessions": Os { code: 2, kind: NotFound, message: "No such file or directory" }
+Dec 31 13:44:35 ip-10-0-135-107 cosmic-greeter[3002]: failed to read session directory "/usr/local/share/xsessions": Os { code: 2, kind: NotFound, message: "No such file or directory" }
+Dec 31 13:44:36 ip-10-0-135-107 cosmic-greeter[3002]: cosmic-osk exited: exit status: 0
+Dec 31 13:44:36 ip-10-0-135-107 su[2994]: pam_unix(su:session): session closed for user cosmic-greeter
+Dec 31 13:44:38 ip-10-0-135-107 systemd[1]: session-c5.scope: Deactivated successfully.
+Dec 31 13:44:38 ip-10-0-135-107 systemd[1]: session-c5.scope: Consumed 6.222s CPU time over 19.904s wall clock time, 15.2M memory peak.
+Dec 31 13:44:38 ip-10-0-135-107 systemd-logind[1432]: Session c5 logged out. Waiting for processes to exit.
+Dec 31 13:44:38 ip-10-0-135-107 systemd-logind[1432]: Removed session c5.
+Dec 31 13:44:41 ip-10-0-135-107 su[3083]: (to cosmic-greeter) root on none
+Dec 31 13:44:41 ip-10-0-135-107 su[3083]: pam_unix(su:session): session opened for user cosmic-greeter(uid=984) by (uid=0)
+Dec 31 13:44:41 ip-10-0-135-107 systemd-logind[1432]: New session 'c6' of user 'cosmic-greeter' with class 'background-light' and type 'unspecified'.
+Dec 31 13:44:41 ip-10-0-135-107 systemd[1]: Started session-c6.scope - Session c6 of User cosmic-greeter.
+Dec 31 13:44:42 ip-10-0-135-107 cosmic-greeter[3088]: Current Locale: []
+Dec 31 13:44:42 ip-10-0-135-107 cosmic-greeter[3088]: Selecting translations for domain "cosmic_greeter"
+Dec 31 13:44:42 ip-10-0-135-107 cosmic-greeter-daemon[1416]: failed to list dynamic UIDs from systemd-homed: FDO(ServiceUnknown("The name is not activatable"))
+Dec 31 13:44:44 ip-10-0-135-107 cosmic-greeter[2895]: Failed to create watcher for com.system76.CosmicTheme.Dark
+Dec 31 13:44:44 ip-10-0-135-107 cosmic-greeter[2895]: Failed to create watcher for com.system76.CosmicTheme.Mode
+Dec 31 13:44:44 ip-10-0-135-107 cosmic-greeter[2895]: Failed to create watcher for com.system76.CosmicTk
+Dec 31 13:44:50 ip-10-0-135-107 systemd[1]: systemd-timedated.service: Deactivated successfully.
+Dec 31 13:44:50 ip-10-0-135-107 systemd[1]: systemd-timedated.service: Consumed 1.128s CPU time over 35.988s wall clock time, 2.4M memory peak.
+Dec 31 13:44:53 ip-10-0-135-107 systemd[1]: Finished zient-probe.service - Zient probe: the greeter, asked several ways.
+Dec 31 13:44:59 ip-10-0-135-107 cosmic-greeter[3088]: failed to load user data from daemon: 1:6777725: Unexpected missing field named `login_screen` in `UserData`
+Dec 31 13:45:00 ip-10-0-135-107 cosmic-greeter[3088]: failed to list dynamic UIDs from systemd-homed: FDO(ServiceUnknown("The name is not activatable"))
+Dec 31 13:45:00 ip-10-0-135-107 cosmic-greeter[3088]: failed to read session directory "/usr/local/share/wayland-sessions": Os { code: 2, kind: NotFound, message: "No such file or directory" }
+Dec 31 13:45:00 ip-10-0-135-107 cosmic-greeter[3088]: session COSMIC using command ["/usr/bin/env", "XDG_SESSION_TYPE=wayland", "XDG_CURRENT_DESKTOP=COSMIC", "XDG_SESSION_DESKTOP=COSMIC", "start-cosmic"] env ["XDG_SESSION_TYPE=wayland", "XDG_CURRENT_DESKTOP=COSMIC", "XDG_SESSION_DESKTOP=COSMIC"]
+Dec 31 13:45:00 ip-10-0-135-107 cosmic-greeter[3088]: failed to read session directory "/usr/local/share/xsessions": Os { code: 2, kind: NotFound, message: "No such file or directory" }
+Dec 31 13:45:00 ip-10-0-135-107 cosmic-greeter[3088]: failed to read session directory "/usr/share/xsessions": Os { code: 2, kind: NotFound, message: "No such file or directory" }
+Dec 31 13:45:00 ip-10-0-135-107 su[3083]: pam_unix(su:session): session closed for user cosmic-greeter
+Dec 31 13:45:00 ip-10-0-135-107 cosmic-greeter[3088]: failed to get system locale, falling back to en-US
+Dec 31 13:45:01 ip-10-0-135-107 cosmic-greeter[3088]: cosmic-osk exited: exit status: 0
+Dec 31 13:45:02 ip-10-0-135-107 systemd[1]: session-c6.scope: Deactivated successfully.
+Dec 31 13:45:02 ip-10-0-135-107 systemd[1]: session-c6.scope: Consumed 8.175s CPU time over 21.243s wall clock time, 15.2M memory peak.
+Dec 31 13:45:02 ip-10-0-135-107 systemd-logind[1432]: Session c6 logged out. Waiting for processes to exit.
+Dec 31 13:45:03 ip-10-0-135-107 systemd-logind[1432]: Removed session c6.
+Dec 31 13:45:04 ip-10-0-135-107 systemd[1]: Stopping cosmic-greeter.service - COSMIC Greeter...
+Dec 31 13:45:04 ip-10-0-135-107 greetd[2612]: pam_unix(cosmic-greeter:session): session closed for user cosmic-greeter
+Dec 31 13:45:04 ip-10-0-135-107 systemd[1]: cosmic-greeter.service: Deactivated successfully.
+Dec 31 13:45:04 ip-10-0-135-107 systemd[1]: Stopped cosmic-greeter.service - COSMIC Greeter.
+Dec 31 13:45:04 ip-10-0-135-107 systemd[1]: cosmic-greeter.service: Consumed 1.992s CPU time over 1min 48.501s wall clock time, 19.6M memory peak.
+Dec 31 13:45:04 ip-10-0-135-107 systemd[1]: Starting gpu-manager.service - Detect the available GPUs and deal with any system changes...
+Dec 31 13:45:04 ip-10-0-135-107 systemd-logind[1432]: Session 3 logged out. Waiting for processes to exit.
+Dec 31 13:45:05 ip-10-0-135-107 systemd[1]: session-3.scope: Deactivated successfully.
+Dec 31 13:45:05 ip-10-0-135-107 systemd[1]: session-3.scope: Consumed 1min 5.443s CPU time over 1min 48.161s wall clock time, 706.6M memory peak.
+Dec 31 13:45:05 ip-10-0-135-107 systemd-logind[1432]: Removed session 3.
+Dec 31 13:45:10 ip-10-0-135-107 systemd[1]: gpu-manager.service: Deactivated successfully.
+Dec 31 13:45:10 ip-10-0-135-107 systemd[1]: Finished gpu-manager.service - Detect the available GPUs and deal with any system changes.
+Dec 31 13:45:10 ip-10-0-135-107 systemd[1]: gpu-manager.service: Consumed 2.447s CPU time over 5.293s wall clock time, 46.9M memory peak.
+Dec 31 13:45:10 ip-10-0-135-107 systemd[1]: Started cosmic-greeter.service - COSMIC Greeter.
+Dec 31 13:45:11 ip-10-0-135-107 greetd[3230]: pam_unix(cosmic-greeter:session): session opened for user cosmic-greeter(uid=984) by cosmic-greeter(uid=0)
+Dec 31 13:45:11 ip-10-0-135-107 systemd-logind[1432]: New session '4' of user 'cosmic-greeter' with class 'greeter' and type 'tty'.
+Dec 31 13:45:11 ip-10-0-135-107 systemd[1]: Started session-4.scope - Session 4 of User cosmic-greeter.
+Dec 31 13:45:11 ip-10-0-135-107 greetd[3230]: gkr-pam: couldn't unlock the login keyring.
+Dec 31 13:45:12 ip-10-0-135-107 wireplumber[1849]: spa.bluez5: BlueZ system service is not available
+Dec 31 13:45:17 ip-10-0-135-107 im-config[3324]: @ IM_CONFIG_ENTRY='profile' XDG_SESSION_TYPE ='tty' UID=984 PID=3240 PPID=3230
+Dec 31 13:45:18 ip-10-0-135-107 im-config[3326]:   GTK_IM_MODULE='' QT_IM_MODULE='' CLUTTER_IM_MODULE='' SDL_IM_MODULE='' XMODIFIERS=''
+Dec 31 13:45:18 ip-10-0-135-107 im-config[3329]:   Set IM_CONFIG_CURRENT_DESKTOP <- 'UNDEFINED'
+Dec 31 13:45:19 ip-10-0-135-107 cosmic-comp[3345]: Unable to parse your locale: ParserError(InvalidLanguage)
+Dec 31 13:45:19 ip-10-0-135-107 cosmic-comp[3345]: Current Locale: []
+Dec 31 13:45:19 ip-10-0-135-107 cosmic-comp[3345]: Selecting translations for domain "cosmic_comp"
+Dec 31 13:45:20 ip-10-0-135-107 cosmic-comp[3345]: [libseat/backend/seatd.c:64] Could not connect to socket /run/seatd.sock: No such file or directory
+Dec 31 13:45:20 ip-10-0-135-107 cosmic-comp[3345]: [libseat/libseat.c:76] Backend 'seatd' failed to open seat, skipping
+Dec 31 13:45:20 ip-10-0-135-107 cosmic-comp[3345]: [libseat/libseat.c:73] Seat opened with backend 'logind'
+Dec 31 13:45:21 ip-10-0-135-107 cosmic-comp[3345]: Unable to become drm master, assuming unprivileged mode
+Dec 31 13:45:23 ip-10-0-135-107 cosmic-comp[3345]: Erroneous EGL call didn't set EGLError
+Dec 31 13:45:23 ip-10-0-135-107 pop-system-updater[1748]: Reading package lists...
+Dec 31 13:45:31 ip-10-0-135-107 cosmic-comp[3345]: Erroneous EGL call didn't set EGLError
+Dec 31 13:45:31 ip-10-0-135-107 cosmic-comp[3345]: Dmabuf import extension not available
+Dec 31 13:45:33 ip-10-0-135-107 runuser[3415]: pam_unix(runuser:session): session opened for user cosmic-greeter(uid=984) by (uid=0)
+Dec 31 13:45:34 ip-10-0-135-107 runuser[3415]: pam_unix(runuser:session): session closed for user cosmic-greeter
+Dec 31 13:45:35 ip-10-0-135-107 cosmic-comp[3345]: Preferred format AB30 not available: NoSupportedPlaneFormat
+Dec 31 13:45:35 ip-10-0-135-107 cosmic-comp[3345]: Preferred format AR30 not available: NoSupportedPlaneFormat
+Dec 31 13:45:35 ip-10-0-135-107 cosmic-comp[3345]: Preferred format AB24 not available: NoSupportedPlaneFormat
+Dec 31 13:45:44 ip-10-0-135-107 su[3474]: (to cosmic-greeter) root on none
+Dec 31 13:45:44 ip-10-0-135-107 su[3474]: pam_unix(su:session): session opened for user cosmic-greeter(uid=984) by (uid=0)
+Dec 31 13:45:45 ip-10-0-135-107 systemd-logind[1432]: New session 'c7' of user 'cosmic-greeter' with class 'background-light' and type 'unspecified'.
+Dec 31 13:45:45 ip-10-0-135-107 systemd[1]: Started session-c7.scope - Session c7 of User cosmic-greeter.
+Dec 31 13:45:46 ip-10-0-135-107 cosmic-greeter[3495]: Unable to parse your locale: ParserError(InvalidLanguage)
+Dec 31 13:45:46 ip-10-0-135-107 cosmic-greeter[3495]: Current Locale: []
+Dec 31 13:45:46 ip-10-0-135-107 cosmic-greeter[3495]: Selecting translations for domain "cosmic_greeter"
+Dec 31 13:45:47 ip-10-0-135-107 cosmic-greeter-daemon[1416]: failed to list dynamic UIDs from systemd-homed: FDO(ServiceUnknown("The name is not activatable"))
+Dec 31 13:45:47 ip-10-0-135-107 cosmic-comp[3505]: Unable to parse your locale: ParserError(InvalidLanguage)
+Dec 31 13:45:47 ip-10-0-135-107 cosmic-comp[3505]: Current Locale: []
+Dec 31 13:45:47 ip-10-0-135-107 cosmic-comp[3505]: Selecting translations for domain "cosmic_comp"
+Dec 31 13:45:48 ip-10-0-135-107 cosmic-comp[3505]: [libseat/backend/seatd.c:64] Could not connect to socket /run/seatd.sock: No such file or directory
+Dec 31 13:45:48 ip-10-0-135-107 cosmic-comp[3505]: [libseat/libseat.c:76] Backend 'seatd' failed to open seat, skipping
+Dec 31 13:45:48 ip-10-0-135-107 cosmic-comp[3505]: [libseat/libseat.c:76] Backend 'logind' failed to open seat, skipping
+Dec 31 13:45:48 ip-10-0-135-107 cosmic-comp[3517]: [seatd/seat.c:48] Created VT-bound seat seat0
+Dec 31 13:45:48 ip-10-0-135-107 cosmic-comp[3517]: [seatd/server.c:145] New client connected (pid: 3505, uid: 984, gid: 984)
+Dec 31 13:45:48 ip-10-0-135-107 cosmic-comp[3517]: [libseat/backend/seatd.c:679] Started embedded seatd
+Dec 31 13:45:48 ip-10-0-135-107 cosmic-comp[3517]: [common/terminal.c:162] Could not open target tty: Permission denied
+Dec 31 13:45:48 ip-10-0-135-107 cosmic-comp[3517]: [seatd/seat.c:70] Could not open tty0 to update VT: Permission denied
+Dec 31 13:45:48 ip-10-0-135-107 cosmic-comp[3517]: [seatd/seat.c:239] Added client 0 to seat0
+Dec 31 13:45:48 ip-10-0-135-107 cosmic-comp[3517]: [common/terminal.c:162] Could not open target tty: Permission denied
+Dec 31 13:45:48 ip-10-0-135-107 cosmic-comp[3517]: [seatd/seat.c:80] Could not open terminal for VT 0: Permission denied
+Dec 31 13:45:48 ip-10-0-135-107 cosmic-comp[3517]: [seatd/seat.c:544] Could not open VT for client
+Dec 31 13:45:48 ip-10-0-135-107 cosmic-comp[3517]: [common/terminal.c:162] Could not open target tty: Permission denied
+Dec 31 13:45:48 ip-10-0-135-107 cosmic-comp[3517]: [seatd/seat.c:94] Could not open terminal to clean up VT 0: Permission denied
+Dec 31 13:45:48 ip-10-0-135-107 cosmic-comp[3505]: [libseat/libseat.c:73] Seat opened with backend 'builtin'
+Dec 31 13:45:48 ip-10-0-135-107 cosmic-comp[3517]: [seatd/seat.c:327] Could open device: client is not active
+Dec 31 13:45:48 ip-10-0-135-107 cosmic-comp[3517]: [seatd/client.c:229] Could not open device: Operation not permitted
+Dec 31 13:45:48 ip-10-0-135-107 cosmic-comp[3517]: [seatd/seat.c:327] Could open device: client is not active
+Dec 31 13:45:48 ip-10-0-135-107 cosmic-comp[3517]: [seatd/client.c:229] Could not open device: Operation not permitted
+Dec 31 13:45:48 ip-10-0-135-107 cosmic-comp[3517]: [seatd/seat.c:327] Could open device: client is not active
+Dec 31 13:45:48 ip-10-0-135-107 cosmic-comp[3517]: [seatd/client.c:229] Could not open device: Operation not permitted
+Dec 31 13:45:48 ip-10-0-135-107 cosmic-comp[3517]: [seatd/seat.c:327] Could open device: client is not active
+Dec 31 13:45:48 ip-10-0-135-107 cosmic-comp[3517]: [seatd/client.c:229] Could not open device: Operation not permitted
+Dec 31 13:45:49 ip-10-0-135-107 cosmic-comp[3505]: Erroneous EGL call didn't set EGLError
+Dec 31 13:45:49 ip-10-0-135-107 cosmic-comp[3505]: Dmabuf import extension not available
+Dec 31 13:45:54 ip-10-0-135-107 cosmic-comp[3505]: Error occured in main(): Backend initialized without output
+Dec 31 13:45:54 ip-10-0-135-107 cosmic-comp[3517]: [seatd/client.c:496] Client disconnected
+Dec 31 13:45:54 ip-10-0-135-107 cosmic-comp[3517]: [common/terminal.c:162] Could not open target tty: Permission denied
+Dec 31 13:45:54 ip-10-0-135-107 cosmic-comp[3517]: [seatd/seat.c:94] Could not open terminal to clean up VT 0: Permission denied
+Dec 31 13:45:54 ip-10-0-135-107 cosmic-comp[3517]: [seatd/seat.c:290] Removed client 0 from seat0
+Dec 31 13:45:54 ip-10-0-135-107 cosmic-comp[3517]: [libseat/backend/seatd.c:691] Stopped embedded seatd
+Dec 31 13:45:55 ip-10-0-135-107 su[3474]: pam_unix(su:session): session closed for user cosmic-greeter
+Dec 31 13:45:55 ip-10-0-135-107 systemd[1]: session-c7.scope: Deactivated successfully.
+Dec 31 13:45:55 ip-10-0-135-107 systemd[1]: session-c7.scope: Consumed 6.652s CPU time over 10.344s wall clock time, 159.4M memory peak.
+Dec 31 13:45:55 ip-10-0-135-107 systemd-logind[1432]: Session c7 logged out. Waiting for processes to exit.
+Dec 31 13:45:55 ip-10-0-135-107 systemd-logind[1432]: Removed session c7.
+Dec 31 13:45:56 ip-10-0-135-107 cosmic-greeter[3495]: failed to load user data from daemon: 1:6777725: Unexpected missing field named `login_screen` in `UserData`
+Dec 31 13:45:56 ip-10-0-135-107 cosmic-greeter[3495]: failed to list dynamic UIDs from systemd-homed: FDO(ServiceUnknown("The name is not activatable"))
+Dec 31 13:45:56 ip-10-0-135-107 cosmic-greeter[3495]: failed to read session directory "/var/lib/cosmic-greeter/.local/share/flatpak/exports/share/wayland-sessions": Os { code: 2, kind: NotFound, message: "No such file or directory" }
+Dec 31 13:45:56 ip-10-0-135-107 cosmic-greeter[3495]: failed to read session directory "/var/lib/flatpak/exports/share/wayland-sessions": Os { code: 2, kind: NotFound, message: "No such file or directory" }
+Dec 31 13:45:56 ip-10-0-135-107 cosmic-greeter[3495]: failed to read session directory "/usr/local/share/wayland-sessions": Os { code: 2, kind: NotFound, message: "No such file or directory" }
+Dec 31 13:45:56 ip-10-0-135-107 cosmic-greeter[3495]: session COSMIC using command ["/usr/bin/env", "XDG_SESSION_TYPE=wayland", "XDG_CURRENT_DESKTOP=COSMIC", "XDG_SESSION_DESKTOP=COSMIC", "start-cosmic"] env ["XDG_SESSION_TYPE=wayland", "XDG_CURRENT_DESKTOP=COSMIC", "XDG_SESSION_DESKTOP=COSMIC"]
+Dec 31 13:45:56 ip-10-0-135-107 cosmic-greeter[3495]: failed to read session directory "/var/lib/cosmic-greeter/.local/share/flatpak/exports/share/xsessions": Os { code: 2, kind: NotFound, message: "No such file or directory" }
+Dec 31 13:45:56 ip-10-0-135-107 cosmic-greeter[3495]: failed to read session directory "/var/lib/flatpak/exports/share/xsessions": Os { code: 2, kind: NotFound, message: "No such file or directory" }
+Dec 31 13:45:56 ip-10-0-135-107 cosmic-greeter[3495]: failed to read session directory "/usr/local/share/xsessions": Os { code: 2, kind: NotFound, message: "No such file or directory" }
+Dec 31 13:45:56 ip-10-0-135-107 cosmic-greeter[3495]: failed to read session directory "/usr/share/xsessions": Os { code: 2, kind: NotFound, message: "No such file or directory" }
+Dec 31 13:45:59 ip-10-0-135-107 cosmic-greeter[3495]: No valid locale found in environment, using fallback
+Dec 31 13:45:59 ip-10-0-135-107 cosmic-greeter[3495]: System theme: None
+Dec 31 13:45:59 ip-10-0-135-107 cosmic-greeter[3495]: Failed to create watcher for com.system76.CosmicTheme.Dark
+Dec 31 13:45:59 ip-10-0-135-107 cosmic-greeter[3495]: Failed to create watcher for com.system76.CosmicTk
+Dec 31 13:45:59 ip-10-0-135-107 cosmic-greeter[3495]: Failed to create watcher for com.system76.CosmicTheme.Mode
+Dec 31 13:45:59 ip-10-0-135-107 cosmic-greeter[3495]: SCTK setup complete.
+Dec 31 13:45:59 ip-10-0-135-107 cosmic-comp[3345]: unable to remove watch descriptor from inotify: Os { code: 22, kind: InvalidInput, message: "Invalid argument" }
+Dec 31 13:45:59 ip-10-0-135-107 cosmic-comp[3345]: unable to remove watch descriptor from inotify: Os { code: 22, kind: InvalidInput, message: "Invalid argument" }
+Dec 31 13:45:59 ip-10-0-135-107 cosmic-comp[3345]: unable to remove watch descriptor from inotify: Os { code: 22, kind: InvalidInput, message: "Invalid argument" }
+Dec 31 13:45:59 ip-10-0-135-107 systemd[1]: Starting systemd-timedated.service - Time & Date Service...
+Dec 31 13:46:00 ip-10-0-135-107 cosmic-greeter[3495]: output wl_output@39: created
+Dec 31 13:46:00 ip-10-0-135-107 cosmic-greeter[3495]: updating wallpaper for "Virtual-1"
+Dec 31 13:46:00 ip-10-0-135-107 cosmic-comp[3345]: unable to remove watch descriptor from inotify: Os { code: 22, kind: InvalidInput, message: "Invalid argument" }
+Dec 31 13:46:00 ip-10-0-135-107 cosmic-comp[3345]: unable to remove watch descriptor from inotify: Os { code: 22, kind: InvalidInput, message: "Invalid argument" }
+Dec 31 13:46:00 ip-10-0-135-107 cosmic-comp[3345]: unable to remove watch descriptor from inotify: Os { code: 22, kind: InvalidInput, message: "Invalid argument" }
+Dec 31 13:46:00 ip-10-0-135-107 cosmic-greeter[3495]: Failed to apply user display config
+Dec 31 13:46:00 ip-10-0-135-107 cosmic-greeter[3495]: Failed to create watcher for com.system76.CosmicTk
+Dec 31 13:46:00 ip-10-0-135-107 cosmic-greeter[3495]: Failed to create watcher for com.system76.CosmicTheme.Mode
+Dec 31 13:46:00 ip-10-0-135-107 cosmic-greeter[3495]: Failed to create watcher for com.system76.CosmicTheme.Dark
+Dec 31 13:46:00 ip-10-0-135-107 cosmic-greeter[3495]: Failed to apply user display config
+Dec 31 13:46:00 ip-10-0-135-107 cosmic-greeter[3495]: Failed to find surface for blur action
+Dec 31 13:46:02 ip-10-0-135-107 systemd[1]: Started systemd-timedated.service - Time & Date Service.
+Dec 31 13:46:02 ip-10-0-135-107 cosmic-greeter[3495]: Failed to create watcher for com.system76.CosmicTheme.Mode
+Dec 31 13:46:02 ip-10-0-135-107 cosmic-greeter[3495]: Failed to create watcher for com.system76.CosmicTheme.Dark
+Dec 31 13:46:02 ip-10-0-135-107 cosmic-greeter[3495]: Failed to create watcher for com.system76.CosmicTk
+Dec 31 13:46:02 ip-10-0-135-107 cosmic-greeter[3495]: no rectangle for surface Id(3)
+Dec 31 13:46:06 ip-10-0-135-107 cosmic-greeter[3495]: Failed to create watcher for com.system76.CosmicTheme.Dark
+Dec 31 13:46:06 ip-10-0-135-107 cosmic-greeter[3495]: Failed to create watcher for com.system76.CosmicTk
+Dec 31 13:46:06 ip-10-0-135-107 cosmic-greeter[3495]: Failed to create watcher for com.system76.CosmicTheme.Mode
+Dec 31 13:46:14 ip-10-0-135-107 cosmic-greeter[3495]: Failed to create watcher for com.system76.CosmicTheme.Dark
+Dec 31 13:46:14 ip-10-0-135-107 cosmic-greeter[3495]: Failed to create watcher for com.system76.CosmicTk
+Dec 31 13:46:14 ip-10-0-135-107 cosmic-greeter[3495]: Failed to create watcher for com.system76.CosmicTheme.Mode
+Dec 31 13:46:22 ip-10-0-135-107 systemd[1]: zient-probe-late.service: Deactivated successfully.
+Dec 31 13:46:22 ip-10-0-135-107 systemd[1]: Finished zient-probe-late.service - Zient boot probe, late, temporary.
+Dec 31 13:46:22 ip-10-0-135-107 systemd[1]: Startup finished in 4.916s (kernel) + 19.021s (initrd) + 8min 12.641s (userspace) = 8min 36.580s.
+Dec 31 13:46:22 ip-10-0-135-107 systemd[1]: zient-probe-late.service: Consumed 24.642s CPU time over 3min 35.725s wall clock time, 8.8M memory peak.
+Dec 31 13:46:23 ip-10-0-135-107 PackageKit[2074]: daemon quit
+Dec 31 13:46:23 ip-10-0-135-107 systemd[1]: packagekit.service: Deactivated successfully.
+Dec 31 13:46:23 ip-10-0-135-107 systemd[1]: packagekit.service: Consumed 1.641s CPU time over 5min 7.668s wall clock time, 4.7M memory peak.
+Dec 31 13:46:30 ip-10-0-135-107 cosmic-greeter[3495]: Failed to create watcher for com.system76.CosmicTheme.Dark
+Dec 31 13:46:30 ip-10-0-135-107 cosmic-greeter[3495]: Failed to create watcher for com.system76.CosmicTheme.Mode
+Dec 31 13:46:30 ip-10-0-135-107 cosmic-greeter[3495]: Failed to create watcher for com.system76.CosmicTk
+Dec 31 13:46:32 ip-10-0-135-107 systemd[1]: systemd-timedated.service: Deactivated successfully.
+Dec 31 13:46:32 ip-10-0-135-107 systemd[1]: systemd-timedated.service: Consumed 1.074s CPU time over 33.009s wall clock time, 2.5M memory peak.
+Dec 31 13:46:33 ip-10-0-135-107 systemd[1752]: launchpadlib-cache-clean.service - Clean up old files in the Launchpadlib cache skipped, unmet condition check ConditionPathExists=/var/lib/cosmic-greeter/.launchpadlib/api.launchpad.net/cache
+Dec 31 13:47:02 ip-10-0-135-107 cosmic-greeter[3495]: Failed to create watcher for com.system76.CosmicTheme.Dark
+Dec 31 13:47:02 ip-10-0-135-107 cosmic-greeter[3495]: Failed to create watcher for com.system76.CosmicTheme.Mode
+Dec 31 13:47:02 ip-10-0-135-107 cosmic-greeter[3495]: Failed to create watcher for com.system76.CosmicTk
+Dec 31 13:48:06 ip-10-0-135-107 cosmic-greeter[3495]: Failed to create watcher for com.system76.CosmicTk
+Dec 31 13:48:06 ip-10-0-135-107 cosmic-greeter[3495]: Failed to create watcher for com.system76.CosmicTheme.Mode
+Dec 31 13:48:06 ip-10-0-135-107 cosmic-greeter[3495]: Failed to create watcher for com.system76.CosmicTheme.Dark
+Dec 31 13:50:14 ip-10-0-135-107 cosmic-greeter[3495]: Failed to create watcher for com.system76.CosmicTk
+Dec 31 13:50:14 ip-10-0-135-107 cosmic-greeter[3495]: Failed to create watcher for com.system76.CosmicTheme.Mode
+Dec 31 13:50:14 ip-10-0-135-107 cosmic-greeter[3495]: Failed to create watcher for com.system76.CosmicTheme.Dark
+Dec 31 13:50:49 ip-10-0-135-107 runuser[5922]: pam_unix(runuser:session): session opened for user cosmic-greeter(uid=984) by (uid=0)
+Dec 31 13:50:50 ip-10-0-135-107 runuser[5922]: pam_unix(runuser:session): session closed for user cosmic-greeter
+Dec 31 13:52:46 ip-10-0-135-107 systemd[1]: Starting systemd-tmpfiles-clean.service - Cleanup of Temporary Directories...
+Dec 31 13:52:47 ip-10-0-135-107 systemd[1]: systemd-tmpfiles-clean.service: Deactivated successfully.
+Dec 31 13:52:47 ip-10-0-135-107 systemd[1]: Finished systemd-tmpfiles-clean.service - Cleanup of Temporary Directories.
+Dec 31 13:53:40 ip-10-0-135-107 runuser[6898]: pam_unix(runuser:session): session opened for user cosmic-greeter(uid=984) by (uid=0)
+Dec 31 13:53:40 ip-10-0-135-107 runuser[6898]: pam_unix(runuser:session): session closed for user cosmic-greeter
+Dec 31 13:54:30 ip-10-0-135-107 cosmic-greeter[3495]: Failed to create watcher for com.system76.CosmicTheme.Mode
+Dec 31 13:54:30 ip-10-0-135-107 cosmic-greeter[3495]: Failed to create watcher for com.system76.CosmicTk
+Dec 31 13:54:30 ip-10-0-135-107 cosmic-greeter[3495]: Failed to create watcher for com.system76.CosmicTheme.Dark
+Dec 31 13:56:33 ip-10-0-135-107 runuser[7875]: pam_unix(runuser:session): session opened for user cosmic-greeter(uid=984) by (uid=0)
+Dec 31 13:56:33 ip-10-0-135-107 runuser[7875]: pam_unix(runuser:session): session closed for user cosmic-greeter
+Dec 31 13:59:22 ip-10-0-135-107 runuser[8847]: pam_unix(runuser:session): session opened for user cosmic-greeter(uid=984) by (uid=0)
+Dec 31 13:59:22 ip-10-0-135-107 runuser[8847]: pam_unix(runuser:session): session closed for user cosmic-greeter
+Dec 31 14:03:02 ip-10-0-135-107 cosmic-greeter[3495]: Failed to create watcher for com.system76.CosmicTheme.Dark
+Dec 31 14:03:02 ip-10-0-135-107 cosmic-greeter[3495]: Failed to create watcher for com.system76.CosmicTheme.Mode
+Dec 31 14:03:02 ip-10-0-135-107 cosmic-greeter[3495]: Failed to create watcher for com.system76.CosmicTk
