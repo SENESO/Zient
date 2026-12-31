@@ -24,6 +24,22 @@ Rules this layer keeps:
   once against a fixture that should pass and once against one that should not,
   and fails if a check says the same thing both times. A guard whose red state
   nobody has ever seen is a comment, not a guard.
+- A fix verified only where it was applied is not verified. Runs 160, 161 and
+  162 each died on the same missing file in a different rule of `mk/chroot.mk`:
+  the fix went into the rule that had failed, and the check confirmed the rule
+  that had just been fixed. The check was sound; the question it asked was too
+  small. That is the no-op gate one level up, and it costs a full build each
+  time. So when a fix lands in a file that repeats a pattern, count the
+  occurrences before the push, not just the one that failed, and let a walk over
+  the file say it: `zient/ci/check-the-checks.sh` reads `mk/chroot.mk` and fails
+  if any rule that hands `scripts/chroot.sh` to a chroot does not stage the
+  kernel provider beside it, and `zient/ci/stage-kernel.sh` checks by name that
+  what it staged is what `scripts/chroot.sh` calls. The same walk belongs on
+  anything else that repeats - the workflow's steps, the staging calls, the
+  probe's copy lists - and a walk that only runs when someone remembers to run
+  it is not a pre-flight. The workflow runs `zient/ci/check-the-checks.sh`
+  before it starts the build, so a staging defect costs seconds instead of a
+  run.
 
 Where each piece attaches, read from their tree rather than assumed:
 

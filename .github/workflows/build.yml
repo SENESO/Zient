@@ -44,6 +44,13 @@ jobs:
           # command had nothing to update. The checkout fetches it now.
           submodules: recursive
 
+      # Runs 160, 161 and 162 each spent a full build to discover a defect in a
+      # staging rule that a two-second walk over mk/chroot.mk would have named
+      # before the first package was fetched. The checks in zient/ci are cheap;
+      # the build is not. They run first, and a red one stops the job here.
+      - name: the checks are checks, before the build spends a run on them
+        run: sh zient/ci/check-the-checks.sh
+
       - name: disk, before anything else
         run: |
           set -eu
