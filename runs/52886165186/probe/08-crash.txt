@@ -1,0 +1,34 @@
+== where a core would be written ==
+core
+== systemd-coredump ==
+coredumpctl is not installed
+== apport, which is what Ubuntu uses by default ==
+total 0
+== the versions that decide whether this is a known crash ==
++++-==============-============================-============-=========================================
+ii  cosmic-comp    0.1~1798052684~26.04~2b5c481 amd64        Wayland compositor of pop-os cosmic shell
+cosmic-comp:
+  Installed: 0.1~1798052684~26.04~2b5c481
+  Candidate: 0.1~1798052684~26.04~2b5c481
+  Version table:
+ *** 0.1~1798052684~26.04~2b5c481 1001
+       1001 http://apt.pop-os.org/release resolute/main amd64 Packages
++++-=====================-=================================-============-====================================================
+ii  libgl1-mesa-dri:amd64 26.3.2-2~1797495614~26.04~0bddcf6 amd64        free implementation of the OpenGL API -- DRI modules
+dpkg-query: no packages found matching libllvm*-1
+-- is the software-renderer shader fix in this cosmic-comp --
+== the kernel's own account of the segfault, with the library mapped ==
+Dec 31 03:52:57 runnervmdxvd2 kernel: llvmpipe-1[5265]: segfault at 751094588040 ip 00007510700f3421 sp 0000751052ffdee0 error 4
+Dec 31 03:53:17 runnervmdxvd2 kernel: llvmpipe-1[5672]: segfault at 7f01e8988040 ip 00007f01c0084421 sp 00007f01b0dfdee0 error 4
+Dec 31 03:53:17 runnervmdxvd2 kernel: llvmpipe-0[5671]: segfault at 7f01e8988040 ip 00007f01c0084421 sp 00007f01c0ac5ee0 error 4 likely on CPU 1 (core 1, socket 0)
+Dec 31 03:53:39 runnervmdxvd2 kernel: llvmpipe-0[6068]: segfault at 78e4af958040 ip 000078e488032421 sp 000078e488f75ee0 error 4 likely on CPU 1 (core 1, socket 0)
+Dec 31 03:54:10 runnervmdxvd2 kernel: llvmpipe-1[6640]: segfault at 7c5c4f556040 ip 00007c5c2c047421 sp 00007c5c1cdfdee0 error 4
+Dec 31 03:54:10 runnervmdxvd2 kernel: llvmpipe-0[6639]: segfault at 7c5c4f556040 ip 00007c5c2c047421 sp 00007c5c2c88dee0 error 4
+Dec 31 03:54:10 runnervmdxvd2 kernel: cosmic-greeter[6779]: segfault at 29c ip 00007080797b8561 sp 0000708079398310 error 6 in libwayland-client.so.0.26.0[9561,7080797b5000+7000] likely on CPU 1 (core 1, socket 0)
+Dec 31 03:54:33 runnervmdxvd2 kernel: llvmpipe-0[7054]: segfault at 7d4514d88040 ip 00007d44f2058421 sp 00007d44f0dfdee0 error 4
+Dec 31 03:54:33 runnervmdxvd2 kernel: llvmpipe-1[7055]: segfault at 7d4514d88040 ip 00007d44f2058421 sp 00007d44e0dfdee0 error 4
+Dec 31 03:54:33 runnervmdxvd2 kernel: cosmic-greeter[7204]: segfault at 27c ip 0000756fc624f561 sp 0000756fc58b7380 error 6 in libwayland-client.so.0.26.0[9561,756fc624c000+7000] likely on CPU 1 (core 1, socket 0)
+/usr/lib/x86_64-linux-gnu/libLLVM-22.so 15 bytes ec38027999722196
+/usr/lib/x86_64-linux-gnu/libLLVM.so.22.1 149622136 bytes ec38027999722196
+/usr/lib/x86_64-linux-gnu/dri/swrast_dri.so 14 bytes ee1d2b7998633f71
+/usr/lib/x86_64-linux-gnu/libgallium-26.3.2-2~1797495614~26.04~0bddcf6.so 49968232 bytes 4295201b3a9361bc

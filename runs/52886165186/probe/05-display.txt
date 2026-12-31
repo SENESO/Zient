@@ -1,0 +1,17 @@
+== the display device ==
+total 0
+drwxr-xr-x  2 root root         80 Dec 31 03:48 by-path
+crw-rw----+ 1 root video  226,   0 Dec 31 03:54 card0
+crw-rw----+ 1 root render 226, 128 Dec 31 03:54 renderD128
+-- who holds card0 --
+                     USER        PID ACCESS COMMAND
+/dev/dri/card0:      root          1 F.... systemd
+                     root       1123 F.... systemd-logind
+                     cosmic-greeter   7033 F.... cosmic-comp
+-- the driver bound to card0 --
+lrwxrwxrwx 1 root root 0 Dec 31 03:48 /sys/class/drm/card0/device/driver -> ../../../bus/pci/drivers/virtio-pci
+-- is plymouth still up --
+active
+active
+-- the kernel command line --
+BOOT_IMAGE=/boot/vmlinuz-7.3.9-76070309-generic root=UUID=1389f8f8-1dac-4a36-880e-1647e8f155b7 ro quiet splash
