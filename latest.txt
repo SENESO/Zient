@@ -1,9 +1,9 @@
 run 160
 id 53004571545
 commit 46683828b093e6f697416a4de0525c9ac7721b24
-status failure
-job iso
-job_status failure
+status success
+job installed-boot
+job_status success
 run_status failure
-upstream none
+upstream iso=failure
 dir runs/53004571545
