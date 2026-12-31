@@ -710,6 +710,7 @@ jobs:
             if [ "$rc" -eq 139 ]; then
               : > "$zient_fallback" 2>/dev/null || true
               echo "--- zient: the greeter exited rc=139 (SIGSEGV) on the renderer Mesa chose; this boot now uses GALLIUM_DRIVER=softpipe" >> /var/log/zient-greeter.log
+              echo "$(date -Is) rc=139 on the renderer Mesa chose; this boot now uses GALLIUM_DRIVER=softpipe" >> /var/log/zient-greeter-fallback.log
               zient_greeter softpipe
               rc=$?
               echo "--- zient: the softpipe attempt exited rc=$rc" >> /var/log/zient-greeter.log
@@ -1533,7 +1534,7 @@ jobs:
               sudo cp "$f" "work/installed-$(basename "$f")" 2>/dev/null || true
             done
             fallback_trigger='this boot now uses GALLIUM_DRIVER=softpipe'
-            where=$(grep -l "$fallback_trigger" work/installed-greeter*.log 2>/dev/null | tr '\n' ' ')
+            where=$(grep -l "$fallback_trigger" work/installed-*zient-greeter* work/installed-greeter*.log 2>/dev/null | tr '\n' ' ')
             echo "the fallback's trigger line is in: ${where:-nowhere among the greeter logs copied off this disk}" >> work/installed-status.txt
             if [ -s work/installed-greeter.log ] || [ -s work/installed-greeter-varlog.log ]; then
               echo "-- the greeter's own last words, off the disk --" >> work/installed-status.txt

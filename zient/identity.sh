@@ -287,6 +287,12 @@ for line in open(path).read().splitlines(True):
             '    : > "$zient_fallback" 2>/dev/null || true\n'
             '    echo "--- zient: the greeter exited rc=139 (SIGSEGV) on the renderer Mesa chose;'
             ' this boot now uses GALLIUM_DRIVER=softpipe" >> /var/log/zient-greeter.log\n'
+            # The greeter log is truncated in the middle of a boot - run 158's
+            # copy began mid-line - so the one line that records why the
+            # fallback happened is kept in its own file, appended, which nothing
+            # else writes to and nothing rotates away.
+            '    echo "$(date -Is) rc=139 on the renderer Mesa chose; this boot now uses GALLIUM_DRIVER=softpipe"'
+            ' >> /var/log/zient-greeter-fallback.log\n'
             '    zient_greeter softpipe\n'
             '    echo "--- zient: the softpipe attempt exited rc=$?"'
             ' >> /var/log/zient-greeter.log\n'

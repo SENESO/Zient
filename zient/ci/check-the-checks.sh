@@ -148,6 +148,18 @@ done
 where=$(grep -l 'this boot now uses GALLIUM_DRIVER=softpipe' "$work"/got/zient-greeter*.log 2>/dev/null | tr '\n' ' ')
 [ -z "$where" ] && ok "with no trigger in any log it reports none" || no "with no trigger in any log it reports none"
 
+# --- the fallback record: the one line that says why the renderer changed must
+# --- be findable on its own, without depending on a log that gets truncated
+printf 'fallback record\n'
+mkdir -p "$work/withrec" "$work/withoutrec"
+echo '2026-12-31T16:02:59+00:00 rc=139 on the renderer Mesa chose; this boot now uses GALLIUM_DRIVER=softpipe' \
+  > "$work/withrec/zient-greeter-fallback.log"
+: > "$work/withoutrec/zient-greeter-fallback.log"
+found=$(grep -l 'this boot now uses GALLIUM_DRIVER=softpipe' "$work"/withrec/zient-greeter* 2>/dev/null | tr '\n' ' ')
+expect "the record is found when the fallback fired" "$found" 'fallback' present
+found=$(grep -l 'this boot now uses GALLIUM_DRIVER=softpipe' "$work"/withoutrec/zient-greeter* 2>/dev/null | tr '\n' ' ')
+[ -z "$found" ] && ok "no record when the fallback did not fire" || no "no record when the fallback did not fire"
+
 printf '\n'
 if [ "$bad" -eq 0 ]; then echo "check-the-checks: every check failed at least once, and passed when it should"; exit 0; fi
 echo "check-the-checks: $bad check(s) did not behave"; exit 1
