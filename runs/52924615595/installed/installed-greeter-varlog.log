@@ -1,0 +1,234 @@
+--- greeter start 2026-12-31T11:37:09+00:00
+greeter env: HOME=/var/lib/cosmic-greeter XDG_DATA_DIRS=/var/lib/cosmic-greeter/.local/share/flatpak/exports/share:/var/lib/flatpak/exports/share:/usr/local/share:/usr/share XDG_RUNTIME_DIR=/run/user/984 XDG_CONFIG_HOME=unset
+plymouth: not-running
+active vt: 1
+seat0
+Sessions: *4
+ Devices: n/a
+         ├─/sys/devices/pci0000:00/0000:00:02.0/usb1
+         │ usb:usb1
+         │ └─/sys/devices/pci0000:00/0000:00:02.0/usb1/1-1
+         │   usb:1-1
+         │   ├─/sys/devices/pci0000:00/0000:00:02.0/usb1/1-1/1-1:1.0/0003:0627:0001.0001/hidraw/hidraw0
+         │   │ hidraw:hidraw0
+         │   └─/sys/devices/pci0000:00/0000:00:02.0/usb1/1-1/1-1:1.0/0003:0627:0001.0001/input/input4
+         │     input:input4 "QEMU QEMU USB Tablet"
+         ├─/sys/devices/pci0000:00/0000:00:02.0/usb2
+--- zient: softpipe was chosen earlier this boot
+[2m2026-12-31T11:37:10.283936Z[0m [31mERROR[0m [2mi18n_embed::requester[0m[2m:[0m Unable to parse your locale: ParserError(InvalidLanguage)
+[2m2026-12-31T11:37:10.288880Z[0m [32m INFO[0m [2mi18n_embed::requester[0m[2m:[0m Current Locale: []
+[2m2026-12-31T11:37:10.289722Z[0m [32m INFO[0m [2mi18n_embed[0m[2m:[0m Selecting translations for domain "cosmic_comp"
+[2m2026-12-31T11:37:10.471911Z[0m [32m INFO[0m [2mlibseat::log_handler[0m[2m:[0m [libseat/backend/seatd.c:64] Could not connect to socket /run/seatd.sock: No such file or directory
+[2m2026-12-31T11:37:10.473943Z[0m [32m INFO[0m [2mlibseat::log_handler[0m[2m:[0m [libseat/libseat.c:76] Backend 'seatd' failed to open seat, skipping
+[2m2026-12-31T11:37:10.517873Z[0m [32m INFO[0m [2mlibseat::log_handler[0m[2m:[0m [libseat/libseat.c:73] Seat opened with backend 'logind'
+[2m2026-12-31T11:37:10.849576Z[0m [33m WARN[0m [2msmithay::backend::drm::device::fd[0m[2m:[0m Unable to become drm master, assuming unprivileged mode
+[2m2026-12-31T11:37:11.913515Z[0m [33m WARN[0m [2msmithay::backend::egl::error[0m[2m:[0m Erroneous EGL call didn't set EGLError
+[2m2026-12-31T11:37:14.793496Z[0m [33m WARN[0m [2msmithay::backend::egl::error[0m[2m:[0m Erroneous EGL call didn't set EGLError
+[2m2026-12-31T11:37:14.817286Z[0m [33m WARN[0m [2msmithay::backend::egl::display[0m[2m:[0m Dmabuf import extension not available
+[2m2026-12-31T11:37:15.974020Z[0m [33m WARN[0m [2msmithay::backend::drm::compositor[0m[2m:[0m Preferred format AB30 not available: NoSupportedPlaneFormat
+[2m2026-12-31T11:37:15.975812Z[0m [33m WARN[0m [2msmithay::backend::drm::compositor[0m[2m:[0m Preferred format AR30 not available: NoSupportedPlaneFormat
+[2m2026-12-31T11:37:15.976044Z[0m [33m WARN[0m [2msmithay::backend::drm::compositor[0m[2m:[0m Preferred format AB24 not available: NoSupportedPlaneFormat
+[2m2026-12-31T11:37:23.294109Z[0m [32m INFO[0m [2mnotify::inotify[0m[2m:[0m unable to remove watch descriptor from inotify: Os { code: 22, kind: InvalidInput, message: "Invalid argument" }
+[2m2026-12-31T11:37:23.332241Z[0m [32m INFO[0m [2mnotify::inotify[0m[2m:[0m unable to remove watch descriptor from inotify: Os { code: 22, kind: InvalidInput, message: "Invalid argument" }
+[2m2026-12-31T11:37:23.368319Z[0m [32m INFO[0m [2mnotify::inotify[0m[2m:[0m unable to remove watch descriptor from inotify: Os { code: 22, kind: InvalidInput, message: "Invalid argument" }
+[2026-12-31T11:37:23Z INFO  cosmic_osk] SeatAdded { seat: Seat("default") }
+[2026-12-31T11:37:23Z INFO  cosmic_osk] DeviceAdded { device: Device("virtual keyboard") }
+[2026-12-31T11:37:23Z INFO  cosmic_osk]   has keyboard
+[2m2026-12-31T11:37:23.489854Z[0m [32m INFO[0m [2mnotify::inotify[0m[2m:[0m unable to remove watch descriptor from inotify: Os { code: 22, kind: InvalidInput, message: "Invalid argument" }
+[2m2026-12-31T11:37:23.531131Z[0m [32m INFO[0m [2mnotify::inotify[0m[2m:[0m unable to remove watch descriptor from inotify: Os { code: 22, kind: InvalidInput, message: "Invalid argument" }
+[2026-12-31T11:37:23Z INFO  cosmic_osk] DeviceAdded { device: Device("virtual pointer") }
+[2026-12-31T11:37:23Z INFO  cosmic_osk]   has button
+[2026-12-31T11:37:23Z INFO  cosmic_osk]   has pointer
+[2026-12-31T11:37:23Z INFO  cosmic_osk]   has scroll
+[2m2026-12-31T11:37:23.577736Z[0m [32m INFO[0m [2mnotify::inotify[0m[2m:[0m unable to remove watch descriptor from inotify: Os { code: 22, kind: InvalidInput, message: "Invalid argument" }
+[2026-12-31T11:37:28Z INFO  cosmic_osk] im active: true
+--- greeter start 2026-12-31T11:37:35+00:00
+greeter env: HOME=/var/lib/cosmic-greeter XDG_DATA_DIRS=/var/lib/flatpak/exports/share:/usr/local/share/:/usr/share/ XDG_RUNTIME_DIR=/run/user/984 XDG_CONFIG_HOME=unset
+plymouth: not-running
+active vt: Couldn't get a file descriptor referring to the console.
+seat0
+Sessions: *4
+ Devices: n/a
+         ├─/sys/devices/pci0000:00/0000:00:02.0/usb1
+         │ usb:usb1
+         │ └─/sys/devices/pci0000:00/0000:00:02.0/usb1/1-1
+         │   usb:1-1
+         │   ├─/sys/devices/pci0000:00/0000:00:02.0/usb1/1-1/1-1:1.0/0003:0627:0001.0001/hidraw/hidraw0
+         │   │ hidraw:hidraw0
+         │   └─/sys/devices/pci0000:00/0000:00:02.0/usb1/1-1/1-1:1.0/0003:0627:0001.0001/input/input4
+         │     input:input4 "QEMU QEMU USB Tablet"
+         ├─/sys/devices/pci0000:00/0000:00:02.0/usb2
+--- zient: softpipe was chosen earlier this boot
+[2m2026-12-31T11:37:36.344903Z[0m [31mERROR[0m [2mi18n_embed::requester[0m[2m:[0m Unable to parse your locale: ParserError(InvalidLanguage)
+[2m2026-12-31T11:37:36.348951Z[0m [32m INFO[0m [2mi18n_embed::requester[0m[2m:[0m Current Locale: []
+[2m2026-12-31T11:37:36.350026Z[0m [32m INFO[0m [2mi18n_embed[0m[2m:[0m Selecting translations for domain "cosmic_comp"
+[2m2026-12-31T11:37:36.646609Z[0m [32m INFO[0m [2mlibseat::log_handler[0m[2m:[0m [libseat/backend/seatd.c:64] Could not connect to socket /run/seatd.sock: No such file or directory
+[2m2026-12-31T11:37:36.650167Z[0m [32m INFO[0m [2mlibseat::log_handler[0m[2m:[0m [libseat/libseat.c:76] Backend 'seatd' failed to open seat, skipping
+[2m2026-12-31T11:37:36.654467Z[0m [32m INFO[0m [2mlibseat::log_handler[0m[2m:[0m [libseat/libseat.c:76] Backend 'logind' failed to open seat, skipping
+[2m2026-12-31T11:37:36.665038Z[0m [32m INFO[0m [2mlibseat::log_handler[0m[2m:[0m [seatd/seat.c:48] Created VT-bound seat seat0
+[2m2026-12-31T11:37:36.667959Z[0m [32m INFO[0m [2mlibseat::log_handler[0m[2m:[0m [seatd/server.c:145] New client connected (pid: 5619, uid: 984, gid: 984)
+[2m2026-12-31T11:37:36.668316Z[0m [32m INFO[0m [2mlibseat::log_handler[0m[2m:[0m [libseat/backend/seatd.c:679] Started embedded seatd
+[2m2026-12-31T11:37:36.669215Z[0m [31mERROR[0m [2mlibseat::log_handler[0m[2m:[0m [common/terminal.c:162] Could not open target tty: Permission denied
+[2m2026-12-31T11:37:36.669495Z[0m [31mERROR[0m [2mlibseat::log_handler[0m[2m:[0m [seatd/seat.c:70] Could not open tty0 to update VT: Permission denied
+[2m2026-12-31T11:37:36.669657Z[0m [32m INFO[0m [2mlibseat::log_handler[0m[2m:[0m [seatd/seat.c:239] Added client 0 to seat0
+[2m2026-12-31T11:37:36.669903Z[0m [31mERROR[0m [2mlibseat::log_handler[0m[2m:[0m [common/terminal.c:162] Could not open target tty: Permission denied
+[2m2026-12-31T11:37:36.670042Z[0m [31mERROR[0m [2mlibseat::log_handler[0m[2m:[0m [seatd/seat.c:80] Could not open terminal for VT 0: Permission denied
+[2m2026-12-31T11:37:36.670142Z[0m [31mERROR[0m [2mlibseat::log_handler[0m[2m:[0m [seatd/seat.c:544] Could not open VT for client
+[2m2026-12-31T11:37:36.670230Z[0m [31mERROR[0m [2mlibseat::log_handler[0m[2m:[0m [common/terminal.c:162] Could not open target tty: Permission denied
+[2m2026-12-31T11:37:36.670312Z[0m [31mERROR[0m [2mlibseat::log_handler[0m[2m:[0m [seatd/seat.c:94] Could not open terminal to clean up VT 0: Permission denied
+[2m2026-12-31T11:37:36.670937Z[0m [32m INFO[0m [2mlibseat::log_handler[0m[2m:[0m [libseat/libseat.c:73] Seat opened with backend 'builtin'
+[2m2026-12-31T11:37:36.746923Z[0m [31mERROR[0m [2mlibseat::log_handler[0m[2m:[0m [seatd/seat.c:327] Could open device: client is not active
+[2m2026-12-31T11:37:36.750925Z[0m [31mERROR[0m [2mlibseat::log_handler[0m[2m:[0m [seatd/client.c:229] Could not open device: Operation not permitted
+[2m2026-12-31T11:37:36.756071Z[0m [31mERROR[0m [2mlibseat::log_handler[0m[2m:[0m [seatd/seat.c:327] Could open device: client is not active
+[2m2026-12-31T11:37:36.756626Z[0m [31mERROR[0m [2mlibseat::log_handler[0m[2m:[0m [seatd/client.c:229] Could not open device: Operation not permitted
+[2m2026-12-31T11:37:36.758770Z[0m [31mERROR[0m [2mlibseat::log_handler[0m[2m:[0m [seatd/seat.c:327] Could open device: client is not active
+[2m2026-12-31T11:37:36.758975Z[0m [31mERROR[0m [2mlibseat::log_handler[0m[2m:[0m [seatd/client.c:229] Could not open device: Operation not permitted
+[2m2026-12-31T11:37:36.763354Z[0m [31mERROR[0m [2mlibseat::log_handler[0m[2m:[0m [seatd/seat.c:327] Could open device: client is not active
+[2m2026-12-31T11:37:36.764523Z[0m [31mERROR[0m [2mlibseat::log_handler[0m[2m:[0m [seatd/client.c:229] Could not open device: Operation not permitted
+[2m2026-12-31T11:37:37.166036Z[0m [33m WARN[0m [2msmithay::backend::egl::error[0m[2m:[0m Erroneous EGL call didn't set EGLError
+[2m2026-12-31T11:37:37.253582Z[0m [33m WARN[0m [2msmithay::backend::egl::display[0m[2m:[0m Dmabuf import extension not available
+[2m2026-12-31T11:37:39.712561Z[0m [31mERROR[0m [2mcosmic_comp[0m[2m:[0m Error occured in main(): Backend initialized without output
+[2m2026-12-31T11:37:40.037496Z[0m [32m INFO[0m [2mlibseat::log_handler[0m[2m:[0m [seatd/client.c:496] Client disconnected
+[2m2026-12-31T11:37:40.038496Z[0m [31mERROR[0m [2mlibseat::log_handler[0m[2m:[0m [common/terminal.c:162] Could not open target tty: Permission denied
+[2m2026-12-31T11:37:40.038624Z[0m [31mERROR[0m [2mlibseat::log_handler[0m[2m:[0m [seatd/seat.c:94] Could not open terminal to clean up VT 0: Permission denied
+[2m2026-12-31T11:37:40.042149Z[0m [32m INFO[0m [2mlibseat::log_handler[0m[2m:[0m [seatd/seat.c:290] Removed client 0 from seat0
+[2m2026-12-31T11:37:40.042757Z[0m [32m INFO[0m [2mlibseat::log_handler[0m[2m:[0m [libseat/backend/seatd.c:691] Stopped embedded seatd
+--- greeter exit: rc=1 at 2026-12-31T11:37:40+00:00 (rc=139 is SIGSEGV, 134 SIGABRT, 143 SIGTERM)
+--- zient-watch: hand-run of the greeter command begins (not a greetd start)
+--- greeter start 2026-12-31T11:55:28+00:00
+greeter env: HOME=/var/lib/cosmic-greeter XDG_DATA_DIRS=/var/lib/flatpak/exports/share:/usr/local/share/:/usr/share/ XDG_RUNTIME_DIR=/run/user/984 XDG_CONFIG_HOME=unset
+plymouth: not-running
+active vt: 1
+seat0
+Sessions: *4
+ Devices: n/a
+         ├─/sys/devices/pci0000:00/0000:00:02.0/usb1
+         │ usb:usb1
+         │ └─/sys/devices/pci0000:00/0000:00:02.0/usb1/1-1
+         │   usb:1-1
+         │   ├─/sys/devices/pci0000:00/0000:00:02.0/usb1/1-1/1-1:1.0/0003:0627:0001.0001/hidraw/hidraw0
+         │   │ hidraw:hidraw0
+         │   └─/sys/devices/pci0000:00/0000:00:02.0/usb1/1-1/1-1:1.0/0003:0627:0001.0001/input/input4
+         │     input:input4 "QEMU QEMU USB Tablet"
+         ├─/sys/devices/pci0000:00/0000:00:02.0/usb2
+--- zient: softpipe was chosen earlier this boot
+[2m2026-12-31T11:55:28.331202Z[0m [31mERROR[0m [2mi18n_embed::requester[0m[2m:[0m Unable to parse your locale: ParserError(InvalidLanguage)
+[2m2026-12-31T11:55:28.335297Z[0m [32m INFO[0m [2mi18n_embed::requester[0m[2m:[0m Current Locale: []
+[2m2026-12-31T11:55:28.336874Z[0m [32m INFO[0m [2mi18n_embed[0m[2m:[0m Selecting translations for domain "cosmic_comp"
+[2m2026-12-31T11:55:28.540306Z[0m [32m INFO[0m [2mlibseat::log_handler[0m[2m:[0m [libseat/backend/seatd.c:64] Could not connect to socket /run/seatd.sock: No such file or directory
+[2m2026-12-31T11:55:28.542340Z[0m [32m INFO[0m [2mlibseat::log_handler[0m[2m:[0m [libseat/libseat.c:76] Backend 'seatd' failed to open seat, skipping
+[2m2026-12-31T11:55:28.547365Z[0m [31mERROR[0m [2mlibseat::log_handler[0m[2m:[0m [libseat/backend/logind.c:622] Could not get primary session for user: No data available
+[2m2026-12-31T11:55:28.548076Z[0m [32m INFO[0m [2mlibseat::log_handler[0m[2m:[0m [libseat/libseat.c:76] Backend 'logind' failed to open seat, skipping
+[2m2026-12-31T11:55:28.556596Z[0m [32m INFO[0m [2mlibseat::log_handler[0m[2m:[0m [seatd/seat.c:48] Created VT-bound seat seat0
+[2m2026-12-31T11:55:28.558032Z[0m [32m INFO[0m [2mlibseat::log_handler[0m[2m:[0m [seatd/server.c:145] New client connected (pid: 12900, uid: 0, gid: 0)
+[2m2026-12-31T11:55:28.558408Z[0m [32m INFO[0m [2mlibseat::log_handler[0m[2m:[0m [libseat/backend/seatd.c:679] Started embedded seatd
+[2m2026-12-31T11:55:28.559567Z[0m [32m INFO[0m [2mlibseat::log_handler[0m[2m:[0m [seatd/seat.c:239] Added client 1 to seat0
+[2m2026-12-31T11:55:28.561139Z[0m [32m INFO[0m [2mlibseat::log_handler[0m[2m:[0m [libseat/libseat.c:73] Seat opened with backend 'builtin'
+[2m2026-12-31T11:55:28.561439Z[0m [32m INFO[0m [2mlibseat::log_handler[0m[2m:[0m [seatd/seat.c:563] Opened client 1 on seat0
+[2m2026-12-31T11:55:28.562215Z[0m [32m INFO[0m [2mlibseat::log_handler[0m[2m:[0m [libseat/backend/seatd.c:216] Enabling seat
+[2m2026-12-31T11:55:28.690422Z[0m [31mERROR[0m [2mlibseat::log_handler[0m[2m:[0m [seatd/seat.c:387] Could not make device fd drm master: Device or resource busy
+[2m2026-12-31T11:55:28.694177Z[0m [33m WARN[0m [2msmithay::backend::drm::device::fd[0m[2m:[0m Unable to become drm master, assuming unprivileged mode
+[2m2026-12-31T11:55:29.404834Z[0m [33m WARN[0m [2msmithay::backend::egl::error[0m[2m:[0m Erroneous EGL call didn't set EGLError
+[2m2026-12-31T11:55:31.883421Z[0m [33m WARN[0m [2msmithay::backend::egl::error[0m[2m:[0m Erroneous EGL call didn't set EGLError
+[2m2026-12-31T11:55:31.912609Z[0m [33m WARN[0m [2msmithay::backend::egl::display[0m[2m:[0m Dmabuf import extension not available
+[2m2026-12-31T11:55:32.986418Z[0m [33m WARN[0m [2msmithay::backend::drm::compositor[0m[2m:[0m Preferred format AB30 not available: NoSupportedPlaneFormat
+[2m2026-12-31T11:55:32.989450Z[0m [33m WARN[0m [2msmithay::backend::drm::compositor[0m[2m:[0m Preferred format AR30 not available: NoSupportedPlaneFormat
+[2m2026-12-31T11:55:32.997353Z[0m [33m WARN[0m [2msmithay::backend::drm::compositor[0m[2m:[0m Preferred format AB24 not available: NoSupportedPlaneFormat
+[2m2026-12-31T11:55:33.034497Z[0m [33m WARN[0m [2msmithay::backend::drm::compositor[0m[2m:[0m Mode-setting failed with buffer format DrmFormat { code: DrmFourcc(AR24), modifier: Invalid }: DRM access error: Error testing state on device `Some("/dev/dri/card0")` (Permission denied (os error 13))
+[2m2026-12-31T11:55:33.037799Z[0m [33m WARN[0m [2msmithay::backend::drm::compositor[0m[2m:[0m Preferred format AR24 not available: DrmError(Access(AccessError { errmsg: "Error testing state", dev: Some("/dev/dri/card0"), source: Os { code: 13, kind: PermissionDenied, message: "Permission denied" } }))
+[2m2026-12-31T11:55:33.040485Z[0m [33m WARN[0m [2msmithay::backend::drm::surface::atomic[0m[2m:[0m Unable to clear state: DRM access error: Failed to commit on clear_state on device `Some("/dev/dri/card0")` (Permission denied (os error 13))
+[2m2026-12-31T11:55:33.041335Z[0m [33m WARN[0m [2msmithay::backend::drm::output[0m[2m:[0m failed to initialize crtc, trying to lower bandwidth [3mcrtc[0m[2m=[0mcrtc::Handle(40) [3merr[0m[2m=[0mDrmError(Access(AccessError { errmsg: "Error testing state", dev: Some("/dev/dri/card0"), source: Os { code: 13, kind: PermissionDenied, message: "Permission denied" } }))
+[2m2026-12-31T11:55:33.042840Z[0m [33m WARN[0m [2msmithay::backend::drm::compositor[0m[2m:[0m Preferred format AB30 not available: NoSupportedPlaneFormat
+[2m2026-12-31T11:55:33.042984Z[0m [33m WARN[0m [2msmithay::backend::drm::compositor[0m[2m:[0m Preferred format AR30 not available: NoSupportedPlaneFormat
+[2m2026-12-31T11:55:33.043233Z[0m [33m WARN[0m [2msmithay::backend::drm::compositor[0m[2m:[0m Preferred format AB24 not available: NoSupportedPlaneFormat
+[2m2026-12-31T11:55:33.064168Z[0m [33m WARN[0m [2msmithay::backend::drm::compositor[0m[2m:[0m Mode-setting failed with buffer format DrmFormat { code: DrmFourcc(AR24), modifier: Invalid }: DRM access error: Error testing state on device `Some("/dev/dri/card0")` (Permission denied (os error 13))
+[2m2026-12-31T11:55:33.065033Z[0m [33m WARN[0m [2msmithay::backend::drm::compositor[0m[2m:[0m Preferred format AR24 not available: DrmError(Access(AccessError { errmsg: "Error testing state", dev: Some("/dev/dri/card0"), source: Os { code: 13, kind: PermissionDenied, message: "Permission denied" } }))
+[2m2026-12-31T11:55:33.065379Z[0m [33m WARN[0m [2msmithay::backend::drm::surface::atomic[0m[2m:[0m Unable to clear state: DRM access error: Failed to commit on clear_state on device `Some("/dev/dri/card0")` (Permission denied (os error 13))
+[2m2026-12-31T11:55:33.065649Z[0m [33m WARN[0m [2msmithay::backend::drm::output[0m[2m:[0m failed to initialize crtc, trying implicit modifiers [3mcrtc[0m[2m=[0mcrtc::Handle(40) [3merr[0m[2m=[0mDrmError(Access(AccessError { errmsg: "Error testing state", dev: Some("/dev/dri/card0"), source: Os { code: 13, kind: PermissionDenied, message: "Permission denied" } }))
+[2m2026-12-31T11:55:33.068436Z[0m [33m WARN[0m [2msmithay::backend::drm::compositor[0m[2m:[0m Preferred format AB30 not available: NoSupportedPlaneFormat
+[2m2026-12-31T11:55:33.068845Z[0m [33m WARN[0m [2msmithay::backend::drm::compositor[0m[2m:[0m Preferred format AR30 not available: NoSupportedPlaneFormat
+[2m2026-12-31T11:55:33.068989Z[0m [33m WARN[0m [2msmithay::backend::drm::compositor[0m[2m:[0m Preferred format AB24 not available: NoSupportedPlaneFormat
+[2m2026-12-31T11:55:33.094583Z[0m [33m WARN[0m [2msmithay::backend::drm::compositor[0m[2m:[0m Mode-setting failed with buffer format DrmFormat { code: DrmFourcc(AR24), modifier: Invalid }: DRM access error: Error testing state on device `Some("/dev/dri/card0")` (Permission denied (os error 13))
+[2m2026-12-31T11:55:33.097338Z[0m [33m WARN[0m [2msmithay::backend::drm::compositor[0m[2m:[0m Preferred format AR24 not available: DrmError(Access(AccessError { errmsg: "Error testing state", dev: Some("/dev/dri/card0"), source: Os { code: 13, kind: PermissionDenied, message: "Permission denied" } }))
+[2m2026-12-31T11:55:33.098012Z[0m [33m WARN[0m [2msmithay::backend::drm::surface::atomic[0m[2m:[0m Unable to clear state: DRM access error: Failed to commit on clear_state on device `Some("/dev/dri/card0")` (Permission denied (os error 13))
+[2m2026-12-31T11:55:33.099406Z[0m [33m WARN[0m [2mcosmic_comp::config[0m[2m:[0m Failed to set new config. [3merr[0m[2m=[0mFailed to create drm surface
+
+Caused by:
+    0: The underlying drm surface encountered an error: DRM access error: Error testing state on device `Some("/dev/dri/card0")` (Permission denied (os error 13))
+    1: DRM access error: Error testing state on device `Some("/dev/dri/card0")` (Permission denied (os error 13))
+    2: Permission denied (os error 13)
+[2m2026-12-31T11:55:33.104267Z[0m [33m WARN[0m [2msmithay::backend::drm::compositor[0m[2m:[0m Preferred format AB30 not available: NoSupportedPlaneFormat
+[2m2026-12-31T11:55:33.104464Z[0m [33m WARN[0m [2msmithay::backend::drm::compositor[0m[2m:[0m Preferred format AR30 not available: NoSupportedPlaneFormat
+[2m2026-12-31T11:55:33.104532Z[0m [33m WARN[0m [2msmithay::backend::drm::compositor[0m[2m:[0m Preferred format AB24 not available: NoSupportedPlaneFormat
+[2m2026-12-31T11:55:33.123465Z[0m [33m WARN[0m [2msmithay::backend::drm::compositor[0m[2m:[0m Mode-setting failed with buffer format DrmFormat { code: DrmFourcc(AR24), modifier: Invalid }: DRM access error: Error testing state on device `Some("/dev/dri/card0")` (Permission denied (os error 13))
+[2m2026-12-31T11:55:33.124305Z[0m [33m WARN[0m [2msmithay::backend::drm::compositor[0m[2m:[0m Preferred format AR24 not available: DrmError(Access(AccessError { errmsg: "Error testing state", dev: Some("/dev/dri/card0"), source: Os { code: 13, kind: PermissionDenied, message: "Permission denied" } }))
+[2m2026-12-31T11:55:33.126001Z[0m [33m WARN[0m [2msmithay::backend::drm::surface::atomic[0m[2m:[0m Unable to clear state: DRM access error: Failed to commit on clear_state on device `Some("/dev/dri/card0")` (Permission denied (os error 13))
+[2m2026-12-31T11:55:33.126339Z[0m [33m WARN[0m [2msmithay::backend::drm::output[0m[2m:[0m failed to initialize crtc, trying to lower bandwidth [3mcrtc[0m[2m=[0mcrtc::Handle(40) [3merr[0m[2m=[0mDrmError(Access(AccessError { errmsg: "Error testing state", dev: Some("/dev/dri/card0"), source: Os { code: 13, kind: PermissionDenied, message: "Permission denied" } }))
+[2m2026-12-31T11:55:33.128375Z[0m [33m WARN[0m [2msmithay::backend::drm::compositor[0m[2m:[0m Preferred format AB30 not available: NoSupportedPlaneFormat
+[2m2026-12-31T11:55:33.128552Z[0m [33m WARN[0m [2msmithay::backend::drm::compositor[0m[2m:[0m Preferred format AR30 not available: NoSupportedPlaneFormat
+[2m2026-12-31T11:55:33.128611Z[0m [33m WARN[0m [2msmithay::backend::drm::compositor[0m[2m:[0m Preferred format AB24 not available: NoSupportedPlaneFormat
+[2m2026-12-31T11:55:33.147974Z[0m [33m WARN[0m [2msmithay::backend::drm::compositor[0m[2m:[0m Mode-setting failed with buffer format DrmFormat { code: DrmFourcc(AR24), modifier: Invalid }: DRM access error: Error testing state on device `Some("/dev/dri/card0")` (Permission denied (os error 13))
+[2m2026-12-31T11:55:33.150122Z[0m [33m WARN[0m [2msmithay::backend::drm::compositor[0m[2m:[0m Preferred format AR24 not available: DrmError(Access(AccessError { errmsg: "Error testing state", dev: Some("/dev/dri/card0"), source: Os { code: 13, kind: PermissionDenied, message: "Permission denied" } }))
+[2m2026-12-31T11:55:33.150937Z[0m [33m WARN[0m [2msmithay::backend::drm::surface::atomic[0m[2m:[0m Unable to clear state: DRM access error: Failed to commit on clear_state on device `Some("/dev/dri/card0")` (Permission denied (os error 13))
+[2m2026-12-31T11:55:33.151177Z[0m [33m WARN[0m [2msmithay::backend::drm::output[0m[2m:[0m failed to initialize crtc, trying implicit modifiers [3mcrtc[0m[2m=[0mcrtc::Handle(40) [3merr[0m[2m=[0mDrmError(Access(AccessError { errmsg: "Error testing state", dev: Some("/dev/dri/card0"), source: Os { code: 13, kind: PermissionDenied, message: "Permission denied" } }))
+[2m2026-12-31T11:55:33.153480Z[0m [33m WARN[0m [2msmithay::backend::drm::compositor[0m[2m:[0m Preferred format AB30 not available: NoSupportedPlaneFormat
+[2m2026-12-31T11:55:33.154225Z[0m [33m WARN[0m [2msmithay::backend::drm::compositor[0m[2m:[0m Preferred format AR30 not available: NoSupportedPlaneFormat
+[2m2026-12-31T11:55:33.154848Z[0m [33m WARN[0m [2msmithay::backend::drm::compositor[0m[2m:[0m Preferred format AB24 not available: NoSupportedPlaneFormat
+[2m2026-12-31T11:55:33.174402Z[0m [33m WARN[0m [2msmithay::backend::drm::compositor[0m[2m:[0m Mode-setting failed with buffer format DrmFormat { code: DrmFourcc(AR24), modifier: Invalid }: DRM access error: Error testing state on device `Some("/dev/dri/card0")` (Permission denied (os error 13))
+[2m2026-12-31T11:55:33.175372Z[0m [33m WARN[0m [2msmithay::backend::drm::compositor[0m[2m:[0m Preferred format AR24 not available: DrmError(Access(AccessError { errmsg: "Error testing state", dev: Some("/dev/dri/card0"), source: Os { code: 13, kind: PermissionDenied, message: "Permission denied" } }))
+[2m2026-12-31T11:55:33.175899Z[0m [33m WARN[0m [2msmithay::backend::drm::surface::atomic[0m[2m:[0m Unable to clear state: DRM access error: Failed to commit on clear_state on device `Some("/dev/dri/card0")` (Permission denied (os error 13))
+[2m2026-12-31T11:55:33.181202Z[0m [33m WARN[0m [2msmithay::backend::drm::compositor[0m[2m:[0m Preferred format AB30 not available: NoSupportedPlaneFormat
+[2m2026-12-31T11:55:33.182883Z[0m [33m WARN[0m [2msmithay::backend::drm::compositor[0m[2m:[0m Preferred format AR30 not available: NoSupportedPlaneFormat
+[2m2026-12-31T11:55:33.183086Z[0m [33m WARN[0m [2msmithay::backend::drm::compositor[0m[2m:[0m Preferred format AB24 not available: NoSupportedPlaneFormat
+[2m2026-12-31T11:55:33.203935Z[0m [33m WARN[0m [2msmithay::backend::drm::compositor[0m[2m:[0m Mode-setting failed with buffer format DrmFormat { code: DrmFourcc(AR24), modifier: Invalid }: DRM access error: Error testing state on device `Some("/dev/dri/card0")` (Permission denied (os error 13))
+[2m2026-12-31T11:55:33.204898Z[0m [33m WARN[0m [2msmithay::backend::drm::compositor[0m[2m:[0m Preferred format AR24 not available: DrmError(Access(AccessError { errmsg: "Error testing state", dev: Some("/dev/dri/card0"), source: Os { code: 13, kind: PermissionDenied, message: "Permission denied" } }))
+[2m2026-12-31T11:55:33.205253Z[0m [33m WARN[0m [2msmithay::backend::drm::surface::atomic[0m[2m:[0m Unable to clear state: DRM access error: Failed to commit on clear_state on device `Some("/dev/dri/card0")` (Permission denied (os error 13))
+[2m2026-12-31T11:55:33.205392Z[0m [33m WARN[0m [2msmithay::backend::drm::output[0m[2m:[0m failed to initialize crtc, trying to lower bandwidth [3mcrtc[0m[2m=[0mcrtc::Handle(40) [3merr[0m[2m=[0mDrmError(Access(AccessError { errmsg: "Error testing state", dev: Some("/dev/dri/card0"), source: Os { code: 13, kind: PermissionDenied, message: "Permission denied" } }))
+[2m2026-12-31T11:55:33.207789Z[0m [33m WARN[0m [2msmithay::backend::drm::compositor[0m[2m:[0m Preferred format AB30 not available: NoSupportedPlaneFormat
+[2m2026-12-31T11:55:33.208012Z[0m [33m WARN[0m [2msmithay::backend::drm::compositor[0m[2m:[0m Preferred format AR30 not available: NoSupportedPlaneFormat
+[2m2026-12-31T11:55:33.208080Z[0m [33m WARN[0m [2msmithay::backend::drm::compositor[0m[2m:[0m Preferred format AB24 not available: NoSupportedPlaneFormat
+[2m2026-12-31T11:55:33.229130Z[0m [33m WARN[0m [2msmithay::backend::drm::compositor[0m[2m:[0m Mode-setting failed with buffer format DrmFormat { code: DrmFourcc(AR24), modifier: Invalid }: DRM access error: Error testing state on device `Some("/dev/dri/card0")` (Permission denied (os error 13))
+[2m2026-12-31T11:55:33.230814Z[0m [33m WARN[0m [2msmithay::backend::drm::compositor[0m[2m:[0m Preferred format AR24 not available: DrmError(Access(AccessError { errmsg: "Error testing state", dev: Some("/dev/dri/card0"), source: Os { code: 13, kind: PermissionDenied, message: "Permission denied" } }))
+[2m2026-12-31T11:55:33.231663Z[0m [33m WARN[0m [2msmithay::backend::drm::surface::atomic[0m[2m:[0m Unable to clear state: DRM access error: Failed to commit on clear_state on device `Some("/dev/dri/card0")` (Permission denied (os error 13))
+[2m2026-12-31T11:55:33.231992Z[0m [33m WARN[0m [2msmithay::backend::drm::output[0m[2m:[0m failed to initialize crtc, trying implicit modifiers [3mcrtc[0m[2m=[0mcrtc::Handle(40) [3merr[0m[2m=[0mDrmError(Access(AccessError { errmsg: "Error testing state", dev: Some("/dev/dri/card0"), source: Os { code: 13, kind: PermissionDenied, message: "Permission denied" } }))
+[2m2026-12-31T11:55:33.233981Z[0m [33m WARN[0m [2msmithay::backend::drm::compositor[0m[2m:[0m Preferred format AB30 not available: NoSupportedPlaneFormat
+[2m2026-12-31T11:55:33.234161Z[0m [33m WARN[0m [2msmithay::backend::drm::compositor[0m[2m:[0m Preferred format AR30 not available: NoSupportedPlaneFormat
+[2m2026-12-31T11:55:33.234233Z[0m [33m WARN[0m [2msmithay::backend::drm::compositor[0m[2m:[0m Preferred format AB24 not available: NoSupportedPlaneFormat
+[2m2026-12-31T11:55:33.255072Z[0m [33m WARN[0m [2msmithay::backend::drm::compositor[0m[2m:[0m Mode-setting failed with buffer format DrmFormat { code: DrmFourcc(AR24), modifier: Invalid }: DRM access error: Error testing state on device `Some("/dev/dri/card0")` (Permission denied (os error 13))
+[2m2026-12-31T11:55:33.255898Z[0m [33m WARN[0m [2msmithay::backend::drm::compositor[0m[2m:[0m Preferred format AR24 not available: DrmError(Access(AccessError { errmsg: "Error testing state", dev: Some("/dev/dri/card0"), source: Os { code: 13, kind: PermissionDenied, message: "Permission denied" } }))
+[2m2026-12-31T11:55:33.256188Z[0m [33m WARN[0m [2msmithay::backend::drm::surface::atomic[0m[2m:[0m Unable to clear state: DRM access error: Failed to commit on clear_state on device `Some("/dev/dri/card0")` (Permission denied (os error 13))
+[2m2026-12-31T11:55:33.256349Z[0m [33m WARN[0m [2mcosmic_comp::config[0m[2m:[0m Failed to set new config. [3merr[0m[2m=[0mFailed to create drm surface
+
+Caused by:
+    0: The underlying drm surface encountered an error: DRM access error: Error testing state on device `Some("/dev/dri/card0")` (Permission denied (os error 13))
+    1: DRM access error: Error testing state on device `Some("/dev/dri/card0")` (Permission denied (os error 13))
+    2: Permission denied (os error 13)
+[2m2026-12-31T11:55:33.257984Z[0m [33m WARN[0m [2msmithay::backend::drm::compositor[0m[2m:[0m Preferred format AB30 not available: NoSupportedPlaneFormat
+[2m2026-12-31T11:55:33.258177Z[0m [33m WARN[0m [2msmithay::backend::drm::compositor[0m[2m:[0m Preferred format AR30 not available: NoSupportedPlaneFormat
+[2m2026-12-31T11:55:33.259829Z[0m [33m WARN[0m [2msmithay::backend::drm::compositor[0m[2m:[0m Preferred format AB24 not available: NoSupportedPlaneFormat
+[2m2026-12-31T11:55:33.280997Z[0m [33m WARN[0m [2msmithay::backend::drm::compositor[0m[2m:[0m Mode-setting failed with buffer format DrmFormat { code: DrmFourcc(AR24), modifier: Invalid }: DRM access error: Error testing state on device `Some("/dev/dri/card0")` (Permission denied (os error 13))
+[2m2026-12-31T11:55:33.282343Z[0m [33m WARN[0m [2msmithay::backend::drm::compositor[0m[2m:[0m Preferred format AR24 not available: DrmError(Access(AccessError { errmsg: "Error testing state", dev: Some("/dev/dri/card0"), source: Os { code: 13, kind: PermissionDenied, message: "Permission denied" } }))
+[2m2026-12-31T11:55:33.283206Z[0m [33m WARN[0m [2msmithay::backend::drm::surface::atomic[0m[2m:[0m Unable to clear state: DRM access error: Failed to commit on clear_state on device `Some("/dev/dri/card0")` (Permission denied (os error 13))
+[2m2026-12-31T11:55:33.284210Z[0m [33m WARN[0m [2msmithay::backend::drm::output[0m[2m:[0m failed to initialize crtc, trying to lower bandwidth [3mcrtc[0m[2m=[0mcrtc::Handle(40) [3merr[0m[2m=[0mDrmError(Access(AccessError { errmsg: "Error testing state", dev: Some("/dev/dri/card0"), source: Os { code: 13, kind: PermissionDenied, message: "Permission denied" } }))
+[2m2026-12-31T11:55:33.286191Z[0m [33m WARN[0m [2msmithay::backend::drm::compositor[0m[2m:[0m Preferred format AB30 not available: NoSupportedPlaneFormat
+[2m2026-12-31T11:55:33.286395Z[0m [33m WARN[0m [2msmithay::backend::drm::compositor[0m[2m:[0m Preferred format AR30 not available: NoSupportedPlaneFormat
+[2m2026-12-31T11:55:33.286639Z[0m [33m WARN[0m [2msmithay::backend::drm::compositor[0m[2m:[0m Preferred format AB24 not available: NoSupportedPlaneFormat
+[2m2026-12-31T11:55:33.307008Z[0m [33m WARN[0m [2msmithay::backend::drm::compositor[0m[2m:[0m Mode-setting failed with buffer format DrmFormat { code: DrmFourcc(AR24), modifier: Invalid }: DRM access error: Error testing state on device `Some("/dev/dri/card0")` (Permission denied (os error 13))
+[2m2026-12-31T11:55:33.308441Z[0m [33m WARN[0m [2msmithay::backend::drm::compositor[0m[2m:[0m Preferred format AR24 not available: DrmError(Access(AccessError { errmsg: "Error testing state", dev: Some("/dev/dri/card0"), source: Os { code: 13, kind: PermissionDenied, message: "Permission denied" } }))
+[2m2026-12-31T11:55:33.309069Z[0m [33m WARN[0m [2msmithay::backend::drm::surface::atomic[0m[2m:[0m Unable to clear state: DRM access error: Failed to commit on clear_state on device `Some("/dev/dri/card0")` (Permission denied (os error 13))
+[2m2026-12-31T11:55:33.309365Z[0m [33m WARN[0m [2msmithay::backend::drm::output[0m[2m:[0m failed to initialize crtc, trying implicit modifiers [3mcrtc[0m[2m=[0mcrtc::Handle(40) [3merr[0m[2m=[0mDrmError(Access(AccessError { errmsg: "Error testing state", dev: Some("/dev/dri/card0"), source: Os { code: 13, kind: PermissionDenied, message: "Permission denied" } }))
+[2m2026-12-31T11:55:33.311362Z[0m [33m WARN[0m [2msmithay::backend::drm::compositor[0m[2m:[0m Preferred format AB30 not available: NoSupportedPlaneFormat
+[2m2026-12-31T11:55:33.311546Z[0m [33m WARN[0m [2msmithay::backend::drm::compositor[0m[2m:[0m Preferred format AR30 not available: NoSupportedPlaneFormat
+[2m2026-12-31T11:55:33.311614Z[0m [33m WARN[0m [2msmithay::backend::drm::compositor[0m[2m:[0m Preferred format AB24 not available: NoSupportedPlaneFormat
+[2m2026-12-31T11:55:33.330412Z[0m [33m WARN[0m [2msmithay::backend::drm::compositor[0m[2m:[0m Mode-setting failed with buffer format DrmFormat { code: DrmFourcc(AR24), modifier: Invalid }: DRM access error: Error testing state on device `Some("/dev/dri/card0")` (Permission denied (os error 13))
+[2m2026-12-31T11:55:33.331145Z[0m [33m WARN[0m [2msmithay::backend::drm::compositor[0m[2m:[0m Preferred format AR24 not available: DrmError(Access(AccessError { errmsg: "Error testing state", dev: Some("/dev/dri/card0"), source: Os { code: 13, kind: PermissionDenied, message: "Permission denied" } }))
+[2m2026-12-31T11:55:33.331447Z[0m [33m WARN[0m [2msmithay::backend::drm::surface::atomic[0m[2m:[0m Unable to clear state: DRM access error: Failed to commit on clear_state on device `Some("/dev/dri/card0")` (Permission denied (os error 13))
+[2m2026-12-31T11:55:33.333135Z[0m [31mERROR[0m [2mcosmic_comp::backend::kms[0m[2m:[0m Couldn't enable any output: Failed to reset config
+[2m2026-12-31T11:55:33.707147Z[0m [31mERROR[0m [2mcosmic_comp[0m[2m:[0m Error occured in main(): Backend initialized without output
+[2m2026-12-31T11:55:34.051783Z[0m [32m INFO[0m [2mlibseat::log_handler[0m[2m:[0m [seatd/client.c:496] Client disconnected
+[2m2026-12-31T11:55:34.059133Z[0m [31mERROR[0m [2mlibseat::log_handler[0m[2m:[0m [seatd/seat.c:442] Could not revoke drm master on device fd: Invalid argument
+[2m2026-12-31T11:55:34.076012Z[0m [32m INFO[0m [2mlibseat::log_handler[0m[2m:[0m [seatd/seat.c:158] No clients on seat0 to activate
+[2m2026-12-31T11:55:34.108054Z[0m [32m INFO[0m [2mlibseat::log_handler[0m[2m:[0m [seatd/seat.c:290] Removed client 1 from seat0
+[2m2026-12-31T11:55:34.111027Z[0m [32m INFO[0m [2mlibseat::log_handler[0m[2m:[0m [libseat/backend/seatd.c:691] Stopped embedded seatd
+--- greeter exit: rc=1 at 2026-12-31T11:55:34+00:00 (rc=139 is SIGSEGV, 134 SIGABRT, 143 SIGTERM)
+--- zient-watch: hand-run of the greeter command ended rc=1 (not a greetd start)

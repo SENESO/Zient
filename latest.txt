@@ -1,9 +1,9 @@
 run 156
 id 52924615595
 commit 9b575c25f0b43e3b4b5c0867fe043ee7283ba339
-status failure
-job iso
-job_status failure
+status success
+job installed-boot
+job_status success
 run_status failure
-upstream none
+upstream iso=failure
 dir runs/52924615595
