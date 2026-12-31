@@ -203,6 +203,14 @@ $(BUILD)/live: $(BUILD)/chroot
 	# Copy chroot script
 	sudo cp "scripts/chroot.sh" "$@.partial/iso/chroot.sh"
 
+	# Zient: this rule runs /iso/chroot.sh too, so it needs the kernel provider
+	# staged beside it exactly like the chroot rule above. Run 162 fixed the
+	# chroot rule and died one rule later at "cannot open
+	# /iso/zient/kernel/require-provider.sh". Every rule that hands chroot.sh to a
+	# chroot stages the provider; zient/ci/check-the-checks.sh walks this file and
+	# fails if one of them does not.
+	sudo sh "zient/ci/stage-kernel.sh" "$@.partial/iso"
+
 	# Copy console-setup script
 	sudo cp "scripts/console-setup.sh" "$@.partial/iso/console-setup.sh"
 
@@ -300,6 +308,9 @@ $(BUILD)/pool: $(BUILD)/chroot
 
 	# Copy chroot script
 	sudo cp "scripts/chroot.sh" "$@.partial/iso/chroot.sh"
+
+	# Zient: the same staging as the two rules above, for the same reason.
+	sudo sh "zient/ci/stage-kernel.sh" "$@.partial/iso"
 
 	# Mount chroot
 	"scripts/mount.sh" "$@.partial"

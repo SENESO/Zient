@@ -144,6 +144,26 @@ else
 fi
 expect "the staging failure names the guard" "$(cat "$work/stage.err")" 'require-provider.sh' present
 
+# --- every rule that hands chroot.sh to a chroot must stage the provider beside
+# --- it. Runs 160, 161 and 162 each died one rule further along: the first fix
+# --- covered the chroot rule and the next run stopped in the live rule, which
+# --- copies chroot.sh too. So the Makefile itself is walked.
+printf 'stage-kernel.sh in every chroot rule\n'
+rules_missing() {
+  awk '
+    /^[^\t#]/ { if (seen && !staged) print rule; rule=$0; seen=0; staged=0 }
+    /cp "scripts\/chroot.sh"/ { seen=1 }
+    /stage-kernel\.sh/ { staged=1 }
+    END { if (seen && !staged) print rule }
+  ' "$1"
+}
+left=$(rules_missing "$here/../../mk/chroot.mk")
+[ -z "$left" ] && ok "every rule that runs chroot.sh stages the provider" || no "every rule that runs chroot.sh stages the provider (missing in: $left)"
+printf '$(BUILD)/live: $(BUILD)/chroot\n\tsudo cp "scripts/chroot.sh" "$@.partial/iso/chroot.sh"\n\n$(BUILD)/chroot: $(BUILD)/base\n\tsudo sh "zient/ci/stage-kernel.sh" "$@.partial/iso"\n' > "$work/mk-bad.mk"
+left=$(rules_missing "$work/mk-bad.mk")
+[ -n "$left" ] && ok "a rule without the staging is named" || no "a rule without the staging is named"
+expect "the named rule is the one that copies chroot.sh" "$left" 'live' present
+
 # --- the greeter-log copy: every sibling on the disk must arrive, including the
 # --- one the probe makes before truncating
 printf 'greeter log copy\n'
