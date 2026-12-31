@@ -1,0 +1,26 @@
+== the greeter process ==
+pid: 1413
+Name:	cosmic-greeter-
+Umask:	0022
+State:	S (sleeping)
+Tgid:	1413
+Ngid:	0
+Pid:	1413
+PPid:	1
+TracerPid:	0
+-- waiting on --
+futex_do_wait
+-- its wayland connection --
+total 0
+lr-x------  1 root root 64 Dec 31 18:01 0 -> /dev/null
+lrwx------+ 1 root root 64 Dec 31 18:01 1 -> socket:[17635]
+lrwx------+ 1 root root 64 Dec 31 18:02 10 -> socket:[17788]
+lrwx------+ 1 root root 64 Dec 31 18:01 2 -> socket:[17635]
+lrwx------  1 root root 64 Dec 31 18:01 3 -> anon_inode:[eventpoll]
+lrwx------  1 root root 64 Dec 31 18:01 4 -> anon_inode:[eventfd]
+lrwx------  1 root root 64 Dec 31 18:02 5 -> anon_inode:[eventpoll]
+lrwx------+ 1 root root 64 Dec 31 18:02 6 -> socket:[17764]
+lrwx------+ 1 root root 64 Dec 31 18:02 7 -> socket:[17765]
+lrwx------+ 1 root root 64 Dec 31 18:02 8 -> socket:[17764]
+lrwx------+ 1 root root 64 Dec 31 18:02 9 -> socket:[17786]
+== what the compositor says about surfaces ==
