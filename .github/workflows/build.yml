@@ -1585,7 +1585,7 @@ jobs:
             exit 0
           fi
           previous=0
-          for wait in 10 20 40 60 120 180 300; do
+          for wait in 10 20 40 60 120 180 300 420 600; do
             sleep $((wait - previous))
             previous=$wait
             python3 zient/ci/screendump.py --socket work/qmp-softpipe.sock --out "work/softpipe-${wait}s.ppm" >> work/softpipe-status.txt 2>&1 || true
@@ -1614,8 +1614,21 @@ jobs:
             done
             if [ -n "$copied" ]; then
               echo "greeter log copied from $copied" >> work/softpipe-status.txt
-              awk -v s="$before" 'NR>s' work/softpipe-greeter.log > work/softpipe-greeter-tail.log
-              echo "lines written during the softpipe boot: $(wc -l < work/softpipe-greeter-tail.log)" >> work/softpipe-status.txt
+              # Run 152 showed a line count taken before the boot is not a
+              # boundary: the image truncates this log as it boots, so the file
+              # after the boot holds only this boot and the count discarded all
+              # of it, printing "no exits" over a boot that had one. Cut at the
+              # last start marker instead, and say how many markers there were.
+              starts=$(grep -c -- '--- greeter start' work/softpipe-greeter.log 2>/dev/null || echo 0)
+              last_start=$(grep -n -- '--- greeter start' work/softpipe-greeter.log 2>/dev/null | tail -1 | cut -d: -f1)
+              echo "greeter start markers in the log after this boot: $starts" >> work/softpipe-status.txt
+              if [ -n "$last_start" ]; then
+                awk -v s="$((last_start - 1))" 'NR>s' work/softpipe-greeter.log > work/softpipe-greeter-tail.log
+              else
+                cp work/softpipe-greeter.log work/softpipe-greeter-tail.log
+              fi
+              echo "the last start says: $(sed -n "$((last_start))p" work/softpipe-greeter.log 2>/dev/null)" >> work/softpipe-status.txt
+              echo "lines from that start to the end: $(wc -l < work/softpipe-greeter-tail.log)" >> work/softpipe-status.txt
               echo "-- the renderer this boot actually used --" >> work/softpipe-status.txt
               grep -i -m5 -E 'renderer|softpipe|llvmpipe|GL_RENDERER' work/softpipe-greeter-tail.log >> work/softpipe-status.txt 2>&1 || true
               echo "-- greeter exits during the softpipe boot --" >> work/softpipe-status.txt

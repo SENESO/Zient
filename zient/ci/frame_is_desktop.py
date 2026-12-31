@@ -25,7 +25,11 @@ import sys
 from PIL import Image
 
 MIN_CONFIDENCE = 70
-CLOCK = re.compile(r"^\d{1,2}[:.]\d{2}$")
+# A clock, as tesseract hands it back. It sometimes joins the meridiem to the
+# digits ("1:24AM"), which run 152 showed: the login screen was drawn, the
+# reading said no words at all, and the frame said "Thursday, December 31 /
+# 1:24AM". Accept the joined form rather than calling a drawn screen undrawn.
+CLOCK = re.compile(r"^\d{1,2}[:.]\d{2}\s*(?:[ap]\.?m\.?)?$", re.IGNORECASE)
 DAYS = {
     "monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday",
     "mon", "tue", "tues", "wed", "thu", "thur", "thurs", "fri", "sat", "sun",
@@ -93,6 +97,11 @@ def main():
     if clock is not None:
         print("desktop (read %r at y=%d of %d; words: %s)"
               % (clock["text"], clock["top"], height, shown))
+        return 0
+    if not words:
+        print("not-yet (tesseract read no words at all out of this frame; a frame with "
+              "visible text that reads as empty means the reading failed, not that the "
+              "screen is blank - look at the frame itself)")
         return 0
     print("not-yet (no clock and no date read out of the frame; words: %s)" % shown)
     return 0
