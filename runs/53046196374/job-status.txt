@@ -1,5 +1,6 @@
 run 164 (53046196374)
 commit 9a3b59c0856f555c27e62b5e5f2cc04c359ff4e2
-this job: iso failure
+this job: installed-boot nothing to boot: no installed disk was carried over, so this job produced no evidence
+upstream: iso=failure
 run status: failure
 failed: iso (failure)

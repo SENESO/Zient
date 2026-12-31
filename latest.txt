@@ -1,9 +1,9 @@
 run 164
 id 53046196374
 commit 9a3b59c0856f555c27e62b5e5f2cc04c359ff4e2
-status failure
-job iso
-job_status failure
+status nothing to boot: no installed disk was carried over, so this job produced no evidence
+job installed-boot
+job_status nothing to boot: no installed disk was carried over, so this job produced no evidence
 run_status failure
-upstream none
+upstream iso=failure
 dir runs/53046196374
