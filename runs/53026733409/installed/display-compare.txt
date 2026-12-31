@@ -1,0 +1,10 @@
+-- the live medium's boot line, as the iso job wrote it --
+cat: work/qemu-line.txt: No such file or directory
+(no live line)
+-- the installed disk's boot line, as this job will write it --
+cat: work/installed-line.txt: No such file or directory
+(no installed line)
+-- the display device on each --
+live:      none found
+installed: none found
+verdict: the display device DIFFERS; the installed boot should be given the live run's device
