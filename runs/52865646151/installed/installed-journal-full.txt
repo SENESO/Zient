@@ -1,0 +1,400 @@
+Dec 31 01:51:38 runnervmdxvd2 systemd[1]: cosmic-greeter.service: Deactivated successfully.
+Dec 31 01:51:38 runnervmdxvd2 systemd[1]: cosmic-greeter.service: Consumed 1.928s CPU time over 41.291s wall clock time, 19.4M memory peak.
+Dec 31 01:51:38 runnervmdxvd2 systemd-logind[1437]: Removed session 40.
+Dec 31 01:51:39 runnervmdxvd2 systemd[1]: cosmic-greeter.service: Scheduled restart job, restart counter is at 35.
+Dec 31 01:51:39 runnervmdxvd2 systemd[1]: Starting gpu-manager.service - Detect the available GPUs and deal with any system changes...
+Dec 31 01:51:41 runnervmdxvd2 systemd[1]: gpu-manager.service: Deactivated successfully.
+Dec 31 01:51:41 runnervmdxvd2 systemd[1]: Finished gpu-manager.service - Detect the available GPUs and deal with any system changes.
+Dec 31 01:51:41 runnervmdxvd2 systemd[1]: gpu-manager.service: Consumed 2.282s CPU time over 2.391s wall clock time, 46.9M memory peak.
+Dec 31 01:51:41 runnervmdxvd2 systemd[1]: Started cosmic-greeter.service - COSMIC Greeter.
+Dec 31 01:51:42 runnervmdxvd2 greetd[16655]: pam_unix(cosmic-greeter:session): session opened for user cosmic-greeter(uid=984) by cosmic-greeter(uid=0)
+Dec 31 01:51:42 runnervmdxvd2 systemd-logind[1437]: New session '41' of user 'cosmic-greeter' with class 'greeter' and type 'tty'.
+Dec 31 01:51:42 runnervmdxvd2 systemd[1]: Started session-41.scope - Session 41 of User cosmic-greeter.
+Dec 31 01:51:42 runnervmdxvd2 greetd[16655]: gkr-pam: couldn't unlock the login keyring.
+Dec 31 01:51:43 runnervmdxvd2 wireplumber[1855]: spa.bluez5: BlueZ system service is not available
+Dec 31 01:51:46 runnervmdxvd2 im-config[16735]: @ IM_CONFIG_ENTRY='profile' XDG_SESSION_TYPE ='tty' UID=984 PID=16665 PPID=16655
+Dec 31 01:51:46 runnervmdxvd2 im-config[16739]:   GTK_IM_MODULE='' QT_IM_MODULE='' CLUTTER_IM_MODULE='' SDL_IM_MODULE='' XMODIFIERS=''
+Dec 31 01:51:47 runnervmdxvd2 im-config[16741]:   Set IM_CONFIG_CURRENT_DESKTOP <- 'UNDEFINED'
+Dec 31 01:51:47 runnervmdxvd2 cosmic-comp[16753]: Unable to parse your locale: ParserError(InvalidLanguage)
+Dec 31 01:51:47 runnervmdxvd2 cosmic-comp[16753]: Current Locale: []
+Dec 31 01:51:47 runnervmdxvd2 cosmic-comp[16753]: Selecting translations for domain "cosmic_comp"
+Dec 31 01:51:48 runnervmdxvd2 cosmic-comp[16753]: [libseat/backend/seatd.c:64] Could not connect to socket /run/seatd.sock: No such file or directory
+Dec 31 01:51:48 runnervmdxvd2 cosmic-comp[16753]: [libseat/libseat.c:76] Backend 'seatd' failed to open seat, skipping
+Dec 31 01:51:48 runnervmdxvd2 cosmic-comp[16753]: [libseat/libseat.c:73] Seat opened with backend 'logind'
+Dec 31 01:51:49 runnervmdxvd2 cosmic-comp[16753]: Unable to become drm master, assuming unprivileged mode
+Dec 31 01:51:50 runnervmdxvd2 cosmic-comp[16753]: Erroneous EGL call didn't set EGLError
+Dec 31 01:51:51 runnervmdxvd2 cosmic-comp[16753]: Erroneous EGL call didn't set EGLError
+Dec 31 01:51:52 runnervmdxvd2 cosmic-comp[16753]: Preferred format AB30 not available: NoSupportedPlaneFormat
+Dec 31 01:51:52 runnervmdxvd2 cosmic-comp[16753]: Preferred format AR30 not available: NoSupportedPlaneFormat
+Dec 31 01:51:52 runnervmdxvd2 cosmic-comp[16753]: Preferred format AB24 not available: NoSupportedPlaneFormat
+Dec 31 01:51:57 runnervmdxvd2 cosmic-greeter[16834]: Unable to parse your locale: ParserError(InvalidLanguage)
+Dec 31 01:51:57 runnervmdxvd2 cosmic-greeter[16834]: Current Locale: []
+Dec 31 01:51:57 runnervmdxvd2 cosmic-greeter[16834]: Selecting translations for domain "cosmic_greeter"
+Dec 31 01:51:57 runnervmdxvd2 cosmic-greeter-daemon[1422]: failed to list dynamic UIDs from systemd-homed: FDO(ServiceUnknown("The name is not activatable"))
+Dec 31 01:51:57 runnervmdxvd2 systemd[1]: systemd-timedated.service: Deactivated successfully.
+Dec 31 01:51:57 runnervmdxvd2 systemd[1]: systemd-timedated.service: Consumed 1.325s CPU time over 33.834s wall clock time, 2.5M memory peak.
+Dec 31 01:52:03 runnervmdxvd2 cosmic-greeter[16834]: failed to load user data from daemon: 1:6777725: Unexpected missing field named `login_screen` in `UserData`
+Dec 31 01:52:03 runnervmdxvd2 cosmic-greeter[16834]: failed to list dynamic UIDs from systemd-homed: FDO(ServiceUnknown("The name is not activatable"))
+Dec 31 01:52:03 runnervmdxvd2 cosmic-greeter[16834]: failed to read session directory "/var/lib/cosmic-greeter/.local/share/flatpak/exports/share/wayland-sessions": Os { code: 2, kind: NotFound, message: "No such file or directory" }
+Dec 31 01:52:03 runnervmdxvd2 cosmic-greeter[16834]: failed to read session directory "/var/lib/flatpak/exports/share/wayland-sessions": Os { code: 2, kind: NotFound, message: "No such file or directory" }
+Dec 31 01:52:03 runnervmdxvd2 cosmic-greeter[16834]: failed to read session directory "/usr/local/share/wayland-sessions": Os { code: 2, kind: NotFound, message: "No such file or directory" }
+Dec 31 01:52:03 runnervmdxvd2 cosmic-greeter[16834]: session COSMIC using command ["/usr/bin/env", "XDG_SESSION_TYPE=wayland", "XDG_CURRENT_DESKTOP=COSMIC", "XDG_SESSION_DESKTOP=COSMIC", "start-cosmic"] env ["XDG_SESSION_TYPE=wayland", "XDG_CURRENT_DESKTOP=COSMIC", "XDG_SESSION_DESKTOP=COSMIC"]
+Dec 31 01:52:03 runnervmdxvd2 cosmic-greeter[16834]: failed to read session directory "/var/lib/cosmic-greeter/.local/share/flatpak/exports/share/xsessions": Os { code: 2, kind: NotFound, message: "No such file or directory" }
+Dec 31 01:52:03 runnervmdxvd2 cosmic-greeter[16834]: failed to read session directory "/var/lib/flatpak/exports/share/xsessions": Os { code: 2, kind: NotFound, message: "No such file or directory" }
+Dec 31 01:52:03 runnervmdxvd2 cosmic-greeter[16834]: failed to read session directory "/usr/local/share/xsessions": Os { code: 2, kind: NotFound, message: "No such file or directory" }
+Dec 31 01:52:03 runnervmdxvd2 cosmic-greeter[16834]: failed to read session directory "/usr/share/xsessions": Os { code: 2, kind: NotFound, message: "No such file or directory" }
+Dec 31 01:52:04 runnervmdxvd2 cosmic-greeter[16834]: No valid locale found in environment, using fallback
+Dec 31 01:52:04 runnervmdxvd2 cosmic-greeter[16834]: System theme: None
+Dec 31 01:52:04 runnervmdxvd2 cosmic-greeter[16834]: Failed to create watcher for com.system76.CosmicTk
+Dec 31 01:52:04 runnervmdxvd2 cosmic-greeter[16834]: Failed to create watcher for com.system76.CosmicTheme.Mode
+Dec 31 01:52:04 runnervmdxvd2 cosmic-greeter[16834]: Failed to create watcher for com.system76.CosmicTheme.Dark
+Dec 31 01:52:04 runnervmdxvd2 cosmic-comp[16753]: unable to remove watch descriptor from inotify: Os { code: 22, kind: InvalidInput, message: "Invalid argument" }
+Dec 31 01:52:04 runnervmdxvd2 cosmic-greeter[16834]: SCTK setup complete.
+Dec 31 01:52:04 runnervmdxvd2 cosmic-comp[16753]: unable to remove watch descriptor from inotify: Os { code: 22, kind: InvalidInput, message: "Invalid argument" }
+Dec 31 01:52:04 runnervmdxvd2 cosmic-comp[16753]: unable to remove watch descriptor from inotify: Os { code: 22, kind: InvalidInput, message: "Invalid argument" }
+Dec 31 01:52:04 runnervmdxvd2 cosmic-greeter[16834]: output wl_output@39: created
+Dec 31 01:52:04 runnervmdxvd2 cosmic-greeter[16834]: updating wallpaper for "Virtual-1"
+Dec 31 01:52:04 runnervmdxvd2 cosmic-comp[16753]: unable to remove watch descriptor from inotify: Os { code: 22, kind: InvalidInput, message: "Invalid argument" }
+Dec 31 01:52:05 runnervmdxvd2 cosmic-comp[16753]: unable to remove watch descriptor from inotify: Os { code: 22, kind: InvalidInput, message: "Invalid argument" }
+Dec 31 01:52:05 runnervmdxvd2 systemd[1]: Starting systemd-timedated.service - Time & Date Service...
+Dec 31 01:52:05 runnervmdxvd2 cosmic-comp[16753]: unable to remove watch descriptor from inotify: Os { code: 22, kind: InvalidInput, message: "Invalid argument" }
+Dec 31 01:52:05 runnervmdxvd2 cosmic-greeter[16834]: Failed to apply user display config
+Dec 31 01:52:05 runnervmdxvd2 cosmic-greeter[16834]: Failed to create watcher for com.system76.CosmicTk
+Dec 31 01:52:05 runnervmdxvd2 cosmic-greeter[16834]: Failed to create watcher for com.system76.CosmicTheme.Dark
+Dec 31 01:52:05 runnervmdxvd2 cosmic-greeter[16834]: Failed to create watcher for com.system76.CosmicTheme.Mode
+Dec 31 01:52:05 runnervmdxvd2 cosmic-greeter[16834]: Failed to apply user display config
+Dec 31 01:52:05 runnervmdxvd2 cosmic-greeter[16834]: Failed to find surface for blur action
+Dec 31 01:52:06 runnervmdxvd2 systemd[1]: Started systemd-timedated.service - Time & Date Service.
+Dec 31 01:52:07 runnervmdxvd2 cosmic-greeter[16834]: no rectangle for surface Id(3)
+Dec 31 01:52:07 runnervmdxvd2 cosmic-greeter[16834]: Failed to create watcher for com.system76.CosmicTk
+Dec 31 01:52:07 runnervmdxvd2 cosmic-greeter[16834]: Failed to create watcher for com.system76.CosmicTheme.Dark
+Dec 31 01:52:07 runnervmdxvd2 cosmic-greeter[16834]: Failed to create watcher for com.system76.CosmicTheme.Mode
+Dec 31 01:52:11 runnervmdxvd2 cosmic-greeter[16834]: Failed to create watcher for com.system76.CosmicTk
+Dec 31 01:52:11 runnervmdxvd2 cosmic-greeter[16834]: Failed to create watcher for com.system76.CosmicTheme.Dark
+Dec 31 01:52:11 runnervmdxvd2 cosmic-greeter[16834]: Failed to create watcher for com.system76.CosmicTheme.Mode
+Dec 31 01:52:14 runnervmdxvd2 kernel: llvmpipe-0[16763]: segfault at 71f2bc988040 ip 000071f295c34421 sp 000071f2949fdee0 error 4
+Dec 31 01:52:14 runnervmdxvd2 kernel: llvmpipe-1[16764]: segfault at 71f2bc988040 ip 000071f295c34421 sp 000071f284dfdee0 error 4 likely on CPU 0 (core 0, socket 0)
+Dec 31 01:52:14 runnervmdxvd2 kernel:  likely on CPU 0 (core 0, socket 0)
+Dec 31 01:52:14 runnervmdxvd2 kernel: Code: c9 c4 62 35 90 14 32 c5 7d 7f 94 24 a0 00 00 00 c5 d5 66 e4 c5 e5 fe 2c 24 c5 dd db f5 c5 cd fe e1 c4 41 09 ef f6 c5 d5 76 ed <c4> 62 55 90 34 22 c5 bd 66 e7 c5 85 fe e9 c5 5d db fd c5 85 fe e3
+Dec 31 01:52:14 runnervmdxvd2 kernel: 
+Dec 31 01:52:14 runnervmdxvd2 kernel: Code: c9 c4 62 35 90 14 32 c5 7d 7f 94 24 a0 00 00 00 c5 d5 66 e4 c5 e5 fe 2c 24 c5 dd db f5 c5 cd fe e1 c4 41 09 ef f6 c5 d5 76 ed <c4> 62 55 90 34 22 c5 bd 66 e7 c5 85 fe e9 c5 5d db fd c5 85 fe e3
+Dec 31 01:52:14 runnervmdxvd2 cosmic-greeter[16834]: Error dispatching event loop: other error during loop operation: underlying IO error: Broken pipe (os error 32)
+Dec 31 01:52:14 runnervmdxvd2 cosmic-greeter[16834]: keyboard layout: connection ended: Backend error: Io error: Broken pipe (os error 32)
+Dec 31 01:52:14 runnervmdxvd2 cosmic-greeter[16834]: SCTK dispatch error: other error during loop operation: underlying IO error: Broken pipe (os error 32)
+Dec 31 01:52:14 runnervmdxvd2 cosmic-greeter[16834]: SCTK dispatch error: underlying IO error: Broken pipe (os error 32)
+Dec 31 01:52:14 runnervmdxvd2 cosmic-greeter[16834]: SCTK dispatch error: underlying IO error: Broken pipe (os error 32)
+Dec 31 01:52:14 runnervmdxvd2 cosmic-greeter[16834]: SCTK dispatch error: underlying IO error: Broken pipe (os error 32)
+Dec 31 01:52:14 runnervmdxvd2 cosmic-greeter[16834]: SCTK dispatch error: underlying IO error: Broken pipe (os error 32)
+Dec 31 01:52:14 runnervmdxvd2 cosmic-greeter[16834]: Accessibility protocol wayland thread crashed: other error during loop operation: underlying IO error: Broken pipe (os error 32)
+Dec 31 01:52:15 runnervmdxvd2 cosmic-greeter[16834]: SCTK dispatch error: underlying IO error: Broken pipe (os error 32)
+Dec 31 01:52:15 runnervmdxvd2 cosmic-greeter[16834]: SCTK dispatch error: underlying IO error: Broken pipe (os error 32)
+Dec 31 01:52:15 runnervmdxvd2 cosmic-greeter[16834]: SCTK dispatch error: underlying IO error: Broken pipe (os error 32)
+Dec 31 01:52:15 runnervmdxvd2 cosmic-greeter[16834]: SCTK dispatch error: underlying IO error: Broken pipe (os error 32)
+Dec 31 01:52:15 runnervmdxvd2 cosmic-greeter[16834]: SCTK dispatch error: underlying IO error: Broken pipe (os error 32)
+Dec 31 01:52:15 runnervmdxvd2 cosmic-greeter[16834]: SCTK dispatch error: underlying IO error: Broken pipe (os error 32)
+Dec 31 01:52:15 runnervmdxvd2 cosmic-greeter[16834]: SCTK dispatch error: underlying IO error: Broken pipe (os error 32)
+Dec 31 01:52:15 runnervmdxvd2 cosmic-greeter[16834]: SCTK dispatch error: underlying IO error: Broken pipe (os error 32)
+Dec 31 01:52:15 runnervmdxvd2 cosmic-greeter[16834]: SCTK dispatch error: underlying IO error: Broken pipe (os error 32)
+Dec 31 01:52:15 runnervmdxvd2 cosmic-greeter[16834]: SCTK dispatch error: underlying IO error: Broken pipe (os error 32)
+Dec 31 01:52:15 runnervmdxvd2 cosmic-greeter[16834]: SCTK dispatch error: underlying IO error: Broken pipe (os error 32)
+Dec 31 01:52:15 runnervmdxvd2 cosmic-greeter[16834]: SCTK dispatch error: underlying IO error: Broken pipe (os error 32)
+Dec 31 01:52:15 runnervmdxvd2 cosmic-greeter[16834]: SCTK dispatch error: underlying IO error: Broken pipe (os error 32)
+Dec 31 01:52:15 runnervmdxvd2 cosmic-greeter[16834]: SCTK dispatch error: underlying IO error: Broken pipe (os error 32)
+Dec 31 01:52:15 runnervmdxvd2 cosmic-greeter[16834]: SCTK dispatch error: underlying IO error: Broken pipe (os error 32)
+Dec 31 01:52:15 runnervmdxvd2 cosmic-greeter[16834]: SCTK dispatch error: underlying IO error: Broken pipe (os error 32)
+Dec 31 01:52:15 runnervmdxvd2 cosmic-greeter[16834]: SCTK dispatch error: underlying IO error: Broken pipe (os error 32)
+Dec 31 01:52:15 runnervmdxvd2 cosmic-greeter[16834]: SCTK dispatch error: underlying IO error: Broken pipe (os error 32)
+Dec 31 01:52:15 runnervmdxvd2 cosmic-greeter[16834]: SCTK dispatch error: underlying IO error: Broken pipe (os error 32)
+Dec 31 01:52:15 runnervmdxvd2 cosmic-greeter[16834]: SCTK dispatch error: underlying IO error: Broken pipe (os error 32)
+Dec 31 01:52:15 runnervmdxvd2 cosmic-greeter[16834]: SCTK dispatch error: underlying IO error: Broken pipe (os error 32)
+Dec 31 01:52:15 runnervmdxvd2 cosmic-greeter[16834]: SCTK dispatch error: underlying IO error: Broken pipe (os error 32)
+Dec 31 01:52:15 runnervmdxvd2 cosmic-greeter[16834]: SCTK dispatch error: underlying IO error: Broken pipe (os error 32)
+Dec 31 01:52:15 runnervmdxvd2 cosmic-greeter[16834]: SCTK dispatch error: underlying IO error: Broken pipe (os error 32)
+Dec 31 01:52:15 runnervmdxvd2 cosmic-greeter[16834]: SCTK dispatch error: underlying IO error: Broken pipe (os error 32)
+Dec 31 01:52:15 runnervmdxvd2 cosmic-greeter[16834]: SCTK dispatch error: underlying IO error: Broken pipe (os error 32)
+Dec 31 01:52:15 runnervmdxvd2 cosmic-greeter[16834]: SCTK dispatch error: underlying IO error: Broken pipe (os error 32)
+Dec 31 01:52:15 runnervmdxvd2 cosmic-greeter[16834]: SCTK dispatch error: underlying IO error: Broken pipe (os error 32)
+Dec 31 01:52:15 runnervmdxvd2 cosmic-greeter[16834]: SCTK dispatch error: underlying IO error: Broken pipe (os error 32)
+Dec 31 01:52:15 runnervmdxvd2 cosmic-greeter[16834]: SCTK dispatch error: underlying IO error: Broken pipe (os error 32)
+Dec 31 01:52:15 runnervmdxvd2 cosmic-greeter[16834]: SCTK dispatch error: underlying IO error: Broken pipe (os error 32)
+Dec 31 01:52:15 runnervmdxvd2 cosmic-greeter[16834]: SCTK dispatch error: underlying IO error: Broken pipe (os error 32)
+Dec 31 01:52:15 runnervmdxvd2 cosmic-greeter[16834]: SCTK dispatch error: underlying IO error: Broken pipe (os error 32)
+Dec 31 01:52:15 runnervmdxvd2 cosmic-greeter[16834]: SCTK dispatch error: underlying IO error: Broken pipe (os error 32)
+Dec 31 01:52:15 runnervmdxvd2 cosmic-greeter[16834]: SCTK dispatch error: underlying IO error: Broken pipe (os error 32)
+Dec 31 01:52:15 runnervmdxvd2 cosmic-greeter[16834]: SCTK dispatch error: underlying IO error: Broken pipe (os error 32)
+Dec 31 01:52:15 runnervmdxvd2 cosmic-greeter[16834]: SCTK dispatch error: underlying IO error: Broken pipe (os error 32)
+Dec 31 01:52:15 runnervmdxvd2 cosmic-greeter[16834]: SCTK dispatch error: underlying IO error: Broken pipe (os error 32)
+Dec 31 01:52:15 runnervmdxvd2 cosmic-greeter[16834]: SCTK dispatch error: underlying IO error: Broken pipe (os error 32)
+Dec 31 01:52:15 runnervmdxvd2 cosmic-greeter[16834]: SCTK dispatch error: underlying IO error: Broken pipe (os error 32)
+Dec 31 01:52:15 runnervmdxvd2 cosmic-greeter[16834]: SCTK dispatch error: underlying IO error: Broken pipe (os error 32)
+Dec 31 01:52:15 runnervmdxvd2 cosmic-greeter[16834]: SCTK dispatch error: underlying IO error: Broken pipe (os error 32)
+Dec 31 01:52:15 runnervmdxvd2 cosmic-greeter[16834]: SCTK dispatch error: underlying IO error: Broken pipe (os error 32)
+Dec 31 01:52:15 runnervmdxvd2 cosmic-greeter[16834]: SCTK dispatch error: underlying IO error: Broken pipe (os error 32)
+Dec 31 01:52:15 runnervmdxvd2 cosmic-greeter[16834]: SCTK dispatch error: underlying IO error: Broken pipe (os error 32)
+Dec 31 01:52:15 runnervmdxvd2 cosmic-greeter[16834]: SCTK dispatch error: underlying IO error: Broken pipe (os error 32)
+Dec 31 01:52:15 runnervmdxvd2 cosmic-greeter[16834]: SCTK dispatch error: underlying IO error: Broken pipe (os error 32)
+Dec 31 01:52:15 runnervmdxvd2 cosmic-greeter[16834]: SCTK dispatch error: underlying IO error: Broken pipe (os error 32)
+Dec 31 01:52:15 runnervmdxvd2 cosmic-greeter[16834]: SCTK dispatch error: underlying IO error: Broken pipe (os error 32)
+Dec 31 01:52:15 runnervmdxvd2 cosmic-greeter[16834]: SCTK dispatch error: underlying IO error: Broken pipe (os error 32)
+Dec 31 01:52:15 runnervmdxvd2 cosmic-greeter[16834]: SCTK dispatch error: underlying IO error: Broken pipe (os error 32)
+Dec 31 01:52:15 runnervmdxvd2 cosmic-greeter[16834]: SCTK dispatch error: underlying IO error: Broken pipe (os error 32)
+Dec 31 01:52:15 runnervmdxvd2 cosmic-greeter[16834]: SCTK dispatch error: underlying IO error: Broken pipe (os error 32)
+Dec 31 01:52:15 runnervmdxvd2 cosmic-greeter[16834]: SCTK dispatch error: underlying IO error: Broken pipe (os error 32)
+Dec 31 01:52:15 runnervmdxvd2 cosmic-greeter[16834]: SCTK dispatch error: underlying IO error: Broken pipe (os error 32)
+Dec 31 01:52:15 runnervmdxvd2 cosmic-greeter[16834]: SCTK dispatch error: underlying IO error: Broken pipe (os error 32)
+Dec 31 01:52:15 runnervmdxvd2 cosmic-greeter[16834]: SCTK dispatch error: underlying IO error: Broken pipe (os error 32)
+Dec 31 01:52:15 runnervmdxvd2 cosmic-greeter[16834]: SCTK dispatch error: underlying IO error: Broken pipe (os error 32)
+Dec 31 01:52:15 runnervmdxvd2 cosmic-greeter[16834]: SCTK dispatch error: underlying IO error: Broken pipe (os error 32)
+Dec 31 01:52:15 runnervmdxvd2 cosmic-greeter[16834]: SCTK dispatch error: underlying IO error: Broken pipe (os error 32)
+Dec 31 01:52:15 runnervmdxvd2 cosmic-greeter[16834]: SCTK dispatch error: underlying IO error: Broken pipe (os error 32)
+Dec 31 01:52:15 runnervmdxvd2 cosmic-greeter[16834]: SCTK dispatch error: underlying IO error: Broken pipe (os error 32)
+Dec 31 01:52:15 runnervmdxvd2 cosmic-greeter[16834]: SCTK dispatch error: underlying IO error: Broken pipe (os error 32)
+Dec 31 01:52:15 runnervmdxvd2 cosmic-greeter[16834]: SCTK dispatch error: underlying IO error: Broken pipe (os error 32)
+Dec 31 01:52:15 runnervmdxvd2 cosmic-greeter[16834]: SCTK dispatch error: underlying IO error: Broken pipe (os error 32)
+Dec 31 01:52:15 runnervmdxvd2 cosmic-greeter[16834]: SCTK dispatch error: underlying IO error: Broken pipe (os error 32)
+Dec 31 01:52:15 runnervmdxvd2 cosmic-greeter[16834]: SCTK dispatch error: underlying IO error: Broken pipe (os error 32)
+Dec 31 01:52:15 runnervmdxvd2 cosmic-greeter[16834]: SCTK dispatch error: underlying IO error: Broken pipe (os error 32)
+Dec 31 01:52:15 runnervmdxvd2 cosmic-greeter[16834]: SCTK dispatch error: underlying IO error: Broken pipe (os error 32)
+Dec 31 01:52:15 runnervmdxvd2 cosmic-greeter[16834]: SCTK dispatch error: underlying IO error: Broken pipe (os error 32)
+Dec 31 01:52:15 runnervmdxvd2 cosmic-greeter[16834]: SCTK dispatch error: underlying IO error: Broken pipe (os error 32)
+Dec 31 01:52:15 runnervmdxvd2 cosmic-greeter[16834]: SCTK dispatch error: underlying IO error: Broken pipe (os error 32)
+Dec 31 01:52:15 runnervmdxvd2 cosmic-greeter[16834]: SCTK dispatch error: underlying IO error: Broken pipe (os error 32)
+Dec 31 01:52:15 runnervmdxvd2 cosmic-greeter[16834]: SCTK dispatch error: underlying IO error: Broken pipe (os error 32)
+Dec 31 01:52:15 runnervmdxvd2 cosmic-greeter[16834]: SCTK dispatch error: underlying IO error: Broken pipe (os error 32)
+Dec 31 01:52:15 runnervmdxvd2 cosmic-greeter[16834]: SCTK dispatch error: underlying IO error: Broken pipe (os error 32)
+Dec 31 01:52:15 runnervmdxvd2 cosmic-greeter[16834]: SCTK dispatch error: underlying IO error: Broken pipe (os error 32)
+Dec 31 01:52:15 runnervmdxvd2 cosmic-greeter[16834]: SCTK dispatch error: underlying IO error: Broken pipe (os error 32)
+Dec 31 01:52:15 runnervmdxvd2 cosmic-greeter[16834]: SCTK dispatch error: underlying IO error: Broken pipe (os error 32)
+Dec 31 01:52:15 runnervmdxvd2 cosmic-greeter[16834]: SCTK dispatch error: underlying IO error: Broken pipe (os error 32)
+Dec 31 01:52:15 runnervmdxvd2 cosmic-greeter[16834]: SCTK dispatch error: underlying IO error: Broken pipe (os error 32)
+Dec 31 01:52:15 runnervmdxvd2 cosmic-greeter[16834]: SCTK dispatch error: underlying IO error: Broken pipe (os error 32)
+Dec 31 01:52:15 runnervmdxvd2 cosmic-greeter[16834]: SCTK dispatch error: underlying IO error: Broken pipe (os error 32)
+Dec 31 01:52:15 runnervmdxvd2 cosmic-greeter[16834]: SCTK dispatch error: underlying IO error: Broken pipe (os error 32)
+Dec 31 01:52:15 runnervmdxvd2 cosmic-greeter[16834]: SCTK dispatch error: underlying IO error: Broken pipe (os error 32)
+Dec 31 01:52:15 runnervmdxvd2 cosmic-greeter[16834]: SCTK dispatch error: underlying IO error: Broken pipe (os error 32)
+Dec 31 01:52:15 runnervmdxvd2 cosmic-greeter[16834]: SCTK dispatch error: underlying IO error: Broken pipe (os error 32)
+Dec 31 01:52:15 runnervmdxvd2 cosmic-greeter[16834]: SCTK dispatch error: underlying IO error: Broken pipe (os error 32)
+Dec 31 01:52:15 runnervmdxvd2 cosmic-greeter[16834]: SCTK dispatch error: underlying IO error: Broken pipe (os error 32)
+Dec 31 01:52:15 runnervmdxvd2 cosmic-greeter[16834]: SCTK dispatch error: underlying IO error: Broken pipe (os error 32)
+Dec 31 01:52:15 runnervmdxvd2 cosmic-greeter[16834]: SCTK dispatch error: underlying IO error: Broken pipe (os error 32)
+Dec 31 01:52:15 runnervmdxvd2 cosmic-greeter[16834]: SCTK dispatch error: underlying IO error: Broken pipe (os error 32)
+Dec 31 01:52:15 runnervmdxvd2 cosmic-greeter[16834]: SCTK dispatch error: underlying IO error: Broken pipe (os error 32)
+Dec 31 01:52:15 runnervmdxvd2 cosmic-greeter[16834]: SCTK dispatch error: underlying IO error: Broken pipe (os error 32)
+Dec 31 01:52:15 runnervmdxvd2 cosmic-greeter[16834]: SCTK failed to send Control::AboutToWait. TrySendError { kind: Disconnected }
+Dec 31 01:52:15 runnervmdxvd2 greetd[16655]: pam_unix(cosmic-greeter:session): session closed for user cosmic-greeter
+Dec 31 01:52:16 runnervmdxvd2 greetd[16651]: error: check_children: greeter exited without creating a session
+Dec 31 01:52:16 runnervmdxvd2 systemd-logind[1437]: Session 41 logged out. Waiting for processes to exit.
+Dec 31 01:52:16 runnervmdxvd2 systemd[1]: session-41.scope: Deactivated successfully.
+Dec 31 01:52:16 runnervmdxvd2 systemd[1]: session-41.scope: Consumed 36.513s CPU time over 33.657s wall clock time, 175.6M memory peak.
+Dec 31 01:52:16 runnervmdxvd2 systemd-logind[1437]: Removed session 41.
+Dec 31 01:52:16 runnervmdxvd2 systemd[1]: cosmic-greeter.service: Deactivated successfully.
+Dec 31 01:52:16 runnervmdxvd2 systemd[1]: cosmic-greeter.service: Consumed 1.618s CPU time over 37.866s wall clock time, 19.4M memory peak.
+Dec 31 01:52:17 runnervmdxvd2 systemd[1]: cosmic-greeter.service: Scheduled restart job, restart counter is at 36.
+Dec 31 01:52:17 runnervmdxvd2 systemd[1]: Starting gpu-manager.service - Detect the available GPUs and deal with any system changes...
+Dec 31 01:52:20 runnervmdxvd2 systemd[1]: gpu-manager.service: Deactivated successfully.
+Dec 31 01:52:20 runnervmdxvd2 systemd[1]: Finished gpu-manager.service - Detect the available GPUs and deal with any system changes.
+Dec 31 01:52:20 runnervmdxvd2 systemd[1]: gpu-manager.service: Consumed 2.513s CPU time over 2.850s wall clock time, 46.7M memory peak.
+Dec 31 01:52:20 runnervmdxvd2 systemd[1]: Started cosmic-greeter.service - COSMIC Greeter.
+Dec 31 01:52:21 runnervmdxvd2 greetd[16985]: pam_unix(cosmic-greeter:session): session opened for user cosmic-greeter(uid=984) by cosmic-greeter(uid=0)
+Dec 31 01:52:21 runnervmdxvd2 systemd-logind[1437]: New session '42' of user 'cosmic-greeter' with class 'greeter' and type 'tty'.
+Dec 31 01:52:21 runnervmdxvd2 systemd[1]: Started session-42.scope - Session 42 of User cosmic-greeter.
+Dec 31 01:52:21 runnervmdxvd2 greetd[16985]: gkr-pam: couldn't unlock the login keyring.
+Dec 31 01:52:22 runnervmdxvd2 wireplumber[1855]: spa.bluez5: BlueZ system service is not available
+Dec 31 01:52:25 runnervmdxvd2 im-config[17066]: @ IM_CONFIG_ENTRY='profile' XDG_SESSION_TYPE ='tty' UID=984 PID=16995 PPID=16985
+Dec 31 01:52:25 runnervmdxvd2 im-config[17067]:   GTK_IM_MODULE='' QT_IM_MODULE='' CLUTTER_IM_MODULE='' SDL_IM_MODULE='' XMODIFIERS=''
+Dec 31 01:52:25 runnervmdxvd2 im-config[17070]:   Set IM_CONFIG_CURRENT_DESKTOP <- 'UNDEFINED'
+Dec 31 01:52:26 runnervmdxvd2 cosmic-comp[17085]: Unable to parse your locale: ParserError(InvalidLanguage)
+Dec 31 01:52:26 runnervmdxvd2 cosmic-comp[17085]: Current Locale: []
+Dec 31 01:52:26 runnervmdxvd2 cosmic-comp[17085]: Selecting translations for domain "cosmic_comp"
+Dec 31 01:52:26 runnervmdxvd2 cosmic-comp[17085]: [libseat/backend/seatd.c:64] Could not connect to socket /run/seatd.sock: No such file or directory
+Dec 31 01:52:26 runnervmdxvd2 cosmic-comp[17085]: [libseat/libseat.c:76] Backend 'seatd' failed to open seat, skipping
+Dec 31 01:52:26 runnervmdxvd2 cosmic-comp[17085]: [libseat/libseat.c:73] Seat opened with backend 'logind'
+Dec 31 01:52:27 runnervmdxvd2 cosmic-comp[17085]: Unable to become drm master, assuming unprivileged mode
+Dec 31 01:52:28 runnervmdxvd2 cosmic-comp[17085]: Erroneous EGL call didn't set EGLError
+Dec 31 01:52:29 runnervmdxvd2 cosmic-comp[17085]: Erroneous EGL call didn't set EGLError
+Dec 31 01:52:30 runnervmdxvd2 cosmic-comp[17085]: Preferred format AB30 not available: NoSupportedPlaneFormat
+Dec 31 01:52:30 runnervmdxvd2 cosmic-comp[17085]: Preferred format AR30 not available: NoSupportedPlaneFormat
+Dec 31 01:52:30 runnervmdxvd2 cosmic-comp[17085]: Preferred format AB24 not available: NoSupportedPlaneFormat
+Dec 31 01:52:34 runnervmdxvd2 cosmic-greeter[17134]: Unable to parse your locale: ParserError(InvalidLanguage)
+Dec 31 01:52:34 runnervmdxvd2 cosmic-greeter[17134]: Current Locale: []
+Dec 31 01:52:34 runnervmdxvd2 cosmic-greeter[17134]: Selecting translations for domain "cosmic_greeter"
+Dec 31 01:52:34 runnervmdxvd2 cosmic-greeter-daemon[1422]: failed to list dynamic UIDs from systemd-homed: FDO(ServiceUnknown("The name is not activatable"))
+Dec 31 01:52:37 runnervmdxvd2 systemd[1]: systemd-timedated.service: Deactivated successfully.
+Dec 31 01:52:40 runnervmdxvd2 cosmic-greeter[17134]: failed to load user data from daemon: 1:6777725: Unexpected missing field named `login_screen` in `UserData`
+Dec 31 01:52:40 runnervmdxvd2 cosmic-greeter[17134]: failed to list dynamic UIDs from systemd-homed: FDO(ServiceUnknown("The name is not activatable"))
+Dec 31 01:52:40 runnervmdxvd2 cosmic-greeter[17134]: failed to read session directory "/var/lib/cosmic-greeter/.local/share/flatpak/exports/share/wayland-sessions": Os { code: 2, kind: NotFound, message: "No such file or directory" }
+Dec 31 01:52:40 runnervmdxvd2 cosmic-greeter[17134]: failed to read session directory "/var/lib/flatpak/exports/share/wayland-sessions": Os { code: 2, kind: NotFound, message: "No such file or directory" }
+Dec 31 01:52:40 runnervmdxvd2 cosmic-greeter[17134]: failed to read session directory "/usr/local/share/wayland-sessions": Os { code: 2, kind: NotFound, message: "No such file or directory" }
+Dec 31 01:52:40 runnervmdxvd2 cosmic-greeter[17134]: session COSMIC using command ["/usr/bin/env", "XDG_SESSION_TYPE=wayland", "XDG_CURRENT_DESKTOP=COSMIC", "XDG_SESSION_DESKTOP=COSMIC", "start-cosmic"] env ["XDG_SESSION_TYPE=wayland", "XDG_CURRENT_DESKTOP=COSMIC", "XDG_SESSION_DESKTOP=COSMIC"]
+Dec 31 01:52:40 runnervmdxvd2 cosmic-greeter[17134]: failed to read session directory "/var/lib/cosmic-greeter/.local/share/flatpak/exports/share/xsessions": Os { code: 2, kind: NotFound, message: "No such file or directory" }
+Dec 31 01:52:40 runnervmdxvd2 cosmic-greeter[17134]: failed to read session directory "/var/lib/flatpak/exports/share/xsessions": Os { code: 2, kind: NotFound, message: "No such file or directory" }
+Dec 31 01:52:40 runnervmdxvd2 cosmic-greeter[17134]: failed to read session directory "/usr/local/share/xsessions": Os { code: 2, kind: NotFound, message: "No such file or directory" }
+Dec 31 01:52:40 runnervmdxvd2 cosmic-greeter[17134]: failed to read session directory "/usr/share/xsessions": Os { code: 2, kind: NotFound, message: "No such file or directory" }
+Dec 31 01:52:41 runnervmdxvd2 cosmic-greeter[17134]: No valid locale found in environment, using fallback
+Dec 31 01:52:41 runnervmdxvd2 cosmic-greeter[17134]: System theme: None
+Dec 31 01:52:41 runnervmdxvd2 cosmic-greeter[17134]: Failed to create watcher for com.system76.CosmicTheme.Mode
+Dec 31 01:52:41 runnervmdxvd2 cosmic-greeter[17134]: Failed to create watcher for com.system76.CosmicTk
+Dec 31 01:52:41 runnervmdxvd2 cosmic-greeter[17134]: Failed to create watcher for com.system76.CosmicTheme.Dark
+Dec 31 01:52:41 runnervmdxvd2 cosmic-greeter[17134]: SCTK setup complete.
+Dec 31 01:52:42 runnervmdxvd2 cosmic-comp[17085]: unable to remove watch descriptor from inotify: Os { code: 22, kind: InvalidInput, message: "Invalid argument" }
+Dec 31 01:52:42 runnervmdxvd2 systemd[1]: Starting systemd-timedated.service - Time & Date Service...
+Dec 31 01:52:42 runnervmdxvd2 cosmic-comp[17085]: unable to remove watch descriptor from inotify: Os { code: 22, kind: InvalidInput, message: "Invalid argument" }
+Dec 31 01:52:42 runnervmdxvd2 cosmic-comp[17085]: unable to remove watch descriptor from inotify: Os { code: 22, kind: InvalidInput, message: "Invalid argument" }
+Dec 31 01:52:42 runnervmdxvd2 cosmic-greeter[17134]: output wl_output@39: created
+Dec 31 01:52:42 runnervmdxvd2 cosmic-greeter[17134]: updating wallpaper for "Virtual-1"
+Dec 31 01:52:43 runnervmdxvd2 cosmic-comp[17085]: unable to remove watch descriptor from inotify: Os { code: 22, kind: InvalidInput, message: "Invalid argument" }
+Dec 31 01:52:43 runnervmdxvd2 cosmic-greeter[17134]: Failed to create watcher for com.system76.CosmicTk
+Dec 31 01:52:43 runnervmdxvd2 cosmic-greeter[17134]: Failed to create watcher for com.system76.CosmicTheme.Dark
+Dec 31 01:52:43 runnervmdxvd2 cosmic-greeter[17134]: Failed to create watcher for com.system76.CosmicTheme.Mode
+Dec 31 01:52:43 runnervmdxvd2 cosmic-comp[17085]: unable to remove watch descriptor from inotify: Os { code: 22, kind: InvalidInput, message: "Invalid argument" }
+Dec 31 01:52:43 runnervmdxvd2 cosmic-comp[17085]: unable to remove watch descriptor from inotify: Os { code: 22, kind: InvalidInput, message: "Invalid argument" }
+Dec 31 01:52:43 runnervmdxvd2 cosmic-greeter[17134]: Failed to apply user display config
+Dec 31 01:52:43 runnervmdxvd2 cosmic-greeter[17134]: Failed to apply user display config
+Dec 31 01:52:43 runnervmdxvd2 cosmic-greeter[17134]: Failed to find surface for blur action
+Dec 31 01:52:45 runnervmdxvd2 cosmic-greeter[17134]: Failed to create watcher for com.system76.CosmicTk
+Dec 31 01:52:45 runnervmdxvd2 cosmic-greeter[17134]: Failed to create watcher for com.system76.CosmicTheme.Dark
+Dec 31 01:52:45 runnervmdxvd2 cosmic-greeter[17134]: Failed to create watcher for com.system76.CosmicTheme.Mode
+Dec 31 01:52:45 runnervmdxvd2 systemd[1]: Started systemd-timedated.service - Time & Date Service.
+Dec 31 01:52:45 runnervmdxvd2 cosmic-greeter[17134]: no rectangle for surface Id(3)
+Dec 31 01:52:49 runnervmdxvd2 cosmic-greeter[17134]: Failed to create watcher for com.system76.CosmicTk
+Dec 31 01:52:49 runnervmdxvd2 cosmic-greeter[17134]: Failed to create watcher for com.system76.CosmicTheme.Dark
+Dec 31 01:52:49 runnervmdxvd2 cosmic-greeter[17134]: Failed to create watcher for com.system76.CosmicTheme.Mode
+Dec 31 01:52:53 runnervmdxvd2 kernel: llvmpipe-0[17095]: segfault at 7d2f08d88040 ip 00007d2ee202e421 sp 00007d2ee0cd8ee0 error 4 likely on CPU 0 (core 0, socket 0)
+Dec 31 01:52:53 runnervmdxvd2 kernel: Code: c9 c4 62 35 90 14 32 c5 7d 7f 94 24 a0 00 00 00 c5 d5 66 e4 c5 e5 fe 2c 24 c5 dd db f5 c5 cd fe e1 c4 41 09 ef f6 c5 d5 76 ed <c4> 62 55 90 34 22 c5 bd 66 e7 c5 85 fe e9 c5 5d db fd c5 85 fe e3
+Dec 31 01:52:53 runnervmdxvd2 cosmic-greeter[17134]: SCTK dispatch error: other error during loop operation: underlying IO error: Broken pipe (os error 32)
+Dec 31 01:52:53 runnervmdxvd2 cosmic-greeter[17134]: Accessibility protocol wayland thread crashed: other error during loop operation: underlying IO error: Broken pipe (os error 32)
+Dec 31 01:52:53 runnervmdxvd2 cosmic-greeter[17134]: Error dispatching event loop: other error during loop operation: underlying IO error: Broken pipe (os error 32)
+Dec 31 01:52:53 runnervmdxvd2 cosmic-greeter[17134]: keyboard layout: connection ended: Backend error: Io error: Broken pipe (os error 32)
+Dec 31 01:52:53 runnervmdxvd2 cosmic-greeter[17134]: SCTK dispatch error: underlying IO error: Broken pipe (os error 32)
+Dec 31 01:52:53 runnervmdxvd2 cosmic-greeter[17134]: SCTK dispatch error: underlying IO error: Broken pipe (os error 32)
+Dec 31 01:52:53 runnervmdxvd2 cosmic-greeter[17134]: SCTK dispatch error: underlying IO error: Broken pipe (os error 32)
+Dec 31 01:52:53 runnervmdxvd2 cosmic-greeter[17134]: SCTK dispatch error: underlying IO error: Broken pipe (os error 32)
+Dec 31 01:52:53 runnervmdxvd2 cosmic-greeter[17134]: SCTK dispatch error: underlying IO error: Broken pipe (os error 32)
+Dec 31 01:52:53 runnervmdxvd2 cosmic-greeter[17134]: SCTK dispatch error: underlying IO error: Broken pipe (os error 32)
+Dec 31 01:52:53 runnervmdxvd2 cosmic-greeter[17134]: SCTK dispatch error: underlying IO error: Broken pipe (os error 32)
+Dec 31 01:52:53 runnervmdxvd2 cosmic-greeter[17134]: SCTK dispatch error: underlying IO error: Broken pipe (os error 32)
+Dec 31 01:52:53 runnervmdxvd2 cosmic-greeter[17134]: SCTK dispatch error: underlying IO error: Broken pipe (os error 32)
+Dec 31 01:52:53 runnervmdxvd2 cosmic-greeter[17134]: SCTK dispatch error: underlying IO error: Broken pipe (os error 32)
+Dec 31 01:52:53 runnervmdxvd2 cosmic-greeter[17134]: SCTK dispatch error: underlying IO error: Broken pipe (os error 32)
+Dec 31 01:52:54 runnervmdxvd2 cosmic-greeter[17134]: SCTK dispatch error: underlying IO error: Broken pipe (os error 32)
+Dec 31 01:52:54 runnervmdxvd2 cosmic-greeter[17134]: SCTK dispatch error: underlying IO error: Broken pipe (os error 32)
+Dec 31 01:52:54 runnervmdxvd2 cosmic-greeter[17134]: SCTK dispatch error: underlying IO error: Broken pipe (os error 32)
+Dec 31 01:52:54 runnervmdxvd2 cosmic-greeter[17134]: SCTK dispatch error: underlying IO error: Broken pipe (os error 32)
+Dec 31 01:52:54 runnervmdxvd2 cosmic-greeter[17134]: SCTK dispatch error: underlying IO error: Broken pipe (os error 32)
+Dec 31 01:52:54 runnervmdxvd2 cosmic-greeter[17134]: SCTK dispatch error: underlying IO error: Broken pipe (os error 32)
+Dec 31 01:52:54 runnervmdxvd2 cosmic-greeter[17134]: SCTK dispatch error: underlying IO error: Broken pipe (os error 32)
+Dec 31 01:52:54 runnervmdxvd2 cosmic-greeter[17134]: SCTK dispatch error: underlying IO error: Broken pipe (os error 32)
+Dec 31 01:52:54 runnervmdxvd2 cosmic-greeter[17134]: SCTK dispatch error: underlying IO error: Broken pipe (os error 32)
+Dec 31 01:52:54 runnervmdxvd2 cosmic-greeter[17134]: SCTK dispatch error: underlying IO error: Broken pipe (os error 32)
+Dec 31 01:52:54 runnervmdxvd2 cosmic-greeter[17134]: SCTK dispatch error: underlying IO error: Broken pipe (os error 32)
+Dec 31 01:52:54 runnervmdxvd2 cosmic-greeter[17134]: SCTK dispatch error: underlying IO error: Broken pipe (os error 32)
+Dec 31 01:52:54 runnervmdxvd2 cosmic-greeter[17134]: SCTK dispatch error: underlying IO error: Broken pipe (os error 32)
+Dec 31 01:52:54 runnervmdxvd2 cosmic-greeter[17134]: SCTK dispatch error: underlying IO error: Broken pipe (os error 32)
+Dec 31 01:52:54 runnervmdxvd2 cosmic-greeter[17134]: SCTK dispatch error: underlying IO error: Broken pipe (os error 32)
+Dec 31 01:52:54 runnervmdxvd2 cosmic-greeter[17134]: SCTK dispatch error: underlying IO error: Broken pipe (os error 32)
+Dec 31 01:52:54 runnervmdxvd2 cosmic-greeter[17134]: SCTK dispatch error: underlying IO error: Broken pipe (os error 32)
+Dec 31 01:52:54 runnervmdxvd2 cosmic-greeter[17134]: SCTK dispatch error: underlying IO error: Broken pipe (os error 32)
+Dec 31 01:52:54 runnervmdxvd2 cosmic-greeter[17134]: SCTK dispatch error: underlying IO error: Broken pipe (os error 32)
+Dec 31 01:52:54 runnervmdxvd2 cosmic-greeter[17134]: SCTK dispatch error: underlying IO error: Broken pipe (os error 32)
+Dec 31 01:52:54 runnervmdxvd2 cosmic-greeter[17134]: SCTK dispatch error: underlying IO error: Broken pipe (os error 32)
+Dec 31 01:52:54 runnervmdxvd2 cosmic-greeter[17134]: SCTK dispatch error: underlying IO error: Broken pipe (os error 32)
+Dec 31 01:52:54 runnervmdxvd2 cosmic-greeter[17134]: SCTK dispatch error: underlying IO error: Broken pipe (os error 32)
+Dec 31 01:52:54 runnervmdxvd2 cosmic-greeter[17134]: SCTK dispatch error: underlying IO error: Broken pipe (os error 32)
+Dec 31 01:52:54 runnervmdxvd2 cosmic-greeter[17134]: SCTK dispatch error: underlying IO error: Broken pipe (os error 32)
+Dec 31 01:52:54 runnervmdxvd2 cosmic-greeter[17134]: SCTK dispatch error: underlying IO error: Broken pipe (os error 32)
+Dec 31 01:52:54 runnervmdxvd2 cosmic-greeter[17134]: SCTK dispatch error: underlying IO error: Broken pipe (os error 32)
+Dec 31 01:52:54 runnervmdxvd2 cosmic-greeter[17134]: SCTK dispatch error: underlying IO error: Broken pipe (os error 32)
+Dec 31 01:52:54 runnervmdxvd2 cosmic-greeter[17134]: SCTK dispatch error: underlying IO error: Broken pipe (os error 32)
+Dec 31 01:52:54 runnervmdxvd2 cosmic-greeter[17134]: SCTK dispatch error: underlying IO error: Broken pipe (os error 32)
+Dec 31 01:52:54 runnervmdxvd2 cosmic-greeter[17134]: SCTK dispatch error: underlying IO error: Broken pipe (os error 32)
+Dec 31 01:52:54 runnervmdxvd2 cosmic-greeter[17134]: SCTK dispatch error: underlying IO error: Broken pipe (os error 32)
+Dec 31 01:52:54 runnervmdxvd2 cosmic-greeter[17134]: SCTK dispatch error: underlying IO error: Broken pipe (os error 32)
+Dec 31 01:52:54 runnervmdxvd2 cosmic-greeter[17134]: SCTK dispatch error: underlying IO error: Broken pipe (os error 32)
+Dec 31 01:52:54 runnervmdxvd2 cosmic-greeter[17134]: SCTK dispatch error: underlying IO error: Broken pipe (os error 32)
+Dec 31 01:52:54 runnervmdxvd2 cosmic-greeter[17134]: SCTK dispatch error: underlying IO error: Broken pipe (os error 32)
+Dec 31 01:52:54 runnervmdxvd2 cosmic-greeter[17134]: SCTK dispatch error: underlying IO error: Broken pipe (os error 32)
+Dec 31 01:52:54 runnervmdxvd2 cosmic-greeter[17134]: SCTK dispatch error: underlying IO error: Broken pipe (os error 32)
+Dec 31 01:52:54 runnervmdxvd2 cosmic-greeter[17134]: SCTK dispatch error: underlying IO error: Broken pipe (os error 32)
+Dec 31 01:52:54 runnervmdxvd2 cosmic-greeter[17134]: SCTK dispatch error: underlying IO error: Broken pipe (os error 32)
+Dec 31 01:52:54 runnervmdxvd2 cosmic-greeter[17134]: SCTK dispatch error: underlying IO error: Broken pipe (os error 32)
+Dec 31 01:52:54 runnervmdxvd2 cosmic-greeter[17134]: SCTK dispatch error: underlying IO error: Broken pipe (os error 32)
+Dec 31 01:52:54 runnervmdxvd2 cosmic-greeter[17134]: SCTK dispatch error: underlying IO error: Broken pipe (os error 32)
+Dec 31 01:52:54 runnervmdxvd2 cosmic-greeter[17134]: SCTK dispatch error: underlying IO error: Broken pipe (os error 32)
+Dec 31 01:52:54 runnervmdxvd2 cosmic-greeter[17134]: SCTK dispatch error: underlying IO error: Broken pipe (os error 32)
+Dec 31 01:52:54 runnervmdxvd2 cosmic-greeter[17134]: SCTK dispatch error: underlying IO error: Broken pipe (os error 32)
+Dec 31 01:52:54 runnervmdxvd2 cosmic-greeter[17134]: SCTK dispatch error: underlying IO error: Broken pipe (os error 32)
+Dec 31 01:52:54 runnervmdxvd2 cosmic-greeter[17134]: SCTK dispatch error: underlying IO error: Broken pipe (os error 32)
+Dec 31 01:52:54 runnervmdxvd2 cosmic-greeter[17134]: SCTK dispatch error: underlying IO error: Broken pipe (os error 32)
+Dec 31 01:52:54 runnervmdxvd2 cosmic-greeter[17134]: SCTK dispatch error: underlying IO error: Broken pipe (os error 32)
+Dec 31 01:52:54 runnervmdxvd2 cosmic-greeter[17134]: SCTK dispatch error: underlying IO error: Broken pipe (os error 32)
+Dec 31 01:52:54 runnervmdxvd2 cosmic-greeter[17134]: SCTK dispatch error: underlying IO error: Broken pipe (os error 32)
+Dec 31 01:52:54 runnervmdxvd2 cosmic-greeter[17134]: SCTK dispatch error: underlying IO error: Broken pipe (os error 32)
+Dec 31 01:52:54 runnervmdxvd2 cosmic-greeter[17134]: SCTK dispatch error: underlying IO error: Broken pipe (os error 32)
+Dec 31 01:52:54 runnervmdxvd2 cosmic-greeter[17134]: SCTK dispatch error: underlying IO error: Broken pipe (os error 32)
+Dec 31 01:52:54 runnervmdxvd2 cosmic-greeter[17134]: SCTK dispatch error: underlying IO error: Broken pipe (os error 32)
+Dec 31 01:52:54 runnervmdxvd2 cosmic-greeter[17134]: SCTK dispatch error: underlying IO error: Broken pipe (os error 32)
+Dec 31 01:52:54 runnervmdxvd2 cosmic-greeter[17134]: SCTK dispatch error: underlying IO error: Broken pipe (os error 32)
+Dec 31 01:52:54 runnervmdxvd2 cosmic-greeter[17134]: SCTK dispatch error: underlying IO error: Broken pipe (os error 32)
+Dec 31 01:52:54 runnervmdxvd2 cosmic-greeter[17134]: SCTK dispatch error: underlying IO error: Broken pipe (os error 32)
+Dec 31 01:52:54 runnervmdxvd2 cosmic-greeter[17134]: SCTK dispatch error: underlying IO error: Broken pipe (os error 32)
+Dec 31 01:52:54 runnervmdxvd2 cosmic-greeter[17134]: SCTK dispatch error: underlying IO error: Broken pipe (os error 32)
+Dec 31 01:52:54 runnervmdxvd2 cosmic-greeter[17134]: SCTK dispatch error: underlying IO error: Broken pipe (os error 32)
+Dec 31 01:52:54 runnervmdxvd2 cosmic-greeter[17134]: SCTK dispatch error: underlying IO error: Broken pipe (os error 32)
+Dec 31 01:52:54 runnervmdxvd2 cosmic-greeter[17134]: SCTK dispatch error: underlying IO error: Broken pipe (os error 32)
+Dec 31 01:52:54 runnervmdxvd2 cosmic-greeter[17134]: SCTK dispatch error: underlying IO error: Broken pipe (os error 32)
+Dec 31 01:52:54 runnervmdxvd2 cosmic-greeter[17134]: SCTK dispatch error: underlying IO error: Broken pipe (os error 32)
+Dec 31 01:52:54 runnervmdxvd2 cosmic-greeter[17134]: SCTK dispatch error: underlying IO error: Broken pipe (os error 32)
+Dec 31 01:52:54 runnervmdxvd2 cosmic-greeter[17134]: SCTK dispatch error: underlying IO error: Broken pipe (os error 32)
+Dec 31 01:52:54 runnervmdxvd2 cosmic-greeter[17134]: SCTK dispatch error: underlying IO error: Broken pipe (os error 32)
+Dec 31 01:52:54 runnervmdxvd2 cosmic-greeter[17134]: SCTK dispatch error: underlying IO error: Broken pipe (os error 32)
+Dec 31 01:52:54 runnervmdxvd2 cosmic-greeter[17134]: SCTK dispatch error: underlying IO error: Broken pipe (os error 32)
+Dec 31 01:52:54 runnervmdxvd2 cosmic-greeter[17134]: SCTK dispatch error: underlying IO error: Broken pipe (os error 32)
+Dec 31 01:52:54 runnervmdxvd2 cosmic-greeter[17134]: SCTK dispatch error: underlying IO error: Broken pipe (os error 32)
+Dec 31 01:52:54 runnervmdxvd2 cosmic-greeter[17134]: SCTK dispatch error: underlying IO error: Broken pipe (os error 32)
+Dec 31 01:52:54 runnervmdxvd2 cosmic-greeter[17134]: SCTK dispatch error: underlying IO error: Broken pipe (os error 32)
+Dec 31 01:52:54 runnervmdxvd2 cosmic-greeter[17134]: SCTK dispatch error: underlying IO error: Broken pipe (os error 32)
+Dec 31 01:52:54 runnervmdxvd2 cosmic-greeter[17134]: SCTK dispatch error: underlying IO error: Broken pipe (os error 32)
+Dec 31 01:52:54 runnervmdxvd2 cosmic-greeter[17134]: SCTK dispatch error: underlying IO error: Broken pipe (os error 32)
+Dec 31 01:52:54 runnervmdxvd2 cosmic-greeter[17134]: SCTK dispatch error: underlying IO error: Broken pipe (os error 32)
+Dec 31 01:52:54 runnervmdxvd2 cosmic-greeter[17134]: SCTK dispatch error: underlying IO error: Broken pipe (os error 32)
+Dec 31 01:52:54 runnervmdxvd2 cosmic-greeter[17134]: SCTK dispatch error: underlying IO error: Broken pipe (os error 32)
+Dec 31 01:52:54 runnervmdxvd2 cosmic-greeter[17134]: SCTK dispatch error: underlying IO error: Broken pipe (os error 32)
+Dec 31 01:52:54 runnervmdxvd2 cosmic-greeter[17134]: SCTK dispatch error: underlying IO error: Broken pipe (os error 32)
+Dec 31 01:52:54 runnervmdxvd2 cosmic-greeter[17134]: SCTK dispatch error: underlying IO error: Broken pipe (os error 32)
+Dec 31 01:52:54 runnervmdxvd2 cosmic-greeter[17134]: SCTK dispatch error: underlying IO error: Broken pipe (os error 32)
+Dec 31 01:52:54 runnervmdxvd2 cosmic-greeter[17134]: SCTK dispatch error: underlying IO error: Broken pipe (os error 32)
+Dec 31 01:52:54 runnervmdxvd2 cosmic-greeter[17134]: SCTK failed to send Control::AboutToWait. TrySendError { kind: Disconnected }
+Dec 31 01:52:54 runnervmdxvd2 greetd[16985]: pam_unix(cosmic-greeter:session): session closed for user cosmic-greeter
+Dec 31 01:52:54 runnervmdxvd2 greetd[16983]: error: check_children: greeter exited without creating a session
+Dec 31 01:52:54 runnervmdxvd2 systemd-logind[1437]: Session 42 logged out. Waiting for processes to exit.
+Dec 31 01:52:54 runnervmdxvd2 systemd[1]: session-42.scope: Deactivated successfully.
+Dec 31 01:52:54 runnervmdxvd2 systemd[1]: session-42.scope: Consumed 36.449s CPU time over 33.352s wall clock time, 175.7M memory peak.
+Dec 31 01:52:54 runnervmdxvd2 systemd-logind[1437]: Removed session 42.
+Dec 31 01:52:54 runnervmdxvd2 systemd[1]: cosmic-greeter.service: Deactivated successfully.
+Dec 31 01:52:54 runnervmdxvd2 systemd[1]: cosmic-greeter.service: Consumed 1.910s CPU time over 38.613s wall clock time, 19.3M memory peak.
+Dec 31 01:52:55 runnervmdxvd2 systemd[1]: cosmic-greeter.service: Scheduled restart job, restart counter is at 37.
+Dec 31 01:52:56 runnervmdxvd2 systemd[1]: Starting gpu-manager.service - Detect the available GPUs and deal with any system changes...
+Dec 31 01:52:58 runnervmdxvd2 systemd[1]: gpu-manager.service: Deactivated successfully.
+Dec 31 01:52:58 runnervmdxvd2 systemd[1]: Finished gpu-manager.service - Detect the available GPUs and deal with any system changes.
+Dec 31 01:52:58 runnervmdxvd2 systemd[1]: gpu-manager.service: Consumed 2.051s CPU time over 2.243s wall clock time, 46.7M memory peak.
+Dec 31 01:52:58 runnervmdxvd2 systemd[1]: Started cosmic-greeter.service - COSMIC Greeter.
+Dec 31 01:52:58 runnervmdxvd2 greetd[17302]: pam_unix(cosmic-greeter:session): session opened for user cosmic-greeter(uid=984) by cosmic-greeter(uid=0)
+Dec 31 01:52:58 runnervmdxvd2 systemd-logind[1437]: New session '43' of user 'cosmic-greeter' with class 'greeter' and type 'tty'.
+Dec 31 01:52:59 runnervmdxvd2 systemd[1]: Started session-43.scope - Session 43 of User cosmic-greeter.
+Dec 31 01:52:59 runnervmdxvd2 greetd[17302]: gkr-pam: couldn't unlock the login keyring.
+Dec 31 01:52:59 runnervmdxvd2 wireplumber[1855]: spa.bluez5: BlueZ system service is not available
+Dec 31 01:53:02 runnervmdxvd2 im-config[17373]: @ IM_CONFIG_ENTRY='profile' XDG_SESSION_TYPE ='tty' UID=984 PID=17306 PPID=17302
+Dec 31 01:53:02 runnervmdxvd2 im-config[17374]:   GTK_IM_MODULE='' QT_IM_MODULE='' CLUTTER_IM_MODULE='' SDL_IM_MODULE='' XMODIFIERS=''
+Dec 31 01:53:03 runnervmdxvd2 im-config[17376]:   Set IM_CONFIG_CURRENT_DESKTOP <- 'UNDEFINED'
+Dec 31 01:53:04 runnervmdxvd2 cosmic-comp[17391]: Unable to parse your locale: ParserError(InvalidLanguage)
+Dec 31 01:53:04 runnervmdxvd2 cosmic-comp[17391]: Current Locale: []
+Dec 31 01:53:04 runnervmdxvd2 cosmic-comp[17391]: Selecting translations for domain "cosmic_comp"
+Dec 31 01:53:04 runnervmdxvd2 cosmic-comp[17391]: [libseat/backend/seatd.c:64] Could not connect to socket /run/seatd.sock: No such file or directory
+Dec 31 01:53:04 runnervmdxvd2 cosmic-comp[17391]: [libseat/libseat.c:76] Backend 'seatd' failed to open seat, skipping
+Dec 31 01:53:04 runnervmdxvd2 cosmic-comp[17391]: [libseat/libseat.c:73] Seat opened with backend 'logind'
+Dec 31 01:53:05 runnervmdxvd2 cosmic-comp[17391]: Unable to become drm master, assuming unprivileged mode
+Dec 31 01:53:06 runnervmdxvd2 cosmic-comp[17391]: Erroneous EGL call didn't set EGLError
+Dec 31 01:53:07 runnervmdxvd2 cosmic-comp[17391]: Erroneous EGL call didn't set EGLError
+Dec 31 01:53:08 runnervmdxvd2 cosmic-comp[17391]: Preferred format AB30 not available: NoSupportedPlaneFormat
+Dec 31 01:53:08 runnervmdxvd2 cosmic-comp[17391]: Preferred format AR30 not available: NoSupportedPlaneFormat
+Dec 31 01:53:08 runnervmdxvd2 cosmic-comp[17391]: Preferred format AB24 not available: NoSupportedPlaneFormat

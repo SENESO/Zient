@@ -1,0 +1,320 @@
+[2J[01;01H[=3h[2J[01;01H[2J[01;01H[=3h[2J[01;01H[2J[01;01H[=3h[2J[01;01HBdsDxe: loading Boot0001 "UEFI Misc Device" from PciRoot(0x0)/Pci(0x4,0x0)
+BdsDxe: starting Boot0001 "UEFI Misc Device" from PciRoot(0x0)/Pci(0x4,0x0)
+[0m[30m[40m[2J[01;01H[0m[37m[40mzient-watch: start script: #!/bin/sh|rm -rf /run/cosmic-greeter/cosmic/com.system76.CosmicSettingsDaemon/v1/* > /dev/null 2>&1|plymouth --quit > /dev/null 2>&1 || true|export LANG=C.UTF-8|{|  echo "--- greeter start $(date -Is)"|  echo "greeter env: HOME=${HOME:-unset} XDG_DATA_DIRS=${XDG_DATA_DIRS:-unset} XDG_RUNTIME_DIR=${XDG_RUNTIME_DIR:-unset} XDG_CONFIG_HOME=${XDG_CONFIG_HOME:-unset}"|  echo "plymouth: $(plymouth --ping > /dev/null 2>&1 && echo running || echo not-running)"|  echo "active vt: $(fgconsole 2>&1)"|  loginctl seat-status seat0 2>&1 | sed -n '1,12p'|} >> /var/log/zient-greeter.log|RUST_LOG=${RUST_LOG:-info} cosmic-comp /usr/bin/cosmic-greeter.system >> /var/log/zient-greeter.log 2>&1|rc=$?|echo "--- greeter exit: rc=$rc at $(date -Is) (rc=139 is SIGSEGV, 134 SIGABRT, 143 SIGTERM)" >> /var/log/zient-greeter.log|exit $rc|
+zient-watch: greetd config: [terminal]|vt = "1"||[general]|service = "cosmic-greeter"||[default_session]|command = "cosmic-greeter-start"|user = "cosmic-greeter"||[initial_session]|command = "start-cosmic"|user = "zient"|
+zient-watch: plymouth when greetd starts: inactive active 
+zient-watch: this run's attempt: seatd enabled only if the disk carries it, LANG=C.UTF-8 in the greeter's environment, and the greeter's environment read from logind's own session leader
+zient-watch: greetd unit env:   
+zient-watch: greetd config files: total 8|-rw-r--r-- 1 root root 595 Dec 31 02:04 config.toml|-rw-r--r-- 1 root root 193 Dec 31 02:04 cosmic-greeter.toml|
+zient-watch: greetd journal, this boot: 
+zient-watch: greetd command: cosmic-greeter-start
+zient-watch: greetd command on disk: ls: cannot access 'cosmic-greeter-start': No such file or directory
+zient-watch: utmp: -rw-rw-r-- 1 root utmp 0 Dec 31 02:05 /run/utmp|-rw-rw---- 1 root utmp 0 Dec 31 00:00 /var/log/btmp|-rw-rw-r-- 1 root utmp 0 Dec 31 00:00 /var/log/wtmp|
+zient-watch: utmp tmpfiles rules: /usr/lib/tmpfiles.d/zient-utmp.conf 
+zient-watch: systemd-tmpfiles-setup: ActiveState=active Result=success 
+zient-watch: t+1s greetd restarts=0 sessions=0 comp=0
+0 app=0
+0
+zient-watch: t+1s seat: vt-active=tty1 seat0=Failed to connect to system scope bus via local transport: No such file or directory  greeter=Failed to connect to system scope bus via local transport: No such file or directory 
+zient-watch: t+1s painting: comps= ui= card0=
+zient-watch: t+1s where each one lives: 
+zient-watch: t+1s wayland peers: 0
+zient-watch: t+2s sessions=0 ()
+zient-watch: t+2s seat: vt-active=tty1 seat0=seat0 Devices: n/a ├─/sys/devices/pci0000:00/0000:00:02.0/usb1 │ usb:usb1 │ └─/sys/devices/pci0000:00/0000:00:02.0/usb1/1-1 │ usb:1-1 │ ├─/sys/devices/pci0000:00/0000:00:02.0/usb1/1-1/1-1:1.0/0003:0627:0001.0001/hidraw/hidraw0 │ │ hidraw:hidraw0 │ └─/sys/devices/pci0000:00/0000:00:02.0/usb1/1-1/1-1: greeter=Failed to get path for session '': Caller does not belong to any known session. 
+FACTS: === begin ===
+FACTS: --- kernel cmdline ---
+ZIENT-DIAG-BEGIN
+BOOT_IMAGE=/boot/vmlinuz-7.3.9-76070309-generic root=UUID=640ddc43-b363-4280-811b-cc30a33ed561 ro quiet splash
+FACTS: --- loaded modules: drm, vt, fb ---
+total 0
+drwxr-xr-x 2 root root         80 Dec 31 02:05 by-path
+crw-rw---- 1 root video  226,   0 Dec 31 02:05 card0
+crw-rw---- 1 root render 226, 128 Dec 31 02:05 renderD128
+virtio_gpu 126976 0 - Live 0xffffffffc06e0000
+FACTS: --- dri nodes ---
+seat0
+Devices: n/a
+         ├─/sys/devices/pci0000:00/0000:00:02.0/usb1
+         │ usb:usb1
+         │ └─/sys/devices/pci0000:00/0000:00:02.0/usb1/1-1
+         │   usb:1-1
+total 0
+drwxr-xr-x 2 root root         80 Dec 31 02:05 by-path
+crw-rw---- 1 root video  226,   0 Dec 31 02:05 card0
+crw-rw---- 1 root render 226, 128 Dec 31 02:05 renderD128
+         │   ├─/sys/device…/1-1:1.0/0003:0627:0001.0001/hidraw/hidraw0
+         │   │ hidraw:hidraw0
+         │   └─/sys/device…-1/1-1:1.0/0003:0627:0001.0001/input/input4
+         │     input:input4 "QEMU QEMU USB Tablet"
+FACTS: --- who holds card0 ---
+         ├─/sys/devices/pci0000:00/0000:00:02.0/usb2
+         │ usb:usb2
+         ├─/sys/devices/pci0000:00/0000:00:03.0/drm/card0
+         │ [MASTER] drm:card0
+         │ └─/sys/device…000:00/0000:00:03.0/drm/card0/card0-Virtual-1
+         │   [MASTER] drm:card0-Virtual-1
+         ├─/sys/devices/pci0000:00/0000:00:03.0/drm/renderD128
+         │ drm:renderD128
+         ├─/sys/devices/pci0000:00/0000:00:03.0/graphics/fb0
+         │ graphics:fb0 "virtio_gpudrmfb"
+         ├─/sys/devices…:1f.2/ata3/host2/target2:0:0/2:0:0:0/block/sr0
+         │ block:sr0
+         ├─/sys/devices…ta3/host2/target2:0:0/2:0:0:0/scsi_generic/sg0
+         │ scsi_generic:sg0
+         ├─/sys/devices/platform/LNXPWRBN:00/input/input0
+         │ input:input0 "Power Button"
+         ├─/sys/devices/platform/i8042/serio0/input/input1
+         │ input:input1 "AT Translated Set 2 keyboard"
+         │ ├─/sys/device…rm/i8042/serio0/input/input1/input1::capslock
+         │ │ leds:input1::capslock
+         │ ├─/sys/device…orm/i8042/serio0/input/input1/input1::numlock
+         │ │ leds:input1::numlock
+         │ └─/sys/device…/i8042/serio0/input/input1/input1::scrolllock
+         │   leds:input1::scrolllock
+         ├─/sys/devices/platform/i8042/serio1/input/input3
+         │ input:input3 "ImExPS/2 Generic Explorer Mouse"
+         ├─/sys/devices/virtual/misc/kvm
+         │ misc:kvm
+         ├─/sys/devices/virtual/misc/rfkill
+         │ misc:rfkill
+         ├─/sys/devices/virtual/misc/udmabuf
+         │ misc:udmabuf
+         └─/sys/devices/virtual/misc/uinput
+           misc:uinput
+zient-watch: t+2s painting: comps= ui=794 /usr/bin/cosmic-greeter-daemon|1144 greetd --config /etc/greetd/cosmic-greeter.toml| card0=
+BOOT_IMAGE=/boot/vmlinuz-7.3.9-76070309-generic root=UUID=640ddc43-b363-4280-811b-cc30a33ed561 ro quiet splash
+FACTS: --- driver bound to card0 ---
+active
+/sys/bus/pci/drivers/virtio-pci
+FACTS: --- seat status ---
+Dec 31 02:06:44 runnervmdxvd2 systemd[1]: Started cosmic-greeter.service - COSMIC Greeter.
+Dec 31 02:06:57 runnervmdxvd2 greetd[1158]: pam_unix(cosmic-greeter:session): session opened for user zient(uid=1000) by zient(uid=0)
+seat0
+ZIENT-DIAG-END
+Sessions: *1
+ Devices: n/a
+         ├─/sys/devices/pci0000:00/0000:00:02.0/usb1
+         │ usb:usb1
+         │ └─/sys/devices/pci0000:00/0000:00:02.0/usb1/1-1
+         │   usb:1-1
+         │   ├─/sys/device…/1-1:1.0/0003:0627:0001.0001/hidraw/hidraw0
+         │   │ hidraw:hidraw0
+         │   └─/sys/device…-1/1-1:1.0/0003:0627:0001.0001/input/input4
+         │     input:input4 "QEMU QEMU USB Tablet"
+         ├─/sys/devices/pci0000:00/0000:00:02.0/usb2
+         │ usb:usb2
+         ├─/sys/devices/pci0000:00/0000:00:03.0/drm/card0
+         │ [MASTER] drm:card0
+         │ └─/sys/device…000:00/0000:00:03.0/drm/card0/card0-Virtual-1
+         │   [MASTER] drm:card0-Virtual-1
+         ├─/sys/devices/pci0000:00/0000:00:03.0/drm/renderD128
+         │ drm:renderD128
+         ├─/sys/devices/pci0000:00/0000:00:03.0/graphics/fb0
+         │ graphics:fb0 "virtio_gpudrmfb"
+         ├─/sys/devices…:1f.2/ata3/host2/target2:0:0/2:0:0:0/block/sr0
+         │ block:sr0
+         ├─/sys/devices…ta3/host2/target2:0:0/2:0:0:0/scsi_generic/sg0
+         │ scsi_generic:sg0
+         ├─/sys/devices/platform/LNXPWRBN:00/input/input0
+         │ input:input0 "Power Button"
+         ├─/sys/devices/platform/i8042/serio0/input/input1
+         │ input:input1 "AT Translated Set 2 keyboard"
+         │ ├─/sys/device…rm/i8042/serio0/input/input1/input1::capslock
+         │ │ leds:input1::capslock
+         │ ├─/sys/device…orm/i8042/serio0/input/input1/input1::numlock
+         │ │ leds:input1::numlock
+         │ └─/sys/device…/i8042/serio0/input/input1/input1::scrolllock
+         │   leds:input1::scrolllock
+         ├─/sys/devices/platform/i8042/serio1/input/input3
+         │ input:input3 "ImExPS/2 Generic Explorer Mouse"
+         ├─/sys/devices/virtual/misc/kvm
+         │ misc:kvm
+         ├─/sys/devices/virtual/misc/rfkill
+         │ misc:rfkill
+         ├─/sys/devices/virtual/misc/udmabuf
+         │ misc:udmabuf
+         └─/sys/devices/virtual/misc/uinput
+           misc:uinput
+FACTS: --- active vt ---
+1
+FACTS: --- greeter unit ---
+active
+0
+FACTS: --- greeter processes ---
+    794       1 root     SNsl cosmic-greeter- /usr/bin/cosmic-greeter-daemon
+   1144       1 root     SNLs greetd          greetd --config /etc/greetd/cosmic-greeter.toml
+FACTS: --- greeter environment, as greetd gives it ---
+zient-watch: t+2s where each one lives: 794=/system.slice/cosmic-greeter-daemon.service wchan=futex_do_wait state=S; 1144=/system.slice/cosmic-greeter.service wchan=__skb_wait_for_more_packets state=S; 
+LANG=C.UTF-8
+PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin
+XDG_DATA_DIRS=/var/lib/flatpak/exports/share:/usr/local/share/:/usr/share/
+USER=root
+INVOCATION_ID=00043edba4f24cf19f6a7835a67eca8b
+JOURNAL_STREAM=12:12643
+SYSTEMD_EXEC_PID=794
+MEMORY_PRESSURE_WATCH=/sys/fs/cgroup/system.slice/cosmic-greeter-daemon.service/memory.pressure
+MEMORY_PRESSURE_WRITE=c29tZSAyMDAwMDAgMjAwMDAwMAA=
+FACTS: --- its wayland sockets ---
+zient-watch: t+2s wayland peers: 0
+lrwx------+ 1 root root 64 Dec 31 02:05 1 -> socket:[12643]
+lrwx------+ 1 root root 64 Dec 31 02:06 10 -> socket:[12774]
+lrwx------+ 1 root root 64 Dec 31 02:05 2 -> socket:[12643]
+lrwx------+ 1 root root 64 Dec 31 02:06 6 -> socket:[12763]
+lrwx------+ 1 root root 64 Dec 31 02:06 7 -> socket:[12764]
+lrwx------+ 1 root root 64 Dec 31 02:06 8 -> socket:[12763]
+lrwx------+ 1 root root 64 Dec 31 02:06 9 -> socket:[12771]
+FACTS: --- its state ---
+Name:	cosmic-greeter-
+State:	S (sleeping)
+PPid:	1
+futex_do_wait
+FACTS: --- pam stack for greetd ---
+#%PAM-1.0
+auth    requisite       pam_nologin.so
+auth	required	pam_succeed_if.so user != root quiet_success
+@include common-auth
+auth    optional        pam_gnome_keyring.so
+@include common-account
+# SELinux needs to be the first session rule. This ensures that any 
+# lingering context has been cleared. Without this it is possible 
+# that a module could execute code in the wrong domain.
+session [success=ok ignore=ignore module_unknown=ignore default=bad]        pam_selinux.so close
+session required        pam_loginuid.so
+# SELinux needs to intervene at login time to ensure that the process
+# starts in the proper default security context. Only sessions which are
+# intended to run in the user's context should be run after this.
+# pam_selinux.so changes the SELinux context of the used TTY and configures
+# SELinux in order to transition to the user context with the next execve()
+# call.
+session [success=ok ignore=ignore module_unknown=ignore default=bad]        pam_selinux.so open
+session optional        pam_keyinit.so force revoke
+session required        pam_limits.so
+session required        pam_env.so readenv=1
+session required        pam_env.so readenv=1 user_readenv=1 envfile=/etc/default/locale
+@include common-session
+session optional        pam_gnome_keyring.so auto_start
+@include common-password
+FACTS: --- libpam-systemd ---
++++-====================-=============================================-============-=======================================
+ii  libpam-systemd:amd64 259.9-0ubuntu0.1pop0~1795122393~26.04~8b68580 amd64        system and service manager - PAM module
+zient-watch: t+3s sessions=2 (1 1000 zient seat0 1158 user    tty1 no -|2 1000 zient -     1206 manager -    no -|)
+-rw-r--r-- 1 root root 628240 Nov 19 21:06 /lib/x86_64-linux-gnu/security/pam_systemd.so
+-rw-r--r-- 1 root root 628240 Nov 19 21:06 /usr/lib/x86_64-linux-gnu/security/pam_systemd.so
+FACTS: --- every session logind knows, with its class and user ---
+FACTS: session 1:
+Id=1
+User=1000
+Name=zient
+Seat=seat0
+TTY=tty1
+Remote=no
+Service=cosmic-greeter
+Type=tty
+Class=user
+Active=yes
+FACTS: session 2:
+Id=2
+User=1000
+Name=zient
+Seat=
+TTY=
+Remote=no
+Service=systemd-user
+Type=unspecified
+Class=manager
+Active=yes
+FACTS: --- how the compositor got the card ---
+FACTS: cosmic-comp pid: none
+zient-watch: t+3s seat: vt-active=tty1 seat0=seat0 Sessions: *1 Devices: n/a ├─/sys/devices/pci0000:00/0000:00:02.0/usb1 │ usb:usb1 │ └─/sys/devices/pci0000:00/0000:00:02.0/usb1/1-1 │ usb:1-1 │ ├─/sys/devices/pci0000:00/0000:00:02.0/usb1/1-1/1-1:1.0/0003:0627:0001.0001/hidraw/hidraw0 │ │ hidraw:hidraw0 │ └─/sys/devices/pci0000:00/0000:00:02.0/ greeter=Failed to get path for session '': Caller does not belong to any known session. 
+FACTS: card0 inode: 9:619
+FACTS: --- did libseat take the device ---
+Dec 31 02:05:42 runnervmdxvd2 systemd[1]: Listening on systemd-logind-varlink.socket - User Login Management Varlink Socket.
+Dec 31 02:05:51 runnervmdxvd2 systemd[1]: getty-static.service - getty on tty2-tty6 if dbus and logind are not available skipped, unmet condition check ConditionPathExists=!/usr/bin/dbus-broker
+Dec 31 02:05:54 runnervmdxvd2 systemd[1]: Starting systemd-logind.service - User Login Management...
+Dec 31 02:06:18 runnervmdxvd2 systemd-logind[811]: New seat seat0.
+Dec 31 02:06:20 runnervmdxvd2 systemd-logind[811]: Watching system buttons on /dev/input/event0 (Power Button)
+Dec 31 02:06:20 runnervmdxvd2 systemd-logind[811]: Watching system buttons on /dev/input/event1 (AT Translated Set 2 keyboard)
+Dec 31 02:06:20 runnervmdxvd2 systemd[1]: Started systemd-logind.service - User Login Management.
+Dec 31 02:07:02 runnervmdxvd2 systemd-logind[811]: New session '1' of user 'zient' with class 'user' and type 'tty'.
+Dec 31 02:07:08 runnervmdxvd2 systemd-logind[811]: New session '2' of user 'zient' with class 'manager' and type 'unspecified'.
+Dec 31 02:07:25 runnervmdxvd2 rtkit-daemon[1341]: Handling system-suspend using logind.
+FACTS: --- the start script ---
+#!/bin/sh
+rm -rf /run/cosmic-greeter/cosmic/com.system76.CosmicSettingsDaemon/v1/* > /dev/null 2>&1
+plymouth --quit > /dev/null 2>&1 || true
+export LANG=C.UTF-8
+{
+  echo "--- greeter start $(date -Is)"
+  echo "greeter env: HOME=${HOME:-unset} XDG_DATA_DIRS=${XDG_DATA_DIRS:-unset} XDG_RUNTIME_DIR=${XDG_RUNTIME_DIR:-unset} XDG_CONFIG_HOME=${XDG_CONFIG_HOME:-unset}"
+  echo "plymouth: $(plymouth --ping > /dev/null 2>&1 && echo running || echo not-running)"
+  echo "active vt: $(fgconsole 2>&1)"
+  loginctl seat-status seat0 2>&1 | sed -n '1,12p'
+} >> /var/log/zient-greeter.log
+RUST_LOG=${RUST_LOG:-info} cosmic-comp /usr/bin/cosmic-greeter.system >> /var/log/zient-greeter.log 2>&1
+rc=$?
+echo "--- greeter exit: rc=$rc at $(date -Is) (rc=139 is SIGSEGV, 134 SIGABRT, 143 SIGTERM)" >> /var/log/zient-greeter.log
+exit $rc
+FACTS: --- greetd config ---
+[terminal]
+vt = "1"
+
+[general]
+service = "cosmic-greeter"
+
+[default_session]
+command = "cosmic-greeter-start"
+user = "cosmic-greeter"
+
+[initial_session]
+command = "start-cosmic"
+user = "zient"
+FACTS: --- greeter stderr, captured here ---
+zient-watch: t+3s painting: comps= ui=794 /usr/bin/cosmic-greeter-daemon|1144 greetd --config /etc/greetd/cosmic-greeter.toml| card0=
+zient-watch: t+3s where each one lives: 794=/system.slice/cosmic-greeter-daemon.service wchan=futex_do_wait state=S; 1144=/system.slice/cosmic-greeter.service wchan=ep_poll state=S; 1511=/user.slice/user-984.slice/session-c1.scope wchan=do_wait state=S; 1545=/user.slice/user-984.slice/session-c1.scope wchan=do_wait state=S; 
+zient-watch: t+3s wayland peers: 0
+zient-watch: t+4s sessions=3 ( 1 1000 zient          seat0 1158 user             tty1 no -| 2 1000 zient          -     1206 manager          -    no -|c1  984 cosmic-greeter -     1511 background-light -    no -|)
+zient-watch: t+4s seat: vt-active=tty1 seat0=seat0 Sessions: *1 Devices: n/a ├─/sys/devices/pci0000:00/0000:00:02.0/usb1 │ usb:usb1 │ └─/sys/devices/pci0000:00/0000:00:02.0/usb1/1-1 │ usb:1-1 │ ├─/sys/devices/pci0000:00/0000:00:02.0/usb1/1-1/1-1:1.0/0003:0627:0001.0001/hidraw/hidraw0 │ │ hidraw:hidraw0 │ └─/sys/devices/pci0000:00/0000:00:02.0/ greeter=VTNr=0 Class=background-light Active=yes State=active 
+zient-watch: t+4s painting: comps= ui=794 /usr/bin/cosmic-greeter-daemon|1144 greetd --config /etc/greetd/cosmic-greeter.toml|1511 su -s /bin/sh cosmic-greeter -c exec /usr/bin/cosmic-greeter-start|1545 /bin/sh /usr/bin/cosmic-greeter-start| card0=
+zient-watch: t+4s where each one lives: 1697=/user.slice/user-1000.slice/session-1.scope wchan=0 state=R; 794=/system.slice/cosmic-greeter-daemon.service wchan=futex_do_wait state=S; 1144=/system.slice/cosmic-greeter.service wchan=ep_poll state=S; 
+zient-watch: t+4s wayland peers: 0
+FACTS: === end ===
+zient-watch: t+5s sessions=2 (1 1000 zient seat0 1158 user    tty1 no -|2 1000 zient -     1206 manager -    no -|)
+zient-watch: t+5s seat: vt-active=tty1 seat0=seat0 Sessions: *1 Devices: n/a ├─/sys/devices/pci0000:00/0000:00:02.0/usb1 │ usb:usb1 │ └─/sys/devices/pci0000:00/0000:00:02.0/usb1/1-1 │ usb:1-1 │ ├─/sys/devices/pci0000:00/0000:00:02.0/usb1/1-1/1-1:1.0/0003:0627:0001.0001/hidraw/hidraw0 │ │ hidraw:hidraw0 │ └─/sys/devices/pci0000:00/0000:00:02.0/ greeter=Failed to get path for session '': Caller does not belong to any known session. 
+zient-watch: t+5s painting: comps=1697 cosmic-comp| ui=794 /usr/bin/cosmic-greeter-daemon|1144 greetd --config /etc/greetd/cosmic-greeter.toml| card0=/dev/dri/card0:          1   811  1697|
+zient-watch: t+5s where each one lives: 1697=/user.slice/user-1000.slice/session-1.scope wchan=futex_do_wait state=S; 794=/system.slice/cosmic-greeter-daemon.service wchan=futex_do_wait state=S; 1144=/system.slice/cosmic-greeter.service wchan=ep_poll state=S; 
+zient-watch: t+5s wayland peers: 2
+zient-watch: t+6s seat: vt-active=tty1 seat0=seat0 Sessions: *1 Devices: n/a ├─/sys/devices/pci0000:00/0000:00:02.0/usb1 │ usb:usb1 │ └─/sys/devices/pci0000:00/0000:00:02.0/usb1/1-1 │ usb:1-1 │ ├─/sys/devices/pci0000:00/0000:00:02.0/usb1/1-1/1-1:1.0/0003:0627:0001.0001/hidraw/hidraw0 │ │ hidraw:hidraw0 │ └─/sys/devices/pci0000:00/0000:00:02.0/ greeter=Failed to get path for session '': Caller does not belong to any known session. 
+zient-watch: t+6s painting: comps=1697 cosmic-comp| ui=794 /usr/bin/cosmic-greeter-daemon|1144 greetd --config /etc/greetd/cosmic-greeter.toml| card0=/dev/dri/card0:          1   811  1697|
+zient-watch: t+6s where each one lives: 1697=/user.slice/user-1000.slice/session-1.scope wchan=ep_poll state=S; 794=/system.slice/cosmic-greeter-daemon.service wchan=futex_do_wait state=S; 1144=/system.slice/cosmic-greeter.service wchan=ep_poll state=S; 1874=/user.slice/user-1000.slice/user@1000.service/app.slice/cosmic-greeter.scope wchan=0 state=R; 
+zient-watch: t+6s wayland peers: 6
+zient-watch: t+7s seat: vt-active=tty1 seat0=seat0 Sessions: *1 Devices: n/a ├─/sys/devices/pci0000:00/0000:00:02.0/usb1 │ usb:usb1 │ └─/sys/devices/pci0000:00/0000:00:02.0/usb1/1-1 │ usb:1-1 │ ├─/sys/devices/pci0000:00/0000:00:02.0/usb1/1-1/1-1:1.0/0003:0627:0001.0001/hidraw/hidraw0 │ │ hidraw:hidraw0 │ └─/sys/devices/pci0000:00/0000:00:02.0/ greeter=Failed to get path for session '': Caller does not belong to any known session. 
+zient-watch: t+7s painting: comps=1697 cosmic-comp| ui=794 /usr/bin/cosmic-greeter-daemon|1144 greetd --config /etc/greetd/cosmic-greeter.toml|1874 cosmic-greeter| card0=/dev/dri/card0:          1   811  1697|
+zient-watch: t+7s where each one lives: 1697=/user.slice/user-1000.slice/session-1.scope wchan=ep_poll state=S; 794=/system.slice/cosmic-greeter-daemon.service wchan=futex_do_wait state=S; 1144=/system.slice/cosmic-greeter.service wchan=ep_poll state=S; 1874=/user.slice/user-1000.slice/user@1000.service/app.slice/cosmic-greeter.scope wchan=0 state=R; 2044=/system.slice/zient-probe.service wchan=do_sigtimedwait.isra.0 state=S; 2045=/user.slice/user-984.slice/session-c2.scope wchan=do_wait state=S; 
+zient-watch: t+7s wayland peers: 6
+zient-watch: t+8s sessions=3 ( 1 1000 zient          seat0 1158 user             tty1 no -| 2 1000 zient          -     1206 manager          -    no -|c2  984 cosmic-greeter -     2045 background-light -    no -|)
+zient-watch: t+8s seat: vt-active=tty1 seat0=seat0 Sessions: *1 Devices: n/a ├─/sys/devices/pci0000:00/0000:00:02.0/usb1 │ usb:usb1 │ └─/sys/devices/pci0000:00/0000:00:02.0/usb1/1-1 │ usb:1-1 │ ├─/sys/devices/pci0000:00/0000:00:02.0/usb1/1-1/1-1:1.0/0003:0627:0001.0001/hidraw/hidraw0 │ │ hidraw:hidraw0 │ └─/sys/devices/pci0000:00/0000:00:02.0/ greeter=VTNr=0 Class=background-light Active=yes State=closing 
+zient-watch: t+8s painting: comps=1697 cosmic-comp| ui=794 /usr/bin/cosmic-greeter-daemon|1144 greetd --config /etc/greetd/cosmic-greeter.toml|1874 cosmic-greeter|2141 timeout 20 su -s /bin/sh cosmic-greeter -c env -i HOME=/var/lib/cosmic-greeter RUST_LOG=info /usr/bin/cosmic-greeter|2144 su -s /bin/sh cosmic-greeter -c env -i HOME=/var/lib/cosmic-greeter RUST_LOG=info /usr/bin/cosmic-greeter|2155 sh -c env -i HOME=/var/lib/cosmic-greeter RUST_LOG=info /usr/bin/cosmic-greeter|2157 /usr/bin/cosmic-greeter| card0=/dev/dri/card0:          1   811  1697|
+zient-watch: t+8s where each one lives: 1697=/user.slice/user-1000.slice/session-1.scope wchan=ep_poll state=S; 794=/system.slice/cosmic-greeter-daemon.service wchan=futex_do_wait state=S; 1144=/system.slice/cosmic-greeter.service wchan=ep_poll state=S; 1874=/user.slice/user-1000.slice/user@1000.service/app.slice/cosmic-greeter.scope wchan=0 state=R; 2141=/system.slice/zient-probe.service wchan=do_sigtimedwait.isra.0 state=S; 2144=/user.slice/user-984.slice/session-c3.scope wchan=do_wait state=S; 2155=/user.slice/user-984.slice/session-c3.scope wchan=0 state=Z; 2157=/user.slice/user-984.slice/session-c3.scope wchan=0 state=R; 
+zient-watch: t+8s wayland peers: 9
+zient-watch: t+9s sessions=1 (2 1000 zient - 1206 manager - no -|)
+zient-watch: t+9s seat: vt-active=tty1 seat0=seat0 Devices: n/a ├─/sys/devices/pci0000:00/0000:00:02.0/usb1 │ usb:usb1 │ └─/sys/devices/pci0000:00/0000:00:02.0/usb1/1-1 │ usb:1-1 │ ├─/sys/devices/pci0000:00/0000:00:02.0/usb1/1-1/1-1:1.0/0003:0627:0001.0001/hidraw/hidraw0 │ │ hidraw:hidraw0 │ └─/sys/devices/pci0000:00/0000:00:02.0/usb1/1-1/1-1: greeter=Failed to get path for session '': Caller does not belong to any known session. 
+zient-watch: t+9s painting: comps= ui=794 /usr/bin/cosmic-greeter-daemon|2408 greetd --config /etc/greetd/cosmic-greeter.toml| card0=
+zient-watch: t+9s where each one lives: 794=/system.slice/cosmic-greeter-daemon.service wchan=futex_do_wait state=S; 2408=/system.slice/cosmic-greeter.service wchan=__skb_wait_for_more_packets state=S; 
+zient-watch: t+9s wayland peers: 0
+zient-watch: t+10s sessions=2 (3 984 cosmic-greeter seat0 2428 greeter       tty1 no -|4 984 cosmic-greeter -     2449 manager-early -    no -|)
+zient-watch: t+10s seat: vt-active=tty1 seat0=seat0 Sessions: *3 Devices: n/a ├─/sys/devices/pci0000:00/0000:00:02.0/usb1 │ usb:usb1 │ └─/sys/devices/pci0000:00/0000:00:02.0/usb1/1-1 │ usb:1-1 │ ├─/sys/devices/pci0000:00/0000:00:02.0/usb1/1-1/1-1:1.0/0003:0627:0001.0001/hidraw/hidraw0 │ │ hidraw:hidraw0 │ └─/sys/devices/pci0000:00/0000:00:02.0/ greeter=VTNr=1 Class=greeter Active=yes State=active 
+zient-watch: t+10s painting: comps= ui=794 /usr/bin/cosmic-greeter-daemon|2408 greetd --config /etc/greetd/cosmic-greeter.toml|2531 /bin/sh -c [ -f /etc/profile ] && . /etc/profile; [ -f $HOME/.profile ] && . $HOME/.profile; exec cosmic-greeter-start| card0=
+zient-watch: t+10s where each one lives: 794=/system.slice/cosmic-greeter-daemon.service wchan=futex_do_wait state=S; 2408=/system.slice/cosmic-greeter.service wchan=ep_poll state=S; 2531=/user.slice/user-984.slice/session-3.scope wchan=do_wait state=S; 
+zient-watch: t+10s wayland peers: 0
+zient-watch: t+11s seat: vt-active=tty1 seat0=seat0 Sessions: *3 Devices: n/a ├─/sys/devices/pci0000:00/0000:00:02.0/usb1 │ usb:usb1 │ └─/sys/devices/pci0000:00/0000:00:02.0/usb1/1-1 │ usb:1-1 │ ├─/sys/devices/pci0000:00/0000:00:02.0/usb1/1-1/1-1:1.0/0003:0627:0001.0001/hidraw/hidraw0 │ │ hidraw:hidraw0 │ └─/sys/devices/pci0000:00/0000:00:02.0/ greeter=VTNr=1 Class=greeter Active=yes State=active 
+zient-watch: t+11s painting: comps=2650 cosmic-comp /usr/bin/cosmic-greeter.system| ui=794 /usr/bin/cosmic-greeter-daemon|2408 greetd --config /etc/greetd/cosmic-greeter.toml|2531 /bin/sh /usr/bin/cosmic-greeter-start|2650 cosmic-comp /usr/bin/cosmic-greeter.system| card0=/dev/dri/card0:          1   811  2650|
+zient-watch: t+11s where each one lives: 2650=/user.slice/user-984.slice/session-3.scope wchan=0 state=R; 794=/system.slice/cosmic-greeter-daemon.service wchan=futex_do_wait state=S; 2408=/system.slice/cosmic-greeter.service wchan=ep_poll state=S; 2531=/user.slice/user-984.slice/session-3.scope wchan=do_wait state=S; 2650=/user.slice/user-984.slice/session-3.scope wchan=futex_do_wait state=S; 
+zient-watch: t+11s wayland peers: 2
+zient-watch: t+12s sessions=3 ( 3 984 cosmic-greeter seat0 2428 greeter          tty1 no -| 4 984 cosmic-greeter -     2449 manager-early    -    no -|c4 984 cosmic-greeter -     2727 background-light -    no -|)
+zient-watch: t+12s seat: vt-active=tty1 seat0=seat0 Sessions: *3 Devices: n/a ├─/sys/devices/pci0000:00/0000:00:02.0/usb1 │ usb:usb1 │ └─/sys/devices/pci0000:00/0000:00:02.0/usb1/1-1 │ usb:1-1 │ ├─/sys/devices/pci0000:00/0000:00:02.0/usb1/1-1/1-1:1.0/0003:0627:0001.0001/hidraw/hidraw0 │ │ hidraw:hidraw0 │ └─/sys/devices/pci0000:00/0000:00:02.0/ greeter=VTNr=1 Class=greeter Active=yes State=active 
+zient-watch: t+12s painting: comps=2650 cosmic-comp /usr/bin/cosmic-greeter.system|2752 cosmic-comp /usr/bin/cosmic-greeter.system|2761 cosmic-comp /usr/bin/cosmic-greeter.system| ui=794 /usr/bin/cosmic-greeter-daemon|2408 greetd --config /etc/greetd/cosmic-greeter.toml|2531 /bin/sh /usr/bin/cosmic-greeter-start|2650 cosmic-comp /usr/bin/cosmic-greeter.system|2727 su -s /bin/sh cosmic-greeter -c exec /usr/bin/cosmic-greeter-start|2736 /bin/sh /usr/bin/cosmic-greeter-start|2790 /usr/bin/cosmic-greeter.system| card0=/dev/dri/card0:          1   811  2650|
+zient-watch: t+12s where each one lives: 2650=/user.slice/user-984.slice/session-3.scope wchan=ep_poll state=S; 794=/system.slice/cosmic-greeter-daemon.service wchan=futex_do_wait state=S; 2408=/system.slice/cosmic-greeter.service wchan=ep_poll state=S; 2531=/user.slice/user-984.slice/session-3.scope wchan=do_wait state=S; 2650=/user.slice/user-984.slice/session-3.scope wchan=ep_poll state=S; 2790=/user.slice/user-984.slice/session-3.scope wchan=0 state=R; 
+zient-watch: t+12s wayland peers: 2
+zient-watch: t+13s sessions=2 (3 984 cosmic-greeter seat0 2428 greeter       tty1 no -|4 984 cosmic-greeter -     2449 manager-early -    no -|)
+zient-watch: t+13s seat: vt-active=tty1 seat0=seat0 Sessions: *3 Devices: n/a ├─/sys/devices/pci0000:00/0000:00:02.0/usb1 │ usb:usb1 │ └─/sys/devices/pci0000:00/0000:00:02.0/usb1/1-1 │ usb:1-1 │ ├─/sys/devices/pci0000:00/0000:00:02.0/usb1/1-1/1-1:1.0/0003:0627:0001.0001/hidraw/hidraw0 │ │ hidraw:hidraw0 │ └─/sys/devices/pci0000:00/0000:00:02.0/ greeter=VTNr=1 Class=greeter Active=yes State=active 
+zient-watch: t+13s painting: comps=2650 cosmic-comp /usr/bin/cosmic-greeter.system| ui=794 /usr/bin/cosmic-greeter-daemon|2408 greetd --config /etc/greetd/cosmic-greeter.toml|2531 /bin/sh /usr/bin/cosmic-greeter-start|2650 cosmic-comp /usr/bin/cosmic-greeter.system|2790 /usr/bin/cosmic-greeter.system| card0=/dev/dri/card0:          1   811  2650|
