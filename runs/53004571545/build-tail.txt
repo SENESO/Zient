@@ -1,0 +1,106 @@
+# Unmount chroot if mounted
+scripts/unmount.sh "build/pop-os/26.04/amd64/chroot.partial"
++ '[' -z build/pop-os/26.04/amd64/chroot.partial ']'
+++ realpath build/pop-os/26.04/amd64/chroot.partial
++ CHROOT=/home/runner/work/Zient/Zient/build/pop-os/26.04/amd64/chroot.partial
++ '[' -d /home/runner/work/Zient/Zient/build/pop-os/26.04/amd64/chroot.partial ']'
+++ mount
+++ grep /home/runner/work/Zient/Zient/build/pop-os/26.04/amd64/chroot.partial
++ '[' -n 'devtmpfs on /home/runner/work/Zient/Zient/build/pop-os/26.04/amd64/chroot.partial/dev type devtmpfs (rw,nosuid,noexec,relatime,size=7429220k,nr_inodes=1857305,mode=755,inode64)
+run on /home/runner/work/Zient/Zient/build/pop-os/26.04/amd64/chroot.partial/run type tmpfs (rw,nosuid,nodev,relatime,mode=755,inode64)
+proc on /home/runner/work/Zient/Zient/build/pop-os/26.04/amd64/chroot.partial/proc type proc (rw,nosuid,nodev,noexec,relatime)
+sys on /home/runner/work/Zient/Zient/build/pop-os/26.04/amd64/chroot.partial/sys type sysfs (ro,nosuid,nodev,noexec,relatime)' ']'
++ sudo umount /home/runner/work/Zient/Zient/build/pop-os/26.04/amd64/chroot.partial/dev
++ sudo umount /home/runner/work/Zient/Zient/build/pop-os/26.04/amd64/chroot.partial/run
++ sudo umount /home/runner/work/Zient/Zient/build/pop-os/26.04/amd64/chroot.partial/proc
++ sudo umount /home/runner/work/Zient/Zient/build/pop-os/26.04/amd64/chroot.partial/sys
+++ mount
+++ grep /home/runner/work/Zient/Zient/build/pop-os/26.04/amd64/chroot.partial
++ '[' -n '' ']'
+# Remove old chroot
+sudo rm -rf "build/pop-os/26.04/amd64/chroot" "build/pop-os/26.04/amd64/chroot.partial"
+# Copy chroot
+sudo cp -a "build/pop-os/26.04/amd64/debootstrap" "build/pop-os/26.04/amd64/chroot.partial"
+# Make temp directory for modifications
+sudo rm -rf "build/pop-os/26.04/amd64/chroot.partial/iso"
+sudo mkdir -p "build/pop-os/26.04/amd64/chroot.partial/iso"
+# Copy chroot script
+sudo cp "scripts/chroot.sh" "build/pop-os/26.04/amd64/chroot.partial/iso/chroot.sh"
+sudo cp "scripts/repos.sh" "build/pop-os/26.04/amd64/chroot.partial/iso/repos.sh"
+# Zient: the kernel provider package is built inside the chroot, so its source
+# has to be there. Run 157 built and shipped Pop's kernel anyway, because this
+# copy was missing and the guard in chroot.sh skipped the provider instead of
+# failing - the image booted vmlinuz-7.3.9-76070309-generic while the change
+# looked applied.
+sudo rm -rf "build/pop-os/26.04/amd64/chroot.partial/iso/zient"
+sudo mkdir -p "build/pop-os/26.04/amd64/chroot.partial/iso/zient/kernel"
+sudo cp -a "zient/kernel/zient-kernel-hwe" "build/pop-os/26.04/amd64/chroot.partial/iso/zient/kernel/"
+# Mount chroot
+"scripts/mount.sh" "build/pop-os/26.04/amd64/chroot.partial"
++ '[' -z build/pop-os/26.04/amd64/chroot.partial ']'
+++ realpath build/pop-os/26.04/amd64/chroot.partial
++ CHROOT=/home/runner/work/Zient/Zient/build/pop-os/26.04/amd64/chroot.partial
++ '[' -d /home/runner/work/Zient/Zient/build/pop-os/26.04/amd64/chroot.partial ']'
++ sudo mount --bind /dev /home/runner/work/Zient/Zient/build/pop-os/26.04/amd64/chroot.partial/dev
++ sudo mount -t tmpfs run /home/runner/work/Zient/Zient/build/pop-os/26.04/amd64/chroot.partial/run -o mode=0755,nosuid,nodev
++ sudo mount -t proc proc /home/runner/work/Zient/Zient/build/pop-os/26.04/amd64/chroot.partial/proc -o nosuid,nodev,noexec
++ sudo mount -t sysfs sys /home/runner/work/Zient/Zient/build/pop-os/26.04/amd64/chroot.partial/sys -o nosuid,nodev,noexec,ro
+# Workaround for dracut issue on 26.04 when nvidia driver runs update-initramfs with host kernel
+sudo mkdir -p "build/pop-os/26.04/amd64/chroot.partial/lib/modules/7.0.0-1020-azure"
+# Zient: the chroot script below runs apt against the Pop! archive, and their
+# own key export comes after it, so apt refuses the repo before the key can
+# exist inside the chroot - runs 7 and 8 both died exactly there with
+# "NO_PUBKEY 204DD8AEC33A7AFF ... The repository is not signed". Same key,
+# put in place first. Nothing else about their order changes.
+sudo mkdir -p "build/pop-os/26.04/amd64/chroot.partial/etc/apt/trusted.gpg.d"
+gpg --batch --yes --export "204DD8AEC33A7AFF" \
+	| sudo tee "build/pop-os/26.04/amd64/chroot.partial/etc/apt/trusted.gpg.d/pop-keyring-2017-archive.gpg" > /dev/null
+# Zient's own package repository key. It goes in here, before anything can
+# ask for it, for the same reason the key above does: apt refuses a source
+# whose key is missing, and that source is added further down this same rule.
+sudo install -m 644 "zient/apt/zient-archive.gpg" \
+	"build/pop-os/26.04/amd64/chroot.partial/etc/apt/trusted.gpg.d/zient-archive.gpg"
+# Install dependencies of chroot script
+sudo env -i PATH=/usr/sbin:/usr/bin:/sbin:/bin chroot "build/pop-os/26.04/amd64/chroot.partial" /bin/bash -e -c \
+	"UPDATE=1 \
+	UPGRADE=1 \
+	INSTALL=\"--no-install-recommends gnupg software-properties-common\" \
+	AUTOREMOVE=1 \
+	CLEAN=1 \
+	/iso/chroot.sh"
++ export DEBIAN_FRONTEND=noninteractive
++ DEBIAN_FRONTEND=noninteractive
++ export HOME=/root
++ HOME=/root
++ export LC_ALL=C
++ LC_ALL=C
+++ which dbus-uuidgen
++ '[' -n /usr/bin/dbus-uuidgen ']'
++ dbus-uuidgen
++ ln -sf /etc/machine-id /var/lib/dbus/machine-id
++ '[' '!' -f /run/systemd/resolve/stub-resolv.conf ']'
++ mkdir -p /run/systemd/resolve
++ echo 'nameserver 1.1.1.1'
++ ln -sf ../run/systemd/resolve/stub-resolv.conf /etc/resolv.conf
+++ dpkg --print-architecture
++ '[' amd64 == amd64 ']'
++ dpkg --add-architecture i386
++ '[' -n '' ']'
++ '[' 0 -gt 0 ']'
++ '[' -n '' ']'
++ '[' -n 1 ']'
++ apt-get update -y
+Hit:1 http://apt.pop-os.org/ubuntu resolute InRelease
+Get:2 http://apt.pop-os.org/ubuntu resolute/main i386 Packages [1069 kB]
+Get:3 http://apt.pop-os.org/ubuntu resolute/main Translation-en [524 kB]
+Fetched 1593 kB in 1s (2347 kB/s)
+Reading package lists...
++ '[' -n 1 ']'
++ apt-get upgrade -y --allow-downgrades
+Reading package lists...
+Building dependency tree...
+Calculating upgrade...
+0 upgraded, 0 newly installed, 0 to remove and 0 not upgraded.
++ sh /iso/zient/kernel/require-provider.sh /iso/zient/kernel/zient-kernel-hwe
+sh: 0: cannot open /iso/zient/kernel/require-provider.sh: No such file
+make: *** [mk/chroot.mk:58: build/pop-os/26.04/amd64/chroot] Error 2

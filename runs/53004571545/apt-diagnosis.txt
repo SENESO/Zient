@@ -1,0 +1,26 @@
+## build/pop-os/26.04/amd64 contains
+total 8
+drwxr-xr-x 18 root root 4096 Dec 31 19:03 chroot.partial
+drwxr-xr-x 17 root root 4096 Dec 31 19:03 debootstrap
+## the chroot's apt key files
+total 16
+-rw-r--r-- 1 root root 2218 Dec 31 19:03 pop-keyring-2017-archive.gpg
+-rw-r--r-- 1 root root 1165 Nov 28  2023 ubuntu-keyring-2012-cdimage.gpg
+-rw-r--r-- 1 root root 1167 Nov 28  2023 ubuntu-keyring-2018-archive.gpg
+-rw-r--r-- 1 root root  246 Dec 31 19:03 zient-archive.gpg
+## root's secret keys, which make signs with
+sec:u:255:22:A7CB843D60FFEFDB:1798743350:::u:::scESC:::+::ed25519:::0:
+fpr:::::::::DA5C35B395D6AC14DD4E4D1CA7CB843D60FFEFDB:
+grp:::::::::D52F697A4FD8F26FF8FB91CB3B6693A7FB15F524:
+uid:u::::1798743350::BB9AAADAD4583FC30DEA55C701FF2EA487121BEC::root::::::::::0:
+ssb:u:255:18:DCFB3735BA854C34:1798743350::::::e:::+::cv25519::
+fpr:::::::::73724C88AF72418E5B7189D0DCFB3735BA854C34:
+grp:::::::::A6D2ECE7521EF1393E5C442C1EF73E3551C15FDF:
+ls: cannot access '/root/.gnupg': Permission denied
+## the host can export
+2218
+## sources files in the chroot
+## sources.list
+deb http://apt.pop-os.org/ubuntu resolute main
+## what asked for the key
+build/pop-os/26.04/amd64/chroot.partial/etc/apt/sources.list
