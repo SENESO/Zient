@@ -49,7 +49,10 @@ jobs:
       # before the first package was fetched. The checks in zient/ci are cheap;
       # the build is not. They run first, and a red one stops the job here.
       - name: the checks are checks, before the build spends a run on them
-        run: sh zient/ci/check-the-checks.sh
+        run: |
+          # Run 164 went red here and the reason lived only in this job's log, which
+          # is not published. The output goes into the record beside everything else.
+          sh zient/ci/check-the-checks.sh 2>&1 | tee check-the-checks.txt
 
       - name: disk, before anything else
         run: |
@@ -1342,6 +1345,7 @@ jobs:
           cp "$GITHUB_WORKSPACE/cosmic-facts.txt" . 2>/dev/null || true
           cp "$GITHUB_WORKSPACE/screen-build.log" . 2>/dev/null || true
           cp "$GITHUB_WORKSPACE/build-status.txt" . 2>/dev/null || true
+          cp "$GITHUB_WORKSPACE/check-the-checks.txt" . 2>/dev/null || true
           cp "$GITHUB_WORKSPACE/splash-medium.txt" . 2>/dev/null || true 2>/dev/null || true
           cp "$GITHUB_WORKSPACE/greeter-facts.txt" . 2>/dev/null || true
           cp "$GITHUB_WORKSPACE/work/install-status.txt" . 2>/dev/null || true

@@ -29,3 +29,18 @@ for entry in "$root"/boot/efi/loader/entries/*.conf; do
   [ -e "$entry" ] || continue
   echo "   loader entry $(basename "$entry"): $(grep -E '^(title|linux|options)' "$entry" 2>/dev/null | tr '\n' ' ')"
 done
+# DKMS, as the disk recorded it. Pop's kernel modules (system76-io, -acpi, -dkms)
+# are built against whatever kernel the chroot ended up with, and "the build
+# finished" says nothing about whether they built. Run 163 could not answer this
+# from its record at all, so the answer is read off the disk from now on: what
+# dkms says it has, and which .ko files are in the module tree under updates/dkms.
+echo "-- dkms, as the disk recorded it --"
+for d in "$root"/var/lib/dkms/*/*; do
+  [ -d "$d" ] || continue
+  echo "   dkms: ${d#"$root"/var/lib/dkms/}"
+done
+for m in "$root"/lib/modules/*; do
+  [ -d "$m" ] || continue
+  echo "   modules $(basename "$m")"
+  find "$m/updates/dkms" -name '*.ko*' -type f -printf '      %f\n' 2>/dev/null
+done

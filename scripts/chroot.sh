@@ -106,6 +106,17 @@ cp -a /iso/zient/kernel/zient-kernel-hwe /tmp/zient-kernel-hwe
 chown -R root:root /tmp/zient-kernel-hwe
 dpkg-deb --build /tmp/zient-kernel-hwe /tmp/zient-kernel-hwe.deb
 apt-get install -y /tmp/zient-kernel-hwe.deb
+# Zient: which kernel the provider actually resolved to, said out loud. Run 163
+# installed linux-generic-hwe-26.04 7.0.0-14.14 while resolute-updates carries
+# 7.0.0-56.56, and the whole harness was happy, because "the provider installed"
+# is a different statement from "the kernel we chose is on the image". The lists
+# are refreshed here so apt is answering from current indexes, and the two
+# versions are compared by name.
+apt-get update -y
+zient_kernel_installed=$(dpkg-query -W -f='${Version}' linux-generic-hwe-26.04 2>/dev/null || echo none)
+zient_kernel_candidate=$(apt-cache policy linux-generic-hwe-26.04 2>/dev/null | awk '/Candidate:/ { print $2; exit }')
+echo "zient: linux-generic-hwe-26.04 installed=$zient_kernel_installed candidate=$zient_kernel_candidate"
+sh /iso/zient/kernel/require-version.sh "$zient_kernel_installed" "${zient_kernel_candidate:-none}"
 
 # Install packages
 if [ -n "${INSTALL}" ]

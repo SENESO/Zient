@@ -124,6 +124,17 @@ else
 fi
 expect "the failure names what went wrong" "$(cat "$work/guard.err")" 'ships the wrong kernel' present
 
+# --- the resolved version: run 163 shipped 7.0.0-14.14 while resolute-updates
+# --- carried 7.0.0-56.56, and no check anywhere compared the two
+printf 'require-version.sh\n'
+if sh "$here/../kernel/require-version.sh" 7.0.0-56.56 7.0.0-56.56 2>/dev/null; then ok "the agreed version passes"; else no "the agreed version passes"; fi
+if sh "$here/../kernel/require-version.sh" 7.0.0-14.14 7.0.0-56.56 2>"$work/ver.err"; then
+  no "an older kernel than the archive offers fails"
+else
+  ok "an older kernel than the archive offers fails"
+fi
+expect "the failure names both versions" "$(cat "$work/ver.err")" 'Installed 7.0.0-14.14, candidate 7.0.0-56.56' present
+
 # --- the staging that puts the provider in front of the chroot: runs 160 and 161
 # --- stopped at "cannot open /iso/zient/kernel/require-provider.sh" because the
 # --- rule staged the package directory and not the guard beside it
@@ -248,6 +259,24 @@ expect "the failure says the marker was ignored" "$(cat "$work/gate.out")" 'foun
 mk_repo "$work/repo-none" no no
 "$here/game-proof-gate.sh" "$work/repo-none" >/dev/null 2>&1
 [ $? -eq 3 ] && ok "no marker anywhere skips without failing" || no "no marker anywhere skips without failing"
+
+# --- the executable bit. Twice now a script has worked in the worktree and been
+# --- 644 in git, so the check that called it never ran: run 163 printed "not
+# --- installed" over an image that had the package, and run 164's pre-flight
+# --- failed on require-provider.sh for the same reason. The worktree lies about
+# --- this; git does not.
+printf 'executable bits\n'
+not_exec() { git -C "$1" ls-files -s -- 'zient' 2>/dev/null | awk '$1 != "100755" && $4 ~ /\.sh$/ { print $4 }'; }
+miss=$(not_exec "$here/../..")
+[ -z "$miss" ] && ok "every script under zient is executable in git" || no "every script under zient is executable in git (missing: $miss)"
+mkdir -p "$work/mode-repo/zient/ci"
+git -C "$work/mode-repo" init -q 2>/dev/null || true
+printf '#!/bin/sh\n' > "$work/mode-repo/zient/ci/x.sh"
+git -C "$work/mode-repo" -c user.email=t@t -c user.name=t add -A 2>/dev/null || true
+git -C "$work/mode-repo" -c user.email=t@t -c user.name=t commit -q -m x 2>/dev/null || true
+miss=$(not_exec "$work/mode-repo")
+[ -n "$miss" ] && ok "a script that is not executable is named" || no "a script that is not executable is named"
+expect "the named script is the one that is 644" "$miss" 'zient/ci/x.sh' present
 
 printf '\n'
 if [ "$bad" -eq 0 ]; then echo "check-the-checks: every check failed at least once, and passed when it should"; exit 0; fi
