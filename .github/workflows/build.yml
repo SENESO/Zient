@@ -283,6 +283,24 @@ jobs:
           fi
           printf 'iso=%s bytes=%s\n' "$iso" "$(stat -c%s "$iso")"
 
+      # Runs 160, 161 and 162 each spent about two hours after the build had
+      # already failed, booting and installing an image that did not exist. That
+      # is the harness producing motion instead of evidence, which is the same
+      # fault as a check that cannot fail. One step answers the question once,
+      # and the steps that need an image ask it instead of trying anyway.
+      - name: is there an image to boot at all
+        id: image
+        if: always()
+        run: |
+          iso=$(find build -name '*.iso' -type f -print -quit 2>/dev/null || true)
+          if [ -n "$iso" ]; then
+            echo "found=$iso" >> "$GITHUB_OUTPUT"
+            echo "an image was built: $iso"
+          else
+            echo "found=" >> "$GITHUB_OUTPUT"
+            echo "no image was built: nothing to boot, nothing to install"
+          fi
+
       - name: what our own medium carries for the splash
         if: always()
         run: |
@@ -320,7 +338,7 @@ jobs:
           sudo umount "$work" || true
 
       - name: boot our own ISO and photograph it
-        if: always()
+        if: always() && steps.image.outputs.found != ''
         run: |
           # A pipeline that ends in head, tail or grep -q can kill the step: the
           # shell here runs with -e and pipefail, so when the last program exits
@@ -504,7 +522,7 @@ jobs:
           ls -l work/
 
       - name: install it to a disk
-        if: always()
+        if: always() && steps.image.outputs.found != ''
         run: |
           # A pipeline that ends in head, tail or grep -q can kill the step: the
           # shell here runs with -e and pipefail, so when the last program exits
@@ -957,7 +975,7 @@ jobs:
           ls -l work/disk.qcow2 >> work/install-status.txt 2>&1 || true
 
       - name: keep the installed disk for the boot half
-        if: always()
+        if: always() && steps.image.outputs.found != ''
         uses: actions/upload-artifact@v4
         with:
           name: installed-disk
@@ -1370,6 +1388,11 @@ jobs:
           cp "$GITHUB_WORKSPACE"/work/serial-iso.log frames/ 2>/dev/null || true
           cp "$GITHUB_WORKSPACE"/work/qemu-line.txt frames/ 2>/dev/null || true
           (cd "$GITHUB_WORKSPACE" && find build -name '*.iso' -type f -printf '%p %s bytes\n' 2>/dev/null) > iso.txt || true
+          # An empty file reads as a file nobody filled in. Say which of the two
+          # happened, so a skipped boot is never read as a boot that passed.
+          if [ ! -s iso.txt ]; then
+            echo "no image: the build produced no ISO, so the boot and the install steps were skipped and this run proves nothing about a boot" > iso.txt
+          fi
           (cd "$GITHUB_WORKSPACE" && df -BG --output=avail / | tail -1) > disk-after.txt || true
           # Which run and which commit published this, in the branch itself: three
           # runs were in flight at once today and the branch only shows the last.
@@ -1445,6 +1468,7 @@ jobs:
           : > work/installed-status.txt
           if [ ! -s work/disk.qcow2 ]; then
             echo "no installed disk was carried over from the build job, so there is nothing to boot" > work/installed-status.txt
+            printf 'nothing to boot: the build job carried over no installed disk, so this job produced no evidence\n' > work/no-boot.txt
             exit 0
           fi
           # This job is not the build job: it has none of that job's packages, and
@@ -2070,6 +2094,11 @@ jobs:
           } > desktop/README.txt
           printf 'run %s\ncommit %s\n' "${{ github.run_number }}" "$GITHUB_SHA" > desktop/run.txt
           printf 'run %s\ncommit %s\n' "${{ github.run_number }}" "$GITHUB_SHA" > installed/run.txt
+          # A job that boots nothing is not a pass. The record says which it was.
+          status="${{ job.status }}"
+          if [ -s "$GITHUB_WORKSPACE/work/no-boot.txt" ]; then
+            status="nothing to boot: no installed disk was carried over, so this job produced no evidence"
+          fi
           bash "$GITHUB_WORKSPACE/zient/ci/record.sh" \
             --branch ci-build \
             --staging "$stage" \
@@ -2077,7 +2106,7 @@ jobs:
             --run-id "${{ github.run_id }}" \
             --run-number "${{ github.run_number }}" \
             --commit "${{ github.sha }}" \
-            --status "${{ job.status }}" \
+            --status "$status" \
             --job installed-boot \
             --final \
             --upstream "iso=${{ needs.iso.result }}"
