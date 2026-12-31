@@ -160,6 +160,28 @@ expect "the record is found when the fallback fired" "$found" 'fallback' present
 found=$(grep -l 'this boot now uses GALLIUM_DRIVER=softpipe' "$work"/withoutrec/zient-greeter* 2>/dev/null | tr '\n' ' ')
 [ -z "$found" ] && ok "no record when the fallback did not fire" || no "no record when the fallback did not fire"
 
+# --- the game-proof gate: asked at the head, asked in history only, not asked
+printf 'game-proof-gate.sh\n'
+mk_repo() { # mk_repo <dir> <head marker yes/no> <history marker yes/no>
+  dir=$1
+  rm -rf "$dir"; mkdir -p "$dir"
+  git -C "$dir" init -q
+  git -C "$dir" config user.email t@t; git -C "$dir" config user.name t
+  if [ "$3" = yes ]; then msg="earlier work [game-proof]"; else msg="earlier work"; fi
+  echo a > "$dir/f"; git -C "$dir" add f; git -C "$dir" commit -q -m "$msg"
+  if [ "$2" = yes ]; then msg="the change [game-proof]"; else msg="the change"; fi
+  echo b >> "$dir/f"; git -C "$dir" add f; git -C "$dir" commit -q -m "$msg"
+}
+mk_repo "$work/repo-head" yes no
+"$here/game-proof-gate.sh" "$work/repo-head" >/dev/null 2>&1 && ok "the marker on the head runs the proof" || no "the marker on the head runs the proof"
+mk_repo "$work/repo-history" no yes
+"$here/game-proof-gate.sh" "$work/repo-history" >"$work/gate.out" 2>&1
+[ $? -eq 1 ] && ok "the marker only in history fails the build" || no "the marker only in history fails the build"
+expect "the failure says the marker was ignored" "$(cat "$work/gate.out")" 'found in an earlier commit of this push and ignored' present
+mk_repo "$work/repo-none" no no
+"$here/game-proof-gate.sh" "$work/repo-none" >/dev/null 2>&1
+[ $? -eq 3 ] && ok "no marker anywhere skips without failing" || no "no marker anywhere skips without failing"
+
 printf '\n'
 if [ "$bad" -eq 0 ]; then echo "check-the-checks: every check failed at least once, and passed when it should"; exit 0; fi
 echo "check-the-checks: $bad check(s) did not behave"; exit 1

@@ -1251,8 +1251,24 @@ jobs:
           fi
 
       - name: the game on the image itself, when the commit asks for it
-        if: contains(github.event.head_commit.message, '[game-proof]')
+        if: always()
         run: |
+          # The marker decides, and the gate distinguishes three answers: the head
+          # commit asks (run), nobody asked (skip), or the marker is in this push's
+          # history but not on the head (fail). Run 159 was the third case and was
+          # skipped in silence. zient/ci/game-proof-gate.sh holds the rule and
+          # zient/ci/check-the-checks.sh watches it refuse.
+          set +e
+          sh zient/ci/game-proof-gate.sh .
+          gate=$?
+          set -e
+          if [ "$gate" -eq 3 ]; then
+            echo "the game proof was not asked for by this commit; nothing to do" >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          if [ "$gate" -ne 0 ]; then
+            exit "$gate"
+          fi
           # Gated on the commit message so a normal push stays the build it was:
           # this boots the ISO in QEMU and runs a Windows game on the system the
           # image ships, which is another thirty to sixty minutes. The marker in
