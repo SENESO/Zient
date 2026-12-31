@@ -1,0 +1,25 @@
+== where a core would be written ==
+core
+== systemd-coredump ==
+coredumpctl is not installed
+== apport, which is what Ubuntu uses by default ==
+total 0
+== the versions that decide whether this is a known crash ==
++++-==============-============================-============-=========================================
+ii  cosmic-comp    0.1~1798052684~26.04~2b5c481 amd64        Wayland compositor of pop-os cosmic shell
+cosmic-comp:
+  Installed: 0.1~1798052684~26.04~2b5c481
+  Candidate: 0.1~1798052684~26.04~2b5c481
+  Version table:
+ *** 0.1~1798052684~26.04~2b5c481 1001
+       1001 http://apt.pop-os.org/release resolute/main amd64 Packages
++++-=====================-=================================-============-====================================================
+ii  libgl1-mesa-dri:amd64 26.3.2-2~1797495614~26.04~0bddcf6 amd64        free implementation of the OpenGL API -- DRI modules
+dpkg-query: no packages found matching libllvm*-1
+-- is the software-renderer shader fix in this cosmic-comp --
+== the kernel's own account of the segfault, with the library mapped ==
+Dec 31 09:13:53 runnervmdxvd2 kernel: llvmpipe-1[1894]: segfault at 71a860387040 ip 000071a82ba51421 sp 000071a829ffcee0 error 4 likely on CPU 1 (core 1, socket 0)
+/usr/lib/x86_64-linux-gnu/libLLVM-22.so 15 bytes ec38027999722196
+/usr/lib/x86_64-linux-gnu/libLLVM.so.22.1 149622136 bytes ec38027999722196
+/usr/lib/x86_64-linux-gnu/dri/swrast_dri.so 14 bytes ee1d2b7998633f71
+/usr/lib/x86_64-linux-gnu/libgallium-26.3.2-2~1797495614~26.04~0bddcf6.so 49968232 bytes 4295201b3a9361bc
