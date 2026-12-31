@@ -254,9 +254,44 @@ for line in open(path).read().splitlines(True):
         # line, and it is not the seat, so it is fixed here and nothing else is.
         if not any(l.startswith('export LANG=') for l in lines):
             lines.append('export LANG=C.UTF-8\n')
+        # Zient: one attempt on the renderer Mesa picks, and if that attempt
+        # dies of SIGSEGV, a second attempt on the reference rasteriser for the
+        # rest of this boot. Run 153 measured why: about eighty greeter exits in
+        # ten minutes on llvmpipe, seventy-nine of them SIGSEGV, against two
+        # starts and no SIGSEGV with GALLIUM_DRIVER=softpipe on the same disk.
+        # Keyed on the failure, not on the hardware: the machine that crashes has
+        # /dev/dri/renderD128, so no path on this base says "no GPU", and a
+        # machine whose driver loads but whose 3D fails at run time would slip
+        # past any such test. A machine where llvmpipe works never meets the
+        # condition, so it never sees the fallback.
         lines.append(
-            'RUST_LOG=${RUST_LOG:-info} cosmic-comp cosmic-greeter'
+            'zient_fallback=/run/cosmic-greeter/zient-softpipe\n'
+            'zient_greeter() {\n'
+            '  if [ "$1" = softpipe ]; then\n'
+            '    GALLIUM_DRIVER=softpipe RUST_LOG=${RUST_LOG:-info} cosmic-comp cosmic-greeter'
             ' >> /var/log/zient-greeter.log 2>&1\n'
+            '  else\n'
+            '    RUST_LOG=${RUST_LOG:-info} cosmic-comp cosmic-greeter'
+            ' >> /var/log/zient-greeter.log 2>&1\n'
+            '  fi\n'
+            '}\n'
+            'mkdir -p /run/cosmic-greeter 2>/dev/null || true\n'
+            'if [ -e "$zient_fallback" ]; then\n'
+            '  echo "--- zient: softpipe was chosen earlier this boot"'
+            ' >> /var/log/zient-greeter.log\n'
+            '  zient_greeter softpipe\n'
+            'else\n'
+            '  zient_greeter default\n'
+            '  zient_rc=$?\n'
+            '  if [ "$zient_rc" -eq 139 ]; then\n'
+            '    : > "$zient_fallback" 2>/dev/null || true\n'
+            '    echo "--- zient: the greeter exited rc=139 (SIGSEGV) on the renderer Mesa chose;'
+            ' this boot now uses GALLIUM_DRIVER=softpipe" >> /var/log/zient-greeter.log\n'
+            '    zient_greeter softpipe\n'
+            '    echo "--- zient: the softpipe attempt exited rc=$?"'
+            ' >> /var/log/zient-greeter.log\n'
+            '  fi\n'
+            'fi\n'
         )
     else:
         lines.append(line)

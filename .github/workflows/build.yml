@@ -686,8 +686,35 @@ jobs:
             echo "active vt: $(fgconsole 2>&1)"
             loginctl seat-status seat0 2>&1 | sed -n '1,12p'
           } >> /var/log/zient-greeter.log
-          RUST_LOG=${RUST_LOG:-info} cosmic-comp cosmic-greeter >> /var/log/zient-greeter.log 2>&1
-          rc=$?
+          # The shipped start script now carries the renderer fallback (zient/identity.sh
+          # writes it into the image). This disk's script is a stand-in for that one, so
+          # it mirrors the fallback exactly - otherwise a run here would prove nothing
+          # about the thing the product actually does. A machine where llvmpipe works
+          # never meets the condition; this one does, which is why it is the place to
+          # watch the fallback happen.
+          zient_fallback=/run/cosmic-greeter/zient-softpipe
+          zient_greeter() {
+            if [ "$1" = softpipe ]; then
+              GALLIUM_DRIVER=softpipe RUST_LOG=${RUST_LOG:-info} cosmic-comp cosmic-greeter >> /var/log/zient-greeter.log 2>&1
+            else
+              RUST_LOG=${RUST_LOG:-info} cosmic-comp cosmic-greeter >> /var/log/zient-greeter.log 2>&1
+            fi
+          }
+          if [ -e "$zient_fallback" ]; then
+            echo "--- zient: softpipe was chosen earlier this boot" >> /var/log/zient-greeter.log
+            zient_greeter softpipe
+            rc=$?
+          else
+            zient_greeter default
+            rc=$?
+            if [ "$rc" -eq 139 ]; then
+              : > "$zient_fallback" 2>/dev/null || true
+              echo "--- zient: the greeter exited rc=139 (SIGSEGV) on the renderer Mesa chose; this boot now uses GALLIUM_DRIVER=softpipe" >> /var/log/zient-greeter.log
+              zient_greeter softpipe
+              rc=$?
+              echo "--- zient: the softpipe attempt exited rc=$rc" >> /var/log/zient-greeter.log
+            fi
+          fi
           echo "--- greeter exit: rc=$rc at $(date -Is) (rc=139 is SIGSEGV, 134 SIGABRT, 143 SIGTERM)" >> /var/log/zient-greeter.log
           exit $rc
           ZE_START
@@ -1577,6 +1604,7 @@ jobs:
             -boot order=c \
             -qmp unix:work/qmp-softpipe.sock,server=on,wait=off -serial file:work/serial-softpipe.log -pidfile work/qemu-softpipe.pid"
           printf '%s\n' "$soft_cmd" | tr -s ' ' > work/softpipe-line.txt
+          boot_since=$(date -Is)
           sh -c "$soft_cmd" > work/qemu-softpipe.log 2>&1 &
           sleep 5
           if [ ! -s work/qemu-softpipe.pid ] || ! kill -0 "$(cat work/qemu-softpipe.pid)" 2>/dev/null; then
@@ -1633,7 +1661,20 @@ jobs:
               grep -i -m5 -E 'renderer|softpipe|llvmpipe|GL_RENDERER' work/softpipe-greeter-tail.log >> work/softpipe-status.txt 2>&1 || true
               echo "-- greeter exits during the softpipe boot --" >> work/softpipe-status.txt
               grep -o 'greeter exit: rc=[0-9]*' work/softpipe-greeter-tail.log | sort | uniq -c >> work/softpipe-status.txt 2>&1 || true
-              echo "(no line above means the greeter never exited during this boot)" >> work/softpipe-status.txt
+              echo "(no line above means the greeter never exited in that tail)" >> work/softpipe-status.txt
+              echo "-- every greeter start and exit in the log after this boot --" >> work/softpipe-status.txt
+              grep -o -- '--- greeter start [0-9T:+-]*' work/softpipe-greeter.log >> work/softpipe-status.txt 2>&1 || true
+              grep -o 'greeter exit: rc=[0-9]*' work/softpipe-greeter.log | sort | uniq -c >> work/softpipe-status.txt 2>&1 || true
+              echo "all exits in that log: $(grep -c 'greeter exit: rc=' work/softpipe-greeter.log 2>/dev/null || echo 0)" >> work/softpipe-status.txt
+              # The kernel's segfaults go to the journal, not to the serial
+              # console: run 153 printed "no segfault in the softpipe boot's
+              # serial log" and the same reading was true of the default boot,
+              # which had 79 of them. A check that cannot fail is not a check.
+              echo "-- segfaults the kernel recorded from $boot_since on --" >> work/softpipe-status.txt
+              sudo journalctl --directory=/mnt/softpipe/var/log/journal --no-pager --since "$boot_since" 2>/dev/null \
+                | grep -i -c 'segfault' >> work/softpipe-status.txt 2>&1 || echo 0 >> work/softpipe-status.txt
+              sudo journalctl --directory=/mnt/softpipe/var/log/journal --no-pager --since "$boot_since" 2>/dev/null \
+                | grep -i 'segfault' | sed -n '1,4p' >> work/softpipe-status.txt 2>&1 || true
             else
               echo "the softpipe boot left no greeter log on the disk" >> work/softpipe-status.txt
             fi
@@ -1649,8 +1690,8 @@ jobs:
             echo "could not remount the disk to restore the start script: the override is still on it, and the boots that follow must strip it" >> work/softpipe-status.txt
           fi
           sudo qemu-nbd -d /dev/nbd0 >> work/softpipe-status.txt 2>&1 || true
-          echo "-- the kernel's account of this boot --" >> work/softpipe-status.txt
-          grep -i 'segfault' work/serial-softpipe.log >> work/softpipe-status.txt 2>&1 || echo "no segfault in the softpipe boot's serial log" >> work/softpipe-status.txt
+          echo "-- the serial console, kept for the boot's own text (the kernel's segfaults are not written here) --" >> work/softpipe-status.txt
+          grep -i -c 'segfault' work/serial-softpipe.log >> work/softpipe-status.txt 2>&1 || true
           for ppm in work/softpipe-*.ppm; do
             [ -s "$ppm" ] || continue
             python3 -c 'import sys; from PIL import Image; Image.open(sys.argv[1]).save(sys.argv[1][:-4] + ".png")' "$ppm" >> work/softpipe-status.txt 2>&1 || true
