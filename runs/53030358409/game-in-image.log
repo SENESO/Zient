@@ -1,0 +1,253 @@
+== the medium
+   pop-os_26.04_amd64.iso, 3432611840 bytes
+   sha256 c1e7e2e3f94ff92896eb26e9867a492de8c2de20b618e026130c0996c17b08e2
+== what the medium carries
+   NAME="Zient"
+   zient-wine: not installed
+   zient-wine-runtimes: not installed
+   python3-umu-launcher: not installed
+   kernel vmlinuz.efi, initrd initrd.gz
+   booting the copies: /home/runner/work/Zient/Zient/work-game/vmlinuz (17275272 bytes), /home/runner/work/Zient/Zient/work-game/initrd (79024438 bytes)
+== the game, and its free content
+   chocolate-doom.exe 08c06b45d3d3cc6b28130e3397eee18a01eed2f4ef8896964a79efdc27a8761f
+   freedoom1.wad 7323bcc168c5a45ff10749b339960e98314740a734c30d4b9f3337001f9e703d
+== boot the medium's own kernel with a console, and nothing to log in to
+qemu-system-x86_64 -machine q35 -accel tcg -cpu max -smp 2 -m 4096 -display none -device qemu-xhci,id=xhci -device usb-tablet,bus=xhci.0 -vga std -kernel /home/runner/work/Zient/Zient/work-game/vmlinuz -initrd /home/runner/work/Zient/Zient/work-game/initrd -append "boot=casper console=ttyS0,115200 systemd.unit=multi-user.target systemd.debug_shell=ttyS0" -drive file=/home/runner/work/Zient/Zient/build/pop-os/26.04/amd64/pop-os_26.04_amd64.iso,media=cdrom,if=none,id=cd0 -device ide-cd,drive=cd0,bus=ide.0 -fsdev local,id=zient,path=/home/runner/work/Zient/Zient/work-game/share,security_model=none -device virtio-9p-pci,fsdev=zient,mount_tag=zient -nic user,model=virtio-net-pci -serial unix:/home/runner/work/Zient/Zient/work-game/serial.sock,server=on,wait=off -pidfile /home/runner/work/Zient/Zient/work-game/qemu.pid
+   qemu pid 115533
+== drive the console
+console: connected
+[    1.575050] ACPI: \_SB_.GSIE: Enabled at IRQ 20
+[    1.578994] Serial: 8250/16550 driver, 32 ports, IRQ sharing enabled
+[    1.604538] 00:03: ttyS0 at I/O 0x3f8 (irq = 4, base_baud = 115200) is a 16550A
+[    1.630021] Linux agpgart interface v0.103
+[    1.656240] loop: module loaded
+[    1.659752] ACPI: bus type drm_connector registered
+[    1.663244] tun: Universal TUN/TAP device driver, 1.6
+[    1.673173] PPP generic driver version 2.4.2
+[    1.679886] xhci_hcd 0000:00:03.0: xHCI Host Controller
+[    1.680537] xhci_hcd 0000:00:03.0: new USB bus registered, assigned bus number 1
+[    1.685905] xhci_hcd 0000:00:03.0: hcc params 0x00087001 hci version 0x100 quirks 0x0000000000000010
+[    1.695018] xhci_hcd 0000:00:03.0: xHCI Host Controller
+[    1.695218] xhci_hcd 0000:00:03.0: new USB bus registered, assigned bus number 2
+[    1.695617] xhci_hcd 0000:00:03.0: Host supports USB 3.0 SuperSpeed
+[    1.699923] usb usb1: New USB device found, idVendor=1d6b, idProduct=0002, bcdDevice= 7.00
+[    1.700157] usb usb1: New USB device strings: Mfr=3, Product=2, SerialNumber=1
+[    1.700350] usb usb1: Product: xHCI Host Controller
+[    1.700611] usb usb1: Manufacturer: Linux 7.0.0-14-generic xhci-hcd
+[    1.700776] usb usb1: SerialNumber: 0000:00:03.0
+[    1.704138] hub 1-0:1.0: USB hub found
+[    1.705028] hub 1-0:1.0: 4 ports detected
+[    1.709216] usb usb2: We don't know the algorithms for LPM for this host, disabling LPM.
+[    1.709965] usb usb2: New USB device found, idVendor=1d6b, idProduct=0003, bcdDevice= 7.00
+[    1.710176] usb usb2: New USB device strings: Mfr=3, Product=2, SerialNumber=1
+[    1.710353] usb usb2: Product: xHCI Host Controller
+[    1.710560] usb usb2: Manufacturer: Linux 7.0.0-14-generic xhci-hcd
+[    1.710717] usb usb2: SerialNumber: 0000:00:03.0
+[    1.711668] hub 2-0:1.0: USB hub found
+[    1.711982] hub 2-0:1.0: 4 ports detected
+[    1.714768] i8042: PNP: PS/2 Controller [PNP0303:KBD,PNP0f13:MOU] at 0x60,0x64 irq 1,12
+[    1.718510] serio: i8042 KBD port at 0x60,0x64 irq 1
+[    1.718902] serio: i8042 AUX port at 0x60,0x64 irq 12
+[    1.720849] mousedev: PS/2 mouse device common for all mice
+[    1.723018] rtc_cmos 00:04: RTC can wake from S4
+[    1.730139] rtc_cmos 00:04: registered as rtc0
+[    1.731404] input: AT Translated Set 2 keyboard as /devices/platform/i8042/serio0/input/input1
+[    1.734002] rtc_cmos 00:04: setting system clock to 2026-12-31T21:22:12 UTC (1798752132)
+[    1.735769] rtc_cmos 00:04: alarms up to one day, y3k, 242 bytes nvram, hpet irqs
+[    1.736118] i2c_dev: i2c /dev entries driver
+[    1.736819] device-mapper: core: CONFIG_IMA_DISABLE_HTABLE is disabled. Duplicate IMA measurements will not be recorded in the IMA log.
+[    1.737283] device-mapper: uevent: version 1.0.3
+[    1.738324] device-mapper: ioctl: 4.50.0-ioctl (2025-04-28) initialised: dm-devel@lists.linux.dev
+[    1.739139] amd_pstate: the _CPC object is not present in SBIOS or ACPI disabled
+[    1.740857] drop_monitor: Initializing network drop monitor service
+[    1.742470] NET: Registered PF_INET6 protocol family
+[    1.753109] Segment Routing with IPv6
+[    1.753567] In-situ OAM (IOAM) with IPv6
+[    1.754230] NET: Registered PF_PACKET protocol family
+[    1.755108] Key type dns_resolver registered
+[    1.759210] IPI shorthand broadcast: enabled
+[    1.778244] sched_clock: Marking stable (1751033809, 26338112)->(1789583908, -12211987)
+[    1.782928] registered taskstats version 1
+[    1.788556] Loading compiled-in X.509 certificates
+[    1.809056] Loaded X.509 cert 'Build time autogenerated kernel key: 9f2447cfa7c28d59d120e61c9760dd35ebc0ec03'
+[    1.811480] Loaded X.509 cert 'Canonical Ltd. Live Patch Signing 2025 Kmod: d541cef61dc7e793b7eb7e899970a2eef0b5dc8c'
+[    1.813446] Loaded X.509 cert 'Canonical Ltd. Live Patch Signing: 14df34d1a87cf37625abec039ef2bf521249b969'
+[    1.815211] Loaded X.509 cert 'Canonical Ltd. Kernel Module Signing 2025 Kmod: 4627603d2357a2a3f81006370894c221175893e9'
+[    1.817722] Loaded X.509 cert 'Canonical Ltd. Kernel Module Signing: 88f752e560a1e0737e31163a466ad7b70a850c19'
+[    1.818132] blacklist: Loading compiled-in revocation X.509 certificates
+[    1.819273] Loaded X.509 cert 'Canonical Ltd. Secure Boot Signing: 61482aa2830d0ab2ad5af10b7250da9033ddcef0'
+[    1.819907] Loaded X.509 cert 'Canonical Ltd. Secure Boot Signing (2017): 242ade75ac4a15e50d50c84b0d45ff3eae707a03'
+[    1.820348] Loaded X.509 cert 'Canonical Ltd. Secure Boot Signing (ESM 2018): 365188c1d374d6b07c3c8f240f8ef722433d6a8b'
+[    1.820974] Loaded X.509 cert 'Canonical Ltd. Secure Boot Signing (2019): c0746fd6c5da3ae827864651ad66ae47fe24b3e8'
+[    1.821514] Loaded X.509 cert 'Canonical Ltd. Secure Boot Signing (2021 v1): a8d54bbb3825cfb94fa13c9f8a594a195c107b8d'
+[    1.821868] Loaded X.509 cert 'Canonical Ltd. Secure Boot Signing (2021 v2): 4cf046892d6fd3c9a5b03f98d845f90851dc6a8c'
+[    1.822207] Loaded X.509 cert 'Canonical Ltd. Secure Boot Signing (2021 v3): 100437bb6de6e469b581e61cd66bce3ef4ed53af'
+[    1.822715] Loaded X.509 cert 'Canonical Ltd. Secure Boot Signing (Ubuntu Core 2019): c1d57b8f6b743f23ee41f4f7ee292f06eecadfb9'
+[    1.868486] Demotion targets for Node 0: null
+[    1.870916] Key type .fscrypt registered
+[    1.871054] Key type fscrypt-provisioning registered
+[    1.872622] Key type big_key registered
+[    1.946864] usb 1-1: new high-speed USB device number 2 using xhci_hcd
+[    2.075463] usb 1-1: New USB device found, idVendor=0627, idProduct=0001, bcdDevice= 0.00
+[    2.075781] usb 1-1: New USB device strings: Mfr=1, Product=3, SerialNumber=10
+[    2.075961] usb 1-1: Product: QEMU USB Tablet
+[    2.076075] usb 1-1: Manufacturer: QEMU
+[    2.076176] usb 1-1: SerialNumber: 28754-0000:00:03.0-1
+[    2.487602] tsc: Refined TSC clocksource calibration: 2596.120 MHz
+[    2.488284] clocksource: tsc: mask: 0xffffffffffffffff max_cycles: 0x256bead120a, max_idle_ns: 440795214554 ns
+[    2.488905] clocksource: Switched to clocksource tsc
+[    4.300152] Freeing initrd memory: 77176K
+[    4.790510] Key type encrypted registered
+[    4.790799] AppArmor: AppArmor sha256 policy hashing enabled
+[    4.791203] ima: No TPM chip found, activating TPM-bypass!
+[    4.791544] Loading compiled-in module X.509 certificates
+[    4.793711] Loaded X.509 cert 'Build time autogenerated kernel key: 9f2447cfa7c28d59d120e61c9760dd35ebc0ec03'
+[    4.794033] ima: Allocated hash algorithm: sha256
+[    4.796699] ima: No architecture policies found
+[    4.797588] evm: Initialising EVM extended attributes:
+[    4.797822] evm: security.selinux
+[    4.797982] evm: security.SMACK64
+[    4.798103] evm: security.SMACK64EXEC
+[    4.798235] evm: security.SMACK64TRANSMUTE
+[    4.798502] evm: security.SMACK64MMAP
+[    4.798642] evm: security.apparmor
+[    4.798769] evm: security.ima
+[    4.798882] evm: security.capability
+[    4.799031] evm: HMAC attrs: 0x1
+[    4.802225] PM:   Magic number: 6:420:400
+[    4.804937] RAS: Correctable Errors collector initialized.
+[    4.807904] clk: Disabling unused clocks
+[    4.808204] PM: genpd: Disabling unused power domains
+[    4.866026] Freeing unused decrypted memory: 2028K
+[    4.969459] Freeing unused kernel image (initmem) memory: 5292K
+[    4.969993] Write protecting the kernel read-only data: 43008k
+[    4.972865] Freeing unused kernel image (text/rodata gap) memory: 804K
+[    4.974877] Freeing unused kernel image (rodata/data gap) memory: 1684K
+[    5.112685] x86/mm: Checked W+X mappings: passed, no W+X pages found.
+[    5.113188] Run /init as init process
+P+q6E616D65\[    5.566663] systemd[1]: Inserted module 'autofs4'
+[    5.690849] systemd[1]: Successfully made /usr/ read-only.
+[6n[32766;32766H[6n[!p]104\[0m[?7h[1G[0J[    6.034264] systemd[1]: systemd 259.9-0ubuntu0.1pop0~1795122393~26.04~8b68580 running in system mode (+PAM +AUDIT +SELINUX +APPARMOR +IMA +IPE +SMACK +SECCOMP +GCRYPT -GNUTLS +OPENSSL +ACL +BLKID +CURL +ELFUTILS +FIDO2 +IDN2 -IDN +KMOD +LIBCRYPTSETUP +LIBCRYPTSETUP_PLUGINS +LIBFDISK +PCRE2 +PWQUALITY +P11KIT +QRENCODE +TPM2 +BZIP2 +LZ4 +XZ +ZLIB +ZSTD +BPF_FRAMEWORK +BTF -XKBCOMMON -UTMP +SYSVINIT +LIBARCHIVE)
+[    6.035318] systemd[1]: Detected virtualization qemu.
+[    6.035868] systemd[1]: Detected architecture x86-64.
+[    6.036035] systemd[1]: Running in initrd.
+[0;1;39mBooting initrd of [0m[1mZient 26.04 LTS dracut-110-11ubuntu0.1 (Initramfs)[0m[0;1;39m.[0m
+[    6.044931] systemd[1]: Initializing machine ID from random generator.
+[    6.047293] systemd[1]: No hostname configured, using default hostname.
+[    6.048737] systemd[1]: Hostname set to <localhost>.
+]3008;start=090177ae2e63439889f1a992462361e5;user=root;hostname=localhost;machineid=71bd90d0f3a140948bab36fd3c81e452;bootid=7b07e57cdb444c74a6035d9b01cbfe36;pid=1;pidfdid=1;comm=systemd;type=boot\[    6.603343] systemd[1]: bpf-restrict-fs: BPF LSM hook not enabled in the kernel, BPF LSM not supported.
+[    7.771087] (gene[80]: /usr/lib/systemd/system-generators/dracut-crypt-generator failed with exit status 2.
+[    8.025525] systemd[1]: Queued start job for default target initrd.target.
+[    8.063265] systemd[1]: Reached target slices.target - Slice Units.
+[[0;32m  OK  [0m] Reached target [0;1;39mslices.target[0m - Slice Units.
+[    8.068220] systemd[1]: Reached target swap.target - Swaps.
+[[0;32m  OK  [0m] Reached target [0;1;39mswap.target[0m - Swaps.
+[    8.069510] systemd[1]: Reached target timers.target - Timer Units.
+[[0;32m  OK  [0m] Reached target [0;1;39mtimers.target[0m - Timer Units.
+[    8.074291] systemd[1]: Listening on systemd-journald-dev-log.socket - Journal Socket (/dev/log).
+[[0;32m  OK  [0m] Listening on [0;1;39msystemd-journald-dev-���socket[0m - Journal Socket (/dev/log).
+[    8.077210] systemd[1]: Listening on systemd-journald.socket - Journal Sockets.
+[[0;32m  OK  [0m] Listening on [0;1;39msystemd-journald.socket[0m - Journal Sockets.
+[    8.080103] systemd[1]: Listening on systemd-udevd-control.socket - udev Control Socket.
+[[0;32m  OK  [0m] Listening on [0;1;39msystemd-udevd-control.socket[0m - udev Control Socket.
+[    8.081864] systemd[1]: Listening on systemd-udevd-kernel.socket - udev Kernel Socket.
+[[0;32m  OK  [0m] Listening on [0;1;39msystemd-udevd-kernel.socket[0m - udev Kernel Socket.
+[    8.083126] systemd[1]: Reached target sockets.target - Socket Units.
+[[0;32m  OK  [0m] Reached target [0;1;39msockets.target[0m - Socket Units.
+[    8.085590] systemd[1]: dracut-cmdline-ask.service - dracut ask for additional cmdline parameters skipped, no trigger condition checks were met.
+[    8.109659] systemd[1]: Starting dracut-cmdline.service - dracut cmdline hook...
+         Starting [0;1;39mdracut-cmdline.service[0m - dracut cmdline hook...
+[    8.123129] systemd[1]: Starting kmod-static-nodes.service - Create List of Static Device Nodes...
+         Starting [0;1;39mkmod-static-nodes.service[0m���eate List of Static Device Nodes...
+[    8.173342] systemd[1]: Starting systemd-journald.service - Journal Service...
+         Starting [0;1;39msystemd-journald.service[0m - Journal Service...
+[    8.200207] systemd[1]: Starting systemd-modules-load.service - Load Kernel Modules...
+         Starting [0;1;39msystemd-modules-load.service[0m - Load Kernel Modules...
+[    8.209754] systemd[1]: systemd-pcrphase-initrd.service - TPM PCR Barrier (initrd) skipped, unmet condition check ConditionSecurity=measured-uki
+[    8.499099] systemd[1]: Finished kmod-static-nodes.service - Create List of Static Device Nodes.
+[[0;32m  OK  [0m] Finished [0;1;39mkmod-static-nodes.service[0m…Create List of Static Device Nodes.
+[    8.574298] systemd[1]: Starting systemd-tmpfiles-setup-dev-early.service - Create Static Device Nodes in /dev gracefully...
+         Starting [0;1;39msystemd-tmpfiles-setup-de…[0m Device Nodes in /dev gracefully...
+[    8.860170] io scheduler kyber registered
+[    8.907181] systemd[1]: Finished systemd-modules-load.service - Load Kernel Modules.
+[[0;32m  OK  [0m] Finished [0;1;39msystemd-modules-load.service[0m - Load Kernel Modules.
+[    8.940175] systemd[1]: Starting systemd-sysctl.service - Apply Kernel Variables...
+         Starting [0;1;39msystemd-sysctl.service[0m - Apply Kernel Variables...
+[    9.016529] systemd-journald[137]: Collecting audit messages is disabled.
+[    9.106011] systemd[1]: Finished systemd-tmpfiles-setup-dev-early.service - Create Static Device Nodes in /dev gracefully.
+[[0;32m  OK  [0m] Finished [0;1;39msystemd-tmpfiles-setup-de���[0mic Device Nodes in /dev gracefully.
+[    9.136123] systemd[1]: Starting systemd-tmpfiles-setup-dev.service - Create Static Device Nodes in /dev...
+         Starting [0;1;39msystemd-tmpfiles-setup-de��[0meate Static Device Nodes in /dev...
+[[0;32m  OK  [0m] Finished [0;1;39msystemd-sysctl.service[0m - Apply Kernel Variables.
+[[0;32m  OK  [0m] Started [0;1;39msystemd-journald.service[0m - Journal Service.
+[[0;32m  OK  [0m] Finished [0;1;39msystemd-tmpfiles-setup-de…[0mCreate Static Device Nodes in /dev.
+[[0;32m  OK  [0m] Reached target [0;1;39mlocal-fs-pre.target[0m…Preparation for Local File Systems.
+[[0;32m  OK  [0m] Reached target [0;1;39mlocal-fs.target[0m - Local File Systems.
+         Starting [0;1;39msystemd-tmpfiles-setup.se���[0mate System Files and Directories...
+[[0;32m  OK  [0m] Finished [0;1;39msystemd-tmpfiles-setup.se…[0mreate System Files and Directories.
+[[0;32m  OK  [0m] Finished [0;1;39mdracut-cmdline.service[0m - dracut cmdline hook.
+         Starting [0;1;39mdracut-pre-udev.service[0m - dracut pre-udev hook...
+[[0;32m  OK  [0m] Finished [0;1;39mdracut-pre-udev.service[0m - dracut pre-udev hook.
+         Starting [0;1;39msystemd-udevd.service[0m - R��ager for Device Events and Files...
+[[0;32m  OK  [0m] Started [0;1;39msystemd-udevd.service[0m - Ru…anager for Device Events and Files.
+         Starting [0;1;39mdracut-pre-trigger.service[0m - dracut pre-trigger hook...
+[[0;32m  OK  [0m] Finished [0;1;39mdracut-pre-trigger.service[0m - dracut pre-trigger hook.
+         Starting [0;1;39msystemd-udev-trigger.service[0m - Coldplug All udev Devices...
+[[0;32m  OK  [0m] Finished [0;1;39msystemd-udev-trigger.service[0m - Coldplug All udev Devices.
+         Starting [0;1;39mdracut-initqueue.service[0m - dracut initqueue hook...
+[[0;32m  OK  [0m] Started [0;1;39msystemd-ask-password-conso���[0mequests to Console Directory Watch.
+[[0;32m  OK  [0m] Reached target [0;1;39mcryptsetup.target[0m - Local Encrypted Volumes.
+[[0;32m  OK  [0m] Reached target [0;1;39mpaths.target[0m - Path Units.
+[[0;32m  OK  [0m] Reached target [0;1;39msysinit.target[0m - System Initialization.
+[[0;32m  OK  [0m] Reached target [0;1;39mbasic.target[0m - Basic System.
+[[0;32m  OK  [0m] Reached target [0;1;39minitrd-root-device.target[0m - Initrd Root Device.
+[[0;32m  OK  [0m] Finished [0;1;39mdracut-initqueue.service[0m - dracut initqueue hook.
+[[0;32m  OK  [0m] Created slice [0;1;39msystem-modprobe.slice[0m - Slice /system/modprobe.
+[[0;32m  OK  [0m] Reached target [0;1;39mremote-fs-pre.targe…[0mreparation for Remote File Systems.
+[[0;32m  OK  [0m] Reached target [0;1;39mremote-cryptsetup.target[0m - Remote Encrypted Volumes.
+[[0;32m  OK  [0m] Reached target [0;1;39mremote-fs.target[0m - Remote File Systems.
+         Starting [0;1;39mdracut-pre-mount.service[0m - dracut pre-mount hook...
+         Mounting [0;1;39msys-kernel-config.mount[0m - Kernel Configuration File System...
+[[0;32m  OK  [0m] Mounted [0;1;39msys-kernel-config.mount[0m - Kernel Configuration File System.
+[[0;32m  OK  [0m] Finished [0;1;39mdracut-pre-mount.service[0m - dracut pre-mount hook.
+[[0;32m  OK  [0m] Reached target [0;1;39minitrd-root-fs.target[0m - Initrd Root File System.
+         Starting [0;1;39minitrd-parse-etc.service[0m ���ints Configured in the Real Root...
+[[0;32m  OK  [0m] Finished [0;1;39minitrd-parse-etc.service[0m ���points Configured in the Real Root.
+[[0;32m  OK  [0m] Reached target [0;1;39minitrd-fs.target[0m - Initrd File Systems.
+[[0;32m  OK  [0m] Reached target [0;1;39minitrd.target[0m - Initrd Default Target.
+         Starting [0;1;39mdracut-mount.service[0m - dracut mount hook...
+[[0m[0;31m*     [0m] Job dracut-mount.service/start running (9s / no limit)
+M[K[[0;1;31m*[0m[0;31m*    [0m] Job dracut-mount.service/start running (9s / no limit)
+M[K[[0;31m*[0;1;31m*[0m[0;31m*   [0m] Job dracut-mount.service/start running (10s / no limit)
+M[K[ [0;31m*[0;1;31m*[0m[0;31m*  [0m] Job dracut-mount.service/start running (10s / no limit)
+M[K[  [0;31m*[0;1;31m*[0m[0;31m* [0m] Job dracut-mount.service/start running (11s / no limit)
+M[K[   [0;31m*[0;1;31m*[0m[0;31m*[0m] Job dracut-mount.service/start running (11s / no limit)
+M[K[    [0;31m*[0;1;31m*[0m] Job dracut-mount.service/start running (12s / no limit)
+M[K[     [0;31m*[0m] Job dracut-mount.service/start running (12s / no limit)
+M[K[    [0;31m*[0;1;31m*[0m] Job dracut-mount.service/start running (13s / no limit)
+M[K[   [0;31m*[0;1;31m*[0m[0;31m*[0m] Job dracut-mount.service/start running (13s / no limit)
+M[K[  [0;31m*[0;1;31m*[0m[0;31m* [0m] Job dracut-mount.service/start running (14s / no limit)
+M[K[ [0;31m*[0;1;31m*[0m[0;31m*  [0m] Job dracut-mount.service/start running (14s / no limit)
+M[K[[0;31m*[0;1;31m*[0m[0;31m*   [0m] Job dracut-mount.service/start running (15s / no limit)
+M[K[[0;1;31m*[0m[0;31m*    [0m] Job dracut-mount.service/start running (15s / no limit)
+M[K[[0m[0;31m*     [0m] Job dracut-mount.service/start running (16s / no limit)
+[   24.384500] dracut-mount[353]: Warning: Can't mount root filesystem
+M[K[[0;1;31m*[0m[0;31m*    [0m] Job dracut-mount.service/start running (16s / no limit)
+M[K         Starting [0;1;39mdracut-emergency.service[0m - Dracut Emergency Shell...
+[K
+Generating "/run/initramfs/rdsosreport.txt"
+
+
+Entering emergency mode. Exit the shell to continue.
+Type "journalctl" to view system logs.
+You might want to save "/run/initramfs/rdsosreport.txt" to a USB stick or /boot
+after mounting them and attach it to a bug report.
+
+
+Press Enter for system maintenance
+(or press Control-D to continue): console: console: waited 1800s for (?m)^(?:.*\blogin: ?$|.*[#$] ?$); the guest never reached a prompt
+== what came back
+   frame1.png: absent
+   frame2.png: absent
+== verdict
+umu-game-proof: the guest script exited 2; the reason is in serial.log and game.log above

@@ -1,0 +1,3 @@
+## the account this disk carries for the login screen
+zient:x:1000:1000:Zient Person:/home/zient:/bin/bash
+shadow field: set
