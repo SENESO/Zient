@@ -1,0 +1,16 @@
+== the medium
+   pop-os_26.04_amd64.iso, 3368927232 bytes
+   sha256 1b0d7ba19c53d8a6a4d2484256021616561c84180434afc07521974d480360a4
+== what the medium carries
+   NAME="Zient"
+   zient-wine: not installed
+   zient-wine-runtimes: not installed
+   python3-umu-launcher: not installed
+   kernel vmlinuz.efi, initrd initrd.gz
+== the game, and its free content
+   chocolate-doom.exe 08c06b45d3d3cc6b28130e3397eee18a01eed2f4ef8896964a79efdc27a8761f
+   freedoom1.wad 7323bcc168c5a45ff10749b339960e98314740a734c30d4b9f3337001f9e703d
+== boot the medium's own kernel with a console, and nothing to log in to
+qemu-system-x86_64 -machine q35 -accel tcg -cpu max -smp 2 -m 4096 -display none -device qemu-xhci,id=xhci -device usb-tablet,bus=xhci.0 -vga std -kernel /home/runner/work/Zient/Zient/work-game/iso/casper/vmlinuz.efi -initrd /home/runner/work/Zient/Zient/work-game/iso/casper/initrd.gz -append "boot=casper console=ttyS0,115200 systemd.unit=multi-user.target systemd.debug_shell=ttyS0" -drive file=/home/runner/work/Zient/Zient/build/pop-os/26.04/amd64/pop-os_26.04_amd64.iso,media=cdrom,if=none,id=cd0 -device ide-cd,drive=cd0,bus=ide.0 -fsdev local,id=zient,path=/home/runner/work/Zient/Zient/work-game/share,security_model=none -device virtio-9p-pci,fsdev=zient,mount_tag=zient -nic user,model=virtio-net-pci -serial unix:/home/runner/work/Zient/Zient/work-game/serial.sock,server=on,wait=off -pidfile /home/runner/work/Zient/Zient/work-game/qemu.pid
+qemu: could not open kernel file '/home/runner/work/Zient/Zient/work-game/iso/casper/vmlinuz.efi': No such file or directory
+umu-game-proof: qemu exited before the guest started
