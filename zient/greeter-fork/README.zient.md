@@ -71,3 +71,14 @@ Everything else in `menu()` - the dropdowns, the dialogs for restart and
 shutdown, the popover, the id containers, the keyboard and session pickers - is
 upstream's, and every message it sends is upstream's. The login path is not
 touched: `greeter::main()` still authenticates through greetd exactly as before.
+
+## A robustness fact we are not fixing
+
+`src/lib.rs` unwraps `XDG_RUNTIME_DIR`, so a greeter started with no runtime
+directory panics - `called Result::unwrap() on an Err value: RuntimeDirNotSet`,
+exit status 101 - instead of reporting an error. This is off the product path:
+greetd starts the greeter through a PAM session and every start it makes carries
+`XDG_RUNTIME_DIR=/run/user/<greeter uid>`. Run 154's rc=101 came from our own
+watcher running greetd's command by hand with no environment, not from greetd.
+Left as upstream has it, deliberately: the shipped system cannot reach the case,
+and changing the fork for it would be a change to the login path for nothing.
