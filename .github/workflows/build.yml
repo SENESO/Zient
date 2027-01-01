@@ -2213,7 +2213,7 @@ jobs:
           set -uo pipefail
           mkdir -p work
           sudo apt-get update -qq || true
-          sudo apt-get install -y -qq qemu-system-x86 ovmf qemu-utils nbd-client \
+          sudo apt-get install -y -qq qemu-system-x86 ovmf qemu-utils nbd-client sbsigntool \
             || echo "some tool did not install; the lines below will say which"
           sudo sh zient/ci/facts-boot.sh work
           echo "-- what was put on the copy --"

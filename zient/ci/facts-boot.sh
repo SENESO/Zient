@@ -102,11 +102,21 @@ if [ -n "$esp" ]; then
       echo "-- ${f#/mnt/esp}"
       file -b "$f" 2>/dev/null | sed 's/^/   /'
       sha256sum "$f" 2>/dev/null | sed 's/^/   /'
-      strings "$f" 2>/dev/null | grep -m4 -iE 'canonical|microsoft|shim|grub' | sed 's/^/   /' \
+      # sbverify reads the signature table out of the PE file and names the
+      # signers. That is the fact; the strings below it are a second witness.
+      if command -v sbverify > /dev/null 2>&1; then
+        sbverify --list "$f" 2>&1 | head -12 | sed 's/^/   /'
+      else
+        echo "   sbverify is not on this runner, so the signature table was not read"
+      fi
+      strings "$f" 2>/dev/null | grep -m4 -iE 'canonical|microsoft|shim|grub|systemd-boot' | sed 's/^/   /' \
         || echo "   no vendor or product string in its first bytes"
     done
-    echo "## the boot entries the firmware would have found, from the disk's own loader config"
+    echo "## what the firmware would have looked for"
     ls -1 /mnt/esp/EFI 2>/dev/null | sed 's/^/   EFI\//'
+    echo "## the removable-media fallback path, which is what a firmware with no"
+    echo "## NVRAM entry of its own boots: EFI/BOOT/BOOTX64.EFI"
+    ls -l /mnt/esp/EFI/BOOT 2>&1 | sed 's/^/   /'
   } >> "$work/esp-facts.txt" 2>&1
   umount /mnt/esp || true
 else

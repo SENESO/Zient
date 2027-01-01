@@ -121,5 +121,14 @@ if [ "$start_line" = yes ]; then
 fi
 echo "zient: with Secure Boot on, the machine did not reach the greeter." >> "$out"
 echo "zient: the last twenty lines it printed are below, and the frames are in the record." >> "$out"
+# What a boot that never loaded a bootloader can and cannot answer. "No MOK screen
+# appeared" is true here and means nothing: nothing was loaded to ask. Run 176 is
+# exactly this case - the firmware refused the disk's image and fell through to
+# PXE - and a later reader must not take it as an answer about MOK either way.
+if grep -qi 'Access Denied' "$out" 2>/dev/null; then
+    echo "zient: the firmware found an image and refused it - its own words are 'Access Denied' above - so nothing was loaded, no shim ran, and this run answers nothing about MOK or enrolment either way." >> "$out"
+else
+    echo "zient: no bootloader image was loaded at all, so this run answers nothing about MOK or enrolment either way." >> "$out"
+fi
 tail -20 "$work/serial-sb.log" >> "$out" 2>&1 || true
 exit 1
