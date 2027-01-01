@@ -42,7 +42,10 @@ echo "firmware $code" >> "$out"
 echo "firmware variables $vars (Microsoft's keys enrolled)" >> "$out"
 cp "$vars" "$work/SB_VARS.fd"
 
-boot_cmd="qemu-system-x86_64 -machine q35,secure-boot=on -accel tcg -cpu max -smp 2 -m 4096 \
+# Secure Boot comes from the firmware below, not from a machine property: qemu
+# 8.2 has no pc-q35 secure-boot property and refuses the machine outright, which
+# is what run 172 hit. The secboot OVMF image is the whole switch.
+boot_cmd="qemu-system-x86_64 -machine q35 -accel tcg -cpu max -smp 2 -m 4096 \
   -display none -device qemu-xhci,id=xhci -device usb-tablet,bus=xhci.0 \
   -vga none -device virtio-gpu-pci \
   -drive if=pflash,format=raw,readonly=on,file=$code \

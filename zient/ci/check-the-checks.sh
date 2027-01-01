@@ -202,6 +202,18 @@ else
   ok "no Secure Boot firmware fails instead of passing"
 fi
 expect "the no-firmware answer says it is not a pass" "$(cat "$work/sb-nofirm/sb-status.txt" 2>/dev/null)" 'not a pass' present
+# qemu 8.2 has no pc-q35 secure-boot property: run 172's Secure Boot boot died with
+# "Property 'pc-q35-8.2-machine.secure-boot' not found" before the machine started.
+if grep -q 'secure-boot=' "$here/boot-secure.sh" 2>/dev/null; then
+  no "the Secure Boot switch is the firmware, not a machine property"
+else
+  ok "the Secure Boot switch is the firmware, not a machine property"
+fi
+if grep -q 'OVMF_CODE_4M.secboot.fd' "$here/boot-secure.sh" 2>/dev/null; then
+  ok "the Secure Boot boot names the secboot firmware"
+else
+  no "the Secure Boot boot names the secboot firmware"
+fi
 
 # --- the console prompt: run 168 had a root shell on the console for twenty-nine
 # --- of its thirty minutes and never saw it, because the pattern wanted the "#"
