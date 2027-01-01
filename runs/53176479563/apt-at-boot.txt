@@ -1,0 +1,195 @@
+## image: /mnt/zroot
+## what this image says it is
+NAME="Zient"
+VERSION="26.04 LTS"
+ID=zient
+## the apt-side packages this image has installed
+   apt
+   cron
+   packagekit
+   ubuntu-pro-client
+
+## units that run apt, by their own lines or by the program they start
+-- etc/systemd/system/zient-facts.service
+   starts /usr/local/bin/zient-facts.sh, which calls apt:
+      51:dpkg -l libpam-systemd 2>/dev/null | tail -2 > "$O" 2>&1
+-- etc/systemd/system/zient-watch.service
+   starts /usr/local/bin/zient-watch.sh, which calls apt:
+      135:        "$(dpkg -l seatd 2>&1 | tail -n 2 | tr '\n' '|'; ls -l /usr/lib/systemd/system/seatd.service /lib/systemd/system/seatd.service 2>&1 | tr '\n' '|')" >> "$port"
+-- lib/systemd/system/apt-daily-upgrade.service
+   its own lines:
+      2:Description=Daily apt upgrade and clean activities
+   starts /usr/lib/apt/apt.systemd.daily, which calls apt:
+      12:# define custom schedules for the apt update/upgrade jobs.
+      54:#  - Do "apt-get update" automatically every n-days (0=disable)
+      57:#  - Do "apt-get upgrade --download-only" every n-days (0=disable)
+-- lib/systemd/system/apt-daily-upgrade.timer
+   its own lines:
+      2:Description=Daily apt upgrade and clean activities
+-- lib/systemd/system/apt-daily.service
+   starts /usr/lib/apt/apt.systemd.daily, which calls apt:
+      12:# define custom schedules for the apt update/upgrade jobs.
+      54:#  - Do "apt-get update" automatically every n-days (0=disable)
+      57:#  - Do "apt-get upgrade --download-only" every n-days (0=disable)
+-- lib/systemd/system/apt-news.service
+   its own lines:
+      2:# timely information related to apt updates available to your system.
+      3:# This service runs in the background during an `apt update` to download the
+      4:# latest news and set it to appear in the output of the next `apt upgrade`.
+-- lib/systemd/system/dpkg-db-backup.service
+   starts /usr/libexec/dpkg/dpkg-db-backup, which calls apt:
+      47:# Backup the N last versions of dpkg databases containing user data.
+      73:  # The alternatives database is independent from the dpkg database.
+-- lib/systemd/system/pop-upgrade-init.service
+   starts /usr/lib/pop-upgrade/upgrade.sh, which calls apt:
+      51:    dpkg --configure -a --force-overwrite | while read -r line; do
+      56:    dpkg --configure -a
+      61:    env LANG=C apt-get -o Dpkg::Options::="--force-overwrite" \
+-- usr/lib/systemd/system/apt-daily-upgrade.service
+   its own lines:
+      2:Description=Daily apt upgrade and clean activities
+   starts /usr/lib/apt/apt.systemd.daily, which calls apt:
+      12:# define custom schedules for the apt update/upgrade jobs.
+      54:#  - Do "apt-get update" automatically every n-days (0=disable)
+      57:#  - Do "apt-get upgrade --download-only" every n-days (0=disable)
+-- usr/lib/systemd/system/apt-daily-upgrade.timer
+   its own lines:
+      2:Description=Daily apt upgrade and clean activities
+-- usr/lib/systemd/system/apt-daily.service
+   starts /usr/lib/apt/apt.systemd.daily, which calls apt:
+      12:# define custom schedules for the apt update/upgrade jobs.
+      54:#  - Do "apt-get update" automatically every n-days (0=disable)
+      57:#  - Do "apt-get upgrade --download-only" every n-days (0=disable)
+-- usr/lib/systemd/system/apt-news.service
+   its own lines:
+      2:# timely information related to apt updates available to your system.
+      3:# This service runs in the background during an `apt update` to download the
+      4:# latest news and set it to appear in the output of the next `apt upgrade`.
+-- usr/lib/systemd/system/dpkg-db-backup.service
+   starts /usr/libexec/dpkg/dpkg-db-backup, which calls apt:
+      47:# Backup the N last versions of dpkg databases containing user data.
+      73:  # The alternatives database is independent from the dpkg database.
+-- usr/lib/systemd/system/pop-upgrade-init.service
+   starts /usr/lib/pop-upgrade/upgrade.sh, which calls apt:
+      51:    dpkg --configure -a --force-overwrite | while read -r line; do
+      56:    dpkg --configure -a
+      61:    env LANG=C apt-get -o Dpkg::Options::="--force-overwrite" \
+
+## the package that owns each of those units, and whether the image enables it
+   zient-facts.service <- no package lists it, enabled at: /etc/systemd/system/multi-user.target.wants/zient-facts.service /etc/systemd/system/zient-facts.service 
+   zient-watch.service <- no package lists it, enabled at: /etc/systemd/system/basic.target.wants/zient-watch.service /etc/systemd/system/zient-watch.service 
+   apt-daily-upgrade.service <- no package lists it, enabled at: nothing
+   apt-daily-upgrade.timer <- no package lists it, enabled at: /etc/systemd/system/timers.target.wants/apt-daily-upgrade.timer 
+   apt-daily.service <- no package lists it, enabled at: nothing
+   apt-news.service <- ubuntu-pro-client, enabled at: nothing
+   dpkg-db-backup.service <- no package lists it, enabled at: nothing
+   pop-upgrade-init.service <- no package lists it, enabled at: nothing
+   apt-daily-upgrade.service <- apt, enabled at: nothing
+   apt-daily-upgrade.timer <- apt, enabled at: /etc/systemd/system/timers.target.wants/apt-daily-upgrade.timer 
+   apt-daily.service <- apt, enabled at: nothing
+   apt-news.service <- no package lists it, enabled at: nothing
+   dpkg-db-backup.service <- dpkg, enabled at: nothing
+   pop-upgrade-init.service <- pop-upgrade, enabled at: nothing
+
+## timers with an OnBootSec, an OnStartupSec or an OnUnitActiveSec
+-- etc/systemd/system/zient-probe-late.timer
+   4:OnBootSec=5min
+   6:Unit=zient-probe-late.service
+-- lib/systemd/system/apport-autoreport.timer
+   6:OnStartupSec=1h
+   7:OnUnitActiveSec=3h
+-- lib/systemd/system/apt-daily-upgrade.timer
+   6:OnCalendar=*-*-* 6:00
+-- lib/systemd/system/apt-daily.timer
+   5:OnCalendar=*-*-* 6,18:00
+-- lib/systemd/system/dpkg-db-backup.timer
+   6:OnCalendar=daily
+-- lib/systemd/system/e2scrub_all.timer
+   6:OnCalendar=Sun *-*-* 03:10:00
+-- lib/systemd/system/fstrim.timer
+   8:OnCalendar=weekly
+-- lib/systemd/system/fwupd-refresh.timer
+   6:OnCalendar=*-*-* *:00:00
+-- lib/systemd/system/logrotate.timer
+   6:OnCalendar=daily
+-- lib/systemd/system/man-db.timer
+   6:OnCalendar=daily
+-- lib/systemd/system/mdcheck_continue.timer
+   12:OnCalendar=daily
+-- lib/systemd/system/mdcheck_start.timer
+   12:OnCalendar=Sun *-*-1..7 0:45:00
+-- lib/systemd/system/mdmonitor-oneshot.timer
+   12:OnCalendar=daily
+-- lib/systemd/system/motd-news.timer
+   5:OnCalendar=00,12:00:00
+   8:OnStartupSec=1min
+-- lib/systemd/system/systemd-sysupdate-reboot.timer
+   16:OnCalendar=4:10
+-- lib/systemd/system/systemd-sysupdate.timer
+   23:OnBootSec=15min
+   24:OnUnitActiveSec=2h
+   25:OnCalendar=Sat
+-- lib/systemd/system/systemd-tmpfiles-clean.timer
+   16:OnBootSec=15min
+   17:OnUnitActiveSec=1d
+-- lib/systemd/system/ua-timer.timer
+   9:OnUnitActiveSec=6h
+   11:OnStartupSec=1min
+-- lib/systemd/system/xfs_scrub_all.timer
+   18:OnCalendar=Sun *-*-* 03:10:00
+-- usr/lib/systemd/system/apport-autoreport.timer
+   6:OnStartupSec=1h
+   7:OnUnitActiveSec=3h
+-- usr/lib/systemd/system/apt-daily-upgrade.timer
+   6:OnCalendar=*-*-* 6:00
+-- usr/lib/systemd/system/apt-daily.timer
+   5:OnCalendar=*-*-* 6,18:00
+-- usr/lib/systemd/system/dpkg-db-backup.timer
+   6:OnCalendar=daily
+-- usr/lib/systemd/system/e2scrub_all.timer
+   6:OnCalendar=Sun *-*-* 03:10:00
+-- usr/lib/systemd/system/fstrim.timer
+   8:OnCalendar=weekly
+-- usr/lib/systemd/system/fwupd-refresh.timer
+   6:OnCalendar=*-*-* *:00:00
+-- usr/lib/systemd/system/logrotate.timer
+   6:OnCalendar=daily
+-- usr/lib/systemd/system/man-db.timer
+   6:OnCalendar=daily
+-- usr/lib/systemd/system/mdcheck_continue.timer
+   12:OnCalendar=daily
+-- usr/lib/systemd/system/mdcheck_start.timer
+   12:OnCalendar=Sun *-*-1..7 0:45:00
+-- usr/lib/systemd/system/mdmonitor-oneshot.timer
+   12:OnCalendar=daily
+-- usr/lib/systemd/system/motd-news.timer
+   5:OnCalendar=00,12:00:00
+   8:OnStartupSec=1min
+-- usr/lib/systemd/system/systemd-sysupdate-reboot.timer
+   16:OnCalendar=4:10
+-- usr/lib/systemd/system/systemd-sysupdate.timer
+   23:OnBootSec=15min
+   24:OnUnitActiveSec=2h
+   25:OnCalendar=Sat
+-- usr/lib/systemd/system/systemd-tmpfiles-clean.timer
+   16:OnBootSec=15min
+   17:OnUnitActiveSec=1d
+-- usr/lib/systemd/system/ua-timer.timer
+   9:OnUnitActiveSec=6h
+   11:OnStartupSec=1min
+-- usr/lib/systemd/system/xfs_scrub_all.timer
+   18:OnCalendar=Sun *-*-* 03:10:00
+
+## apt's own hooks
+   /etc/apt/apt.conf.d/20dbus:2:APT::Update::Post-Invoke-Success { "[ ! -f /var/run/dbus/system_bus_socket ] || /usr/bin/dbus-send --system --dest=org.debian.apt --type=signal /org/debian/apt org.debian.apt.CacheChanged || true"; };
+   /etc/apt/apt.conf.d/20packagekit:5:DPkg::Post-Invoke {
+   /etc/apt/apt.conf.d/20packagekit:10:APT::Update::Post-Invoke-Success {
+   /etc/apt/apt.conf.d/50appstream:75:APT::Update::Post-Invoke-Success {
+   /etc/apt/apt.conf.d/50command-not-found:14:APT::Update::Post-Invoke-Success {
+   /etc/apt/apt.conf.d/70debconf:3:DPkg::Pre-Install-Pkgs {"/usr/sbin/dpkg-preconfigure --apt || true";};
+
+## cron entries that run apt
+   /etc/cron.daily/apt-compat
+
+## zient's own units, so the mask list can be read against what is there
+## done
