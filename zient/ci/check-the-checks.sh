@@ -237,23 +237,103 @@ expect "a prompt with status text after it is still a prompt" "$prompt_check" 'P
 expect "a status line with no prompt in it is not one" "$prompt_check" 'NOISE-QUIET' present
 expect "a getty's login prompt is still a prompt" "$prompt_check" 'LOGIN-FOUND' present
 
-# --- the two budgets have to be chosen together: run 174 used a 2700s run budget
-# --- against guest bounds summing to 2700s, so the console always gave up first
+# --- the two budgets have to be chosen together, out of the numbers the guest
+# --- script itself uses. Run 174 used a 2700s run budget against guest bounds
+# --- summing to 2700s and run 176 used 2700s against 3000s, so the console
+# --- always gave up first and the record then blamed the guest for it.
 printf 'game proof budgets\n'
+guest_bounds_of() { # guest_bounds_of <game-in-guest.sh>
+  g=$1
+  upd=$(sed -n 's/^apt_update_budget=\([0-9]*\).*/\1/p' "$g" | sed -n '1p')
+  att=$(sed -n 's/^apt_update_attempts=\([0-9]*\).*/\1/p' "$g" | sed -n '1p')
+  lw=$(sed -n 's/^apt_lock_wait=\([0-9]*\).*/\1/p' "$g" | sed -n '1p')
+  ins=$(sed -n 's/^apt_install_budget=\([0-9]*\).*/\1/p' "$g" | sed -n '1p')
+  fr=$(sed -n 's/^frame_budget=\$(( \([0-9]*\) \* \([0-9]*\) )).*/\1 \2/p' "$g" | sed -n '1p')
+  fr_a=${fr%% *}
+  fr_b=${fr##* }
+  echo $(( ${att:-0} * (${upd:-0} + ${lw:-0}) + ${ins:-0} + ${fr_a:-0} * ${fr_b:-0} ))
+}
 run_to=$(sed -n 's/^run_timeout=\([0-9]*\).*/\1/p' "$here/../vm/game-proof.sh" | sed -n '1p')
-lock=$(grep -o 'Lock::Timeout=[0-9]*' "$here/../vm/game-in-guest.sh" | sed -n '1p' | cut -d= -f2)
-bounds=$(grep -o 'timeout -k 30 [0-9]* apt-get' "$here/../vm/game-in-guest.sh" | awk '{s += $4} END {print s}')
-sum=$(( ${lock:-0} + ${bounds:-0} ))
-if [ -n "$run_to" ] && [ "$run_to" -gt "$sum" ]; then
-  ok "the run budget ($run_to) covers the guest's own bounds ($sum)"
+bounds=$(guest_bounds_of "$here/../vm/game-in-guest.sh")
+if [ -n "$run_to" ] && [ "$bounds" -gt 0 ] && [ "$run_to" -gt "$bounds" ]; then
+  ok "the run budget ($run_to) covers the guest's own bounds ($bounds)"
 else
-  no "the run budget (${run_to:-unset}) covers the guest's own bounds ($sum)"
+  no "the run budget (${run_to:-unset}) covers the guest's own bounds ($bounds)"
+fi
+# The check has to be able to fail: one more update attempt per lock wait puts the
+# guest's own bounds past the console's budget, and that copy has to be refused.
+sed 's/^apt_update_attempts=[0-9]*/apt_update_attempts=9/' "$here/../vm/game-in-guest.sh" > "$work/game-over-budget.sh"
+over=$(guest_bounds_of "$work/game-over-budget.sh")
+if [ "$run_to" -le "$over" ]; then
+  ok "a guest budget above the run budget is refused ($over > $run_to)"
+else
+  no "a guest budget above the run budget is refused ($over <= $run_to)"
 fi
 if grep -q 'exit code is unknown' "$here/../vm/game-proof.sh" 2>/dev/null; then
   ok "a console timeout is not reported as a guest exit code"
 else
   no "a console timeout is not reported as a guest exit code"
 fi
+
+# --- a long step that says nothing and a long step that has hung produce the
+# --- same record: run 176's guest printed nothing for the forty minutes between
+# --- its apt-update note and the console's timeout, and nothing could tell
+# --- working from stuck. Every long step runs under a heartbeat now, and the
+# --- heartbeat is run here both ways: it must speak while a step is working and
+# --- stay quiet when the step is over, so silence is not mistaken for progress.
+printf 'the guest says it is still working\n'
+if grep -q 'still in \$name' "$here/../vm/game-in-guest.sh" \
+   && [ "$(grep -cE '^ *(if )?run_with_heartbeat "' "$here/../vm/game-in-guest.sh")" -ge 2 ]; then
+  ok "the apt update and the apt install both run under the heartbeat"
+else
+  no "the apt update and the apt install both run under the heartbeat"
+fi
+hb=$(sed -n '/^run_with_heartbeat() {/,/^}/p' "$here/../vm/game-in-guest.sh" | sed 's/sleep 60/sleep 1/')
+hb_working=$(
+  share=$work
+  : > "$share/game.log"
+  exec 8>&1
+  eval "$hb"
+  run_with_heartbeat 'a slow step' sleep 3 2>&1
+  cat "$share/game.log"
+)
+expect "the heartbeat speaks while a step is working" "$hb_working" 'still in a slow step' present
+expect "the heartbeat says what the step returned" "$hb_working" 'returned 0 after' present
+hb_quick=$(
+  share=$work
+  : > "$share/game.log"
+  exec 8>&1
+  eval "$hb"
+  run_with_heartbeat 'a quick step' true 2>&1
+  cat "$share/game.log"
+)
+expect "a step that finishes at once prints no heartbeat" "$hb_quick" 'still in' absent
+
+# --- the apt-get at boot has to be named out of the image, not guessed: run 174
+# --- met pid 1440 and run 176 met pid 1666, and masking apt-daily, apt-daily-
+# --- upgrade, unattended-upgrades and packagekit did not stop it. The reader is
+# --- driven here on a throwaway root that has one unit naming apt, one that does
+# --- not, one program behind a unit that calls apt, and one apt hook.
+printf 'the image is read for what starts apt by itself\n'
+fake="$work/apt-root"
+mkdir -p "$fake/etc/systemd/system" "$fake/usr/lib/systemd/system" "$fake/usr/lib/boot-apt" \
+        "$fake/etc/apt/apt.conf.d" "$fake/var/lib/dpkg/info" "$fake/etc/cron.d"
+printf 'NAME="Zient"\nID=zient\n' > "$fake/etc/os-release"
+printf 'Package: boot-apt\nStatus: install ok installed\n\n' > "$fake/var/lib/dpkg/status"
+printf '[Service]\nExecStart=/usr/lib/boot-apt/refresh\n' > "$fake/usr/lib/systemd/system/boot-apt.service"
+printf '[Service]\nExecStart=/bin/true\n' > "$fake/usr/lib/systemd/system/quiet.service"
+printf '#!/bin/sh\napt-get update\n' > "$fake/usr/lib/boot-apt/refresh"
+printf '/usr/lib/systemd/system/boot-apt.service\n' > "$fake/var/lib/dpkg/info/boot-apt.list"
+printf 'DPkg::Post-Invoke { "/usr/bin/true"; };\n' > "$fake/etc/apt/apt.conf.d/99hook"
+got=$(sh "$here/apt-at-boot.sh" "$fake" 2>&1)
+expect "a unit whose program calls apt is named" "$got" 'boot-apt.service' present
+expect "the line in its program that calls apt is printed" "$got" 'apt-get update' present
+expect "the package that owns that unit is named" "$got" 'boot-apt.service <- boot-apt' present
+expect "a unit that does not call apt is not named" "$got" 'quiet.service' absent
+expect "an apt hook in the image is printed" "$got" '99hook' present
+expect "a program the image does not carry is said to be missing, not assumed" "$got" 'is not in this image' absent
+missing=$(sh "$here/apt-at-boot.sh" "$work/no-such-root" 2>&1)
+expect "a root that is not there is refused, not read" "$missing" 'is not a directory' present
 
 # --- every rule that hands chroot.sh to a chroot must stage the provider beside
 # --- it. Runs 160, 161 and 162 each died one rule further along: the first fix

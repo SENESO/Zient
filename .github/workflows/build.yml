@@ -1129,6 +1129,36 @@ jobs:
           sudo umount /mnt/ziso || true
           head -60 greeter-facts.txt
 
+      - name: what in this image runs apt by itself
+        if: always()
+        run: |
+          # A pipeline that ends in head, tail or grep -q can kill the step: the
+          # shell here runs with -e and pipefail, so when the last program exits
+          # early the first one is killed by SIGPIPE and the pipeline returns 141.
+          # This step reads and reports; it does not gate anything on a pipeline's
+          # status, so pipefail is turned off for it rather than left to bite.
+          set +o pipefail
+          set -eu
+          # Runs 174 and 176 both lost the apt lock to an apt-get already running
+          # inside the image at boot (pid 1440, then pid 1666), and the game proof
+          # masks apt-daily, apt-daily-upgrade, unattended-upgrades and packagekit
+          # on its own command line, so the answer is not one of the names we
+          # assumed. zient/ci/apt-at-boot.sh reads the image's own unit files, the
+          # programs behind them, the apt hooks and the cron entries, and prints
+          # the lines it found. The image is the same squashfs the game proof
+          # boots, so this reads the thing that took the lock.
+          iso=$(find build -name '*.iso' -type f -print -quit 2>/dev/null || true)
+          if [ -z "$iso" ]; then echo "no ISO, nothing to read" > apt-at-boot.txt; exit 0; fi
+          sudo mkdir -p /mnt/ziso /mnt/zroot
+          sudo mount -o loop,ro "$iso" /mnt/ziso || { echo "could not mount the ISO" > apt-at-boot.txt; exit 0; }
+          squash=$(ls /mnt/ziso/casper/filesystem.squashfs 2>/dev/null || true)
+          if [ -z "$squash" ]; then echo "no squashfs on the medium" > apt-at-boot.txt; sudo umount /mnt/ziso; exit 0; fi
+          sudo mount -o loop,ro "$squash" /mnt/zroot || { echo "could not mount the squashfs" > apt-at-boot.txt; sudo umount /mnt/ziso; exit 0; }
+          sudo sh zient/ci/apt-at-boot.sh /mnt/zroot > apt-at-boot.txt 2>&1 || true
+          sudo umount /mnt/zroot || true
+          sudo umount /mnt/ziso || true
+          head -50 apt-at-boot.txt
+
       - name: the version a person sees, and the repositories still resolve
         if: always()
         run: |
@@ -1348,6 +1378,7 @@ jobs:
           cp "$GITHUB_WORKSPACE/check-the-checks.txt" . 2>/dev/null || true
           cp "$GITHUB_WORKSPACE/splash-medium.txt" . 2>/dev/null || true 2>/dev/null || true
           cp "$GITHUB_WORKSPACE/greeter-facts.txt" . 2>/dev/null || true
+          cp "$GITHUB_WORKSPACE/apt-at-boot.txt" . 2>/dev/null || true
           cp "$GITHUB_WORKSPACE/work/install-status.txt" . 2>/dev/null || true
           cp "$GITHUB_WORKSPACE/work/install-line.txt" . 2>/dev/null || true
           cp "$GITHUB_WORKSPACE/work/serial-install.log" . 2>/dev/null || true

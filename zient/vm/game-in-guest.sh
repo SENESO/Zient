@@ -16,6 +16,31 @@ set -uo pipefail
 share=/mnt
 say() { echo "== $*"; echo "== $*" >> "$share/game.log"; }
 note() { echo "   $*"; echo "   $*" >> "$share/game.log"; }
+# A long step that says nothing and a long step that has hung produce the same
+# record. Run 176's guest printed nothing at all between the apt-update note and
+# the console's timeout - forty minutes in which working and stuck looked
+# identical - so every long step now says it is still in it, once a minute, to
+# the console and to game.log. fd 8 is the console, saved before any redirect.
+exec 8>&1
+run_with_heartbeat() {
+  local name=$1; shift
+  local start pid rc=0 line
+  start=$(date +%s)
+  "$@" &
+  pid=$!
+  while kill -0 "$pid" 2>/dev/null; do
+    sleep 60
+    kill -0 "$pid" 2>/dev/null || break
+    line="   still in $name: $(( $(date +%s) - start ))s elapsed"
+    printf '%s\n' "$line" >&8
+    printf '%s\n' "$line" >> "$share/game.log"
+  done
+  wait "$pid" || rc=$?
+  line="   $name returned $rc after $(( $(date +%s) - start ))s"
+  printf '%s\n' "$line" >&8
+  printf '%s\n' "$line" >> "$share/game.log"
+  return "$rc"
+}
 fail() {
   echo "umu-game-proof: $*" >&2
   echo "umu-game-proof: $*" >> "$share/game.log"
@@ -84,37 +109,85 @@ say "the scaffolding this test needs, installed here and named as scaffolding"
 # frames. If the image ever carries them, this install is a no-op.
 # A package manager that blocks is a fact of its own too: apt waits on the same
 # lock dpkg-query does. Both are bounded, and a timeout says so by name.
-# Something in the image may still be holding the apt lock when we arrive - run
-# 174 waited behind "It is held by process 1440 (apt-get)". Rather than block
-# silently, wait for it out loud and say who had it.
-lock_holder() {
+#
+# Something in the image holds the apt lock at boot and we do not yet know what:
+# run 174 met "It is held by process 1440 (apt-get)" and run 176 met the same
+# thing from pid 1666. 176 looked at the lock first and found it free, then lost
+# the update to a holder that appeared in between - so a look at the lock before
+# the update is a look at the wrong moment. The wait now happens at the update:
+# name the holder, wait for it, and run the update again.
+#
+# The budgets are named here so the console's run budget in game-proof.sh can be
+# chosen above their sum. Run 174 spent 2700s of console against 2700s of guest
+# bounds, so the console always gave up first and the record blamed the guest.
+apt_update_budget=300
+apt_update_attempts=2
+apt_lock_wait=180
+apt_install_budget=1200
+frame_budget=$(( 180 * 5 ))
+guest_bounds=$(( apt_update_attempts * (apt_update_budget + apt_lock_wait) + apt_install_budget + frame_budget ))
+note "this guest's own bounds: ${guest_bounds}s (apt update ${apt_update_attempts} x (${apt_update_budget} + ${apt_lock_wait}), install ${apt_install_budget}, frames ${frame_budget})"
+apt_holders() {
+  printf '   | apt processes at this moment (pid ppid elapsed command):\n'
+  timeout 20 ps -eo pid,ppid,etimes,args 2>/dev/null \
+    | grep -E '[a]pt-get|[a]pt install|[a]pt update|[d]pkg |[u]nattended' \
+    | cut -c1-160 | sed 's/^/   | /' || printf '   | (nothing in this guest is running apt)\n'
   for f in /var/lib/apt/lists/lock /var/lib/dpkg/lock /var/lib/dpkg/lock-frontend; do
     [ -e "$f" ] || continue
     timeout 10 fuser "$f" 2>/dev/null | tr -d ' ' | while read -r pid; do
       [ -n "$pid" ] || continue
-      printf '   | %s held by pid %s (%s)\n' "$f" "$pid" "$(tr -d '\0' < "/proc/$pid/cmdline" 2>/dev/null | cut -c1-80)"
+      printf '   | %s held by pid %s (%s), started by pid %s (%s)\n' "$f" "$pid" \
+        "$(tr -d '\0' < "/proc/$pid/cmdline" 2>/dev/null | cut -c1-120)" \
+        "$(awk '{print $4}' "/proc/$pid/stat" 2>/dev/null)" \
+        "$(tr -d '\0' < "/proc/$(awk '{print $4}' "/proc/$pid/stat" 2>/dev/null)/cmdline" 2>/dev/null | cut -c1-120)"
     done
   done
 }
-waited=0
-while [ "$waited" -lt 300 ]; do
-  if timeout 10 fuser /var/lib/apt/lists/lock /var/lib/dpkg/lock-frontend > /dev/null 2>&1; then
-    if [ "$waited" -eq 0 ]; then
-      note "the apt lock is held by something else in this image; waiting for it, up to 300s"
-      lock_holder >> "$share/game.log" 2>&1 || true
+note "apt update begins $(date -u +%H:%M:%S)"
+apt_holders >> "$share/game.log" 2>&1 || true
+apt_ok=no
+attempt=0
+while [ "$attempt" -lt "$apt_update_attempts" ]; do
+  attempt=$((attempt + 1))
+  # The lock has to be free for fifteen seconds before this is worth running: one
+  # look is what run 176 did, and the holder arrived right after it.
+  for _ in 1 2 3; do
+    if timeout 10 fuser /var/lib/apt/lists/lock /var/lib/dpkg/lock-frontend > /dev/null 2>&1; then
+      note "the apt lock is held; naming the holder before the update"
+      apt_holders >> "$share/game.log" 2>&1 || true
+      break
     fi
-    sleep 10
-    waited=$((waited + 10))
-  else
+    sleep 5
+  done
+  if run_with_heartbeat "apt-get update (attempt ${attempt})" \
+      timeout -k 30 "$apt_update_budget" apt-get -o DPkg::Lock::Timeout="$apt_lock_wait" update -qq \
+      > "$share/apt.log" 2>&1; then
+    apt_ok=yes
     break
   fi
+  if grep -qi 'could not get lock\|unable to lock' "$share/apt.log" 2>/dev/null; then
+    note "apt update attempt ${attempt} met a lock; waiting up to ${apt_lock_wait}s for it, then running it again"
+    apt_holders >> "$share/game.log" 2>&1 || true
+    waited=0
+    while [ "$waited" -lt "$apt_lock_wait" ]; do
+      if timeout 10 fuser /var/lib/apt/lists/lock /var/lib/dpkg/lock-frontend > /dev/null 2>&1; then
+        sleep 10
+        waited=$((waited + 10))
+      else
+        break
+      fi
+    done
+    note "waited ${waited}s for the apt lock"
+    continue
+  fi
+  break
 done
-[ "$waited" -gt 0 ] && note "waited ${waited}s for the apt lock"
-note "apt update begins $(date -u +%H:%M:%S)"
-timeout -k 30 300 apt-get -o DPkg::Lock::Timeout=300 update -qq > "$share/apt.log" 2>&1 || note "apt-get update did not finish cleanly; its own words are in apt.log"
-timeout -k 30 1200 apt-get -o DPkg::Lock::Timeout=300 install -y -qq --no-install-recommends \
+[ "$apt_ok" = yes ] || note "apt-get update did not finish cleanly after ${attempt} attempt(s); its own words are in apt.log"
+note "apt install begins $(date -u +%H:%M:%S)"
+run_with_heartbeat "the scaffolding install" \
+  timeout -k 30 "$apt_install_budget" apt-get -o DPkg::Lock::Timeout="$apt_lock_wait" install -y -qq --no-install-recommends \
   xvfb imagemagick x11-utils mesa-utils libgl1-mesa-dri unzip file ca-certificates \
-  >> "$share/apt.log" 2>&1 || fail "the scaffolding did not install, or it timed out after 1200s; apt's own words are in apt.log"
+  >> "$share/apt.log" 2>&1 || fail "the scaffolding did not install, or it timed out after ${apt_install_budget}s; apt's own words are in apt.log"
 for tool in Xvfb import compare convert glxinfo unzip; do
   command -v "$tool" > /dev/null || fail "$tool is missing after the scaffolding install"
 done
@@ -182,7 +255,7 @@ frame1=$share/frame1.png
 frame2=$share/frame2.png
 rm -f "$frame1" "$frame2"
 found=0
-for i in $(seq 1 180); do
+for i in $(seq 1 $((frame_budget / 5))); do
   sleep 5
   if ! kill -0 "$game_pid" 2>/dev/null; then
     note "the launcher exited before any frame was drawn; its output follows"
@@ -197,7 +270,7 @@ for i in $(seq 1 180); do
     break
   fi
 done
-[ "$found" = 1 ] || { tail -60 "$game_log" | sed 's/^/   | /' >> "$share/game.log"; fail "no frame after fifteen minutes"; }
+[ "$found" = 1 ] || { tail -60 "$game_log" | sed 's/^/   | /' >> "$share/game.log"; fail "no frame after $((frame_budget / 60)) minutes"; }
 
 sleep 8
 shot "$frame2" || fail "the second screenshot failed"

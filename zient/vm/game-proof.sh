@@ -213,12 +213,14 @@ fi
 note "qemu pid $(cat "$work/qemu.pid")"
 
 say "drive the console"
-# The two budgets, and the sum they have to cover. The guest's own bounds are:
-# apt lock wait 300s + apt-get update 300s + apt-get install 1200s = 1800s, then
-# umu's download and the frame loop (180 x 5s = 900s) with slack on top. 3600s
-# covers that; run 174 used 2700s against guest bounds of 2700s and the console
-# always gave up first, which then read as a guest exit code. If either side
-# changes, change the other with it.
+# The two budgets, and the sum they have to cover. The guest's own bounds are
+# named in game-in-guest.sh and it prints their sum: two apt-update attempts at
+# (300s update + 180s lock wait) = 960s, then the install 1200s, then umu's
+# download and the frame loop (180 x 5s = 900s) = 3060s. 3600s covers that with
+# slack. Run 174 used 2700s against 2700s of guest bounds and run 176 used 2700s
+# against 3000s, so the console always gave up first and the record then blamed
+# the guest for it. If either side changes, change the other with it, and
+# zient/ci/check-the-checks.sh compares the two.
 boot_timeout=1800
 run_timeout=3600
 rc=0
