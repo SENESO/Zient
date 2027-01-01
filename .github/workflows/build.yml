@@ -1517,45 +1517,10 @@ jobs:
             || echo "some tool did not install; the lines below will say which"
           code=$(ls /usr/share/OVMF/OVMF_CODE_4M.fd 2>/dev/null || ls /usr/share/OVMF/OVMF_CODE.fd)
           cp "$(ls /usr/share/OVMF/OVMF_VARS_4M.fd 2>/dev/null || ls /usr/share/OVMF/OVMF_VARS.fd)" work/OVMF_VARS.fd
-          # The installed system writes its own runtime facts down at boot, because
-          # this job has no console session inside it to type four commands into and
-          # a disk may keep no persistent journal. Two files go on before the boot:
-          # the script and the unit that runs it after apparmor.service. Declared
-          # harness scaffolding on the system under test; it writes one file under
-          # /var/log and changes nothing else. zient/ci/installed-facts.sh reads it
-          # back off the disk at the end of this step.
-          : > work/facts-unit.txt
-          sudo modprobe nbd max_part=8 || true
-          sudo qemu-nbd -c /dev/nbd0 work/disk.qcow2 >> work/facts-unit.txt 2>&1 || true
-          sleep 3
-          facts_part=""
-          for part in /dev/nbd0p1 /dev/nbd0p2 /dev/nbd0p3 /dev/nbd0p4; do
-            [ -e "$part" ] || continue
-            sudo mkdir -p /mnt/instfacts
-            if sudo mount "$part" /mnt/instfacts 2>/dev/null; then
-              # Pop installs btrfs with subvolumes on some layouts, so the root may
-              # be one level down. If /etc is not at the top, ask for subvol=@.
-              if [ ! -d /mnt/instfacts/etc ] && [ -d /mnt/instfacts/@/etc ]; then
-                sudo umount /mnt/instfacts || true
-                sudo mount -o subvol=@ "$part" /mnt/instfacts 2>/dev/null || true
-              fi
-              if [ -d /mnt/instfacts/etc ]; then facts_part="$part"; break; fi
-              sudo umount /mnt/instfacts || true
-            fi
-          done
-          if [ -n "$facts_part" ]; then
-            echo "root filesystem on $facts_part, mounted read-write to put the facts unit on it" >> work/facts-unit.txt
-            sudo mkdir -p /mnt/instfacts/usr/local/sbin /mnt/instfacts/etc/systemd/system/multi-user.target.wants
-            sudo cp zient/vm/vm-facts.sh /mnt/instfacts/usr/local/sbin/zient-vm-facts.sh
-            sudo cp zient/vm/zient-vm-facts.service /mnt/instfacts/etc/systemd/system/zient-vm-facts.service
-            sudo ln -sf /etc/systemd/system/zient-vm-facts.service /mnt/instfacts/etc/systemd/system/multi-user.target.wants/zient-vm-facts.service
-            sudo ls -l /mnt/instfacts/usr/local/sbin/zient-vm-facts.sh /mnt/instfacts/etc/systemd/system/zient-vm-facts.service >> work/facts-unit.txt 2>&1 || true
-            sudo umount /mnt/instfacts || true
-          else
-            echo "the disk has no root filesystem this job could mount, so the facts unit was not put on it and this boot writes no runtime facts" >> work/facts-unit.txt
-          fi
-          sudo qemu-nbd -d /dev/nbd0 >> work/facts-unit.txt 2>&1 || true
-          cat work/facts-unit.txt >> work/installed-status.txt 2>/dev/null || true
+          # The disk this job boots is left exactly as the installer wrote it. The
+          # AppArmor facts are not read from this disk: they come from a boot of its
+          # own copy, in the installed-facts job, because a unit written into a disk
+          # would make every frame taken from it evidence about a system we modified.
           boot_cmd="qemu-system-x86_64 -machine q35 -accel tcg -cpu max -smp 2 -m 4096 \
             -display none -device qemu-xhci,id=xhci -device usb-tablet,bus=xhci.0 \
             -vga none -device virtio-gpu-pci \
@@ -1656,12 +1621,6 @@ jobs:
             # zient/ci/check-the-checks.sh can feed it a disk carrying Pop's
             # kernel and a disk carrying Canonical's and watch it say both.
             sudo sh zient/ci/kernel-facts.sh /mnt/installed >> work/installed-status.txt 2>&1 || true
-            # The installed system's own answer about AppArmor, and the three ways
-            # this disk differs from the guest the game proof runs in. Read from the
-            # facts the disk wrote at boot (zient-vm-facts.service), from its own
-            # files, and from its journal when it keeps one.
-            sudo sh zient/ci/installed-facts.sh /mnt/installed > work/installed-facts.txt 2>&1 || true
-            cat work/installed-facts.txt >> work/installed-status.txt 2>/dev/null || true
             # The design keeps two Canonical-signed kernels on purpose: the HWE
             # kernel we agreed, and the older one a machine lands on when the
             # newer one will not boot. Neither is a leftover, so the record names
@@ -2141,8 +2100,6 @@ jobs:
           cd "$stage"
           mkdir -p installed
           cp "$GITHUB_WORKSPACE/work/installed-status.txt" installed/ 2>/dev/null || true
-          cp "$GITHUB_WORKSPACE/work/installed-facts.txt" installed/ 2>/dev/null || true
-          cp "$GITHUB_WORKSPACE/work/facts-unit.txt" installed/ 2>/dev/null || true
           cp "$GITHUB_WORKSPACE/work/sb-status.txt" installed/ 2>/dev/null || true
           for ppm in "$GITHUB_WORKSPACE"/work/sb-[0-9]*.ppm; do
             [ -s "$ppm" ] || continue
@@ -2224,3 +2181,72 @@ jobs:
             --final \
             --upstream "iso=${{ needs.iso.result }}"
           echo "published installed/"
+
+  # The installed system's own answer about AppArmor, and the three ways that
+  # system differs from the guest the game proof runs in. It is a job of its own
+  # on a copy of the disk for one reason: the disk the frames come from is left
+  # exactly as the installer wrote it, so a frame can never be evidence about a
+  # system the harness modified. facts-unit.txt in the record says what was put on
+  # the copy, and no frame is taken from it.
+  installed-facts:
+    needs: [iso, installed-boot]
+    if: always()
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: take the installed disk
+        continue-on-error: true
+        uses: actions/download-artifact@v4
+        with:
+          name: installed-disk
+          path: work
+
+      - name: one boot of a copy, which writes the facts down and stops
+        if: always()
+        run: |
+          # This job reports; it gates nothing. A failure here must not read as a
+          # failure of the boots that came before it, so it says what it read and
+          # the record carries both.
+          set +e
+          set -uo pipefail
+          mkdir -p work
+          sudo apt-get update -qq || true
+          sudo apt-get install -y -qq qemu-system-x86 ovmf qemu-utils nbd-client \
+            || echo "some tool did not install; the lines below will say which"
+          sudo sh zient/ci/facts-boot.sh work
+          echo "-- what was put on the copy --"
+          cat work/facts-unit.txt 2>/dev/null || true
+          echo "-- what the installed system answered --"
+          tail -60 work/installed-facts.txt 2>/dev/null || true
+
+      - name: publish what the installed system said about itself
+        if: always()
+        run: |
+          set +o pipefail
+          set -eu
+          stage=$(mktemp -d)
+          cd "$stage"
+          mkdir -p installed-facts
+          cp "$GITHUB_WORKSPACE/work/facts-unit.txt" installed-facts/ 2>/dev/null || true
+          cp "$GITHUB_WORKSPACE/work/installed-facts.txt" installed-facts/ 2>/dev/null || true
+          cp "$GITHUB_WORKSPACE/work/serial-facts.log" installed-facts/ 2>/dev/null || true
+          cp "$GITHUB_WORKSPACE/work/facts-line.txt" installed-facts/ 2>/dev/null || true
+          printf 'run %s\ncommit %s\n' "${{ github.run_number }}" "$GITHUB_SHA" > installed-facts/run.txt
+          # An empty directory reads as a pass with nothing in it. Say which it was.
+          if [ ! -s "$GITHUB_WORKSPACE/work/installed-facts.txt" ]; then
+            echo "nothing was measured: no installed disk was carried over, or the copy could not be mounted" > installed-facts/none.txt
+          fi
+          bash "$GITHUB_WORKSPACE/zient/ci/record.sh" \
+            --branch ci-build \
+            --staging "$stage" \
+            --repo-url "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" \
+            --run-id "${{ github.run_id }}" \
+            --run-number "${{ github.run_number }}" \
+            --commit "${{ github.sha }}" \
+            --status "${{ job.status }}" \
+            --job installed-facts \
+            --final \
+            --upstream "iso=${{ needs.iso.result }},installed-boot=${{ needs.installed-boot.result }}"
+          echo "published installed-facts/"

@@ -32,4 +32,9 @@ out=/var/log/zient-vm-facts.txt
   journalctl -u apparmor.service -b --no-pager -n 30 2>&1 | tail -30
   echo "== done"
 } >> "$out" 2>&1
+# Sync before the machine stops, and stop it: this boot exists to write this file
+# down, and a machine killed mid-flight can leave the page cache on the floor.
+# A clean poweroff means the file is on the disk when the harness reads it back.
+sync
+systemctl poweroff --no-block > /dev/null 2>&1 || sync
 exit 0

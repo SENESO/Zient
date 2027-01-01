@@ -394,13 +394,33 @@ fi
 # --- unit, the script it runs and the workflow that puts them there are checked
 # --- as one thing, because two of the three being right is a boot that writes
 # --- nothing and a record that says nothing about why.
-printf 'the installed disk writes its own facts at boot\n'
+printf 'the installed disk writes its own facts at boot, on its own copy\n'
 if grep -q '^ExecStart=/bin/sh /usr/local/sbin/zient-vm-facts.sh' "$here/../vm/zient-vm-facts.service" \
    && [ -f "$here/../vm/vm-facts.sh" ] \
-   && grep -q 'zient/vm/vm-facts.sh' "$here/../../.github/workflows/build.yml"; then
-  ok "the unit, the script and the workflow that copies both onto the disk agree"
+   && grep -q 'zient/ci/facts-boot.sh' "$here/../../.github/workflows/build.yml" \
+   && grep -q 'cp "$disk" "$copy"' "$here/facts-boot.sh"; then
+  ok "the unit, the script, the copy of the disk and the job that runs them agree"
 else
-  no "the unit, the script and the workflow that copies both onto the disk agree"
+  no "the unit, the script, the copy of the disk and the job that runs them agree"
+fi
+# The disk the frames come from is left as the installer wrote it. A unit written
+# into that disk would make every greeter, Secure Boot and desktop frame in the
+# run evidence about a system the harness modified, and a later reader comparing
+# it to the shipped image would not know.
+facts_in_frames() { # facts_in_frames <workflow>
+  awk '/^  installed-boot:/{f=1} /^  installed-facts:/{f=0} f' "$1" | grep -q 'zient-vm-facts'
+}
+if facts_in_frames "$here/../../.github/workflows/build.yml"; then
+  no "the job that takes the frames does not put the facts unit on its disk"
+else
+  ok "the job that takes the frames does not put the facts unit on its disk"
+fi
+sed 's/^  installed-boot:$/  installed-boot:\n    # zient-vm-facts, in this broken copy/' \
+  "$here/../../.github/workflows/build.yml" > "$work/build-broken.yml"
+if facts_in_frames "$work/build-broken.yml"; then
+  ok "a facts unit written into the job that takes the frames is refused"
+else
+  no "a facts unit written into the job that takes the frames is refused"
 fi
 sed 's#/usr/local/sbin/zient-vm-facts.sh#/usr/local/sbin/other.sh#' "$here/../vm/zient-vm-facts.service" > "$work/unit-wrong-path.service"
 if grep -q '^ExecStart=/bin/sh /usr/local/sbin/zient-vm-facts.sh' "$work/unit-wrong-path.service"; then
