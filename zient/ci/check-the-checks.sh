@@ -317,7 +317,8 @@ else
   ok "a name that will not resolve fails"
 fi
 expect "the failure carries the resolver's own words" "$got" 'Temporary failure in name resolution' present
-expect "the failure says it is the guest's own networking" "$got" "on the guest's own networking" present
+expect "the failure carries the networking evidence" "$got" 'at the moment of failure' present
+expect "the failure does not assert a conclusion it did not observe" "$got" 'defect' absent
 if grep -q '10\.0\.2\.3' "$here/../vm/game-in-guest.sh" 2>/dev/null; then
   no "the guest script writes no DNS server of its own"
 else

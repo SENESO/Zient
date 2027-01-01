@@ -67,7 +67,10 @@ else
   # written to paper over it.
   note "the guest's own networking gave no DNS after twelve attempts over 120s"
   note "nothing was written over it: no DNS server was added by the harness, so this proof is red for that reason"
-  fail "the guest cannot resolve anything on its own networking, which is a defect in Zient's network bring-up and not a harness detail: $network"
+  # The facts are above, in require-network's own words. What kind of fault this
+  # is - the product's networking, or a harness that asked too early - is decided
+  # from those lines, not asserted here.
+  fail "the guest cannot resolve anything on its own networking: $network"
 fi
 
 # The launcher and umu are the product; if the image does not carry them there

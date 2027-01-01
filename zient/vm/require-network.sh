@@ -36,7 +36,31 @@ while [ "$n" -le "$tries" ]; do
     if [ "$n" -le "$tries" ]; then sleep "$gap"; fi
 done
 if [ "$n" -gt "$tries" ]; then
-    echo "cannot resolve $host after $tries attempts over $((tries * gap))s on the guest's own networking: $last"
+    # The evidence goes in before the verdict. Run 172 printed "cannot resolve
+    # github.com:" with nothing after the colon, because getent printed nothing -
+    # and "asked three seconds after the link came up" and "never got a lease"
+    # produce that same line. Which one it was is the whole question, so it is
+    # answered from the interface, the route table and the resolver, here, rather
+    # than guessed in the caller's failure message.
+    addr=$(timeout 10 ip -4 addr 2>&1)
+    route=$(timeout 10 ip route 2>&1)
+    dns=$(timeout 10 resolvectl dns 2>&1)
+    echo "--- the guest's own networking, at the moment of failure ---"
+    printf '%s\n' "$addr" | sed 's/^/   | /'
+    printf '%s\n' "$route" | sed 's/^/   | /'
+    printf '%s\n' "$dns" | sed 's/^/   | /'
+    has_addr=no
+    has_route=no
+    case $addr in *"inet "*) has_addr=yes ;; esac
+    case $route in *"default via"*) has_route=yes ;; esac
+    if [ "$has_addr" = no ]; then
+        why="no IPv4 address on any interface"
+    elif [ "$has_route" = no ]; then
+        why="an address but no default route"
+    else
+        why="an address and a default route, and the resolver still answered nothing ($last)"
+    fi
+    echo "cannot resolve $host after $tries attempts over $((tries * gap))s: $why"
     exit 1
 fi
 
