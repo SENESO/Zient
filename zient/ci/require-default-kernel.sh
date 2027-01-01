@@ -26,7 +26,14 @@ if [ -z "$newest" ]; then
     exit 1
 fi
 
-default_raw=$(sed -n 's/^[[:space:]]*set[[:space:]][[:space:]]*default=//p' "$grub" | sed -n '1p' | tr -d '"' | sed 's/[[:space:]]*$//')
+# The default, and the trap in reading it. A generated grub.cfg sets the default
+# twice: first inside `if [ "${next_entry}" ]` to a variable reference, then to
+# the real value. Run 179's record printed "grub default: ${next_entry}" and then
+# failed the check, because the reader took the first assignment - a shell
+# variable, not an entry - and no entry is called that. So a value that is a
+# variable reference is not the default, and the first literal one is.
+default_raw=$(sed -n 's/^[[:space:]]*set[[:space:]][[:space:]]*default=//p' "$grub" \
+    | tr -d '"' | sed 's/[[:space:]]*$//' | grep -v '^\$' | sed -n '1p')
 echo "   grub default: ${default_raw:-unset}"
 
 entries=$(awk '
@@ -50,6 +57,35 @@ fi
 printf '%s\n' "$entries" | while IFS='	' read -r idx title line; do
     echo "   entry $idx: $(printf '%s' "$title" | cut -c1-60) -> $(printf '%s' "$line" | cut -d' ' -f1)"
 done
+# An entry that boots a kernel this disk does not carry is an offer to boot
+# something the user does not have. Run 179's installed disk came out with
+# "Ubuntu 24.04.5 LTS (on /dev/nvme0n1p1)" in its menu, because os-prober ran
+# inside a chroot with the runner's own /dev bound and found the runner's disk.
+# That is a defect in what we hand over, and one of its entries says Ubuntu on
+# screen, so it is named here and it fails.
+foreign=""
+printf '%s\n' "$entries" | while IFS='	' read -r idx title line; do
+    kernel=$(printf '%s' "$line" | cut -d' ' -f1)
+    case $kernel in
+        /*) ;;
+        *) continue ;;
+    esac
+    # A kernel is on this disk if its image or its module tree is: a disk that
+    # carries one and not the other is a different fault, and this check is about
+    # the menu offering something that is not here at all.
+    version=$(printf '%s' "$kernel" | sed 's|.*vmlinuz-||')
+    if [ ! -e "$root$kernel" ] && [ ! -d "$root/usr/lib/modules/$version" ]; then
+        printf 'zient: entry %s boots %s, which is not on this disk: %s\n' "$idx" "$kernel" "$(printf '%s' "$title" | cut -c1-50)"
+        printf 'foreign\n'
+    fi
+done > /tmp/zient-foreign-entries.$$
+foreign=$(grep -c '^foreign$' /tmp/zient-foreign-entries.$$ 2>/dev/null || echo 0)
+grep -v '^foreign$' /tmp/zient-foreign-entries.$$ 2>/dev/null || true
+rm -f /tmp/zient-foreign-entries.$$
+if [ "${foreign:-0}" -gt 0 ]; then
+    echo "zient: $foreign menu entries boot a kernel that is not on this disk, so this menu offers something the user does not have"
+    exit 1
+fi
 
 chosen=""
 case $default_raw in

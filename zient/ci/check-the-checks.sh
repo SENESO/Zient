@@ -189,6 +189,35 @@ else
 fi
 expect "the failure says the fallback is missing" "$out" 'no fallback' present
 
+# Run 179's record printed "grub default: ${next_entry}" and then failed: a
+# generated grub.cfg sets the default twice, first to a variable reference inside
+# `if [ "${next_entry}" ]`, then to the real value, and the reader took the first.
+mk_grub_disk "$work/kd-ubuntu" 0 7.0.0-56-generic 7.0.0-14-generic
+{
+  printf 'if [ "${next_entry}" ] ; then\n  set default="${next_entry}"\nelse\n  set default="0"\nfi\n'
+  cat "$work/kd-ubuntu/boot/grub/grub.cfg"
+} > "$work/kd-ubuntu/boot/grub/grub.cfg.new"
+mv "$work/kd-ubuntu/boot/grub/grub.cfg.new" "$work/kd-ubuntu/boot/grub/grub.cfg"
+if out=$(sh "$here/require-default-kernel.sh" "$work/kd-ubuntu" 7.0.0-56-generic 2>&1); then
+  ok "a grub.cfg that sets its default to a variable first still resolves the real one"
+else
+  no "a grub.cfg that sets its default to a variable first still resolves the real one"
+fi
+expect "and it does not report the variable as the default" "$out" 'grub default: ${next_entry}' absent
+
+# An entry that boots a kernel this disk does not carry is an offer to boot
+# something the user does not have: run 179's installed disk came out with
+# "Ubuntu 24.04.5 LTS (on /dev/nvme0n1p1)" in its menu because os-prober ran in a
+# chroot with the runner's own /dev bound.
+mk_grub_disk "$work/kd-foreign" 0 7.0.0-56-generic 7.0.0-14-generic
+printf "menuentry 'Ubuntu 24.04.5 LTS (24.04) (on /dev/nvme0n1p1)' {\n\tlinux /vmlinuz-7.0.0-1020-azure root=UUID=9 ro\n}\n" >> "$work/kd-foreign/boot/grub/grub.cfg"
+if out=$(sh "$here/require-default-kernel.sh" "$work/kd-foreign" 7.0.0-56-generic 2>&1); then
+  no "a menu entry for a kernel that is not on the disk fails"
+else
+  ok "a menu entry for a kernel that is not on the disk fails"
+fi
+expect "and it names the entry and the kernel it would boot" "$out" 'boots /vmlinuz-7.0.0-1020-azure, which is not on this disk' present
+
 # --- the Secure Boot boot: never run before, and "it did not run" must never read
 # --- as a pass
 printf 'boot-secure.sh\n'

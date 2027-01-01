@@ -910,7 +910,19 @@ jobs:
           for d in dev dev/pts proc sys run; do sudo mount --bind /$d /mnt/instroot/$d 2>/dev/null || true; done
           sudo chroot /mnt/instroot /bin/sh -c "update-initramfs -u -k all || dracut -f || true"
           sudo chroot /mnt/instroot /bin/sh -c "grub-install --target=x86_64-efi --efi-directory=/boot/efi --bootloader-id=pop --recheck" || echo "grub-install said no"
-          sudo chroot /mnt/instroot /bin/sh -c "update-grub || true"
+          # os-prober inside this chroot sees the runner's own disks, because /dev
+          # is bound from the host for grub-install. Run 179's installed disk came
+          # out with "Ubuntu 24.04.5 LTS (24.04) (on /dev/nvme0n1p1)" in its boot
+          # menu: an offer to boot a disk the user does not have, and one of the
+          # words on screen is Ubuntu. os-prober is given nothing to find here, and
+          # zient/ci/require-default-kernel.sh now fails by name if a menu entry
+          # boots a kernel that is not on the disk.
+          sudo mkdir -p /mnt/instroot/run/zient-no-osprober
+          printf '#!/bin/sh\nexit 1\n' | sudo tee /mnt/instroot/run/zient-no-osprober/os-prober > /dev/null
+          sudo chmod 755 /mnt/instroot/run/zient-no-osprober/os-prober
+          sudo chroot /mnt/instroot /usr/bin/env GRUB_DISABLE_OS_PROBER=true \
+            PATH=/run/zient-no-osprober:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin \
+            update-grub || true
           sudo mkdir -p /mnt/instroot/boot/efi/EFI/BOOT
           sudo cp /mnt/instroot/boot/efi/EFI/pop/grubx64.efi /mnt/instroot/boot/efi/EFI/BOOT/BOOTX64.EFI 2>/dev/null || true
           # Run 81 got as far as grub's own prompt: the bootloader is on the
