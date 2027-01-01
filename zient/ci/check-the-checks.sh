@@ -224,6 +224,33 @@ got=$(READ_PACKAGE_TRIES=1 READ_PACKAGE_QUERY=$work/bin/slow sh "$here/../vm/rea
 expect "a blocked read says the lock was held" "$got" 'blocked' present
 expect "a blocked read never says absent" "$got" 'absent' absent
 
+# --- the guest's network, asked before anything expensive needs it: run 166
+# --- spent forty-five minutes learning that the guest could not finish, and
+# --- nothing had ever exercised the network in a guest at all
+printf 'require-network.sh\n'
+printf '#!/bin/sh\necho "1.2.3.4  github.com"\n' > "$work/bin/resolve-ok"; chmod +x "$work/bin/resolve-ok"
+printf '#!/bin/sh\necho "getent: cannot resolve github.com: Temporary failure in name resolution"\nexit 2\n' > "$work/bin/resolve-bad"; chmod +x "$work/bin/resolve-bad"
+printf '#!/bin/sh\nexit 0\n' > "$work/bin/fetch-ok"; chmod +x "$work/bin/fetch-ok"
+printf '#!/bin/sh\necho "curl: (6) Could not resolve host"\nexit 6\n' > "$work/bin/fetch-bad"; chmod +x "$work/bin/fetch-bad"
+if got=$(NET_RESOLVE=$work/bin/resolve-ok NET_FETCH=$work/bin/fetch-ok sh "$here/../vm/require-network.sh" github.com https://example.test/x 2>&1); then
+  ok "a working network passes"
+else
+  no "a working network passes"
+fi
+expect "it says what it resolved" "$got" '1.2.3.4' present
+if got=$(NET_RESOLVE=$work/bin/resolve-bad NET_FETCH=$work/bin/fetch-ok sh "$here/../vm/require-network.sh" github.com https://example.test/x 2>&1); then
+  no "a name that will not resolve fails"
+else
+  ok "a name that will not resolve fails"
+fi
+expect "the failure carries the resolver's own words" "$got" 'Temporary failure in name resolution' present
+if got=$(NET_RESOLVE=$work/bin/resolve-ok NET_FETCH=$work/bin/fetch-bad sh "$here/../vm/require-network.sh" github.com https://example.test/x 2>&1); then
+  no "a fetch that fails is named"
+else
+  ok "a fetch that fails is named"
+fi
+expect "the fetch failure says what the fetcher said" "$got" 'Could not resolve host' present
+
 # --- the greeter-log copy: every sibling on the disk must arrive, including the
 # --- one the probe makes before truncating
 printf 'greeter log copy\n'

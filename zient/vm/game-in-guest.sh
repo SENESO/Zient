@@ -47,6 +47,21 @@ for pkg in zient-wine zient-wine-runtimes python3-umu-launcher; do
 done
 [ -z "$package_reads" ] || note "the package state could not be read for:$package_reads"
 
+say "the network this guest was given"
+# Nothing had ever exercised it in a guest, and the proof needs it twice: apt for
+# the scaffolding and umu's 599 MB GE-Proton download. If user-mode NAT gives no
+# DNS, that costs forty-five minutes to learn one line, so it is asked here in
+# twenty seconds and the resolver's own words are kept either way.
+note "resolv.conf:" 
+sed 's/^/   | /' /etc/resolv.conf 2>/dev/null >> "$share/game.log" || note "   | (no /etc/resolv.conf)"
+if network=$(sh "$share/require-network.sh" github.com https://github.com/robots.txt 2>&1); then
+  printf '%s\n' "$network" | sed 's/^/   /' >> "$share/game.log"
+  note "$(printf '%s' "$network" | sed -n '1p')"
+else
+  printf '%s\n' "$network" | sed 's/^/   /' >> "$share/game.log"
+  fail "the guest has no working network, and the proof needs it twice (apt for the scaffolding, umu for GE-Proton): $network"
+fi
+
 # The launcher and umu are the product; if the image does not carry them there
 # is nothing to prove and the reason is the finding.
 command -v zient-wine-run > /dev/null || fail "the image does not install zient-wine-run"

@@ -1404,7 +1404,10 @@ jobs:
           # The game proof's own words and its two frames, when the commit asked
           # for it. Absent on a normal build, and that is not an error.
           cp "$GITHUB_WORKSPACE/game-in-image.log" game-in-image.log 2>/dev/null || true
-          for f in frame1.png frame2.png game.log; do
+          # apt.log and launcher.log too: the first time the scaffolding install
+          # fails or times out, the reason is in apt.log, and a record that copies
+          # only the verdict leaves the reason on the runner.
+          for f in frame1.png frame2.png game.log apt.log launcher.log xvfb.log; do
             cp "$GITHUB_WORKSPACE/work-game/share/$f" "game-$f" 2>/dev/null || true
           done
           # What the disk's own account looks like, in the disk build's own words:
