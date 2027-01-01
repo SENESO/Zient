@@ -1,9 +1,9 @@
 run 172
 id 53096620467
 commit 83cad85a3d90be1d723f4c17c5a640064ffd8e74
-status failure
-job iso
-job_status failure
+status success
+job installed-boot
+job_status success
 run_status failure
-upstream none
+upstream iso=failure
 dir runs/53096620467
