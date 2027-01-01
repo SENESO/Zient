@@ -193,11 +193,24 @@ chmod 755 "$share/game-in-guest.sh"
 
 say "boot the medium's own kernel with a console, and nothing to log in to"
 rm -f "$work/serial.sock" "$work/serial.log" "$share/frame1.png" "$share/frame2.png" "$share/game.log"
+# Room for the game runtime. Run 179 reached the launcher and the launcher refused:
+# "GE-Proton11-20 needs about 1714 MB free under /home/umu/.local/share/zient/proton
+# and there is 617 MB". The live medium's writable layer is RAM-backed, so that
+# number is a property of this harness and not of Zient - a shipped system has a
+# disk under /home. So the guest gets a disk of its own, declared in the record,
+# and game-in-guest.sh mounts it at the launcher's Proton directory. Eight
+# gigabytes is the runtime plus the Steam runtime it pulls with it.
+scratch=$work/game-scratch.qcow2
+rm -f "$scratch"
+qemu-img create -f qcow2 "$scratch" 8G > "$work/scratch-create.txt" 2>&1 \
+  || fail "the scratch disk for the game runtime could not be made; its own words are in scratch-create.txt"
+note "scratch disk: 8G at $scratch, for the Proton runtime, which this guest has no room for of its own"
 qemu_cmd="qemu-system-x86_64 -machine q35 -accel tcg -cpu max -smp 2 -m 4096 \
   -display none -device qemu-xhci,id=xhci -device usb-tablet,bus=xhci.0 -vga std \
   -kernel $kernel -initrd $initrd \
   -append \"$append\" \
   -drive file=$iso,media=cdrom,if=none,id=cd0 -device ide-cd,drive=cd0,bus=ide.0 \
+  -drive file=$scratch,if=none,id=scratch0,format=qcow2 -device virtio-blk-pci,drive=scratch0 \
   -fsdev local,id=zient,path=$share,security_model=none \
   -device virtio-9p-pci,fsdev=zient,mount_tag=zient \
   -nic user,model=virtio-net-pci \

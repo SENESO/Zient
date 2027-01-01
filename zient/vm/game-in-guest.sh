@@ -306,6 +306,38 @@ game_home=$(timeout 20 getent passwd "$game_user" | cut -d: -f6)
 chown -R "$game_user:$game_user" "$share/game"
 note "the game runs as $game_user, with $game_home as its home"
 
+say "room for the runtime, which this guest does not have of its own"
+# Run 179 reached the launcher and the launcher refused: "GE-Proton11-20 needs
+# about 1714 MB free under /home/umu/.local/share/zient/proton and there is
+# 617 MB". The live medium's writable layer is RAM-backed, so that number is a
+# property of this harness, not of Zient - a shipped system has a disk under
+# /home. The harness attaches one, game-proof.sh declares it, and it is mounted
+# here at the launcher's own directory. Scaffolding, like Xvfb, and named as such.
+note "free space before: $(df -h --output=avail "$game_home" 2>/dev/null | tail -1)"
+scratch=""
+for dev in /dev/vda /dev/vdb /dev/vdc /dev/sdb; do
+  [ -b "$dev" ] || continue
+  scratch=$dev
+  break
+done
+if [ -n "$scratch" ]; then
+  mkdir -p "$game_home/.local/share/zient"
+  {
+    echo "== the scratch disk the harness attached: $scratch"
+    mkfs.ext4 -q -F "$scratch" 2>&1 || echo "mkfs said no"
+    mount "$scratch" "$game_home/.local/share/zient" 2>&1 || echo "mount said no"
+    chown -R "$game_user:$game_user" "$game_home/.local/share/zient" 2>&1 || true
+    df -h "$game_home/.local/share/zient" 2>&1
+  } > "$share/scratch.log" 2>&1
+  if mountpoint -q "$game_home/.local/share/zient" 2>/dev/null; then
+    note "the harness gave the guest $(df -h --output=avail "$game_home/.local/share/zient" 2>/dev/null | tail -1) at $game_home/.local/share/zient from $scratch, and the image does not ship that disk"
+  else
+    note "the scratch disk $scratch could not be mounted, so the runtime has only the live medium's own space; its own words are in scratch.log"
+  fi
+else
+  note "no scratch disk was attached, so the runtime has only the live medium's own free space"
+fi
+
 game_log=$share/launcher.log
 : > "$game_log"
 su "$game_user" -c "HOME='$game_home' DISPLAY=:99 \

@@ -309,6 +309,28 @@ hb_quick=$(
 )
 expect "a step that finishes at once prints no heartbeat" "$hb_quick" 'still in' absent
 
+# --- the guest has to have room for the runtime: run 179 reached the launcher and
+# --- zient-wine-run refused with "needs about 1714 MB free ... and there is 617
+# --- MB", because the live medium's writable layer is RAM-backed. The harness
+# --- attaches a disk and declares it; both halves have to be there, because a
+# --- disk nothing mounts is the same run again with an extra flag.
+printf 'the guest is given room for the runtime\n'
+room_for_runtime() { # room_for_runtime <game-proof.sh> <game-in-guest.sh>
+  grep -q 'game-scratch.qcow2' "$1" && grep -q 'virtio-blk-pci,drive=scratch0' "$1" \
+    && grep -q 'mkfs.ext4' "$2" && grep -q 'mount "$scratch" "$game_home/.local/share/zient"' "$2"
+}
+if room_for_runtime "$here/../vm/game-proof.sh" "$here/../vm/game-in-guest.sh"; then
+  ok "a scratch disk is attached, formatted and mounted where the launcher looks"
+else
+  no "a scratch disk is attached, formatted and mounted where the launcher looks"
+fi
+sed 's#mount "$scratch" "$game_home/.local/share/zient"#true#' "$here/../vm/game-in-guest.sh" > "$work/game-no-mount.sh"
+if room_for_runtime "$here/../vm/game-proof.sh" "$work/game-no-mount.sh"; then
+  no "a guest that never mounts the scratch disk is refused"
+else
+  ok "a guest that never mounts the scratch disk is refused"
+fi
+
 # --- the apt-get at boot has to be named out of the image, not guessed: run 174
 # --- met pid 1440 and run 176 met pid 1666, and masking apt-daily, apt-daily-
 # --- upgrade, unattended-upgrades and packagekit did not stop it. The reader is
@@ -457,6 +479,43 @@ expect "a disk that wrote nothing says so instead of guessing" "$got" 'not obser
 expect "and it claims no state it did not read" "$got" 'is-active=active' absent
 inst_missing=$(sh "$here/installed-facts.sh" "$work/no-installed-root" 2>&1)
 expect "an installed root that is not there is refused, not read" "$inst_missing" 'is not a directory' present
+
+# --- Canonical's subscription client runs at boot and can put words on a user's
+# --- screen. Run 179's apt-at-boot.txt named ua-timer.timer with
+# --- OnStartupSec=1min; whether it also shows anything is a product question, so
+# --- the image is read for the surfaces as well as the units, and the proof masks
+# --- it either way so the next run is not blocked on the answer.
+printf "Canonical's client is read, and masked while the proof runs\n"
+pro="$work/pro-root"
+mkdir -p "$pro/etc/update-motd.d" "$pro/etc/apt/apt.conf.d" "$pro/usr/lib/systemd/system" \
+        "$pro/etc/systemd/system/timers.target.wants" "$pro/var/lib/dpkg"
+printf 'Package: ubuntu-pro-client\nStatus: install ok installed\nVersion: 37.1\n\n' > "$pro/var/lib/dpkg/status"
+printf '[Unit]\nDescription=Pro\n' > "$pro/usr/lib/systemd/system/ua-timer.timer"
+printf '[Timer]\nOnStartupSec=1min\nOnUnitActiveSec=6h\nUnit=ua-timer.service\n' >> "$pro/usr/lib/systemd/system/ua-timer.timer"
+ln -sf /usr/lib/systemd/system/ua-timer.timer "$pro/etc/systemd/system/timers.target.wants/ua-timer.timer"
+printf '#!/bin/sh\necho "Ubuntu Pro: 5 updates are available"\n' > "$pro/etc/update-motd.d/99-esm"
+printf 'APT::Update::Post-Invoke-Success { "/usr/lib/ubuntu-advantage/apt-esm-hook"; };\n' > "$pro/etc/apt/apt.conf.d/20apt-esm-hook.conf"
+got=$(sh "$here/ubuntu-pro-facts.sh" "$pro" 2>&1)
+expect "the package and its version are printed" "$got" 'ubuntu-pro-client 37.1' present
+expect "the timer's schedule is printed" "$got" 'OnStartupSec=1min' present
+expect "the timer is named as enabled" "$got" 'ua-timer.timer: in the image at' present
+expect "the motd script that names Ubuntu is named" "$got" '99-esm' present
+expect "the apt hook that can print a notice is named" "$got" '20apt-esm-hook.conf' present
+sed 's/^OnStartupSec=1min/OnStartupSec=9h/' "$pro/usr/lib/systemd/system/ua-timer.timer" > "$work/ua-quiet.timer"
+got=$(sh "$here/ubuntu-pro-facts.sh" "$work/no-pro-root" 2>&1)
+expect "a root that is not there is refused, not read" "$got" 'is not a directory' present
+masks_ua() { grep -q 'systemd.mask=ua-timer.timer' "$1"; }
+if masks_ua "$here/../vm/live-cmdline.sh"; then
+  ok "the proof masks Canonical's timer whether or not the product keeps it"
+else
+  no "the proof masks Canonical's timer whether or not the product keeps it"
+fi
+sed '/ua-timer.timer/d' "$here/../vm/live-cmdline.sh" > "$work/live-no-ua.sh"
+if masks_ua "$work/live-no-ua.sh"; then
+  no "a mask list without Canonical's timer is refused"
+else
+  ok "a mask list without Canonical's timer is refused"
+fi
 
 # --- every rule that hands chroot.sh to a chroot must stage the provider beside
 # --- it. Runs 160, 161 and 162 each died one rule further along: the first fix

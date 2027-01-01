@@ -54,6 +54,14 @@ masks="systemd.mask=serial-getty@ttyS0.service"
 masks="$masks systemd.mask=apt-daily.service systemd.mask=apt-daily.timer"
 masks="$masks systemd.mask=apt-daily-upgrade.service systemd.mask=apt-daily-upgrade.timer"
 masks="$masks systemd.mask=unattended-upgrades.service systemd.mask=packagekit.service"
+# Canonical's subscription client runs at boot too. Run 179's apt-at-boot.txt found
+# ua-timer.timer from ubuntu-pro-client with OnStartupSec=1min - a minute after
+# every boot - and it reaches apt through esm-cache. Whether Zient should carry
+# that at all is a product question, read separately from the image; while this
+# proof runs, nothing but its own scaffolding touches apt on this boot.
+masks="$masks systemd.mask=ua-timer.timer systemd.mask=ua-timer.service"
+masks="$masks systemd.mask=esm-cache.service systemd.mask=apt-news.service"
+masks="$masks systemd.mask=motd-news.timer systemd.mask=motd-news.service"
 if [ -n "${EXTRA_MASKS:-}" ]; then
     # The caller reads the unit names off the image itself. Run 168 masked
     # zient-probe.service and the probe still ran, because the image starts it
