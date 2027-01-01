@@ -1405,9 +1405,11 @@ jobs:
           sudo -E bash zient/vm/esp-alongside.sh "$iso" > esp-alongside.log 2>&1
           rc=$?
           tail -100 esp-alongside.log
-          if [ "$rc" -ne 0 ]; then
-            echo "::warning title=build::the installer changed the ESP - see esp-alongside.log"
-          fi
+          case "$rc" in
+            0) echo "::notice title=build::the installer's partitioning stage ran and left the existing ESP byte for byte as it was" ;;
+            1) echo "::warning title=build::the installer changed the ESP - see esp-alongside.log" ;;
+            *) echo "::warning title=build::the ESP experiment did not run the installer's partitioning stage, so nothing is proved either way - see esp-alongside.log" ;;
+          esac
           exit 0
 
       - name: publish what came out, where it can be read without a token

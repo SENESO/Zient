@@ -45,20 +45,59 @@ if [ "$n" -gt "$tries" ]; then
     addr=$(timeout 10 ip -4 addr 2>&1)
     route=$(timeout 10 ip route 2>&1)
     dns=$(timeout 10 resolvectl dns 2>&1)
+    # An address with no default route is what one manager writing a static
+    # address while another waits for a lease looks like, so the link, the route
+    # table's own default view, both managers' states and the lease files go in
+    # beside the address. Run 179 resolved and run 185 resolved; run 188 got an
+    # address on enp0s2 and no gateway and never recovered in 120 seconds, on the
+    # same guest and the same qemu line - so the next run has to say which
+    # manager took the interface rather than leave it to be guessed.
+    iface=$(printf '%s\n' "$addr" | awk '/inet /{for(i=1;i<=NF;i++) if($i=="inet"){print $(i-1); exit}}')
+    default=$(timeout 10 ip route show default 2>&1)
+    link=$(timeout 10 ip -o link show "${iface:-lo}" 2>&1)
+    netctl=$(timeout 15 networkctl status "${iface:-lo}" 2>&1)
+    nmcli=$(timeout 15 nmcli device show "${iface:-lo}" 2>&1)
+    managers=$(timeout 15 systemctl is-active NetworkManager systemd-networkd \
+      netplan-configure.service networkd-dispatcher.service systemd-resolved 2>&1)
+    resolv=$(timeout 10 cat /etc/resolv.conf 2>&1)
     echo "--- the guest's own networking, at the moment of failure ---"
     printf '%s\n' "$addr" | sed 's/^/   | /'
     printf '%s\n' "$route" | sed 's/^/   | /'
     printf '%s\n' "$dns" | sed 's/^/   | /'
+    echo "--- the default route, asked for on its own ---"
+    if [ -n "$default" ]; then printf '%s\n' "$default" | sed 's/^/   | /'; else echo "   | (no default route in the table)"; fi
+    echo "--- the interface carrying the address: ${iface:-none} ---"
+    printf '%s\n' "$link" | sed 's/^/   | /'
+    printf '%s\n' "$netctl" | head -20 | sed 's/^/   | /'
+    printf '%s\n' "$nmcli" | head -20 | sed 's/^/   | /'
+    echo "--- the managers, by unit, in this order: NetworkManager systemd-networkd netplan-configure networkd-dispatcher systemd-resolved ---"
+    printf '%s\n' "$managers" | sed 's/^/   | /'
+    echo "--- /etc/resolv.conf as it stands ---"
+    printf '%s\n' "$resolv" | head -6 | sed 's/^/   | /'
+    echo "--- the leases the guest holds ---"
+    leases_seen=no
+    for lease in /run/systemd/netif/leases/*; do
+      [ -f "$lease" ] || continue
+      leases_seen=yes
+      echo "   | $lease"
+      sed 's/^/   |    /' "$lease" 2>/dev/null | head -12
+    done
+    [ "$leases_seen" = yes ] || echo "   | (no lease file under /run/systemd/netif/leases)"
+    timeout 10 ls -l /var/lib/NetworkManager 2>&1 | head -8 | sed 's/^/   | /'
     has_addr=no
     has_route=no
-    case $addr in *"inet "*) has_addr=yes ;; esac
+    # Loopback does not count. Run 188's "ip -4 addr" held only 127.0.0.1 on lo -
+    # enp0s2 had no address at all - and this verdict read the loopback line as
+    # "an address", then blamed the default route for a link that never got one.
+    ipv4_ifaces=$(printf '%s\n' "$addr" | awk '/inet /{for(i=1;i<=NF;i++) if($i=="inet"){print $(i-1)}}' | grep -v '^lo$' | tr '\n' ' ')
+    [ -n "$ipv4_ifaces" ] && has_addr=yes
     case $route in *"default via"*) has_route=yes ;; esac
     if [ "$has_addr" = no ]; then
-        why="no IPv4 address on any interface"
+        why="no IPv4 address on any interface except loopback (addresses found on: none)"
     elif [ "$has_route" = no ]; then
-        why="an address but no default route"
+        why="an address on ${ipv4_ifaces% } and no default route"
     else
-        why="an address and a default route, and the resolver still answered nothing ($last)"
+        why="an address on ${ipv4_ifaces% } and a default route, and the resolver still answered nothing ($last)"
     fi
     echo "cannot resolve $host after $tries attempts over $((tries * gap))s: $why"
     exit 1

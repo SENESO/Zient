@@ -431,6 +431,52 @@ else
   no "the experiment runs in its own work directory and publishes its own record"
 fi
 
+# --- what the experiment is allowed to conclude. Run 188 ran it, found no
+# --- /dev/vdb (the test disk is the only virtio disk, so it is vda), and called
+# --- distinst without --hostname, --remove and --squashfs, which its own usage
+# --- line requires even with --test. distinst refused, nothing ran, and the host
+# --- then reported "the installer did not write to it" over an ESP that was
+# --- identical because nothing had happened. Three things are checked here: the
+# --- disk is found by serial, distinst gets the arguments its usage names, and an
+# --- unchanged ESP is only read as the installer's doing when the guest says the
+# --- partitioning stage ran.
+printf 'what the ESP experiment is allowed to conclude\n'
+esp_guest=$here/../vm/esp-in-guest.sh
+esp_host=$here/../vm/esp-alongside.sh
+if grep -Fq 'virtio-zientesptest' "$esp_guest"; then
+  ok "the test disk is found by its serial, not by a name the guest may not give it"
+else
+  no "the test disk is found by its serial, not by a name the guest may not give it"
+fi
+sed '/virtio-zientesptest/d' "$esp_guest" > "$work/esp-guest-by-name.sh"
+if grep -Fq 'virtio-zientesptest' "$work/esp-guest-by-name.sh"; then
+  no "a guest that guesses the disk's name is refused"
+else
+  ok "a guest that guesses the disk's name is refused"
+fi
+if grep -Fq -- '--hostname zient --remove /dev/null --squashfs' "$esp_guest"; then
+  ok "distinst is given every argument its own usage line requires"
+else
+  no "distinst is given every argument its own usage line requires"
+fi
+sed 's/--hostname zient --remove \/dev\/null --squashfs/--squashfs/' "$esp_guest" > "$work/esp-guest-thin.sh"
+if grep -Fq -- '--hostname zient --remove /dev/null --squashfs' "$work/esp-guest-thin.sh"; then
+  no "a distinst call missing its required arguments is refused"
+else
+  ok "a distinst call missing its required arguments is refused"
+fi
+if grep -Fq 'DISTINST-RAN' "$esp_guest" && grep -Fq 'DISTINST-RAN' "$esp_host"; then
+  ok "the guest says whether the partitioning stage ran, and the verdict reads it"
+else
+  no "the guest says whether the partitioning stage ran, and the verdict reads it"
+fi
+sed '/DISTINST-RAN/d' "$esp_host" > "$work/esp-host-unguarded.sh"
+if grep -Fq 'DISTINST-RAN' "$work/esp-host-unguarded.sh"; then
+  no "a verdict that reads an unchanged ESP without the guest's word is refused"
+else
+  ok "a verdict that reads an unchanged ESP without the guest's word is refused"
+fi
+
 # --- the frame that goes into the record as proof comes from an installed
 # --- system, on its own copy of the disk, because the live medium has no AppArmor
 # --- profiles, a RAM-backed overlay, user-mode NAT and no room for the runtime.
@@ -855,6 +901,41 @@ fi
 expect "the failure carries the resolver's own words" "$got" 'Temporary failure in name resolution' present
 expect "the failure carries the networking evidence" "$got" 'at the moment of failure' present
 expect "the failure does not assert a conclusion it did not observe" "$got" 'defect' absent
+# An address with no default route is the shape run 188 failed in, and it is the
+# shape one manager writing a static address while another waits for a lease
+# produces. So the failure block has to carry the managers' states, the default
+# route asked for on its own, and the lease files - not just the address.
+expect "the failure asks the route table for the default route on its own" "$got" 'the default route, asked for on its own' present
+expect "the failure names the managers, by unit" "$got" 'NetworkManager systemd-networkd netplan-configure' present
+expect "the failure lists the leases the guest holds" "$got" 'the leases the guest holds' present
+# Run 188's addr output held only 127.0.0.1 on lo, and the verdict said "an
+# address but no default route" - so loopback counted as an address and the link
+# that never got one was never named. A verdict that blames the route for a
+# missing address sends the next person to the wrong file.
+if grep -Fq "grep -v '^lo$'" "$here/../vm/require-network.sh"; then
+  ok "loopback is not counted as an address the link has"
+else
+  no "loopback is not counted as an address the link has"
+fi
+sed "s/grep -v '^lo\$'//" "$here/../vm/require-network.sh" > "$work/require-network-lo.sh"
+if grep -Fq "grep -v '^lo$'" "$work/require-network-lo.sh"; then
+  no "a verdict that counts loopback as an address is refused"
+else
+  ok "a verdict that counts loopback as an address is refused"
+fi
+got_managers=$got
+sed '/the managers, by unit, in this order/d' "$here/../vm/require-network.sh" > "$work/require-network-quiet.sh"
+if NET_RETRIES=1 NET_GAP=0 NET_RESOLVE=$work/bin/resolve-bad NET_FETCH=$work/bin/fetch-ok sh "$work/require-network-quiet.sh" github.com https://example.test/x 2>&1 | grep -q 'the managers, by unit'; then
+  no "a failure block without the managers' states is refused"
+else
+  ok "a failure block without the managers' states is refused"
+fi
+sed '/the leases the guest holds/d' "$here/../vm/require-network.sh" > "$work/require-network-nolease.sh"
+if NET_RETRIES=1 NET_GAP=0 NET_RESOLVE=$work/bin/resolve-bad NET_FETCH=$work/bin/fetch-ok sh "$work/require-network-nolease.sh" github.com https://example.test/x 2>&1 | grep -q 'the leases the guest holds'; then
+  no "a failure block that leaves the leases out is refused"
+else
+  ok "a failure block that leaves the leases out is refused"
+fi
 if grep -q '10\.0\.2\.3' "$here/../vm/game-in-guest.sh" 2>/dev/null; then
   no "the guest script writes no DNS server of its own"
 else

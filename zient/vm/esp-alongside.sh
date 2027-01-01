@@ -175,9 +175,21 @@ say "before and after, side by side"
   echo "   ESP partition sha256  before: $part_before"
   echo "   ESP partition sha256  after:  $part_after"
 } >> "$out"
+# Whether the installer's partitioning stage actually ran decides what an
+# unchanged ESP means. Run 188 reported "the installer did not write to it" over
+# an ESP that was identical because distinst had refused for want of arguments
+# and the guest had never even found the disk. The guest writes this line; the
+# verdict reads it before it says anything about the installer's behaviour.
+ran=$(sed -n 's/^   DISTINST-RAN //p' "$share/esp.log" 2>/dev/null | tail -1)
 if [ "$esp_uuid_before" = "$esp_uuid_after" ] && [ "$part_before" = "$part_after" ]; then
-  note "the ESP is byte for byte what it was: the installer did not write to it"
-  exit 0
+  case "$ran" in
+    yes*)
+      note "the ESP is byte for byte what it was, and the installer's partitioning stage ran to completion: it did not write to it"
+      exit 0 ;;
+    *)
+      note "the ESP is byte for byte what it was because the installer's partitioning stage did not run (${ran:-the guest reported no run}); nothing is proved here about what the installer does to an existing ESP"
+      exit 2 ;;
+  esac
 fi
 if [ "$esp_uuid_before" != "$esp_uuid_after" ]; then
   note "the ESP's filesystem UUID changed: the partition was formatted, and anything on it was destroyed"
