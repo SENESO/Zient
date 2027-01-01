@@ -331,6 +331,63 @@ else
   ok "a guest that never mounts the scratch disk is refused"
 fi
 
+# --- and it is found by the serial the host gives it, never by being the first
+# --- block device: on an installed system /dev/vda is the root disk, and a scan
+# --- that took the first device would format the system under test.
+printf 'the scratch disk is found by its serial\n'
+if grep -q '/dev/disk/by-id/virtio-zientscratch' "$here/../vm/game-in-guest.sh" \
+   && grep -q 'serial=zientscratch' "$here/../vm/game-proof.sh" \
+   && ! grep -q 'for dev in /dev/vda' "$here/../vm/game-in-guest.sh"; then
+  ok "the scratch disk is the one with the harness serial, not the first device"
+else
+  no "the scratch disk is the one with the harness serial, not the first device"
+fi
+
+# --- a frame is named only once it is evidence. Run 179 left a 233-byte blank
+# --- frame named frame1.png on a run that proved nothing; an artifact that exists
+# --- is read as evidence by anyone who did not watch it being written.
+printf 'a frame is named only once it is evidence\n'
+frame_naming() { # frame_naming <game-in-guest.sh>
+  g=$1
+  grep -q 'poll=$share/frame-poll.png' "$g" \
+    && grep -q 'mv "$poll" "$frame1"' "$g" \
+    && ! grep -q 'shot "$frame1"' "$g"
+}
+if frame_naming "$here/../vm/game-in-guest.sh"; then
+  ok "the poll writes to its own name and frame1.png is made only when it passes"
+else
+  no "the poll writes to its own name and frame1.png is made only when it passes"
+fi
+sed 's#poll=$share/frame-poll.png#poll=$share/frame1.png#' "$here/../vm/game-in-guest.sh" > "$work/game-frames-direct.sh"
+if frame_naming "$work/game-frames-direct.sh"; then
+  no "a poll that writes straight to frame1.png is refused"
+else
+  ok "a poll that writes straight to frame1.png is refused"
+fi
+
+# --- the frame that goes into the record as proof comes from an installed
+# --- system, on its own copy of the disk, because the live medium has no AppArmor
+# --- profiles, a RAM-backed overlay, user-mode NAT and no room for the runtime.
+printf 'the game proof runs on an installed system, on its own copy\n'
+installed_game_ok() { # installed_game_ok <workflow> <game-on-installed.sh>
+  grep -q '^  installed-game:' "$1" \
+    && grep -q 'zient/vm/game-on-installed.sh' "$1" \
+    && grep -q 'cp "$disk" "$copy"' "$2" \
+    && grep -q 'zient-game-proof.sh' "$2" \
+    && grep -q 'SCAFFOLDING_PREINSTALLED=yes' "$here/../vm/zient-game-proof.sh"
+}
+if installed_game_ok "$here/../../.github/workflows/build.yml" "$here/../vm/game-on-installed.sh"; then
+  ok "a job runs the proof on a copy of the installed disk, with its scaffolding declared"
+else
+  no "a job runs the proof on a copy of the installed disk, with its scaffolding declared"
+fi
+sed 's#^  installed-game:#  installed-game-broken:#' "$here/../../.github/workflows/build.yml" > "$work/build-no-installed-game.yml"
+if installed_game_ok "$work/build-no-installed-game.yml" "$here/../vm/game-on-installed.sh"; then
+  no "a workflow with no installed-game job is refused"
+else
+  ok "a workflow with no installed-game job is refused"
+fi
+
 # --- the apt-get at boot has to be named out of the image, not guessed: run 174
 # --- met pid 1440 and run 176 met pid 1666, and masking apt-daily, apt-daily-
 # --- upgrade, unattended-upgrades and packagekit did not stop it. The reader is

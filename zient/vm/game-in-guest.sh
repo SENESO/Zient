@@ -161,6 +161,18 @@ if [ "$apparmor_active" = no ]; then
 fi
 
 say "the scaffolding this test needs, installed here and named as scaffolding"
+# Two ways in. On the live medium there is no room to keep anything, so the
+# scaffolding is installed at run time. On an installed system the harness
+# installs it into a copy of the disk with apt in a chroot before the boot,
+# which is faster, needs no network at this point, and cannot be blocked by
+# whatever holds the apt lock on this boot.
+if [ "${SCAFFOLDING_PREINSTALLED:-no}" = yes ]; then
+  note "the harness installed Xvfb, ImageMagick, mesa-utils, x11-utils, unzip, file and ca-certificates into this copy of the disk before it booted, with apt in a chroot; the shipped image does not carry them"
+  for tool in Xvfb import compare convert glxinfo unzip; do
+    command -v "$tool" > /dev/null || fail "$tool is missing from this system, and the harness said it installed it"
+  done
+  note "the scaffolding is present; nothing was installed at run time"
+else
 # None of this ships in the image and none of it is what is being tested: Xvfb
 # gives the game a display without a session, ImageMagick takes and compares the
 # frames. If the image ever carries them, this install is a no-op.
@@ -261,6 +273,7 @@ run_with_heartbeat "the scaffolding install" \
 for tool in Xvfb import compare convert glxinfo unzip; do
   command -v "$tool" > /dev/null || fail "$tool is missing after the scaffolding install"
 done
+fi
 note "apt finished $(date -u +%H:%M:%S)"
 note "scaffolding: Xvfb, ImageMagick, mesa-utils, x11-utils, unzip, file"
 
@@ -314,12 +327,12 @@ say "room for the runtime, which this guest does not have of its own"
 # /home. The harness attaches one, game-proof.sh declares it, and it is mounted
 # here at the launcher's own directory. Scaffolding, like Xvfb, and named as such.
 note "free space before: $(df -h --output=avail "$game_home" 2>/dev/null | tail -1)"
-scratch=""
-for dev in /dev/vda /dev/vdb /dev/vdc /dev/sdb; do
-  [ -b "$dev" ] || continue
-  scratch=$dev
-  break
-done
+# By serial, not by name: on the installed system the root disk is /dev/vda, and a
+# scan that took the first block device would format the system under test. The
+# host attaches the scratch disk with serial=zientscratch, which udev exposes as
+# this path and nothing else.
+scratch=/dev/disk/by-id/virtio-zientscratch
+[ -b "$scratch" ] || scratch=""
 if [ -n "$scratch" ]; then
   mkdir -p "$game_home/.local/share/zient"
   {
@@ -355,24 +368,38 @@ shot() { timeout 60 import -display :99 -window root "$1" 2>/dev/null || return 
 lit() { timeout 60 convert "$1" -colorspace Gray -threshold 8% -format '%[fx:mean]' info: 2>/dev/null || echo 0; }
 frame1=$share/frame1.png
 frame2=$share/frame2.png
-rm -f "$frame1" "$frame2"
+# The poll writes to a name of its own and frame1.png is made only when the lit
+# fraction passes. Run 179 left a 233-byte blank frame named frame1.png on a run
+# that proved nothing: a name is a claim, and an artifact that exists is read as
+# evidence by anyone who did not watch it being written.
+poll=$share/frame-poll.png
+rm -f "$frame1" "$frame2" "$poll"
 found=0
+frame1_lit=0
 for i in $(seq 1 $((frame_budget / 5))); do
   sleep 5
   if ! kill -0 "$game_pid" 2>/dev/null; then
     note "the launcher exited before any frame was drawn; its output follows"
     tail -40 "$game_log" | sed 's/^/   | /' >> "$share/game.log"
+    rm -f "$poll"
     fail "the game did not start (see launcher.log)"
   fi
-  shot "$frame1" || continue
-  share_lit=$(lit "$frame1")
+  shot "$poll" || continue
+  share_lit=$(lit "$poll")
   case $((i % 3)) in 0) note "t=$((i * 5))s: lit fraction $share_lit" ;; esac
   if awk -v s="$share_lit" 'BEGIN { exit !(s > 0.02) }'; then
     found=1
+    frame1_lit=$share_lit
+    mv "$poll" "$frame1"
+    note "frame1.png written at t=$((i * 5))s: lit fraction $frame1_lit"
     break
   fi
 done
-[ "$found" = 1 ] || { tail -60 "$game_log" | sed 's/^/   | /' >> "$share/game.log"; fail "no frame after $((frame_budget / 60)) minutes"; }
+if [ "$found" != 1 ]; then
+  tail -60 "$game_log" | sed 's/^/   | /' >> "$share/game.log"
+  rm -f "$poll"
+  fail "no frame after $((frame_budget / 60)) minutes; nothing lit above 0.02, and no frame1.png was written"
+fi
 
 sleep 8
 shot "$frame2" || fail "the second screenshot failed"

@@ -1,0 +1,17 @@
+[Unit]
+# Harness scaffolding, put on a copy of the installed disk by the build workflow.
+# It runs the game proof inside the installed system once, at boot, and powers the
+# machine off. The copy is not used for any frame other than the proof's own, and
+# the shipped image does not carry this unit.
+Description=Zient harness: run the game proof inside this installed system
+After=network-online.target apparmor.service
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/bin/sh /usr/local/sbin/zient-game-proof.sh
+TimeoutStartSec=infinity
+RemainAfterExit=yes
+
+[Install]
+WantedBy=multi-user.target

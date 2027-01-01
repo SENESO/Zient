@@ -2260,3 +2260,97 @@ jobs:
             --final \
             --upstream "iso=${{ needs.iso.result }},installed-boot=${{ needs.installed-boot.result }}"
           echo "published installed-facts/"
+
+  # The frame that goes into the record as proof of a game must come from an
+  # installed system, not from the live medium: the medium has no AppArmor
+  # profiles, a RAM-backed overlay, QEMU's user-mode NAT and no room for a Proton
+  # runtime, and each of those is a way a green frame could be about a system
+  # nobody installs. The live-medium proof stays as the rehearsal it has become.
+  #
+  # This runs on its own copy of the installed disk, because it installs
+  # scaffolding into it and writes a unit that runs the proof at boot. The disk
+  # the greeter and Secure Boot frames come from is not touched.
+  installed-game:
+    needs: [iso, installed-boot]
+    if: always()
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: take the installed disk
+        continue-on-error: true
+        uses: actions/download-artifact@v4
+        with:
+          name: installed-disk
+          path: work
+
+      - name: the game on an installed system, on a copy of its disk
+        if: always()
+        run: |
+          # The same marker rule as the live proof, so a normal push stays the
+          # build it was: three answers, run, skip, or the marker is in this
+          # push's history but not on the head, which fails.
+          set +e
+          sh zient/ci/game-proof-gate.sh .
+          gate=$?
+          set -e
+          if [ "$gate" -eq 3 ]; then
+            echo "the installed-system game proof was not asked for by this commit" >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          if [ "$gate" -ne 0 ]; then
+            exit "$gate"
+          fi
+          set +e
+          set -uo pipefail
+          mkdir -p work
+          sudo apt-get update -qq || true
+          sudo apt-get install -y -qq qemu-system-x86 ovmf qemu-utils nbd-client imagemagick unzip curl \
+            || echo "some tool did not install; the lines below will say which"
+          export WORK="$GITHUB_WORKSPACE/work-game-installed"
+          mkdir -p "$WORK"
+          sudo -E sh zient/vm/game-on-installed.sh work/disk.qcow2 > game-installed.log 2>&1
+          rc=$?
+          tail -80 game-installed.log
+          if [ "$rc" -ne 0 ]; then
+            echo "::error title=build::the game did not run on an installed system - see game-installed.log"
+          fi
+          exit "$rc"
+
+      - name: publish what the installed system did with the game
+        if: always()
+        run: |
+          set +o pipefail
+          set -eu
+          stage=$(mktemp -d)
+          cd "$stage"
+          mkdir -p installed-game
+          cp "$GITHUB_WORKSPACE/game-installed.log" installed-game/ 2>/dev/null || true
+          cp "$GITHUB_WORKSPACE/work-game-installed/status.txt" installed-game/ 2>/dev/null || true
+          cp "$GITHUB_WORKSPACE/work-game-installed/serial-installed-game.log" installed-game/ 2>/dev/null || true
+          cp "$GITHUB_WORKSPACE/work-game-installed/qemu-line.txt" installed-game/ 2>/dev/null || true
+          cp "$GITHUB_WORKSPACE"/work-game-installed/share/frame1.png installed-game/ 2>/dev/null || true
+          cp "$GITHUB_WORKSPACE"/work-game-installed/share/frame2.png installed-game/ 2>/dev/null || true
+          cp "$GITHUB_WORKSPACE"/work-game-installed/share/game.log installed-game/game-guest.log 2>/dev/null || true
+          cp "$GITHUB_WORKSPACE"/work-game-installed/share/guest-console.log installed-game/ 2>/dev/null || true
+          cp "$GITHUB_WORKSPACE"/work-game-installed/share/launcher.log installed-game/ 2>/dev/null || true
+          cp "$GITHUB_WORKSPACE"/work-game-installed/share/apparmor.log installed-game/ 2>/dev/null || true
+          cp "$GITHUB_WORKSPACE"/work-game-installed/share/scratch.log installed-game/ 2>/dev/null || true
+          cp "$GITHUB_WORKSPACE"/work-game-installed/share/xvfb.log installed-game/ 2>/dev/null || true
+          printf 'run %s\ncommit %s\n' "${{ github.run_number }}" "$GITHUB_SHA" > installed-game/run.txt
+          if [ ! -s installed-game/status.txt ]; then
+            echo "nothing was measured: the proof did not start, or the disk was not carried over" > installed-game/none.txt
+          fi
+          bash "$GITHUB_WORKSPACE/zient/ci/record.sh" \
+            --branch ci-build \
+            --staging "$stage" \
+            --repo-url "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" \
+            --run-id "${{ github.run_id }}" \
+            --run-number "${{ github.run_number }}" \
+            --commit "${{ github.sha }}" \
+            --status "${{ job.status }}" \
+            --job installed-game \
+            --final \
+            --upstream "iso=${{ needs.iso.result }},installed-boot=${{ needs.installed-boot.result }}"
+          echo "published installed-game/"

@@ -161,30 +161,11 @@ umount "$work/iso" || true
 say "the game, and its free content"
 # The same two files the container proof uses, pinned to the same digests, so a
 # frame here and a frame there are the same game.
-if [ ! -f "$share/game/chocolate-doom.exe" ]; then
-  curl -fsSL -o "$work/doom.zip" \
-    https://github.com/chocolate-doom/chocolate-doom/releases/download/chocolate-doom-3.0.1/chocolate-doom-3.0.1-win32.zip
-  unzip -q -o "$work/doom.zip" -d "$work/doom"
-  found=$(find "$work/doom" -name 'chocolate-doom.exe' -print -quit 2>/dev/null || true)
-  [ -n "$found" ] || fail "the Chocolate Doom archive has no chocolate-doom.exe"
-  cp "$found" "$share/game/chocolate-doom.exe"
+# The game and its content come from one place, so the live proof and the
+# installed-system proof can never disagree about which file was played.
+if ! sh "$here/fetch-game.sh" "$share/game"; then
+  fail "the game or its content could not be fetched or did not match its pinned hash"
 fi
-if [ ! -f "$share/game/freedoom1.wad" ]; then
-  curl -fsSL -o "$work/freedoom.zip" \
-    https://github.com/freedoom/freedoom/releases/download/v0.13.0/freedoom-0.13.0.zip
-  unzip -q -o "$work/freedoom.zip" -d "$work/freedoom"
-  found=$(find "$work/freedoom" -name 'freedoom1.wad' -print -quit 2>/dev/null || true)
-  [ -n "$found" ] || fail "the Freedoom archive has no freedoom1.wad"
-  cp "$found" "$share/game/freedoom1.wad"
-fi
-exe_sum=$(sha256sum "$share/game/chocolate-doom.exe" | cut -d' ' -f1)
-wad_sum=$(sha256sum "$share/game/freedoom1.wad" | cut -d' ' -f1)
-[ "$exe_sum" = "08c06b45d3d3cc6b28130e3397eee18a01eed2f4ef8896964a79efdc27a8761f" ] \
-  || fail "chocolate-doom.exe is not the pinned file"
-[ "$wad_sum" = "7323bcc168c5a45ff10749b339960e98314740a734c30d4b9f3337001f9e703d" ] \
-  || fail "freedoom1.wad is not the pinned file"
-note "chocolate-doom.exe $exe_sum"
-note "freedoom1.wad $wad_sum"
 
 cp "$here/game-in-guest.sh" "$share/game-in-guest.sh"
 cp "$here/read-package.sh" "$share/read-package.sh"
@@ -210,7 +191,7 @@ qemu_cmd="qemu-system-x86_64 -machine q35 -accel tcg -cpu max -smp 2 -m 4096 \
   -kernel $kernel -initrd $initrd \
   -append \"$append\" \
   -drive file=$iso,media=cdrom,if=none,id=cd0 -device ide-cd,drive=cd0,bus=ide.0 \
-  -drive file=$scratch,if=none,id=scratch0,format=qcow2 -device virtio-blk-pci,drive=scratch0 \
+  -drive file=$scratch,if=none,id=scratch0,format=qcow2 -device virtio-blk-pci,drive=scratch0,serial=zientscratch \
   -fsdev local,id=zient,path=$share,security_model=none \
   -device virtio-9p-pci,fsdev=zient,mount_tag=zient \
   -nic user,model=virtio-net-pci \
