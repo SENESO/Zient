@@ -189,6 +189,20 @@ else
 fi
 expect "the failure says the fallback is missing" "$out" 'no fallback' present
 
+# --- the Secure Boot boot: never run before, and "it did not run" must never read
+# --- as a pass
+printf 'boot-secure.sh\n'
+mkdir -p "$work/sb-empty"
+if sh "$here/boot-secure.sh" "$work/sb-empty" >/dev/null 2>&1; then ok "no disk is reported, not passed"; else no "no disk is reported, not passed"; fi
+expect "the no-disk answer says there is nothing to boot" "$(cat "$work/sb-empty/sb-status.txt" 2>/dev/null)" 'nothing to boot' present
+mkdir -p "$work/sb-nofirm" && printf 'qcow2 placeholder\n' > "$work/sb-nofirm/disk.qcow2"
+if SB_FIRMWARE_CODE=/nonexistent/code.fd SB_FIRMWARE_VARS=/nonexistent/vars.fd sh "$here/boot-secure.sh" "$work/sb-nofirm" >/dev/null 2>&1; then
+  no "no Secure Boot firmware fails instead of passing"
+else
+  ok "no Secure Boot firmware fails instead of passing"
+fi
+expect "the no-firmware answer says it is not a pass" "$(cat "$work/sb-nofirm/sb-status.txt" 2>/dev/null)" 'not a pass' present
+
 # --- every rule that hands chroot.sh to a chroot must stage the provider beside
 # --- it. Runs 160, 161 and 162 each died one rule further along: the first fix
 # --- covered the chroot rule and the next run stopped in the live rule, which

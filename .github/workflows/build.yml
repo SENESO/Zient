@@ -1625,6 +1625,20 @@ jobs:
           sudo qemu-nbd -d /dev/nbd0 >> work/installed-status.txt 2>&1 || true
           ls -l work/installed-*.ppm work/installed-greeter.log work/installed-journal.txt >> work/installed-status.txt 2>&1 || true
 
+      # Every boot this harness has done used plain OVMF with Secure Boot off, so
+      # the question the Secure Boot work asks - does a machine that verifies
+      # signatures boot this image, and does it ask the person for anything - has
+      # never been put to the image. This is that test, on the pristine disk,
+      # before anything else in this job touches it.
+      - name: boot the same disk with Secure Boot on
+        if: always()
+        run: |
+          sudo apt-get update -qq || true
+          sudo apt-get install -y -qq qemu-system-x86 ovmf python3-pil tesseract-ocr \
+            || echo "some tool did not install; the status file below will say which"
+          sh zient/ci/boot-secure.sh work || true
+          cat work/sb-status.txt 2>/dev/null || echo "the Secure Boot boot wrote no status file"
+
       - name: the same greeter with softpipe, for one session only
         if: always()
         run: |
@@ -2051,6 +2065,11 @@ jobs:
           cd "$stage"
           mkdir -p installed
           cp "$GITHUB_WORKSPACE/work/installed-status.txt" installed/ 2>/dev/null || true
+          cp "$GITHUB_WORKSPACE/work/sb-status.txt" installed/ 2>/dev/null || true
+          for ppm in "$GITHUB_WORKSPACE"/work/sb-[0-9]*.ppm; do
+            [ -s "$ppm" ] || continue
+            python3 -c 'import sys; from PIL import Image; Image.open(sys.argv[1]).save(sys.argv[2])' "$ppm" "installed/sb-$(basename "${ppm%.ppm}").png" 2>/dev/null || true
+          done
           cp "$GITHUB_WORKSPACE/work/installed-line.txt" installed/ 2>/dev/null || true
           cp "$GITHUB_WORKSPACE/work/serial-installed.log" installed/ 2>/dev/null || true
           cp "$GITHUB_WORKSPACE/work/installed-greeter.log" installed/ 2>/dev/null || true
