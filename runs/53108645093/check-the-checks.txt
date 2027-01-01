@@ -1,0 +1,93 @@
+kernel-facts.sh
+  ok   the Pop disk reads as Pop
+  ok   the Pop disk is not read as Canonical
+  ok   the Pop disk names linux-system76
+  ok   the Pop disk does not name the provider
+  ok   the Canonical disk reads as Canonical
+  ok   the Canonical disk is not read as Pop
+  ok   the Canonical disk names the provider
+  ok   the Canonical disk has no linux-system76
+  ok   a disk with no kernel says nothing about kernels
+dpkg-version.sh
+  ok   an installed package gives its version
+  ok   an absent package says so
+require-provider.sh
+  ok   present source passes
+  ok   missing source fails the build
+  ok   the failure names what went wrong
+require-version.sh
+  ok   the agreed version passes
+  ok   an older kernel than the archive offers fails
+  ok   the failure names both versions
+stage-kernel.sh
+  ok   the whole provider source is staged
+  ok   every /iso/zient path chroot.sh uses is staged
+  ok   a source without the guard fails the staging
+  ok   the staging failure names the guard
+require-default-kernel.sh
+  ok   the agreed kernel as default passes
+  ok   it names the default kernel
+  ok   it names the fallback as reachable
+  ok   a default that points at the older kernel fails
+  ok   the failure names both kernels
+  ok   a disk with no fallback kernel fails
+  ok   the failure says the fallback is missing
+boot-secure.sh
+  ok   no disk is reported, not passed
+  ok   the no-disk answer says there is nothing to boot
+  ok   no Secure Boot firmware fails instead of passing
+  ok   the no-firmware answer says it is not a pass
+console.py prompt
+  ok   a prompt with status text after it is still a prompt
+  ok   a status line with no prompt in it is not one
+  ok   a getty's login prompt is still a prompt
+stage-kernel.sh in every chroot rule
+  ok   every rule that runs chroot.sh stages the provider
+  ok   a rule without the staging is named
+  ok   the named rule is the one that copies chroot.sh
+live-cmdline.sh
+  ok   the 26.04 line keeps the live root
+  ok   the grub escape is gone from the label
+  ok   quiet is dropped so the console carries it
+  ok   the grub placeholder is dropped
+  ok   the serial console is added
+  ok   a 22.04 style line is passed through as the medium wrote it
+  ok   a config with no kernel line fails
+  ok   the serial console is left to the debug shell alone
+  ok   the instrumented units are masked out of the port
+  ok   the masks come from us, not from the medium
+  ok   masks the caller read off the image are used
+  ok   the serial console is still masked by us
+read-package.sh
+  ok   an installed package gives its version
+  ok   a package with no stanza reads absent
+  ok   a reader that could not run says so
+  ok   a blocked read says the lock was held
+  ok   a blocked read never says absent
+require-network.sh
+  ok   a working network passes
+  ok   it says what it resolved
+  ok   a name that will not resolve fails
+  ok   the failure carries the resolver's own words
+  ok   the failure says it is the guest's own networking
+  ok   the guest script writes no DNS server of its own
+  ok   a fetch that fails is named
+  ok   the fetch failure says what the fetcher said
+greeter log copy
+  ok   all three logs copied
+  ok   the trigger line is found in the copy
+  ok   with no trigger in any log it reports none
+fallback record
+  ok   the record is found when the fallback fired
+  ok   no record when the fallback did not fire
+game-proof-gate.sh
+  ok   the marker on the head runs the proof
+  ok   the marker only in history fails the build
+  ok   the failure says the marker was ignored
+  ok   no marker anywhere skips without failing
+executable bits
+  ok   every script under zient is executable in git
+  ok   a script that is not executable is named
+  ok   the named script is the one that is 644
+
+check-the-checks: every check failed at least once, and passed when it should
