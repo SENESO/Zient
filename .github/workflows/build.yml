@@ -1373,6 +1373,43 @@ jobs:
           fi
           exit "$rc"
 
+      - name: what the installer does to an ESP that already has Windows on it
+        if: always()
+        continue-on-error: true
+        run: |
+          # Its own record, its own work directory, and it cannot fail this job:
+          # a red answer here is a finding about the installer, not a broken build.
+          # A step rather than a job of its own because the ISO is built in this
+          # job, and the alternative is a 3.7 GB artifact per run just to hand it
+          # to another job.
+          #
+          # The question: if our installer formats an existing EFI system
+          # partition, a person installing beside Windows loses Windows' boot
+          # files. Nothing we own has ever observed the installer partitioning
+          # anything - every installed disk we boot was laid down by script - so
+          # this asks the installer itself, with its own partitioning stage and
+          # nothing else.
+          set +o pipefail
+          set +e
+          set -uo pipefail
+          iso=$(find build -name '*.iso' -type f -print -quit 2>/dev/null || true)
+          if [ -z "$iso" ]; then
+            echo "no ISO was built, so the installer could not be asked anything" > esp-alongside.log
+            exit 0
+          fi
+          sudo apt-get update -qq || true
+          sudo apt-get install -y -qq qemu-system-x86 qemu-utils gdisk dosfstools python3-pil \
+            || echo "some tool did not install; the lines below will say which"
+          export WORK="$GITHUB_WORKSPACE/work-esp"
+          mkdir -p "$WORK"
+          sudo -E bash zient/vm/esp-alongside.sh "$iso" > esp-alongside.log 2>&1
+          rc=$?
+          tail -100 esp-alongside.log
+          if [ "$rc" -ne 0 ]; then
+            echo "::warning title=build::the installer changed the ESP - see esp-alongside.log"
+          fi
+          exit 0
+
       - name: publish what came out, where it can be read without a token
         if: always()
         run: |
@@ -1454,6 +1491,19 @@ jobs:
           # The game proof's own words and its two frames, when the commit asked
           # for it. Absent on a normal build, and that is not an error.
           cp "$GITHUB_WORKSPACE/game-in-image.log" game-in-image.log 2>/dev/null || true
+          # The ESP experiment, in its own directory: the before and the after
+          # listings sit beside each other, and the verdict is the guest's own
+          # words rather than a summary of them.
+          mkdir -p installer-esp
+          cp "$GITHUB_WORKSPACE/esp-alongside.log" installer-esp/ 2>/dev/null || true
+          cp "$GITHUB_WORKSPACE/work-esp/status.txt" installer-esp/ 2>/dev/null || true
+          cp "$GITHUB_WORKSPACE/work-esp/serial.log" installer-esp/ 2>/dev/null || true
+          cp "$GITHUB_WORKSPACE/work-esp/qemu-line.txt" installer-esp/ 2>/dev/null || true
+          cp "$GITHUB_WORKSPACE/work-esp/share/esp.log" installer-esp/guest.log 2>/dev/null || true
+          printf 'run %s\ncommit %s\n' "${{ github.run_number }}" "$GITHUB_SHA" > installer-esp/run.txt
+          if [ ! -s installer-esp/status.txt ]; then
+            echo "nothing was measured: no ISO was built, so the installer was never asked" > installer-esp/none.txt
+          fi
           # apt.log and launcher.log too: the first time the scaffolding install
           # fails or times out, the reason is in apt.log, and a record that copies
           # only the verdict leaves the reason on the runner.

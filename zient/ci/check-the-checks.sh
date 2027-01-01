@@ -394,6 +394,43 @@ else
   ok "a poll that writes straight to frame1.png is refused"
 fi
 
+# --- what the installer does to an ESP that already has another system's boot
+# --- files on it. If it formats one, installing beside Windows destroys Windows'
+# --- boot files, so the experiment records the ESP's filesystem UUID before and
+# --- after and compares them, and the guest says plainly when it cannot run the
+# --- installer at all rather than reporting nothing as a pass.
+printf 'the installer is asked about an existing ESP\n'
+esp_records() { # esp_records <esp-alongside.sh>
+  grep -q 'esp_uuid_before=' "$1" \
+    && grep -q 'esp_uuid_after=' "$1" \
+    && grep -q 'the ESP.s filesystem UUID changed' "$1" \
+    && grep -q 'before: \$esp_uuid_before' "$1" \
+    && grep -q 'after:  \$esp_uuid_after' "$1"
+}
+if esp_records "$here/../vm/esp-alongside.sh"; then
+  ok "the ESP's UUID is read before and after, and a changed UUID is a failure"
+else
+  no "the ESP's UUID is read before and after, and a changed UUID is a failure"
+fi
+sed 's/the ESP.s filesystem UUID changed/a change was seen/' "$here/../vm/esp-alongside.sh" > "$work/esp-no-verdict.sh"
+if esp_records "$work/esp-no-verdict.sh"; then
+  no "an experiment with no verdict on a formatted ESP is refused"
+else
+  ok "an experiment with no verdict on a formatted ESP is refused"
+fi
+if grep -q 'no distinst CLI on this medium' "$here/../vm/esp-in-guest.sh" \
+   && grep -q 'the GUI, and its partitioning can only be exercised by driving it' "$here/../vm/esp-in-guest.sh"; then
+  ok "a medium with no installer CLI says so instead of reporting nothing"
+else
+  no "a medium with no installer CLI says so instead of reporting nothing"
+fi
+if grep -q 'zient/vm/esp-alongside.sh' "$here/../../.github/workflows/build.yml" \
+   && grep -q 'installer-esp/' "$here/../../.github/workflows/build.yml"; then
+  ok "the experiment runs in its own work directory and publishes its own record"
+else
+  no "the experiment runs in its own work directory and publishes its own record"
+fi
+
 # --- the frame that goes into the record as proof comes from an installed
 # --- system, on its own copy of the disk, because the live medium has no AppArmor
 # --- profiles, a RAM-backed overlay, user-mode NAT and no room for the runtime.
