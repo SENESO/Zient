@@ -1,0 +1,49 @@
+== what this system says it is
+   Linux 7.0.0-56-generic x86_64
+   NAME="Zient"
+   zient-wine: 11.0-zient6
+   zient-wine-runtimes: 11.0-zient1
+   python3-umu-launcher: 1.4.4-1
+== the network this guest was given
+   resolv.conf:
+   | # This is /run/systemd/resolve/stub-resolv.conf managed by man:systemd-resolved(8).
+   | # Do not edit.
+   | #
+   | # This file might be symlinked as /etc/resolv.conf. If you're looking at
+   | # /etc/resolv.conf and seeing this text, you have followed the symlink.
+   | #
+   | # This is a dynamic resolv.conf file for connecting local clients to the
+   | # internal DNS stub resolver of systemd-resolved. This file lists all
+   | # configured search domains.
+   | #
+   | # Run "resolvectl status" to see details about the uplink DNS servers
+   | # currently in use.
+   | #
+   | # Third party programs should typically not access this file directly, but only
+   | # through the symlink at /etc/resolv.conf. To manage man:resolv.conf(5) in a
+   | # different way, replace this symlink by a static file or a different symlink.
+   | #
+   | # See man:systemd-resolved.service(8) for details about the supported modes of
+   | # operation for /etc/resolv.conf.
+   | 
+   | nameserver 127.0.0.53
+   | options edns0 trust-ad
+   | search .
+   --- the guest's own networking, at the moment of failure ---
+      | 1: lo: <LOOPBACK,UP,LOWER_UP> mtu 65536 qdisc noqueue state UNKNOWN group default qlen 1000
+      |     inet 127.0.0.1/8 scope host lo
+      |        valid_lft forever preferred_lft forever
+      | 
+      | Global:
+      | Link 2 (enp0s2):
+   cannot resolve github.com after 12 attempts over 120s: an address but no default route
+   the guest's own networking gave no DNS after twelve attempts over 120s
+   nothing was written over it: no DNS server was added by the harness, so this proof is red for that reason
+umu-game-proof: the guest cannot resolve anything on its own networking: --- the guest's own networking, at the moment of failure ---
+   | 1: lo: <LOOPBACK,UP,LOWER_UP> mtu 65536 qdisc noqueue state UNKNOWN group default qlen 1000
+   |     inet 127.0.0.1/8 scope host lo
+   |        valid_lft forever preferred_lft forever
+   | 
+   | Global:
+   | Link 2 (enp0s2):
+cannot resolve github.com after 12 attempts over 120s: an address but no default route

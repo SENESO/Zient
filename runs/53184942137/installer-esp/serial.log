@@ -1,0 +1,532 @@
+[    1.425304] clocksource: Switched to clocksource tsc-early
+[    1.432566] VFS: Disk quotas dquot_6.6.0
+[    1.432756] VFS: Dquot-cache hash table entries: 512 (order 0, 4096 bytes)
+[    1.441598] AppArmor: AppArmor Filesystem Enabled
+[    1.442513] acpi PNP0C01:00: Reserved [mem 0xb0000000-0xbfffffff]
+[    1.443004] pnp: PnP ACPI init
+[    1.449730] pnp: PnP ACPI: found 4 devices
+[    1.488689] clocksource: acpi_pm: mask: 0xffffff max_cycles: 0xffffff, max_idle_ns: 2085701024 ns
+[    1.490489] NET: Registered PF_INET protocol family
+[    1.493126] IP idents hash table entries: 65536 (order: 7, 524288 bytes, linear)
+[    1.604206] tcp_listen_portaddr_hash hash table entries: 2048 (order: 3, 32768 bytes, linear)
+[    1.604886] Table-perturb hash table entries: 65536 (order: 6, 262144 bytes, linear)
+[    1.605608] TCP established hash table entries: 32768 (order: 6, 262144 bytes, linear)
+[    1.607873] TCP bind hash table entries: 32768 (order: 8, 1048576 bytes, linear)
+[    1.608428] TCP: Hash tables configured (established 32768 bind 32768)
+[    1.610918] MPTCP token hash table entries: 4096 (order: 5, 98304 bytes, linear)
+[    1.611654] UDP hash table entries: 2048 (order: 5, 131072 bytes, linear)
+[    1.612293] UDP-Lite hash table entries: 2048 (order: 5, 131072 bytes, linear)
+[    1.614591] NET: Registered PF_UNIX/PF_LOCAL protocol family
+[    1.615248] NET: Registered PF_XDP protocol family
+[    1.616470] pci_bus 0000:00: resource 4 [io  0x0000-0x0cf7 window]
+[    1.616511] pci_bus 0000:00: resource 5 [io  0x0d00-0xffff window]
+[    1.616522] pci_bus 0000:00: resource 6 [mem 0x000a0000-0x000bffff window]
+[    1.616532] pci_bus 0000:00: resource 7 [mem 0x80000000-0xafffffff window]
+[    1.616540] pci_bus 0000:00: resource 8 [mem 0xc0000000-0xfebfffff window]
+[    1.616548] pci_bus 0000:00: resource 9 [mem 0xc000000000-0xc7ffffffff window]
+[    1.622909] ACPI: \_SB_.GSIH: Enabled at IRQ 23
+[    1.633796] pci 0000:00:03.0: quirk_usb_early_handoff+0x0/0x180 took 16151 usecs
+[    1.634388] PCI: CLS 0 bytes, default 64
+[    1.635405] PCI-DMA: Using software bounce buffering for IO (SWIOTLB)
+[    1.635443] software IO TLB: mapped [mem 0x0000000077207000-0x000000007b207000] (64MB)
+[    1.641624] Trying to unpack rootfs image as initramfs...
+[    1.651584] Initialise system trusted keyrings
+[    1.655274] Key type blacklist registered
+[    1.656691] workingset: timestamp_bits=36 max_order=20 bucket_order=0
+[    1.662539] squashfs: version 4.0 (2009/01/31) Phillip Lougher
+[    1.665446] fuse: init (API version 7.45)
+[    1.671502] integrity: Platform Keyring initialized
+[    1.671933] integrity: Machine keyring initialized
+[    1.751721] Key type asymmetric registered
+[    1.751855] Asymmetric key parser 'x509' registered
+[    1.753097] Block layer SCSI generic (bsg) driver version 0.4 loaded (major 242)
+[    1.754945] io scheduler mq-deadline registered
+[    1.758380] ledtrig-cpu: registered to indicate activity on CPUs
+[    1.764855] input: Power Button as /devices/platform/LNXPWRBN:00/input/input0
+[    1.767187] ACPI: button: Power Button [PWRF]
+[    1.777348] ACPI: \_SB_.GSIG: Enabled at IRQ 22
+[    1.783587] ACPI: \_SB_.GSIE: Enabled at IRQ 20
+[    1.786757] ACPI: \_SB_.GSIF: Enabled at IRQ 21
+[    1.790464] Serial: 8250/16550 driver, 32 ports, IRQ sharing enabled
+[    1.817990] 00:03: ttyS0 at I/O 0x3f8 (irq = 4, base_baud = 115200) is a 16550A
+[    1.856838] Linux agpgart interface v0.103
+[    1.890836] loop: module loaded
+[    1.892853] virtio_blk virtio1: 2/0/0 default/read/poll queues
+[    1.910471] virtio_blk virtio1: [vda] 25165824 512-byte logical blocks (12.9 GB/12.0 GiB)
+[    1.928986]  vda: vda1
+[    1.935776] ACPI: bus type drm_connector registered
+[    1.940547] tun: Universal TUN/TAP device driver, 1.6
+[    1.950442] PPP generic driver version 2.4.2
+[    1.957794] xhci_hcd 0000:00:03.0: xHCI Host Controller
+[    1.958670] xhci_hcd 0000:00:03.0: new USB bus registered, assigned bus number 1
+[    1.965101] xhci_hcd 0000:00:03.0: hcc params 0x00087001 hci version 0x100 quirks 0x0000000000000010
+[    1.969189] xhci_hcd 0000:00:03.0: xHCI Host Controller
+[    1.969238] xhci_hcd 0000:00:03.0: new USB bus registered, assigned bus number 2
+[    1.969352] xhci_hcd 0000:00:03.0: Host supports USB 3.0 SuperSpeed
+[    1.975583] usb usb1: New USB device found, idVendor=1d6b, idProduct=0002, bcdDevice= 7.00
+[    1.975621] usb usb1: New USB device strings: Mfr=3, Product=2, SerialNumber=1
+[    1.975679] usb usb1: Product: xHCI Host Controller
+[    1.975702] usb usb1: Manufacturer: Linux 7.0.0-56-generic xhci-hcd
+[    1.975720] usb usb1: SerialNumber: 0000:00:03.0
+[    1.981605] hub 1-0:1.0: USB hub found
+[    1.982845] hub 1-0:1.0: 4 ports detected
+[    1.988499] usb usb2: We don't know the algorithms for LPM for this host, disabling LPM.
+[    1.989468] usb usb2: New USB device found, idVendor=1d6b, idProduct=0003, bcdDevice= 7.00
+[    1.989492] usb usb2: New USB device strings: Mfr=3, Product=2, SerialNumber=1
+[    1.989509] usb usb2: Product: xHCI Host Controller
+[    1.989517] usb usb2: Manufacturer: Linux 7.0.0-56-generic xhci-hcd
+[    1.989525] usb usb2: SerialNumber: 0000:00:03.0
+[    1.991616] hub 2-0:1.0: USB hub found
+[    1.991905] hub 2-0:1.0: 4 ports detected
+[    1.996705] i8042: PNP: PS/2 Controller [PNP0303:KBD,PNP0f13:MOU] at 0x60,0x64 irq 1,12
+[    2.001513] serio: i8042 KBD port at 0x60,0x64 irq 1
+[    2.001848] serio: i8042 AUX port at 0x60,0x64 irq 12
+[    2.004757] mousedev: PS/2 mouse device common for all mice
+[    2.009536] rtc_cmos PNP0B00:00: RTC can wake from S4
+[    2.012565] input: AT Translated Set 2 keyboard as /devices/platform/i8042/serio0/input/input1
+[    2.017850] rtc_cmos PNP0B00:00: registered as rtc0
+[    2.018910] rtc_cmos PNP0B00:00: setting system clock to 2027-01-01T23:11:23 UTC (1798845083)
+[    2.021384] rtc_cmos PNP0B00:00: alarms up to one day, y3k, 242 bytes nvram, hpet irqs
+[    2.021640] i2c_dev: i2c /dev entries driver
+[    2.022712] device-mapper: core: CONFIG_IMA_DISABLE_HTABLE is disabled. Duplicate IMA measurements will not be recorded in the IMA log.
+[    2.022913] device-mapper: uevent: version 1.0.3
+[    2.024565] device-mapper: ioctl: 4.50.0-ioctl (2025-04-28) initialised: dm-devel@lists.linux.dev
+[    2.025455] amd_pstate: the _CPC object is not present in SBIOS or ACPI disabled
+[    2.027590] drop_monitor: Initializing network drop monitor service
+[    2.029783] NET: Registered PF_INET6 protocol family
+[    2.042688] Segment Routing with IPv6
+[    2.043330] In-situ OAM (IOAM) with IPv6
+[    2.044407] NET: Registered PF_PACKET protocol family
+[    2.045661] Key type dns_resolver registered
+[    2.052208] IPI shorthand broadcast: enabled
+[    2.076292] sched_clock: Marking stable (2038068241, 37973061)->(2097604849, -21563547)
+[    2.082189] registered taskstats version 1
+[    2.089958] Loading compiled-in X.509 certificates
+[    2.113391] Loaded X.509 cert 'Build time autogenerated kernel key: 1347a905e689aa325da936c5bcd1203bdea7c5c6'
+[    2.115745] Loaded X.509 cert 'Canonical Ltd. Live Patch Signing 2025 Kmod: d541cef61dc7e793b7eb7e899970a2eef0b5dc8c'
+[    2.117685] Loaded X.509 cert 'Canonical Ltd. Live Patch Signing: 14df34d1a87cf37625abec039ef2bf521249b969'
+[    2.120131] Loaded X.509 cert 'Canonical Ltd. Kernel Module Signing 2025 Kmod: 4627603d2357a2a3f81006370894c221175893e9'
+[    2.122129] Loaded X.509 cert 'Canonical Ltd. Kernel Module Signing: 88f752e560a1e0737e31163a466ad7b70a850c19'
+[    2.122200] blacklist: Loading compiled-in revocation X.509 certificates
+[    2.122657] Loaded X.509 cert 'Canonical Ltd. Secure Boot Signing: 61482aa2830d0ab2ad5af10b7250da9033ddcef0'
+[    2.122833] Loaded X.509 cert 'Canonical Ltd. Secure Boot Signing (2017): 242ade75ac4a15e50d50c84b0d45ff3eae707a03'
+[    2.122939] Loaded X.509 cert 'Canonical Ltd. Secure Boot Signing (ESM 2018): 365188c1d374d6b07c3c8f240f8ef722433d6a8b'
+[    2.124523] Loaded X.509 cert 'Canonical Ltd. Secure Boot Signing (2019): c0746fd6c5da3ae827864651ad66ae47fe24b3e8'
+[    2.124664] Loaded X.509 cert 'Canonical Ltd. Secure Boot Signing (2021 v1): a8d54bbb3825cfb94fa13c9f8a594a195c107b8d'
+[    2.124799] Loaded X.509 cert 'Canonical Ltd. Secure Boot Signing (2021 v2): 4cf046892d6fd3c9a5b03f98d845f90851dc6a8c'
+[    2.124899] Loaded X.509 cert 'Canonical Ltd. Secure Boot Signing (2021 v3): 100437bb6de6e469b581e61cd66bce3ef4ed53af'
+[    2.126846] Loaded X.509 cert 'Canonical Ltd. Secure Boot Signing (Ubuntu Core 2019): c1d57b8f6b743f23ee41f4f7ee292f06eecadfb9'
+[    2.177585] Demotion targets for Node 0: null
+[    2.180290] Key type .fscrypt registered
+[    2.180352] Key type fscrypt-provisioning registered
+[    2.182161] Key type big_key registered
+[    2.234508] usb 1-1: new high-speed USB device number 2 using xhci_hcd
+[    2.365080] usb 1-1: New USB device found, idVendor=0627, idProduct=0001, bcdDevice= 0.00
+[    2.365147] usb 1-1: New USB device strings: Mfr=1, Product=3, SerialNumber=10
+[    2.365160] usb 1-1: Product: QEMU USB Tablet
+[    2.365170] usb 1-1: Manufacturer: QEMU
+[    2.365178] usb 1-1: SerialNumber: 28754-0000:00:03.0-1
+[    2.689260] tsc: Refined TSC clocksource calibration: 2300.033 MHz
+[    2.689751] clocksource: tsc: mask: 0xffffffffffffffff max_cycles: 0x212754430cb, max_idle_ns: 440795210690 ns
+[    2.689939] clocksource: Switched to clocksource tsc
+[    4.647694] Freeing initrd memory: 79652K
+[    5.290349] Key type encrypted registered
+[    5.290477] AppArmor: AppArmor sha256 policy hashing enabled
+[    5.290843] ima: No TPM chip found, activating TPM-bypass!
+[    5.291151] Loading compiled-in module X.509 certificates
+[    5.292918] Loaded X.509 cert 'Build time autogenerated kernel key: 1347a905e689aa325da936c5bcd1203bdea7c5c6'
+[    5.293256] ima: Allocated hash algorithm: sha256
+[    5.296524] ima: No architecture policies found
+[    5.297481] evm: Initialising EVM extended attributes:
+[    5.297523] evm: security.selinux
+[    5.297560] evm: security.SMACK64
+[    5.297566] evm: security.SMACK64EXEC
+[    5.297570] evm: security.SMACK64TRANSMUTE
+[    5.297573] evm: security.SMACK64MMAP
+[    5.297577] evm: security.apparmor
+[    5.297581] evm: security.ima
+[    5.297585] evm: security.capability
+[    5.297597] evm: HMAC attrs: 0x1
+[    5.301731] PM:   Magic number: 11:101:200
+[    5.304791] RAS: Correctable Errors collector initialized.
+[    5.308338] clk: Disabling unused clocks
+[    5.308566] PM: genpd: Disabling unused power domains
+[    5.365188] Freeing unused decrypted memory: 2028K
+[    5.493182] Freeing unused kernel image (initmem) memory: 5320K
+[    5.493617] Write protecting the kernel read-only data: 43008k
+[    5.496525] Freeing unused kernel image (text/rodata gap) memory: 624K
+[    5.498742] Freeing unused kernel image (rodata/data gap) memory: 1700K
+[    5.633756] x86/mm: Checked W+X mappings: passed, no W+X pages found.
+[    5.634231] Run /init as init process
+P+q6E616D65\[    6.138472] systemd[1]: Inserted module 'autofs4'
+[    6.306975] systemd[1]: Successfully made /usr/ read-only.
+[6n[32766;32766H[6n[!p]104\[0m[?7h[1G[0J[    6.652693] systemd[1]: systemd 259.9-0ubuntu0.1pop0~1795122393~26.04~8b68580 running in system mode (+PAM +AUDIT +SELINUX +APPARMOR +IMA +IPE +SMACK +SECCOMP +GCRYPT -GNUTLS +OPENSSL +ACL +BLKID +CURL +ELFUTILS +FIDO2 +IDN2 -IDN +KMOD +LIBCRYPTSETUP +LIBCRYPTSETUP_PLUGINS +LIBFDISK +PCRE2 +PWQUALITY +P11KIT +QRENCODE +TPM2 +BZIP2 +LZ4 +XZ +ZLIB +ZSTD +BPF_FRAMEWORK +BTF -XKBCOMMON -UTMP +SYSVINIT +LIBARCHIVE)
+[    6.652867] systemd[1]: Detected virtualization qemu.
+[    6.653585] systemd[1]: Detected architecture x86-64.
+[    6.653674] systemd[1]: Running in initrd.
+[0;1;39mBooting initrd of [0m[1mZient 26.04 LTS dracut-110-11ubuntu0.1 (Initramfs)[0m[0;1;39m.[0m
+[    6.666808] systemd[1]: Initializing machine ID from random generator.
+]3008;start=c8b39e7fffb044c795b2116ea7dd66a7;user=root;hostname=pop-os;machineid=ba018e3898ca4f888a4ff6ac5c648d71;bootid=44817f311e3944729a4e2fa1d500a431;pid=1;pidfdid=1;comm=systemd;type=boot\[    7.611583] systemd[1]: bpf-restrict-fs: LSM BPF program attached
+[    9.479472] (gene[82]: /usr/lib/systemd/system-generators/dracut-crypt-generator failed with exit status 2.
+[    9.797295] systemd[1]: Queued start job for default target initrd.target.
+[    9.843853] systemd[1]: Expecting device dev-mapper-live\x2drw.device - /dev/mapper/live-rw...
+         Expecting device [0;1;39mdev-mapper-live\x2drw.device[0m - /dev/mapper/live-rw...
+[[0;32m  OK  [0m] Reached target [0;1;39minitrd-usr-fs.target[0m - Initrd /usr File System.[    9.850219] systemd[1]: Reached target initrd-usr-fs.target - Initrd /usr File System.
+
+[[0;32m  OK  [0m] Reached target [0;1;39mslices.target[0m - Slice Units.
+[    9.853239] systemd[1]: Reached target slices.target - Slice Units.
+[[0;32m  OK  [0m] Reached target [0;1;39mswap.target[0m - Swaps.[    9.854598] systemd[1]: Reached target swap.target - Swaps.
+
+[[0;32m  OK  [0m] Reached target [0;1;39mtimers.target[0m - Timer Units.
+[    9.856424] systemd[1]: Reached target timers.target - Timer Units.
+[    9.862672] systemd[1]: Listening on systemd-journald-dev-log.socket - Journal Socket (/dev/log).
+[[0;32m  OK  [0m] Listening on [0;1;39msystemd-journald-dev-���socket[0m - Journal Socket (/dev/log).
+[[0;32m  OK  [0m] Listening on [0;1;39msystemd-journald.socket[0m - Journal Sockets.
+[    9.866001] systemd[1]: Listening on systemd-journald.socket - Journal Sockets.
+[[0;32m  OK  [0m] Listening on [0;1;39msystemd-udevd-control.socket[0m - udev Control Socket.
+[    9.869407] systemd[1]: Listening on systemd-udevd-control.socket - udev Control Socket.
+[[0;32m  OK  [0m] Listening on [0;1;39msystemd-udevd-kernel.socket[0m - udev Kernel Socket.
+[    9.871417] systemd[1]: Listening on systemd-udevd-kernel.socket - udev Kernel Socket.
+[    9.872873] systemd[1]: Reached target sockets.target - Socket Units.
+[[0;32m  OK  [0m] Reached target [0;1;39msockets.target[0m - Socket Units.
+[    9.876538] systemd[1]: dracut-cmdline-ask.service - dracut ask for additional cmdline parameters skipped, no trigger condition checks were met.
+         Starting [0;1;39mdracut-cmdline.service[0m - dracut cmdline hook...
+[    9.912678] systemd[1]: Starting dracut-cmdline.service - dracut cmdline hook...
+[    9.928747] systemd[1]: Starting kmod-static-nodes.service - Create List of Static Device Nodes...
+         Starting [0;1;39mkmod-static-nodes.service[0m…eate List of Static Device Nodes...
+         Starting [0;1;39msystemd-journald.service[0m - Journal Service...[   10.002454] systemd[1]: Starting systemd-journald.service - Journal Service...
+
+[   10.036909] systemd[1]: Starting systemd-modules-load.service - Load Kernel Modules...
+         Starting [0;1;39msystemd-modules-load.service[0m - Load Kernel Modules...
+[   10.043904] systemd[1]: systemd-pcrphase-initrd.service - TPM PCR Barrier (initrd) skipped, unmet condition check ConditionSecurity=measured-uki
+[   10.349923] systemd[1]: Finished kmod-static-nodes.service - Create List of Static Device Nodes.
+[[0;32m  OK  [0m] Finished [0;1;39mkmod-static-nodes.service[0m…Create List of Static Device Nodes.
+[   10.416931] systemd[1]: Starting systemd-tmpfiles-setup-dev-early.service - Create Static Device Nodes in /dev gracefully...
+         Starting [0;1;39msystemd-tmpfiles-setup-de…[0m Device Nodes in /dev gracefully...
+[   10.657441] io scheduler kyber registered
+[   10.717889] systemd[1]: Finished systemd-modules-load.service - Load Kernel Modules.
+[[0;32m  OK  [0m] Finished [0;1;39msystemd-modules-load.service[0m - Load Kernel Modules.
+[   10.740770] systemd[1]: Starting systemd-sysctl.service - Apply Kernel Variables...
+         Starting [0;1;39msystemd-sysctl.service[0m - Apply Kernel Variables...
+[   11.013427] systemd-journald[153]: Collecting audit messages is disabled.
+[   11.056910] systemd[1]: Finished systemd-tmpfiles-setup-dev-early.service - Create Static Device Nodes in /dev gracefully.
+[[0;32m  OK  [0m] Finished [0;1;39msystemd-tmpfiles-setup-de���[0mic Device Nodes in /dev gracefully.
+         Starting [0;1;39msystemd-tmpfiles-setup-de…[0meate Static Device Nodes in /dev...
+[   11.107270] systemd[1]: Starting systemd-tmpfiles-setup-dev.service - Create Static Device Nodes in /dev...
+[[0;32m  OK  [0m] Finished [0;1;39msystemd-sysctl.service[0m - Apply Kernel Variables.
+[[0;32m  OK  [0m] Finished [0;1;39msystemd-tmpfiles-setup-de���[0mCreate Static Device Nodes in /dev.
+[[0;32m  OK  [0m] Started [0;1;39msystemd-journald.service[0m - Journal Service.
+[[0;32m  OK  [0m] Reached target [0;1;39mlocal-fs-pre.target[0m��Preparation for Local File Systems.
+[[0;32m  OK  [0m] Reached target [0;1;39mlocal-fs.target[0m - Local File Systems.
+         Starting [0;1;39msystemd-tmpfiles-setup.se���[0mate System Files and Directories...
+[[0;32m  OK  [0m] Finished [0;1;39msystemd-tmpfiles-setup.se���[0mreate System Files and Directories.
+[[0;32m  OK  [0m] Finished [0;1;39mdracut-cmdline.service[0m - dracut cmdline hook.
+         Starting [0;1;39mdracut-pre-udev.service[0m - dracut pre-udev hook...
+[[0;32m  OK  [0m] Finished [0;1;39mdracut-pre-udev.service[0m - dracut pre-udev hook.
+         Starting [0;1;39msystemd-udevd.service[0m - R…ager for Device Events and Files...
+[[0;32m  OK  [0m] Started [0;1;39msystemd-udevd.service[0m - Ru…anager for Device Events and Files.
+         Starting [0;1;39mdracut-pre-trigger.service[0m - dracut pre-trigger hook...
+[[0;32m  OK  [0m] Finished [0;1;39mdracut-pre-trigger.service[0m - dracut pre-trigger hook.
+         Starting [0;1;39msystemd-udev-trigger.service[0m - Coldplug All udev Devices...
+[[0;32m  OK  [0m] Finished [0;1;39msystemd-udev-trigger.service[0m - Coldplug All udev Devices.
+         Starting [0;1;39mdracut-initqueue.service[0m - dracut initqueue hook...
+[[0;32m  OK  [0m] Started [0;1;39msystemd-ask-password-conso��[0mequests to Console Directory Watch.
+[[0;32m  OK  [0m] Reached target [0;1;39mcryptsetup.target[0m - Local Encrypted Volumes.
+[[0;32m  OK  [0m] Reached target [0;1;39mpaths.target[0m - Path Units.
+[[0;32m  OK  [0m] Reached target [0;1;39msysinit.target[0m - System Initialization.
+[[0;32m  OK  [0m] Reached target [0;1;39mbasic.target[0m - Basic System.
+[[0;32m  OK  [0m] Reached target [0;1;39minitrd-root-device.target[0m - Initrd Root Device.
+[[0;32m  OK  [0m] Created slice [0;1;39msystem-modprobe.slice[0m - Slice /system/modprobe.
+         Mounting [0;1;39msys-kernel-config.mount[0m - Kernel Configuration File System...
+[[0;32m  OK  [0m] Mounted [0;1;39msys-kernel-config.mount[0m - Kernel Configuration File System.
+[[0m[0;31m*     [0m] (1 of 2) Job dev-mapper-live\x2drw.device/start running (11s / 50min)
+M[K[[0;1;31m*[0m[0;31m*    [0m] (1 of 2) Job dev-mapper-live\x2drw.device/start running (11s / 50min)
+M[K[[0;31m*[0;1;31m*[0m[0;31m*   [0m] (1 of 2) Job dev-mapper-live\x2drw.device/start running (12s / 50min)
+M[K[ [0;31m*[0;1;31m*[0m[0;31m*  [0m] (2 of 2) Job dracut-initqueue.service/start running (12s / no limit)
+M[K[  [0;31m*[0;1;31m*[0m[0;31m* [0m] (2 of 2) Job dracut-initqueue.service/start running (13s / no limit)
+M[K[   [0;31m*[0;1;31m*[0m[0;31m*[0m] (2 of 2) Job dracut-initqueue.service/start running (13s / no limit)
+M[K[    [0;31m*[0;1;31m*[0m] (1 of 2) Job dev-mapper-live\x2drw.device/start running (14s / 50min)
+M[K[     [0;31m*[0m] (1 of 2) Job dev-mapper-live\x2drw.device/start running (14s / 50min)
+M[K[    [0;31m*[0;1;31m*[0m] (1 of 2) Job dev-mapper-live\x2drw.device/start running (15s / 50min)
+M[K[   [0;31m*[0;1;31m*[0m[0;31m*[0m] (2 of 2) Job dracut-initqueue.service/start running (15s / no limit)
+M[K[  [0;31m*[0;1;31m*[0m[0;31m* [0m] (2 of 2) Job dracut-initqueue.service/start running (16s / no limit)
+M[K[ [0;31m*[0;1;31m*[0m[0;31m*  [0m] (2 of 2) Job dracut-initqueue.service/start running (16s / no limit)
+M[K[[0;31m*[0;1;31m*[0m[0;31m*   [0m] (1 of 2) Job dev-mapper-live\x2drw.device/start running (17s / 50min)
+M[K[[0;1;31m*[0m[0;31m*    [0m] (1 of 2) Job dev-mapper-live\x2drw.device/start running (17s / 50min)
+M[K[[0;32m  OK  [0m] Finished [0;1;39mdracut-initqueue.service[0m - dracut initqueue hook.
+[K[[0;32m  OK  [0m] Reached target [0;1;39mremote-fs-pre.targe���[0mreparation for Remote File Systems.
+[[0;32m  OK  [0m] Reached target [0;1;39mremote-cryptsetup.target[0m - Remote Encrypted Volumes.
+[[0;32m  OK  [0m] Reached target [0;1;39mremote-fs.target[0m - Remote File Systems.
+         Starting [0;1;39mdracut-pre-mount.service[0m - dracut pre-mount hook...
+[   31.058769] dracut-pre-mount[609]: Warning: Kernel command line option 'rd.live.overlay' is deprecated, use 'rd.overlay' instead.
+[[0;32m  OK  [0m] Finished [0;1;39mdracut-pre-mount.service[0m - dracut pre-mount hook.
+         Mounting [0;1;39msysroot.mount[0m - /sysroot...
+[[0;32m  OK  [0m] Mounted [0;1;39msysroot.mount[0m - /sysroot.
+[[0;32m  OK  [0m] Reached target [0;1;39minitrd-root-fs.target[0m - Initrd Root File System.
+         Starting [0;1;39minitrd-parse-etc.service[0m …ints Configured in the Real Root...
+[[0;32m  OK  [0m] Finished [0;1;39minitrd-parse-etc.service[0m …points Configured in the Real Root.
+[[0;32m  OK  [0m] Reached target [0;1;39minitrd-fs.target[0m - Initrd File Systems.
+[[0;32m  OK  [0m] Reached target [0;1;39minitrd.target[0m - Initrd Default Target.
+         Starting [0;1;39mdracut-mount.service[0m - dracut mount hook...
+[[0;32m  OK  [0m] Finished [0;1;39mdracut-mount.service[0m - dracut mount hook.
+         Starting [0;1;39mdracut-pre-pivot.service[0m …racut pre-pivot and cleanup hook...
+[   33.355588] dracut-pre-pivot[648]: Warning: Kernel command line option 'rd.live.overlay' is deprecated, use 'rd.overlay' instead.
+[   33.700230] dracut-pre-pivot[663]: Warning: Kernel command line option 'rd.live.overlay' is deprecated, use 'rd.overlay' instead.
+[[0m[0;31m*     [0m] Job dracut-pre-pivot.service/start running (25s / no limit)
+M[K[[0;1;31m*[0m[0;31m*    [0m] Job dracut-pre-pivot.service/start running (25s / no limit)
+M[K[[0;31m*[0;1;31m*[0m[0;31m*   [0m] Job dracut-pre-pivot.service/start running (26s / no limit)
+M[K[ [0;31m*[0;1;31m*[0m[0;31m*  [0m] Job dracut-pre-pivot.service/start running (26s / no limit)
+M[K[  [0;31m*[0;1;31m*[0m[0;31m* [0m] Job dracut-pre-pivot.service/start running (27s / no limit)
+M[K[   [0;31m*[0;1;31m*[0m[0;31m*[0m] Job dracut-pre-pivot.service/start running (27s / no limit)
+M[K[    [0;31m*[0;1;31m*[0m] Job dracut-pre-pivot.service/start running (28s / no limit)
+M[K[     [0;31m*[0m] Job dracut-pre-pivot.service/start running (28s / no limit)
+M[K[    [0;31m*[0;1;31m*[0m] Job dracut-pre-pivot.service/start running (29s / no limit)
+M[K[   [0;31m*[0;1;31m*[0m[0;31m*[0m] Job dracut-pre-pivot.service/start running (29s / no limit)
+[   39.814996] dracut-pre-pivot[693]: /var/lib/dracut/hooks/pre-pivot/90-pop-installer.sh: line 18: /home/pop-os/.config/cosmic/com.system76.CosmicIdle/v1/suspend_on_ac_time: No such file or directory
+[   39.821464] dracut-pre-pivot[694]: /var/lib/dracut/hooks/pre-pivot/90-pop-installer.sh: line 19: /home/pop-os/.config/cosmic/com.system76.CosmicIdle/v1/suspend_on_battery_time: No such file or directory
+[   39.831012] dracut-pre-pivot[695]: /var/lib/dracut/hooks/pre-pivot/90-pop-installer.sh: line 20: /home/pop-os/.config/cosmic/com.system76.CosmicIdle/v1/screen_off_time: No such file or directory
+M[K[  [0;31m*[0;1;31m*[0m[0;31m* [0m] Job dracut-pre-pivot.service/start running (30s / no limit)
+M[K[ [0;31m*[0;1;31m*[0m[0;31m*  [0m] Job dracut-pre-pivot.service/start running (30s / no limit)
+[   40.780773] dracut-pre-pivot[702]: /var/lib/dracut/hooks/pre-pivot/90-pop-installer.sh: line 64: dirname: command not found
+[   40.877558] dracut-pre-pivot[703]: mkdir: cannot create directory '': No such file or directory
+M[K[[0;31m*[0;1;31m*[0m[0;31m*   [0m] Job dracut-pre-pivot.service/start running (31s / no limit)
+[   41.001834] dracut-pre-pivot[705]: /var/lib/dracut/hooks/pre-pivot/90-pop-installer.sh: line 79: dirname: command not found
+[   41.369249] dracut-pre-pivot[706]: mkdir: cannot create directory '': No such file or directory
+M[K[[0;1;31m*[0m[0;31m*    [0m] Job dracut-pre-pivot.service/start running (31s / no limit)
+M[K[[0;32m  OK  [0m] Finished [0;1;39mdracut-pre-pivot.service[0m - dracut pre-pivot and cleanup hook.
+[K         Starting [0;1;39minitrd-cleanup.service[0m - …ing Up and Shutting Down Daemons...
+[[0;32m  OK  [0m] Stopped target [0;1;39mremote-cryptsetup.target[0m - Remote Encrypted Volumes.
+[[0;32m  OK  [0m] Stopped target [0;1;39mtimers.target[0m - Timer Units.
+[[0;32m  OK  [0m] Stopped [0;1;39mdracut-pre-pivot.service[0m - dracut pre-pivot and cleanup hook.
+[[0;32m  OK  [0m] Stopped target [0;1;39minitrd.target[0m - Initrd Default Target.
+[[0;32m  OK  [0m] Stopped target [0;1;39mbasic.target[0m - Basic System.
+[[0;32m  OK  [0m] Stopped target [0;1;39minitrd-root-device.target[0m - Initrd Root Device.
+[[0;32m  OK  [0m] Stopped target [0;1;39minitrd-usr-fs.target[0m - Initrd /usr File System.
+[[0;32m  OK  [0m] Stopped target [0;1;39mpaths.target[0m - Path Units.
+[[0;32m  OK  [0m] Stopped target [0;1;39mremote-fs.target[0m - Remote File Systems.
+[[0;32m  OK  [0m] Stopped target [0;1;39mremote-fs-pre.targe���[0mreparation for Remote File Systems.
+[[0;32m  OK  [0m] Stopped target [0;1;39mslices.target[0m - Slice Units.
+[[0;32m  OK  [0m] Stopped target [0;1;39msockets.target[0m - Socket Units.
+[[0;32m  OK  [0m] Stopped target [0;1;39msysinit.target[0m - System Initialization.
+[[0;32m  OK  [0m] Stopped target [0;1;39mswap.target[0m - Swaps.
+[[0;32m  OK  [0m] Stopped [0;1;39mdracut-mount.service[0m - dracut mount hook.
+[[0;32m  OK  [0m] Stopped [0;1;39mdracut-pre-mount.service[0m - dracut pre-mount hook.
+[[0;32m  OK  [0m] Stopped target [0;1;39mcryptsetup.target[0m - Local Encrypted Volumes.
+[[0;32m  OK  [0m] Stopped [0;1;39msystemd-ask-password-conso���[0mequests to Console Directory Watch.
+[[0;32m  OK  [0m] Stopped [0;1;39mdracut-initqueue.service[0m - dracut initqueue hook.
+         Starting [0;1;39mplymouth-switch-root.serv…e[0m - Plymouth switch root service...
+[[0;32m  OK  [0m] Stopped [0;1;39msystemd-sysctl.service[0m - Apply Kernel Variables.
+[[0;32m  OK  [0m] Stopped [0;1;39msystemd-modules-load.service[0m - Load Kernel Modules.
+[[0;32m  OK  [0m] Stopped [0;1;39msystemd-tmpfiles-setup.ser���[0mreate System Files and Directories.
+[[0;32m  OK  [0m] Stopped target [0;1;39mlocal-fs.target[0m - Local File Systems.
+[[0;32m  OK  [0m] Stopped target [0;1;39mlocal-fs-pre.target[0m…Preparation for Local File Systems.
+[[0;32m  OK  [0m] Stopped [0;1;39msystemd-udev-trigger.service[0m - Coldplug All udev Devices.
+[[0;32m  OK  [0m] Stopped [0;1;39mdracut-pre-trigger.service[0m - dracut pre-trigger hook.
+         Stopping [0;1;39msystemd-udevd.service[0m - R…ager for Device Events and Files...
+[[0;32m  OK  [0m] Finished [0;1;39minitrd-cleanup.service[0m - ���aning Up and Shutting Down Daemons.
+[[0;32m  OK  [0m] Stopped [0;1;39msystemd-udevd.service[0m - Ru…anager for Device Events and Files.
+[[0;32m  OK  [0m] Closed [0;1;39msystemd-udevd-control.socket[0m - udev Control Socket.
+[[0;32m  OK  [0m] Stopped [0;1;39mdracut-pre-udev.service[0m - dracut pre-udev hook.
+[[0;32m  OK  [0m] Stopped [0;1;39mdracut-cmdline.service[0m - dracut cmdline hook.
+         Starting [0;1;39minitrd-udevadm-cleanup-db.service[0m - Cleanup udev Database...
+[[0;32m  OK  [0m] Stopped [0;1;39msystemd-tmpfiles-setup-dev���[0mCreate Static Device Nodes in /dev.
+[[0;32m  OK  [0m] Stopped [0;1;39msystemd-tmpfiles-setup-dev��[0mic Device Nodes in /dev gracefully.
+[[0;32m  OK  [0m] Stopped [0;1;39mkmod-static-nodes.service[0m ��Create List of Static Device Nodes.
+[[0;32m  OK  [0m] Finished [0;1;39mplymouth-switch-root.service[0m - Plymouth switch root service.
+[[0;32m  OK  [0m] Finished [0;1;39minitrd-udevadm-cleanup-db.service[0m - Cleanup udev Database.
+[[0;32m  OK  [0m] Reached target [0;1;39minitrd-switch-root.target[0m - Switch Root.
+         Starting [0;1;39minitrd-switch-root.service[0m - Switch Root...
+P+q6E616D65\[6n[32766;32766H[6n[!p]104\[0m[?7h[1G[0J
+[0;1;39mWelcome to [0m[1mZient 26.04 LTS[0m[0;1;39m![0m
+
+]3008;start=1a0f60ae4ad44b8cb3c40506d5f56a42;user=root;hostname=runnervmdxvd2;machineid=c0db5d6da04c204fc61e569e6b381ea5;bootid=44817f311e3944729a4e2fa1d500a431;pid=1;pidfdid=1;comm=systemd;type=boot\[[0;32m  OK  [0m] Stopped [0;1;39minitrd-switch-root.service[0m - Switch Root.
+[[0;32m  OK  [0m] Created slice [0;1;39msystem-cups.slice[0m - CUPS Slice.
+[[0;32m  OK  [0m] Created slice [0;1;39msystem-xfs_scrub.sli���[0mxfs_scrub background service slice.
+[[0;32m  OK  [0m] Created slice [0;1;39muser.slice[0m - User and Session Slice.
+[[0;32m  OK  [0m] Started [0;1;39msystemd-ask-password-wall.…[0md Requests to Wall Directory Watch.
+[[0;32m  OK  [0m] Set up automount [0;1;39mproc-sys-fs-binfm���[0mormats File System Automount Point.
+[[0;32m  OK  [0m] Reached target [0;1;39mimports.target[0m - Image Downloads.
+[[0;32m  OK  [0m] Stopped target [0;1;39minitrd-switch-root.target[0m - Switch Root.
+[[0;32m  OK  [0m] Stopped target [0;1;39minitrd-fs.target[0m - Initrd File Systems.
+[[0;32m  OK  [0m] Stopped target [0;1;39minitrd-root-fs.target[0m - Initrd Root File System.
+[[0;32m  OK  [0m] Reached target [0;1;39mintegritysetup.targ���[0m Local Integrity Protected Volumes.
+[[0;32m  OK  [0m] Reached target [0;1;39mremote-fs.target[0m - Remote File Systems.
+[[0;32m  OK  [0m] Reached target [0;1;39mslices.target[0m - Slice Units.
+[[0;32m  OK  [0m] Reached target [0;1;39mswap.target[0m - Swaps.
+[[0;32m  OK  [0m] Reached target [0;1;39mveritysetup.target[0m - Local Verity Protected Volumes.
+[[0;32m  OK  [0m] Listening on [0;1;39mdm-event.socket[0m - Device-mapper event daemon FIFOs.
+[[0;32m  OK  [0m] Listening on [0;1;39mlvm2-lvmpolld.socket[0m - LVM2 poll daemon socket.
+[[0;32m  OK  [0m] Listening on [0;1;39msyslog.socket[0m - Syslog Socket.
+[[0;32m  OK  [0m] Listening on [0;1;39msystemd-ask-password.���[0m User Interactively for a Password.
+[[0;32m  OK  [0m] Listening on [0;1;39msystemd-creds.socket[0m - Credential Encryption/Decryption.
+[[0;32m  OK  [0m] Listening on [0;1;39msystemd-factory-reset.socket[0m - Factory Reset Management.
+[[0;32m  OK  [0m] Listening on [0;1;39msystemd-mute-console.��[0mnsole Output Muting Service Socket.
+[[0;32m  OK  [0m] Listening on [0;1;39msystemd-resolved-moni���t[0m - Resolve Monitor Varlink Socket.
+[[0;32m  OK  [0m] Listening on [0;1;39msystemd-resolved-varl���t[0m - Resolve Service Varlink Socket.
+[[0;32m  OK  [0m] Listening on [0;1;39msystemd-udevd-control.socket[0m - udev Control Socket.
+[[0;32m  OK  [0m] Listening on [0;1;39msystemd-udevd-varlink.socket[0m - udev Varlink Socket.
+         Mounting [0;1;39mdev-hugepages.mount[0m - Huge Pages File System...
+         Mounting [0;1;39mdev-mqueue.mount[0m - POSIX Message Queue File System...
+         Mounting [0;1;39msys-kernel-debug.mount[0m - Kernel Debug File System...
+         Mounting [0;1;39msys-kernel-tracing.mount[0m - Kernel Trace File System...
+         Mounting [0;1;39mtmp.mount[0m - Temporary Directory /tmp...
+         Starting [0;1;39msystemd-journald.service[0m - Journal Service...
+         Starting [0;1;39mblk-availability.service[0m - Availability of block devices...
+[[0;32m  OK  [0m] Started [0;1;39mdebug-shell.service[0m - Earl…l on /dev/ttyS0 FOR DEBUGGING ONLY.
+         Starting [0;1;39mkeyboard-setup.service[0m - Set the console keyboard layout...
+         Starting [0;1;39mkmod-static-nodes.service[0m…eate List of Static Device Nodes...
+         Starting [0;1;39mlvm2-monitor.service[0m - Mo…ing dmeventd or progress polling...
+         Starting [0;1;39mmodprobe@efi_pstore.servi…[0m - Load Kernel Module efi_pstore...
+         Mounting [0;1;39msys-fs-fuse-connections.mount[0m - FUSE Control File System...
+[[0;32m  OK  [0m] Stopped [0;1;39mplymouth-switch-root.service[0m - Plymouth switch root service.
+         Starting [0;1;39msystemd-modules-load.service[0m - Load Kernel Modules...
+         Starting [0;1;39msystemd-remount-fs.servic…[0munt Root and Kernel File Systems...
+         Starting [0;1;39msystemd-udev-load-credent…[0mLoad udev Rules from Credentials...
+         Starting [0;1;39msystemd-udev-trigger.service[0m - Coldplug All udev Devices...
+[!p]104\[0m[?7h[1G[0J[[0;32m  OK  [0m] Mounted [0;1;39mdev-hugepages.mount[0m - Huge Pages File System.
+[[0;32m  OK  [0m] Mounted [0;1;39mdev-mqueue.mount[0m - POSIX Message Queue File System.
+[[0;32m  OK  [0m] Mounted [0;1;39msys-kernel-debug.mount[0m - Kernel Debug File System.
+[[0;32m  OK  [0m] Mounted [0;1;39msys-kernel-tracing.mount[0m - Kernel Trace File System.
+[6n[32766;32766H[6n[[0;32m  OK  [0m] Mounted [0;1;39msys-fs-fuse-connections.mount[0m - FUSE Control File System.
+[!p]104\[0m[?7h[1G[0J[6n[32766;32766H[6n[[0;32m  OK  [0m] Mounted [0;1;39mtmp.mount[0m - Temporary Directory /tmp.
+[[0;32m  OK  [0m] Finished [0;1;39mblk-availability.service[0m - Availability of block devices.
+]3008;start=9d09a40f9fbf4f20a347c3a37ccabd6e;user=root;hostname=runnervmdxvd2;machineid=c0db5d6da04c204fc61e569e6b381ea5;bootid=44817f311e3944729a4e2fa1d500a431;pid=762;pidfdid=398;comm=(bash);servicename=debug-shell.service;invocationid=7295934288304b089a9fd4662dc5f1e3;type=service\[[0;32m  OK  [0m] Finished [0;1;39mkmod-static-nodes.service[0m…Create List of Static Device Nodes.
+         Starting [0;1;39msystemd-tmpfiles-setup-de��[0m Device Nodes in /dev gracefully...
+[[0;32m  OK  [0m] Finished [0;1;39msystemd-remount-fs.servic…[0mmount Root and Kernel File Systems.
+         Starting [0;1;39msystemd-random-seed.service[0m - Load/Save OS Random Seed...
+[[0;32m  OK  [0m] Finished [0;1;39mmodprobe@efi_pstore.service[0m - Load Kernel Module efi_pstore.
+[[0;32m  OK  [0m] Finished [0;1;39mkeyboard-setup.service[0m - Set the console keyboard layout.
+[[0;32m  OK  [0m] Finished [0;1;39msystemd-udev-load-credent…[0m- Load udev Rules from Credentials.
+[[0;32m  OK  [0m] Finished [0;1;39msystemd-random-seed.service[0m - Load/Save OS Random Seed.
+[[0;32m  OK  [0m] Started [0;1;39msystemd-journald.service[0m - Journal Service.
+         Starting [0;1;39msystemd-journal-flush.ser…[0msh Journal to Persistent Storage...
+[[0;32m  OK  [0m] Finished [0;1;39msystemd-tmpfiles-setup-de…[0mic Device Nodes in /dev gracefully.
+         Starting [0;1;39msystemd-sysusers.service[0m - Create System Users...
+[[0;32m  OK  [0m] Finished [0;1;39msystemd-journal-flush.ser…[0mlush Journal to Persistent Storage.
+[[0;32m  OK  [0m] Finished [0;1;39mlvm2-monitor.service[0m - Mo…using dmeventd or progress polling.
+[[0;32m  OK  [0m] Finished [0;1;39msystemd-modules-load.service[0m - Load Kernel Modules.
+         Starting [0;1;39msystemd-sysctl.service[0m - Apply Kernel Variables...
+[[0;32m  OK  [0m] Finished [0;1;39msystemd-udev-trigger.service[0m - Coldplug All udev Devices.
+[?2004hroot@runnervmdxvd2:/#          Starting [0;1;39mifupdown-pre.service[0m - He…synchronize boot up for ifupdown...
+[[0;32m  OK  [0m] Finished [0;1;39msystemd-sysusers.service[0m - Create System Users.
+         Starting [0;1;39msystemd-tmpfiles-setup-de…[0meate Static Device Nodes in /dev...
+mount -t 9p -o trans=virtio,version=9p2000.L zient /mnt &&  echo ZIENT-MOUNT-OK || echo ZIENT-MOUNT-FAIL
+[?2004l[[0;32m  OK  [0m] Finished [0;1;39msystemd-sysctl.service[0m - Apply Kernel Variables.
+         Starting [0;1;39msystemd-resolved.service[0m - Network Name Resolution...
+[[0;32m  OK  [0m] Finished [0;1;39mifupdown-pre.service[0m - He��o synchronize boot up for ifupdown.
+ZIENT-MOUNT-OK
+[?2004hroot@runnervmdxvd2:/# [[0;32m  OK  [0m] Finished [0;1;39msystemd-tmpfiles-setup-de…[0mCreate Static Device Nodes in /dev.
+[[0;32m  OK  [0m] Reached target [0;1;39mlocal-fs-pre.target[0m…Preparation for Local File Systems.
+[[0;32m  OK  [0m] Reached target [0;1;39mlocal-fs.target[0m - Local File Systems.
+[[0;32m  OK  [0m] Reached target [0;1;39mmachines.target[0m - Virtual Machines and Containers.
+[[0;32m  OK  [0m] Listening on [0;1;39msystemd-bootctl.socket[0m - Boot Entries Service Socket.
+[[0;32m  OK  [0m] Listening on [0;1;39msystemd-importd.socke…[0mDisk Image Download Service Socket.
+[[0;32m  OK  [0m] Listening on [0;1;39msystemd-sysext.socket[0m… System Extension Image Management.
+         Starting [0;1;39mapparmor.service[0m - Load AppArmor profiles...
+         Starting [0;1;39mconsole-setup.service[0m - Set console font and keymap...
+         Starting [0;1;39mfinalrd.service[0m - Create …time dir for shutdown pivot root...
+         Starting [0;1;39mnetplan-configure.service[0m - Netplan Backend Configuration...
+         Starting [0;1;39mplymouth-read-write.servi…[0mymouth To Write Out Runtime Data...
+         Starting [0;1;39msystemd-binfmt.service[0m - Set Up Additional Binary Formats...
+         Starting [0;1;39msystemd-boot-update.service[0m - Automatic Boot Loader Update...
+         Starting [0;1;39msystemd-tmpfiles-setup.se…[0mate System Files and Directories...
+         Starting [0;1;39msystemd-udevd.service[0m - R…ager for Device Events and Files...
+         Starting [0;1;39mufw.service[0m - Uncomplicated firewall...
+bash /mnt/esp-in-guest.sh; echo ZIENT-GUEST-EXIT=$?
+[?2004l== what this medium carries for installing
+[[0;32m  OK  [0m] Finished [0;1;39mfinalrd.service[0m - Create …untime dir for shutdown pivot root.
+         Mounting [0;1;39mproc-sys-fs-binfmt_misc.m…[0mcutable File Formats File System...
+[[0;32m  OK  [0m] Finished [0;1;39msystemd-boot-update.service[0m - Automatic Boot Loader Update.
+[[0;32m  OK  [0m] Finished [0;1;39mufw.service[0m - Uncomplicated firewall.
+[[0;32m  OK  [0m] Mounted [0;1;39mproc-sys-fs-binfmt_misc.mo���[0mxecutable File Formats File System.
+[[0;32m  OK  [0m] Finished [0;1;39mplymouth-read-write.servi…[0mPlymouth To Write Out Runtime Data.
+[[0;32m  OK  [0m] Finished [0;1;39msystemd-binfmt.service[0m - Set Up Additional Binary Formats.
+   distinst: /usr/bin/distinst (4212008 bytes)
+   pop-installer: not on PATH
+   installer: not on PATH
+   ls: cannot access '/usr/sbin/distinst': No such file or directory
+   ls: cannot access '/usr/lib/pop-installer': No such file or directory
+   ls: cannot access '/usr/lib/installer': No such file or directory
+   -rwxr-xr-x 1 root root 4212008 Nov 23 19:36 /usr/bin/distinst
+[[0;32m  OK  [0m] Started [0;1;39msystemd-resolved.service[0m - Network Name Resolution.
+[[0;32m  OK  [0m] Reached target [0;1;39mnss-lookup.target[0m - Host and Network Name Lookups.
+   package: pop-installer 0.0.1~1797848386~26.04~c6f0cc7
+[[0;32m  OK  [0m] Finished [0;1;39msystemd-tmpfiles-setup.se���[0mreate System Files and Directories.
+         Starting [0;1;39mldconfig.service[0m - Rebuild Dynamic Linker Cache...
+         Starting [0;1;39msystemd-journal-catalog-u…ervice[0m - Rebuild Journal Catalog...
+   package: distinst 0.3.2~1795462566~26.04~19fa0d4
+== the test disk the harness attached
+   ls: cannot access '/dev/vdb': No such file or directory
+   ls: cannot access '/dev/vdb1': No such file or directory
+   ls: cannot access '/dev/vdb2': No such file or directory
+   sgdisk is not on this medium, so the partition table is read by the host instead
+== what the installer's own command line offers
+[[0;32m  OK  [0m] Finished [0;1;39msystemd-journal-catalog-u���.service[0m - Rebuild Journal Catalog.
+[[0;32m  OK  [0m] Started [0;1;39msystemd-udevd.service[0m - Ru…anager for Device Events and Files.
+[[0;32m  OK  [0m] Started [0;1;39msystemd-ask-password-conso…[0mequests to Console Directory Watch.
+[[0;32m  OK  [0m] Reached target [0;1;39mcryptsetup.target[0m - Local Encrypted Volumes.
+   distinst 
+   distinst 
+   
+   USAGE:
+       distinst [FLAGS] [OPTIONS] --block <disk>... --hostname <hostname> --remove <remove> --squashfs <squashfs>
+   
+   FLAGS:
+           --force-bios            performs a BIOS installation even if the running system is EFI
+           --force-efi             performs an EFI installation even if the running system is BIOS
+           --hardware-support      install hardware support packages based on detected hardware
+           --help                  Prints help information
+           --modify-boot           modify the boot order after installing
+           --no-efi-vars           disables mounting of the efivars directory
+           --run-ubuntu-drivers    use ubuntu-drivers to find drivers then install in the chroot, some may have proprietary
+                                   licenses
+           --test                  simply test whether the provided arguments pass the partitioning stage
+       -V, --version               Prints version information
+   
+   OPTIONS:
+           --decrypt <decrypt>...                       decrypts an existing LUKS partition
+       -d, --delete <delete>...                         defines to delete the specified partitions
+       -b, --block <disk>...                            defines a disk that will be manipulated in the installation process
+       -h, --hostname <hostname>                        define the hostname that the new system will have
+       -k, --keyboard <keyboard>                        define the keyboard configuration to use [default: us]
+       -l, --lang <lang>
+               define the locale that the new system will use [default: en_US.UTF-8]
+   
+           --logical <logical>...                       creates a partition on a LVM volume group
+           --logical-modify <logical-modify>...         modifies an existing LVM volume group
+           --logical-remove <logical-remove>...         removes an existing LVM logical volume
+           --logical-remove-all <logical-remove-all>    TODO
+       -m, --move <move>...                             defines to move and/or resize an existing partition
+       -n, --new <new>...                               defines a new partition that will be created on the disk
+           --password <password>                        set the password for the username
+           --profile_icon <profile_icon>                path to icon for user profile
+           --realname <realname>                        the full name of user to create
+       -r, --remove <remove>
+               defines the manifest file that contains the packages to remove post-install
+   
+       -s, --squashfs <squashfs>                        define the squashfs image which will be installed
+       -t, --new-table <table>...
+               defines a new partition table to apply to the disk, clobbering it in the process
+   
+           --tz <timezone>                              the timezone to set for the new install
+       -u, --use <use>...                               defines to reuse an existing partition on the disk
+           --username <username>                        specifies a default user account to create
+== the alongside attempt, partitioning stage only
+   distinst --test -b /dev/vdb -t /dev/vdb:gpt -u /dev/vdb:1 -n /dev/vdb:8G:ext4:zient
+error: The following required arguments were not provided:
+    --hostname <hostname>
+    --remove <remove>
+    --squashfs <squashfs>
+
+USAGE:
+    distinst --block <disk>... --hostname <hostname> --keyboard <keyboard> --lang <lang> --new <new>... --remove <remove> --squashfs <squashfs> --new-table <table>... --test --use <use>...
+
+For more information try --help
+   distinst returned 1
+== the ESP as it stands after the attempt, read from inside
+[[0;32m  OK  [0m] Finished [0;1;39mnetplan-configure.service[0m - Netplan Backend Configuration.
+[[0;32m  OK  [0m] Reached target [0;1;39mnetwork-pre.target[0m - Preparation for Network.
+[   86.821782] /dev/vdb1: Can't lookup blockdev
+   the ESP could not be mounted after the attempt, which is itself the answer if it was reformatted with something other than vfat
+ZIENT-GUEST-EXIT=0
+[?2004hroot@runnervmdxvd2:/# 
