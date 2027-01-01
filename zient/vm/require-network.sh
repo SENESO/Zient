@@ -36,7 +36,7 @@ while [ "$n" -le "$tries" ]; do
     if [ "$n" -le "$tries" ]; then sleep "$gap"; fi
 done
 if [ "$n" -gt "$tries" ]; then
-    echo "cannot resolve $host after $tries attempts over $((tries * gap))s: $last"
+    echo "cannot resolve $host after $tries attempts over $((tries * gap))s on the guest's own networking: $last"
     exit 1
 fi
 

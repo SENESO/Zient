@@ -59,22 +59,15 @@ if network=$(sh "$share/require-network.sh" github.com https://github.com/robots
   note "$(printf '%s' "$network" | sed -n '1p')"
 else
   printf '%s\n' "$network" | sed 's/^/   /' >> "$share/game.log"
-  # Still nothing after the bounded retries. This guest runs on QEMU's user-mode
-  # network, whose DNS is 10.0.2.3 and which a working system learns from DHCP;
-  # systemd-resolved had no upstream at all on run 172. Writing it is scaffolding
-  # for the throwaway guest, said out loud in the record, and the check is asked
-  # once more rather than assumed.
-  note "the resolver still had no upstream; writing QEMU's user-mode DNS (10.0.2.3) as scaffolding"
-  rm -f /etc/resolv.conf 2>/dev/null || true
-  printf 'nameserver 10.0.2.3\n' > /etc/resolv.conf 2>/dev/null || true
-  printf '   | (wrote /etc/resolv.conf: nameserver 10.0.2.3, QEMU user-mode DNS, as scaffolding)\n' >> "$share/game.log"
-  if network=$(sh "$share/require-network.sh" github.com https://github.com/robots.txt 2>&1); then
-    printf '%s\n' "$network" | sed 's/^/   /' >> "$share/game.log"
-    note "$(printf '%s' "$network" | sed -n '1p')"
-  else
-    printf '%s\n' "$network" | sed 's/^/   /' >> "$share/game.log"
-    fail "the guest has no working network even with QEMU's user-mode DNS written as scaffolding: $network"
-  fi
+  # Nothing after the bounded retries, so this is not a timing problem any more.
+  # The harness deliberately does not write a DNS server over it: a guest with no
+  # working network is a defect in Zient's own network bring-up, and a proof that
+  # patched it here would run green over a system that cannot resolve anything.
+  # Two facts, both said: the product's networking failed, and nothing was
+  # written to paper over it.
+  note "the guest's own networking gave no DNS after twelve attempts over 120s"
+  note "nothing was written over it: no DNS server was added by the harness, so this proof is red for that reason"
+  fail "the guest cannot resolve anything on its own networking, which is a defect in Zient's network bring-up and not a harness detail: $network"
 fi
 
 # The launcher and umu are the product; if the image does not carry them there

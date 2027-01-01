@@ -317,6 +317,12 @@ else
   ok "a name that will not resolve fails"
 fi
 expect "the failure carries the resolver's own words" "$got" 'Temporary failure in name resolution' present
+expect "the failure says it is the guest's own networking" "$got" "on the guest's own networking" present
+if grep -q '10\.0\.2\.3' "$here/../vm/game-in-guest.sh" 2>/dev/null; then
+  no "the guest script writes no DNS server of its own"
+else
+  ok "the guest script writes no DNS server of its own"
+fi
 if got=$(NET_RETRIES=1 NET_GAP=0 NET_RESOLVE=$work/bin/resolve-ok NET_FETCH=$work/bin/fetch-bad sh "$here/../vm/require-network.sh" github.com https://example.test/x 2>&1); then
   no "a fetch that fails is named"
 else
