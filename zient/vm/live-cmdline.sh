@@ -47,6 +47,13 @@ done
 # happened to be reading and the guest script's own output was buried. The proof
 # needs one reader on that port.
 masks="systemd.mask=serial-getty@ttyS0.service"
+# The image's own package machinery runs at boot and holds the apt lock. Run 174's
+# scaffolding install waited behind "It is held by process 1440 (apt-get)" and the
+# console timed out before the guest script could go on. The proof installs its
+# own scaffolding; nothing else should be touching apt on this boot.
+masks="$masks systemd.mask=apt-daily.service systemd.mask=apt-daily.timer"
+masks="$masks systemd.mask=apt-daily-upgrade.service systemd.mask=apt-daily-upgrade.timer"
+masks="$masks systemd.mask=unattended-upgrades.service systemd.mask=packagekit.service"
 if [ -n "${EXTRA_MASKS:-}" ]; then
     # The caller reads the unit names off the image itself. Run 168 masked
     # zient-probe.service and the probe still ran, because the image starts it

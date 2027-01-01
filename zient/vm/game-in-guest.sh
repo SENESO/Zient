@@ -84,8 +84,34 @@ say "the scaffolding this test needs, installed here and named as scaffolding"
 # frames. If the image ever carries them, this install is a no-op.
 # A package manager that blocks is a fact of its own too: apt waits on the same
 # lock dpkg-query does. Both are bounded, and a timeout says so by name.
-timeout 900 apt-get update -qq > "$share/apt.log" 2>&1 || true
-timeout 1800 apt-get install -y -qq --no-install-recommends \
+# Something in the image may still be holding the apt lock when we arrive - run
+# 174 waited behind "It is held by process 1440 (apt-get)". Rather than block
+# silently, wait for it out loud and say who had it.
+lock_holder() {
+  for f in /var/lib/apt/lists/lock /var/lib/dpkg/lock /var/lib/dpkg/lock-frontend; do
+    [ -e "$f" ] || continue
+    timeout 10 fuser "$f" 2>/dev/null | tr -d ' ' | while read -r pid; do
+      [ -n "$pid" ] || continue
+      printf '   | %s held by pid %s (%s)\n' "$f" "$pid" "$(tr -d '\0' < "/proc/$pid/cmdline" 2>/dev/null | cut -c1-80)"
+    done
+  done
+}
+waited=0
+while [ "$waited" -lt 300 ]; do
+  if timeout 10 fuser /var/lib/apt/lists/lock /var/lib/dpkg/lock-frontend > /dev/null 2>&1; then
+    if [ "$waited" -eq 0 ]; then
+      note "the apt lock is held by something else in this image; waiting for it, up to 300s"
+      lock_holder >> "$share/game.log" 2>&1 || true
+    fi
+    sleep 10
+    waited=$((waited + 10))
+  else
+    break
+  fi
+done
+[ "$waited" -gt 0 ] && note "waited ${waited}s for the apt lock"
+timeout 900 apt-get -o DPkg::Lock::Timeout=300 update -qq > "$share/apt.log" 2>&1 || note "apt-get update did not finish cleanly; its own words are in apt.log"
+timeout 1800 apt-get -o DPkg::Lock::Timeout=300 install -y -qq --no-install-recommends \
   xvfb imagemagick x11-utils mesa-utils libgl1-mesa-dri unzip file ca-certificates \
   >> "$share/apt.log" 2>&1 || fail "the scaffolding did not install, or it timed out after 1800s; apt's own words are in apt.log"
 for tool in Xvfb import compare convert glxinfo unzip; do
