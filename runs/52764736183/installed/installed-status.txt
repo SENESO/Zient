@@ -1,1 +1,0 @@
-no installed disk was carried over from the build job, so there is nothing to boot

@@ -1,145 +1,0 @@
-++ find build -name '*.iso' -type f -print -quit
-+ iso=build/pop-os/26.04/amd64/pop-os_26.04_amd64.iso
-+ '[' -z build/pop-os/26.04/amd64/pop-os_26.04_amd64.iso ']'
-+ sudo apt-get install -y -qq tesseract-ocr
-+ rm -f work/disk.qcow2 work/qmp-install.sock work/qemu-install.pid
-+ qemu-img create -f qcow2 work/disk.qcow2 25G
-Formatting 'work/disk.qcow2', fmt=qcow2 cluster_size=65536 extended_l2=off compression_type=zlib size=26843545600 lazy_refcounts=off refcount_bits=16
-++ ls /usr/share/OVMF/OVMF_CODE_4M.fd
-+ code=/usr/share/OVMF/OVMF_CODE_4M.fd
-++ ls /usr/share/OVMF/OVMF_VARS_4M.fd
-+ cp /usr/share/OVMF/OVMF_VARS_4M.fd work/OVMF_VARS.fd
-+ install_cmd='qemu-system-x86_64 -machine q35 -accel tcg -cpu max -smp 2 -m 4096   -display none -device qemu-xhci,id=xhci -device usb-tablet,bus=xhci.0   -vga none -device virtio-gpu-pci   -drive if=pflash,format=raw,readonly=on,file=/usr/share/OVMF/OVMF_CODE_4M.fd   -drive if=pflash,format=raw,file=work/OVMF_VARS.fd   -drive file=build/pop-os/26.04/amd64/pop-os_26.04_amd64.iso,media=cdrom,if=none,id=cd0 -device ide-cd,drive=cd0,bus=ide.0   -drive file=work/disk.qcow2,if=none,id=disk0,format=qcow2 -device virtio-blk-pci,drive=disk0   -boot order=d   -qmp unix:work/qmp-install.sock,server=on,wait=off -serial file:work/serial-install.log -pidfile work/qemu-install.pid'
-+ printf '%s\n' 'qemu-system-x86_64 -machine q35 -accel tcg -cpu max -smp 2 -m 4096   -display none -device qemu-xhci,id=xhci -device usb-tablet,bus=xhci.0   -vga none -device virtio-gpu-pci   -drive if=pflash,format=raw,readonly=on,file=/usr/share/OVMF/OVMF_CODE_4M.fd   -drive if=pflash,format=raw,file=work/OVMF_VARS.fd   -drive file=build/pop-os/26.04/amd64/pop-os_26.04_amd64.iso,media=cdrom,if=none,id=cd0 -device ide-cd,drive=cd0,bus=ide.0   -drive file=work/disk.qcow2,if=none,id=disk0,format=qcow2 -device virtio-blk-pci,drive=disk0   -boot order=d   -qmp unix:work/qmp-install.sock,server=on,wait=off -serial file:work/serial-install.log -pidfile work/qemu-install.pid'
-+ tr -s ' '
-+ sleep 5
-+ sh -c 'qemu-system-x86_64 -machine q35 -accel tcg -cpu max -smp 2 -m 4096   -display none -device qemu-xhci,id=xhci -device usb-tablet,bus=xhci.0   -vga none -device virtio-gpu-pci   -drive if=pflash,format=raw,readonly=on,file=/usr/share/OVMF/OVMF_CODE_4M.fd   -drive if=pflash,format=raw,file=work/OVMF_VARS.fd   -drive file=build/pop-os/26.04/amd64/pop-os_26.04_amd64.iso,media=cdrom,if=none,id=cd0 -device ide-cd,drive=cd0,bus=ide.0   -drive file=work/disk.qcow2,if=none,id=disk0,format=qcow2 -device virtio-blk-pci,drive=disk0   -boot order=d   -qmp unix:work/qmp-install.sock,server=on,wait=off -serial file:work/serial-install.log -pidfile work/qemu-install.pid'
-+ '[' '!' -s work/qemu-install.pid ']'
-++ cat work/qemu-install.pid
-+ kill -0 93980
-+ '[' -e zient/test/install-walk ']'
-++ cat work/qemu-install.pid
-+ kill 93980
-+ sleep 3
-+ echo 'building the installed disk from the ISO'\''s own squashfs'
-building the installed disk from the ISO's own squashfs
-+ sudo apt-get install -y -qq squashfs-tools gdisk dosfstools rsync grub-efi-amd64-bin grub-pc-bin
-(Reading database ... (Reading database ... 5%(Reading database ... 10%(Reading database ... 15%(Reading database ... 20%(Reading database ... 25%(Reading database ... 30%(Reading database ... 35%(Reading database ... 40%(Reading database ... 45%(Reading database ... 50%(Reading database ... 55%(Reading database ... 60%(Reading database ... 65%(Reading database ... 70%(Reading database ... 75%(Reading database ... 80%(Reading database ... 85%(Reading database ... 90%(Reading database ... 95%(Reading database ... 100%(Reading database ... 222597 files and directories currently installed.)
-Preparing to unpack .../rsync_3.2.8-0ubuntu0.24.04.2_amd64.deb ...
-Unpacking rsync (3.2.8-0ubuntu0.24.04.2) over (3.2.7-1ubuntu1.5) ...
-Setting up rsync (3.2.8-0ubuntu0.24.04.2) ...
-rsync.service is a disabled or a static unit not running, not starting it.
-Processing triggers for man-db (2.12.0-4build2) ...
-Not building database; man-db/auto-update is not 'true'.
-
-Running kernel seems to be up-to-date.
-
-Restarting services...
-
-Service restarts being deferred:
- /etc/needrestart/restart.d/dbus.service
- systemctl restart getty@tty1.service
- systemctl restart hosted-compute-agent.service
- systemctl restart networkd-dispatcher.service
- systemctl restart serial-getty@ttyS0.service
- systemctl restart systemd-logind.service
- systemctl restart walinuxagent.service
-
-No containers need to be restarted.
-
-User sessions running outdated binaries:
- runner @ user manager service: systemd[998]
-
-No VM guests are running outdated hypervisor (qemu) binaries on this host.
-+ sudo mkdir -p /mnt/ziso /mnt/instroot
-+ sudo umount /mnt/ziso
-+ true
-+ sudo mount -o loop,ro build/pop-os/26.04/amd64/pop-os_26.04_amd64.iso /mnt/ziso
-+ squash=/mnt/ziso/casper/filesystem.squashfs
-+ '[' '!' -s /mnt/ziso/casper/filesystem.squashfs ']'
-+ rm -f work/disk.img work/disk.qcow2
-+ truncate -s 25G work/disk.img
-+ sudo sgdisk --clear --new=1:0:+512M --typecode=1:EF00 --new=2:0:0 --typecode=2:8300 work/disk.img
-Creating new GPT entries in memory.
-Warning: The kernel is still using the old partition table.
-The new table will be used at the next reboot or after you
-run partprobe(8) or kpartx(8)
-The operation has completed successfully.
-++ sudo losetup --find --show --partscan work/disk.img
-+ loop=/dev/loop1
-+ echo 'loop device /dev/loop1'
-loop device /dev/loop1
-+ sudo mkfs.vfat -F32 -n ZIENT-ESP /dev/loop1p1
-mkfs.fat 4.2 (2021-01-31)
-+ sudo mkfs.ext4 -q -L zient-root /dev/loop1p2
-+ sudo mount /dev/loop1p2 /mnt/instroot
-+ sudo mkdir -p /mnt/instroot/boot/efi
-+ sudo mount /dev/loop1p1 /mnt/instroot/boot/efi
-+ sudo unsquashfs -q -f -d /mnt/instroot-tmp /mnt/ziso/casper/filesystem.squashfs
-[/                                                         ]    422/339985   0%[-                                                         ]   4362/339985   1%[=\                                                        ]   7579/339985   2%[=\                                                        ]  10302/339985   3%[==\                                                       ]  13676/339985   4%[===/                                                      ]  19925/339985   5%[===-                                                      ]  22452/339985   6%[====/                                                     ]  24017/339985   7%[====-                                                     ]  28458/339985   8%[=====\                                                    ]  31274/339985   9%[=====/                                                    ]  34473/339985  10%[======/                                                   ]  37962/339985  11%[=======-                                                  ]  43433/339985  12%[=======|                                                  ]  44214/339985  13%[========/                                                 ]  48989/339985  14%[========-                                                 ]  51354/339985  15%[=========/                                                ]  54468/339985  16%[=========-                                                ]  58036/339985  17%[==========/                                               ]  61815/339985  18%[===========-                                              ]  68869/339985  20%[===========\                                              ]  71431/339985  21%[============|                                             ]  74828/339985  22%[=============|                                            ]  78402/339985  23%[=============|                                            ]  82960/339985  24%[==============-                                           ]  85135/339985  25%[==============|                                           ]  89144/339985  26%[===============-                                          ]  94285/339985  27%[=================\                                        ] 102434/339985  30%[==================|                                       ] 109960/339985  32%[===================/                                      ] 113611/339985  33%[===================|                                      ] 115696/339985  34%[====================\                                     ] 122162/339985  35%[=====================|                                    ] 125731/339985  36%[======================/                                   ] 136547/339985  40%[==========================-                               ] 156586/339985  46%[============================\                             ] 171020/339985  50%[==============================|                           ] 180396/339985  53%[================================-                         ] 194427/339985  57%[==================================\                       ] 206924/339985  60%[====================================|                     ] 214870/339985  63%[======================================\                   ] 227009/339985  66%[=======================================|                  ] 237803/339985  69%[========================================-                 ] 243086/339985  71%[==========================================\               ] 253113/339985  74%[===========================================|              ] 262176/339985  77%[=============================================-            ] 269939/339985  79%[=============================================\            ] 272285/339985  80%[================================================|         ] 287169/339985  84%[==================================================/       ] 298828/339985  87%[===================================================-      ] 308144/339985  90%[=====================================================\    ] 320434/339985  94%[======================================================|   ] 325195/339985  95%[======================================================|   ] 326516/339985  96%[========================================================/ ] 334582/339985  98%[=========================================================/] 339985/339985 100%
-+ sudo rsync -aHAX --numeric-ids /mnt/instroot-tmp/ /mnt/instroot/
-+ sudo rm -rf /mnt/instroot-tmp /mnt/instroot/casper /mnt/instroot/etc/casper.conf
-++ sudo blkid -s UUID -o value /dev/loop1p2
-+ root_uuid=a5f314b8-3f71-4213-b39c-c88ff687b8ff
-++ sudo blkid -s UUID -o value /dev/loop1p1
-+ esp_uuid=AA40-4303
-+ sudo mkdir -p /mnt/instroot/etc
-+ printf 'UUID=%s / ext4 defaults 0 1\nUUID=%s /boot/efi vfat umask=0077 0 1\n' a5f314b8-3f71-4213-b39c-c88ff687b8ff AA40-4303
-+ sudo tee /mnt/instroot/etc/fstab
-+ echo '## the greeter'\''s start script on this disk'
-## the greeter's start script on this disk
-+ sudo grep -rln 'cosmic-comp cosmic-greeter' /mnt/instroot/usr/bin /mnt/instroot/usr/lib /mnt/instroot/etc
-+ sed 's|/mnt/instroot||'
-+ sed 's/^/   /'
-   /usr/bin/cosmic-greeter-start
-++ sudo grep -rl 'cosmic-comp cosmic-greeter' /mnt/instroot/usr/bin /mnt/instroot/usr/lib /mnt/instroot/etc
-+ for f in $(sudo grep -rl 'cosmic-comp cosmic-greeter' /mnt/instroot/usr/bin /mnt/instroot/usr/lib /mnt/instroot/etc 2> /dev/null)
-+ sudo sed -i -e 's|> */dev/null *2>&1|>>/var/log/zient-greeter.log 2>\&1|' -e 's|/tmp/zient-greeter.log|/var/log/zient-greeter.log|g' -e 's|^RUST_LOG=\${RUST_LOG:-info} exec cosmic-comp cosmic-greeter|plymouth --quit >>/var/log/zient-greeter.log 2>\&1 || true\nRUST_LOG=${RUST_LOG:-info} exec cosmic-comp /usr/bin/cosmic-greeter|' /mnt/instroot/usr/bin/cosmic-greeter-start
-sed: -e expression #3, char 116: unknown option to `s'
-+ echo '   patched /usr/bin/cosmic-greeter-start:'
-   patched /usr/bin/cosmic-greeter-start:
-+ sudo grep -n cosmic-greeter /mnt/instroot/usr/bin/cosmic-greeter-start
-+ sed 's/^/      /'
-      2:rm -rf /run/cosmic-greeter/cosmic/com.system76.CosmicSettingsDaemon/v1/* > /dev/null 2>&1
-      5:RUST_LOG=${RUST_LOG:-info} cosmic-comp cosmic-greeter >> /var/log/zient-greeter.log 2>&1
-+ sudo awk -F: '$3 >= 1000 && $3 < 60000 { found = 1 } END { exit !found }' /mnt/instroot/etc/passwd
-+ for d in dev dev/pts proc sys
-+ sudo mount --bind /dev /mnt/instroot/dev
-+ for d in dev dev/pts proc sys
-+ sudo mount --bind /dev/pts /mnt/instroot/dev/pts
-+ for d in dev dev/pts proc sys
-+ sudo mount --bind /proc /mnt/instroot/proc
-+ for d in dev dev/pts proc sys
-+ sudo mount --bind /sys /mnt/instroot/sys
-+ sudo chroot /mnt/instroot /usr/sbin/useradd -m -u 1000 -s /bin/bash -c 'Zient Person' zient
-+ printf 'zient:zient\n'
-+ sudo chroot /mnt/instroot /usr/sbin/chpasswd
-+ for d in sys proc dev/pts dev
-+ sudo umount /mnt/instroot/sys
-+ for d in sys proc dev/pts dev
-+ sudo umount /mnt/instroot/proc
-+ for d in sys proc dev/pts dev
-+ sudo umount /mnt/instroot/dev/pts
-+ for d in sys proc dev/pts dev
-+ sudo umount /mnt/instroot/dev
-+ echo '## the account this disk carries for the login screen'
-+ sudo grep -E '^zient:' /mnt/instroot/etc/passwd
-+ sudo awk -F: '$1=="zient"{ if (length($2)==0) print "shadow field: EMPTY (no password - login would be automatic)"; else if ($2 ~ /^[!*]/) print "shadow field: locked"; else print "shadow field: set" }' /mnt/instroot/etc/shadow
-+ sudo install -Dm644 /mnt/instroot/usr/share/backgrounds/zient/zient.png /mnt/instroot/var/cache/systemd/home/zient/login-background
-+ sudo mkdir -p /mnt/instroot/var/lib/AccountsService/icons
-+ python3 -
-Traceback (most recent call last):
-  File "<stdin>", line 15, in <module>
-  File "/usr/lib/python3/dist-packages/PIL/Image.py", line 2430, in save
-    fp = builtins.open(filename, "w+b")
-         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-PermissionError: [Errno 13] Permission denied: '/mnt/instroot/var/lib/AccountsService/icons/zient'
-+ sudo chmod 644 /mnt/instroot/var/lib/AccountsService/icons/zient
-chmod: cannot access '/mnt/instroot/var/lib/AccountsService/icons/zient': No such file or directory
-+ sudo chmod 644 /mnt/instroot/var/cache/systemd/home/zient/login-background
-+ python3 -
-   read back: /var/cache/systemd/home/zient/login-background PNG (1280, 800) RGB
-   MISSING or not an image: /var/lib/AccountsService/icons/zient [Errno 2] No such file or directory: '/mnt/instroot/var/lib/AccountsService/icons/zient'
-+ echo '::error title=build::the greeter'\''s background or avatar is not on the disk'
-::error title=build::the greeter's background or avatar is not on the disk
-+ exit 1
