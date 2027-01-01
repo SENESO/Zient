@@ -237,6 +237,24 @@ expect "a prompt with status text after it is still a prompt" "$prompt_check" 'P
 expect "a status line with no prompt in it is not one" "$prompt_check" 'NOISE-QUIET' present
 expect "a getty's login prompt is still a prompt" "$prompt_check" 'LOGIN-FOUND' present
 
+# --- the two budgets have to be chosen together: run 174 used a 2700s run budget
+# --- against guest bounds summing to 2700s, so the console always gave up first
+printf 'game proof budgets\n'
+run_to=$(sed -n 's/^run_timeout=\([0-9]*\).*/\1/p' "$here/../vm/game-proof.sh" | sed -n '1p')
+lock=$(grep -o 'Lock::Timeout=[0-9]*' "$here/../vm/game-in-guest.sh" | sed -n '1p' | cut -d= -f2)
+bounds=$(grep -o 'timeout -k 30 [0-9]* apt-get' "$here/../vm/game-in-guest.sh" | awk '{s += $4} END {print s}')
+sum=$(( ${lock:-0} + ${bounds:-0} ))
+if [ -n "$run_to" ] && [ "$run_to" -gt "$sum" ]; then
+  ok "the run budget ($run_to) covers the guest's own bounds ($sum)"
+else
+  no "the run budget (${run_to:-unset}) covers the guest's own bounds ($sum)"
+fi
+if grep -q 'exit code is unknown' "$here/../vm/game-proof.sh" 2>/dev/null; then
+  ok "a console timeout is not reported as a guest exit code"
+else
+  no "a console timeout is not reported as a guest exit code"
+fi
+
 # --- every rule that hands chroot.sh to a chroot must stage the provider beside
 # --- it. Runs 160, 161 and 162 each died one rule further along: the first fix
 # --- covered the chroot rule and the next run stopped in the live rule, which

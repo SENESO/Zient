@@ -110,13 +110,15 @@ while [ "$waited" -lt 300 ]; do
   fi
 done
 [ "$waited" -gt 0 ] && note "waited ${waited}s for the apt lock"
-timeout 900 apt-get -o DPkg::Lock::Timeout=300 update -qq > "$share/apt.log" 2>&1 || note "apt-get update did not finish cleanly; its own words are in apt.log"
-timeout 1800 apt-get -o DPkg::Lock::Timeout=300 install -y -qq --no-install-recommends \
+note "apt update begins $(date -u +%H:%M:%S)"
+timeout -k 30 300 apt-get -o DPkg::Lock::Timeout=300 update -qq > "$share/apt.log" 2>&1 || note "apt-get update did not finish cleanly; its own words are in apt.log"
+timeout -k 30 1200 apt-get -o DPkg::Lock::Timeout=300 install -y -qq --no-install-recommends \
   xvfb imagemagick x11-utils mesa-utils libgl1-mesa-dri unzip file ca-certificates \
-  >> "$share/apt.log" 2>&1 || fail "the scaffolding did not install, or it timed out after 1800s; apt's own words are in apt.log"
+  >> "$share/apt.log" 2>&1 || fail "the scaffolding did not install, or it timed out after 1200s; apt's own words are in apt.log"
 for tool in Xvfb import compare convert glxinfo unzip; do
   command -v "$tool" > /dev/null || fail "$tool is missing after the scaffolding install"
 done
+note "apt finished $(date -u +%H:%M:%S)"
 note "scaffolding: Xvfb, ImageMagick, mesa-utils, x11-utils, unzip, file"
 
 say "the game, and its free content, from the host's share"
@@ -167,7 +169,7 @@ su "$game_user" -c "HOME='$game_home' DISPLAY=:99 \
   zient-wine-run --proton '$share/game/chocolate-doom.exe' \
   -iwad '$share/game/freedoom1.wad' -nosound -nomouse -window" > "$game_log" 2>&1 &
 game_pid=$!
-note "launcher pid $game_pid, its output in launcher.log"
+note "launcher started $(date -u +%H:%M:%S), pid $game_pid, its output in launcher.log"
 
 say "wait for a frame"
 # The screen starts black, so the first screenshot with a meaningful number of

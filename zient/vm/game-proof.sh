@@ -213,14 +213,22 @@ fi
 note "qemu pid $(cat "$work/qemu.pid")"
 
 say "drive the console"
+# The two budgets, and the sum they have to cover. The guest's own bounds are:
+# apt lock wait 300s + apt-get update 300s + apt-get install 1200s = 1800s, then
+# umu's download and the frame loop (180 x 5s = 900s) with slack on top. 3600s
+# covers that; run 174 used 2700s against guest bounds of 2700s and the console
+# always gave up first, which then read as a guest exit code. If either side
+# changes, change the other with it.
+boot_timeout=1800
+run_timeout=3600
 rc=0
 python3 "$here/console.py" \
   --socket "$work/serial.sock" \
   --log "$work/serial.log" \
   --share-tag zient \
   --script game-in-guest.sh \
-  --boot-timeout 1800 \
-  --run-timeout 2700 || rc=$?
+  --boot-timeout "$boot_timeout" \
+  --run-timeout "$run_timeout" || rc=$?
 
 kill "$(cat "$work/qemu.pid")" 2>/dev/null || true
 sleep 3
@@ -240,7 +248,18 @@ fi
 
 say "verdict"
 if [ "$rc" -ne 0 ]; then
-  fail "the guest script exited $rc; the reason is in serial.log and game.log above"
+  # 2 to 6 are the console's own return codes, not the guest's. Run 174 printed
+  # "the guest script exited 6" for a guest that never exited at all, which is
+  # the same fault as a check that cannot fail: the harness's timeout wearing the
+  # guest's exit code.
+  case $rc in
+    2) fail "the guest never reached a prompt inside ${boot_timeout}s, so nothing was run" ;;
+    3) fail "no login on the console worked, so nothing was run; the passwords tried are in serial.log" ;;
+    4) fail "the console did not answer the 9p mount command inside 120s, so nothing was run" ;;
+    5) fail "the guest could not mount the 9p share, so nothing was run; its own error is above" ;;
+    6) fail "the guest did not finish inside the ${run_timeout}s run budget, so its exit code is unknown; the last thing it printed is above, and game-apt.log and game-launcher.log are in the record" ;;
+    *) fail "the guest script exited $rc; the reason is in serial.log and game.log above" ;;
+  esac
 fi
 [ -s "$share/frame1.png" ] && [ -s "$share/frame2.png" ] \
   || fail "the guest reported success but one of the two frames is missing, so this proves nothing"
