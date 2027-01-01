@@ -24,11 +24,28 @@ fail() {
 
 : > "$share/game.log"
 say "what this system says it is"
-note "$(uname -srm)"
-note "$(head -1 /etc/os-release 2>/dev/null)"
-note "zient-wine: $(dpkg-query -W -f '${Version}' zient-wine 2>/dev/null || echo 'not installed')"
-note "zient-wine-runtimes: $(dpkg-query -W -f '${Version}' zient-wine-runtimes 2>/dev/null || echo 'not installed')"
-note "python3-umu-launcher: $(dpkg-query -W -f '${Version}' python3-umu-launcher 2>/dev/null || echo 'not installed')"
+note "$(timeout 20 uname -srm)"
+note "$(timeout 20 head -1 /etc/os-release 2>/dev/null)"
+# Three facts, kept apart: a version, "absent", "reader-failed", or "blocked".
+# Run 166's guest sat inside dpkg-query -W zient-wine for the rest of the run,
+# because zient-probe had started on the same boot and held the dpkg lock. A read
+# that never answered was one `||` away from being reported as a package that was
+# not installed, which is the worst version of the week's rule: a check that did
+# not run wearing the answer of a check that did. zient/vm/read-package.sh does
+# the reading and the telling apart, and zient/ci/check-the-checks.sh drives all
+# four of its answers without dpkg.
+package_reads=""
+for pkg in zient-wine zient-wine-runtimes python3-umu-launcher; do
+  answer=$(sh "$share/read-package.sh" "$pkg" 20)
+  note "$pkg: $answer"
+  case $answer in
+    blocked*|reader-failed*)
+      note "$pkg: that is not a statement about the package, and the proof does not claim one"
+      package_reads="$package_reads $pkg"
+      ;;
+  esac
+done
+[ -z "$package_reads" ] || note "the package state could not be read for:$package_reads"
 
 # The launcher and umu are the product; if the image does not carry them there
 # is nothing to prove and the reason is the finding.
@@ -39,10 +56,12 @@ say "the scaffolding this test needs, installed here and named as scaffolding"
 # None of this ships in the image and none of it is what is being tested: Xvfb
 # gives the game a display without a session, ImageMagick takes and compares the
 # frames. If the image ever carries them, this install is a no-op.
-apt-get update -qq > "$share/apt.log" 2>&1 || true
-apt-get install -y -qq --no-install-recommends \
+# A package manager that blocks is a fact of its own too: apt waits on the same
+# lock dpkg-query does. Both are bounded, and a timeout says so by name.
+timeout 900 apt-get update -qq > "$share/apt.log" 2>&1 || true
+timeout 1800 apt-get install -y -qq --no-install-recommends \
   xvfb imagemagick x11-utils mesa-utils libgl1-mesa-dri unzip file ca-certificates \
-  >> "$share/apt.log" 2>&1 || fail "the scaffolding did not install; apt's own words are in apt.log"
+  >> "$share/apt.log" 2>&1 || fail "the scaffolding did not install, or it timed out after 1800s; apt's own words are in apt.log"
 for tool in Xvfb import compare convert glxinfo unzip; do
   command -v "$tool" > /dev/null || fail "$tool is missing after the scaffolding install"
 done
@@ -68,15 +87,15 @@ export DISPLAY=:99
 Xvfb :99 -screen 0 1024x768x24 -ac > "$share/xvfb.log" 2>&1 &
 xvfb_pid=$!
 for _ in $(seq 1 30); do
-  xdpyinfo -display :99 > /dev/null 2>&1 && break
+  timeout 10 xdpyinfo -display :99 > /dev/null 2>&1 && break
   sleep 1
 done
-xdpyinfo -display :99 > /dev/null 2>&1 || fail "Xvfb did not come up on :99"
+timeout 10 xdpyinfo -display :99 > /dev/null 2>&1 || fail "Xvfb did not come up on :99"
 export LIBGL_ALWAYS_SOFTWARE=1
 export MESA_LOADER_DRIVER_OVERRIDE=llvmpipe
 export GALLIUM_DRIVER=llvmpipe
-glxinfo -B 2>/dev/null | grep -E 'OpenGL renderer string|OpenGL vendor string' | sed 's/^ */   /' >> "$share/game.log"
-glxinfo -B 2>/dev/null | grep -q 'llvmpipe' || fail "glxinfo does not say llvmpipe, so the software claim cannot be made"
+timeout 60 glxinfo -B 2>/dev/null | grep -E 'OpenGL renderer string|OpenGL vendor string' | sed 's/^ */   /' >> "$share/game.log"
+timeout 60 glxinfo -B 2>/dev/null | grep -q 'llvmpipe' || fail "glxinfo does not say llvmpipe, so the software claim cannot be made"
 note "software rendering: llvmpipe, as glxinfo printed"
 
 say "start the game through the launcher's Proton path"
@@ -84,8 +103,8 @@ say "start the game through the launcher's Proton path"
 # user runs the launcher as themselves, so the game runs as one unprivileged
 # user here too. The user is scaffolding, like Xvfb: the image does not ship it.
 game_user=umu
-id -u "$game_user" > /dev/null 2>&1 || useradd -m -U -s /bin/bash "$game_user"
-game_home=$(getent passwd "$game_user" | cut -d: -f6)
+timeout 20 id -u "$game_user" > /dev/null 2>&1 || timeout 60 useradd -m -U -s /bin/bash "$game_user"
+game_home=$(timeout 20 getent passwd "$game_user" | cut -d: -f6)
 [ -n "$game_home" ] || fail "$game_user has no home directory"
 chown -R "$game_user:$game_user" "$share/game"
 note "the game runs as $game_user, with $game_home as its home"
@@ -103,8 +122,8 @@ say "wait for a frame"
 # lit pixels is the moment the game put something on it. Fifteen minutes,
 # because the first run of this downloads GE-Proton and the Steam runtime - the
 # guest has no cache and no GPU, so it is slower than the container proof.
-shot() { import -display :99 -window root "$1" 2>/dev/null || return 1; }
-lit() { convert "$1" -colorspace Gray -threshold 8% -format '%[fx:mean]' info: 2>/dev/null || echo 0; }
+shot() { timeout 60 import -display :99 -window root "$1" 2>/dev/null || return 1; }
+lit() { timeout 60 convert "$1" -colorspace Gray -threshold 8% -format '%[fx:mean]' info: 2>/dev/null || echo 0; }
 frame1=$share/frame1.png
 frame2=$share/frame2.png
 rm -f "$frame1" "$frame2"
@@ -128,7 +147,7 @@ done
 
 sleep 8
 shot "$frame2" || fail "the second screenshot failed"
-changed=$(compare -metric AE "$frame1" "$frame2" null: 2>&1 | tr -dc '0-9' || true)
+changed=$(timeout 120 compare -metric AE "$frame1" "$frame2" null: 2>&1 | tr -dc '0-9' || true)
 
 say "what ran"
 pgrep -af 'chocolate-doom|umu-run|proton|wine' | sed 's/^/   /' >> "$share/game.log" 2>&1 || true

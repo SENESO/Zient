@@ -169,6 +169,7 @@ note "chocolate-doom.exe $exe_sum"
 note "freedoom1.wad $wad_sum"
 
 cp "$here/game-in-guest.sh" "$share/game-in-guest.sh"
+cp "$here/read-package.sh" "$share/read-package.sh"
 chmod 755 "$share/game-in-guest.sh"
 
 say "boot the medium's own kernel with a console, and nothing to log in to"

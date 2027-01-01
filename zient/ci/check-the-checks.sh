@@ -201,6 +201,28 @@ if sh "$here/../vm/live-cmdline.sh" "$work/grub-empty.cfg" >/dev/null 2>&1; then
 else
   ok "a config with no kernel line fails"
 fi
+expect "the serial console is left to the debug shell alone" "$got" 'systemd.mask=serial-getty@ttyS0.service' present
+got=$(sh "$here/../vm/live-cmdline.sh" "$work/grub-2604.cfg")
+expect "the instrumented units are masked out of the port" "$got" 'systemd.mask=zient-probe.service' present
+expect "the masks come from us, not from the medium" "$got" 'systemd.mask=zient-watch.service' present
+
+# --- a read that blocks is not a read that answered: run 166's guest sat inside
+# --- dpkg-query for the rest of the run while zient-probe held the dpkg lock
+printf 'read-package.sh\n'
+mkdir -p "$work/bin"
+printf '#!/bin/sh\necho 11.0-zient6\n' > "$work/bin/present"; chmod +x "$work/bin/present"
+printf '#!/bin/sh\nexit 1\n' > "$work/bin/missing"; chmod +x "$work/bin/missing"
+printf '#!/bin/sh\nexit 127\n' > "$work/bin/broken"; chmod +x "$work/bin/broken"
+printf '#!/bin/sh\nsleep 30\n' > "$work/bin/slow"; chmod +x "$work/bin/slow"
+got=$(READ_PACKAGE_QUERY=$work/bin/present sh "$here/../vm/read-package.sh" zient-wine 10)
+expect "an installed package gives its version" "$got" '11.0-zient6' present
+got=$(READ_PACKAGE_QUERY=$work/bin/missing sh "$here/../vm/read-package.sh" zient-wine 10)
+expect "a package with no stanza reads absent" "$got" 'absent' present
+got=$(READ_PACKAGE_QUERY=$work/bin/broken sh "$here/../vm/read-package.sh" zient-wine 10)
+expect "a reader that could not run says so" "$got" 'reader-failed' present
+got=$(READ_PACKAGE_TRIES=1 READ_PACKAGE_QUERY=$work/bin/slow sh "$here/../vm/read-package.sh" zient-wine 1)
+expect "a blocked read says the lock was held" "$got" 'blocked' present
+expect "a blocked read never says absent" "$got" 'absent' absent
 
 # --- the greeter-log copy: every sibling on the disk must arrive, including the
 # --- one the probe makes before truncating

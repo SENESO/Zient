@@ -40,4 +40,12 @@ do
     token=$(printf '%s' "$token" | sed 's/\\\././g; s/\\\\/\\/g')
     keep="$keep $token"
 done
-printf '%s\n' "console=ttyS0,115200 systemd.unit=multi-user.target systemd.debug_shell=ttyS0$keep"
+# The serial console is shared, and only the debug shell may write to it. Run 166
+# found debug-shell and serial-getty both starting on ttyS0 while zient-watch,
+# zient-facts and zient-probe wrote to it continuously - 1870 lines, most of them
+# zient-watch's seat report - so the commands we sent went to whichever process
+# happened to be reading and the guest script's own output was buried. The proof
+# needs one reader on that port.
+masks="systemd.mask=serial-getty@ttyS0.service systemd.mask=zient-watch.service"
+masks="$masks systemd.mask=zient-facts.service systemd.mask=zient-probe.service"
+printf '%s\n' "console=ttyS0,115200 systemd.unit=multi-user.target systemd.debug_shell=ttyS0 $masks$keep"
