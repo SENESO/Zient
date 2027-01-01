@@ -1,0 +1,51 @@
+--- greeter start 2027-01-01T06:10:12+00:00
+greeter env: HOME=/var/lib/cosmic-greeter XDG_DATA_DIRS=/var/lib/flatpak/exports/share:/usr/local/share/:/usr/share/ XDG_RUNTIME_DIR=/run/user/984 XDG_CONFIG_HOME=unset
+plymouth: not-running
+active vt: Couldn't get a file descriptor referring to the console.
+seat0
+Sessions: *4
+ Devices: n/a
+         ├─/sys/devices/pci0000:00/0000:00:02.0/usb1
+         │ usb:usb1
+         │ └─/sys/devices/pci0000:00/0000:00:02.0/usb1/1-1
+         │   usb:1-1
+         │   ├─/sys/devices/pci0000:00/0000:00:02.0/usb1/1-1/1-1:1.0/0003:0627:0001.0001/hidraw/hidraw0
+         │   │ hidraw:hidraw0
+         │   └─/sys/devices/pci0000:00/0000:00:02.0/usb1/1-1/1-1:1.0/0003:0627:0001.0001/input/input4
+         │     input:input4 "QEMU QEMU USB Tablet"
+         ├─/sys/devices/pci0000:00/0000:00:02.0/usb2
+[2m2027-01-01T06:10:13.036148Z[0m [31mERROR[0m [2mi18n_embed::requester[0m[2m:[0m Unable to parse your locale: ParserError(InvalidLanguage)
+[2m2027-01-01T06:10:13.048315Z[0m [32m INFO[0m [2mi18n_embed::requester[0m[2m:[0m Current Locale: []
+[2m2027-01-01T06:10:13.049455Z[0m [32m INFO[0m [2mi18n_embed[0m[2m:[0m Selecting translations for domain "cosmic_comp"
+[2m2027-01-01T06:10:13.698624Z[0m [32m INFO[0m [2mlibseat::log_handler[0m[2m:[0m [libseat/backend/seatd.c:64] Could not connect to socket /run/seatd.sock: No such file or directory
+[2m2027-01-01T06:10:13.701230Z[0m [32m INFO[0m [2mlibseat::log_handler[0m[2m:[0m [libseat/libseat.c:76] Backend 'seatd' failed to open seat, skipping
+[2m2027-01-01T06:10:13.709052Z[0m [32m INFO[0m [2mlibseat::log_handler[0m[2m:[0m [libseat/libseat.c:76] Backend 'logind' failed to open seat, skipping
+[2m2027-01-01T06:10:13.723861Z[0m [32m INFO[0m [2mlibseat::log_handler[0m[2m:[0m [seatd/seat.c:48] Created VT-bound seat seat0
+[2m2027-01-01T06:10:13.726534Z[0m [32m INFO[0m [2mlibseat::log_handler[0m[2m:[0m [seatd/server.c:145] New client connected (pid: 4630, uid: 984, gid: 984)
+[2m2027-01-01T06:10:13.728130Z[0m [32m INFO[0m [2mlibseat::log_handler[0m[2m:[0m [libseat/backend/seatd.c:679] Started embedded seatd
+[2m2027-01-01T06:10:13.732505Z[0m [31mERROR[0m [2mlibseat::log_handler[0m[2m:[0m [common/terminal.c:162] Could not open target tty: Permission denied
+[2m2027-01-01T06:10:13.733080Z[0m [31mERROR[0m [2mlibseat::log_handler[0m[2m:[0m [seatd/seat.c:70] Could not open tty0 to update VT: Permission denied
+[2m2027-01-01T06:10:13.733482Z[0m [32m INFO[0m [2mlibseat::log_handler[0m[2m:[0m [seatd/seat.c:239] Added client 0 to seat0
+[2m2027-01-01T06:10:13.733712Z[0m [31mERROR[0m [2mlibseat::log_handler[0m[2m:[0m [common/terminal.c:162] Could not open target tty: Permission denied
+[2m2027-01-01T06:10:13.733832Z[0m [31mERROR[0m [2mlibseat::log_handler[0m[2m:[0m [seatd/seat.c:80] Could not open terminal for VT 0: Permission denied
+[2m2027-01-01T06:10:13.736462Z[0m [31mERROR[0m [2mlibseat::log_handler[0m[2m:[0m [seatd/seat.c:544] Could not open VT for client
+[2m2027-01-01T06:10:13.736876Z[0m [31mERROR[0m [2mlibseat::log_handler[0m[2m:[0m [common/terminal.c:162] Could not open target tty: Permission denied
+[2m2027-01-01T06:10:13.737325Z[0m [31mERROR[0m [2mlibseat::log_handler[0m[2m:[0m [seatd/seat.c:94] Could not open terminal to clean up VT 0: Permission denied
+[2m2027-01-01T06:10:13.739662Z[0m [32m INFO[0m [2mlibseat::log_handler[0m[2m:[0m [libseat/libseat.c:73] Seat opened with backend 'builtin'
+[2m2027-01-01T06:10:13.973553Z[0m [31mERROR[0m [2mlibseat::log_handler[0m[2m:[0m [seatd/seat.c:327] Could open device: client is not active
+[2m2027-01-01T06:10:13.974483Z[0m [31mERROR[0m [2mlibseat::log_handler[0m[2m:[0m [seatd/client.c:229] Could not open device: Operation not permitted
+[2m2027-01-01T06:10:13.984166Z[0m [31mERROR[0m [2mlibseat::log_handler[0m[2m:[0m [seatd/seat.c:327] Could open device: client is not active
+[2m2027-01-01T06:10:13.985232Z[0m [31mERROR[0m [2mlibseat::log_handler[0m[2m:[0m [seatd/client.c:229] Could not open device: Operation not permitted
+[2m2027-01-01T06:10:13.991859Z[0m [31mERROR[0m [2mlibseat::log_handler[0m[2m:[0m [seatd/seat.c:327] Could open device: client is not active
+[2m2027-01-01T06:10:13.994422Z[0m [31mERROR[0m [2mlibseat::log_handler[0m[2m:[0m [seatd/client.c:229] Could not open device: Operation not permitted
+[2m2027-01-01T06:10:13.998838Z[0m [31mERROR[0m [2mlibseat::log_handler[0m[2m:[0m [seatd/seat.c:327] Could open device: client is not active
+[2m2027-01-01T06:10:13.999602Z[0m [31mERROR[0m [2mlibseat::log_handler[0m[2m:[0m [seatd/client.c:229] Could not open device: Operation not permitted
+[2m2027-01-01T06:10:14.809833Z[0m [33m WARN[0m [2msmithay::backend::egl::error[0m[2m:[0m Erroneous EGL call didn't set EGLError
+[2m2027-01-01T06:10:14.932001Z[0m [33m WARN[0m [2msmithay::backend::egl::display[0m[2m:[0m Dmabuf import extension not available
+[2m2027-01-01T06:10:17.657286Z[0m [31mERROR[0m [2mcosmic_comp[0m[2m:[0m Error occured in main(): Backend initialized without output
+[2m2027-01-01T06:10:17.969327Z[0m [32m INFO[0m [2mlibseat::log_handler[0m[2m:[0m [seatd/client.c:496] Client disconnected
+[2m2027-01-01T06:10:17.971819Z[0m [31mERROR[0m [2mlibseat::log_handler[0m[2m:[0m [common/terminal.c:162] Could not open target tty: Permission denied
+[2m2027-01-01T06:10:17.982490Z[0m [31mERROR[0m [2mlibseat::log_handler[0m[2m:[0m [seatd/seat.c:94] Could not open terminal to clean up VT 0: Permission denied
+[2m2027-01-01T06:10:17.984654Z[0m [32m INFO[0m [2mlibseat::log_handler[0m[2m:[0m [seatd/seat.c:290] Removed client 0 from seat0
+[2m2027-01-01T06:10:17.988354Z[0m [32m INFO[0m [2mlibseat::log_handler[0m[2m:[0m [libseat/backend/seatd.c:691] Stopped embedded seatd
+--- greeter exit: rc=1 at 2027-01-01T06:10:18+00:00 (rc=139 is SIGSEGV, 134 SIGABRT, 143 SIGTERM)
