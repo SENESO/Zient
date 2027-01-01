@@ -16,7 +16,12 @@ import sys
 import threading
 import time
 
-PROMPT = r"(?m)^(?:.*\blogin: ?$|.*[#$] ?$)"
+# A prompt is not required to end its line. Run 168 printed
+# "root@runnervmdxvd2:/# " with systemd's own status text continuing on the same
+# line, so a pattern anchored to the end of the line never matched and the
+# console waited its full thirty minutes while a root shell sat there. The bash
+# prompt is matched by its shape - user@host:path# - and a getty's by "login:".
+PROMPT = r"(?m)(?:login: ?$|[\w.-]+@[\w.-]+:[^\n#]*# )"
 MOUNT_OK = r"ZIENT-MOUNT-OK"
 MOUNT_FAIL = r"ZIENT-MOUNT-FAIL"
 GUEST_EXIT = r"ZIENT-GUEST-EXIT=(\d+)"

@@ -203,6 +203,28 @@ else
 fi
 expect "the no-firmware answer says it is not a pass" "$(cat "$work/sb-nofirm/sb-status.txt" 2>/dev/null)" 'not a pass' present
 
+# --- the console prompt: run 168 had a root shell on the console for twenty-nine
+# --- of its thirty minutes and never saw it, because the pattern wanted the "#"
+# --- to end the line and systemd's status text continued on it
+printf 'console.py prompt\n'
+prompt_check=$(python3 - "$here/../vm/console.py" <<'INNERPY'
+import importlib.util, re, sys
+spec = importlib.util.spec_from_file_location("console", sys.argv[1])
+m = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(m)
+p = re.compile(m.PROMPT)
+line = "root@runnervmdxvd2:/# [  OK  ] Finished systemd-sysctl.service - Apply Kernel Variables."
+quiet = "         Starting systemd-resolved.service - Network Name Resolution..."
+login = "runnervmdxvd2 login: "
+print("PROMPT-FOUND" if p.search(line) else "PROMPT-MISSED")
+print("NOISE-QUIET" if not p.search(quiet) else "NOISE-MATCHED")
+print("LOGIN-FOUND" if p.search(login) else "LOGIN-MISSED")
+INNERPY
+)
+expect "a prompt with status text after it is still a prompt" "$prompt_check" 'PROMPT-FOUND' present
+expect "a status line with no prompt in it is not one" "$prompt_check" 'NOISE-QUIET' present
+expect "a getty's login prompt is still a prompt" "$prompt_check" 'LOGIN-FOUND' present
+
 # --- every rule that hands chroot.sh to a chroot must stage the provider beside
 # --- it. Runs 160, 161 and 162 each died one rule further along: the first fix
 # --- covered the chroot rule and the next run stopped in the live rule, which
