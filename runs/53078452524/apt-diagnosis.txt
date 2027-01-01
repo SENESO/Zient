@@ -1,0 +1,74 @@
+## build/pop-os/26.04/amd64 contains
+total 3613924
+drwxr-xr-x 17 root root       4096 Jan  1 03:48 chroot
+-rw-r--r--  1 root root      51260 Jan  1 03:52 chroot.tag
+drwxr-xr-x 17 root root       4096 Jan  1 03:42 debootstrap
+drwxr-xr-x  2 root root       4096 Jan  1 04:12 grub
+drwxr-xr-x  9 root root       4096 Jan  1 04:12 iso
+-rw-r--r--  1 root root          0 Jan  1 04:10 iso_casper.tag
+-rw-r--r--  1 root root          0 Jan  1 03:52 iso_create.tag
+-rw-r--r--  1 root root          0 Jan  1 04:12 iso_data.tag
+-rw-r--r--  1 root root          0 Jan  1 04:12 iso_pool.tag
+-rw-r--r--  1 root root          0 Jan  1 04:12 iso_sum.tag
+drwxr-xr-x 17 root root       4096 Jan  1 03:52 live
+-rw-r--r--  1 root root      52533 Jan  1 03:52 live.tag
+drwxr-xr-x 18 root root       4096 Jan  1 04:12 pool
+-rw-r--r--  1 root root 3700523008 Jan  1 04:12 pop-os_26.04_amd64.iso
+## the chroot's apt key files
+total 16
+-rw-r--r-- 1 root root 2218 Jan  4  2022 pop-keyring-2017-archive.gpg
+-rw-r--r-- 1 root root 1165 Nov 28  2023 ubuntu-keyring-2012-cdimage.gpg
+-rw-r--r-- 1 root root 1167 Jan  1 03:45 ubuntu-keyring-2018-archive.gpg
+-rw-r--r-- 1 root root  246 Jan  1 03:42 zient-archive.gpg
+## root's secret keys, which make signs with
+sec:u:255:22:AF2A350611C90EBB:1798774605:::u:::scESC:::+::ed25519:::0:
+fpr:::::::::D4E2447B4350F75C1B53CD36AF2A350611C90EBB:
+grp:::::::::B7DB846C6AB6E043AD7CB592C2F51953B9BE722D:
+uid:u::::1798774605::BB9AAADAD4583FC30DEA55C701FF2EA487121BEC::root::::::::::0:
+ssb:u:255:18:7B04197C5ED02C21:1798774605::::::e:::+::cv25519::
+fpr:::::::::F5780E15052B886344D5FFC97B04197C5ED02C21:
+grp:::::::::CD4AE7A8DB58DE7C355FEF64B3C93E0C9709E1D4:
+ls: cannot access '/root/.gnupg': Permission denied
+## the host can export
+2218
+## sources files in the chroot
+== build/pop-os/26.04/amd64/chroot/etc/apt/sources.list.d/pop-os-apps.sources
+X-Repolib-Name: Zient Applications
+Enabled: yes
+Types: deb
+URIs: http://apt.pop-os.org/proprietary
+Suites: resolute
+Components: main
+Signed-By: /etc/apt/trusted.gpg.d/pop-keyring-2017-archive.gpg
+== build/pop-os/26.04/amd64/chroot/etc/apt/sources.list.d/pop-os-release.sources
+X-Repolib-Name: Zient Release Sources
+Enabled: yes
+Types: deb deb-src
+URIs: http://apt.pop-os.org/release
+Suites: resolute
+Components: main
+Signed-By: /etc/apt/trusted.gpg.d/pop-keyring-2017-archive.gpg
+== build/pop-os/26.04/amd64/chroot/etc/apt/sources.list.d/system.sources
+X-Repolib-Name: Zient System Sources
+Enabled: yes
+Types: deb deb-src
+URIs: http://apt.pop-os.org/ubuntu
+Suites: resolute resolute-security resolute-updates resolute-backports
+Components: main restricted universe multiverse
+Signed-By: /etc/apt/trusted.gpg.d/ubuntu-keyring-2018-archive.gpg
+X-Repolib-ID: system
+X-Repolib-Default-Mirror: http://apt.pop-os.org/ubuntu
+
+== build/pop-os/26.04/amd64/chroot/etc/apt/sources.list.d/zient-packages.sources
+X-Repolib-Name: Zient Packages
+Enabled: yes
+Types: deb
+URIs: https://github.com/SENESO/Zient/releases/download/apt/
+Suites: ./
+Components: 
+Signed-By: /etc/apt/trusted.gpg.d/zient-archive.gpg
+## sources.list
+## what asked for the key
+build/pop-os/26.04/amd64/chroot/etc/apt/sources.list.d/pop-os-release.sources
+build/pop-os/26.04/amd64/chroot/etc/apt/sources.list.d/pop-os-apps.sources
+build/pop-os/26.04/amd64/chroot/etc/apt/sources.list.d/system.sources
