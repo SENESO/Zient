@@ -1,0 +1,187 @@
+greeter start line seen at 02:43:43
+installed greeter +1s: not-yet (tesseract read no words at all out of this frame; a frame with visible text that reads as empty means the reading failed, not that the screen is blank - look at the frame itself)
+installed greeter +2s: not-yet (tesseract read no words at all out of this frame; a frame with visible text that reads as empty means the reading failed, not that the screen is blank - look at the frame itself)
+installed greeter +3s: not-yet (tesseract read no words at all out of this frame; a frame with visible text that reads as empty means the reading failed, not that the screen is blank - look at the frame itself)
+installed greeter +4s: not-yet (tesseract read no words at all out of this frame; a frame with visible text that reads as empty means the reading failed, not that the screen is blank - look at the frame itself)
+installed greeter +5s: not-yet (tesseract read no words at all out of this frame; a frame with visible text that reads as empty means the reading failed, not that the screen is blank - look at the frame itself)
+installed greeter +6s: not-yet (tesseract read no words at all out of this frame; a frame with visible text that reads as empty means the reading failed, not that the screen is blank - look at the frame itself)
+installed greeter +7s: not-yet (tesseract read no words at all out of this frame; a frame with visible text that reads as empty means the reading failed, not that the screen is blank - look at the frame itself)
+installed greeter +8s: not-yet (tesseract read no words at all out of this frame; a frame with visible text that reads as empty means the reading failed, not that the screen is blank - look at the frame itself)
+installed greeter +9s: not-yet (tesseract read no words at all out of this frame; a frame with visible text that reads as empty means the reading failed, not that the screen is blank - look at the frame itself)
+installed greeter +10s: not-yet (tesseract read no words at all out of this frame; a frame with visible text that reads as empty means the reading failed, not that the screen is blank - look at the frame itself)
+installed greeter +11s: not-yet (tesseract read no words at all out of this frame; a frame with visible text that reads as empty means the reading failed, not that the screen is blank - look at the frame itself)
+installed greeter +12s: not-yet (tesseract read no words at all out of this frame; a frame with visible text that reads as empty means the reading failed, not that the screen is blank - look at the frame itself)
+installed greeter +13s: not-yet (tesseract read no words at all out of this frame; a frame with visible text that reads as empty means the reading failed, not that the screen is blank - look at the frame itself)
+installed greeter +14s: not-yet (tesseract read no words at all out of this frame; a frame with visible text that reads as empty means the reading failed, not that the screen is blank - look at the frame itself)
+installed greeter +15s: not-yet (tesseract read no words at all out of this frame; a frame with visible text that reads as empty means the reading failed, not that the screen is blank - look at the frame itself)
+installed greeter +16s: not-yet (tesseract read no words at all out of this frame; a frame with visible text that reads as empty means the reading failed, not that the screen is blank - look at the frame itself)
+installed greeter +17s: not-yet (tesseract read no words at all out of this frame; a frame with visible text that reads as empty means the reading failed, not that the screen is blank - look at the frame itself)
+installed greeter +18s: not-yet (tesseract read no words at all out of this frame; a frame with visible text that reads as empty means the reading failed, not that the screen is blank - look at the frame itself)
+installed greeter +19s: not-yet (tesseract read no words at all out of this frame; a frame with visible text that reads as empty means the reading failed, not that the screen is blank - look at the frame itself)
+installed greeter +20s: not-yet (tesseract read no words at all out of this frame; a frame with visible text that reads as empty means the reading failed, not that the screen is blank - look at the frame itself)
+installed greeter +21s: not-yet (tesseract read no words at all out of this frame; a frame with visible text that reads as empty means the reading failed, not that the screen is blank - look at the frame itself)
+installed greeter +22s: not-yet (tesseract read no words at all out of this frame; a frame with visible text that reads as empty means the reading failed, not that the screen is blank - look at the frame itself)
+installed greeter +23s: not-yet (tesseract read no words at all out of this frame; a frame with visible text that reads as empty means the reading failed, not that the screen is blank - look at the frame itself)
+installed greeter +24s: not-yet (tesseract read no words at all out of this frame; a frame with visible text that reads as empty means the reading failed, not that the screen is blank - look at the frame itself)
+installed greeter +25s: not-yet (tesseract read no words at all out of this frame; a frame with visible text that reads as empty means the reading failed, not that the screen is blank - look at the frame itself)
+installed 60s: not-yet (tesseract read no words at all out of this frame; a frame with visible text that reads as empty means the reading failed, not that the screen is blank - look at the frame itself)
+installed 120s: not-yet (tesseract read no words at all out of this frame; a frame with visible text that reads as empty means the reading failed, not that the screen is blank - look at the frame itself)
+installed 180s: desktop (read 'Friday,' at y=47 of 800; words: Friday, January 1 2:48 AM ZP Zient Person)
+installed 300s: desktop (read 'Friday,' at y=47 of 800; words: Friday, January 1 2:53AM ZP Zient Person)
+installed 420s: desktop (read 'Friday,' at y=47 of 800; words: Friday, January 1 2:59AM ZP Zient Person)
+installed 600s: desktop (read 'Friday,' at y=47 of 800; words: Friday, January 1 3:10AM ZP Zient Person)
+root filesystem mounted from /dev/nbd0p2
+-- the greeter user on this disk --
+cosmic-greeter:x:984:984:Cosmic Greeter Account:/var/lib/cosmic-greeter:/usr/sbin/nologin
+cosmic-greeter:x:984:
+video:x:44:cosmic-greeter,greeter
+render:x:990:cosmic-greeter
+no greeter log on this disk at /tmp/zient-greeter.log
+a greeter log exists on this disk at /var/log/zient-greeter.log
+-- the kernels on this disk --
+   /boot: System.map-7.0.0-14-generic
+   /boot: System.map-7.0.0-56-generic
+   /boot: config-7.0.0-14-generic
+   /boot: config-7.0.0-56-generic
+   /boot: efi
+   /boot: grub
+   /boot: initrd.img
+   /boot: initrd.img-7.0.0-14-generic
+   /boot: initrd.img-7.0.0-56-generic
+   /boot: initrd.img.old
+   /boot: vmlinuz
+   /boot: vmlinuz-7.0.0-14-generic
+   /boot: vmlinuz-7.0.0-56-generic
+   /boot: vmlinuz.old
+   modules: 7.0.0-14-generic
+   modules: 7.0.0-56-generic
+   package: linux-generic-hwe-26.04 7.0.0-56.56
+   package: linux-image-7.0.0-14-generic 7.0.0-14.14
+   package: linux-image-7.0.0-56-generic 7.0.0-56.56
+   package: zient-kernel-hwe 1:1.0
+-- dkms, as the disk recorded it --
+   dkms: system76-io/1.0.4~1797002810~26.04~f78f647
+   dkms: system76-io/kernel-7.0.0-14-generic-x86_64
+   dkms: system76-io/kernel-7.0.0-56-generic-x86_64
+   dkms: system76/1.0.22~1785362089~26.04~90ea5e6
+   dkms: system76/kernel-7.0.0-14-generic-x86_64
+   dkms: system76/kernel-7.0.0-56-generic-x86_64
+   dkms: system76_acpi/1.0.2~1788189231~26.04~20cc5e3
+   dkms: system76_acpi/kernel-7.0.0-14-generic-x86_64
+   dkms: system76_acpi/kernel-7.0.0-56-generic-x86_64
+   dkms: system76_acpi/original_module
+   modules 7.0.0-14-generic
+      system76-thelio-io.ko.zst
+      clevo-acpi.ko.zst
+      system76_acpi.ko.zst
+      system76.ko.zst
+      system76-io.ko.zst
+   modules 7.0.0-56-generic
+      system76-thelio-io.ko.zst
+      clevo-acpi.ko.zst
+      system76_acpi.ko.zst
+      system76.ko.zst
+      system76-io.ko.zst
+-- greeter logs on this disk --
+   /mnt/installed/var/log/zient-greeter-fallback.log
+   /mnt/installed/var/log/zient-greeter.before-probe.log
+   /mnt/installed/var/log/zient-greeter.log
+the fallback's trigger line is in: work/installed-zient-greeter-fallback.log 
+-- the greeter's own last words, off the disk --
+-- and its first sixty lines, where the backend is chosen --
+==> work/installed-greeter-varlog.log <==
+--- greeter start 2027-01-01T02:48:27+00:00
+greeter env: HOME=/var/lib/cosmic-greeter XDG_DATA_DIRS=/var/lib/cosmic-greeter/.local/share/flatpak/exports/share:/var/lib/flatpak/exports/share:/usr/local/share:/usr/share XDG_RUNTIME_DIR=/run/user/984 XDG_CONFIG_HOME=unset
+plymouth: not-running
+active vt: 1
+seat0
+Sessions: *4
+ Devices: n/a
+         ├─/sys/devices/pci0000:00/0000:00:02.0/usb1
+         │ usb:usb1
+         │ └─/sys/devices/pci0000:00/0000:00:02.0/usb1/1-1
+         │   usb:1-1
+         │   ├─/sys/devices/pci0000:00/0000:00:02.0/usb1/1-1/1-1:1.0/0003:0627:0001.0001/hidraw/hidraw0
+         │   │ hidraw:hidraw0
+         │   └─/sys/devices/pci0000:00/0000:00:02.0/usb1/1-1/1-1:1.0/0003:0627:0001.0001/input/input4
+         │     input:input4 "QEMU QEMU USB Tablet"
+         ├─/sys/devices/pci0000:00/0000:00:02.0/usb2
+--- zient: softpipe was chosen earlier this boot
+[2m2027-01-01T02:48:27.698150Z[0m [31mERROR[0m [2mi18n_embed::requester[0m[2m:[0m Unable to parse your locale: ParserError(InvalidLanguage)
+[2m2027-01-01T02:48:27.704115Z[0m [32m INFO[0m [2mi18n_embed::requester[0m[2m:[0m Current Locale: []
+[2m2027-01-01T02:48:27.705158Z[0m [32m INFO[0m [2mi18n_embed[0m[2m:[0m Selecting translations for domain "cosmic_comp"
+[2m2027-01-01T02:48:27.939321Z[0m [32m INFO[0m [2mlibseat::log_handler[0m[2m:[0m [libseat/backend/seatd.c:64] Could not connect to socket /run/seatd.sock: No such file or directory
+[2m2027-01-01T02:48:27.942422Z[0m [32m INFO[0m [2mlibseat::log_handler[0m[2m:[0m [libseat/libseat.c:76] Backend 'seatd' failed to open seat, skipping
+[2m2027-01-01T02:48:28.008496Z[0m [32m INFO[0m [2mlibseat::log_handler[0m[2m:[0m [libseat/libseat.c:73] Seat opened with backend 'logind'
+[2m2027-01-01T02:48:28.413254Z[0m [33m WARN[0m [2msmithay::backend::drm::device::fd[0m[2m:[0m Unable to become drm master, assuming unprivileged mode
+[2m2027-01-01T02:48:29.543301Z[0m [33m WARN[0m [2msmithay::backend::egl::error[0m[2m:[0m Erroneous EGL call didn't set EGLError
+[2m2027-01-01T02:48:32.867934Z[0m [33m WARN[0m [2msmithay::backend::egl::error[0m[2m:[0m Erroneous EGL call didn't set EGLError
+[2m2027-01-01T02:48:32.897850Z[0m [33m WARN[0m [2msmithay::backend::egl::display[0m[2m:[0m Dmabuf import extension not available
+[2m2027-01-01T02:48:34.269132Z[0m [33m WARN[0m [2msmithay::backend::drm::compositor[0m[2m:[0m Preferred format AB30 not available: NoSupportedPlaneFormat
+[2m2027-01-01T02:48:34.270450Z[0m [33m WARN[0m [2msmithay::backend::drm::compositor[0m[2m:[0m Preferred format AR30 not available: NoSupportedPlaneFormat
+[2m2027-01-01T02:48:34.270745Z[0m [33m WARN[0m [2msmithay::backend::drm::compositor[0m[2m:[0m Preferred format AB24 not available: NoSupportedPlaneFormat
+[2m2027-01-01T02:48:45.618366Z[0m [32m INFO[0m [2mnotify::inotify[0m[2m:[0m unable to remove watch descriptor from inotify: Os { code: 22, kind: InvalidInput, message: "Invalid argument" }
+[2m2027-01-01T02:48:45.662296Z[0m [32m INFO[0m [2mnotify::inotify[0m[2m:[0m unable to remove watch descriptor from inotify: Os { code: 22, kind: InvalidInput, message: "Invalid argument" }
+[2m2027-01-01T02:48:45.724057Z[0m [32m INFO[0m [2mnotify::inotify[0m[2m:[0m unable to remove watch descriptor from inotify: Os { code: 22, kind: InvalidInput, message: "Invalid argument" }
+[2027-01-01T02:48:45Z INFO  cosmic_osk] SeatAdded { seat: Seat("default") }
+[2m2027-01-01T02:48:45.922474Z[0m [32m INFO[0m [2mnotify::inotify[0m[2m:[0m unable to remove watch descriptor from inotify: Os { code: 22, kind: InvalidInput, message: "Invalid argument" }
+[2m2027-01-01T02:48:45.952167Z[0m [32m INFO[0m [2mnotify::inotify[0m[2m:[0m unable to remove watch descriptor from inotify: Os { code: 22, kind: InvalidInput, message: "Invalid argument" }
+[2027-01-01T02:48:45Z INFO  cosmic_osk] DeviceAdded { device: Device("virtual keyboard") }
+[2027-01-01T02:48:45Z INFO  cosmic_osk]   has keyboard
+[2m2027-01-01T02:48:46.031181Z[0m [32m INFO[0m [2mnotify::inotify[0m[2m:[0m unable to remove watch descriptor from inotify: Os { code: 22, kind: InvalidInput, message: "Invalid argument" }
+[2027-01-01T02:48:46Z INFO  cosmic_osk] DeviceAdded { device: Device("virtual pointer") }
+[2027-01-01T02:48:46Z INFO  cosmic_osk]   has button
+[2027-01-01T02:48:46Z INFO  cosmic_osk]   has pointer
+[2027-01-01T02:48:46Z INFO  cosmic_osk]   has scroll
+--- greeter start 2027-01-01T02:48:51+00:00
+greeter env: HOME=/var/lib/cosmic-greeter XDG_DATA_DIRS=/var/lib/flatpak/exports/share:/usr/local/share/:/usr/share/ XDG_RUNTIME_DIR=/run/user/984 XDG_CONFIG_HOME=unset
+plymouth: not-running
+active vt: Couldn't get a file descriptor referring to the console.
+seat0
+Sessions: *4
+ Devices: n/a
+         ├─/sys/devices/pci0000:00/0000:00:02.0/usb1
+         │ usb:usb1
+         │ └─/sys/devices/pci0000:00/0000:00:02.0/usb1/1-1
+         │   usb:1-1
+         │   ├─/sys/devices/pci0000:00/0000:00:02.0/usb1/1-1/1-1:1.0/0003:0627:0001.0001/hidraw/hidraw0
+         │   │ hidraw:hidraw0
+         │   └─/sys/devices/pci0000:00/0000:00:02.0/usb1/1-1/1-1:1.0/0003:0627:0001.0001/input/input4
+         │     input:input4 "QEMU QEMU USB Tablet"
+         ├─/sys/devices/pci0000:00/0000:00:02.0/usb2
+--- zient: softpipe was chosen earlier this boot
+lrwxrwxrwx 1 root root 28 Jan  1 00:29 /mnt/installed/usr/bin/cosmic-greeter -> /usr/local/bin/zient-greeter
+/dev/nbd0 disconnected
+ls: cannot access 'work/installed-greeter.log': No such file or directory
+-rw-r--r-- 1 runner runner 3072016 Jan  1 02:48 work/installed-120s.ppm
+-rw-r--r-- 1 runner runner 3072016 Jan  1 02:51 work/installed-180s.ppm
+-rw-r--r-- 1 runner runner 3072016 Jan  1 02:56 work/installed-300s.ppm
+-rw-r--r-- 1 runner runner 3072016 Jan  1 03:03 work/installed-420s.ppm
+-rw-r--r-- 1 runner runner 3072016 Jan  1 03:13 work/installed-600s.ppm
+-rw-r--r-- 1 runner runner 3072016 Jan  1 02:46 work/installed-60s.ppm
+-rw-r--r-- 1 runner runner 3072016 Jan  1 02:44 work/installed-greeter-10s.ppm
+-rw-r--r-- 1 runner runner 3072016 Jan  1 02:44 work/installed-greeter-11s.ppm
+-rw-r--r-- 1 runner runner 3072016 Jan  1 02:44 work/installed-greeter-12s.ppm
+-rw-r--r-- 1 runner runner 3072016 Jan  1 02:44 work/installed-greeter-13s.ppm
+-rw-r--r-- 1 runner runner 3072016 Jan  1 02:44 work/installed-greeter-14s.ppm
+-rw-r--r-- 1 runner runner 3072016 Jan  1 02:44 work/installed-greeter-15s.ppm
+-rw-r--r-- 1 runner runner 3072016 Jan  1 02:44 work/installed-greeter-16s.ppm
+-rw-r--r-- 1 runner runner 3072016 Jan  1 02:44 work/installed-greeter-17s.ppm
+-rw-r--r-- 1 runner runner 3072016 Jan  1 02:44 work/installed-greeter-18s.ppm
+-rw-r--r-- 1 runner runner 3072016 Jan  1 02:45 work/installed-greeter-19s.ppm
+-rw-r--r-- 1 runner runner 3072016 Jan  1 02:43 work/installed-greeter-1s.ppm
+-rw-r--r-- 1 runner runner 3072016 Jan  1 02:45 work/installed-greeter-20s.ppm
+-rw-r--r-- 1 runner runner 3072016 Jan  1 02:45 work/installed-greeter-21s.ppm
+-rw-r--r-- 1 runner runner 3072016 Jan  1 02:45 work/installed-greeter-22s.ppm
+-rw-r--r-- 1 runner runner 3072016 Jan  1 02:45 work/installed-greeter-23s.ppm
+-rw-r--r-- 1 runner runner 3072016 Jan  1 02:45 work/installed-greeter-24s.ppm
+-rw-r--r-- 1 runner runner 3072016 Jan  1 02:45 work/installed-greeter-25s.ppm
+-rw-r--r-- 1 runner runner 3072016 Jan  1 02:43 work/installed-greeter-2s.ppm
+-rw-r--r-- 1 runner runner 3072016 Jan  1 02:43 work/installed-greeter-3s.ppm
+-rw-r--r-- 1 runner runner 3072016 Jan  1 02:43 work/installed-greeter-4s.ppm
+-rw-r--r-- 1 runner runner 3072016 Jan  1 02:44 work/installed-greeter-5s.ppm
+-rw-r--r-- 1 runner runner 3072016 Jan  1 02:44 work/installed-greeter-6s.ppm
+-rw-r--r-- 1 runner runner 3072016 Jan  1 02:44 work/installed-greeter-7s.ppm
+-rw-r--r-- 1 runner runner 3072016 Jan  1 02:44 work/installed-greeter-8s.ppm
+-rw-r--r-- 1 runner runner 3072016 Jan  1 02:44 work/installed-greeter-9s.ppm
+-rw-r--r-- 1 runner runner    2057 Jan  1 03:14 work/installed-journal.txt

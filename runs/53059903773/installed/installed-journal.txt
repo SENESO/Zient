@@ -1,0 +1,19 @@
+Jan 01 02:43:36 runnervmdxvd2 systemd[1]: Started cosmic-greeter.service - COSMIC Greeter.
+Jan 01 02:43:39 runnervmdxvd2 greetd[1508]: pam_unix(cosmic-greeter:session): session opened for user cosmic-greeter(uid=984) by cosmic-greeter(uid=0)
+Jan 01 02:45:23 runnervmdxvd2 greetd[2088]: pam_unix(cosmic-greeter:auth): conversation failed
+Jan 01 02:45:23 runnervmdxvd2 greetd[2088]: pam_unix(cosmic-greeter:auth): auth could not identify password for [zient]
+Jan 01 02:45:23 runnervmdxvd2 greetd[2088]: error: i/o error: Connection refused (os error 111)
+Jan 01 02:45:30 runnervmdxvd2 systemd[1]: Stopping cosmic-greeter.service - COSMIC Greeter...
+Jan 01 02:45:30 runnervmdxvd2 systemd[1]: cosmic-greeter.service: Deactivated successfully.
+Jan 01 02:45:30 runnervmdxvd2 systemd[1]: Stopped cosmic-greeter.service - COSMIC Greeter.
+Jan 01 02:45:30 runnervmdxvd2 systemd[1]: cosmic-greeter.service: Consumed 2.502s CPU time over 1min 53.534s wall clock time, 21.2M memory peak.
+Jan 01 02:45:36 runnervmdxvd2 systemd[1]: Started cosmic-greeter.service - COSMIC Greeter.
+Jan 01 02:45:37 runnervmdxvd2 greetd[2431]: pam_unix(cosmic-greeter:session): session opened for user cosmic-greeter(uid=984) by cosmic-greeter(uid=0)
+Jan 01 02:45:38 runnervmdxvd2 greetd[2431]: gkr-pam: couldn't unlock the login keyring.
+Jan 01 02:48:19 runnervmdxvd2 systemd[1]: Stopping cosmic-greeter.service - COSMIC Greeter...
+Jan 01 02:48:19 runnervmdxvd2 systemd[1]: cosmic-greeter.service: Deactivated successfully.
+Jan 01 02:48:19 runnervmdxvd2 systemd[1]: Stopped cosmic-greeter.service - COSMIC Greeter.
+Jan 01 02:48:19 runnervmdxvd2 systemd[1]: cosmic-greeter.service: Consumed 1.435s CPU time over 2min 43.199s wall clock time, 19.3M memory peak.
+Jan 01 02:48:22 runnervmdxvd2 systemd[1]: Started cosmic-greeter.service - COSMIC Greeter.
+Jan 01 02:48:23 runnervmdxvd2 greetd[4008]: pam_unix(cosmic-greeter:session): session opened for user cosmic-greeter(uid=984) by cosmic-greeter(uid=0)
+Jan 01 02:48:23 runnervmdxvd2 greetd[4008]: gkr-pam: couldn't unlock the login keyring.
