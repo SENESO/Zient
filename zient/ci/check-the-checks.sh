@@ -311,13 +311,13 @@ else
   no "a working network passes"
 fi
 expect "it says what it resolved" "$got" '1.2.3.4' present
-if got=$(NET_RESOLVE=$work/bin/resolve-bad NET_FETCH=$work/bin/fetch-ok sh "$here/../vm/require-network.sh" github.com https://example.test/x 2>&1); then
+if got=$(NET_RETRIES=1 NET_GAP=0 NET_RESOLVE=$work/bin/resolve-bad NET_FETCH=$work/bin/fetch-ok sh "$here/../vm/require-network.sh" github.com https://example.test/x 2>&1); then
   no "a name that will not resolve fails"
 else
   ok "a name that will not resolve fails"
 fi
 expect "the failure carries the resolver's own words" "$got" 'Temporary failure in name resolution' present
-if got=$(NET_RESOLVE=$work/bin/resolve-ok NET_FETCH=$work/bin/fetch-bad sh "$here/../vm/require-network.sh" github.com https://example.test/x 2>&1); then
+if got=$(NET_RETRIES=1 NET_GAP=0 NET_RESOLVE=$work/bin/resolve-ok NET_FETCH=$work/bin/fetch-bad sh "$here/../vm/require-network.sh" github.com https://example.test/x 2>&1); then
   no "a fetch that fails is named"
 else
   ok "a fetch that fails is named"

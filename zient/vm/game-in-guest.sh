@@ -59,7 +59,22 @@ if network=$(sh "$share/require-network.sh" github.com https://github.com/robots
   note "$(printf '%s' "$network" | sed -n '1p')"
 else
   printf '%s\n' "$network" | sed 's/^/   /' >> "$share/game.log"
-  fail "the guest has no working network, and the proof needs it twice (apt for the scaffolding, umu for GE-Proton): $network"
+  # Still nothing after the bounded retries. This guest runs on QEMU's user-mode
+  # network, whose DNS is 10.0.2.3 and which a working system learns from DHCP;
+  # systemd-resolved had no upstream at all on run 172. Writing it is scaffolding
+  # for the throwaway guest, said out loud in the record, and the check is asked
+  # once more rather than assumed.
+  note "the resolver still had no upstream; writing QEMU's user-mode DNS (10.0.2.3) as scaffolding"
+  rm -f /etc/resolv.conf 2>/dev/null || true
+  printf 'nameserver 10.0.2.3\n' > /etc/resolv.conf 2>/dev/null || true
+  printf '   | (wrote /etc/resolv.conf: nameserver 10.0.2.3, QEMU user-mode DNS, as scaffolding)\n' >> "$share/game.log"
+  if network=$(sh "$share/require-network.sh" github.com https://github.com/robots.txt 2>&1); then
+    printf '%s\n' "$network" | sed 's/^/   /' >> "$share/game.log"
+    note "$(printf '%s' "$network" | sed -n '1p')"
+  else
+    printf '%s\n' "$network" | sed 's/^/   /' >> "$share/game.log"
+    fail "the guest has no working network even with QEMU's user-mode DNS written as scaffolding: $network"
+  fi
 fi
 
 # The launcher and umu are the product; if the image does not carry them there

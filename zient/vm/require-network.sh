@@ -17,11 +17,28 @@ url=${2:-https://github.com/robots.txt}
 resolve=${NET_RESOLVE:-getent}
 fetch=${NET_FETCH:-curl}
 
-if ! out=$("$resolve" hosts "$host" 2>&1); then
-    echo "cannot resolve $host: $out"
+# A guest that has only just reached multi-user has no upstream resolver yet:
+# run 172's check ran seconds after netplan-configured, resolv.conf was still
+# systemd-resolved's stub at 127.0.0.53 with nothing behind it, and the first
+# answer was "cannot resolve". The link comes up a few seconds later, so the
+# question is asked again, bounded, and the last answer is what fails the proof.
+tries=${NET_RETRIES:-12}
+gap=${NET_GAP:-10}
+n=1
+last=""
+while [ "$n" -le "$tries" ]; do
+    if out=$("$resolve" hosts "$host" 2>&1); then
+        echo "resolved $host: $(printf '%s\n' "$out" | sed -n '1p')"
+        break
+    fi
+    last=$out
+    n=$((n + 1))
+    if [ "$n" -le "$tries" ]; then sleep "$gap"; fi
+done
+if [ "$n" -gt "$tries" ]; then
+    echo "cannot resolve $host after $tries attempts over $((tries * gap))s: $last"
     exit 1
 fi
-echo "resolved $host: $(printf '%s\n' "$out" | sed -n '1p')"
 
 if command -v "$fetch" > /dev/null 2>&1; then
     if ! err=$(timeout 20 "$fetch" -fsS -o /dev/null "$url" 2>&1); then
