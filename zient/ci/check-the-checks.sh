@@ -155,6 +155,40 @@ else
 fi
 expect "the staging failure names the guard" "$(cat "$work/stage.err")" 'require-provider.sh' present
 
+# --- the default kernel and the fallback: 7.0.0-14 is not a leftover, it is the
+# --- kernel a machine lands on when the newer one will not boot, and a default
+# --- that quietly points at it would undo the swap without failing anything
+printf 'require-default-kernel.sh\n'
+mk_grub_disk() { # mk_grub_disk <dir> <default index> <kernels...>
+  d=$1; def=$2; shift 2
+  rm -rf "$d"; mkdir -p "$d/boot/grub"
+  for k in "$@"; do mkdir -p "$d/usr/lib/modules/$k"; done
+  {
+    printf 'set default="%s"\n' "$def"
+    for k in "$@"; do
+      printf "menuentry '%s' {\n\tlinux /boot/vmlinuz-%s root=UUID=1 ro quiet splash\n}\n" "$k" "$k"
+    done
+  } > "$d/boot/grub/grub.cfg"
+}
+mk_grub_disk "$work/kd-good" 0 7.0.0-56-generic 7.0.0-14-generic
+if out=$(sh "$here/require-default-kernel.sh" "$work/kd-good" 7.0.0-56-generic 2>&1); then ok "the agreed kernel as default passes"; else no "the agreed kernel as default passes"; fi
+expect "it names the default kernel" "$out" 'the default entry boots 7.0.0-56-generic' present
+expect "it names the fallback as reachable" "$out" 'the fallback kernel 7.0.0-14-generic is installed and is not the default' present
+mk_grub_disk "$work/kd-old" 1 7.0.0-56-generic 7.0.0-14-generic
+if out=$(sh "$here/require-default-kernel.sh" "$work/kd-old" 7.0.0-56-generic 2>&1); then
+  no "a default that points at the older kernel fails"
+else
+  ok "a default that points at the older kernel fails"
+fi
+expect "the failure names both kernels" "$out" 'boots 7.0.0-14-generic, and the newest kernel on this disk is 7.0.0-56-generic' present
+mk_grub_disk "$work/kd-one" 0 7.0.0-56-generic
+if out=$(sh "$here/require-default-kernel.sh" "$work/kd-one" 7.0.0-56-generic 2>&1); then
+  no "a disk with no fallback kernel fails"
+else
+  ok "a disk with no fallback kernel fails"
+fi
+expect "the failure says the fallback is missing" "$out" 'no fallback' present
+
 # --- every rule that hands chroot.sh to a chroot must stage the provider beside
 # --- it. Runs 160, 161 and 162 each died one rule further along: the first fix
 # --- covered the chroot rule and the next run stopped in the live rule, which

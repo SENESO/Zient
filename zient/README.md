@@ -47,3 +47,14 @@ Where each piece attaches, read from their tree rather than assumed:
 - boot menus and artwork: `data/grub`, `data/grub-theme`, `data/isolinux`, `data/efi`
 - login: COSMIC's greeter (cosmic-greeter), which takes its own config and image
 - wallpaper: COSMIC's background setting, fed by `zient/wallpaper.py`
+
+Reading the greeter frames, so nobody mistakes a slow screen for a broken one:
+
+- The first ten to fifteen seconds of a greeter boot are black, and that is the
+  greeter starting, not a blank screen. Run 166's `installed-greeter-15s.png` is
+  pure black and `installed-180s.png` from the same boot is the whole login
+  screen - wallpaper, date and time, icon row, avatar, name and password field.
+  A verdict of "not-yet" on an early frame is a fact about the clock, not about
+  the screen.
+- The verdict that counts comes from words read out of the frame, never from its
+  colour or its size. A frame the reader cannot read says so in its own words.

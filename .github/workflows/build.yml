@@ -1586,6 +1586,15 @@ jobs:
             # zient/ci/check-the-checks.sh can feed it a disk carrying Pop's
             # kernel and a disk carrying Canonical's and watch it say both.
             sudo sh zient/ci/kernel-facts.sh /mnt/installed >> work/installed-status.txt 2>&1 || true
+            # The design keeps two Canonical-signed kernels on purpose: the HWE
+            # kernel we agreed, and the older one a machine lands on when the
+            # newer one will not boot. Neither is a leftover, so the record names
+            # both and this check fails by name if the default is the older one,
+            # if the disk booted something other than its newest, or if there is
+            # only one kernel and no fallback at all.
+            booted_kernel=$(awk '/^BOOT_IMAGE=/{ sub(/.*vmlinuz-/, ""); sub(/[ ].*/, ""); print; exit }' work/facts-installed.txt 2>/dev/null)
+            sudo sh zient/ci/require-default-kernel.sh /mnt/installed "$booted_kernel" >> work/installed-status.txt 2>&1 \
+              || echo "zient: the default-kernel check did not pass; the lines above name the entry and the kernel" >> work/installed-status.txt
             echo "-- greeter logs on this disk --" >> work/installed-status.txt
             for f in $(sudo sh -c 'ls -1 /mnt/installed/var/log/zient-greeter* 2>/dev/null'); do
               echo "   $f" >> work/installed-status.txt
