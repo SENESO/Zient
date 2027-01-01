@@ -253,6 +253,9 @@ expect "the serial console is left to the debug shell alone" "$got" 'systemd.mas
 got=$(sh "$here/../vm/live-cmdline.sh" "$work/grub-2604.cfg")
 expect "the instrumented units are masked out of the port" "$got" 'systemd.mask=zient-probe.service' present
 expect "the masks come from us, not from the medium" "$got" 'systemd.mask=zient-watch.service' present
+got=$(EXTRA_MASKS='systemd.mask=zient-probe-late.timer systemd.mask=zient-probe.service' sh "$here/../vm/live-cmdline.sh" "$work/grub-2604.cfg")
+expect "masks the caller read off the image are used" "$got" 'systemd.mask=zient-probe-late.timer' present
+expect "the serial console is still masked by us" "$got" 'systemd.mask=serial-getty@ttyS0.service' present
 
 # --- a read that blocks is not a read that answered: run 166's guest sat inside
 # --- dpkg-query for the rest of the run while zient-probe held the dpkg lock

@@ -46,6 +46,14 @@ done
 # zient-watch's seat report - so the commands we sent went to whichever process
 # happened to be reading and the guest script's own output was buried. The proof
 # needs one reader on that port.
-masks="systemd.mask=serial-getty@ttyS0.service systemd.mask=zient-watch.service"
-masks="$masks systemd.mask=zient-facts.service systemd.mask=zient-probe.service"
+masks="systemd.mask=serial-getty@ttyS0.service"
+if [ -n "${EXTRA_MASKS:-}" ]; then
+    # The caller reads the unit names off the image itself. Run 168 masked
+    # zient-probe.service and the probe still ran, because the image starts it
+    # from zient-probe-late.timer - a name nobody had looked up.
+    masks="$masks ${EXTRA_MASKS# }"
+else
+    masks="$masks systemd.mask=zient-watch.service systemd.mask=zient-facts.service"
+    masks="$masks systemd.mask=zient-probe.service"
+fi
 printf '%s\n' "console=ttyS0,115200 systemd.unit=multi-user.target systemd.debug_shell=ttyS0 $masks$keep"

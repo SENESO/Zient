@@ -130,7 +130,18 @@ if [ -z "$boot_cfg" ]; then
   umount "$work/iso" || true
   fail "the medium carries no boot config with a kernel line, so its own command line cannot be read"
 fi
-if ! append=$(sh "$here/live-cmdline.sh" "$boot_cfg"); then
+# The instrumented units are masked by the names the image actually carries,
+# read from its own systemd directory while it is still mounted. Run 168 masked
+# zient-probe.service and the probe ran anyway: the image starts it from
+# zient-probe-late.timer, and its output kept the console busy enough that the
+# debug shell's prompt was never seen, so the guest script never started.
+extra_masks=""
+for unit in "$work/root"/etc/systemd/system/zient-*.service "$work/root"/etc/systemd/system/zient-*.timer; do
+  [ -e "$unit" ] || continue
+  extra_masks="$extra_masks systemd.mask=$(basename "$unit")"
+done
+note "instrumented units masked off the console:$extra_masks"
+if ! append=$(EXTRA_MASKS="$extra_masks" sh "$here/live-cmdline.sh" "$boot_cfg"); then
   umount "$work/root" || true
   umount "$work/iso" || true
   fail "the medium's command line could not be read from $boot_cfg"
