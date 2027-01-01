@@ -71,6 +71,26 @@ else
 fi
 
 echo
+echo "## the boot menu's own settings, and whether another operating system can appear in it"
+# Dual-boot is a thing the user asked for, so whether os-prober runs on THIS disk
+# is a product fact and not a detail: grub 2.12 leaves it off unless the image
+# turns it on, and with it off a user's Windows never appears in our menu.
+if [ -f "$root/etc/default/grub" ]; then
+  sed 's/^/   /' "$root/etc/default/grub"
+else
+  echo "   (no /etc/default/grub on this disk)"
+fi
+if [ -x "$root/usr/bin/os-prober" ] || [ -x "$root/usr/lib/os-probes/50mounted-tests" ]; then
+  echo "   os-prober: present in the image"
+else
+  echo "   os-prober: not in the image, so no other operating system can be found for the menu"
+fi
+if [ -f "$root/var/lib/dpkg/status" ]; then
+  awk '/^Package: /{p=$2} /^Version: /{v=$2} /^Status: install ok installed/{print "   " p " " v}' "$root/var/lib/dpkg/status" 2>/dev/null \
+    | grep -E ' (os-prober|grub-common|grub-efi-amd64|grub-efi-amd64-signed|shim-signed) ' | head -10
+fi
+
+echo
 echo "## the kernel this disk boots, and its AppArmor settings"
 for config in "$root"/boot/config-*; do
   [ -f "$config" ] || continue

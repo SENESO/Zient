@@ -559,6 +559,18 @@ expect "the profile bwrap is confined by is named" "$got" 'bwrap-userns-restrict
 expect "the kernel's own apparmor switches are printed" "$got" 'CONFIG_SECURITY_APPARMOR_RESTRICT_USERNS' present
 expect "the network difference from the guest is written down" "$got" 'QEMU user-mode NAT' present
 expect "the apparmor difference carries the value that was read" "$got" 'AppArmor: apparmor.service is-active=active' present
+# Dual-boot is something the user asked for, so whether os-prober can find another
+# operating system is a product fact the record has to carry.
+mkdir -p "$inst/etc/default" "$inst/usr/bin"
+printf 'NAME="Zient"\nGRUB_DISABLE_OS_PROBER=false\n' > "$inst/etc/default/grub"
+: > "$inst/usr/bin/os-prober" 2>/dev/null || { mkdir -p "$inst/usr/bin"; : > "$inst/usr/bin/os-prober"; }
+chmod 755 "$inst/usr/bin/os-prober"
+got=$(sh "$here/installed-facts.sh" "$inst" 2>&1)
+expect "the boot menu's settings are printed" "$got" 'GRUB_DISABLE_OS_PROBER=false' present
+expect "and whether os-prober is there to find another system" "$got" 'os-prober: present in the image' present
+rm -f "$inst/usr/bin/os-prober"
+got=$(sh "$here/installed-facts.sh" "$inst" 2>&1)
+expect "a disk with no os-prober says no other system can be found" "$got" 'os-prober: not in the image' present
 rm -f "$inst/var/log/zient-vm-facts.txt"
 got=$(sh "$here/installed-facts.sh" "$inst" 2>&1)
 expect "a disk that wrote nothing says so instead of guessing" "$got" 'not observable from this disk' present
