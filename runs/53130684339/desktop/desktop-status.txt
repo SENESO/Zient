@@ -1,0 +1,103 @@
+/dev/nbd0 disconnected
+the account the photograph signs in as: zient
+the session command for the photograph: start-cosmic
+-- /mnt/desktopdisk/etc/greetd/config.toml before this job touched it
+[terminal]
+# The VT to run the greeter on. Can be "next", "current" or a number
+# designating the VT.
+vt = 1
+
+# The default session, also known as the greeter.
+[default_session]
+
+# `agreety` is the bundled agetty/login-lookalike. You can replace `/bin/sh`
+# with whatever you want started, such as `sway`.
+command = "agreety --cmd /bin/sh"
+
+# The user to run the command as. The privileges this user must have depends
+# on the greeter. A graphical greeter may for example require the user to be
+# in the `video` group.
+user = "greeter"
+-- /mnt/desktopdisk/etc/greetd/cosmic-greeter.toml before this job touched it
+[terminal]
+vt = "1"
+
+[general]
+service = "cosmic-greeter"
+
+[default_session]
+command = "cosmic-greeter-start"
+user = "cosmic-greeter"
+-- /mnt/desktopdisk/etc/greetd/config.toml as this job left it
+[terminal]
+# The VT to run the greeter on. Can be "next", "current" or a number
+# designating the VT.
+vt = 1
+
+# The default session, also known as the greeter.
+[default_session]
+
+# `agreety` is the bundled agetty/login-lookalike. You can replace `/bin/sh`
+# with whatever you want started, such as `sway`.
+command = "agreety --cmd /bin/sh"
+
+# The user to run the command as. The privileges this user must have depends
+# on the greeter. A graphical greeter may for example require the user to be
+# in the `video` group.
+user = "greeter"
+
+[initial_session]
+command = "start-cosmic"
+user = "zient"
+-- /mnt/desktopdisk/etc/greetd/cosmic-greeter.toml as this job left it
+[terminal]
+vt = "1"
+
+[general]
+service = "cosmic-greeter"
+
+[default_session]
+command = "cosmic-greeter-start"
+user = "cosmic-greeter"
+
+[initial_session]
+command = "start-cosmic"
+user = "zient"
+/dev/nbd0 disconnected
+desktop +15s: not-yet (tesseract read no words at all out of this frame; a frame with visible text that reads as empty means the reading failed, not that the screen is blank - look at the frame itself)
+desktop +30s: not-yet (no clock and no date read out of the frame; words: Display output is not active.)
+desktop +45s: not-yet (no clock and no date read out of the frame; words: Display output is not active.)
+desktop +60s: not-yet (no clock and no date read out of the frame; words: Display output is not active.)
+desktop +75s: not-yet (no clock and no date read out of the frame; words: OK OK OK OK OK OK OK OK OK OK OK OK OK OK OK OK OK OK OK OK OK OK tar tar)
+desktop +90s: not-yet (tesseract read no words at all out of this frame; a frame with visible text that reads as empty means the reading failed, not that the screen is blank - look at the frame itself)
+desktop +105s: not-yet (tesseract read no words at all out of this frame; a frame with visible text that reads as empty means the reading failed, not that the screen is blank - look at the frame itself)
+desktop +120s: not-yet (tesseract read no words at all out of this frame; a frame with visible text that reads as empty means the reading failed, not that the screen is blank - look at the frame itself)
+desktop +135s: not-yet (tesseract read no words at all out of this frame; a frame with visible text that reads as empty means the reading failed, not that the screen is blank - look at the frame itself)
+desktop +150s: not-yet (tesseract read no words at all out of this frame; a frame with visible text that reads as empty means the reading failed, not that the screen is blank - look at the frame itself)
+desktop +165s: not-yet (tesseract read no words at all out of this frame; a frame with visible text that reads as empty means the reading failed, not that the screen is blank - look at the frame itself)
+desktop +180s: not-yet (tesseract read no words at all out of this frame; a frame with visible text that reads as empty means the reading failed, not that the screen is blank - look at the frame itself)
+desktop +195s: not-yet (tesseract read no words at all out of this frame; a frame with visible text that reads as empty means the reading failed, not that the screen is blank - look at the frame itself)
+desktop +210s: not-yet (tesseract read no words at all out of this frame; a frame with visible text that reads as empty means the reading failed, not that the screen is blank - look at the frame itself)
+desktop +225s: not-yet (tesseract read no words at all out of this frame; a frame with visible text that reads as empty means the reading failed, not that the screen is blank - look at the frame itself)
+desktop +240s: not-yet (tesseract read no words at all out of this frame; a frame with visible text that reads as empty means the reading failed, not that the screen is blank - look at the frame itself)
+-- the last twenty lines the machine printed --
+zient-watch: t+9s painting: comps= ui=793 /usr/bin/cosmic-greeter-daemon|2504 greetd --config /etc/greetd/cosmic-greeter.toml| card0=
+zient-watch: t+9s where each one lives: 793=/system.slice/cosmic-greeter-daemon.service wchan=futex_do_wait state=S; 2504=/system.slice/cosmic-greeter.service wchan=ep_poll state=S; 
+zient-watch: t+9s wayland peers: 0
+zient-watch: t+10s sessions=2 (3 984 cosmic-greeter seat0 2528 greeter       tty1 no -|4 984 cosmic-greeter -     2546 manager-early -    no -|)
+zient-watch: t+10s seat: vt-active=tty1 seat0=seat0 Sessions: *3 Devices: n/a ├─/sys/devices/pci0000:00/0000:00:02.0/usb1 │ usb:usb1 │ └─/sys/devices/pci0000:00/0000:00:02.0/usb1/1-1 │ usb:1-1 │ ├─/sys/devices/pci0000:00/0000:00:02.0/usb1/1-1/1-1:1.0/0003:0627:0001.0001/hidraw/hidraw0 │ │ hidraw:hidraw0 │ └─/sys/devices/pci0000:00/0000:00:02.0/ greeter=VTNr=1 Class=greeter Active=yes State=active 
+zient-watch: t+10s painting: comps= ui=793 /usr/bin/cosmic-greeter-daemon|2504 greetd --config /etc/greetd/cosmic-greeter.toml|2616 /bin/sh /usr/bin/cosmic-greeter-start| card0=
+zient-watch: t+10s where each one lives: 793=/system.slice/cosmic-greeter-daemon.service wchan=futex_do_wait state=S; 2504=/system.slice/cosmic-greeter.service wchan=ep_poll state=S; 2616=/user.slice/user-984.slice/session-3.scope wchan=do_wait state=S; 
+zient-watch: t+10s wayland peers: 0
+zient-watch: t+11s seat: vt-active=tty1 seat0=seat0 Sessions: *3 Devices: n/a ├─/sys/devices/pci0000:00/0000:00:02.0/usb1 │ usb:usb1 │ └─/sys/devices/pci0000:00/0000:00:02.0/usb1/1-1 │ usb:1-1 │ ├─/sys/devices/pci0000:00/0000:00:02.0/usb1/1-1/1-1:1.0/0003:0627:0001.0001/hidraw/hidraw0 │ │ hidraw:hidraw0 │ └─/sys/devices/pci0000:00/0000:00:02.0/ greeter=VTNr=1 Class=greeter Active=yes State=active 
+zient-watch: t+11s painting: comps=2766 cosmic-comp /usr/bin/cosmic-greeter.system| ui=793 /usr/bin/cosmic-greeter-daemon|2504 greetd --config /etc/greetd/cosmic-greeter.toml|2616 /bin/sh /usr/bin/cosmic-greeter-start|2766 cosmic-comp /usr/bin/cosmic-greeter.system| card0=/dev/dri/card0:          1   808  2766|
+zient-watch: t+11s where each one lives: 2766=/user.slice/user-984.slice/session-3.scope wchan=futex_do_wait state=S; 793=/system.slice/cosmic-greeter-daemon.service wchan=futex_do_wait state=S; 2504=/system.slice/cosmic-greeter.service wchan=ep_poll state=S; 2616=/user.slice/user-984.slice/session-3.scope wchan=do_wait state=S; 2766=/user.slice/user-984.slice/session-3.scope wchan=ep_poll state=R; 
+zient-watch: t+11s wayland peers: 2
+zient-watch: t+12s sessions=3 ( 3 984 cosmic-greeter seat0 2528 greeter          tty1 no -| 4 984 cosmic-greeter -     2546 manager-early    -    no -|c4 984 cosmic-greeter -     2882 background-light -    no -|)
+zient-watch: t+12s seat: vt-active=tty1 seat0=seat0 Sessions: *3 Devices: n/a ├─/sys/devices/pci0000:00/0000:00:02.0/usb1 │ usb:usb1 │ └─/sys/devices/pci0000:00/0000:00:02.0/usb1/1-1 │ usb:1-1 │ ├─/sys/devices/pci0000:00/0000:00:02.0/usb1/1-1/1-1:1.0/0003:0627:0001.0001/hidraw/hidraw0 │ │ hidraw:hidraw0 │ └─/sys/devices/pci0000:00/0000:00:02.0/ greeter=VTNr=1 Class=greeter Active=yes State=active 
+zient-watch: t+12s painting: comps=2766 cosmic-comp /usr/bin/cosmic-greeter.system|2901 cosmic-comp /usr/bin/cosmic-greeter.system|2911 cosmic-comp /usr/bin/cosmic-greeter.system| ui=793 /usr/bin/cosmic-greeter-daemon|2504 greetd --config /etc/greetd/cosmic-greeter.toml|2616 /bin/sh /usr/bin/cosmic-greeter-start|2766 cosmic-comp /usr/bin/cosmic-greeter.system|2871 /usr/bin/cosmic-greeter.system|2882 su -s /bin/sh cosmic-greeter -c exec /usr/bin/cosmic-greeter-start|2886 /bin/sh /usr/bin/cosmic-greeter-start|2901 cosmic-comp /usr/bin/cosmic-greeter.system|2911 cosmic-comp /usr/bin/cosmic-greeter.system| card0=/dev/dri/card0:          1   808  2766|
+zient-watch: t+12s where each one lives: 2766=/user.slice/user-984.slice/session-3.scope wchan=ep_poll state=S; 2901=/user.slice/user-984.slice/session-c4.scope wchan=0 state=R; 2911=/user.slice/user-984.slice/session-c4.scope wchan=poll_schedule_timeout.constprop.0 state=S; 793=/system.slice/cosmic-greeter-daemon.service wchan=futex_do_wait state=S; 2504=/system.slice/cosmic-greeter.service wchan=ep_poll state=S; 2616=/user.slice/user-984.slice/session-3.scope wchan=do_wait state=S; 2766=/user.slice/user-984.slice/session-3.scope wchan=ep_poll state=S; 2871=/user.slice/user-984.slice/session-3.scope wchan=0 state=R; 2882= wchan= state=; 2886= wchan= state=; 2901= wchan= state=; 2911= wchan= state=; 
+zient-watch: t+12s wayland peers: 2
+zient-watch: t+13s sessions=2 (3 984 cosmic-greeter seat0 2528 greeter       tty1 no -|4 984 cosmic-greeter -     2546 manager-early -    no -|)
+zient-watch: t+13s seat: vt-active=tty1 seat0=seat0 Sessions: *3 Devices: n/a ├─/sys/devices/pci0000:00/0000:00:02.0/usb1 │ usb:usb1 │ └─/sys/devices/pci0000:00/0000:00:02.0/usb1/1-1 │ usb:1-1 │ ├─/sys/devices/pci0000:00/0000:00:02.0/usb1/1-1/1-1:1.0/0003:0627:0001.0001/hidraw/hidraw0 │ │ hidraw:hidraw0 │ └─/sys/devices/pci0000:00/0000:00:02.0/ greeter=VTNr=1 Class=greeter Active=yes State=active 
+zient-watch: t+13s painting: comps=2766 cosmic-comp /usr/bin/cosmic-greeter.system| ui=793 /usr/bin/cosmic-greeter-daemon|2504 greetd --config /etc/greetd/cosmic-greeter.toml|2616 /bin/sh /usr/bin/cosmic-greeter-start|2766 cosmic-comp /usr/bin/cosmic-greeter.system|2871 /usr/bin/cosmic-greeter.system| card0=/dev/dri/card0:          1   808  2766|

@@ -1,0 +1,600 @@
+== seat, sample 1 ==
+Fri Jan  1 14:12:06 UTC 2027
+seat0
+Sessions: *1
+ Devices: n/a
+         ├─/sys/devices/pci0000:00/0000:00:02.0/usb1
+         │ usb:usb1
+         │ └─/sys/devices/pci0000:00/0000:00:02.0/usb1/1-1
+         │   usb:1-1
+         │   ├─/sys/devices/pci0000:00/0000:00:02.0/usb1/1-1/1-1:1.0/0003:0627:0001.0001/hidraw/hidraw0
+         │   │ hidraw:hidraw0
+         │   └─/sys/devices/pci0000:00/0000:00:02.0/usb1/1-1/1-1:1.0/0003:0627:0001.0001/input/input4
+         │     input:input4 "QEMU QEMU USB Tablet"
+         ├─/sys/devices/pci0000:00/0000:00:02.0/usb2
+         │ usb:usb2
+         ├─/sys/devices/pci0000:00/0000:00:03.0/drm/card0
+         │ [MASTER] drm:card0
+         │ └─/sys/devices/pci0000:00/0000:00:03.0/drm/card0/card0-Virtual-1
+         │   [MASTER] drm:card0-Virtual-1
+         ├─/sys/devices/pci0000:00/0000:00:03.0/drm/renderD128
+         │ drm:renderD128
+         ├─/sys/devices/pci0000:00/0000:00:03.0/graphics/fb0
+         │ graphics:fb0 "virtio_gpudrmfb"
+         ├─/sys/devices/pci0000:00/0000:00:1f.2/ata3/host2/target2:0:0/2:0:0:0/block/sr0
+         │ block:sr0
+         ├─/sys/devices/pci0000:00/0000:00:1f.2/ata3/host2/target2:0:0/2:0:0:0/scsi_generic/sg0
+         │ scsi_generic:sg0
+         ├─/sys/devices/platform/LNXPWRBN:00/input/input0
+         │ input:input0 "Power Button"
+         ├─/sys/devices/platform/i8042/serio0/input/input1
+         │ input:input1 "AT Translated Set 2 keyboard"
+         │ ├─/sys/devices/platform/i8042/serio0/input/input1/input1::capslock
+         │ │ leds:input1::capslock
+         │ ├─/sys/devices/platform/i8042/serio0/input/input1/input1::numlock
+         │ │ leds:input1::numlock
+         │ └─/sys/devices/platform/i8042/serio0/input/input1/input1::scrolllock
+         │   leds:input1::scrolllock
+         ├─/sys/devices/platform/i8042/serio1/input/input3
+         │ input:input3 "ImExPS/2 Generic Explorer Mouse"
+         ├─/sys/devices/virtual/misc/kvm
+         │ misc:kvm
+         ├─/sys/devices/virtual/misc/rfkill
+         │ misc:rfkill
+         ├─/sys/devices/virtual/misc/udmabuf
+         │ misc:udmabuf
+         └─/sys/devices/virtual/misc/uinput
+           misc:uinput
+1
+active
+0
+== seat, sample 2 ==
+Fri Jan  1 14:12:20 UTC 2027
+seat0
+Sessions: *1
+ Devices: n/a
+         ├─/sys/devices/pci0000:00/0000:00:02.0/usb1
+         │ usb:usb1
+         │ └─/sys/devices/pci0000:00/0000:00:02.0/usb1/1-1
+         │   usb:1-1
+         │   ├─/sys/devices/pci0000:00/0000:00:02.0/usb1/1-1/1-1:1.0/0003:0627:0001.0001/hidraw/hidraw0
+         │   │ hidraw:hidraw0
+         │   └─/sys/devices/pci0000:00/0000:00:02.0/usb1/1-1/1-1:1.0/0003:0627:0001.0001/input/input4
+         │     input:input4 "QEMU QEMU USB Tablet"
+         ├─/sys/devices/pci0000:00/0000:00:02.0/usb2
+         │ usb:usb2
+         ├─/sys/devices/pci0000:00/0000:00:03.0/drm/card0
+         │ [MASTER] drm:card0
+         │ └─/sys/devices/pci0000:00/0000:00:03.0/drm/card0/card0-Virtual-1
+         │   [MASTER] drm:card0-Virtual-1
+         ├─/sys/devices/pci0000:00/0000:00:03.0/drm/renderD128
+         │ drm:renderD128
+         ├─/sys/devices/pci0000:00/0000:00:03.0/graphics/fb0
+         │ graphics:fb0 "virtio_gpudrmfb"
+         ├─/sys/devices/pci0000:00/0000:00:1f.2/ata3/host2/target2:0:0/2:0:0:0/block/sr0
+         │ block:sr0
+         ├─/sys/devices/pci0000:00/0000:00:1f.2/ata3/host2/target2:0:0/2:0:0:0/scsi_generic/sg0
+         │ scsi_generic:sg0
+         ├─/sys/devices/platform/LNXPWRBN:00/input/input0
+         │ input:input0 "Power Button"
+         ├─/sys/devices/platform/i8042/serio0/input/input1
+         │ input:input1 "AT Translated Set 2 keyboard"
+         │ ├─/sys/devices/platform/i8042/serio0/input/input1/input1::capslock
+         │ │ leds:input1::capslock
+         │ ├─/sys/devices/platform/i8042/serio0/input/input1/input1::numlock
+         │ │ leds:input1::numlock
+         │ └─/sys/devices/platform/i8042/serio0/input/input1/input1::scrolllock
+         │   leds:input1::scrolllock
+         ├─/sys/devices/platform/i8042/serio1/input/input3
+         │ input:input3 "ImExPS/2 Generic Explorer Mouse"
+         ├─/sys/devices/virtual/misc/kvm
+         │ misc:kvm
+         ├─/sys/devices/virtual/misc/rfkill
+         │ misc:rfkill
+         ├─/sys/devices/virtual/misc/udmabuf
+         │ misc:udmabuf
+         └─/sys/devices/virtual/misc/uinput
+           misc:uinput
+1
+active
+0
+== seat, sample 3 ==
+Fri Jan  1 14:12:33 UTC 2027
+seat0
+Sessions: *1
+ Devices: n/a
+         ├─/sys/devices/pci0000:00/0000:00:02.0/usb1
+         │ usb:usb1
+         │ └─/sys/devices/pci0000:00/0000:00:02.0/usb1/1-1
+         │   usb:1-1
+         │   ├─/sys/devices/pci0000:00/0000:00:02.0/usb1/1-1/1-1:1.0/0003:0627:0001.0001/hidraw/hidraw0
+         │   │ hidraw:hidraw0
+         │   └─/sys/devices/pci0000:00/0000:00:02.0/usb1/1-1/1-1:1.0/0003:0627:0001.0001/input/input4
+         │     input:input4 "QEMU QEMU USB Tablet"
+         ├─/sys/devices/pci0000:00/0000:00:02.0/usb2
+         │ usb:usb2
+         ├─/sys/devices/pci0000:00/0000:00:03.0/drm/card0
+         │ [MASTER] drm:card0
+         │ └─/sys/devices/pci0000:00/0000:00:03.0/drm/card0/card0-Virtual-1
+         │   [MASTER] drm:card0-Virtual-1
+         ├─/sys/devices/pci0000:00/0000:00:03.0/drm/renderD128
+         │ drm:renderD128
+         ├─/sys/devices/pci0000:00/0000:00:03.0/graphics/fb0
+         │ graphics:fb0 "virtio_gpudrmfb"
+         ├─/sys/devices/pci0000:00/0000:00:1f.2/ata3/host2/target2:0:0/2:0:0:0/block/sr0
+         │ block:sr0
+         ├─/sys/devices/pci0000:00/0000:00:1f.2/ata3/host2/target2:0:0/2:0:0:0/scsi_generic/sg0
+         │ scsi_generic:sg0
+         ├─/sys/devices/platform/LNXPWRBN:00/input/input0
+         │ input:input0 "Power Button"
+         ├─/sys/devices/platform/i8042/serio0/input/input1
+         │ input:input1 "AT Translated Set 2 keyboard"
+         │ ├─/sys/devices/platform/i8042/serio0/input/input1/input1::capslock
+         │ │ leds:input1::capslock
+         │ ├─/sys/devices/platform/i8042/serio0/input/input1/input1::numlock
+         │ │ leds:input1::numlock
+         │ └─/sys/devices/platform/i8042/serio0/input/input1/input1::scrolllock
+         │   leds:input1::scrolllock
+         ├─/sys/devices/platform/i8042/serio1/input/input3
+         │ input:input3 "ImExPS/2 Generic Explorer Mouse"
+         ├─/sys/devices/virtual/misc/kvm
+         │ misc:kvm
+         ├─/sys/devices/virtual/misc/rfkill
+         │ misc:rfkill
+         ├─/sys/devices/virtual/misc/udmabuf
+         │ misc:udmabuf
+         └─/sys/devices/virtual/misc/uinput
+           misc:uinput
+1
+active
+0
+== seat, sample 4 ==
+Fri Jan  1 14:12:47 UTC 2027
+seat0
+Sessions: *1
+ Devices: n/a
+         ├─/sys/devices/pci0000:00/0000:00:02.0/usb1
+         │ usb:usb1
+         │ └─/sys/devices/pci0000:00/0000:00:02.0/usb1/1-1
+         │   usb:1-1
+         │   ├─/sys/devices/pci0000:00/0000:00:02.0/usb1/1-1/1-1:1.0/0003:0627:0001.0001/hidraw/hidraw0
+         │   │ hidraw:hidraw0
+         │   └─/sys/devices/pci0000:00/0000:00:02.0/usb1/1-1/1-1:1.0/0003:0627:0001.0001/input/input4
+         │     input:input4 "QEMU QEMU USB Tablet"
+         ├─/sys/devices/pci0000:00/0000:00:02.0/usb2
+         │ usb:usb2
+         ├─/sys/devices/pci0000:00/0000:00:03.0/drm/card0
+         │ [MASTER] drm:card0
+         │ └─/sys/devices/pci0000:00/0000:00:03.0/drm/card0/card0-Virtual-1
+         │   [MASTER] drm:card0-Virtual-1
+         ├─/sys/devices/pci0000:00/0000:00:03.0/drm/renderD128
+         │ drm:renderD128
+         ├─/sys/devices/pci0000:00/0000:00:03.0/graphics/fb0
+         │ graphics:fb0 "virtio_gpudrmfb"
+         ├─/sys/devices/pci0000:00/0000:00:1f.2/ata3/host2/target2:0:0/2:0:0:0/block/sr0
+         │ block:sr0
+         ├─/sys/devices/pci0000:00/0000:00:1f.2/ata3/host2/target2:0:0/2:0:0:0/scsi_generic/sg0
+         │ scsi_generic:sg0
+         ├─/sys/devices/platform/LNXPWRBN:00/input/input0
+         │ input:input0 "Power Button"
+         ├─/sys/devices/platform/i8042/serio0/input/input1
+         │ input:input1 "AT Translated Set 2 keyboard"
+         │ ├─/sys/devices/platform/i8042/serio0/input/input1/input1::capslock
+         │ │ leds:input1::capslock
+         │ ├─/sys/devices/platform/i8042/serio0/input/input1/input1::numlock
+         │ │ leds:input1::numlock
+         │ └─/sys/devices/platform/i8042/serio0/input/input1/input1::scrolllock
+         │   leds:input1::scrolllock
+         ├─/sys/devices/platform/i8042/serio1/input/input3
+         │ input:input3 "ImExPS/2 Generic Explorer Mouse"
+         ├─/sys/devices/virtual/misc/kvm
+         │ misc:kvm
+         ├─/sys/devices/virtual/misc/rfkill
+         │ misc:rfkill
+         ├─/sys/devices/virtual/misc/udmabuf
+         │ misc:udmabuf
+         └─/sys/devices/virtual/misc/uinput
+           misc:uinput
+1
+active
+0
+== seat, sample 5 ==
+Fri Jan  1 14:13:00 UTC 2027
+seat0
+Sessions: *1
+ Devices: n/a
+         ├─/sys/devices/pci0000:00/0000:00:02.0/usb1
+         │ usb:usb1
+         │ └─/sys/devices/pci0000:00/0000:00:02.0/usb1/1-1
+         │   usb:1-1
+         │   ├─/sys/devices/pci0000:00/0000:00:02.0/usb1/1-1/1-1:1.0/0003:0627:0001.0001/hidraw/hidraw0
+         │   │ hidraw:hidraw0
+         │   └─/sys/devices/pci0000:00/0000:00:02.0/usb1/1-1/1-1:1.0/0003:0627:0001.0001/input/input4
+         │     input:input4 "QEMU QEMU USB Tablet"
+         ├─/sys/devices/pci0000:00/0000:00:02.0/usb2
+         │ usb:usb2
+         ├─/sys/devices/pci0000:00/0000:00:03.0/drm/card0
+         │ [MASTER] drm:card0
+         │ └─/sys/devices/pci0000:00/0000:00:03.0/drm/card0/card0-Virtual-1
+         │   [MASTER] drm:card0-Virtual-1
+         ├─/sys/devices/pci0000:00/0000:00:03.0/drm/renderD128
+         │ drm:renderD128
+         ├─/sys/devices/pci0000:00/0000:00:03.0/graphics/fb0
+         │ graphics:fb0 "virtio_gpudrmfb"
+         ├─/sys/devices/pci0000:00/0000:00:1f.2/ata3/host2/target2:0:0/2:0:0:0/block/sr0
+         │ block:sr0
+         ├─/sys/devices/pci0000:00/0000:00:1f.2/ata3/host2/target2:0:0/2:0:0:0/scsi_generic/sg0
+         │ scsi_generic:sg0
+         ├─/sys/devices/platform/LNXPWRBN:00/input/input0
+         │ input:input0 "Power Button"
+         ├─/sys/devices/platform/i8042/serio0/input/input1
+         │ input:input1 "AT Translated Set 2 keyboard"
+         │ ├─/sys/devices/platform/i8042/serio0/input/input1/input1::capslock
+         │ │ leds:input1::capslock
+         │ ├─/sys/devices/platform/i8042/serio0/input/input1/input1::numlock
+         │ │ leds:input1::numlock
+         │ └─/sys/devices/platform/i8042/serio0/input/input1/input1::scrolllock
+         │   leds:input1::scrolllock
+         ├─/sys/devices/platform/i8042/serio1/input/input3
+         │ input:input3 "ImExPS/2 Generic Explorer Mouse"
+         ├─/sys/devices/virtual/misc/kvm
+         │ misc:kvm
+         ├─/sys/devices/virtual/misc/rfkill
+         │ misc:rfkill
+         ├─/sys/devices/virtual/misc/udmabuf
+         │ misc:udmabuf
+         └─/sys/devices/virtual/misc/uinput
+           misc:uinput
+1
+active
+0
+== seat, sample 6 ==
+Fri Jan  1 14:13:13 UTC 2027
+seat0
+Sessions: *1
+ Devices: n/a
+         ├─/sys/devices/pci0000:00/0000:00:02.0/usb1
+         │ usb:usb1
+         │ └─/sys/devices/pci0000:00/0000:00:02.0/usb1/1-1
+         │   usb:1-1
+         │   ├─/sys/devices/pci0000:00/0000:00:02.0/usb1/1-1/1-1:1.0/0003:0627:0001.0001/hidraw/hidraw0
+         │   │ hidraw:hidraw0
+         │   └─/sys/devices/pci0000:00/0000:00:02.0/usb1/1-1/1-1:1.0/0003:0627:0001.0001/input/input4
+         │     input:input4 "QEMU QEMU USB Tablet"
+         ├─/sys/devices/pci0000:00/0000:00:02.0/usb2
+         │ usb:usb2
+         ├─/sys/devices/pci0000:00/0000:00:03.0/drm/card0
+         │ [MASTER] drm:card0
+         │ └─/sys/devices/pci0000:00/0000:00:03.0/drm/card0/card0-Virtual-1
+         │   [MASTER] drm:card0-Virtual-1
+         ├─/sys/devices/pci0000:00/0000:00:03.0/drm/renderD128
+         │ drm:renderD128
+         ├─/sys/devices/pci0000:00/0000:00:03.0/graphics/fb0
+         │ graphics:fb0 "virtio_gpudrmfb"
+         ├─/sys/devices/pci0000:00/0000:00:1f.2/ata3/host2/target2:0:0/2:0:0:0/block/sr0
+         │ block:sr0
+         ├─/sys/devices/pci0000:00/0000:00:1f.2/ata3/host2/target2:0:0/2:0:0:0/scsi_generic/sg0
+         │ scsi_generic:sg0
+         ├─/sys/devices/platform/LNXPWRBN:00/input/input0
+         │ input:input0 "Power Button"
+         ├─/sys/devices/platform/i8042/serio0/input/input1
+         │ input:input1 "AT Translated Set 2 keyboard"
+         │ ├─/sys/devices/platform/i8042/serio0/input/input1/input1::capslock
+         │ │ leds:input1::capslock
+         │ ├─/sys/devices/platform/i8042/serio0/input/input1/input1::numlock
+         │ │ leds:input1::numlock
+         │ └─/sys/devices/platform/i8042/serio0/input/input1/input1::scrolllock
+         │   leds:input1::scrolllock
+         ├─/sys/devices/platform/i8042/serio1/input/input3
+         │ input:input3 "ImExPS/2 Generic Explorer Mouse"
+         ├─/sys/devices/virtual/misc/kvm
+         │ misc:kvm
+         ├─/sys/devices/virtual/misc/rfkill
+         │ misc:rfkill
+         ├─/sys/devices/virtual/misc/udmabuf
+         │ misc:udmabuf
+         └─/sys/devices/virtual/misc/uinput
+           misc:uinput
+1
+active
+0
+== seat, sample 1 ==
+Fri Jan  1 14:14:29 UTC 2027
+seat0
+Sessions: *3
+ Devices: n/a
+         ├─/sys/devices/pci0000:00/0000:00:02.0/usb1
+         │ usb:usb1
+         │ └─/sys/devices/pci0000:00/0000:00:02.0/usb1/1-1
+         │   usb:1-1
+         │   ├─/sys/devices/pci0000:00/0000:00:02.0/usb1/1-1/1-1:1.0/0003:0627:0001.0001/hidraw/hidraw0
+         │   │ hidraw:hidraw0
+         │   └─/sys/devices/pci0000:00/0000:00:02.0/usb1/1-1/1-1:1.0/0003:0627:0001.0001/input/input4
+         │     input:input4 "QEMU QEMU USB Tablet"
+         ├─/sys/devices/pci0000:00/0000:00:02.0/usb2
+         │ usb:usb2
+         ├─/sys/devices/pci0000:00/0000:00:03.0/drm/card0
+         │ [MASTER] drm:card0
+         │ └─/sys/devices/pci0000:00/0000:00:03.0/drm/card0/card0-Virtual-1
+         │   [MASTER] drm:card0-Virtual-1
+         ├─/sys/devices/pci0000:00/0000:00:03.0/drm/renderD128
+         │ drm:renderD128
+         ├─/sys/devices/pci0000:00/0000:00:03.0/graphics/fb0
+         │ graphics:fb0 "virtio_gpudrmfb"
+         ├─/sys/devices/pci0000:00/0000:00:1f.2/ata3/host2/target2:0:0/2:0:0:0/block/sr0
+         │ block:sr0
+         ├─/sys/devices/pci0000:00/0000:00:1f.2/ata3/host2/target2:0:0/2:0:0:0/scsi_generic/sg0
+         │ scsi_generic:sg0
+         ├─/sys/devices/platform/LNXPWRBN:00/input/input0
+         │ input:input0 "Power Button"
+         ├─/sys/devices/platform/i8042/serio0/input/input1
+         │ input:input1 "AT Translated Set 2 keyboard"
+         │ ├─/sys/devices/platform/i8042/serio0/input/input1/input1::capslock
+         │ │ leds:input1::capslock
+         │ ├─/sys/devices/platform/i8042/serio0/input/input1/input1::numlock
+         │ │ leds:input1::numlock
+         │ └─/sys/devices/platform/i8042/serio0/input/input1/input1::scrolllock
+         │   leds:input1::scrolllock
+         ├─/sys/devices/platform/i8042/serio1/input/input3
+         │ input:input3 "ImExPS/2 Generic Explorer Mouse"
+         ├─/sys/devices/virtual/misc/kvm
+         │ misc:kvm
+         ├─/sys/devices/virtual/misc/rfkill
+         │ misc:rfkill
+         ├─/sys/devices/virtual/misc/udmabuf
+         │ misc:udmabuf
+         └─/sys/devices/virtual/misc/uinput
+           misc:uinput
+1
+active
+0
+== seat, sample 2 ==
+Fri Jan  1 14:14:42 UTC 2027
+seat0
+Sessions: *3
+ Devices: n/a
+         ├─/sys/devices/pci0000:00/0000:00:02.0/usb1
+         │ usb:usb1
+         │ └─/sys/devices/pci0000:00/0000:00:02.0/usb1/1-1
+         │   usb:1-1
+         │   ├─/sys/devices/pci0000:00/0000:00:02.0/usb1/1-1/1-1:1.0/0003:0627:0001.0001/hidraw/hidraw0
+         │   │ hidraw:hidraw0
+         │   └─/sys/devices/pci0000:00/0000:00:02.0/usb1/1-1/1-1:1.0/0003:0627:0001.0001/input/input4
+         │     input:input4 "QEMU QEMU USB Tablet"
+         ├─/sys/devices/pci0000:00/0000:00:02.0/usb2
+         │ usb:usb2
+         ├─/sys/devices/pci0000:00/0000:00:03.0/drm/card0
+         │ [MASTER] drm:card0
+         │ └─/sys/devices/pci0000:00/0000:00:03.0/drm/card0/card0-Virtual-1
+         │   [MASTER] drm:card0-Virtual-1
+         ├─/sys/devices/pci0000:00/0000:00:03.0/drm/renderD128
+         │ drm:renderD128
+         ├─/sys/devices/pci0000:00/0000:00:03.0/graphics/fb0
+         │ graphics:fb0 "virtio_gpudrmfb"
+         ├─/sys/devices/pci0000:00/0000:00:1f.2/ata3/host2/target2:0:0/2:0:0:0/block/sr0
+         │ block:sr0
+         ├─/sys/devices/pci0000:00/0000:00:1f.2/ata3/host2/target2:0:0/2:0:0:0/scsi_generic/sg0
+         │ scsi_generic:sg0
+         ├─/sys/devices/platform/LNXPWRBN:00/input/input0
+         │ input:input0 "Power Button"
+         ├─/sys/devices/platform/i8042/serio0/input/input1
+         │ input:input1 "AT Translated Set 2 keyboard"
+         │ ├─/sys/devices/platform/i8042/serio0/input/input1/input1::capslock
+         │ │ leds:input1::capslock
+         │ ├─/sys/devices/platform/i8042/serio0/input/input1/input1::numlock
+         │ │ leds:input1::numlock
+         │ └─/sys/devices/platform/i8042/serio0/input/input1/input1::scrolllock
+         │   leds:input1::scrolllock
+         ├─/sys/devices/platform/i8042/serio1/input/input3
+         │ input:input3 "ImExPS/2 Generic Explorer Mouse"
+         ├─/sys/devices/virtual/misc/kvm
+         │ misc:kvm
+         ├─/sys/devices/virtual/misc/rfkill
+         │ misc:rfkill
+         ├─/sys/devices/virtual/misc/udmabuf
+         │ misc:udmabuf
+         └─/sys/devices/virtual/misc/uinput
+           misc:uinput
+1
+active
+0
+== seat, sample 3 ==
+Fri Jan  1 14:14:55 UTC 2027
+seat0
+Sessions: *3
+ Devices: n/a
+         ├─/sys/devices/pci0000:00/0000:00:02.0/usb1
+         │ usb:usb1
+         │ └─/sys/devices/pci0000:00/0000:00:02.0/usb1/1-1
+         │   usb:1-1
+         │   ├─/sys/devices/pci0000:00/0000:00:02.0/usb1/1-1/1-1:1.0/0003:0627:0001.0001/hidraw/hidraw0
+         │   │ hidraw:hidraw0
+         │   └─/sys/devices/pci0000:00/0000:00:02.0/usb1/1-1/1-1:1.0/0003:0627:0001.0001/input/input4
+         │     input:input4 "QEMU QEMU USB Tablet"
+         ├─/sys/devices/pci0000:00/0000:00:02.0/usb2
+         │ usb:usb2
+         ├─/sys/devices/pci0000:00/0000:00:03.0/drm/card0
+         │ [MASTER] drm:card0
+         │ └─/sys/devices/pci0000:00/0000:00:03.0/drm/card0/card0-Virtual-1
+         │   [MASTER] drm:card0-Virtual-1
+         ├─/sys/devices/pci0000:00/0000:00:03.0/drm/renderD128
+         │ drm:renderD128
+         ├─/sys/devices/pci0000:00/0000:00:03.0/graphics/fb0
+         │ graphics:fb0 "virtio_gpudrmfb"
+         ├─/sys/devices/pci0000:00/0000:00:1f.2/ata3/host2/target2:0:0/2:0:0:0/block/sr0
+         │ block:sr0
+         ├─/sys/devices/pci0000:00/0000:00:1f.2/ata3/host2/target2:0:0/2:0:0:0/scsi_generic/sg0
+         │ scsi_generic:sg0
+         ├─/sys/devices/platform/LNXPWRBN:00/input/input0
+         │ input:input0 "Power Button"
+         ├─/sys/devices/platform/i8042/serio0/input/input1
+         │ input:input1 "AT Translated Set 2 keyboard"
+         │ ├─/sys/devices/platform/i8042/serio0/input/input1/input1::capslock
+         │ │ leds:input1::capslock
+         │ ├─/sys/devices/platform/i8042/serio0/input/input1/input1::numlock
+         │ │ leds:input1::numlock
+         │ └─/sys/devices/platform/i8042/serio0/input/input1/input1::scrolllock
+         │   leds:input1::scrolllock
+         ├─/sys/devices/platform/i8042/serio1/input/input3
+         │ input:input3 "ImExPS/2 Generic Explorer Mouse"
+         ├─/sys/devices/virtual/misc/kvm
+         │ misc:kvm
+         ├─/sys/devices/virtual/misc/rfkill
+         │ misc:rfkill
+         ├─/sys/devices/virtual/misc/udmabuf
+         │ misc:udmabuf
+         └─/sys/devices/virtual/misc/uinput
+           misc:uinput
+1
+active
+0
+== seat, sample 4 ==
+Fri Jan  1 14:15:08 UTC 2027
+seat0
+Sessions: *3
+ Devices: n/a
+         ├─/sys/devices/pci0000:00/0000:00:02.0/usb1
+         │ usb:usb1
+         │ └─/sys/devices/pci0000:00/0000:00:02.0/usb1/1-1
+         │   usb:1-1
+         │   ├─/sys/devices/pci0000:00/0000:00:02.0/usb1/1-1/1-1:1.0/0003:0627:0001.0001/hidraw/hidraw0
+         │   │ hidraw:hidraw0
+         │   └─/sys/devices/pci0000:00/0000:00:02.0/usb1/1-1/1-1:1.0/0003:0627:0001.0001/input/input4
+         │     input:input4 "QEMU QEMU USB Tablet"
+         ├─/sys/devices/pci0000:00/0000:00:02.0/usb2
+         │ usb:usb2
+         ├─/sys/devices/pci0000:00/0000:00:03.0/drm/card0
+         │ [MASTER] drm:card0
+         │ └─/sys/devices/pci0000:00/0000:00:03.0/drm/card0/card0-Virtual-1
+         │   [MASTER] drm:card0-Virtual-1
+         ├─/sys/devices/pci0000:00/0000:00:03.0/drm/renderD128
+         │ drm:renderD128
+         ├─/sys/devices/pci0000:00/0000:00:03.0/graphics/fb0
+         │ graphics:fb0 "virtio_gpudrmfb"
+         ├─/sys/devices/pci0000:00/0000:00:1f.2/ata3/host2/target2:0:0/2:0:0:0/block/sr0
+         │ block:sr0
+         ├─/sys/devices/pci0000:00/0000:00:1f.2/ata3/host2/target2:0:0/2:0:0:0/scsi_generic/sg0
+         │ scsi_generic:sg0
+         ├─/sys/devices/platform/LNXPWRBN:00/input/input0
+         │ input:input0 "Power Button"
+         ├─/sys/devices/platform/i8042/serio0/input/input1
+         │ input:input1 "AT Translated Set 2 keyboard"
+         │ ├─/sys/devices/platform/i8042/serio0/input/input1/input1::capslock
+         │ │ leds:input1::capslock
+         │ ├─/sys/devices/platform/i8042/serio0/input/input1/input1::numlock
+         │ │ leds:input1::numlock
+         │ └─/sys/devices/platform/i8042/serio0/input/input1/input1::scrolllock
+         │   leds:input1::scrolllock
+         ├─/sys/devices/platform/i8042/serio1/input/input3
+         │ input:input3 "ImExPS/2 Generic Explorer Mouse"
+         ├─/sys/devices/virtual/misc/kvm
+         │ misc:kvm
+         ├─/sys/devices/virtual/misc/rfkill
+         │ misc:rfkill
+         ├─/sys/devices/virtual/misc/udmabuf
+         │ misc:udmabuf
+         └─/sys/devices/virtual/misc/uinput
+           misc:uinput
+1
+active
+0
+== seat, sample 5 ==
+Fri Jan  1 14:15:22 UTC 2027
+seat0
+Sessions: *3
+ Devices: n/a
+         ├─/sys/devices/pci0000:00/0000:00:02.0/usb1
+         │ usb:usb1
+         │ └─/sys/devices/pci0000:00/0000:00:02.0/usb1/1-1
+         │   usb:1-1
+         │   ├─/sys/devices/pci0000:00/0000:00:02.0/usb1/1-1/1-1:1.0/0003:0627:0001.0001/hidraw/hidraw0
+         │   │ hidraw:hidraw0
+         │   └─/sys/devices/pci0000:00/0000:00:02.0/usb1/1-1/1-1:1.0/0003:0627:0001.0001/input/input4
+         │     input:input4 "QEMU QEMU USB Tablet"
+         ├─/sys/devices/pci0000:00/0000:00:02.0/usb2
+         │ usb:usb2
+         ├─/sys/devices/pci0000:00/0000:00:03.0/drm/card0
+         │ [MASTER] drm:card0
+         │ └─/sys/devices/pci0000:00/0000:00:03.0/drm/card0/card0-Virtual-1
+         │   [MASTER] drm:card0-Virtual-1
+         ├─/sys/devices/pci0000:00/0000:00:03.0/drm/renderD128
+         │ drm:renderD128
+         ├─/sys/devices/pci0000:00/0000:00:03.0/graphics/fb0
+         │ graphics:fb0 "virtio_gpudrmfb"
+         ├─/sys/devices/pci0000:00/0000:00:1f.2/ata3/host2/target2:0:0/2:0:0:0/block/sr0
+         │ block:sr0
+         ├─/sys/devices/pci0000:00/0000:00:1f.2/ata3/host2/target2:0:0/2:0:0:0/scsi_generic/sg0
+         │ scsi_generic:sg0
+         ├─/sys/devices/platform/LNXPWRBN:00/input/input0
+         │ input:input0 "Power Button"
+         ├─/sys/devices/platform/i8042/serio0/input/input1
+         │ input:input1 "AT Translated Set 2 keyboard"
+         │ ├─/sys/devices/platform/i8042/serio0/input/input1/input1::capslock
+         │ │ leds:input1::capslock
+         │ ├─/sys/devices/platform/i8042/serio0/input/input1/input1::numlock
+         │ │ leds:input1::numlock
+         │ └─/sys/devices/platform/i8042/serio0/input/input1/input1::scrolllock
+         │   leds:input1::scrolllock
+         ├─/sys/devices/platform/i8042/serio1/input/input3
+         │ input:input3 "ImExPS/2 Generic Explorer Mouse"
+         ├─/sys/devices/virtual/misc/kvm
+         │ misc:kvm
+         ├─/sys/devices/virtual/misc/rfkill
+         │ misc:rfkill
+         ├─/sys/devices/virtual/misc/udmabuf
+         │ misc:udmabuf
+         └─/sys/devices/virtual/misc/uinput
+           misc:uinput
+1
+active
+0
+== seat, sample 6 ==
+Fri Jan  1 14:15:35 UTC 2027
+seat0
+Sessions: *3
+ Devices: n/a
+         ├─/sys/devices/pci0000:00/0000:00:02.0/usb1
+         │ usb:usb1
+         │ └─/sys/devices/pci0000:00/0000:00:02.0/usb1/1-1
+         │   usb:1-1
+         │   ├─/sys/devices/pci0000:00/0000:00:02.0/usb1/1-1/1-1:1.0/0003:0627:0001.0001/hidraw/hidraw0
+         │   │ hidraw:hidraw0
+         │   └─/sys/devices/pci0000:00/0000:00:02.0/usb1/1-1/1-1:1.0/0003:0627:0001.0001/input/input4
+         │     input:input4 "QEMU QEMU USB Tablet"
+         ├─/sys/devices/pci0000:00/0000:00:02.0/usb2
+         │ usb:usb2
+         ├─/sys/devices/pci0000:00/0000:00:03.0/drm/card0
+         │ [MASTER] drm:card0
+         │ └─/sys/devices/pci0000:00/0000:00:03.0/drm/card0/card0-Virtual-1
+         │   [MASTER] drm:card0-Virtual-1
+         ├─/sys/devices/pci0000:00/0000:00:03.0/drm/renderD128
+         │ drm:renderD128
+         ├─/sys/devices/pci0000:00/0000:00:03.0/graphics/fb0
+         │ graphics:fb0 "virtio_gpudrmfb"
+         ├─/sys/devices/pci0000:00/0000:00:1f.2/ata3/host2/target2:0:0/2:0:0:0/block/sr0
+         │ block:sr0
+         ├─/sys/devices/pci0000:00/0000:00:1f.2/ata3/host2/target2:0:0/2:0:0:0/scsi_generic/sg0
+         │ scsi_generic:sg0
+         ├─/sys/devices/platform/LNXPWRBN:00/input/input0
+         │ input:input0 "Power Button"
+         ├─/sys/devices/platform/i8042/serio0/input/input1
+         │ input:input1 "AT Translated Set 2 keyboard"
+         │ ├─/sys/devices/platform/i8042/serio0/input/input1/input1::capslock
+         │ │ leds:input1::capslock
+         │ ├─/sys/devices/platform/i8042/serio0/input/input1/input1::numlock
+         │ │ leds:input1::numlock
+         │ └─/sys/devices/platform/i8042/serio0/input/input1/input1::scrolllock
+         │   leds:input1::scrolllock
+         ├─/sys/devices/platform/i8042/serio1/input/input3
+         │ input:input3 "ImExPS/2 Generic Explorer Mouse"
+         ├─/sys/devices/virtual/misc/kvm
+         │ misc:kvm
+         ├─/sys/devices/virtual/misc/rfkill
+         │ misc:rfkill
+         ├─/sys/devices/virtual/misc/udmabuf
+         │ misc:udmabuf
+         └─/sys/devices/virtual/misc/uinput
+           misc:uinput
+1
+active
+0

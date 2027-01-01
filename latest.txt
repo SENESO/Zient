@@ -1,9 +1,9 @@
 run 176
 id 53130684339
 commit 4b337ba42c296b1e467f83a8a985ecfe482059fc
-status failure
-job iso
-job_status failure
+status success
+job installed-boot
+job_status success
 run_status failure
-upstream none
+upstream iso=failure
 dir runs/53130684339

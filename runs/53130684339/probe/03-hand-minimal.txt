@@ -1,0 +1,24 @@
+== attempt 03-hand-minimal ==
+Fri Jan  1 14:16:08 UTC 2027
+-- environment --
+USER=root
+SYSTEMD_EXEC_PID=2800
+TRIGGER_TIMER_REALTIME_USEC=1798812866194212
+JOURNAL_STREAM=10:29953
+MEMORY_PRESSURE_WATCH=/sys/fs/cgroup/system.slice/zient-probe-late.service/memory.pressure
+PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin
+INVOCATION_ID=fcac740222e64b47be484af973e9aeb9
+LANG=C.UTF-8
+TRIGGER_UNIT=zient-probe-late.timer
+PWD=/
+XDG_DATA_DIRS=/var/lib/flatpak/exports/share:/usr/local/share/:/usr/share/
+TRIGGER_TIMER_MONOTONIC_USEC=301909231
+MEMORY_PRESSURE_WRITE=c29tZSAyMDAwMDAgMjAwMDAwMAA=
+-- output --
+[31mThe application panicked (crashed).[0m
+Message:  [36mCreate event loop: NotSupported(NotSupportedError { reason: "neither WAYLAND_DISPLAY nor WAYLAND_SOCKET nor DISPLAY is set." })[0m
+Location: [35m/home/runner/.cargo/git/checkouts/libcosmic-41009aea1d72760b/be7937d/iced/winit/src/lib.rs[0m:[35m94[0m
+
+Backtrace omitted. Run with RUST_BACKTRACE=1 environment variable to display it.
+Run with RUST_BACKTRACE=full to include source snippets.
+-- exit 101 --
