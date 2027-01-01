@@ -113,6 +113,12 @@ apt-get install -y /tmp/zient-kernel-hwe.deb
 # are refreshed here so apt is answering from current indexes, and the two
 # versions are compared by name.
 apt-get update -y
+# apt satisfies a dependency it already has and does not upgrade it. Run 165 is
+# that, exactly: linux-generic-hwe-26.04 7.0.0-14.14 was already installed, the
+# provider's Depends was met by it, and 7.0.0-56.56 sat in the candidate slot
+# untouched. The kernel the swap was agreed for is the newest the archive offers,
+# so it is asked for by name rather than left to dependency resolution.
+apt-get install -y --only-upgrade linux-generic-hwe-26.04
 zient_kernel_installed=$(dpkg-query -W -f='${Version}' linux-generic-hwe-26.04 2>/dev/null || echo none)
 zient_kernel_candidate=$(apt-cache policy linux-generic-hwe-26.04 2>/dev/null | awk '/Candidate:/ { print $2; exit }')
 echo "zient: linux-generic-hwe-26.04 installed=$zient_kernel_installed candidate=$zient_kernel_candidate"
