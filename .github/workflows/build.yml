@@ -2372,7 +2372,7 @@ jobs:
             || echo "some tool did not install; the lines below will say which"
           export WORK="$GITHUB_WORKSPACE/work-game-installed"
           mkdir -p "$WORK"
-          sudo -E sh zient/vm/game-on-installed.sh work/disk.qcow2 > game-installed.log 2>&1
+          sudo -E bash zient/vm/game-on-installed.sh work/disk.qcow2 > game-installed.log 2>&1
           rc=$?
           tail -80 game-installed.log
           if [ "$rc" -ne 0 ]; then

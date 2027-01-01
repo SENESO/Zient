@@ -1,4 +1,4 @@
-#!/bin/sh
+#!/usr/bin/env bash
 # The game proof on an installed system, on a copy of the installed disk.
 #
 #   sudo zient/vm/game-on-installed.sh <installed disk.qcow2>

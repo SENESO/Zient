@@ -437,7 +437,8 @@ fi
 printf 'the game proof runs on an installed system, on its own copy\n'
 installed_game_ok() { # installed_game_ok <workflow> <game-on-installed.sh>
   grep -q '^  installed-game:' "$1" \
-    && grep -q 'zient/vm/game-on-installed.sh' "$1" \
+    && grep -q 'sudo -E bash zient/vm/game-on-installed.sh' "$1" \
+    && head -1 "$2" | grep -q 'bash' \
     && grep -q 'cp "$disk" "$copy"' "$2" \
     && grep -q 'zient-game-proof.sh' "$2" \
     && grep -q 'SCAFFOLDING_PREINSTALLED=yes' "$here/../vm/zient-game-proof.sh"
@@ -453,6 +454,41 @@ if installed_game_ok "$work/build-no-installed-game.yml" "$here/../vm/game-on-in
 else
   ok "a workflow with no installed-game job is refused"
 fi
+
+# --- and the shell it is handed. Run 185's installed-game job lasted three
+# --- minutes and proved nothing at all: the script's first line said /bin/sh
+# --- while line 25 sets pipefail, and the workflow ran it with sh, so dash
+# --- refused the option before the disk was ever copied. The check above named
+# --- the job and never ran it, which is how a job that cannot start sat in the
+# --- workflow looking like coverage. Every script that sets pipefail must
+# --- declare bash, and none of them may be handed to sh.
+printf 'the shell a script asks for, and the shell it is given\n'
+needs_bash() { sed 's/#.*//' "$1" 2>/dev/null | grep -qE '^[[:space:]]*set[[:space:]].*pipefail'; }
+bad_shebang() {
+  for f in "$1"/*.sh; do
+    [ -f "$f" ] || continue
+    needs_bash "$f" || continue
+    head -1 "$f" | grep -q 'bash' || basename "$f"
+  done
+}
+miss=$( { bad_shebang "$here/../vm"; bad_shebang "$here"; } )
+[ -z "$miss" ] && ok "every script that sets pipefail declares bash" || no "every script that sets pipefail declares bash (missing: $miss)"
+mkdir -p "$work/shells"
+printf '#!/bin/sh\nset -uo pipefail\n' > "$work/shells/says-sh.sh"
+miss=$(bad_shebang "$work/shells")
+[ -n "$miss" ] && ok "a script that sets pipefail under /bin/sh is named" || no "a script that sets pipefail under /bin/sh is named"
+sh_run_offenders() {
+  grep -oE '(^|[^a-zA-Z])sh +[a-zA-Z0-9./_-]+\.sh' "$1" | awk '{print $NF}' | sort -u | while read -r p; do
+    f="$here/../../$p"
+    [ -f "$f" ] || continue
+    needs_bash "$f" && basename "$f"
+  done
+}
+off=$(sh_run_offenders "$here/../../.github/workflows/build.yml")
+[ -z "$off" ] && ok "no script that sets pipefail is run with sh" || no "no script that sets pipefail is run with sh (offenders: $off)"
+printf 'run: sudo -E sh zient/vm/game-on-installed.sh work/disk.qcow2\n' > "$work/wf-runs-sh.yml"
+off=$(sh_run_offenders "$work/wf-runs-sh.yml")
+[ -n "$off" ] && ok "a workflow that hands a bash script to sh is named" || no "a workflow that hands a bash script to sh is named"
 
 # --- the apt-get at boot has to be named out of the image, not guessed: run 174
 # --- met pid 1440 and run 176 met pid 1666, and masking apt-daily, apt-daily-
@@ -650,6 +686,79 @@ if masks_ua "$work/live-no-ua.sh"; then
   no "a mask list without Canonical's timer is refused"
 else
   ok "a mask list without Canonical's timer is refused"
+fi
+
+# --- the game user's home, and every apt attempt's own words. Run 185 failed in
+# --- two ways that were this harness's and not the image's: mkdir -p ran as root,
+# --- so .local and .local/share belonged to root and the launcher's own mkdir of
+# --- .local/share/umu was refused with EACCES; and the retry rewrote apt.log, so
+# --- the file a reader opened could not say why the first attempt failed while
+# --- the note beside it named a lock the file no longer showed. Both are checked
+# --- here, each against a copy of the real script with the fix removed.
+printf "the game user's home, and every apt attempt's own words\n"
+guest=$here/../vm/game-in-guest.sh
+line_of() { grep -n -F -- "$2" "$1" | head -1 | cut -d: -f1; }
+owns_home_before_mount() {
+  chown_at=$(line_of "$1" 'chown -R "$game_user:$game_user" "$game_home/.local"')
+  mount_at=$(line_of "$1" 'mount "$scratch" "$game_home/.local/share/zient"')
+  [ -n "$chown_at" ] && [ -n "$mount_at" ] && [ "$chown_at" -lt "$mount_at" ]
+}
+if owns_home_before_mount "$guest"; then
+  ok "the game user owns its home before the scratch disk is mounted into it"
+else
+  no "the game user owns its home before the scratch disk is mounted into it"
+fi
+awk -v a="$(line_of "$guest" 'chown -R "$game_user:$game_user" "$game_home/.local"')" \
+    -v b="$(line_of "$guest" 'mount "$scratch" "$game_home/.local/share/zient"')" \
+  'NR==a { keep=$0; next } NR==b { print; print keep; next } { print }' "$guest" > "$work/guest-chown-after.sh"
+if owns_home_before_mount "$work/guest-chown-after.sh"; then
+  no "a chown after the mount is refused"
+else
+  ok "a chown after the mount is refused"
+fi
+sed 's|chown -R "$game_user:$game_user" "$game_home/.local"|:|' "$guest" > "$work/guest-no-chown.sh"
+if owns_home_before_mount "$work/guest-no-chown.sh"; then
+  no "a guest script with no chown of the home is refused"
+else
+  ok "a guest script with no chown of the home is refused"
+fi
+apt_keeps_every_attempt() {
+  grep -Fq 'attempt_log=$share/apt-update-$attempt.log' "$1" &&
+  grep -Fq '} >> "$share/apt.log"' "$1" &&
+  ! grep -Fq '> "$share/apt.log" 2>&1' "$1"
+}
+if apt_keeps_every_attempt "$guest"; then
+  ok "every apt attempt keeps its own words, in order"
+else
+  no "every apt attempt keeps its own words, in order"
+fi
+sed 's|attempt_log=$share/apt-update-$attempt.log|attempt_log=$share/apt.log|' "$guest" > "$work/guest-apt-single.sh"
+if apt_keeps_every_attempt "$work/guest-apt-single.sh"; then
+  no "an apt retry that overwrites the last attempt is refused"
+else
+  ok "an apt retry that overwrites the last attempt is refused"
+fi
+if grep -Fq 'rm -f /etc/apt/apt.conf.d/20packagekit' "$guest"; then
+  ok "the packagekit hook the proof's own mask breaks is dropped and named"
+else
+  no "the packagekit hook the proof's own mask breaks is dropped and named"
+fi
+sed '/20packagekit/d' "$guest" > "$work/guest-no-hook.sh"
+if grep -Fq 'rm -f /etc/apt/apt.conf.d/20packagekit' "$work/guest-no-hook.sh"; then
+  no "a guest script that leaves the hook in place is refused"
+else
+  ok "a guest script that leaves the hook in place is refused"
+fi
+if grep -Fq 'apparmor_parser -Q -T' "$guest" && grep -Fq 'zient-dry-run.profile' "$guest"; then
+  ok "the profile that fails to load is named by the parser, with a control"
+else
+  no "the profile that fails to load is named by the parser, with a control"
+fi
+sed '/apparmor_parser -Q -T/d' "$guest" > "$work/guest-no-parse.sh"
+if grep -Fq 'apparmor_parser -Q -T' "$work/guest-no-parse.sh"; then
+  no "a guest script that does not ask the parser is refused"
+else
+  ok "a guest script that does not ask the parser is refused"
 fi
 
 # --- every rule that hands chroot.sh to a chroot must stage the provider beside

@@ -144,6 +144,45 @@ say "AppArmor in this guest, and what its absence would mean for the frame"
   timeout 30 aa-status 2>&1 | head -20 | sed 's/^/   /'
   echo "== whether an unprivileged bwrap is confined at all"
   sysctl kernel.apparmor_restrict_unprivileged_userns 2>&1 | sed 's/^/   /'
+  echo "== which profile fails to load, asked of the parser rather than guessed"
+  # The journal says "There was an error while loading profiles from
+  # /etc/apparmor.d" and "At least one profile failed to load". It does not say
+  # which one, and a name inferred from that line would be an inference. So each
+  # profile is compiled and not loaded: apparmor_parser -Q skips the kernel load
+  # and -T skips the cache, so nothing is written and nothing is enforced.
+  #
+  # The control profile below is ours and must compile. If the flags mean
+  # something else on this parser, the control is refused and the record says so
+  # instead of printing a count that means nothing.
+  if command -v apparmor_parser > /dev/null 2>&1; then
+    printf 'profile zient-dry-run /does/not/exist {}\n' > /tmp/zient-dry-run.profile
+    if ctl=$(timeout 20 apparmor_parser -Q -T /tmp/zient-dry-run.profile 2>&1); then
+      asked=0; failed=0; stopped=no
+      deadline=$(( $(date +%s) + 240 ))
+      for p in /etc/apparmor.d/*; do
+        [ -f "$p" ] || continue
+        if [ "$(date +%s)" -ge "$deadline" ]; then
+          echo "   stopped after 240s with ${asked} profile(s) asked; the rest were not asked"
+          stopped=yes
+          break
+        fi
+        asked=$((asked + 1))
+        if ! perr=$(timeout 10 apparmor_parser -Q -T "$p" 2>&1); then
+          failed=$((failed + 1))
+          printf '   FAILS: %s\n' "${p#/etc/apparmor.d/}"
+          printf '%s\n' "$perr" | head -8 | sed 's/^/      /'
+        fi
+      done
+      echo "   profiles asked: ${asked}, profiles that fail to compile: ${failed}"
+      [ "$stopped" = no ] || echo "   the count is over the profiles that were asked, not over the whole directory"
+    else
+      echo "   apparmor_parser would not run with -Q -T on a control profile, so no profile is named here; its own words:"
+      printf '%s\n' "$ctl" | head -5 | sed 's/^/      /'
+    fi
+    rm -f /tmp/zient-dry-run.profile
+  else
+    echo "   apparmor_parser is not on this system, so the failing profile cannot be named from here"
+  fi
 } >> "$share/apparmor.log" 2>&1 || true
 apparmor_profiles=$(wc -l < /sys/kernel/security/apparmor/profiles 2>/dev/null || echo 0)
 case $apparmor_profiles in
@@ -159,6 +198,15 @@ if [ "$apparmor_active" = no ]; then
   note "an installed system loads AppArmor profiles and this guest does not, so bwrap here is not under the confinement it will be under there"
   note "a frame from this guest is evidence about the Wine and Proton path, and not evidence that a game runs on an installed Zient"
 fi
+# The unit, kept apart from the profiles. On this image the profiles are loaded
+# and the unit still reports failed. A service that says failed on every boot is
+# a defect to fix whether or not its work got done, so it gets its own line here
+# and its own fix; it does not decide the game's verdict.
+apparmor_unit=$(systemctl is-active apparmor.service 2>/dev/null || true)
+case $apparmor_unit in
+  active) note "apparmor.service: active" ;;
+  *) note "product defect: apparmor.service is ${apparmor_unit:-unreadable} while ${apparmor_profiles} profiles are loaded anyway; the journal's own reason, and the profile that fails to compile, are in apparmor.log" ;;
+esac
 
 say "the scaffolding this test needs, installed here and named as scaffolding"
 # Two ways in. On the live medium there is no room to keep anything, so the
@@ -225,6 +273,22 @@ apt_holders() {
     done
   done
 }
+# apt.log is the record of every attempt, in order, and it is appended to rather
+# than rewritten: run 185's retry truncated the attempt that failed, so the file
+# a reader opened could not say why anything failed, and the note beside it named
+# a lock the file no longer showed.
+: > "$share/apt.log"
+# Ours, and ours to answer for: this proof masks packagekit on the console
+# (live-cmdline.sh), and apt's /etc/apt/apt.conf.d/20packagekit post-invoke hook
+# then cannot reach it. Run 185's apt.log opens with the GDBus line about the
+# masked unit and apt exits 100 - so a reader takes 100 for a failed update when
+# the update worked. The hook is dropped here, and the note says whose it was.
+if [ -e /etc/apt/apt.conf.d/20packagekit ]; then
+  rm -f /etc/apt/apt.conf.d/20packagekit
+  note "the packagekit hook /etc/apt/apt.conf.d/20packagekit is dropped in this guest: the proof masks packagekit, and that hook makes apt exit 100 after an update that succeeded"
+else
+  note "this image carries no /etc/apt/apt.conf.d/20packagekit, so apt's exit code is its own"
+fi
 note "apt update begins $(date -u +%H:%M:%S)"
 apt_holders >> "$share/game.log" 2>&1 || true
 apt_ok=no
@@ -241,14 +305,27 @@ while [ "$attempt" -lt "$apt_update_attempts" ]; do
     fi
     sleep 5
   done
+  # Each attempt writes its own file, and that file is then copied into apt.log
+  # under a heading. The attempt's words are what decides what happened, so they
+  # survive the attempt that follows it.
+  attempt_log=$share/apt-update-$attempt.log
   if run_with_heartbeat "apt-get update (attempt ${attempt})" \
       timeout -k 30 "$apt_update_budget" apt-get -o DPkg::Lock::Timeout="$apt_lock_wait" update -qq \
-      > "$share/apt.log" 2>&1; then
+      > "$attempt_log" 2>&1; then
+    rc=0
+  else
+    rc=$?
+  fi
+  {
+    echo "== apt-get update (attempt ${attempt}) at $(date -u +%H:%M:%S): exit ${rc}"
+    sed 's/^/   | /' "$attempt_log"
+  } >> "$share/apt.log"
+  if [ "$rc" -eq 0 ]; then
     apt_ok=yes
     break
   fi
-  if grep -qi 'could not get lock\|unable to lock' "$share/apt.log" 2>/dev/null; then
-    note "apt update attempt ${attempt} met a lock; waiting up to ${apt_lock_wait}s for it, then running it again"
+  if grep -qi 'could not get lock\|unable to lock' "$attempt_log" 2>/dev/null; then
+    note "apt update attempt ${attempt} met a lock, and its own words are kept in apt.log; waiting up to ${apt_lock_wait}s for it, then running it again"
     apt_holders >> "$share/game.log" 2>&1 || true
     waited=0
     while [ "$waited" -lt "$apt_lock_wait" ]; do
@@ -262,14 +339,29 @@ while [ "$attempt" -lt "$apt_update_attempts" ]; do
     note "waited ${waited}s for the apt lock"
     continue
   fi
+  note "apt update attempt ${attempt} exited ${rc} and its own words do not mention a lock, so no lock is claimed; they are in apt.log"
   break
 done
-[ "$apt_ok" = yes ] || note "apt-get update did not finish cleanly after ${attempt} attempt(s); its own words are in apt.log"
+if [ "$apt_ok" = yes ]; then
+  note "apt update finished cleanly on attempt ${attempt} of ${apt_update_attempts}; every attempt's own words are in apt.log, in order"
+else
+  note "apt-get update did not finish cleanly after ${attempt} attempt(s), and the reason is each attempt's own words in apt.log"
+fi
 note "apt install begins $(date -u +%H:%M:%S)"
-run_with_heartbeat "the scaffolding install" \
+install_log=$share/apt-install.log
+if run_with_heartbeat "the scaffolding install" \
   timeout -k 30 "$apt_install_budget" apt-get -o DPkg::Lock::Timeout="$apt_lock_wait" install -y -qq --no-install-recommends \
   xvfb imagemagick x11-utils mesa-utils libgl1-mesa-dri unzip file ca-certificates \
-  >> "$share/apt.log" 2>&1 || fail "the scaffolding did not install, or it timed out after ${apt_install_budget}s; apt's own words are in apt.log"
+  > "$install_log" 2>&1; then
+  install_rc=0
+else
+  install_rc=$?
+fi
+{
+  echo "== apt-get install at $(date -u +%H:%M:%S): exit ${install_rc}"
+  sed 's/^/   | /' "$install_log"
+} >> "$share/apt.log"
+[ "$install_rc" -eq 0 ] || fail "the scaffolding did not install, or it timed out after ${apt_install_budget}s; apt's own words are in apt.log under the install heading"
 for tool in Xvfb import compare convert glxinfo unzip; do
   command -v "$tool" > /dev/null || fail "$tool is missing after the scaffolding install"
 done
@@ -335,11 +427,19 @@ scratch=/dev/disk/by-id/virtio-zientscratch
 [ -b "$scratch" ] || scratch=""
 if [ -n "$scratch" ]; then
   mkdir -p "$game_home/.local/share/zient"
+  # Before the mount, not after: mkdir -p above runs as root, so if .local or
+  # .local/share did not exist yet they belong to root, and the launcher's own
+  # mkdir of .local/share/umu is then refused. Run 185 died exactly there -
+  # PermissionError: [Errno 13] '/home/umu/.local/share/umu' - after the space
+  # problem it was sent to fix. Chowning only the zient directory under them, as
+  # this script did, leaves the parents root's and the launcher cannot run.
+  chown -R "$game_user:$game_user" "$game_home/.local" 2>&1 || true
   {
     echo "== the scratch disk the harness attached: $scratch"
     mkfs.ext4 -q -F "$scratch" 2>&1 || echo "mkfs said no"
     mount "$scratch" "$game_home/.local/share/zient" 2>&1 || echo "mount said no"
     chown -R "$game_user:$game_user" "$game_home/.local/share/zient" 2>&1 || true
+    ls -ld "$game_home" "$game_home/.local" "$game_home/.local/share" "$game_home/.local/share/zient" 2>&1
     df -h "$game_home/.local/share/zient" 2>&1
   } > "$share/scratch.log" 2>&1
   if mountpoint -q "$game_home/.local/share/zient" 2>/dev/null; then
@@ -349,6 +449,15 @@ if [ -n "$scratch" ]; then
   fi
 else
   note "no scratch disk was attached, so the runtime has only the live medium's own free space"
+fi
+# The launcher keeps its state beside the mount point, not on it. Whether it can
+# is asked as the game user, before the launcher runs, so an ownership mistake in
+# this harness is named as the harness's and not left to arrive as the launcher's
+# own failure five minutes later.
+if su "$game_user" -c "mkdir -p '$game_home/.local/share/zient-probe' && rmdir '$game_home/.local/share/zient-probe'" > /dev/null 2>&1; then
+  note "the game user can create its own directory beside the mount point, which is where the launcher keeps its state"
+else
+  fail "the game user cannot write beside $game_home/.local/share, so the launcher cannot keep its state: this is the harness's own ownership, not the image's, and scratch.log names who owns what"
 fi
 
 game_log=$share/launcher.log
