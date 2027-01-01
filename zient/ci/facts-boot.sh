@@ -76,6 +76,42 @@ if [ -z "$facts_part" ]; then
   exit 0
 fi
 say "root filesystem on $facts_part, mounted read-write to put the two files on it"
+# The Secure Boot question is a different one and it is asked here too, while the
+# disk is attached: which EFI image the firmware refused. Run 176's Secure Boot
+# boot shows the same device loading fine without Secure Boot and "Access Denied"
+# with it, so the answer is on the EFI system partition - which is its own
+# partition, so /boot/efi is empty inside the root mount and has to be mounted
+# separately.
+: > "$work/esp-facts.txt"
+esp=""
+for part in /dev/nbd0p1 /dev/nbd0p2 /dev/nbd0p3 /dev/nbd0p4; do
+  [ -e "$part" ] || continue
+  mkdir -p /mnt/esp
+  if mount -o ro "$part" /mnt/esp 2>/dev/null; then
+    if [ -d /mnt/esp/EFI ]; then esp=$part; break; fi
+    umount /mnt/esp || true
+  fi
+done
+if [ -n "$esp" ]; then
+  {
+    echo "## the EFI system partition on $esp"
+    echo "## every EFI image on it"
+    find /mnt/esp -maxdepth 3 -iname '*.efi' -printf '%p %s bytes\n' 2>/dev/null | sed 's#^/mnt/esp##'
+    echo "## what each of them is, and who signed it, as far as its own bytes say"
+    for f in $(find /mnt/esp -maxdepth 3 -iname '*.efi' 2>/dev/null); do
+      echo "-- ${f#/mnt/esp}"
+      file -b "$f" 2>/dev/null | sed 's/^/   /'
+      sha256sum "$f" 2>/dev/null | sed 's/^/   /'
+      strings "$f" 2>/dev/null | grep -m4 -iE 'canonical|microsoft|shim|grub' | sed 's/^/   /' \
+        || echo "   no vendor or product string in its first bytes"
+    done
+    echo "## the boot entries the firmware would have found, from the disk's own loader config"
+    ls -1 /mnt/esp/EFI 2>/dev/null | sed 's/^/   EFI\//'
+  } >> "$work/esp-facts.txt" 2>&1
+  umount /mnt/esp || true
+else
+  echo "no EFI system partition with an /EFI directory was found on this disk, so there is no boot path for the firmware to refuse" >> "$work/esp-facts.txt"
+fi
 mkdir -p "$root_mnt/usr/local/sbin" "$root_mnt/etc/systemd/system/multi-user.target.wants"
 cp "$here/../vm/vm-facts.sh" "$root_mnt/usr/local/sbin/zient-vm-facts.sh"
 cp "$here/../vm/zient-vm-facts.service" "$root_mnt/etc/systemd/system/zient-vm-facts.service"

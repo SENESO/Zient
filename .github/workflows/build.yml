@@ -2220,6 +2220,8 @@ jobs:
           cat work/facts-unit.txt 2>/dev/null || true
           echo "-- what the installed system answered --"
           tail -60 work/installed-facts.txt 2>/dev/null || true
+          echo "-- what its EFI system partition carries --"
+          cat work/esp-facts.txt 2>/dev/null || true
 
       - name: publish what the installed system said about itself
         if: always()
@@ -2232,6 +2234,7 @@ jobs:
           cp "$GITHUB_WORKSPACE/work/facts-unit.txt" installed-facts/ 2>/dev/null || true
           cp "$GITHUB_WORKSPACE/work/installed-facts.txt" installed-facts/ 2>/dev/null || true
           cp "$GITHUB_WORKSPACE/work/serial-facts.log" installed-facts/ 2>/dev/null || true
+          cp "$GITHUB_WORKSPACE/work/esp-facts.txt" installed-facts/ 2>/dev/null || true
           cp "$GITHUB_WORKSPACE/work/facts-line.txt" installed-facts/ 2>/dev/null || true
           printf 'run %s\ncommit %s\n' "${{ github.run_number }}" "$GITHUB_SHA" > installed-facts/run.txt
           # An empty directory reads as a pass with nothing in it. Say which it was.
