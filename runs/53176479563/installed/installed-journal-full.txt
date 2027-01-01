@@ -1,0 +1,400 @@
+Jan 01 20:01:02 runnervmdxvd2 cosmic-greeter[2835]: Failed to create watcher for com.system76.CosmicTheme.Dark
+Jan 01 20:01:02 runnervmdxvd2 cosmic-greeter[2835]: Failed to create watcher for com.system76.CosmicTheme.Mode
+Jan 01 20:01:02 runnervmdxvd2 cosmic-greeter[2835]: SCTK setup complete.
+Jan 01 20:01:02 runnervmdxvd2 cosmic-comp[2762]: unable to remove watch descriptor from inotify: Os { code: 22, kind: InvalidInput, message: "Invalid argument" }
+Jan 01 20:01:03 runnervmdxvd2 systemd[1]: Starting systemd-timedated.service - Time & Date Service...
+Jan 01 20:01:03 runnervmdxvd2 cosmic-greeter[2835]: output wl_output@39: created
+Jan 01 20:01:03 runnervmdxvd2 cosmic-greeter[2835]: updating wallpaper for "Virtual-1"
+Jan 01 20:01:03 runnervmdxvd2 cosmic-comp[2762]: unable to remove watch descriptor from inotify: Os { code: 22, kind: InvalidInput, message: "Invalid argument" }
+Jan 01 20:01:03 runnervmdxvd2 cosmic-comp[2762]: unable to remove watch descriptor from inotify: Os { code: 22, kind: InvalidInput, message: "Invalid argument" }
+Jan 01 20:01:03 runnervmdxvd2 cosmic-comp[2762]: unable to remove watch descriptor from inotify: Os { code: 22, kind: InvalidInput, message: "Invalid argument" }
+Jan 01 20:01:03 runnervmdxvd2 cosmic-greeter[2835]: Failed to apply user display config
+Jan 01 20:01:03 runnervmdxvd2 cosmic-greeter[2835]: Failed to create watcher for com.system76.CosmicTheme.Dark
+Jan 01 20:01:03 runnervmdxvd2 cosmic-greeter[2835]: Failed to create watcher for com.system76.CosmicTheme.Mode
+Jan 01 20:01:03 runnervmdxvd2 cosmic-greeter[2835]: Failed to create watcher for com.system76.CosmicTk
+Jan 01 20:01:04 runnervmdxvd2 cosmic-greeter[2835]: Failed to apply user display config
+Jan 01 20:01:04 runnervmdxvd2 cosmic-greeter[2835]: Failed to find surface for blur action
+Jan 01 20:01:05 runnervmdxvd2 cosmic-greeter[2835]: no rectangle for surface Id(3)
+Jan 01 20:01:05 runnervmdxvd2 systemd[1]: Started systemd-timedated.service - Time & Date Service.
+Jan 01 20:01:05 runnervmdxvd2 cosmic-greeter[2835]: focus surface found id Id(Custom(1, "input-Virtual-1"))
+Jan 01 20:01:06 runnervmdxvd2 cosmic-greeter[2835]: Failed to create watcher for com.system76.CosmicTheme.Mode
+Jan 01 20:01:06 runnervmdxvd2 cosmic-greeter[2835]: Failed to create watcher for com.system76.CosmicTk
+Jan 01 20:01:06 runnervmdxvd2 cosmic-greeter[2835]: Failed to create watcher for com.system76.CosmicTheme.Dark
+Jan 01 20:01:10 runnervmdxvd2 cosmic-greeter[2835]: Failed to create watcher for com.system76.CosmicTheme.Mode
+Jan 01 20:01:10 runnervmdxvd2 cosmic-greeter[2835]: Failed to create watcher for com.system76.CosmicTheme.Dark
+Jan 01 20:01:10 runnervmdxvd2 cosmic-greeter[2835]: Failed to create watcher for com.system76.CosmicTk
+Jan 01 20:01:12 runnervmdxvd2 su[2959]: (to cosmic-greeter) root on none
+Jan 01 20:01:12 runnervmdxvd2 su[2959]: pam_unix(su:session): session opened for user cosmic-greeter(uid=984) by (uid=0)
+Jan 01 20:01:12 runnervmdxvd2 systemd-logind[1328]: New session 'c4' of user 'cosmic-greeter' with class 'background-light' and type 'unspecified'.
+Jan 01 20:01:12 runnervmdxvd2 systemd[1]: Started session-c4.scope - Session c4 of User cosmic-greeter.
+Jan 01 20:01:14 runnervmdxvd2 cosmic-comp[2981]: Unable to parse your locale: ParserError(InvalidLanguage)
+Jan 01 20:01:14 runnervmdxvd2 cosmic-comp[2981]: Current Locale: []
+Jan 01 20:01:14 runnervmdxvd2 cosmic-comp[2981]: Selecting translations for domain "cosmic_comp"
+Jan 01 20:01:15 runnervmdxvd2 cosmic-comp[2981]: [libseat/backend/seatd.c:64] Could not connect to socket /run/seatd.sock: No such file or directory
+Jan 01 20:01:15 runnervmdxvd2 cosmic-comp[2981]: [libseat/libseat.c:76] Backend 'seatd' failed to open seat, skipping
+Jan 01 20:01:15 runnervmdxvd2 cosmic-comp[2981]: [libseat/libseat.c:76] Backend 'logind' failed to open seat, skipping
+Jan 01 20:01:15 runnervmdxvd2 cosmic-comp[2989]: [seatd/seat.c:48] Created VT-bound seat seat0
+Jan 01 20:01:15 runnervmdxvd2 cosmic-comp[2989]: [seatd/server.c:145] New client connected (pid: 2981, uid: 984, gid: 984)
+Jan 01 20:01:15 runnervmdxvd2 cosmic-comp[2989]: [libseat/backend/seatd.c:679] Started embedded seatd
+Jan 01 20:01:15 runnervmdxvd2 cosmic-comp[2989]: [common/terminal.c:162] Could not open target tty: Permission denied
+Jan 01 20:01:15 runnervmdxvd2 cosmic-comp[2989]: [seatd/seat.c:70] Could not open tty0 to update VT: Permission denied
+Jan 01 20:01:15 runnervmdxvd2 cosmic-comp[2989]: [seatd/seat.c:239] Added client 0 to seat0
+Jan 01 20:01:15 runnervmdxvd2 cosmic-comp[2989]: [common/terminal.c:162] Could not open target tty: Permission denied
+Jan 01 20:01:15 runnervmdxvd2 cosmic-comp[2989]: [seatd/seat.c:80] Could not open terminal for VT 0: Permission denied
+Jan 01 20:01:15 runnervmdxvd2 cosmic-comp[2989]: [seatd/seat.c:544] Could not open VT for client
+Jan 01 20:01:15 runnervmdxvd2 cosmic-comp[2989]: [common/terminal.c:162] Could not open target tty: Permission denied
+Jan 01 20:01:15 runnervmdxvd2 cosmic-comp[2989]: [seatd/seat.c:94] Could not open terminal to clean up VT 0: Permission denied
+Jan 01 20:01:15 runnervmdxvd2 cosmic-comp[2981]: [libseat/libseat.c:73] Seat opened with backend 'builtin'
+Jan 01 20:01:15 runnervmdxvd2 cosmic-comp[2989]: [seatd/seat.c:327] Could open device: client is not active
+Jan 01 20:01:15 runnervmdxvd2 cosmic-comp[2989]: [seatd/client.c:229] Could not open device: Operation not permitted
+Jan 01 20:01:15 runnervmdxvd2 cosmic-comp[2989]: [seatd/seat.c:327] Could open device: client is not active
+Jan 01 20:01:15 runnervmdxvd2 cosmic-comp[2989]: [seatd/client.c:229] Could not open device: Operation not permitted
+Jan 01 20:01:15 runnervmdxvd2 cosmic-comp[2989]: [seatd/seat.c:327] Could open device: client is not active
+Jan 01 20:01:15 runnervmdxvd2 cosmic-comp[2989]: [seatd/client.c:229] Could not open device: Operation not permitted
+Jan 01 20:01:15 runnervmdxvd2 cosmic-comp[2989]: [seatd/seat.c:327] Could open device: client is not active
+Jan 01 20:01:15 runnervmdxvd2 cosmic-comp[2989]: [seatd/client.c:229] Could not open device: Operation not permitted
+Jan 01 20:01:16 runnervmdxvd2 cosmic-comp[2981]: Erroneous EGL call didn't set EGLError
+Jan 01 20:01:16 runnervmdxvd2 cosmic-comp[2981]: Dmabuf import extension not available
+Jan 01 20:01:18 runnervmdxvd2 cosmic-greeter[2835]: Failed to create watcher for com.system76.CosmicTheme.Mode
+Jan 01 20:01:18 runnervmdxvd2 cosmic-greeter[2835]: Failed to create watcher for com.system76.CosmicTheme.Dark
+Jan 01 20:01:18 runnervmdxvd2 cosmic-greeter[2835]: Failed to create watcher for com.system76.CosmicTk
+Jan 01 20:01:20 runnervmdxvd2 cosmic-comp[2981]: Error occured in main(): Backend initialized without output
+Jan 01 20:01:21 runnervmdxvd2 cosmic-comp[2989]: [seatd/client.c:496] Client disconnected
+Jan 01 20:01:21 runnervmdxvd2 cosmic-comp[2989]: [common/terminal.c:162] Could not open target tty: Permission denied
+Jan 01 20:01:21 runnervmdxvd2 cosmic-comp[2989]: [seatd/seat.c:94] Could not open terminal to clean up VT 0: Permission denied
+Jan 01 20:01:21 runnervmdxvd2 cosmic-comp[2989]: [seatd/seat.c:290] Removed client 0 from seat0
+Jan 01 20:01:21 runnervmdxvd2 cosmic-comp[2989]: [libseat/backend/seatd.c:691] Stopped embedded seatd
+Jan 01 20:01:21 runnervmdxvd2 su[2959]: pam_unix(su:session): session closed for user cosmic-greeter
+Jan 01 20:01:22 runnervmdxvd2 systemd[1]: session-c4.scope: Deactivated successfully.
+Jan 01 20:01:22 runnervmdxvd2 systemd[1]: session-c4.scope: Consumed 4.659s CPU time over 9.251s wall clock time, 157.1M memory peak.
+Jan 01 20:01:22 runnervmdxvd2 systemd-logind[1328]: Session c4 logged out. Waiting for processes to exit.
+Jan 01 20:01:22 runnervmdxvd2 systemd-logind[1328]: Removed session c4.
+Jan 01 20:01:31 runnervmdxvd2 kernel: hrtimer: interrupt took 5741256 ns
+Jan 01 20:01:34 runnervmdxvd2 cosmic-greeter[2835]: Failed to create watcher for com.system76.CosmicTheme.Dark
+Jan 01 20:01:34 runnervmdxvd2 cosmic-greeter[2835]: Failed to create watcher for com.system76.CosmicTk
+Jan 01 20:01:34 runnervmdxvd2 cosmic-greeter[2835]: Failed to create watcher for com.system76.CosmicTheme.Mode
+Jan 01 20:01:36 runnervmdxvd2 systemd[1]: Starting zient-probe-late.service - Zient boot probe, late, temporary...
+Jan 01 20:01:36 runnervmdxvd2 systemd[1]: systemd-timedated.service: Deactivated successfully.
+Jan 01 20:01:55 runnervmdxvd2 systemd[1]: Finished zient-probe.service - Zient probe: the greeter, asked several ways.
+Jan 01 20:01:59 runnervmdxvd2 runuser[3405]: pam_unix(runuser:session): session opened for user cosmic-greeter(uid=984) by (uid=0)
+Jan 01 20:01:59 runnervmdxvd2 runuser[3405]: pam_unix(runuser:session): session closed for user cosmic-greeter
+Jan 01 20:02:06 runnervmdxvd2 cosmic-greeter[2835]: Failed to create watcher for com.system76.CosmicTheme.Mode
+Jan 01 20:02:06 runnervmdxvd2 cosmic-greeter[2835]: Failed to create watcher for com.system76.CosmicTheme.Dark
+Jan 01 20:02:06 runnervmdxvd2 cosmic-greeter[2835]: Failed to create watcher for com.system76.CosmicTk
+Jan 01 20:02:47 runnervmdxvd2 su[3896]: (to cosmic-greeter) root on none
+Jan 01 20:02:47 runnervmdxvd2 su[3896]: pam_unix(su:session): session opened for user cosmic-greeter(uid=984) by (uid=0)
+Jan 01 20:02:47 runnervmdxvd2 systemd-logind[1328]: New session 'c5' of user 'cosmic-greeter' with class 'background-light' and type 'unspecified'.
+Jan 01 20:02:47 runnervmdxvd2 systemd[1]: Started session-c5.scope - Session c5 of User cosmic-greeter.
+Jan 01 20:02:47 runnervmdxvd2 cosmic-greeter[3903]: Unable to parse your locale: ParserError(InvalidLanguage)
+Jan 01 20:02:47 runnervmdxvd2 cosmic-greeter[3903]: Current Locale: []
+Jan 01 20:02:47 runnervmdxvd2 cosmic-greeter[3903]: Selecting translations for domain "cosmic_greeter"
+Jan 01 20:02:48 runnervmdxvd2 cosmic-greeter-daemon[1315]: failed to list dynamic UIDs from systemd-homed: FDO(ServiceUnknown("The name is not activatable"))
+Jan 01 20:02:53 runnervmdxvd2 cosmic-greeter[3903]: failed to load user data from daemon: 1:6777725: Unexpected missing field named `login_screen` in `UserData`
+Jan 01 20:02:53 runnervmdxvd2 cosmic-greeter[3903]: failed to list dynamic UIDs from systemd-homed: FDO(ServiceUnknown("The name is not activatable"))
+Jan 01 20:02:53 runnervmdxvd2 cosmic-greeter[3903]: session COSMIC using command ["/usr/bin/env", "XDG_SESSION_TYPE=wayland", "XDG_CURRENT_DESKTOP=COSMIC", "XDG_SESSION_DESKTOP=COSMIC", "start-cosmic"] env ["XDG_SESSION_TYPE=wayland", "XDG_CURRENT_DESKTOP=COSMIC", "XDG_SESSION_DESKTOP=COSMIC"]
+Jan 01 20:02:53 runnervmdxvd2 cosmic-greeter[3903]: failed to read session directory "/usr/local/share/wayland-sessions": Os { code: 2, kind: NotFound, message: "No such file or directory" }
+Jan 01 20:02:53 runnervmdxvd2 cosmic-greeter[3903]: failed to read session directory "/usr/share/xsessions": Os { code: 2, kind: NotFound, message: "No such file or directory" }
+Jan 01 20:02:53 runnervmdxvd2 cosmic-greeter[3903]: failed to read session directory "/usr/local/share/xsessions": Os { code: 2, kind: NotFound, message: "No such file or directory" }
+Jan 01 20:02:54 runnervmdxvd2 cosmic-greeter[3903]: cosmic-osk exited: exit status: 0
+Jan 01 20:02:54 runnervmdxvd2 su[3896]: pam_unix(su:session): session closed for user cosmic-greeter
+Jan 01 20:02:54 runnervmdxvd2 systemd[1]: session-c5.scope: Deactivated successfully.
+Jan 01 20:02:54 runnervmdxvd2 systemd[1]: session-c5.scope: Consumed 3.253s CPU time over 6.902s wall clock time, 15.2M memory peak.
+Jan 01 20:02:54 runnervmdxvd2 systemd-logind[1328]: Session c5 logged out. Waiting for processes to exit.
+Jan 01 20:02:54 runnervmdxvd2 systemd-logind[1328]: Removed session c5.
+Jan 01 20:02:55 runnervmdxvd2 su[3971]: (to cosmic-greeter) root on none
+Jan 01 20:02:55 runnervmdxvd2 su[3971]: pam_unix(su:session): session opened for user cosmic-greeter(uid=984) by (uid=0)
+Jan 01 20:02:55 runnervmdxvd2 systemd-logind[1328]: New session 'c6' of user 'cosmic-greeter' with class 'background-light' and type 'unspecified'.
+Jan 01 20:02:56 runnervmdxvd2 systemd[1]: Started session-c6.scope - Session c6 of User cosmic-greeter.
+Jan 01 20:02:56 runnervmdxvd2 cosmic-greeter[3980]: Current Locale: []
+Jan 01 20:02:56 runnervmdxvd2 cosmic-greeter[3980]: Selecting translations for domain "cosmic_greeter"
+Jan 01 20:02:56 runnervmdxvd2 cosmic-greeter-daemon[1315]: failed to list dynamic UIDs from systemd-homed: FDO(ServiceUnknown("The name is not activatable"))
+Jan 01 20:03:02 runnervmdxvd2 cosmic-greeter[3980]: failed to load user data from daemon: 1:6777725: Unexpected missing field named `login_screen` in `UserData`
+Jan 01 20:03:03 runnervmdxvd2 cosmic-greeter[3980]: failed to list dynamic UIDs from systemd-homed: FDO(ServiceUnknown("The name is not activatable"))
+Jan 01 20:03:03 runnervmdxvd2 cosmic-greeter[3980]: failed to read session directory "/usr/local/share/wayland-sessions": Os { code: 2, kind: NotFound, message: "No such file or directory" }
+Jan 01 20:03:03 runnervmdxvd2 cosmic-greeter[3980]: session COSMIC using command ["/usr/bin/env", "XDG_SESSION_TYPE=wayland", "XDG_CURRENT_DESKTOP=COSMIC", "XDG_SESSION_DESKTOP=COSMIC", "start-cosmic"] env ["XDG_SESSION_TYPE=wayland", "XDG_CURRENT_DESKTOP=COSMIC", "XDG_SESSION_DESKTOP=COSMIC"]
+Jan 01 20:03:03 runnervmdxvd2 cosmic-greeter[3980]: failed to read session directory "/usr/local/share/xsessions": Os { code: 2, kind: NotFound, message: "No such file or directory" }
+Jan 01 20:03:03 runnervmdxvd2 cosmic-greeter[3980]: failed to read session directory "/usr/share/xsessions": Os { code: 2, kind: NotFound, message: "No such file or directory" }
+Jan 01 20:03:03 runnervmdxvd2 cosmic-greeter[3980]: failed to get system locale, falling back to en-US
+Jan 01 20:03:03 runnervmdxvd2 cosmic-greeter[3980]: cosmic-osk exited: exit status: 0
+Jan 01 20:03:04 runnervmdxvd2 su[3971]: pam_unix(su:session): session closed for user cosmic-greeter
+Jan 01 20:03:04 runnervmdxvd2 systemd[1]: session-c6.scope: Deactivated successfully.
+Jan 01 20:03:04 runnervmdxvd2 systemd[1]: session-c6.scope: Consumed 4.134s CPU time over 8.154s wall clock time, 15.2M memory peak.
+Jan 01 20:03:04 runnervmdxvd2 systemd-logind[1328]: Session c6 logged out. Waiting for processes to exit.
+Jan 01 20:03:04 runnervmdxvd2 systemd-logind[1328]: Removed session c6.
+Jan 01 20:03:04 runnervmdxvd2 systemd[1]: Stopping cosmic-greeter.service - COSMIC Greeter...
+Jan 01 20:03:05 runnervmdxvd2 greetd[2653]: pam_unix(cosmic-greeter:session): session closed for user cosmic-greeter
+Jan 01 20:03:05 runnervmdxvd2 systemd[1]: cosmic-greeter.service: Deactivated successfully.
+Jan 01 20:03:05 runnervmdxvd2 systemd[1]: Stopped cosmic-greeter.service - COSMIC Greeter.
+Jan 01 20:03:05 runnervmdxvd2 systemd[1]: cosmic-greeter.service: Consumed 1.109s CPU time over 2min 25.299s wall clock time, 19.4M memory peak.
+Jan 01 20:03:05 runnervmdxvd2 systemd[1]: Starting gpu-manager.service - Detect the available GPUs and deal with any system changes...
+Jan 01 20:03:05 runnervmdxvd2 systemd-logind[1328]: Session 3 logged out. Waiting for processes to exit.
+Jan 01 20:03:05 runnervmdxvd2 systemd[1]: session-3.scope: Deactivated successfully.
+Jan 01 20:03:05 runnervmdxvd2 systemd[1]: session-3.scope: Consumed 2min 7.240s CPU time over 2min 25.404s wall clock time, 711.2M memory peak.
+Jan 01 20:03:05 runnervmdxvd2 systemd-logind[1328]: Removed session 3.
+Jan 01 20:03:07 runnervmdxvd2 systemd[1]: gpu-manager.service: Deactivated successfully.
+Jan 01 20:03:07 runnervmdxvd2 systemd[1]: Finished gpu-manager.service - Detect the available GPUs and deal with any system changes.
+Jan 01 20:03:07 runnervmdxvd2 systemd[1]: gpu-manager.service: Consumed 1.433s CPU time over 2.357s wall clock time, 44.9M memory peak.
+Jan 01 20:03:07 runnervmdxvd2 systemd[1]: Started cosmic-greeter.service - COSMIC Greeter.
+Jan 01 20:03:07 runnervmdxvd2 greetd[4114]: pam_unix(cosmic-greeter:session): session opened for user cosmic-greeter(uid=984) by cosmic-greeter(uid=0)
+Jan 01 20:03:08 runnervmdxvd2 systemd-logind[1328]: New session '4' of user 'cosmic-greeter' with class 'greeter' and type 'tty'.
+Jan 01 20:03:08 runnervmdxvd2 systemd[1]: Started session-4.scope - Session 4 of User cosmic-greeter.
+Jan 01 20:03:08 runnervmdxvd2 greetd[4114]: gkr-pam: couldn't unlock the login keyring.
+Jan 01 20:03:08 runnervmdxvd2 wireplumber[1733]: spa.bluez5: BlueZ system service is not available
+Jan 01 20:03:11 runnervmdxvd2 im-config[4219]: @ IM_CONFIG_ENTRY='profile' XDG_SESSION_TYPE ='tty' UID=984 PID=4118 PPID=4114
+Jan 01 20:03:12 runnervmdxvd2 im-config[4220]:   GTK_IM_MODULE='' QT_IM_MODULE='' CLUTTER_IM_MODULE='' SDL_IM_MODULE='' XMODIFIERS=''
+Jan 01 20:03:12 runnervmdxvd2 im-config[4226]:   Set IM_CONFIG_CURRENT_DESKTOP <- 'UNDEFINED'
+Jan 01 20:03:12 runnervmdxvd2 cosmic-comp[4238]: Unable to parse your locale: ParserError(InvalidLanguage)
+Jan 01 20:03:12 runnervmdxvd2 cosmic-comp[4238]: Current Locale: []
+Jan 01 20:03:12 runnervmdxvd2 cosmic-comp[4238]: Selecting translations for domain "cosmic_comp"
+Jan 01 20:03:13 runnervmdxvd2 cosmic-comp[4238]: [libseat/backend/seatd.c:64] Could not connect to socket /run/seatd.sock: No such file or directory
+Jan 01 20:03:13 runnervmdxvd2 cosmic-comp[4238]: [libseat/libseat.c:76] Backend 'seatd' failed to open seat, skipping
+Jan 01 20:03:13 runnervmdxvd2 cosmic-comp[4238]: [libseat/libseat.c:73] Seat opened with backend 'logind'
+Jan 01 20:03:13 runnervmdxvd2 cosmic-comp[4238]: Unable to become drm master, assuming unprivileged mode
+Jan 01 20:03:14 runnervmdxvd2 cosmic-comp[4238]: Erroneous EGL call didn't set EGLError
+Jan 01 20:03:17 runnervmdxvd2 cosmic-comp[4238]: Erroneous EGL call didn't set EGLError
+Jan 01 20:03:17 runnervmdxvd2 cosmic-comp[4238]: Dmabuf import extension not available
+Jan 01 20:03:19 runnervmdxvd2 cosmic-comp[4238]: Preferred format AB30 not available: NoSupportedPlaneFormat
+Jan 01 20:03:19 runnervmdxvd2 cosmic-comp[4238]: Preferred format AR30 not available: NoSupportedPlaneFormat
+Jan 01 20:03:19 runnervmdxvd2 cosmic-comp[4238]: Preferred format AB24 not available: NoSupportedPlaneFormat
+Jan 01 20:03:22 runnervmdxvd2 systemd[1658]: launchpadlib-cache-clean.service - Clean up old files in the Launchpadlib cache skipped, unmet condition check ConditionPathExists=/var/lib/cosmic-greeter/.launchpadlib/api.launchpad.net/cache
+Jan 01 20:03:23 runnervmdxvd2 cosmic-greeter[4349]: Unable to parse your locale: ParserError(InvalidLanguage)
+Jan 01 20:03:23 runnervmdxvd2 cosmic-greeter[4349]: Current Locale: []
+Jan 01 20:03:23 runnervmdxvd2 cosmic-greeter[4349]: Selecting translations for domain "cosmic_greeter"
+Jan 01 20:03:23 runnervmdxvd2 cosmic-greeter-daemon[1315]: failed to list dynamic UIDs from systemd-homed: FDO(ServiceUnknown("The name is not activatable"))
+Jan 01 20:03:26 runnervmdxvd2 cosmic-greeter[4349]: failed to load user data from daemon: 1:6777725: Unexpected missing field named `login_screen` in `UserData`
+Jan 01 20:03:26 runnervmdxvd2 cosmic-greeter[4349]: failed to list dynamic UIDs from systemd-homed: FDO(ServiceUnknown("The name is not activatable"))
+Jan 01 20:03:26 runnervmdxvd2 cosmic-greeter[4349]: failed to read session directory "/var/lib/cosmic-greeter/.local/share/flatpak/exports/share/wayland-sessions": Os { code: 2, kind: NotFound, message: "No such file or directory" }
+Jan 01 20:03:26 runnervmdxvd2 cosmic-greeter[4349]: failed to read session directory "/var/lib/flatpak/exports/share/wayland-sessions": Os { code: 2, kind: NotFound, message: "No such file or directory" }
+Jan 01 20:03:26 runnervmdxvd2 cosmic-greeter[4349]: failed to read session directory "/usr/local/share/wayland-sessions": Os { code: 2, kind: NotFound, message: "No such file or directory" }
+Jan 01 20:03:26 runnervmdxvd2 cosmic-greeter[4349]: session COSMIC using command ["/usr/bin/env", "XDG_SESSION_TYPE=wayland", "XDG_CURRENT_DESKTOP=COSMIC", "XDG_SESSION_DESKTOP=COSMIC", "start-cosmic"] env ["XDG_SESSION_TYPE=wayland", "XDG_CURRENT_DESKTOP=COSMIC", "XDG_SESSION_DESKTOP=COSMIC"]
+Jan 01 20:03:26 runnervmdxvd2 cosmic-greeter[4349]: failed to read session directory "/var/lib/cosmic-greeter/.local/share/flatpak/exports/share/xsessions": Os { code: 2, kind: NotFound, message: "No such file or directory" }
+Jan 01 20:03:26 runnervmdxvd2 cosmic-greeter[4349]: failed to read session directory "/var/lib/flatpak/exports/share/xsessions": Os { code: 2, kind: NotFound, message: "No such file or directory" }
+Jan 01 20:03:26 runnervmdxvd2 cosmic-greeter[4349]: failed to read session directory "/usr/local/share/xsessions": Os { code: 2, kind: NotFound, message: "No such file or directory" }
+Jan 01 20:03:26 runnervmdxvd2 cosmic-greeter[4349]: failed to read session directory "/usr/share/xsessions": Os { code: 2, kind: NotFound, message: "No such file or directory" }
+Jan 01 20:03:27 runnervmdxvd2 cosmic-greeter[4349]: No valid locale found in environment, using fallback
+Jan 01 20:03:27 runnervmdxvd2 cosmic-greeter[4349]: System theme: None
+Jan 01 20:03:27 runnervmdxvd2 cosmic-greeter[4349]: Failed to create watcher for com.system76.CosmicTheme.Mode
+Jan 01 20:03:27 runnervmdxvd2 cosmic-greeter[4349]: Failed to create watcher for com.system76.CosmicTk
+Jan 01 20:03:27 runnervmdxvd2 cosmic-greeter[4349]: Failed to create watcher for com.system76.CosmicTheme.Dark
+Jan 01 20:03:27 runnervmdxvd2 cosmic-greeter[4349]: SCTK setup complete.
+Jan 01 20:03:27 runnervmdxvd2 systemd[1]: Starting systemd-timedated.service - Time & Date Service...
+Jan 01 20:03:27 runnervmdxvd2 cosmic-comp[4238]: unable to remove watch descriptor from inotify: Os { code: 22, kind: InvalidInput, message: "Invalid argument" }
+Jan 01 20:03:27 runnervmdxvd2 cosmic-comp[4238]: unable to remove watch descriptor from inotify: Os { code: 22, kind: InvalidInput, message: "Invalid argument" }
+Jan 01 20:03:27 runnervmdxvd2 cosmic-comp[4238]: unable to remove watch descriptor from inotify: Os { code: 22, kind: InvalidInput, message: "Invalid argument" }
+Jan 01 20:03:27 runnervmdxvd2 cosmic-greeter[4349]: output wl_output@39: created
+Jan 01 20:03:27 runnervmdxvd2 cosmic-greeter[4349]: updating wallpaper for "Virtual-1"
+Jan 01 20:03:27 runnervmdxvd2 cosmic-comp[4238]: unable to remove watch descriptor from inotify: Os { code: 22, kind: InvalidInput, message: "Invalid argument" }
+Jan 01 20:03:27 runnervmdxvd2 cosmic-comp[4238]: unable to remove watch descriptor from inotify: Os { code: 22, kind: InvalidInput, message: "Invalid argument" }
+Jan 01 20:03:28 runnervmdxvd2 cosmic-comp[4238]: unable to remove watch descriptor from inotify: Os { code: 22, kind: InvalidInput, message: "Invalid argument" }
+Jan 01 20:03:28 runnervmdxvd2 cosmic-greeter[4349]: Failed to apply user display config
+Jan 01 20:03:28 runnervmdxvd2 cosmic-greeter[4349]: Failed to create watcher for com.system76.CosmicTk
+Jan 01 20:03:28 runnervmdxvd2 cosmic-greeter[4349]: Failed to create watcher for com.system76.CosmicTheme.Mode
+Jan 01 20:03:28 runnervmdxvd2 cosmic-greeter[4349]: Failed to create watcher for com.system76.CosmicTheme.Dark
+Jan 01 20:03:28 runnervmdxvd2 cosmic-greeter[4349]: Failed to apply user display config
+Jan 01 20:03:28 runnervmdxvd2 cosmic-greeter[4349]: Failed to find surface for blur action
+Jan 01 20:03:28 runnervmdxvd2 systemd[1]: Started systemd-timedated.service - Time & Date Service.
+Jan 01 20:03:29 runnervmdxvd2 cosmic-greeter[4349]: no rectangle for surface Id(3)
+Jan 01 20:03:30 runnervmdxvd2 cosmic-greeter[4349]: Failed to create watcher for com.system76.CosmicTheme.Mode
+Jan 01 20:03:30 runnervmdxvd2 cosmic-greeter[4349]: Failed to create watcher for com.system76.CosmicTk
+Jan 01 20:03:30 runnervmdxvd2 cosmic-greeter[4349]: Failed to create watcher for com.system76.CosmicTheme.Dark
+Jan 01 20:03:30 runnervmdxvd2 cosmic-greeter[4349]: focus surface found id Id(Custom(1, "input-Virtual-1"))
+Jan 01 20:03:34 runnervmdxvd2 cosmic-greeter[4349]: Failed to create watcher for com.system76.CosmicTheme.Mode
+Jan 01 20:03:34 runnervmdxvd2 cosmic-greeter[4349]: Failed to create watcher for com.system76.CosmicTk
+Jan 01 20:03:34 runnervmdxvd2 cosmic-greeter[4349]: Failed to create watcher for com.system76.CosmicTheme.Dark
+Jan 01 20:03:35 runnervmdxvd2 su[4493]: (to cosmic-greeter) root on none
+Jan 01 20:03:35 runnervmdxvd2 su[4493]: pam_unix(su:session): session opened for user cosmic-greeter(uid=984) by (uid=0)
+Jan 01 20:03:36 runnervmdxvd2 systemd-logind[1328]: New session 'c7' of user 'cosmic-greeter' with class 'background-light' and type 'unspecified'.
+Jan 01 20:03:36 runnervmdxvd2 systemd[1]: Started session-c7.scope - Session c7 of User cosmic-greeter.
+Jan 01 20:03:37 runnervmdxvd2 cosmic-comp[4525]: Unable to parse your locale: ParserError(InvalidLanguage)
+Jan 01 20:03:37 runnervmdxvd2 cosmic-comp[4525]: Current Locale: []
+Jan 01 20:03:37 runnervmdxvd2 cosmic-comp[4525]: Selecting translations for domain "cosmic_comp"
+Jan 01 20:03:38 runnervmdxvd2 cosmic-comp[4525]: [libseat/backend/seatd.c:64] Could not connect to socket /run/seatd.sock: No such file or directory
+Jan 01 20:03:38 runnervmdxvd2 cosmic-comp[4525]: [libseat/libseat.c:76] Backend 'seatd' failed to open seat, skipping
+Jan 01 20:03:38 runnervmdxvd2 cosmic-comp[4525]: [libseat/libseat.c:76] Backend 'logind' failed to open seat, skipping
+Jan 01 20:03:38 runnervmdxvd2 cosmic-comp[4536]: [seatd/seat.c:48] Created VT-bound seat seat0
+Jan 01 20:03:38 runnervmdxvd2 cosmic-comp[4536]: [seatd/server.c:145] New client connected (pid: 4525, uid: 984, gid: 984)
+Jan 01 20:03:38 runnervmdxvd2 cosmic-comp[4536]: [libseat/backend/seatd.c:679] Started embedded seatd
+Jan 01 20:03:38 runnervmdxvd2 cosmic-comp[4536]: [common/terminal.c:162] Could not open target tty: Permission denied
+Jan 01 20:03:38 runnervmdxvd2 cosmic-comp[4536]: [seatd/seat.c:70] Could not open tty0 to update VT: Permission denied
+Jan 01 20:03:38 runnervmdxvd2 cosmic-comp[4536]: [seatd/seat.c:239] Added client 0 to seat0
+Jan 01 20:03:38 runnervmdxvd2 cosmic-comp[4536]: [common/terminal.c:162] Could not open target tty: Permission denied
+Jan 01 20:03:38 runnervmdxvd2 cosmic-comp[4536]: [seatd/seat.c:80] Could not open terminal for VT 0: Permission denied
+Jan 01 20:03:38 runnervmdxvd2 cosmic-comp[4536]: [seatd/seat.c:544] Could not open VT for client
+Jan 01 20:03:38 runnervmdxvd2 cosmic-comp[4536]: [common/terminal.c:162] Could not open target tty: Permission denied
+Jan 01 20:03:38 runnervmdxvd2 cosmic-comp[4536]: [seatd/seat.c:94] Could not open terminal to clean up VT 0: Permission denied
+Jan 01 20:03:38 runnervmdxvd2 cosmic-comp[4525]: [libseat/libseat.c:73] Seat opened with backend 'builtin'
+Jan 01 20:03:38 runnervmdxvd2 cosmic-comp[4536]: [seatd/seat.c:327] Could open device: client is not active
+Jan 01 20:03:38 runnervmdxvd2 cosmic-comp[4536]: [seatd/client.c:229] Could not open device: Operation not permitted
+Jan 01 20:03:38 runnervmdxvd2 cosmic-comp[4536]: [seatd/seat.c:327] Could open device: client is not active
+Jan 01 20:03:38 runnervmdxvd2 cosmic-comp[4536]: [seatd/client.c:229] Could not open device: Operation not permitted
+Jan 01 20:03:38 runnervmdxvd2 cosmic-comp[4536]: [seatd/seat.c:327] Could open device: client is not active
+Jan 01 20:03:38 runnervmdxvd2 cosmic-comp[4536]: [seatd/client.c:229] Could not open device: Operation not permitted
+Jan 01 20:03:38 runnervmdxvd2 cosmic-comp[4536]: [seatd/seat.c:327] Could open device: client is not active
+Jan 01 20:03:38 runnervmdxvd2 cosmic-comp[4536]: [seatd/client.c:229] Could not open device: Operation not permitted
+Jan 01 20:03:39 runnervmdxvd2 cosmic-comp[4525]: Erroneous EGL call didn't set EGLError
+Jan 01 20:03:39 runnervmdxvd2 cosmic-comp[4525]: Dmabuf import extension not available
+Jan 01 20:03:42 runnervmdxvd2 cosmic-comp[4525]: Error occured in main(): Backend initialized without output
+Jan 01 20:03:42 runnervmdxvd2 cosmic-greeter[4349]: Failed to create watcher for com.system76.CosmicTheme.Mode
+Jan 01 20:03:42 runnervmdxvd2 cosmic-greeter[4349]: Failed to create watcher for com.system76.CosmicTk
+Jan 01 20:03:42 runnervmdxvd2 cosmic-greeter[4349]: Failed to create watcher for com.system76.CosmicTheme.Dark
+Jan 01 20:03:42 runnervmdxvd2 cosmic-comp[4536]: [seatd/client.c:496] Client disconnected
+Jan 01 20:03:42 runnervmdxvd2 cosmic-comp[4536]: [common/terminal.c:162] Could not open target tty: Permission denied
+Jan 01 20:03:42 runnervmdxvd2 cosmic-comp[4536]: [seatd/seat.c:94] Could not open terminal to clean up VT 0: Permission denied
+Jan 01 20:03:42 runnervmdxvd2 cosmic-comp[4536]: [seatd/seat.c:290] Removed client 0 from seat0
+Jan 01 20:03:42 runnervmdxvd2 cosmic-comp[4536]: [libseat/backend/seatd.c:691] Stopped embedded seatd
+Jan 01 20:03:43 runnervmdxvd2 su[4493]: pam_unix(su:session): session closed for user cosmic-greeter
+Jan 01 20:03:43 runnervmdxvd2 systemd[1]: session-c7.scope: Deactivated successfully.
+Jan 01 20:03:43 runnervmdxvd2 systemd[1]: session-c7.scope: Consumed 4.115s CPU time over 7.199s wall clock time, 156.9M memory peak.
+Jan 01 20:03:43 runnervmdxvd2 systemd-logind[1328]: Session c7 logged out. Waiting for processes to exit.
+Jan 01 20:03:43 runnervmdxvd2 systemd-logind[1328]: Removed session c7.
+Jan 01 20:03:44 runnervmdxvd2 PackageKit[2004]: daemon quit
+Jan 01 20:03:44 runnervmdxvd2 systemd[1]: packagekit.service: Deactivated successfully.
+Jan 01 20:03:45 runnervmdxvd2 systemd[1]: packagekit.service: Consumed 1.161s CPU time over 5min 7.713s wall clock time, 4.9M memory peak.
+Jan 01 20:03:58 runnervmdxvd2 cosmic-greeter[4349]: Failed to create watcher for com.system76.CosmicTheme.Dark
+Jan 01 20:03:58 runnervmdxvd2 cosmic-greeter[4349]: Failed to create watcher for com.system76.CosmicTheme.Mode
+Jan 01 20:03:58 runnervmdxvd2 cosmic-greeter[4349]: Failed to create watcher for com.system76.CosmicTk
+Jan 01 20:03:59 runnervmdxvd2 systemd[1]: systemd-timedated.service: Deactivated successfully.
+Jan 01 20:04:14 runnervmdxvd2 systemd[1]: zient-probe-late.service: Deactivated successfully.
+Jan 01 20:04:14 runnervmdxvd2 systemd[1]: Finished zient-probe-late.service - Zient boot probe, late, temporary.
+Jan 01 20:04:14 runnervmdxvd2 systemd[1]: Startup finished in 3.576s (kernel) + 12.990s (initrd) + 7min 25.414s (userspace) = 7min 41.982s.
+Jan 01 20:04:14 runnervmdxvd2 systemd[1]: zient-probe-late.service: Consumed 18.868s CPU time over 2min 38.756s wall clock time, 17.8M memory peak.
+Jan 01 20:04:30 runnervmdxvd2 cosmic-greeter[4349]: Failed to create watcher for com.system76.CosmicTheme.Mode
+Jan 01 20:04:30 runnervmdxvd2 cosmic-greeter[4349]: Failed to create watcher for com.system76.CosmicTk
+Jan 01 20:04:30 runnervmdxvd2 cosmic-greeter[4349]: Failed to create watcher for com.system76.CosmicTheme.Dark
+Jan 01 20:05:34 runnervmdxvd2 cosmic-greeter[4349]: Failed to create watcher for com.system76.CosmicTheme.Mode
+Jan 01 20:05:34 runnervmdxvd2 cosmic-greeter[4349]: Failed to create watcher for com.system76.CosmicTheme.Dark
+Jan 01 20:05:34 runnervmdxvd2 cosmic-greeter[4349]: Failed to create watcher for com.system76.CosmicTk
+Jan 01 20:06:08 runnervmdxvd2 runuser[6102]: pam_unix(runuser:session): session opened for user cosmic-greeter(uid=984) by (uid=0)
+Jan 01 20:06:08 runnervmdxvd2 runuser[6102]: pam_unix(runuser:session): session closed for user cosmic-greeter
+Jan 01 20:06:28 runnervmdxvd2 systemd[1]: Starting motd-news.service - Message of the Day...
+Jan 01 20:06:29 runnervmdxvd2 systemd[1]: motd-news.service: Deactivated successfully.
+Jan 01 20:06:29 runnervmdxvd2 systemd[1]: Finished motd-news.service - Message of the Day.
+Jan 01 20:07:42 runnervmdxvd2 cosmic-greeter[4349]: Failed to create watcher for com.system76.CosmicTheme.Dark
+Jan 01 20:07:42 runnervmdxvd2 cosmic-greeter[4349]: Failed to create watcher for com.system76.CosmicTk
+Jan 01 20:07:42 runnervmdxvd2 cosmic-greeter[4349]: Failed to create watcher for com.system76.CosmicTheme.Mode
+Jan 01 20:08:24 runnervmdxvd2 runuser[7084]: pam_unix(runuser:session): session opened for user cosmic-greeter(uid=984) by (uid=0)
+Jan 01 20:08:24 runnervmdxvd2 runuser[7084]: pam_unix(runuser:session): session closed for user cosmic-greeter
+Jan 01 20:10:38 runnervmdxvd2 runuser[8055]: pam_unix(runuser:session): session opened for user cosmic-greeter(uid=984) by (uid=0)
+Jan 01 20:10:38 runnervmdxvd2 runuser[8055]: pam_unix(runuser:session): session closed for user cosmic-greeter
+Jan 01 20:11:33 runnervmdxvd2 systemd[1]: Starting systemd-tmpfiles-clean.service - Cleanup of Temporary Directories...
+Jan 01 20:11:34 runnervmdxvd2 systemd[1]: systemd-tmpfiles-clean.service: Deactivated successfully.
+Jan 01 20:11:34 runnervmdxvd2 systemd[1]: Finished systemd-tmpfiles-clean.service - Cleanup of Temporary Directories.
+Jan 01 20:11:58 runnervmdxvd2 cosmic-greeter[4349]: Failed to create watcher for com.system76.CosmicTheme.Mode
+Jan 01 20:11:58 runnervmdxvd2 cosmic-greeter[4349]: Failed to create watcher for com.system76.CosmicTheme.Dark
+Jan 01 20:11:58 runnervmdxvd2 cosmic-greeter[4349]: Failed to create watcher for com.system76.CosmicTk
+Jan 01 20:12:54 runnervmdxvd2 runuser[9027]: pam_unix(runuser:session): session opened for user cosmic-greeter(uid=984) by (uid=0)
+Jan 01 20:12:54 runnervmdxvd2 runuser[9027]: pam_unix(runuser:session): session closed for user cosmic-greeter
+Jan 01 20:17:01 runnervmdxvd2 CRON[10387]: pam_unix(cron:session): session opened for user root(uid=0) by root(uid=0)
+Jan 01 20:17:01 runnervmdxvd2 CRON[10389]: (root) CMD (cd / && run-parts --report /etc/cron.hourly)
+Jan 01 20:17:01 runnervmdxvd2 CRON[10387]: pam_unix(cron:session): session closed for user root
+Jan 01 20:20:30 runnervmdxvd2 cosmic-greeter[4349]: Failed to create watcher for com.system76.CosmicTk
+Jan 01 20:20:30 runnervmdxvd2 cosmic-greeter[4349]: Failed to create watcher for com.system76.CosmicTheme.Dark
+Jan 01 20:20:30 runnervmdxvd2 cosmic-greeter[4349]: Failed to create watcher for com.system76.CosmicTheme.Mode
+Jan 01 20:24:46 runnervmdxvd2 cosmic-comp[12971]: Unable to parse your locale: ParserError(InvalidLanguage)
+Jan 01 20:24:46 runnervmdxvd2 cosmic-comp[12971]: Current Locale: []
+Jan 01 20:24:46 runnervmdxvd2 cosmic-comp[12971]: Selecting translations for domain "cosmic_comp"
+Jan 01 20:24:47 runnervmdxvd2 cosmic-comp[12971]: [libseat/backend/seatd.c:64] Could not connect to socket /run/seatd.sock: No such file or directory
+Jan 01 20:24:47 runnervmdxvd2 cosmic-comp[12971]: [libseat/libseat.c:76] Backend 'seatd' failed to open seat, skipping
+Jan 01 20:24:47 runnervmdxvd2 cosmic-comp[12971]: [libseat/backend/logind.c:622] Could not get primary session for user: No data available
+Jan 01 20:24:47 runnervmdxvd2 cosmic-comp[12971]: [libseat/libseat.c:76] Backend 'logind' failed to open seat, skipping
+Jan 01 20:24:47 runnervmdxvd2 cosmic-comp[12976]: [seatd/seat.c:48] Created VT-bound seat seat0
+Jan 01 20:24:47 runnervmdxvd2 cosmic-comp[12976]: [seatd/server.c:145] New client connected (pid: 12971, uid: 0, gid: 0)
+Jan 01 20:24:47 runnervmdxvd2 cosmic-comp[12976]: [libseat/backend/seatd.c:679] Started embedded seatd
+Jan 01 20:24:47 runnervmdxvd2 cosmic-comp[12976]: [seatd/seat.c:239] Added client 1 to seat0
+Jan 01 20:24:47 runnervmdxvd2 cosmic-comp[12976]: [seatd/seat.c:563] Opened client 1 on seat0
+Jan 01 20:24:47 runnervmdxvd2 cosmic-comp[12971]: [libseat/libseat.c:73] Seat opened with backend 'builtin'
+Jan 01 20:24:47 runnervmdxvd2 cosmic-comp[12971]: [libseat/backend/seatd.c:216] Enabling seat
+Jan 01 20:24:47 runnervmdxvd2 cosmic-comp[12976]: [seatd/seat.c:387] Could not make device fd drm master: Device or resource busy
+Jan 01 20:24:47 runnervmdxvd2 cosmic-comp[12971]: Unable to become drm master, assuming unprivileged mode
+Jan 01 20:24:48 runnervmdxvd2 cosmic-comp[12971]: Erroneous EGL call didn't set EGLError
+Jan 01 20:24:51 runnervmdxvd2 cosmic-comp[12971]: Erroneous EGL call didn't set EGLError
+Jan 01 20:24:51 runnervmdxvd2 cosmic-comp[12971]: Dmabuf import extension not available
+Jan 01 20:24:52 runnervmdxvd2 cosmic-comp[12971]: Preferred format AB30 not available: NoSupportedPlaneFormat
+Jan 01 20:24:52 runnervmdxvd2 cosmic-comp[12971]: Preferred format AR30 not available: NoSupportedPlaneFormat
+Jan 01 20:24:52 runnervmdxvd2 cosmic-comp[12971]: Preferred format AB24 not available: NoSupportedPlaneFormat
+Jan 01 20:24:53 runnervmdxvd2 cosmic-comp[12971]: Mode-setting failed with buffer format DrmFormat { code: DrmFourcc(AR24), modifier: Invalid }: DRM access error: Error testing state on device `Some("/dev/dri/card0")` (Permission denied (os error 13))
+Jan 01 20:24:53 runnervmdxvd2 cosmic-comp[12971]: Preferred format AR24 not available: DrmError(Access(AccessError { errmsg: "Error testing state", dev: Some("/dev/dri/card0"), source: Os { code: 13, kind: PermissionDenied, message: "Permission denied" } }))
+Jan 01 20:24:53 runnervmdxvd2 cosmic-comp[12971]: Unable to clear state: DRM access error: Failed to commit on clear_state on device `Some("/dev/dri/card0")` (Permission denied (os error 13))
+Jan 01 20:24:53 runnervmdxvd2 cosmic-comp[12971]: failed to initialize crtc, trying to lower bandwidth
+Jan 01 20:24:53 runnervmdxvd2 cosmic-comp[12971]: Preferred format AB30 not available: NoSupportedPlaneFormat
+Jan 01 20:24:53 runnervmdxvd2 cosmic-comp[12971]: Preferred format AR30 not available: NoSupportedPlaneFormat
+Jan 01 20:24:53 runnervmdxvd2 cosmic-comp[12971]: Preferred format AB24 not available: NoSupportedPlaneFormat
+Jan 01 20:24:53 runnervmdxvd2 cosmic-comp[12971]: Mode-setting failed with buffer format DrmFormat { code: DrmFourcc(AR24), modifier: Invalid }: DRM access error: Error testing state on device `Some("/dev/dri/card0")` (Permission denied (os error 13))
+Jan 01 20:24:53 runnervmdxvd2 cosmic-comp[12971]: Preferred format AR24 not available: DrmError(Access(AccessError { errmsg: "Error testing state", dev: Some("/dev/dri/card0"), source: Os { code: 13, kind: PermissionDenied, message: "Permission denied" } }))
+Jan 01 20:24:53 runnervmdxvd2 cosmic-comp[12971]: Unable to clear state: DRM access error: Failed to commit on clear_state on device `Some("/dev/dri/card0")` (Permission denied (os error 13))
+Jan 01 20:24:53 runnervmdxvd2 cosmic-comp[12971]: failed to initialize crtc, trying implicit modifiers
+Jan 01 20:24:53 runnervmdxvd2 cosmic-comp[12971]: Preferred format AB30 not available: NoSupportedPlaneFormat
+Jan 01 20:24:53 runnervmdxvd2 cosmic-comp[12971]: Preferred format AR30 not available: NoSupportedPlaneFormat
+Jan 01 20:24:53 runnervmdxvd2 cosmic-comp[12971]: Preferred format AB24 not available: NoSupportedPlaneFormat
+Jan 01 20:24:53 runnervmdxvd2 cosmic-comp[12971]: Mode-setting failed with buffer format DrmFormat { code: DrmFourcc(AR24), modifier: Invalid }: DRM access error: Error testing state on device `Some("/dev/dri/card0")` (Permission denied (os error 13))
+Jan 01 20:24:53 runnervmdxvd2 cosmic-comp[12971]: Preferred format AR24 not available: DrmError(Access(AccessError { errmsg: "Error testing state", dev: Some("/dev/dri/card0"), source: Os { code: 13, kind: PermissionDenied, message: "Permission denied" } }))
+Jan 01 20:24:53 runnervmdxvd2 cosmic-comp[12971]: Unable to clear state: DRM access error: Failed to commit on clear_state on device `Some("/dev/dri/card0")` (Permission denied (os error 13))
+Jan 01 20:24:53 runnervmdxvd2 cosmic-comp[12971]: Failed to set new config.
+Jan 01 20:24:53 runnervmdxvd2 cosmic-comp[12971]: Preferred format AB30 not available: NoSupportedPlaneFormat
+Jan 01 20:24:53 runnervmdxvd2 cosmic-comp[12971]: Preferred format AR30 not available: NoSupportedPlaneFormat
+Jan 01 20:24:53 runnervmdxvd2 cosmic-comp[12971]: Preferred format AB24 not available: NoSupportedPlaneFormat
+Jan 01 20:24:53 runnervmdxvd2 cosmic-comp[12971]: Mode-setting failed with buffer format DrmFormat { code: DrmFourcc(AR24), modifier: Invalid }: DRM access error: Error testing state on device `Some("/dev/dri/card0")` (Permission denied (os error 13))
+Jan 01 20:24:53 runnervmdxvd2 cosmic-comp[12971]: Preferred format AR24 not available: DrmError(Access(AccessError { errmsg: "Error testing state", dev: Some("/dev/dri/card0"), source: Os { code: 13, kind: PermissionDenied, message: "Permission denied" } }))
+Jan 01 20:24:53 runnervmdxvd2 cosmic-comp[12971]: Unable to clear state: DRM access error: Failed to commit on clear_state on device `Some("/dev/dri/card0")` (Permission denied (os error 13))
+Jan 01 20:24:53 runnervmdxvd2 cosmic-comp[12971]: failed to initialize crtc, trying to lower bandwidth
+Jan 01 20:24:53 runnervmdxvd2 cosmic-comp[12971]: Preferred format AB30 not available: NoSupportedPlaneFormat
+Jan 01 20:24:53 runnervmdxvd2 cosmic-comp[12971]: Preferred format AR30 not available: NoSupportedPlaneFormat
+Jan 01 20:24:53 runnervmdxvd2 cosmic-comp[12971]: Preferred format AB24 not available: NoSupportedPlaneFormat
+Jan 01 20:24:53 runnervmdxvd2 cosmic-comp[12971]: Mode-setting failed with buffer format DrmFormat { code: DrmFourcc(AR24), modifier: Invalid }: DRM access error: Error testing state on device `Some("/dev/dri/card0")` (Permission denied (os error 13))
+Jan 01 20:24:53 runnervmdxvd2 cosmic-comp[12971]: Preferred format AR24 not available: DrmError(Access(AccessError { errmsg: "Error testing state", dev: Some("/dev/dri/card0"), source: Os { code: 13, kind: PermissionDenied, message: "Permission denied" } }))
+Jan 01 20:24:53 runnervmdxvd2 cosmic-comp[12971]: Unable to clear state: DRM access error: Failed to commit on clear_state on device `Some("/dev/dri/card0")` (Permission denied (os error 13))
+Jan 01 20:24:53 runnervmdxvd2 cosmic-comp[12971]: failed to initialize crtc, trying implicit modifiers
+Jan 01 20:24:53 runnervmdxvd2 cosmic-comp[12971]: Preferred format AB30 not available: NoSupportedPlaneFormat
+Jan 01 20:24:53 runnervmdxvd2 cosmic-comp[12971]: Preferred format AR30 not available: NoSupportedPlaneFormat
+Jan 01 20:24:53 runnervmdxvd2 cosmic-comp[12971]: Preferred format AB24 not available: NoSupportedPlaneFormat
+Jan 01 20:24:53 runnervmdxvd2 cosmic-comp[12971]: Mode-setting failed with buffer format DrmFormat { code: DrmFourcc(AR24), modifier: Invalid }: DRM access error: Error testing state on device `Some("/dev/dri/card0")` (Permission denied (os error 13))
+Jan 01 20:24:53 runnervmdxvd2 cosmic-comp[12971]: Preferred format AR24 not available: DrmError(Access(AccessError { errmsg: "Error testing state", dev: Some("/dev/dri/card0"), source: Os { code: 13, kind: PermissionDenied, message: "Permission denied" } }))
+Jan 01 20:24:53 runnervmdxvd2 cosmic-comp[12971]: Unable to clear state: DRM access error: Failed to commit on clear_state on device `Some("/dev/dri/card0")` (Permission denied (os error 13))
+Jan 01 20:24:53 runnervmdxvd2 cosmic-comp[12971]: Preferred format AB30 not available: NoSupportedPlaneFormat
+Jan 01 20:24:53 runnervmdxvd2 cosmic-comp[12971]: Preferred format AR30 not available: NoSupportedPlaneFormat
+Jan 01 20:24:53 runnervmdxvd2 cosmic-comp[12971]: Preferred format AB24 not available: NoSupportedPlaneFormat
+Jan 01 20:24:53 runnervmdxvd2 cosmic-comp[12971]: Mode-setting failed with buffer format DrmFormat { code: DrmFourcc(AR24), modifier: Invalid }: DRM access error: Error testing state on device `Some("/dev/dri/card0")` (Permission denied (os error 13))
+Jan 01 20:24:53 runnervmdxvd2 cosmic-comp[12971]: Preferred format AR24 not available: DrmError(Access(AccessError { errmsg: "Error testing state", dev: Some("/dev/dri/card0"), source: Os { code: 13, kind: PermissionDenied, message: "Permission denied" } }))
+Jan 01 20:24:53 runnervmdxvd2 cosmic-comp[12971]: Unable to clear state: DRM access error: Failed to commit on clear_state on device `Some("/dev/dri/card0")` (Permission denied (os error 13))
+Jan 01 20:24:53 runnervmdxvd2 cosmic-comp[12971]: failed to initialize crtc, trying to lower bandwidth
+Jan 01 20:24:53 runnervmdxvd2 cosmic-comp[12971]: Preferred format AB30 not available: NoSupportedPlaneFormat
+Jan 01 20:24:53 runnervmdxvd2 cosmic-comp[12971]: Preferred format AR30 not available: NoSupportedPlaneFormat
+Jan 01 20:24:53 runnervmdxvd2 cosmic-comp[12971]: Preferred format AB24 not available: NoSupportedPlaneFormat
+Jan 01 20:24:53 runnervmdxvd2 cosmic-comp[12971]: Mode-setting failed with buffer format DrmFormat { code: DrmFourcc(AR24), modifier: Invalid }: DRM access error: Error testing state on device `Some("/dev/dri/card0")` (Permission denied (os error 13))
+Jan 01 20:24:53 runnervmdxvd2 cosmic-comp[12971]: Preferred format AR24 not available: DrmError(Access(AccessError { errmsg: "Error testing state", dev: Some("/dev/dri/card0"), source: Os { code: 13, kind: PermissionDenied, message: "Permission denied" } }))
+Jan 01 20:24:53 runnervmdxvd2 cosmic-comp[12971]: Unable to clear state: DRM access error: Failed to commit on clear_state on device `Some("/dev/dri/card0")` (Permission denied (os error 13))
+Jan 01 20:24:53 runnervmdxvd2 cosmic-comp[12971]: failed to initialize crtc, trying implicit modifiers
+Jan 01 20:24:53 runnervmdxvd2 cosmic-comp[12971]: Preferred format AB30 not available: NoSupportedPlaneFormat
+Jan 01 20:24:53 runnervmdxvd2 cosmic-comp[12971]: Preferred format AR30 not available: NoSupportedPlaneFormat
+Jan 01 20:24:53 runnervmdxvd2 cosmic-comp[12971]: Preferred format AB24 not available: NoSupportedPlaneFormat
+Jan 01 20:24:53 runnervmdxvd2 cosmic-comp[12971]: Mode-setting failed with buffer format DrmFormat { code: DrmFourcc(AR24), modifier: Invalid }: DRM access error: Error testing state on device `Some("/dev/dri/card0")` (Permission denied (os error 13))
+Jan 01 20:24:53 runnervmdxvd2 cosmic-comp[12971]: Preferred format AR24 not available: DrmError(Access(AccessError { errmsg: "Error testing state", dev: Some("/dev/dri/card0"), source: Os { code: 13, kind: PermissionDenied, message: "Permission denied" } }))
+Jan 01 20:24:53 runnervmdxvd2 cosmic-comp[12971]: Unable to clear state: DRM access error: Failed to commit on clear_state on device `Some("/dev/dri/card0")` (Permission denied (os error 13))
+Jan 01 20:24:53 runnervmdxvd2 cosmic-comp[12971]: Failed to set new config.
+Jan 01 20:24:53 runnervmdxvd2 cosmic-comp[12971]: Preferred format AB30 not available: NoSupportedPlaneFormat
+Jan 01 20:24:53 runnervmdxvd2 cosmic-comp[12971]: Preferred format AR30 not available: NoSupportedPlaneFormat
+Jan 01 20:24:53 runnervmdxvd2 cosmic-comp[12971]: Preferred format AB24 not available: NoSupportedPlaneFormat
+Jan 01 20:24:53 runnervmdxvd2 cosmic-comp[12971]: Mode-setting failed with buffer format DrmFormat { code: DrmFourcc(AR24), modifier: Invalid }: DRM access error: Error testing state on device `Some("/dev/dri/card0")` (Permission denied (os error 13))
+Jan 01 20:24:53 runnervmdxvd2 cosmic-comp[12971]: Preferred format AR24 not available: DrmError(Access(AccessError { errmsg: "Error testing state", dev: Some("/dev/dri/card0"), source: Os { code: 13, kind: PermissionDenied, message: "Permission denied" } }))
+Jan 01 20:24:53 runnervmdxvd2 cosmic-comp[12971]: Unable to clear state: DRM access error: Failed to commit on clear_state on device `Some("/dev/dri/card0")` (Permission denied (os error 13))
+Jan 01 20:24:53 runnervmdxvd2 cosmic-comp[12971]: failed to initialize crtc, trying to lower bandwidth
+Jan 01 20:24:53 runnervmdxvd2 cosmic-comp[12971]: Preferred format AB30 not available: NoSupportedPlaneFormat
+Jan 01 20:24:53 runnervmdxvd2 cosmic-comp[12971]: Preferred format AR30 not available: NoSupportedPlaneFormat
+Jan 01 20:24:53 runnervmdxvd2 cosmic-comp[12971]: Preferred format AB24 not available: NoSupportedPlaneFormat
+Jan 01 20:24:53 runnervmdxvd2 cosmic-comp[12971]: Mode-setting failed with buffer format DrmFormat { code: DrmFourcc(AR24), modifier: Invalid }: DRM access error: Error testing state on device `Some("/dev/dri/card0")` (Permission denied (os error 13))
+Jan 01 20:24:53 runnervmdxvd2 cosmic-comp[12971]: Preferred format AR24 not available: DrmError(Access(AccessError { errmsg: "Error testing state", dev: Some("/dev/dri/card0"), source: Os { code: 13, kind: PermissionDenied, message: "Permission denied" } }))
+Jan 01 20:24:53 runnervmdxvd2 cosmic-comp[12971]: Unable to clear state: DRM access error: Failed to commit on clear_state on device `Some("/dev/dri/card0")` (Permission denied (os error 13))
+Jan 01 20:24:53 runnervmdxvd2 cosmic-comp[12971]: failed to initialize crtc, trying implicit modifiers
+Jan 01 20:24:53 runnervmdxvd2 cosmic-comp[12971]: Preferred format AB30 not available: NoSupportedPlaneFormat
+Jan 01 20:24:53 runnervmdxvd2 cosmic-comp[12971]: Preferred format AR30 not available: NoSupportedPlaneFormat
+Jan 01 20:24:53 runnervmdxvd2 cosmic-comp[12971]: Preferred format AB24 not available: NoSupportedPlaneFormat
+Jan 01 20:24:53 runnervmdxvd2 cosmic-comp[12971]: Mode-setting failed with buffer format DrmFormat { code: DrmFourcc(AR24), modifier: Invalid }: DRM access error: Error testing state on device `Some("/dev/dri/card0")` (Permission denied (os error 13))
+Jan 01 20:24:53 runnervmdxvd2 cosmic-comp[12971]: Preferred format AR24 not available: DrmError(Access(AccessError { errmsg: "Error testing state", dev: Some("/dev/dri/card0"), source: Os { code: 13, kind: PermissionDenied, message: "Permission denied" } }))
+Jan 01 20:24:53 runnervmdxvd2 cosmic-comp[12971]: Unable to clear state: DRM access error: Failed to commit on clear_state on device `Some("/dev/dri/card0")` (Permission denied (os error 13))
+Jan 01 20:24:53 runnervmdxvd2 cosmic-comp[12971]: Couldn't enable any output: Failed to reset config
+Jan 01 20:24:54 runnervmdxvd2 cosmic-comp[12971]: Error occured in main(): Backend initialized without output
+Jan 01 20:24:54 runnervmdxvd2 cosmic-comp[12976]: [seatd/client.c:496] Client disconnected
+Jan 01 20:24:54 runnervmdxvd2 cosmic-comp[12976]: [seatd/seat.c:442] Could not revoke drm master on device fd: Invalid argument
+Jan 01 20:24:54 runnervmdxvd2 cosmic-comp[12976]: [seatd/seat.c:158] No clients on seat0 to activate
+Jan 01 20:24:54 runnervmdxvd2 cosmic-comp[12976]: [seatd/seat.c:290] Removed client 1 from seat0
+Jan 01 20:24:54 runnervmdxvd2 cosmic-comp[12976]: [libseat/backend/seatd.c:691] Stopped embedded seatd
