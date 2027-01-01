@@ -1,0 +1,16 @@
+Jan 01 10:56:04 runnervmdxvd2 systemd[1]: Started cosmic-greeter.service - COSMIC Greeter.
+Jan 01 10:56:08 runnervmdxvd2 greetd[1499]: pam_unix(cosmic-greeter:session): session opened for user cosmic-greeter(uid=984) by cosmic-greeter(uid=0)
+Jan 01 10:58:14 runnervmdxvd2 systemd[1]: Stopping cosmic-greeter.service - COSMIC Greeter...
+Jan 01 10:58:14 runnervmdxvd2 systemd[1]: cosmic-greeter.service: Deactivated successfully.
+Jan 01 10:58:14 runnervmdxvd2 systemd[1]: Stopped cosmic-greeter.service - COSMIC Greeter.
+Jan 01 10:58:14 runnervmdxvd2 systemd[1]: cosmic-greeter.service: Consumed 1.837s CPU time over 2min 9.931s wall clock time, 21.6M memory peak.
+Jan 01 10:58:20 runnervmdxvd2 systemd[1]: Started cosmic-greeter.service - COSMIC Greeter.
+Jan 01 10:58:21 runnervmdxvd2 greetd[2351]: pam_unix(cosmic-greeter:session): session opened for user cosmic-greeter(uid=984) by cosmic-greeter(uid=0)
+Jan 01 10:58:22 runnervmdxvd2 greetd[2351]: gkr-pam: couldn't unlock the login keyring.
+Jan 01 11:00:43 runnervmdxvd2 systemd[1]: Stopping cosmic-greeter.service - COSMIC Greeter...
+Jan 01 11:00:44 runnervmdxvd2 systemd[1]: cosmic-greeter.service: Deactivated successfully.
+Jan 01 11:00:44 runnervmdxvd2 systemd[1]: Stopped cosmic-greeter.service - COSMIC Greeter.
+Jan 01 11:00:44 runnervmdxvd2 systemd[1]: cosmic-greeter.service: Consumed 1.702s CPU time over 2min 23.687s wall clock time, 19.6M memory peak.
+Jan 01 11:00:48 runnervmdxvd2 systemd[1]: Started cosmic-greeter.service - COSMIC Greeter.
+Jan 01 11:00:49 runnervmdxvd2 greetd[3127]: pam_unix(cosmic-greeter:session): session opened for user cosmic-greeter(uid=984) by cosmic-greeter(uid=0)
+Jan 01 11:00:50 runnervmdxvd2 greetd[3127]: gkr-pam: couldn't unlock the login keyring.

@@ -1,0 +1,4 @@
+== the greeter, started the way greetd starts it ==
+Fri Jan  1 11:01:18 UTC 2027
+-- what it said --
+-- still running: no --

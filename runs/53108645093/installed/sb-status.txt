@@ -1,0 +1,4 @@
+firmware /usr/share/OVMF/OVMF_CODE_4M.secboot.fd
+firmware variables /usr/share/OVMF/OVMF_VARS_4M.ms.fd (Microsoft's keys enrolled)
+qemu exited before the machine started:
+qemu-system-x86_64: Property 'pc-q35-8.2-machine.secure-boot' not found

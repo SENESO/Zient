@@ -1,0 +1,400 @@
+Jan 01 10:57:39 runnervmdxvd2 su[2232]: (to cosmic-greeter) root on none
+Jan 01 10:57:39 runnervmdxvd2 su[2232]: pam_unix(su:session): session opened for user cosmic-greeter(uid=984) by (uid=0)
+Jan 01 10:57:40 runnervmdxvd2 systemd-logind[1208]: New session 'c2' of user 'cosmic-greeter' with class 'background-light' and type 'unspecified'.
+Jan 01 10:57:40 runnervmdxvd2 systemd[1]: Started session-c2.scope - Session c2 of User cosmic-greeter.
+Jan 01 10:57:40 runnervmdxvd2 cosmic-comp[2221]: Erroneous EGL call didn't set EGLError
+Jan 01 10:57:41 runnervmdxvd2 cosmic-greeter[2238]: Unable to parse your locale: ParserError(InvalidLanguage)
+Jan 01 10:57:41 runnervmdxvd2 cosmic-greeter[2238]: Current Locale: []
+Jan 01 10:57:41 runnervmdxvd2 cosmic-greeter[2238]: Selecting translations for domain "cosmic_greeter"
+Jan 01 10:57:41 runnervmdxvd2 cosmic-greeter-daemon[1194]: failed to list dynamic UIDs from systemd-homed: FDO(ServiceUnknown("The name is not activatable"))
+Jan 01 10:57:42 runnervmdxvd2 systemd[1]: systemd-timedated.service: Deactivated successfully.
+Jan 01 10:57:52 runnervmdxvd2 cosmic-greeter[2238]: failed to load user data from daemon: 1:6777725: Unexpected missing field named `login_screen` in `UserData`
+Jan 01 10:57:52 runnervmdxvd2 cosmic-greeter[2238]: failed to list dynamic UIDs from systemd-homed: FDO(ServiceUnknown("The name is not activatable"))
+Jan 01 10:57:53 runnervmdxvd2 cosmic-greeter[2238]: session COSMIC using command ["/usr/bin/env", "XDG_SESSION_TYPE=wayland", "XDG_CURRENT_DESKTOP=COSMIC", "XDG_SESSION_DESKTOP=COSMIC", "start-cosmic"] env ["XDG_SESSION_TYPE=wayland", "XDG_CURRENT_DESKTOP=COSMIC", "XDG_SESSION_DESKTOP=COSMIC"]
+Jan 01 10:57:53 runnervmdxvd2 cosmic-greeter[2238]: failed to read session directory "/usr/local/share/wayland-sessions": Os { code: 2, kind: NotFound, message: "No such file or directory" }
+Jan 01 10:57:53 runnervmdxvd2 cosmic-greeter[2238]: failed to read session directory "/usr/share/xsessions": Os { code: 2, kind: NotFound, message: "No such file or directory" }
+Jan 01 10:57:53 runnervmdxvd2 cosmic-greeter[2238]: failed to read session directory "/usr/local/share/xsessions": Os { code: 2, kind: NotFound, message: "No such file or directory" }
+Jan 01 10:57:55 runnervmdxvd2 su[2232]: pam_unix(su:session): session closed for user cosmic-greeter
+Jan 01 10:57:55 runnervmdxvd2 systemd-logind[1208]: Session c2 logged out. Waiting for processes to exit.
+Jan 01 10:57:56 runnervmdxvd2 systemd[1]: session-c2.scope: Deactivated successfully.
+Jan 01 10:57:56 runnervmdxvd2 systemd[1]: session-c2.scope: Consumed 5.472s CPU time over 15.787s wall clock time, 15.2M memory peak.
+Jan 01 10:57:56 runnervmdxvd2 systemd-logind[1208]: Removed session c2.
+Jan 01 10:57:58 runnervmdxvd2 su[2268]: (to cosmic-greeter) root on none
+Jan 01 10:57:58 runnervmdxvd2 su[2268]: pam_unix(su:session): session opened for user cosmic-greeter(uid=984) by (uid=0)
+Jan 01 10:57:59 runnervmdxvd2 systemd-logind[1208]: New session 'c3' of user 'cosmic-greeter' with class 'background-light' and type 'unspecified'.
+Jan 01 10:57:59 runnervmdxvd2 systemd[1]: Started session-c3.scope - Session c3 of User cosmic-greeter.
+Jan 01 10:57:59 runnervmdxvd2 cosmic-greeter[2275]: Current Locale: []
+Jan 01 10:57:59 runnervmdxvd2 cosmic-greeter[2275]: Selecting translations for domain "cosmic_greeter"
+Jan 01 10:58:00 runnervmdxvd2 cosmic-greeter-daemon[1194]: failed to list dynamic UIDs from systemd-homed: FDO(ServiceUnknown("The name is not activatable"))
+Jan 01 10:58:00 runnervmdxvd2 cosmic-comp[2221]: Erroneous EGL call didn't set EGLError
+Jan 01 10:58:01 runnervmdxvd2 cosmic-comp[2221]: Dmabuf import extension not available
+Jan 01 10:58:10 runnervmdxvd2 cosmic-greeter[2275]: failed to load user data from daemon: 1:6777725: Unexpected missing field named `login_screen` in `UserData`
+Jan 01 10:58:10 runnervmdxvd2 cosmic-greeter[2275]: failed to list dynamic UIDs from systemd-homed: FDO(ServiceUnknown("The name is not activatable"))
+Jan 01 10:58:10 runnervmdxvd2 cosmic-greeter[2275]: failed to read session directory "/usr/local/share/wayland-sessions": Os { code: 2, kind: NotFound, message: "No such file or directory" }
+Jan 01 10:58:10 runnervmdxvd2 cosmic-greeter[2275]: session COSMIC using command ["/usr/bin/env", "XDG_SESSION_TYPE=wayland", "XDG_CURRENT_DESKTOP=COSMIC", "XDG_SESSION_DESKTOP=COSMIC", "start-cosmic"] env ["XDG_SESSION_TYPE=wayland", "XDG_CURRENT_DESKTOP=COSMIC", "XDG_SESSION_DESKTOP=COSMIC"]
+Jan 01 10:58:10 runnervmdxvd2 cosmic-greeter[2275]: failed to read session directory "/usr/local/share/xsessions": Os { code: 2, kind: NotFound, message: "No such file or directory" }
+Jan 01 10:58:10 runnervmdxvd2 cosmic-greeter[2275]: failed to read session directory "/usr/share/xsessions": Os { code: 2, kind: NotFound, message: "No such file or directory" }
+Jan 01 10:58:10 runnervmdxvd2 cosmic-greeter[2275]: failed to get system locale, falling back to en-US
+Jan 01 10:58:10 runnervmdxvd2 cosmic-comp[2221]: Preferred format AB30 not available: NoSupportedPlaneFormat
+Jan 01 10:58:10 runnervmdxvd2 cosmic-comp[2221]: Preferred format AR30 not available: NoSupportedPlaneFormat
+Jan 01 10:58:10 runnervmdxvd2 cosmic-comp[2221]: Preferred format AB24 not available: NoSupportedPlaneFormat
+Jan 01 10:58:12 runnervmdxvd2 su[2268]: pam_unix(su:session): session closed for user cosmic-greeter
+Jan 01 10:58:12 runnervmdxvd2 systemd-logind[1208]: Session c3 logged out. Waiting for processes to exit.
+Jan 01 10:58:12 runnervmdxvd2 systemd[1]: session-c3.scope: Deactivated successfully.
+Jan 01 10:58:12 runnervmdxvd2 systemd[1]: session-c3.scope: Consumed 5.219s CPU time over 13.584s wall clock time, 15.2M memory peak.
+Jan 01 10:58:12 runnervmdxvd2 systemd-logind[1208]: Removed session c3.
+Jan 01 10:58:13 runnervmdxvd2 chronyd[1309]: Could not connect to [2620:2d:4000:1::2123]:4460 (1.ntp.ubuntu.com) : Network is unreachable
+Jan 01 10:58:14 runnervmdxvd2 systemd[1]: Stopping cosmic-greeter.service - COSMIC Greeter...
+Jan 01 10:58:14 runnervmdxvd2 systemd[1]: cosmic-greeter.service: Deactivated successfully.
+Jan 01 10:58:14 runnervmdxvd2 systemd[1]: Stopped cosmic-greeter.service - COSMIC Greeter.
+Jan 01 10:58:14 runnervmdxvd2 systemd[1]: cosmic-greeter.service: Consumed 1.837s CPU time over 2min 9.931s wall clock time, 21.6M memory peak.
+Jan 01 10:58:14 runnervmdxvd2 systemd[1]: Starting gpu-manager.service - Detect the available GPUs and deal with any system changes...
+Jan 01 10:58:14 runnervmdxvd2 greetd[1499]: pam_unix(cosmic-greeter:session): session closed for user cosmic-greeter
+Jan 01 10:58:15 runnervmdxvd2 systemd-logind[1208]: Session 1 logged out. Waiting for processes to exit.
+Jan 01 10:58:15 runnervmdxvd2 systemd[1]: session-1.scope: Deactivated successfully.
+Jan 01 10:58:15 runnervmdxvd2 systemd[1]: session-1.scope: Consumed 1min 25.563s CPU time over 1min 59.012s wall clock time, 1.1G memory peak.
+Jan 01 10:58:15 runnervmdxvd2 systemd-logind[1208]: Removed session 1.
+Jan 01 10:58:20 runnervmdxvd2 systemd[1]: gpu-manager.service: Deactivated successfully.
+Jan 01 10:58:20 runnervmdxvd2 systemd[1]: Finished gpu-manager.service - Detect the available GPUs and deal with any system changes.
+Jan 01 10:58:20 runnervmdxvd2 systemd[1]: gpu-manager.service: Consumed 2.223s CPU time over 5.720s wall clock time, 45.1M memory peak.
+Jan 01 10:58:20 runnervmdxvd2 systemd[1]: Started cosmic-greeter.service - COSMIC Greeter.
+Jan 01 10:58:21 runnervmdxvd2 greetd[2351]: pam_unix(cosmic-greeter:session): session opened for user cosmic-greeter(uid=984) by cosmic-greeter(uid=0)
+Jan 01 10:58:21 runnervmdxvd2 systemd-logind[1208]: New session '3' of user 'cosmic-greeter' with class 'greeter' and type 'tty'.
+Jan 01 10:58:21 runnervmdxvd2 systemd[1]: Started session-3.scope - Session 3 of User cosmic-greeter.
+Jan 01 10:58:22 runnervmdxvd2 greetd[2351]: gkr-pam: couldn't unlock the login keyring.
+Jan 01 10:58:22 runnervmdxvd2 wireplumber[1603]: spa.bluez5: BlueZ system service is not available
+Jan 01 10:58:27 runnervmdxvd2 kernel: workqueue: drm_fb_helper_damage_work hogged CPU for >10000us 5 times, consider switching to WQ_UNBOUND
+Jan 01 10:58:28 runnervmdxvd2 im-config[2449]: @ IM_CONFIG_ENTRY='profile' XDG_SESSION_TYPE ='tty' UID=984 PID=2358 PPID=2351
+Jan 01 10:58:28 runnervmdxvd2 im-config[2450]:   GTK_IM_MODULE='' QT_IM_MODULE='' CLUTTER_IM_MODULE='' SDL_IM_MODULE='' XMODIFIERS=''
+Jan 01 10:58:28 runnervmdxvd2 im-config[2452]:   Set IM_CONFIG_CURRENT_DESKTOP <- 'UNDEFINED'
+Jan 01 10:58:29 runnervmdxvd2 cosmic-comp[2466]: Unable to parse your locale: ParserError(InvalidLanguage)
+Jan 01 10:58:29 runnervmdxvd2 cosmic-comp[2466]: Current Locale: []
+Jan 01 10:58:29 runnervmdxvd2 cosmic-comp[2466]: Selecting translations for domain "cosmic_comp"
+Jan 01 10:58:29 runnervmdxvd2 cosmic-comp[2466]: [libseat/backend/seatd.c:64] Could not connect to socket /run/seatd.sock: No such file or directory
+Jan 01 10:58:29 runnervmdxvd2 cosmic-comp[2466]: [libseat/libseat.c:76] Backend 'seatd' failed to open seat, skipping
+Jan 01 10:58:30 runnervmdxvd2 cosmic-comp[2466]: [libseat/libseat.c:73] Seat opened with backend 'logind'
+Jan 01 10:58:30 runnervmdxvd2 cosmic-comp[2466]: Unable to become drm master, assuming unprivileged mode
+Jan 01 10:58:32 runnervmdxvd2 cosmic-comp[2466]: Erroneous EGL call didn't set EGLError
+Jan 01 10:58:37 runnervmdxvd2 pop-upgrade[2183]: pop-upgrade was already not on hold.
+Jan 01 10:58:37 runnervmdxvd2 cosmic-comp[2466]: Erroneous EGL call didn't set EGLError
+Jan 01 10:58:37 runnervmdxvd2 cosmic-comp[2466]: Dmabuf import extension not available
+Jan 01 10:58:39 runnervmdxvd2 cosmic-comp[2466]: Preferred format AB30 not available: NoSupportedPlaneFormat
+Jan 01 10:58:39 runnervmdxvd2 cosmic-comp[2466]: Preferred format AR30 not available: NoSupportedPlaneFormat
+Jan 01 10:58:39 runnervmdxvd2 cosmic-comp[2466]: Preferred format AB24 not available: NoSupportedPlaneFormat
+Jan 01 10:58:47 runnervmdxvd2 systemd[1]: Starting zient-probe-late.service - Zient boot probe, late, temporary...
+Jan 01 10:58:47 runnervmdxvd2 cosmic-greeter[2557]: Unable to parse your locale: ParserError(InvalidLanguage)
+Jan 01 10:58:47 runnervmdxvd2 cosmic-greeter[2557]: Current Locale: []
+Jan 01 10:58:47 runnervmdxvd2 cosmic-greeter[2557]: Selecting translations for domain "cosmic_greeter"
+Jan 01 10:58:48 runnervmdxvd2 cosmic-greeter-daemon[1194]: failed to list dynamic UIDs from systemd-homed: FDO(ServiceUnknown("The name is not activatable"))
+Jan 01 10:58:54 runnervmdxvd2 cosmic-greeter[2557]: failed to load user data from daemon: 1:6777725: Unexpected missing field named `login_screen` in `UserData`
+Jan 01 10:58:54 runnervmdxvd2 cosmic-greeter[2557]: failed to list dynamic UIDs from systemd-homed: FDO(ServiceUnknown("The name is not activatable"))
+Jan 01 10:58:54 runnervmdxvd2 cosmic-greeter[2557]: failed to read session directory "/var/lib/cosmic-greeter/.local/share/flatpak/exports/share/wayland-sessions": Os { code: 2, kind: NotFound, message: "No such file or directory" }
+Jan 01 10:58:54 runnervmdxvd2 cosmic-greeter[2557]: failed to read session directory "/var/lib/flatpak/exports/share/wayland-sessions": Os { code: 2, kind: NotFound, message: "No such file or directory" }
+Jan 01 10:58:54 runnervmdxvd2 cosmic-greeter[2557]: failed to read session directory "/usr/local/share/wayland-sessions": Os { code: 2, kind: NotFound, message: "No such file or directory" }
+Jan 01 10:58:54 runnervmdxvd2 cosmic-greeter[2557]: session COSMIC using command ["/usr/bin/env", "XDG_SESSION_TYPE=wayland", "XDG_CURRENT_DESKTOP=COSMIC", "XDG_SESSION_DESKTOP=COSMIC", "start-cosmic"] env ["XDG_SESSION_TYPE=wayland", "XDG_CURRENT_DESKTOP=COSMIC", "XDG_SESSION_DESKTOP=COSMIC"]
+Jan 01 10:58:54 runnervmdxvd2 cosmic-greeter[2557]: failed to read session directory "/var/lib/cosmic-greeter/.local/share/flatpak/exports/share/xsessions": Os { code: 2, kind: NotFound, message: "No such file or directory" }
+Jan 01 10:58:54 runnervmdxvd2 cosmic-greeter[2557]: failed to read session directory "/var/lib/flatpak/exports/share/xsessions": Os { code: 2, kind: NotFound, message: "No such file or directory" }
+Jan 01 10:58:54 runnervmdxvd2 cosmic-greeter[2557]: failed to read session directory "/usr/local/share/xsessions": Os { code: 2, kind: NotFound, message: "No such file or directory" }
+Jan 01 10:58:54 runnervmdxvd2 cosmic-greeter[2557]: failed to read session directory "/usr/share/xsessions": Os { code: 2, kind: NotFound, message: "No such file or directory" }
+Jan 01 10:58:56 runnervmdxvd2 cosmic-greeter[2557]: No valid locale found in environment, using fallback
+Jan 01 10:58:56 runnervmdxvd2 su[2619]: (to cosmic-greeter) root on none
+Jan 01 10:58:56 runnervmdxvd2 cosmic-greeter[2557]: System theme: None
+Jan 01 10:58:56 runnervmdxvd2 su[2619]: pam_unix(su:session): session opened for user cosmic-greeter(uid=984) by (uid=0)
+Jan 01 10:58:57 runnervmdxvd2 cosmic-greeter[2557]: Failed to create watcher for com.system76.CosmicTheme.Mode
+Jan 01 10:58:57 runnervmdxvd2 cosmic-greeter[2557]: Failed to create watcher for com.system76.CosmicTk
+Jan 01 10:58:57 runnervmdxvd2 cosmic-greeter[2557]: Failed to create watcher for com.system76.CosmicTheme.Dark
+Jan 01 10:58:57 runnervmdxvd2 cosmic-greeter[2557]: SCTK setup complete.
+Jan 01 10:58:57 runnervmdxvd2 cosmic-comp[2466]: unable to remove watch descriptor from inotify: Os { code: 22, kind: InvalidInput, message: "Invalid argument" }
+Jan 01 10:58:57 runnervmdxvd2 systemd-logind[1208]: New session 'c4' of user 'cosmic-greeter' with class 'background-light' and type 'unspecified'.
+Jan 01 10:58:58 runnervmdxvd2 systemd[1]: Started session-c4.scope - Session c4 of User cosmic-greeter.
+Jan 01 10:58:58 runnervmdxvd2 cosmic-greeter[2557]: Failed to create watcher for com.system76.CosmicTheme.Mode
+Jan 01 10:58:58 runnervmdxvd2 cosmic-greeter[2557]: Failed to create watcher for com.system76.CosmicTheme.Dark
+Jan 01 10:58:58 runnervmdxvd2 cosmic-greeter[2557]: Failed to create watcher for com.system76.CosmicTk
+Jan 01 10:58:58 runnervmdxvd2 cosmic-comp[2466]: unable to remove watch descriptor from inotify: Os { code: 22, kind: InvalidInput, message: "Invalid argument" }
+Jan 01 10:58:58 runnervmdxvd2 cosmic-comp[2466]: unable to remove watch descriptor from inotify: Os { code: 22, kind: InvalidInput, message: "Invalid argument" }
+Jan 01 10:58:58 runnervmdxvd2 systemd[1]: Starting systemd-timedated.service - Time & Date Service...
+Jan 01 10:58:58 runnervmdxvd2 cosmic-greeter[2557]: output wl_output@39: created
+Jan 01 10:58:58 runnervmdxvd2 cosmic-greeter[2557]: updating wallpaper for "Virtual-1"
+Jan 01 10:58:58 runnervmdxvd2 cosmic-comp[2466]: unable to remove watch descriptor from inotify: Os { code: 22, kind: InvalidInput, message: "Invalid argument" }
+Jan 01 10:58:58 runnervmdxvd2 cosmic-comp[2466]: unable to remove watch descriptor from inotify: Os { code: 22, kind: InvalidInput, message: "Invalid argument" }
+Jan 01 10:58:58 runnervmdxvd2 cosmic-comp[2466]: unable to remove watch descriptor from inotify: Os { code: 22, kind: InvalidInput, message: "Invalid argument" }
+Jan 01 10:58:59 runnervmdxvd2 cosmic-greeter[2557]: Failed to apply user display config
+Jan 01 10:58:59 runnervmdxvd2 cosmic-greeter[2557]: Failed to apply user display config
+Jan 01 10:58:59 runnervmdxvd2 cosmic-greeter[2557]: Failed to find surface for blur action
+Jan 01 10:59:00 runnervmdxvd2 cosmic-greeter[2557]: Failed to create watcher for com.system76.CosmicTheme.Mode
+Jan 01 10:59:00 runnervmdxvd2 cosmic-greeter[2557]: Failed to create watcher for com.system76.CosmicTheme.Dark
+Jan 01 10:59:00 runnervmdxvd2 cosmic-greeter[2557]: Failed to create watcher for com.system76.CosmicTk
+Jan 01 10:59:00 runnervmdxvd2 cosmic-comp[2658]: Unable to parse your locale: ParserError(InvalidLanguage)
+Jan 01 10:59:00 runnervmdxvd2 cosmic-comp[2658]: Current Locale: []
+Jan 01 10:59:00 runnervmdxvd2 cosmic-comp[2658]: Selecting translations for domain "cosmic_comp"
+Jan 01 10:59:01 runnervmdxvd2 cosmic-comp[2658]: [libseat/backend/seatd.c:64] Could not connect to socket /run/seatd.sock: No such file or directory
+Jan 01 10:59:01 runnervmdxvd2 cosmic-comp[2658]: [libseat/libseat.c:76] Backend 'seatd' failed to open seat, skipping
+Jan 01 10:59:01 runnervmdxvd2 cosmic-comp[2658]: [libseat/libseat.c:76] Backend 'logind' failed to open seat, skipping
+Jan 01 10:59:01 runnervmdxvd2 cosmic-comp[2666]: [seatd/seat.c:48] Created VT-bound seat seat0
+Jan 01 10:59:01 runnervmdxvd2 cosmic-comp[2666]: [seatd/server.c:145] New client connected (pid: 2658, uid: 984, gid: 984)
+Jan 01 10:59:01 runnervmdxvd2 cosmic-comp[2666]: [libseat/backend/seatd.c:679] Started embedded seatd
+Jan 01 10:59:01 runnervmdxvd2 cosmic-comp[2666]: [common/terminal.c:162] Could not open target tty: Permission denied
+Jan 01 10:59:01 runnervmdxvd2 cosmic-comp[2666]: [seatd/seat.c:70] Could not open tty0 to update VT: Permission denied
+Jan 01 10:59:01 runnervmdxvd2 cosmic-comp[2666]: [seatd/seat.c:239] Added client 0 to seat0
+Jan 01 10:59:01 runnervmdxvd2 cosmic-comp[2666]: [common/terminal.c:162] Could not open target tty: Permission denied
+Jan 01 10:59:01 runnervmdxvd2 cosmic-comp[2666]: [seatd/seat.c:80] Could not open terminal for VT 0: Permission denied
+Jan 01 10:59:01 runnervmdxvd2 cosmic-comp[2666]: [seatd/seat.c:544] Could not open VT for client
+Jan 01 10:59:01 runnervmdxvd2 cosmic-comp[2666]: [common/terminal.c:162] Could not open target tty: Permission denied
+Jan 01 10:59:01 runnervmdxvd2 cosmic-comp[2666]: [seatd/seat.c:94] Could not open terminal to clean up VT 0: Permission denied
+Jan 01 10:59:01 runnervmdxvd2 cosmic-comp[2658]: [libseat/libseat.c:73] Seat opened with backend 'builtin'
+Jan 01 10:59:02 runnervmdxvd2 systemd[1]: Started systemd-timedated.service - Time & Date Service.
+Jan 01 10:59:02 runnervmdxvd2 cosmic-comp[2666]: [seatd/seat.c:327] Could open device: client is not active
+Jan 01 10:59:02 runnervmdxvd2 cosmic-comp[2666]: [seatd/client.c:229] Could not open device: Operation not permitted
+Jan 01 10:59:02 runnervmdxvd2 cosmic-comp[2666]: [seatd/seat.c:327] Could open device: client is not active
+Jan 01 10:59:02 runnervmdxvd2 cosmic-comp[2666]: [seatd/client.c:229] Could not open device: Operation not permitted
+Jan 01 10:59:02 runnervmdxvd2 cosmic-comp[2666]: [seatd/seat.c:327] Could open device: client is not active
+Jan 01 10:59:02 runnervmdxvd2 cosmic-comp[2666]: [seatd/client.c:229] Could not open device: Operation not permitted
+Jan 01 10:59:02 runnervmdxvd2 cosmic-comp[2666]: [seatd/seat.c:327] Could open device: client is not active
+Jan 01 10:59:02 runnervmdxvd2 cosmic-comp[2666]: [seatd/client.c:229] Could not open device: Operation not permitted
+Jan 01 10:59:02 runnervmdxvd2 cosmic-greeter[2557]: no rectangle for surface Id(3)
+Jan 01 10:59:03 runnervmdxvd2 cosmic-comp[2658]: Erroneous EGL call didn't set EGLError
+Jan 01 10:59:03 runnervmdxvd2 cosmic-comp[2658]: Dmabuf import extension not available
+Jan 01 10:59:04 runnervmdxvd2 cosmic-greeter[2557]: Failed to create watcher for com.system76.CosmicTheme.Mode
+Jan 01 10:59:04 runnervmdxvd2 cosmic-greeter[2557]: Failed to create watcher for com.system76.CosmicTheme.Dark
+Jan 01 10:59:04 runnervmdxvd2 cosmic-greeter[2557]: Failed to create watcher for com.system76.CosmicTk
+Jan 01 10:59:10 runnervmdxvd2 cosmic-comp[2658]: Error occured in main(): Backend initialized without output
+Jan 01 10:59:11 runnervmdxvd2 cosmic-comp[2666]: [seatd/client.c:496] Client disconnected
+Jan 01 10:59:11 runnervmdxvd2 cosmic-comp[2666]: [common/terminal.c:162] Could not open target tty: Permission denied
+Jan 01 10:59:11 runnervmdxvd2 cosmic-comp[2666]: [seatd/seat.c:94] Could not open terminal to clean up VT 0: Permission denied
+Jan 01 10:59:11 runnervmdxvd2 cosmic-comp[2666]: [seatd/seat.c:290] Removed client 0 from seat0
+Jan 01 10:59:11 runnervmdxvd2 cosmic-comp[2666]: [libseat/backend/seatd.c:691] Stopped embedded seatd
+Jan 01 10:59:12 runnervmdxvd2 cosmic-greeter[2557]: Failed to create watcher for com.system76.CosmicTheme.Mode
+Jan 01 10:59:12 runnervmdxvd2 cosmic-greeter[2557]: Failed to create watcher for com.system76.CosmicTheme.Dark
+Jan 01 10:59:12 runnervmdxvd2 cosmic-greeter[2557]: Failed to create watcher for com.system76.CosmicTk
+Jan 01 10:59:12 runnervmdxvd2 su[2619]: pam_unix(su:session): session closed for user cosmic-greeter
+Jan 01 10:59:12 runnervmdxvd2 systemd[1]: session-c4.scope: Deactivated successfully.
+Jan 01 10:59:12 runnervmdxvd2 systemd[1]: session-c4.scope: Consumed 6.823s CPU time over 14.832s wall clock time, 156.9M memory peak.
+Jan 01 10:59:12 runnervmdxvd2 systemd-logind[1208]: Session c4 logged out. Waiting for processes to exit.
+Jan 01 10:59:12 runnervmdxvd2 systemd-logind[1208]: Removed session c4.
+Jan 01 10:59:28 runnervmdxvd2 cosmic-greeter[2557]: Failed to create watcher for com.system76.CosmicTheme.Dark
+Jan 01 10:59:28 runnervmdxvd2 cosmic-greeter[2557]: Failed to create watcher for com.system76.CosmicTheme.Mode
+Jan 01 10:59:28 runnervmdxvd2 cosmic-greeter[2557]: Failed to create watcher for com.system76.CosmicTk
+Jan 01 10:59:32 runnervmdxvd2 systemd[1]: systemd-timedated.service: Deactivated successfully.
+Jan 01 10:59:43 runnervmdxvd2 pop-system-updater[1540]: Fetched 1139 B in 39s (29 B/s)
+Jan 01 11:00:00 runnervmdxvd2 cosmic-greeter[2557]: Failed to create watcher for com.system76.CosmicTk
+Jan 01 11:00:00 runnervmdxvd2 cosmic-greeter[2557]: Failed to create watcher for com.system76.CosmicTheme.Dark
+Jan 01 11:00:00 runnervmdxvd2 cosmic-greeter[2557]: Failed to create watcher for com.system76.CosmicTheme.Mode
+Jan 01 11:00:07 runnervmdxvd2 systemd[1]: Finished zient-probe.service - Zient probe: the greeter, asked several ways.
+Jan 01 11:00:12 runnervmdxvd2 su[2933]: (to cosmic-greeter) root on none
+Jan 01 11:00:13 runnervmdxvd2 su[2933]: pam_unix(su:session): session opened for user cosmic-greeter(uid=984) by (uid=0)
+Jan 01 11:00:13 runnervmdxvd2 systemd-logind[1208]: New session 'c5' of user 'cosmic-greeter' with class 'background-light' and type 'unspecified'.
+Jan 01 11:00:13 runnervmdxvd2 systemd[1]: Started session-c5.scope - Session c5 of User cosmic-greeter.
+Jan 01 11:00:14 runnervmdxvd2 cosmic-greeter[2939]: Unable to parse your locale: ParserError(InvalidLanguage)
+Jan 01 11:00:14 runnervmdxvd2 cosmic-greeter[2939]: Current Locale: []
+Jan 01 11:00:14 runnervmdxvd2 cosmic-greeter[2939]: Selecting translations for domain "cosmic_greeter"
+Jan 01 11:00:14 runnervmdxvd2 cosmic-greeter-daemon[1194]: failed to list dynamic UIDs from systemd-homed: FDO(ServiceUnknown("The name is not activatable"))
+Jan 01 11:00:24 runnervmdxvd2 cosmic-greeter[2939]: failed to load user data from daemon: 1:6777725: Unexpected missing field named `login_screen` in `UserData`
+Jan 01 11:00:24 runnervmdxvd2 cosmic-greeter[2939]: failed to list dynamic UIDs from systemd-homed: FDO(ServiceUnknown("The name is not activatable"))
+Jan 01 11:00:24 runnervmdxvd2 cosmic-greeter[2939]: session COSMIC using command ["/usr/bin/env", "XDG_SESSION_TYPE=wayland", "XDG_CURRENT_DESKTOP=COSMIC", "XDG_SESSION_DESKTOP=COSMIC", "start-cosmic"] env ["XDG_SESSION_TYPE=wayland", "XDG_CURRENT_DESKTOP=COSMIC", "XDG_SESSION_DESKTOP=COSMIC"]
+Jan 01 11:00:24 runnervmdxvd2 cosmic-greeter[2939]: failed to read session directory "/usr/local/share/wayland-sessions": Os { code: 2, kind: NotFound, message: "No such file or directory" }
+Jan 01 11:00:24 runnervmdxvd2 cosmic-greeter[2939]: failed to read session directory "/usr/share/xsessions": Os { code: 2, kind: NotFound, message: "No such file or directory" }
+Jan 01 11:00:24 runnervmdxvd2 cosmic-greeter[2939]: failed to read session directory "/usr/local/share/xsessions": Os { code: 2, kind: NotFound, message: "No such file or directory" }
+Jan 01 11:00:26 runnervmdxvd2 chronyd[1309]: Could not connect to [2620:2d:4000:1::2123]:4460 (1.ntp.ubuntu.com) : Network is unreachable
+Jan 01 11:00:26 runnervmdxvd2 cosmic-greeter[2939]: cosmic-osk exited: exit status: 0
+Jan 01 11:00:26 runnervmdxvd2 su[2933]: pam_unix(su:session): session closed for user cosmic-greeter
+Jan 01 11:00:26 runnervmdxvd2 systemd[1]: session-c5.scope: Deactivated successfully.
+Jan 01 11:00:26 runnervmdxvd2 systemd[1]: session-c5.scope: Consumed 4.724s CPU time over 12.791s wall clock time, 15.2M memory peak.
+Jan 01 11:00:26 runnervmdxvd2 systemd-logind[1208]: Session c5 logged out. Waiting for processes to exit.
+Jan 01 11:00:26 runnervmdxvd2 systemd-logind[1208]: Removed session c5.
+Jan 01 11:00:28 runnervmdxvd2 su[2997]: (to cosmic-greeter) root on none
+Jan 01 11:00:28 runnervmdxvd2 su[2997]: pam_unix(su:session): session opened for user cosmic-greeter(uid=984) by (uid=0)
+Jan 01 11:00:28 runnervmdxvd2 systemd-logind[1208]: New session 'c6' of user 'cosmic-greeter' with class 'background-light' and type 'unspecified'.
+Jan 01 11:00:28 runnervmdxvd2 systemd[1]: Started session-c6.scope - Session c6 of User cosmic-greeter.
+Jan 01 11:00:29 runnervmdxvd2 cosmic-greeter[3003]: Current Locale: []
+Jan 01 11:00:29 runnervmdxvd2 cosmic-greeter[3003]: Selecting translations for domain "cosmic_greeter"
+Jan 01 11:00:30 runnervmdxvd2 cosmic-greeter-daemon[1194]: failed to list dynamic UIDs from systemd-homed: FDO(ServiceUnknown("The name is not activatable"))
+Jan 01 11:00:37 runnervmdxvd2 pop-system-updater[1540]: Reading package lists...
+Jan 01 11:00:40 runnervmdxvd2 cosmic-greeter[3003]: failed to load user data from daemon: 1:6777725: Unexpected missing field named `login_screen` in `UserData`
+Jan 01 11:00:40 runnervmdxvd2 cosmic-greeter[3003]: failed to list dynamic UIDs from systemd-homed: FDO(ServiceUnknown("The name is not activatable"))
+Jan 01 11:00:40 runnervmdxvd2 cosmic-greeter[3003]: failed to read session directory "/usr/local/share/wayland-sessions": Os { code: 2, kind: NotFound, message: "No such file or directory" }
+Jan 01 11:00:40 runnervmdxvd2 cosmic-greeter[3003]: session COSMIC using command ["/usr/bin/env", "XDG_SESSION_TYPE=wayland", "XDG_CURRENT_DESKTOP=COSMIC", "XDG_SESSION_DESKTOP=COSMIC", "start-cosmic"] env ["XDG_SESSION_TYPE=wayland", "XDG_CURRENT_DESKTOP=COSMIC", "XDG_SESSION_DESKTOP=COSMIC"]
+Jan 01 11:00:40 runnervmdxvd2 cosmic-greeter[3003]: failed to read session directory "/usr/local/share/xsessions": Os { code: 2, kind: NotFound, message: "No such file or directory" }
+Jan 01 11:00:40 runnervmdxvd2 cosmic-greeter[3003]: failed to read session directory "/usr/share/xsessions": Os { code: 2, kind: NotFound, message: "No such file or directory" }
+Jan 01 11:00:40 runnervmdxvd2 cosmic-greeter[3003]: failed to get system locale, falling back to en-US
+Jan 01 11:00:41 runnervmdxvd2 cosmic-greeter[3003]: cosmic-osk exited: exit status: 0
+Jan 01 11:00:42 runnervmdxvd2 su[2997]: pam_unix(su:session): session closed for user cosmic-greeter
+Jan 01 11:00:42 runnervmdxvd2 systemd[1]: session-c6.scope: Deactivated successfully.
+Jan 01 11:00:42 runnervmdxvd2 systemd[1]: session-c6.scope: Consumed 5.008s CPU time over 13.755s wall clock time, 15.3M memory peak.
+Jan 01 11:00:42 runnervmdxvd2 systemd-logind[1208]: Session c6 logged out. Waiting for processes to exit.
+Jan 01 11:00:42 runnervmdxvd2 systemd-logind[1208]: Removed session c6.
+Jan 01 11:00:43 runnervmdxvd2 systemd[1]: Stopping cosmic-greeter.service - COSMIC Greeter...
+Jan 01 11:00:44 runnervmdxvd2 systemd[1]: cosmic-greeter.service: Deactivated successfully.
+Jan 01 11:00:44 runnervmdxvd2 greetd[2351]: pam_unix(cosmic-greeter:session): session closed for user cosmic-greeter
+Jan 01 11:00:44 runnervmdxvd2 systemd[1]: Stopped cosmic-greeter.service - COSMIC Greeter.
+Jan 01 11:00:44 runnervmdxvd2 systemd[1]: cosmic-greeter.service: Consumed 1.702s CPU time over 2min 23.687s wall clock time, 19.6M memory peak.
+Jan 01 11:00:44 runnervmdxvd2 systemd[1]: Starting gpu-manager.service - Detect the available GPUs and deal with any system changes...
+Jan 01 11:00:44 runnervmdxvd2 systemd-logind[1208]: Session 3 logged out. Waiting for processes to exit.
+Jan 01 11:00:45 runnervmdxvd2 systemd[1]: session-3.scope: Deactivated successfully.
+Jan 01 11:00:45 runnervmdxvd2 systemd[1]: session-3.scope: Consumed 1min 52.821s CPU time over 2min 23.317s wall clock time, 711.5M memory peak.
+Jan 01 11:00:45 runnervmdxvd2 systemd-logind[1208]: Removed session 3.
+Jan 01 11:00:48 runnervmdxvd2 systemd[1]: gpu-manager.service: Deactivated successfully.
+Jan 01 11:00:48 runnervmdxvd2 systemd[1]: Finished gpu-manager.service - Detect the available GPUs and deal with any system changes.
+Jan 01 11:00:48 runnervmdxvd2 systemd[1]: gpu-manager.service: Consumed 2.123s CPU time over 4.652s wall clock time, 45.1M memory peak.
+Jan 01 11:00:48 runnervmdxvd2 systemd[1]: Started cosmic-greeter.service - COSMIC Greeter.
+Jan 01 11:00:49 runnervmdxvd2 greetd[3127]: pam_unix(cosmic-greeter:session): session opened for user cosmic-greeter(uid=984) by cosmic-greeter(uid=0)
+Jan 01 11:00:50 runnervmdxvd2 systemd-logind[1208]: New session '4' of user 'cosmic-greeter' with class 'greeter' and type 'tty'.
+Jan 01 11:00:50 runnervmdxvd2 systemd[1]: Started session-4.scope - Session 4 of User cosmic-greeter.
+Jan 01 11:00:50 runnervmdxvd2 greetd[3127]: gkr-pam: couldn't unlock the login keyring.
+Jan 01 11:00:50 runnervmdxvd2 wireplumber[1603]: spa.bluez5: BlueZ system service is not available
+Jan 01 11:00:55 runnervmdxvd2 im-config[3215]: @ IM_CONFIG_ENTRY='profile' XDG_SESSION_TYPE ='tty' UID=984 PID=3134 PPID=3127
+Jan 01 11:00:56 runnervmdxvd2 im-config[3217]:   GTK_IM_MODULE='' QT_IM_MODULE='' CLUTTER_IM_MODULE='' SDL_IM_MODULE='' XMODIFIERS=''
+Jan 01 11:00:56 runnervmdxvd2 im-config[3219]:   Set IM_CONFIG_CURRENT_DESKTOP <- 'UNDEFINED'
+Jan 01 11:00:57 runnervmdxvd2 cosmic-comp[3236]: Unable to parse your locale: ParserError(InvalidLanguage)
+Jan 01 11:00:57 runnervmdxvd2 cosmic-comp[3236]: Current Locale: []
+Jan 01 11:00:57 runnervmdxvd2 cosmic-comp[3236]: Selecting translations for domain "cosmic_comp"
+Jan 01 11:00:57 runnervmdxvd2 cosmic-comp[3236]: [libseat/backend/seatd.c:64] Could not connect to socket /run/seatd.sock: No such file or directory
+Jan 01 11:00:57 runnervmdxvd2 cosmic-comp[3236]: [libseat/libseat.c:76] Backend 'seatd' failed to open seat, skipping
+Jan 01 11:00:58 runnervmdxvd2 cosmic-comp[3236]: [libseat/libseat.c:73] Seat opened with backend 'logind'
+Jan 01 11:00:58 runnervmdxvd2 cosmic-comp[3236]: Unable to become drm master, assuming unprivileged mode
+Jan 01 11:01:00 runnervmdxvd2 cosmic-comp[3236]: Erroneous EGL call didn't set EGLError
+Jan 01 11:01:04 runnervmdxvd2 cosmic-comp[3236]: Erroneous EGL call didn't set EGLError
+Jan 01 11:01:04 runnervmdxvd2 cosmic-comp[3236]: Dmabuf import extension not available
+Jan 01 11:01:05 runnervmdxvd2 runuser[3304]: pam_unix(runuser:session): session opened for user cosmic-greeter(uid=984) by (uid=0)
+Jan 01 11:01:06 runnervmdxvd2 runuser[3304]: pam_unix(runuser:session): session closed for user cosmic-greeter
+Jan 01 11:01:06 runnervmdxvd2 cosmic-comp[3236]: Preferred format AB30 not available: NoSupportedPlaneFormat
+Jan 01 11:01:07 runnervmdxvd2 cosmic-comp[3236]: Preferred format AR30 not available: NoSupportedPlaneFormat
+Jan 01 11:01:07 runnervmdxvd2 cosmic-comp[3236]: Preferred format AB24 not available: NoSupportedPlaneFormat
+Jan 01 11:01:13 runnervmdxvd2 systemd[1533]: launchpadlib-cache-clean.service - Clean up old files in the Launchpadlib cache skipped, unmet condition check ConditionPathExists=/var/lib/cosmic-greeter/.launchpadlib/api.launchpad.net/cache
+Jan 01 11:01:13 runnervmdxvd2 cosmic-greeter[3372]: Unable to parse your locale: ParserError(InvalidLanguage)
+Jan 01 11:01:13 runnervmdxvd2 cosmic-greeter[3372]: Current Locale: []
+Jan 01 11:01:13 runnervmdxvd2 cosmic-greeter[3372]: Selecting translations for domain "cosmic_greeter"
+Jan 01 11:01:13 runnervmdxvd2 cosmic-greeter-daemon[1194]: failed to list dynamic UIDs from systemd-homed: FDO(ServiceUnknown("The name is not activatable"))
+Jan 01 11:01:19 runnervmdxvd2 cosmic-greeter[3372]: failed to load user data from daemon: 1:6777725: Unexpected missing field named `login_screen` in `UserData`
+Jan 01 11:01:19 runnervmdxvd2 cosmic-greeter[3372]: failed to list dynamic UIDs from systemd-homed: FDO(ServiceUnknown("The name is not activatable"))
+Jan 01 11:01:19 runnervmdxvd2 cosmic-greeter[3372]: failed to read session directory "/var/lib/cosmic-greeter/.local/share/flatpak/exports/share/wayland-sessions": Os { code: 2, kind: NotFound, message: "No such file or directory" }
+Jan 01 11:01:19 runnervmdxvd2 cosmic-greeter[3372]: failed to read session directory "/var/lib/flatpak/exports/share/wayland-sessions": Os { code: 2, kind: NotFound, message: "No such file or directory" }
+Jan 01 11:01:19 runnervmdxvd2 cosmic-greeter[3372]: failed to read session directory "/usr/local/share/wayland-sessions": Os { code: 2, kind: NotFound, message: "No such file or directory" }
+Jan 01 11:01:19 runnervmdxvd2 cosmic-greeter[3372]: session COSMIC using command ["/usr/bin/env", "XDG_SESSION_TYPE=wayland", "XDG_CURRENT_DESKTOP=COSMIC", "XDG_SESSION_DESKTOP=COSMIC", "start-cosmic"] env ["XDG_SESSION_TYPE=wayland", "XDG_CURRENT_DESKTOP=COSMIC", "XDG_SESSION_DESKTOP=COSMIC"]
+Jan 01 11:01:19 runnervmdxvd2 cosmic-greeter[3372]: failed to read session directory "/var/lib/cosmic-greeter/.local/share/flatpak/exports/share/xsessions": Os { code: 2, kind: NotFound, message: "No such file or directory" }
+Jan 01 11:01:19 runnervmdxvd2 cosmic-greeter[3372]: failed to read session directory "/var/lib/flatpak/exports/share/xsessions": Os { code: 2, kind: NotFound, message: "No such file or directory" }
+Jan 01 11:01:19 runnervmdxvd2 cosmic-greeter[3372]: failed to read session directory "/usr/local/share/xsessions": Os { code: 2, kind: NotFound, message: "No such file or directory" }
+Jan 01 11:01:19 runnervmdxvd2 cosmic-greeter[3372]: failed to read session directory "/usr/share/xsessions": Os { code: 2, kind: NotFound, message: "No such file or directory" }
+Jan 01 11:01:19 runnervmdxvd2 su[3424]: (to cosmic-greeter) root on none
+Jan 01 11:01:19 runnervmdxvd2 su[3424]: pam_unix(su:session): session opened for user cosmic-greeter(uid=984) by (uid=0)
+Jan 01 11:01:20 runnervmdxvd2 systemd-logind[1208]: New session 'c7' of user 'cosmic-greeter' with class 'background-light' and type 'unspecified'.
+Jan 01 11:01:20 runnervmdxvd2 systemd[1]: Started session-c7.scope - Session c7 of User cosmic-greeter.
+Jan 01 11:01:22 runnervmdxvd2 cosmic-greeter[3372]: No valid locale found in environment, using fallback
+Jan 01 11:01:23 runnervmdxvd2 cosmic-greeter[3372]: System theme: None
+Jan 01 11:01:23 runnervmdxvd2 cosmic-comp[3460]: Unable to parse your locale: ParserError(InvalidLanguage)
+Jan 01 11:01:23 runnervmdxvd2 cosmic-comp[3460]: Current Locale: []
+Jan 01 11:01:23 runnervmdxvd2 cosmic-comp[3460]: Selecting translations for domain "cosmic_comp"
+Jan 01 11:01:23 runnervmdxvd2 cosmic-greeter[3372]: Failed to create watcher for com.system76.CosmicTheme.Mode
+Jan 01 11:01:23 runnervmdxvd2 cosmic-greeter[3372]: Failed to create watcher for com.system76.CosmicTk
+Jan 01 11:01:23 runnervmdxvd2 cosmic-greeter[3372]: Failed to create watcher for com.system76.CosmicTheme.Dark
+Jan 01 11:01:23 runnervmdxvd2 cosmic-greeter[3372]: SCTK setup complete.
+Jan 01 11:01:23 runnervmdxvd2 cosmic-comp[3460]: [libseat/backend/seatd.c:64] Could not connect to socket /run/seatd.sock: No such file or directory
+Jan 01 11:01:23 runnervmdxvd2 cosmic-comp[3460]: [libseat/libseat.c:76] Backend 'seatd' failed to open seat, skipping
+Jan 01 11:01:23 runnervmdxvd2 cosmic-comp[3460]: [libseat/libseat.c:76] Backend 'logind' failed to open seat, skipping
+Jan 01 11:01:23 runnervmdxvd2 systemd[1]: Starting systemd-timedated.service - Time & Date Service...
+Jan 01 11:01:24 runnervmdxvd2 cosmic-comp[3475]: [seatd/seat.c:48] Created VT-bound seat seat0
+Jan 01 11:01:24 runnervmdxvd2 cosmic-comp[3475]: [seatd/server.c:145] New client connected (pid: 3460, uid: 984, gid: 984)
+Jan 01 11:01:24 runnervmdxvd2 cosmic-comp[3475]: [libseat/backend/seatd.c:679] Started embedded seatd
+Jan 01 11:01:24 runnervmdxvd2 cosmic-comp[3475]: [common/terminal.c:162] Could not open target tty: Permission denied
+Jan 01 11:01:24 runnervmdxvd2 cosmic-comp[3475]: [seatd/seat.c:70] Could not open tty0 to update VT: Permission denied
+Jan 01 11:01:24 runnervmdxvd2 cosmic-comp[3475]: [seatd/seat.c:239] Added client 0 to seat0
+Jan 01 11:01:24 runnervmdxvd2 cosmic-comp[3475]: [common/terminal.c:162] Could not open target tty: Permission denied
+Jan 01 11:01:24 runnervmdxvd2 cosmic-comp[3475]: [seatd/seat.c:80] Could not open terminal for VT 0: Permission denied
+Jan 01 11:01:24 runnervmdxvd2 cosmic-comp[3475]: [seatd/seat.c:544] Could not open VT for client
+Jan 01 11:01:24 runnervmdxvd2 cosmic-comp[3475]: [common/terminal.c:162] Could not open target tty: Permission denied
+Jan 01 11:01:24 runnervmdxvd2 cosmic-comp[3475]: [seatd/seat.c:94] Could not open terminal to clean up VT 0: Permission denied
+Jan 01 11:01:24 runnervmdxvd2 cosmic-comp[3460]: [libseat/libseat.c:73] Seat opened with backend 'builtin'
+Jan 01 11:01:24 runnervmdxvd2 cosmic-comp[3460]: unable to remove watch descriptor from inotify: Os { code: 22, kind: InvalidInput, message: "Invalid argument" }
+Jan 01 11:01:24 runnervmdxvd2 cosmic-comp[3475]: [seatd/seat.c:327] Could open device: client is not active
+Jan 01 11:01:24 runnervmdxvd2 cosmic-comp[3475]: [seatd/client.c:229] Could not open device: Operation not permitted
+Jan 01 11:01:24 runnervmdxvd2 cosmic-comp[3236]: unable to remove watch descriptor from inotify: Os { code: 22, kind: InvalidInput, message: "Invalid argument" }
+Jan 01 11:01:24 runnervmdxvd2 cosmic-comp[3475]: [seatd/seat.c:327] Could open device: client is not active
+Jan 01 11:01:24 runnervmdxvd2 cosmic-comp[3475]: [seatd/client.c:229] Could not open device: Operation not permitted
+Jan 01 11:01:24 runnervmdxvd2 cosmic-comp[3475]: [seatd/seat.c:327] Could open device: client is not active
+Jan 01 11:01:24 runnervmdxvd2 cosmic-comp[3475]: [seatd/client.c:229] Could not open device: Operation not permitted
+Jan 01 11:01:24 runnervmdxvd2 cosmic-comp[3460]: unable to remove watch descriptor from inotify: Os { code: 22, kind: InvalidInput, message: "Invalid argument" }
+Jan 01 11:01:24 runnervmdxvd2 cosmic-comp[3236]: unable to remove watch descriptor from inotify: Os { code: 22, kind: InvalidInput, message: "Invalid argument" }
+Jan 01 11:01:24 runnervmdxvd2 cosmic-comp[3475]: [seatd/seat.c:327] Could open device: client is not active
+Jan 01 11:01:24 runnervmdxvd2 cosmic-comp[3475]: [seatd/client.c:229] Could not open device: Operation not permitted
+Jan 01 11:01:24 runnervmdxvd2 cosmic-greeter[3372]: Failed to create watcher for com.system76.CosmicTheme.Mode
+Jan 01 11:01:24 runnervmdxvd2 cosmic-greeter[3372]: Failed to create watcher for com.system76.CosmicTk
+Jan 01 11:01:24 runnervmdxvd2 cosmic-greeter[3372]: Failed to create watcher for com.system76.CosmicTheme.Dark
+Jan 01 11:01:24 runnervmdxvd2 cosmic-comp[3460]: unable to remove watch descriptor from inotify: Os { code: 22, kind: InvalidInput, message: "Invalid argument" }
+Jan 01 11:01:24 runnervmdxvd2 cosmic-comp[3236]: unable to remove watch descriptor from inotify: Os { code: 22, kind: InvalidInput, message: "Invalid argument" }
+Jan 01 11:01:24 runnervmdxvd2 cosmic-greeter[3372]: output wl_output@39: created
+Jan 01 11:01:24 runnervmdxvd2 cosmic-greeter[3372]: updating wallpaper for "Virtual-1"
+Jan 01 11:01:24 runnervmdxvd2 cosmic-comp[3460]: unable to remove watch descriptor from inotify: Os { code: 22, kind: InvalidInput, message: "Invalid argument" }
+Jan 01 11:01:24 runnervmdxvd2 cosmic-comp[3236]: unable to remove watch descriptor from inotify: Os { code: 22, kind: InvalidInput, message: "Invalid argument" }
+Jan 01 11:01:24 runnervmdxvd2 cosmic-comp[3460]: unable to remove watch descriptor from inotify: Os { code: 22, kind: InvalidInput, message: "Invalid argument" }
+Jan 01 11:01:24 runnervmdxvd2 cosmic-comp[3236]: unable to remove watch descriptor from inotify: Os { code: 22, kind: InvalidInput, message: "Invalid argument" }
+Jan 01 11:01:24 runnervmdxvd2 cosmic-comp[3460]: unable to remove watch descriptor from inotify: Os { code: 22, kind: InvalidInput, message: "Invalid argument" }
+Jan 01 11:01:25 runnervmdxvd2 cosmic-greeter[3372]: Failed to apply user display config
+Jan 01 11:01:25 runnervmdxvd2 cosmic-greeter[3372]: Failed to find surface for blur action
+Jan 01 11:01:25 runnervmdxvd2 cosmic-greeter[3372]: Failed to apply user display config
+Jan 01 11:01:25 runnervmdxvd2 cosmic-comp[3460]: Erroneous EGL call didn't set EGLError
+Jan 01 11:01:26 runnervmdxvd2 cosmic-comp[3460]: Dmabuf import extension not available
+Jan 01 11:01:26 runnervmdxvd2 cosmic-greeter[3372]: Failed to create watcher for com.system76.CosmicTheme.Mode
+Jan 01 11:01:26 runnervmdxvd2 cosmic-greeter[3372]: Failed to create watcher for com.system76.CosmicTheme.Dark
+Jan 01 11:01:26 runnervmdxvd2 cosmic-greeter[3372]: Failed to create watcher for com.system76.CosmicTk
+Jan 01 11:01:27 runnervmdxvd2 systemd[1]: Started systemd-timedated.service - Time & Date Service.
+Jan 01 11:01:28 runnervmdxvd2 cosmic-greeter[3372]: no rectangle for surface Id(3)
+Jan 01 11:01:30 runnervmdxvd2 cosmic-greeter[3372]: Failed to create watcher for com.system76.CosmicTheme.Mode
+Jan 01 11:01:30 runnervmdxvd2 cosmic-greeter[3372]: Failed to create watcher for com.system76.CosmicTheme.Dark
+Jan 01 11:01:30 runnervmdxvd2 cosmic-greeter[3372]: Failed to create watcher for com.system76.CosmicTk
+Jan 01 11:01:31 runnervmdxvd2 cosmic-comp[3460]: Error occured in main(): Backend initialized without output
+Jan 01 11:01:31 runnervmdxvd2 cosmic-comp[3475]: [seatd/client.c:496] Client disconnected
+Jan 01 11:01:31 runnervmdxvd2 cosmic-comp[3475]: [common/terminal.c:162] Could not open target tty: Permission denied
+Jan 01 11:01:31 runnervmdxvd2 cosmic-comp[3475]: [seatd/seat.c:94] Could not open terminal to clean up VT 0: Permission denied
+Jan 01 11:01:31 runnervmdxvd2 cosmic-comp[3475]: [seatd/seat.c:290] Removed client 0 from seat0
+Jan 01 11:01:31 runnervmdxvd2 cosmic-comp[3475]: [libseat/backend/seatd.c:691] Stopped embedded seatd
+Jan 01 11:01:32 runnervmdxvd2 su[3424]: pam_unix(su:session): session closed for user cosmic-greeter
+Jan 01 11:01:32 runnervmdxvd2 systemd[1]: session-c7.scope: Deactivated successfully.
+Jan 01 11:01:32 runnervmdxvd2 systemd[1]: session-c7.scope: Consumed 6.654s CPU time over 12.632s wall clock time, 159.2M memory peak.
+Jan 01 11:01:32 runnervmdxvd2 systemd-logind[1208]: Session c7 logged out. Waiting for processes to exit.
+Jan 01 11:01:33 runnervmdxvd2 systemd-logind[1208]: Removed session c7.
+Jan 01 11:01:38 runnervmdxvd2 cosmic-greeter[3372]: Failed to create watcher for com.system76.CosmicTheme.Mode
+Jan 01 11:01:38 runnervmdxvd2 cosmic-greeter[3372]: Failed to create watcher for com.system76.CosmicTheme.Dark
+Jan 01 11:01:38 runnervmdxvd2 cosmic-greeter[3372]: Failed to create watcher for com.system76.CosmicTk
+Jan 01 11:01:54 runnervmdxvd2 cosmic-greeter[3372]: Failed to create watcher for com.system76.CosmicTheme.Mode
+Jan 01 11:01:54 runnervmdxvd2 cosmic-greeter[3372]: Failed to create watcher for com.system76.CosmicTheme.Dark
+Jan 01 11:01:54 runnervmdxvd2 cosmic-greeter[3372]: Failed to create watcher for com.system76.CosmicTk
+Jan 01 11:01:57 runnervmdxvd2 systemd[1]: systemd-timedated.service: Deactivated successfully.
+Jan 01 11:01:57 runnervmdxvd2 systemd[1]: systemd-timedated.service: Consumed 1.051s CPU time over 33.887s wall clock time, 2.5M memory peak.
+Jan 01 11:02:04 runnervmdxvd2 PackageKit[2045]: daemon quit
+Jan 01 11:02:04 runnervmdxvd2 systemd[1]: packagekit.service: Deactivated successfully.
+Jan 01 11:02:04 runnervmdxvd2 systemd[1]: packagekit.service: Consumed 1.452s CPU time over 5min 7.616s wall clock time, 4.9M memory peak.
+Jan 01 11:02:08 runnervmdxvd2 systemd[1]: zient-probe-late.service: Deactivated successfully.
+Jan 01 11:02:08 runnervmdxvd2 systemd[1]: Finished zient-probe-late.service - Zient boot probe, late, temporary.
+Jan 01 11:02:08 runnervmdxvd2 systemd[1]: Startup finished in 4.914s (kernel) + 17.351s (initrd) + 8min 3.563s (userspace) = 8min 25.829s.
+Jan 01 11:02:08 runnervmdxvd2 systemd[1]: zient-probe-late.service: Consumed 27.091s CPU time over 3min 21.189s wall clock time, 8.9M memory peak.
+Jan 01 11:02:26 runnervmdxvd2 cosmic-greeter[3372]: Failed to create watcher for com.system76.CosmicTk
+Jan 01 11:02:26 runnervmdxvd2 cosmic-greeter[3372]: Failed to create watcher for com.system76.CosmicTheme.Dark
+Jan 01 11:02:26 runnervmdxvd2 cosmic-greeter[3372]: Failed to create watcher for com.system76.CosmicTheme.Mode
+Jan 01 11:03:30 runnervmdxvd2 cosmic-greeter[3372]: Failed to create watcher for com.system76.CosmicTk
+Jan 01 11:03:30 runnervmdxvd2 cosmic-greeter[3372]: Failed to create watcher for com.system76.CosmicTheme.Mode
+Jan 01 11:03:30 runnervmdxvd2 cosmic-greeter[3372]: Failed to create watcher for com.system76.CosmicTheme.Dark
+Jan 01 11:04:44 runnervmdxvd2 chronyd[1309]: Could not connect to [2620:2d:4000:1::2123]:4460 (1.ntp.ubuntu.com) : Network is unreachable
+Jan 01 11:05:38 runnervmdxvd2 cosmic-greeter[3372]: Failed to create watcher for com.system76.CosmicTheme.Mode
+Jan 01 11:05:38 runnervmdxvd2 cosmic-greeter[3372]: Failed to create watcher for com.system76.CosmicTk
+Jan 01 11:05:38 runnervmdxvd2 cosmic-greeter[3372]: Failed to create watcher for com.system76.CosmicTheme.Dark
+Jan 01 11:06:27 runnervmdxvd2 runuser[5814]: pam_unix(runuser:session): session opened for user cosmic-greeter(uid=984) by (uid=0)
+Jan 01 11:06:27 runnervmdxvd2 runuser[5814]: pam_unix(runuser:session): session closed for user cosmic-greeter
+Jan 01 11:07:05 runnervmdxvd2 chronyd[1309]: Selected source 3.220.42.39 (virginia.time.system76.com)
+Jan 01 11:08:49 runnervmdxvd2 systemd[1]: Starting systemd-tmpfiles-clean.service - Cleanup of Temporary Directories...
+Jan 01 11:08:51 runnervmdxvd2 systemd[1]: systemd-tmpfiles-clean.service: Deactivated successfully.
+Jan 01 11:08:51 runnervmdxvd2 systemd[1]: Finished systemd-tmpfiles-clean.service - Cleanup of Temporary Directories.
+Jan 01 11:09:14 runnervmdxvd2 runuser[6789]: pam_unix(runuser:session): session opened for user cosmic-greeter(uid=984) by (uid=0)
+Jan 01 11:09:15 runnervmdxvd2 runuser[6789]: pam_unix(runuser:session): session closed for user cosmic-greeter
+Jan 01 11:09:54 runnervmdxvd2 cosmic-greeter[3372]: Failed to create watcher for com.system76.CosmicTk
+Jan 01 11:09:54 runnervmdxvd2 cosmic-greeter[3372]: Failed to create watcher for com.system76.CosmicTheme.Dark
+Jan 01 11:09:54 runnervmdxvd2 cosmic-greeter[3372]: Failed to create watcher for com.system76.CosmicTheme.Mode
+Jan 01 11:12:01 runnervmdxvd2 runuser[7762]: pam_unix(runuser:session): session opened for user cosmic-greeter(uid=984) by (uid=0)
+Jan 01 11:12:02 runnervmdxvd2 runuser[7762]: pam_unix(runuser:session): session closed for user cosmic-greeter
+Jan 01 11:13:21 runnervmdxvd2 chronyd[1309]: Could not connect to [2620:2d:4000:1::2123]:4460 (1.ntp.ubuntu.com) : Network is unreachable
+Jan 01 11:14:47 runnervmdxvd2 runuser[8731]: pam_unix(runuser:session): session opened for user cosmic-greeter(uid=984) by (uid=0)
+Jan 01 11:14:48 runnervmdxvd2 runuser[8731]: pam_unix(runuser:session): session closed for user cosmic-greeter
+Jan 01 11:17:01 runnervmdxvd2 CRON[9345]: pam_unix(cron:session): session opened for user root(uid=0) by root(uid=0)
+Jan 01 11:17:01 runnervmdxvd2 CRON[9347]: (root) CMD (cd / && run-parts --report /etc/cron.hourly)
+Jan 01 11:17:01 runnervmdxvd2 CRON[9345]: pam_unix(cron:session): session closed for user root
+Jan 01 11:18:26 runnervmdxvd2 cosmic-greeter[3372]: Failed to create watcher for com.system76.CosmicTk
+Jan 01 11:18:26 runnervmdxvd2 cosmic-greeter[3372]: Failed to create watcher for com.system76.CosmicTheme.Mode
+Jan 01 11:18:26 runnervmdxvd2 cosmic-greeter[3372]: Failed to create watcher for com.system76.CosmicTheme.Dark
