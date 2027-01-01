@@ -136,10 +136,17 @@ fi
 # zient-probe-late.timer, and its output kept the console busy enough that the
 # debug shell's prompt was never seen, so the guest script never started.
 extra_masks=""
-for unit in "$work/root"/etc/systemd/system/zient-*.service "$work/root"/etc/systemd/system/zient-*.timer; do
+for unit in \
+  "$work/root"/etc/systemd/system/zient-*.service "$work/root"/etc/systemd/system/zient-*.timer "$work/root"/etc/systemd/system/zient-*.path \
+  "$work/root"/usr/lib/systemd/system/zient-*.service "$work/root"/usr/lib/systemd/system/zient-*.timer "$work/root"/usr/lib/systemd/system/zient-*.path; do
   [ -e "$unit" ] || continue
   extra_masks="$extra_masks systemd.mask=$(basename "$unit")"
 done
+# One mask per unit name, however many directories the image lists it in: a unit
+# a package ships lives in /usr/lib/systemd/system, and one pulled in by a
+# dependency rather than enabled sits only there. *.path units are masked too -
+# they start their service without a wants/ symlink anywhere.
+extra_masks=$(printf '%s\n' $extra_masks | sort -u | tr '\n' ' ')
 note "instrumented units masked off the console:$extra_masks"
 if ! append=$(EXTRA_MASKS="$extra_masks" sh "$here/live-cmdline.sh" "$boot_cfg"); then
   umount "$work/root" || true
