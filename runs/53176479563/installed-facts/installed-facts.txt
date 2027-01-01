@@ -1,0 +1,128 @@
+## what this disk is
+NAME="Zient"
+VERSION="26.04 LTS"
+ID=zient
+   kernel: /boot/vmlinuz-7.0.0-14-generic
+   kernel: /boot/vmlinuz-7.0.0-56-generic
+   the root filesystem: /mnt/instfacts
+
+## the runtime facts this disk wrote at its own boot
+   == boot at 2027-01-01T21:26:47Z
+   == this system
+   7.0.0-56-generic
+   NAME="Zient"
+   VERSION="26.04 LTS"
+   == apparmor.service
+   is-active: failed
+   is-enabled: enabled
+   × apparmor.service - Load AppArmor profiles
+        Loaded: loaded (/usr/lib/systemd/system/apparmor.service; enabled; preset: enabled)
+        Active: failed (Result: exit-code) since Fri 2027-01-01 21:26:42 UTC; 10s ago
+    Invocation: 519cf30a51224df7bcf0f87c7324c2cc
+          Docs: man:apparmor(7)
+                https://gitlab.com/apparmor/apparmor/wikis/home/
+       Process: 441 ExecStart=/lib/apparmor/apparmor.systemd reload (code=exited, status=1/FAILURE)
+      Main PID: 441 (code=exited, status=1/FAILURE)
+      Mem peak: 47M
+           CPU: 1min 1.214s
+   == the kernel's own AppArmor switch
+   Y
+   == aa-status --enabled
+   aa-status --enabled returned 0
+   == profiles the kernel has loaded
+   216
+   == whether an unprivileged bwrap is confined
+   kernel.apparmor_restrict_unprivileged_userns = 1
+   == the unit's own journal from this boot
+   Jan 01 21:25:33 runnervmdxvd2 systemd[1]: Starting apparmor.service - Load AppArmor profiles...
+   Jan 01 21:25:35 runnervmdxvd2 apparmor.systemd[441]: Restarting AppArmor
+   Jan 01 21:25:36 runnervmdxvd2 apparmor.systemd[441]: Reloading AppArmor profiles
+   Jan 01 21:26:38 runnervmdxvd2 apparmor.systemd[491]: There was an error while loading profiles from /etc/apparmor.d
+   Jan 01 21:26:41 runnervmdxvd2 apparmor.systemd[441]: Error: At least one profile failed to load
+   Jan 01 21:26:42 runnervmdxvd2 systemd[1]: apparmor.service: Main process exited, code=exited, status=1/FAILURE
+   Jan 01 21:26:42 runnervmdxvd2 systemd[1]: apparmor.service: Failed with result 'exit-code'.
+   Jan 01 21:26:42 runnervmdxvd2 systemd[1]: Failed to start apparmor.service - Load AppArmor profiles.
+   Jan 01 21:26:42 runnervmdxvd2 systemd[1]: apparmor.service: Consumed 1min 1.214s CPU time over 1min 8.654s wall clock time, 47M memory peak.
+   == done
+
+## AppArmor, from the disk's own files
+   profiles in /etc/apparmor.d: 188
+   1password
+   Discord
+   MongoDB_Compass
+   QtWebEngineProcess
+   Xorg
+   abi
+   abstractions
+   alsamixer
+   apache2.d
+   babeld
+   balena-etcher
+   bfdd
+   bgpd
+   bin.ping
+   brave
+   buildah
+   bwrap-userns-restrict
+   bwrap-userns-restrict-umu
+   cam
+   ch-checkns
+   disabled: 
+   -rw-r--r-- 1 root root 3028 Jul 13 17:43 /mnt/instfacts/etc/apparmor.d/bwrap-userns-restrict
+   the unit, and whether the disk enables it:
+   -rw-r--r-- 1 root root 1191 Jul 13 17:43 /mnt/instfacts/usr/lib/systemd/system/apparmor.service
+   ls: cannot access '/mnt/instfacts/etc/systemd/system/multi-user.target.wants/apparmor.service': No such file or directory
+   lrwxrwxrwx 1 root root 40 Jan  1 18:31 /mnt/instfacts/etc/systemd/system/sysinit.target.wants/apparmor.service -> /usr/lib/systemd/system/apparmor.service
+   the packages:
+   apparmor 3.20251202.1ubuntu2
+   apparmor-profiles 5.0.2-0ubuntu1~26.04.1
+   libapparmor1 3.13.1-2ubuntu0.1
+
+## the kernel this disk boots, and its AppArmor settings
+-- /boot/config-7.0.0-14-generic
+   CONFIG_SECURITY_APPARMOR=y
+   # CONFIG_SECURITY_APPARMOR_DEBUG is not set
+   CONFIG_SECURITY_APPARMOR_INTROSPECT_POLICY=y
+   CONFIG_SECURITY_APPARMOR_HASH=y
+   CONFIG_SECURITY_APPARMOR_HASH_DEFAULT=y
+   CONFIG_SECURITY_APPARMOR_EXPORT_BINARY=y
+   CONFIG_SECURITY_APPARMOR_PARANOID_LOAD=y
+   # CONFIG_SECURITY_APPARMOR_RESTRICT_USERNS is not set
+   # CONFIG_SECURITY_APPARMOR_PACKET_MEDIATION_ENABLED is not set
+   CONFIG_LSM="landlock,lockdown,yama,integrity,apparmor"
+-- /boot/config-7.0.0-56-generic
+   CONFIG_SECURITY_APPARMOR=y
+   # CONFIG_SECURITY_APPARMOR_DEBUG is not set
+   CONFIG_SECURITY_APPARMOR_INTROSPECT_POLICY=y
+   CONFIG_SECURITY_APPARMOR_HASH=y
+   CONFIG_SECURITY_APPARMOR_HASH_DEFAULT=y
+   CONFIG_SECURITY_APPARMOR_EXPORT_BINARY=y
+   CONFIG_SECURITY_APPARMOR_PARANOID_LOAD=y
+   # CONFIG_SECURITY_APPARMOR_RESTRICT_USERNS is not set
+   # CONFIG_SECURITY_APPARMOR_PACKET_MEDIATION_ENABLED is not set
+   CONFIG_LSM="landlock,lockdown,yama,integrity,apparmor,bpf"
+   sysctl settings on the disk that name apparmor:
+
+## the installed system's own journal, when it keeps one
+   IDX BOOT ID                          FIRST ENTRY                 LAST ENTRY
+     0 f8d7848e122c4de59b9d6d1b1fad256d Fri 2027-01-01 21:24:58 UTC Fri 2027-01-01 21:27:14 UTC
+   -- apparmor.service, all boots in that journal
+   Jan 01 21:25:33 runnervmdxvd2 systemd[1]: Starting apparmor.service - Load AppArmor profiles...
+   Jan 01 21:25:35 runnervmdxvd2 apparmor.systemd[441]: Restarting AppArmor
+   Jan 01 21:25:36 runnervmdxvd2 apparmor.systemd[441]: Reloading AppArmor profiles
+   Jan 01 21:26:38 runnervmdxvd2 apparmor.systemd[491]: There was an error while loading profiles from /etc/apparmor.d
+   Jan 01 21:26:41 runnervmdxvd2 apparmor.systemd[441]: Error: At least one profile failed to load
+   Jan 01 21:26:42 runnervmdxvd2 systemd[1]: apparmor.service: Main process exited, code=exited, status=1/FAILURE
+   Jan 01 21:26:42 runnervmdxvd2 systemd[1]: apparmor.service: Failed with result 'exit-code'.
+   Jan 01 21:26:42 runnervmdxvd2 systemd[1]: Failed to start apparmor.service - Load AppArmor profiles.
+   Jan 01 21:26:42 runnervmdxvd2 systemd[1]: apparmor.service: Consumed 1min 1.214s CPU time over 1min 8.654s wall clock time, 47M memory peak.
+
+## how this disk differs from the guest the game proof runs in
+   1. the guest boots the ISO's squashfs with a writable overlay on the ISO's own kernel;
+      this disk boots its own root filesystem and its own kernel, which is the one listed above.
+      A green frame in the guest is about the ISO's kernel and a throwaway overlay, not about this disk.
+   2. the guest reaches the network through QEMU user-mode NAT; an installed system uses the DHCP
+      path its own network stack brings up, so a green network check in the guest says nothing
+      about DHCP on an installed system.
+   3. AppArmor: apparmor.service is-active=failed, profiles loaded=216
+## done
