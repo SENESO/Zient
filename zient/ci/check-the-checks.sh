@@ -335,6 +335,109 @@ expect "a program the image does not carry is said to be missing, not assumed" "
 missing=$(sh "$here/apt-at-boot.sh" "$work/no-such-root" 2>&1)
 expect "a root that is not there is refused, not read" "$missing" 'is not a directory' present
 
+# --- the holder of the apt lock is named as a unit, not only as a pid: run 176
+# --- spent forty minutes inside apt and the record said "held by process 1666
+# --- (apt-get)" and nothing more. A pid is not a name, so the three ways of
+# --- naming it are all asked for, and a copy without them is refused.
+printf 'the apt lock holder is named as a unit\n'
+holder_names() { # holder_names <game-in-guest.sh>
+  g=$1
+  n=0
+  grep -q 'unit, from its cgroup' "$g" && n=$((n + 1))
+  grep -q 'unit, from ps' "$g" && n=$((n + 1))
+  grep -q 'systemctl status -n 0 --no-pager' "$g" && n=$((n + 1))
+  echo "$n"
+}
+if [ "$(holder_names "$here/../vm/game-in-guest.sh")" -eq 3 ]; then
+  ok "the holder is named from its cgroup, from ps and from systemd"
+else
+  no "the holder is named from its cgroup, from ps and from systemd"
+fi
+sed 's/unit, from its cgroup/unit (cgroup)/; s/systemctl status -n 0 --no-pager/true/' \
+  "$here/../vm/game-in-guest.sh" > "$work/game-no-holder.sh"
+if [ "$(holder_names "$work/game-no-holder.sh")" -lt 3 ]; then
+  ok "a holder line with no unit in it is refused"
+else
+  no "a holder line with no unit in it is refused"
+fi
+
+# --- the apparmor.service failure has its own line: build 136's frame and run
+# --- 176's console both showed "[FAILED] Failed to start apparmor.service" and
+# --- both stopped at "See 'systemctl status apparmor.service' for details". The
+# --- reason has never been in a record, and umu's bwrap is confined by a profile
+# --- an installed system loads, so the guest asks the journal and writes down
+# --- what its own state means for the frame.
+printf 'the apparmor failure is read, and its meaning for the frame is written down\n'
+apparmor_asks() { # apparmor_asks <game-in-guest.sh>
+  g=$1
+  n=0
+  grep -q 'journalctl -u apparmor.service' "$g" && n=$((n + 1))
+  grep -q 'sysctl kernel.apparmor_restrict_unprivileged_userns' "$g" && n=$((n + 1))
+  grep -q 'not evidence for an installed system' "$g" && n=$((n + 1))
+  echo "$n"
+}
+if [ "$(apparmor_asks "$here/../vm/game-in-guest.sh")" -eq 3 ]; then
+  ok "the guest reads the unit's journal, asks the userns sysctl and says what that means"
+else
+  no "the guest reads the unit's journal, asks the userns sysctl and says what that means"
+fi
+sed '/journalctl -u apparmor.service/d; s/not evidence for an installed system/unproven/' \
+  "$here/../vm/game-in-guest.sh" > "$work/game-no-apparmor.sh"
+if [ "$(apparmor_asks "$work/game-no-apparmor.sh")" -lt 3 ]; then
+  ok "a guest that does not ask about apparmor is refused"
+else
+  no "a guest that does not ask about apparmor is refused"
+fi
+
+# --- the installed disk writes its own runtime facts at boot, because the job
+# --- has no console inside it and a disk may keep no persistent journal. The
+# --- unit, the script it runs and the workflow that puts them there are checked
+# --- as one thing, because two of the three being right is a boot that writes
+# --- nothing and a record that says nothing about why.
+printf 'the installed disk writes its own facts at boot\n'
+if grep -q '^ExecStart=/bin/sh /usr/local/sbin/zient-vm-facts.sh' "$here/../vm/zient-vm-facts.service" \
+   && [ -f "$here/../vm/vm-facts.sh" ] \
+   && grep -q 'zient/vm/vm-facts.sh' "$here/../../.github/workflows/build.yml"; then
+  ok "the unit, the script and the workflow that copies both onto the disk agree"
+else
+  no "the unit, the script and the workflow that copies both onto the disk agree"
+fi
+sed 's#/usr/local/sbin/zient-vm-facts.sh#/usr/local/sbin/other.sh#' "$here/../vm/zient-vm-facts.service" > "$work/unit-wrong-path.service"
+if grep -q '^ExecStart=/bin/sh /usr/local/sbin/zient-vm-facts.sh' "$work/unit-wrong-path.service"; then
+  no "a unit that runs a script nothing copies onto the disk is refused"
+else
+  ok "a unit that runs a script nothing copies onto the disk is refused"
+fi
+
+# --- and what the disk says is read back and turned into the three differences
+# --- that decide whether a green guest frame is about the product. Run on a
+# --- fixture that wrote its facts and on one that wrote nothing.
+printf 'the installed disk is read for apparmor and for how it differs from the guest\n'
+inst="$work/installed"
+mkdir -p "$inst/etc/apparmor.d/disable" "$inst/boot" "$inst/var/log"
+printf 'NAME="Zient"\nID=zient\n' > "$inst/etc/os-release"
+: > "$inst/etc/apparmor.d/bwrap-userns-restrict"
+printf 'CONFIG_SECURITY_APPARMOR=y\nCONFIG_SECURITY_APPARMOR_RESTRICT_USERNS=y\n' > "$inst/boot/config-7.0.0-56-generic"
+cat > "$inst/var/log/zient-vm-facts.txt" <<'FACTS'
+== boot at 2027-01-01T00:00:00Z
+== apparmor.service
+is-active: active
+== profiles the kernel has loaded
+   412
+FACTS
+got=$(sh "$here/installed-facts.sh" "$inst" 2>&1)
+expect "the facts the disk wrote at its own boot are printed" "$got" 'is-active: active' present
+expect "the profile bwrap is confined by is named" "$got" 'bwrap-userns-restrict' present
+expect "the kernel's own apparmor switches are printed" "$got" 'CONFIG_SECURITY_APPARMOR_RESTRICT_USERNS' present
+expect "the network difference from the guest is written down" "$got" 'QEMU user-mode NAT' present
+expect "the apparmor difference carries the value that was read" "$got" 'AppArmor: apparmor.service is-active=active' present
+rm -f "$inst/var/log/zient-vm-facts.txt"
+got=$(sh "$here/installed-facts.sh" "$inst" 2>&1)
+expect "a disk that wrote nothing says so instead of guessing" "$got" 'not observable from this disk' present
+expect "and it claims no state it did not read" "$got" 'is-active=active' absent
+inst_missing=$(sh "$here/installed-facts.sh" "$work/no-installed-root" 2>&1)
+expect "an installed root that is not there is refused, not read" "$inst_missing" 'is not a directory' present
+
 # --- every rule that hands chroot.sh to a chroot must stage the provider beside
 # --- it. Runs 160, 161 and 162 each died one rule further along: the first fix
 # --- covered the chroot rule and the next run stopped in the live rule, which

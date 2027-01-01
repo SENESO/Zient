@@ -1,0 +1,16 @@
+[Unit]
+# Harness scaffolding, put on the installed disk by the build workflow before it
+# boots, so the installed system writes down the runtime facts the game proof
+# cannot otherwise establish. It runs after apparmor.service so that unit's
+# result is final when this reads it, writes one file, and changes nothing else.
+Description=Zient harness: write the runtime facts the installed-disk proof needs
+After=apparmor.service
+Wants=apparmor.service
+
+[Service]
+Type=oneshot
+ExecStart=/bin/sh /usr/local/sbin/zient-vm-facts.sh
+RemainAfterExit=yes
+
+[Install]
+WantedBy=multi-user.target

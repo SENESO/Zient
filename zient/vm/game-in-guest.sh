@@ -103,6 +103,63 @@ fi
 command -v zient-wine-run > /dev/null || fail "the image does not install zient-wine-run"
 command -v umu-run > /dev/null || fail "the image does not install umu-run"
 
+say "AppArmor in this guest, and what its absence would mean for the frame"
+# Build 136's frame and run 176's console both carry
+# "[FAILED] Failed to start apparmor.service - Load AppArmor profiles" and both
+# stop at "See 'systemctl status apparmor.service' for details". The reason has
+# never been in a record, so it is asked here in systemd's and the parser's own
+# words rather than assumed.
+#
+# It is not cosmetic. umu's bwrap is confined by a profile an installed system
+# loads, so if this guest has no profiles at all, bwrap here is not running under
+# the confinement it will run under there - and a frame from this guest would be
+# evidence about the Wine and Proton path, not evidence that a game runs on the
+# system we ship. That distinction is written into the verdict, not left to be
+# inferred.
+{
+  echo "== the kernel's own answer about AppArmor"
+  printf '   /sys/module/apparmor/parameters/enabled: '; cat /sys/module/apparmor/parameters/enabled 2>&1
+  printf '   kernel: '; uname -r
+  echo "== the profiles the kernel has loaded"
+  if [ -r /sys/kernel/security/apparmor/profiles ]; then
+    echo "   profiles loaded: $(wc -l < /sys/kernel/security/apparmor/profiles)"
+    head -10 /sys/kernel/security/apparmor/profiles | sed 's/^/   /'
+  else
+    echo "   /sys/kernel/security/apparmor/profiles is not readable, so no profile count is claimed"
+    ls -la /sys/kernel/security 2>&1 | head -10 | sed 's/^/   /'
+  fi
+  echo "== what systemd says about the unit"
+  printf '   is-active: '; systemctl is-active apparmor.service 2>&1
+  printf '   is-enabled: '; systemctl is-enabled apparmor.service 2>&1
+  systemctl status apparmor.service --no-pager -l -n 0 2>&1 | head -25 | sed 's/^/   /'
+  echo "== the unit's own journal from this boot, which is where the reason is"
+  journalctl -u apparmor.service -b --no-pager -n 40 2>&1 | tail -40 | sed 's/^/   /'
+  echo "== the profiles this image carries, and what it disables"
+  ls /etc/apparmor.d 2>&1 | head -25 | sed 's/^/   /'
+  echo "   -- /etc/apparmor.d/disable:"
+  ls /etc/apparmor.d/disable 2>&1 | head -10 | sed 's/^/   /'
+  echo "== the profile bwrap is confined by"
+  ls -l /etc/apparmor.d/bwrap-userns-restrict /etc/apparmor.d/disable/bwrap-userns-restrict 2>&1 | sed 's/^/   /'
+  echo "== aa-status"
+  timeout 30 aa-status 2>&1 | head -20 | sed 's/^/   /'
+  echo "== whether an unprivileged bwrap is confined at all"
+  sysctl kernel.apparmor_restrict_unprivileged_userns 2>&1 | sed 's/^/   /'
+} >> "$share/apparmor.log" 2>&1 || true
+apparmor_profiles=$(wc -l < /sys/kernel/security/apparmor/profiles 2>/dev/null || echo 0)
+case $apparmor_profiles in
+  ''|*[!0-9]*) apparmor_profiles=0 ;;
+esac
+if [ "$apparmor_profiles" -gt 0 ]; then
+  apparmor_active=yes
+else
+  apparmor_active=no
+fi
+note "AppArmor: ${apparmor_profiles} profiles loaded in this guest, so it is ${apparmor_active}; the whole answer is in apparmor.log"
+if [ "$apparmor_active" = no ]; then
+  note "an installed system loads AppArmor profiles and this guest does not, so bwrap here is not under the confinement it will be under there"
+  note "a frame from this guest is evidence about the Wine and Proton path, and not evidence that a game runs on an installed Zient"
+fi
+
 say "the scaffolding this test needs, installed here and named as scaffolding"
 # None of this ships in the image and none of it is what is being tested: Xvfb
 # gives the game a display without a session, ImageMagick takes and compares the
@@ -132,14 +189,27 @@ apt_holders() {
   timeout 20 ps -eo pid,ppid,etimes,args 2>/dev/null \
     | grep -E '[a]pt-get|[a]pt install|[a]pt update|[d]pkg |[u]nattended' \
     | cut -c1-160 | sed 's/^/   | /' || printf '   | (nothing in this guest is running apt)\n'
+  printf '   | running units whose name could be running apt:\n'
+  timeout 20 systemctl list-units --type=service --state=running --no-pager --no-legend 2>/dev/null \
+    | grep -iE 'apt|dpkg|unattended|packagekit|esm|update-notifier' | cut -c1-160 | sed 's/^/   | /' \
+    || printf '   | (no running unit is named for apt)\n'
   for f in /var/lib/apt/lists/lock /var/lib/dpkg/lock /var/lib/dpkg/lock-frontend; do
     [ -e "$f" ] || continue
     timeout 10 fuser "$f" 2>/dev/null | tr -d ' ' | while read -r pid; do
       [ -n "$pid" ] || continue
-      printf '   | %s held by pid %s (%s), started by pid %s (%s)\n' "$f" "$pid" \
-        "$(tr -d '\0' < "/proc/$pid/cmdline" 2>/dev/null | cut -c1-120)" \
+      printf '   | %s held by pid %s (%s)\n' "$f" "$pid" \
+        "$(tr -d '\0' < "/proc/$pid/cmdline" 2>/dev/null | cut -c1-120)"
+      # A pid is not a name. Every run that costs an hour and says only
+      # "something else did it" is an hour spent to learn nothing, so the unit is
+      # read three ways: from the cgroup, from ps, and from systemd itself.
+      printf '   |    unit, from its cgroup: %s\n' \
+        "$(sed -n 's#.*/\([^/]*\.service\)$#\1#p; s#.*/\([^/]*\.scope\)$#\1#p' "/proc/$pid/cgroup" 2>/dev/null | head -1)"
+      printf '   |    unit, from ps: %s\n' \
+        "$(timeout 10 ps -o unit= -p "$pid" 2>/dev/null | tr -d ' ')"
+      printf '   |    parent: pid %s (%s)\n' \
         "$(awk '{print $4}' "/proc/$pid/stat" 2>/dev/null)" \
         "$(tr -d '\0' < "/proc/$(awk '{print $4}' "/proc/$pid/stat" 2>/dev/null)/cmdline" 2>/dev/null | cut -c1-120)"
+      timeout 20 systemctl status -n 0 --no-pager "$pid" 2>&1 | head -6 | sed 's/^/   |    /'
     done
   done
 }
@@ -296,3 +366,10 @@ kill "$xvfb_pid" 2>/dev/null || true
 [ "${changed:-0}" -gt 0 ] 2>/dev/null || fail "the two frames are identical, so this proves a still image and not a running game"
 echo "umu-game-proof: a game ran on the image"
 echo "umu-game-proof: a game ran on the image" >> "$share/game.log"
+# The frame is what it is; what it is evidence for is narrower than the picture.
+# Written last so the record ends on the limit rather than on the picture.
+if [ "$apparmor_active" = no ]; then
+  note "AppArmor is not active in this guest, so this frame is not evidence for an installed system"
+  echo "umu-game-proof: AppArmor is not active in this guest, so this frame is not evidence for an installed system"
+  echo "umu-game-proof: AppArmor is not active in this guest, so this frame is not evidence for an installed system" >> "$share/game.log"
+fi
