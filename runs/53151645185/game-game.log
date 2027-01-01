@@ -1,0 +1,73 @@
+== what this system says it is
+   Linux 7.0.0-56-generic x86_64
+   NAME="Zient"
+   zient-wine: 11.0-zient6
+   zient-wine-runtimes: 11.0-zient1
+   python3-umu-launcher: 1.4.4-1
+== the network this guest was given
+   resolv.conf:
+   | # This is /run/systemd/resolve/stub-resolv.conf managed by man:systemd-resolved(8).
+   | # Do not edit.
+   | #
+   | # This file might be symlinked as /etc/resolv.conf. If you're looking at
+   | # /etc/resolv.conf and seeing this text, you have followed the symlink.
+   | #
+   | # This is a dynamic resolv.conf file for connecting local clients to the
+   | # internal DNS stub resolver of systemd-resolved. This file lists all
+   | # configured search domains.
+   | #
+   | # Run "resolvectl status" to see details about the uplink DNS servers
+   | # currently in use.
+   | #
+   | # Third party programs should typically not access this file directly, but only
+   | # through the symlink at /etc/resolv.conf. To manage man:resolv.conf(5) in a
+   | # different way, replace this symlink by a static file or a different symlink.
+   | #
+   | # See man:systemd-resolved.service(8) for details about the supported modes of
+   | # operation for /etc/resolv.conf.
+   | 
+   | nameserver 127.0.0.53
+   | options edns0 trust-ad
+   | search .
+   resolved github.com: 172.131.120.81  github.com
+   fetched https://github.com/robots.txt
+   resolved github.com: 172.131.120.81  github.com
+== the scaffolding this test needs, installed here and named as scaffolding
+   this guest's own bounds: 3060s (apt update 2 x (300 + 180), install 1200, frames 900)
+   apt update begins 16:42:57
+   | apt processes at this moment (pid ppid elapsed command):
+   |    1616    1582       4 apt-get update
+   the apt lock is held; naming the holder before the update
+   | apt processes at this moment (pid ppid elapsed command):
+   |    1616    1582       6 apt-get update
+   apt-get update (attempt 1) returned 100 after 60s
+   apt update attempt 1 met a lock; waiting up to 180s for it, then running it again
+   | apt processes at this moment (pid ppid elapsed command):
+   | (nothing in this guest is running apt)
+   waited 0s for the apt lock
+   apt-get update (attempt 2) returned 0 after 60s
+   apt install begins 16:45:18
+   still in the scaffolding install: 60s elapsed
+   the scaffolding install returned 0 after 121s
+   apt finished 16:47:19
+   scaffolding: Xvfb, ImageMagick, mesa-utils, x11-utils, unzip, file
+== the game, and its free content, from the host's share
+   total 28796
+   -rwxr-xr-x 1 root root   687616 Jan  1 16:40 chocolate-doom.exe
+   -rw-r--r-- 1 root root 28795076 Jan  1 16:40 freedoom1.wad
+   chocolate-doom.exe 08c06b45d3d3cc6b28130e3397eee18a01eed2f4ef8896964a79efdc27a8761f
+   freedoom1.wad 7323bcc168c5a45ff10749b339960e98314740a734c30d4b9f3337001f9e703d
+== a display with no GPU behind it
+   OpenGL vendor string: Mesa
+   OpenGL renderer string: llvmpipe (LLVM 22.1.2, 256 bits)
+   software rendering: llvmpipe, as glxinfo printed
+== start the game through the launcher's Proton path
+   the game runs as umu, with /home/umu as its home
+   launcher started 16:47:33, pid 2058, its output in launcher.log
+== wait for a frame
+   the launcher exited before any frame was drawn; its output follows
+   | zient-wine-run: GE-Proton11-20 needs about 1714 MB free under /home/umu/.local/share/zient/proton and there is 617 MB
+   | zient-wine-run: the game runtime could not be downloaded or did not match its checksum
+   |   GE-Proton11-20 could not be prepared under /home/umu/.local/share/zient/proton
+   | ZIENT-WINE-7
+umu-game-proof: the game did not start (see launcher.log)
