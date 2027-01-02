@@ -470,6 +470,67 @@ if grep -Fq 'DISTINST-RAN' "$esp_guest" && grep -Fq 'DISTINST-RAN' "$esp_host"; 
 else
   no "the guest says whether the partitioning stage ran, and the verdict reads it"
 fi
+
+# --- the removable path, and the path a user's machine takes. Run 185's ESP
+# --- listing shows EFI/BOOT/BOOTX64.EFI byte for byte equal to EFI/pop/grubx64.efi,
+# --- Canonical-signed, while a Microsoft-signed shim sits in EFI/pop and is never
+# --- loaded - the firmware fell through to the removable path and refused grub in
+# --- 176, 179, 185 and 188. And that path is only one of the two: the other is the
+# --- NVRAM entry the installer writes, which a variable store carrying Microsoft's
+# --- keys does not have, so it has to be its own test and each boot has to say
+# --- which path it took.
+printf 'the removable path is shim, and the installer path is its own test\n'
+wf=$here/../../.github/workflows/build.yml
+removable_is_shim() {
+  grep -Fq 'EFI/pop/shimx64.efi /mnt/instroot/boot/efi/EFI/BOOT/BOOTX64.EFI' "$1" \
+    && grep -Fq 'EFI/BOOT/grubx64.efi' "$1"
+}
+if removable_is_shim "$wf"; then
+  ok "the removable path is shim, with grub beside it for shim to chainload"
+else
+  no "the removable path is shim, with grub beside it for shim to chainload"
+fi
+sed 's|EFI/pop/shimx64.efi /mnt/instroot/boot/efi/EFI/BOOT/BOOTX64.EFI|EFI/pop/grubx64.efi /mnt/instroot/boot/efi/EFI/BOOT/BOOTX64.EFI|' "$wf" > "$work/wf-grub-on-removable.yml"
+if removable_is_shim "$work/wf-grub-on-removable.yml"; then
+  no "a workflow that puts grub back on the removable path is refused"
+else
+  ok "a workflow that puts grub back on the removable path is refused"
+fi
+if grep -Fq 'sh zient/ci/boot-secure-entry.sh work' "$wf" && grep -Fq 'sb-entry-status.txt' "$wf"; then
+  ok "the installer's own entry is a separate test with its own status file"
+else
+  no "the installer's own entry is a separate test with its own status file"
+fi
+sed '/boot-secure-entry.sh work/d' "$wf" > "$work/wf-no-entry-test.yml"
+if grep -Fq 'boot-secure-entry.sh work' "$work/wf-no-entry-test.yml"; then
+  no "a workflow that drops the installer-path test is refused"
+else
+  ok "a workflow that drops the installer-path test is refused"
+fi
+if grep -Fq 'path tested: the removable-media fallback' "$here/boot-secure.sh" \
+   && grep -Fq 'path tested: the firmware' "$here/boot-secure-entry.sh"; then
+  ok "both Secure Boot boots say which path they tested"
+else
+  no "both Secure Boot boots say which path they tested"
+fi
+sed '/path tested: the removable-media fallback/d' "$here/boot-secure.sh" > "$work/boot-secure-unlabelled.sh"
+if grep -Fq 'path tested: the removable-media fallback' "$work/boot-secure-unlabelled.sh"; then
+  no "a boot that does not say which path it tested is refused"
+else
+  ok "a boot that does not say which path it tested is refused"
+fi
+if grep -Fq 'efibootmgr -c' "$here/../vm/zient-nvram-entry.sh" \
+   && grep -Fq 'shimx64.efi' "$here/../vm/zient-nvram-entry.sh"; then
+  ok "the entry is written by the installed system, naming our shim"
+else
+  no "the entry is written by the installed system, naming our shim"
+fi
+sed '/efibootmgr -c/d' "$here/../vm/zient-nvram-entry.sh" > "$work/nvram-no-entry.sh"
+if grep -Fq 'efibootmgr -c' "$work/nvram-no-entry.sh"; then
+  no "a guest script that writes no entry is refused"
+else
+  ok "a guest script that writes no entry is refused"
+fi
 sed '/DISTINST-RAN/d' "$esp_host" > "$work/esp-host-unguarded.sh"
 if grep -Fq 'DISTINST-RAN' "$work/esp-host-unguarded.sh"; then
   no "a verdict that reads an unchanged ESP without the guest's word is refused"

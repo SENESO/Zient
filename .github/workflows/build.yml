@@ -924,7 +924,37 @@ jobs:
             PATH=/run/zient-no-osprober:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin \
             update-grub || true
           sudo mkdir -p /mnt/instroot/boot/efi/EFI/BOOT
-          sudo cp /mnt/instroot/boot/efi/EFI/pop/grubx64.efi /mnt/instroot/boot/efi/EFI/BOOT/BOOTX64.EFI 2>/dev/null || true
+          # The removable-media fallback path is the entry point a firmware takes
+          # when it has no NVRAM entry for this disk - which is every machine
+          # meeting our USB, and every machine meeting a disk moved from
+          # elsewhere. It has to be shim, signed by Microsoft's UEFI CA, with grub
+          # beside it for shim to chainload and verify against the Canonical CA it
+          # carries. It was grub: run 185's ESP listing shows EFI/BOOT/BOOTX64.EFI
+          # byte for byte equal to EFI/pop/grubx64.efi, Canonical-signed, and OVMF
+          # answered "Access Denied" in 176, 179, 185 and 188 alike.
+          sudo cp /mnt/instroot/boot/efi/EFI/pop/shimx64.efi /mnt/instroot/boot/efi/EFI/BOOT/BOOTX64.EFI 2>/dev/null || true
+          sudo cp /mnt/instroot/boot/efi/EFI/pop/grubx64.efi  /mnt/instroot/boot/efi/EFI/BOOT/grubx64.efi 2>/dev/null || true
+          sudo cp /mnt/instroot/boot/efi/EFI/pop/mmx64.efi    /mnt/instroot/boot/efi/EFI/BOOT/mmx64.efi   2>/dev/null || true
+          echo "## the removable path: BOOTX64.EFI must be shim, with grub and the MOK manager beside it"
+          for f in BOOTX64.EFI grubx64.efi mmx64.efi; do
+            sudo sha256sum "/mnt/instroot/boot/efi/EFI/BOOT/$f" 2>&1 | sed 's|/mnt/instroot||' | sed 's/^/   /'
+          done
+          boot_sum=$(sudo sha256sum /mnt/instroot/boot/efi/EFI/BOOT/BOOTX64.EFI 2>/dev/null | cut -d' ' -f1)
+          shim_sum=$(sudo sha256sum /mnt/instroot/boot/efi/EFI/pop/shimx64.efi 2>/dev/null | cut -d' ' -f1)
+          grub_sum=$(sudo sha256sum /mnt/instroot/boot/efi/EFI/pop/grubx64.efi 2>/dev/null | cut -d' ' -f1)
+          if [ -z "$boot_sum" ] || [ "$boot_sum" != "$shim_sum" ]; then
+            echo "::error title=build::EFI/BOOT/BOOTX64.EFI is not shim, so a Secure Boot machine with no entry for this disk will refuse it"
+            exit 1
+          fi
+          if [ "$boot_sum" = "$grub_sum" ]; then
+            echo "::error title=build::EFI/BOOT/BOOTX64.EFI is grub again, which a Secure Boot machine refuses"
+            exit 1
+          fi
+          if [ ! -f /mnt/instroot/boot/efi/EFI/BOOT/grubx64.efi ]; then
+            echo "::error title=build::EFI/BOOT carries no grubx64.efi for shim to chainload"
+            exit 1
+          fi
+          echo "   the removable path is shim, with grub and the MOK manager beside it"
           # Run 81 got as far as grub's own prompt: the bootloader is on the
           # ESP, and its menu was empty, so grub dropped to a shell instead of
           # loading a kernel. update-grub inside a chroot has no device to map
@@ -1745,6 +1775,21 @@ jobs:
           sh zient/ci/boot-secure.sh work || true
           cat work/sb-status.txt 2>/dev/null || echo "the Secure Boot boot wrote no status file"
 
+      - name: the entry the installer writes, and the boot a user's machine takes
+        if: always()
+        run: |
+          # The Secure Boot boot above can only take the removable-media path: the
+          # variable store it boots from is Microsoft's own file with no entry of
+          # ours. A machine the installer has just written takes a different path,
+          # an NVRAM entry naming our shim, and that is the one the product
+          # promises. It is a separate step so a failure here cannot be read as a
+          # failure of the other, and it writes its own status file.
+          sudo apt-get update -qq || true
+          sudo apt-get install -y -qq qemu-system-x86 qemu-utils ovmf nbd-client python3-pil tesseract-ocr \
+            || echo "some tool did not install; the status file below will say which"
+          sh zient/ci/boot-secure-entry.sh work || true
+          cat work/sb-entry-status.txt 2>/dev/null || echo "the installer's own entry was not tested"
+
       - name: the same greeter with softpipe, for one session only
         if: always()
         run: |
@@ -2172,6 +2217,13 @@ jobs:
           mkdir -p installed
           cp "$GITHUB_WORKSPACE/work/installed-status.txt" installed/ 2>/dev/null || true
           cp "$GITHUB_WORKSPACE/work/sb-status.txt" installed/ 2>/dev/null || true
+          cp "$GITHUB_WORKSPACE/work/sb-entry-status.txt" installed/ 2>/dev/null || true
+          for ppm in "$GITHUB_WORKSPACE"/work/sb-entry-*.ppm; do
+            [ -s "$ppm" ] || continue
+            python3 -c 'import sys; from PIL import Image; Image.open(sys.argv[1]).save(sys.argv[2])' "$ppm" "installed/$(basename "${ppm%.ppm}").png" 2>/dev/null || true
+          done
+          cp "$GITHUB_WORKSPACE/work/serial-nvram.log" installed/ 2>/dev/null || true
+          cp "$GITHUB_WORKSPACE/work/nvram-line.txt" installed/ 2>/dev/null || true
           for ppm in "$GITHUB_WORKSPACE"/work/sb-[0-9]*.ppm; do
             [ -s "$ppm" ] || continue
             python3 -c 'import sys; from PIL import Image; Image.open(sys.argv[1]).save(sys.argv[2])' "$ppm" "installed/sb-$(basename "${ppm%.ppm}").png" 2>/dev/null || true

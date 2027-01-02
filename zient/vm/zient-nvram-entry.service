@@ -1,0 +1,16 @@
+[Unit]
+# Harness scaffolding, put on a copy of the installed disk by the build workflow.
+# It writes the NVRAM boot entry the installer writes, once, at boot, and powers
+# the machine off. The copy exists only for this, the pristine disk is what the
+# Secure Boot boot afterwards uses, and the shipped image does not carry this unit.
+Description=Zient harness: write the installer's own NVRAM entry, on a copy of this disk
+After=local-fs.target
+
+[Service]
+Type=oneshot
+ExecStart=/bin/sh /usr/local/sbin/zient-nvram-entry.sh
+TimeoutStartSec=600
+RemainAfterExit=yes
+
+[Install]
+WantedBy=multi-user.target

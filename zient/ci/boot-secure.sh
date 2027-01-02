@@ -41,6 +41,13 @@ fi
 echo "firmware $code" >> "$out"
 echo "firmware variables $vars (Microsoft's keys enrolled)" >> "$out"
 cp "$vars" "$work/SB_VARS.fd"
+# Which path this boot can take, said before anything is concluded from it. The
+# variable store is Microsoft's own file: Microsoft's keys, and no boot entry of
+# ours in it. A firmware with no entry for the disk falls through to the
+# removable-media path, EFI/BOOT/BOOTX64.EFI - so that is what this boot tests,
+# and it is the path a USB stick takes. The entry the installer writes is a
+# different path and it is tested separately, by zient/ci/boot-secure-entry.sh.
+echo "path tested: the removable-media fallback EFI/BOOT/BOOTX64.EFI, because these firmware variables carry Microsoft's keys and no boot entry of ours; the entry distinst writes is tested separately" >> "$out"
 
 # Secure Boot comes from the firmware below, not from a machine property: qemu
 # 8.2 has no pc-q35 secure-boot property and refuses the machine outright, which
