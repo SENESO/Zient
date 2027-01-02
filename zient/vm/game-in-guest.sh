@@ -501,10 +501,24 @@ poll=$share/frame-poll.png
 rm -f "$frame1" "$frame2" "$poll"
 found=0
 frame1_lit=0
+# A defect in the launcher's own reporting path is its own line, not a traceback
+# for the reader to decode. umu keys its package-manager detection off os-release
+# ID and ignores ID_LIKE: our ID is zient and our ID_LIKE is "ubuntu pop", so it
+# cannot tell what package manager to use. Worse, the message arrives through
+# apport's excepthook, so a person whose game failed is shown the reporting
+# path's error - "Please file a bug and provide /etc/os-release!" - instead of
+# the reason their game failed, and is asked for a file they cannot fix. The fix
+# belongs in umu, by falling back to ID_LIKE; os-release keeps our real ID.
+umu_defect_line() {
+  [ -f "$game_log" ] || return 0
+  grep -qi 'Could not determine system package manager' "$game_log" || return 0
+  note "product defect, and not the game's: umu cannot identify this system's package manager because it reads os-release ID and ignores ID_LIKE (ID=zient, ID_LIKE=\"ubuntu pop\"). The words a person sees come from apport's excepthook, so the reporting path's failure replaces the reason their game failed and asks them for /etc/os-release, which they cannot fix"
+}
 for i in $(seq 1 $((frame_budget / 5))); do
   sleep 5
   if ! kill -0 "$game_pid" 2>/dev/null; then
     note "the launcher exited before any frame was drawn; its output follows"
+    umu_defect_line
     tail -40 "$game_log" | sed 's/^/   | /' >> "$share/game.log"
     rm -f "$poll"
     fail "the game did not start (see launcher.log)"
@@ -521,6 +535,7 @@ for i in $(seq 1 $((frame_budget / 5))); do
   fi
 done
 if [ "$found" != 1 ]; then
+  umu_defect_line
   tail -60 "$game_log" | sed 's/^/   | /' >> "$share/game.log"
   rm -f "$poll"
   fail "no frame after $((frame_budget / 60)) minutes; nothing lit above 0.02, and no frame1.png was written"

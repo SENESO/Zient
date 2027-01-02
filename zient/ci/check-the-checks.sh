@@ -376,6 +376,24 @@ fi
 # a TMPDIR on the live medium's RAM overlay is the same small space the scratch
 # disk exists to replace.
 tmp_on_scratch() { sed 's/#.*//' "$1" | grep -Eq "TMPDIR='?[^ ]*\.local/share/tmp"; }
+# umu keys its package manager off os-release ID and ignores ID_LIKE, so on a Zient
+# system it cannot identify one - and the message reaches the user through apport's
+# excepthook, replacing the reason their game failed with a request for a file they
+# cannot fix. That is a product defect with its own line in the record, detected
+# from the launcher's own words rather than asserted.
+umu_line_named() { sed 's/#.*//' "$1" | grep -Fq 'Could not determine system package manager'; }
+if umu_line_named "$here/../vm/game-in-guest.sh" && grep -Fq 'ID_LIKE' "$here/../vm/game-in-guest.sh"; then
+  ok "the launcher's package-manager defect is named from its own words"
+else
+  no "the launcher's package-manager defect is named from its own words"
+fi
+sed '/Could not determine system package manager/d' "$here/../vm/game-in-guest.sh" > "$work/game-no-umu-line.sh"
+if umu_line_named "$work/game-no-umu-line.sh"; then
+  no "a guest script that leaves that defect in a traceback is refused"
+else
+  ok "a guest script that leaves that defect in a traceback is refused"
+fi
+
 if tmp_on_scratch "$here/../vm/game-in-guest.sh"; then
   ok "the launcher's temp directory is on the scratch disk too"
 else
