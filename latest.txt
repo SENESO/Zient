@@ -1,10 +1,10 @@
 run 200
 id 53262960809
 commit db66c46
-status success
-job installed-facts
-job_status success
+status failure
+job installed-game
+job_status failure
 run_status failure
-upstream iso=failure,installed-boot=success,installed-game=failure
-dir runs/53262960809/installed-facts
+upstream iso=failure,installed-boot=success,installed-facts=success
+dir runs/53262960809/installed-game
 jobs installed-boot installed-facts installed-game iso 
