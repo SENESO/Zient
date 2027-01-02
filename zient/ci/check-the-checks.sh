@@ -1229,27 +1229,60 @@ for n in 1 2 3; do
     --run-id 100$n --run-number $n --commit abc$n --status success --job iso --keep 2 > /dev/null 2>&1 || true
 done
 held=$(git -C "$rec" ls-tree -r --name-only rec 2>/dev/null | tr '\n' ' ')
-expect "the newest runs are on the branch" "$held" 'runs/1003/f3.txt' present
-expect "the run carried over from the last publish is still there" "$held" 'runs/1002/f2.txt' present
+expect "the newest runs are on the branch" "$held" 'runs/1003/iso/f3.txt' present
+expect "the run carried over from the last publish is still there" "$held" 'runs/1002/iso/f2.txt' present
 expect "the run past the keep count is dropped" "$held" 'runs/1001' absent
 if grep -Fq -- '--filter=blob:none' "$here/record.sh" && ! grep -Fq 'git checkout -q -B' "$here/record.sh"; then
   ok "the branch is carried without fetching its blobs or checking it out"
 else
   no "the branch is carried without fetching its blobs or checking it out"
 fi
-sed 's|git add -- "$run_dir"|git add -A|' "$here/record.sh" > "$work/record-add-all.sh"
-rec2=$work/record-repo-add-all.git
-rm -rf "$rec2"
-git init -q --bare "$rec2"
-for n in 1 2; do
-  bash "$work/record-add-all.sh" --branch rec --staging "$work/rec$n" --repo-url "$rec2" \
-    --run-id 200$n --run-number $n --commit def$n --status success --job iso --keep 5 > /dev/null 2>&1 || true
+
+# --- one run, published three times. This is what run 198 did, and what the check
+# --- above could not see: it gave every publish a run id of its own, so a publisher
+# --- that emptied the run directory down to its last job passed. Run 198 published
+# --- iso: failure, installed-facts: success, installed-game: failure, and after the
+# --- third the run held job-status.txt and installed-game/ - the ISO job's logs,
+# --- including the one that said why the run failed, were gone. Three jobs into one
+# --- run, and every job's own file has to still be there.
+printf 'a second publish into a run keeps the first job'"'"'s files\n'
+rec3=$work/record-repo-jobs.git
+rm -rf "$rec3"
+git init -q --bare "$rec3"
+for j in iso installed-facts installed-game; do
+  mkdir -p "$work/job-$j"
+  echo "$j wrote this" > "$work/job-$j/$j.txt"
+  bash "$here/record.sh" --branch rec --staging "$work/job-$j" --repo-url "$rec3" \
+    --run-id 5001 --run-number 5 --commit abc1234 --status success --job "$j" --keep 5 \
+    > /dev/null 2>&1 || true
 done
-held2=$(git -C "$rec2" ls-tree -r --name-only rec 2>/dev/null | tr '\n' ' ')
-if printf '%s' "$held2" | grep -q 'runs/2001/f1.txt'; then
-  no "a publish that stages everything is refused, because it deletes the carried record"
+held3=$(git -C "$rec3" ls-tree -r --name-only rec 2>/dev/null | tr '\n' ' ')
+expect "the ISO job's files survive the two publishes after it" "$held3" 'runs/5001/iso/iso.txt' present
+expect "the facts job's files survive the publish after it" "$held3" 'runs/5001/installed-facts/installed-facts.txt' present
+expect "the last job's files are there" "$held3" 'runs/5001/installed-game/installed-game.txt' present
+expect "each job's own status sits with its own files" "$held3" 'runs/5001/iso/job-status.txt' present
+expect "latest.txt names the run's jobs" "$(git -C "$rec3" show rec:latest.txt 2>/dev/null)" 'installed-facts' present
+
+# --- and the same three publishes against the publisher that emptied run 198: one
+# --- flat run directory and a pathspec add, which stages every carried file under
+# --- that path as deleted. It has to lose the earlier jobs, or this check is not
+# --- testing anything.
+sed -e 's|run_dir="runs/$run_id/$job_dir"|run_dir="runs/$run_id"|' \
+    -e 's|xargs -0 -r -n1 git add --|git add -A -- "$run_dir"|' \
+    "$here/record.sh" > "$work/record-flat.sh"
+rec4=$work/record-repo-flat.git
+rm -rf "$rec4"
+git init -q --bare "$rec4"
+for j in iso installed-facts installed-game; do
+  bash "$work/record-flat.sh" --branch rec --staging "$work/job-$j" --repo-url "$rec4" \
+    --run-id 5001 --run-number 5 --commit abc1234 --status success --job "$j" --keep 5 \
+    > /dev/null 2>&1 || true
+done
+held4=$(git -C "$rec4" ls-tree -r --name-only rec 2>/dev/null | tr '\n' ' ')
+if printf '%s' "$held4" | grep -q 'runs/5001/iso/iso.txt'; then
+  no "a publisher that stages a run directory as a path is refused, because it loses the earlier jobs"
 else
-  ok "a publish that stages everything is refused, because it deletes the carried record"
+  ok "a publisher that stages a run directory as a path is refused, because it loses the earlier jobs"
 fi
 
 # --- the installed proof's three blind spots, all of them found by its first real

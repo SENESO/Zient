@@ -10,10 +10,21 @@
 # erased run 1's log. Evidence that only survives until the next push is not
 # evidence.
 #
-# So a run's files live under runs/<run id>/, latest.txt names the newest run
-# without anyone having to list the branch, and the branch keeps the last
-# $ZIENT_RECORD_KEEP runs (twenty by default) and drops the rest, which keeps a
-# 6-hour build's log readable after the next build has run.
+# So a run's files live under runs/<run id>/<job>/, one directory per job, and
+# latest.txt names the newest run and the jobs it holds, without anyone having to
+# list the branch. The branch keeps the last $ZIENT_RECORD_KEEP runs (twenty by
+# default) and drops the rest, which keeps a 6-hour build's log readable after the
+# next build has run.
+#
+# One directory per job, because a run publishes several times: the ISO job, then
+# the boot job, then the facts job, then the game job, each into the same run. Run
+# 198 published three times - iso: failure, installed-facts: success,
+# installed-game: failure - and after the third publish its run directory held
+# only what the last job had written: job-status.txt and installed-game/. The ISO
+# job's own logs, including the game-in-image log that said why the run failed,
+# were gone. A publish therefore stages only the files it produced, one path at a
+# time, and never stages a deletion; a pathspec add would take the carried files
+# under that path with it, because this worktree holds nothing but this job.
 set -euo pipefail
 
 branch=""
@@ -103,10 +114,12 @@ if ! git ls-files --error-unmatch "$marker" > /dev/null 2>&1; then
     echo "record: dropping old $entry"
     git rm -r -q --cached --ignore-unmatch "$entry"
   done
-  printf 'one directory per run under runs/<run id>/; latest.txt names the newest\n' > "$marker"
+  printf 'one directory per job under runs/<run id>/<job>/; latest.txt names the newest\n' > "$marker"
 fi
 
-run_dir="runs/$run_id"
+# The job's own directory. A publish may add to its own and to nothing else.
+job_dir=${job:-job}
+run_dir="runs/$run_id/$job_dir"
 mkdir -p "$run_dir"
 if [ -n "$staging" ] && [ -d "$staging" ]; then
   cp -a "$staging"/. "$run_dir"/
@@ -148,14 +161,23 @@ fi
   echo "run status: $run_status"
   if [ -n "$failed" ]; then echo "failed: $failed"; fi
 } > "$run_dir/job-status.txt"
-printf 'run %s\nid %s\ncommit %s\nstatus %s\njob %s\njob_status %s\nrun_status %s\nupstream %s\ndir %s\n' \
+# Only the files this job produced are staged, one path at a time, and a deletion
+# is never staged. A bare "git add -A" stages every carried file as deleted, and a
+# pathspec add of "$run_dir" does the same to every carried file under it, because
+# the worktree holds nothing but this job - the rest of the branch exists only in
+# the index. That is what emptied run 198's run directory down to its last job.
+find "$run_dir" -type f -print0 | xargs -0 -r -n1 git add --
+# Which jobs this run holds, read from the index: this job's own directory was
+# just added and the carried ones came in with the tree, so the index is the only
+# place that knows the whole run. Without this line the entry point would name the
+# run and leave the reader to guess what it can read there.
+run_jobs=$(git ls-files --stage "runs/$run_id" 2>/dev/null | awk '{print $4}' \
+             | cut -d/ -f3 | sort -u | tr '\n' ' ')
+printf 'run %s\nid %s\ncommit %s\nstatus %s\njob %s\njob_status %s\nrun_status %s\nupstream %s\ndir %s\njobs %s\n' \
   "${run_number:-unknown}" "$run_id" "${commit:-unknown}" "$status" \
-  "${job:-unknown}" "$status" "$run_status" "${upstream:-none}" "$run_dir" > latest.txt
+  "${job:-unknown}" "$status" "$run_status" "${upstream:-none}" "$run_dir" \
+  "${run_jobs:-$job_dir }" > latest.txt
 
-# Only this run's own paths are added. A bare "git add -A" would stage every
-# carried file as deleted, because the worktree holds nothing but this run - the
-# rest of the branch exists only in the index.
-git add -- "$run_dir"
 [ -f latest.txt ] && git add -- latest.txt
 [ -f "$marker" ] && git add -- "$marker"
 # Drop everything older than the newest $keep runs. Run ids are numeric and grow,

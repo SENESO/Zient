@@ -1453,8 +1453,10 @@ jobs:
           set +o pipefail
           set -eu
           # A staging directory, not a git repository: zient/ci/record.sh puts
-          # this run's files under runs/<run id>/ on ci-build and carries what is
-          # already there, so run 130 can no longer erase run 129's record.
+          # this run's files under runs/<run id>/iso/ on ci-build, carries what is
+          # already there, and never stages a deletion, so run 130 can no longer
+          # erase run 129's record and this job can no longer erase the job that
+          # published into this run before it.
           stage=$(mktemp -d)
           cd "$stage"
           tail -200 "$GITHUB_WORKSPACE/build.log" > build-tail.txt 2>/dev/null || echo "(no build.log)" > build-tail.txt
@@ -2210,59 +2212,59 @@ jobs:
           # status, so pipefail is turned off for it rather than left to bite.
           set +o pipefail
           set -eu
-          # Staged the same way as the build half, into the same run directory:
-          # record.sh carries what this run already published and copies over it.
+          # Staged the same way as the build half, into this job's own directory
+          # of the run - runs/<run id>/installed-boot/ - so what the ISO job
+          # published into the same run is carried and left alone.
           stage=$(mktemp -d)
           cd "$stage"
-          mkdir -p installed
-          cp "$GITHUB_WORKSPACE/work/installed-status.txt" installed/ 2>/dev/null || true
-          cp "$GITHUB_WORKSPACE/work/sb-status.txt" installed/ 2>/dev/null || true
-          cp "$GITHUB_WORKSPACE/work/sb-entry-status.txt" installed/ 2>/dev/null || true
+          cp "$GITHUB_WORKSPACE/work/installed-status.txt" . 2>/dev/null || true
+          cp "$GITHUB_WORKSPACE/work/sb-status.txt" . 2>/dev/null || true
+          cp "$GITHUB_WORKSPACE/work/sb-entry-status.txt" . 2>/dev/null || true
           for ppm in "$GITHUB_WORKSPACE"/work/sb-entry-*.ppm; do
             [ -s "$ppm" ] || continue
-            python3 zient/ci/frame-png.py "$ppm" "installed/$(basename "${ppm%.ppm}").png" 2>/dev/null || true
+            python3 zient/ci/frame-png.py "$ppm" "$(basename "${ppm%.ppm}").png" 2>/dev/null || true
           done
-          cp "$GITHUB_WORKSPACE/work/serial-nvram.log" installed/ 2>/dev/null || true
-          cp "$GITHUB_WORKSPACE/work/nvram-line.txt" installed/ 2>/dev/null || true
+          cp "$GITHUB_WORKSPACE/work/serial-nvram.log" . 2>/dev/null || true
+          cp "$GITHUB_WORKSPACE/work/nvram-line.txt" . 2>/dev/null || true
           for ppm in "$GITHUB_WORKSPACE"/work/sb-[0-9]*.ppm; do
             [ -s "$ppm" ] || continue
-            python3 zient/ci/frame-png.py "$ppm" "installed/sb-$(basename "${ppm%.ppm}").png" 2>/dev/null || true
+            python3 zient/ci/frame-png.py "$ppm" "sb-$(basename "${ppm%.ppm}").png" 2>/dev/null || true
           done
-          cp "$GITHUB_WORKSPACE/work/installed-line.txt" installed/ 2>/dev/null || true
-          cp "$GITHUB_WORKSPACE/work/serial-installed.log" installed/ 2>/dev/null || true
-          cp "$GITHUB_WORKSPACE/work/installed-greeter.log" installed/ 2>/dev/null || true
+          cp "$GITHUB_WORKSPACE/work/installed-line.txt" . 2>/dev/null || true
+          cp "$GITHUB_WORKSPACE/work/serial-installed.log" . 2>/dev/null || true
+          cp "$GITHUB_WORKSPACE/work/installed-greeter.log" . 2>/dev/null || true
           # The whole greeter log, not the tail: the compositor and the greeter both
           # write into it, so it is the one file that says what the UI did after it
           # connected. Both paths the disk can carry are published.
-          cp "$GITHUB_WORKSPACE/work/installed-greeter-varlog.log" installed/ 2>/dev/null || true
-          cp "$GITHUB_WORKSPACE"/work/installed-zient-greeter* installed/ 2>/dev/null || true
-          cp "$GITHUB_WORKSPACE/work/installed-journal.txt" installed/ 2>/dev/null || true
-          cp "$GITHUB_WORKSPACE/work/installed-journal-full.txt" installed/ 2>/dev/null || true
-          cp "$GITHUB_WORKSPACE/work/display-compare.txt" installed/ 2>/dev/null || true
-          cp "$GITHUB_WORKSPACE/work/facts-diff.txt" installed/ 2>/dev/null || true
+          cp "$GITHUB_WORKSPACE/work/installed-greeter-varlog.log" . 2>/dev/null || true
+          cp "$GITHUB_WORKSPACE"/work/installed-zient-greeter* . 2>/dev/null || true
+          cp "$GITHUB_WORKSPACE/work/installed-journal.txt" . 2>/dev/null || true
+          cp "$GITHUB_WORKSPACE/work/installed-journal-full.txt" . 2>/dev/null || true
+          cp "$GITHUB_WORKSPACE/work/display-compare.txt" . 2>/dev/null || true
+          cp "$GITHUB_WORKSPACE/work/facts-diff.txt" . 2>/dev/null || true
           mkdir -p stock
           cp "$GITHUB_WORKSPACE/work/stock-status.txt" stock/ 2>/dev/null || true
-          cp "$GITHUB_WORKSPACE/work/softpipe-status.txt" installed/ 2>/dev/null || true
-          cp "$GITHUB_WORKSPACE"/work/softpipe-*.png installed/ 2>/dev/null || true
-          cp "$GITHUB_WORKSPACE/work/softpipe-greeter.log" installed/ 2>/dev/null || true
-          cp "$GITHUB_WORKSPACE/work/softpipe-greeter-tail.log" installed/ 2>/dev/null || true
-          cp "$GITHUB_WORKSPACE/work/serial-softpipe.log" installed/ 2>/dev/null || true
-          cp "$GITHUB_WORKSPACE/work/softpipe-line.txt" installed/ 2>/dev/null || true
+          cp "$GITHUB_WORKSPACE/work/softpipe-status.txt" . 2>/dev/null || true
+          cp "$GITHUB_WORKSPACE"/work/softpipe-*.png . 2>/dev/null || true
+          cp "$GITHUB_WORKSPACE/work/softpipe-greeter.log" . 2>/dev/null || true
+          cp "$GITHUB_WORKSPACE/work/softpipe-greeter-tail.log" . 2>/dev/null || true
+          cp "$GITHUB_WORKSPACE/work/serial-softpipe.log" . 2>/dev/null || true
+          cp "$GITHUB_WORKSPACE/work/softpipe-line.txt" . 2>/dev/null || true
           for ppm in "$GITHUB_WORKSPACE"/work/stock-[0-9]*.ppm; do
             [ -s "$ppm" ] || continue
             python3 zient/ci/frame-png.py "$ppm" "stock/$(basename "${ppm%.ppm}").png" 2>>stock/convert-errors.txt || true
           done
-          cp "$GITHUB_WORKSPACE/work/facts-live.txt" installed/ 2>/dev/null || true
-          cp "$GITHUB_WORKSPACE/work/facts-installed.txt" installed/ 2>/dev/null || true
+          cp "$GITHUB_WORKSPACE/work/facts-live.txt" . 2>/dev/null || true
+          cp "$GITHUB_WORKSPACE/work/facts-installed.txt" . 2>/dev/null || true
           mkdir -p probe
           cp -r "$GITHUB_WORKSPACE"/work/probe/* probe/ 2>/dev/null || echo "no probe files were carried over" > probe/none.txt
           converted=0
           for ppm in "$GITHUB_WORKSPACE"/work/installed-*.ppm; do
             [ -s "$ppm" ] || continue
-            out="installed/$(basename "${ppm%.ppm}").png"
-            python3 zient/ci/frame-png.py "$ppm" "$out" 2>>installed/convert-errors.txt && converted=$((converted + 1))
+            out="$(basename "${ppm%.ppm}").png"
+            python3 zient/ci/frame-png.py "$ppm" "$out" 2>>convert-errors.txt && converted=$((converted + 1))
           done
-          echo "converted here: $converted" >> installed/convert-errors.txt
+          echo "converted here: $converted" >> convert-errors.txt
           # The autologin photograph, in its own directory with its own label, so
           # nothing it shows can be mistaken for the shipped default.
           mkdir -p desktop
@@ -2275,7 +2277,7 @@ jobs:
             python3 zient/ci/frame-png.py "$ppm" "$out" 2>>desktop/convert-errors.txt || true
           done
           {
-            echo 'These frames come from the same installed disk as installed/, booted a second'
+            echo 'These frames come from the same installed disk as the frames beside them, booted a second'
             echo 'time with greetd own autologin ([initial_session] in /etc/greetd) set to one'
             echo 'ordinary user (created on this copy of the disk when the disk had none), so'
             echo 'that a desktop could be photographed without waiting for the login screen.'
@@ -2286,7 +2288,7 @@ jobs:
             echo 'nothing else.'
           } > desktop/README.txt
           printf 'run %s\ncommit %s\n' "${{ github.run_number }}" "$GITHUB_SHA" > desktop/run.txt
-          printf 'run %s\ncommit %s\n' "${{ github.run_number }}" "$GITHUB_SHA" > installed/run.txt
+          printf 'run %s\ncommit %s\n' "${{ github.run_number }}" "$GITHUB_SHA" > run.txt
           # A job that boots nothing is not a pass. The record says which it was.
           status="${{ job.status }}"
           if [ -s "$GITHUB_WORKSPACE/work/no-boot.txt" ]; then
@@ -2303,7 +2305,7 @@ jobs:
             --job installed-boot \
             --final \
             --upstream "iso=${{ needs.iso.result }}"
-          echo "published installed/"
+          echo "published installed-boot/"
 
   # The installed system's own answer about AppArmor, and the three ways that
   # system differs from the guest the game proof runs in. It is a job of its own
@@ -2353,16 +2355,15 @@ jobs:
           set -eu
           stage=$(mktemp -d)
           cd "$stage"
-          mkdir -p installed-facts
-          cp "$GITHUB_WORKSPACE/work/facts-unit.txt" installed-facts/ 2>/dev/null || true
-          cp "$GITHUB_WORKSPACE/work/installed-facts.txt" installed-facts/ 2>/dev/null || true
-          cp "$GITHUB_WORKSPACE/work/serial-facts.log" installed-facts/ 2>/dev/null || true
-          cp "$GITHUB_WORKSPACE/work/esp-facts.txt" installed-facts/ 2>/dev/null || true
-          cp "$GITHUB_WORKSPACE/work/facts-line.txt" installed-facts/ 2>/dev/null || true
-          printf 'run %s\ncommit %s\n' "${{ github.run_number }}" "$GITHUB_SHA" > installed-facts/run.txt
+          cp "$GITHUB_WORKSPACE/work/facts-unit.txt" . 2>/dev/null || true
+          cp "$GITHUB_WORKSPACE/work/installed-facts.txt" . 2>/dev/null || true
+          cp "$GITHUB_WORKSPACE/work/serial-facts.log" . 2>/dev/null || true
+          cp "$GITHUB_WORKSPACE/work/esp-facts.txt" . 2>/dev/null || true
+          cp "$GITHUB_WORKSPACE/work/facts-line.txt" . 2>/dev/null || true
+          printf 'run %s\ncommit %s\n' "${{ github.run_number }}" "$GITHUB_SHA" > run.txt
           # An empty directory reads as a pass with nothing in it. Say which it was.
           if [ ! -s "$GITHUB_WORKSPACE/work/installed-facts.txt" ]; then
-            echo "nothing was measured: no installed disk was carried over, or the copy could not be mounted" > installed-facts/none.txt
+            echo "nothing was measured: no installed disk was carried over, or the copy could not be mounted" > none.txt
           fi
           bash "$GITHUB_WORKSPACE/zient/ci/record.sh" \
             --branch ci-build \
@@ -2441,22 +2442,21 @@ jobs:
           set -eu
           stage=$(mktemp -d)
           cd "$stage"
-          mkdir -p installed-game
-          cp "$GITHUB_WORKSPACE/game-installed.log" installed-game/ 2>/dev/null || true
-          cp "$GITHUB_WORKSPACE/work-game-installed/status.txt" installed-game/ 2>/dev/null || true
-          cp "$GITHUB_WORKSPACE/work-game-installed/serial-installed-game.log" installed-game/ 2>/dev/null || true
-          cp "$GITHUB_WORKSPACE/work-game-installed/qemu-line.txt" installed-game/ 2>/dev/null || true
-          cp "$GITHUB_WORKSPACE"/work-game-installed/share/frame1.png installed-game/ 2>/dev/null || true
-          cp "$GITHUB_WORKSPACE"/work-game-installed/share/frame2.png installed-game/ 2>/dev/null || true
-          cp "$GITHUB_WORKSPACE"/work-game-installed/share/game.log installed-game/game-guest.log 2>/dev/null || true
-          cp "$GITHUB_WORKSPACE"/work-game-installed/share/guest-console.log installed-game/ 2>/dev/null || true
-          cp "$GITHUB_WORKSPACE"/work-game-installed/share/launcher.log installed-game/ 2>/dev/null || true
-          cp "$GITHUB_WORKSPACE"/work-game-installed/share/apparmor.log installed-game/ 2>/dev/null || true
-          cp "$GITHUB_WORKSPACE"/work-game-installed/share/scratch.log installed-game/ 2>/dev/null || true
-          cp "$GITHUB_WORKSPACE"/work-game-installed/share/xvfb.log installed-game/ 2>/dev/null || true
-          printf 'run %s\ncommit %s\n' "${{ github.run_number }}" "$GITHUB_SHA" > installed-game/run.txt
-          if [ ! -s installed-game/status.txt ]; then
-            echo "nothing was measured: the proof did not start, or the disk was not carried over" > installed-game/none.txt
+          cp "$GITHUB_WORKSPACE/game-installed.log" . 2>/dev/null || true
+          cp "$GITHUB_WORKSPACE/work-game-installed/status.txt" . 2>/dev/null || true
+          cp "$GITHUB_WORKSPACE/work-game-installed/serial-installed-game.log" . 2>/dev/null || true
+          cp "$GITHUB_WORKSPACE/work-game-installed/qemu-line.txt" . 2>/dev/null || true
+          cp "$GITHUB_WORKSPACE"/work-game-installed/share/frame1.png . 2>/dev/null || true
+          cp "$GITHUB_WORKSPACE"/work-game-installed/share/frame2.png . 2>/dev/null || true
+          cp "$GITHUB_WORKSPACE"/work-game-installed/share/game.log ./game-guest.log 2>/dev/null || true
+          cp "$GITHUB_WORKSPACE"/work-game-installed/share/guest-console.log . 2>/dev/null || true
+          cp "$GITHUB_WORKSPACE"/work-game-installed/share/launcher.log . 2>/dev/null || true
+          cp "$GITHUB_WORKSPACE"/work-game-installed/share/apparmor.log . 2>/dev/null || true
+          cp "$GITHUB_WORKSPACE"/work-game-installed/share/scratch.log . 2>/dev/null || true
+          cp "$GITHUB_WORKSPACE"/work-game-installed/share/xvfb.log . 2>/dev/null || true
+          printf 'run %s\ncommit %s\n' "${{ github.run_number }}" "$GITHUB_SHA" > run.txt
+          if [ ! -s status.txt ]; then
+            echo "nothing was measured: the proof did not start, or the disk was not carried over" > none.txt
           fi
           bash "$GITHUB_WORKSPACE/zient/ci/record.sh" \
             --branch ci-build \
