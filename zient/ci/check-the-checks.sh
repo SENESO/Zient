@@ -1386,6 +1386,37 @@ miss=$(not_exec "$work/mode-repo")
 [ -n "$miss" ] && ok "a script that is not executable is named" || no "a script that is not executable is named"
 expect "the named script is the one that is 644" "$miss" 'zient/ci/x.sh' present
 
+# --- the game step's own start line. Run 200's game step failed one second after
+# --- it began, with a 3.7 GB ISO on disk, and the record held no game file at all:
+# --- no log, no reason, not one line saying the step had run. A red step that says
+# --- nothing is indistinguishable from a step nobody asked for, and the publish
+# --- step's copies are all "|| true", so an absence reads as silence either way.
+printf 'the game step says it started, even when it dies in its first second\n'
+wf=$here/../../.github/workflows/build.yml
+game_step_speaks() {
+  awk '/} > game-step.txt/{start=NR}
+       /sh zient\/ci\/game-proof-gate.sh/{gate=NR}
+       /game-in-image.none.txt/{none=NR}
+       END{exit !(start && gate && start < gate && none)}' "$1"
+}
+if game_step_speaks "$wf"; then
+  ok "the game step writes its start line before it can fail, and names a log it never wrote"
+else
+  no "the game step writes its start line before it can fail, and names a log it never wrote"
+fi
+sed '/} > game-step.txt/d' "$wf" > "$work/build-no-game-step.yml"
+if game_step_speaks "$work/build-no-game-step.yml"; then
+  no "a game step that can die without a word is refused"
+else
+  ok "a game step that can die without a word is refused"
+fi
+sed '/game-in-image.none.txt/d' "$wf" > "$work/build-no-game-none.yml"
+if game_step_speaks "$work/build-no-game-none.yml"; then
+  no "a publish that stays quiet about a log the game step never wrote is refused"
+else
+  ok "a publish that stays quiet about a log the game step never wrote is refused"
+fi
+
 printf '\n'
 if [ "$bad" -eq 0 ]; then echo "check-the-checks: every check failed at least once, and passed when it should"; exit 0; fi
 echo "check-the-checks: $bad check(s) did not behave"; exit 1
