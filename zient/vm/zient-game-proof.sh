@@ -17,16 +17,26 @@
 # anything that can fail.
 disk_log=/var/log/installed-game-proof.log
 : > "$disk_log" 2>/dev/null || true
-echo "installed-game-proof: the unit started at $(date -u +%H:%M:%S) on $(uname -r)" >> "$disk_log" 2>/dev/null || true
+# A second serial port, ttyS1, which zient-watch does not own. Every line goes to
+# the disk and to ttyS1: the disk log needs the harness to mount the copy again,
+# and mounting it needs nbd, and nbd failed in run 200 with the log already
+# written. ttyS1 needs nothing - qemu writes it into a file on the runner as it
+# happens, so the account survives even when the machine is killed at the bound.
+serial_log=/dev/ttyS1
+say() {
+  echo "installed-game-proof: $*" >> "$disk_log" 2>/dev/null || true
+  echo "installed-game-proof: $*" >> "$serial_log" 2>/dev/null || true
+}
+say "the unit started at $(date -u +%H:%M:%S) on $(uname -r)"
 
 mkdir -p /mnt
 if ! mount -t 9p -o trans=virtio,version=9p2000.L zient /mnt; then
-  echo "installed-game-proof: the share did not mount, so nothing was run" >> "$disk_log" 2>/dev/null || true
+  say "the share did not mount, so nothing was run"
   sync
   systemctl poweroff --no-block
   exit 1
 fi
-echo "installed-game-proof: the share is mounted at /mnt" >> "$disk_log" 2>/dev/null || true
+say "the share is mounted at /mnt"
 
 SCAFFOLDING_PREINSTALLED=yes sh /mnt/game-in-guest.sh > /mnt/guest-console.log 2>&1
 rc=$?
@@ -36,7 +46,7 @@ echo "installed-game-proof: the guest script returned $rc" >> /mnt/game.log
 # poweroff is otherwise the only success signal this proof gives, and nothing
 # distinguishes it from the harness stopping the machine at its timeout - which is
 # what run 190's record shows.
-echo "installed-game-proof: the guest script returned $rc at $(date -u +%H:%M:%S)" >> "$disk_log" 2>/dev/null || true
+say "the guest script returned $rc at $(date -u +%H:%M:%S)"
 sync
 systemctl poweroff --no-block
 exit 0

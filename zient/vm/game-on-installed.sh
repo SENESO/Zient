@@ -146,7 +146,8 @@ boot="qemu-system-x86_64 -machine q35 -accel tcg -cpu max -smp 2 -m 4096 \
   -fsdev local,id=zient,path=$share,security_model=none \
   -device virtio-9p-pci,fsdev=zient,mount_tag=zient \
   -nic user,model=virtio-net-pci \
-  -serial file:$work/serial-installed-game.log -pidfile $work/qemu-game.pid"
+  -serial file:$work/serial-installed-game.log \
+  -serial file:$work/serial-game-log.txt -pidfile $work/qemu-game.pid"
 printf '%s\n' "$boot" | tr -s ' ' > "$work/qemu-line.txt"
 sh -c "$boot" > "$work/qemu.log" 2>&1 &
 sleep 5
@@ -178,6 +179,22 @@ if kill -0 "$(cat "$work/qemu-game.pid")" 2>/dev/null; then
   kill "$(cat "$work/qemu-game.pid")" 2>/dev/null || true
 fi
 sleep 5
+
+say "the log the guest wrote on its second serial port, which needs no mount"
+# The disk log needs the copy mounted again, and mounting the copy again needs nbd,
+# and nbd is not reliable in these jobs: run 200 listed the enable link correctly,
+# the guest wrote nothing for an hour, and the read-back failed with
+# "/dev/nbd0 disconnected" and "the copy's root filesystem could not be mounted
+# again, so the disk log was not read". So the wrapper writes the same lines to a
+# second serial port as well - ttyS1, which the shipped zient-watch does not own -
+# and qemu puts them straight into a file on the runner. No nbd, no mount, nothing
+# that can be unavailable.
+if [ -s "$work/serial-game-log.txt" ]; then
+  echo "   -- the guest's own account, from its second serial port" >> "$out"
+  sed 's/^/   | /' "$work/serial-game-log.txt" >> "$out"
+else
+  note "the guest wrote nothing on its second serial port either, so the unit did not start at all"
+fi
 
 say "the disk's own log, which is the only channel that survives this proof's silence"
 # The installed system runs zient-watch, which owns ttyS0 from about one second in,

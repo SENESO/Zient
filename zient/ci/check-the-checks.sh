@@ -1448,6 +1448,41 @@ else
   ok "a publish that stays quiet about a missing frame set is refused"
 fi
 
+# --- the log channel that needs no mount. Run 200's installed-game listed the
+# --- enable link correctly, the guest wrote nothing for an hour, and the read-back
+# --- that was supposed to say why failed on the harness instead of the proof:
+# --- "/dev/nbd0 disconnected", "the copy's root filesystem could not be mounted
+# --- again, so the disk log was not read". The same nbd refused the installer's
+# --- NVRAM entry in the same run. A channel that depends on nbd is not a channel
+# --- that survives this proof's silence, so the guest now writes to a second
+# --- serial port as well, which qemu turns into a plain file on the runner.
+printf 'the installed proof has a log channel that needs no mount\n'
+gi=$here/../vm/game-on-installed.sh
+wp=$here/../vm/zient-game-proof.sh
+log_channel_ok() {
+  grep -Fq -- '-serial file:$work/serial-game-log.txt' "$1" \
+    && grep -Fq 'serial-game-log.txt' "$1" \
+    && grep -Fq 'serial_log=/dev/ttyS1' "$2" \
+    && awk '/^say "the unit started/{s=NR} /mount -t 9p/{m=NR} END{exit !(s && m && s < m)}' "$2"
+}
+if log_channel_ok "$gi" "$wp"; then
+  ok "the guest writes its account to a second serial port, before it mounts anything"
+else
+  no "the guest writes its account to a second serial port, before it mounts anything"
+fi
+sed '/-serial file:\$work\/serial-game-log.txt/d' "$gi" > "$work/game-no-ttyS1.sh"
+if log_channel_ok "$work/game-no-ttyS1.sh" "$wp"; then
+  no "a proof with no channel that survives a failed mount is refused"
+else
+  ok "a proof with no channel that survives a failed mount is refused"
+fi
+sed 's|^serial_log=/dev/ttyS1|serial_log=/dev/null|' "$wp" > "$work/game-no-ttyS1-writer.sh"
+if log_channel_ok "$gi" "$work/game-no-ttyS1-writer.sh"; then
+  no "a wrapper that writes its account only to the disk is refused"
+else
+  ok "a wrapper that writes its account only to the disk is refused"
+fi
+
 printf '\n'
 if [ "$bad" -eq 0 ]; then echo "check-the-checks: every check failed at least once, and passed when it should"; exit 0; fi
 echo "check-the-checks: $bad check(s) did not behave"; exit 1
