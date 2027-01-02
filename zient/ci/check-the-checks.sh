@@ -845,6 +845,27 @@ expect "a disk that wrote nothing says so instead of guessing" "$got" 'not obser
 expect "and it claims no state it did not read" "$got" 'is-active=active' absent
 inst_missing=$(sh "$here/installed-facts.sh" "$work/no-installed-root" 2>&1)
 expect "an installed root that is not there is refused, not read" "$inst_missing" 'is not a directory' present
+# --- the class behind the umu defect: anything we ship that reads os-release ID
+# --- without ID_LIKE will misread a Zient system, and the next one will pick the
+# --- wrong repository rather than crash. The facts job searches the packages we
+# --- ship rather than waiting for the next symptom.
+printf "the packages we ship, read for os-release ID without ID_LIKE\n"
+osrel=$work/osrel-root
+rm -rf "$osrel"
+mkdir -p "$osrel/etc" "$osrel/var/lib/dpkg/info" "$osrel/usr/lib/python3/dist-packages/umu" "$osrel/usr/bin"
+printf 'NAME="Zient"\nID=zient\nID_LIKE="ubuntu pop"\n' > "$osrel/etc/os-release"
+printf 'Package: python3-umu-launcher\nStatus: install ok installed\nVersion: 1.4.4-1\n\nPackage: zient-wine\nStatus: install ok installed\nVersion: 11.0-zient6\n\n' > "$osrel/var/lib/dpkg/status"
+printf '/usr/lib/python3/dist-packages/umu/umu_distro.py\n' > "$osrel/var/lib/dpkg/info/python3-umu-launcher.list"
+printf 'DISTRO = "/etc/os-release"\n' > "$osrel/usr/lib/python3/dist-packages/umu/umu_distro.py"
+printf '/usr/bin/zient-wine-run\n' > "$osrel/var/lib/dpkg/info/zient-wine.list"
+printf '#!/bin/sh\necho hi\n' > "$osrel/usr/bin/zient-wine-run"
+got=$(sh "$here/installed-facts.sh" "$osrel" 2>&1)
+expect "a shipped file that reads os-release is named" "$got" 'reads os-release: /usr/lib/python3/dist-packages/umu/umu_distro.py' present
+expect "and the record says it never looks at ID_LIKE" "$got" 'it does not mention ID_LIKE' present
+expect "a shipped package with nothing to read says so" "$got" 'no file in this package reads os-release' present
+sed '/## the packages we ship, read for os-release ID without ID_LIKE/,$d' "$here/installed-facts.sh" > "$work/installed-facts-no-osrel.sh"
+got2=$(sh "$work/installed-facts-no-osrel.sh" "$osrel" 2>&1)
+expect "a facts job without that search names nothing" "$got2" 'reads os-release' absent
 
 # --- Canonical's subscription client runs at boot and can put words on a user's
 # --- screen. Run 179's apt-at-boot.txt named ua-timer.timer with

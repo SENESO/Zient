@@ -129,5 +129,52 @@ else
   apparmor_state="not observable from this disk: it wrote no facts file at boot and keeps no persistent journal"
 fi
 echo "   3. AppArmor: $apparmor_state"
+
+echo
+echo "## the packages we ship, read for os-release ID without ID_LIKE"
+# A derivative distro keeps its own ID and declares its lineage in ID_LIKE, so a
+# consumer that reads ID and ignores ID_LIKE is the one with the bug: umu keys its
+# package manager off ID and answers a Zient user with "Please file a bug and
+# provide /etc/os-release". The next one will not crash - it will pick the wrong
+# repository or the wrong dependency set, which is harder to see - so the class is
+# searched here rather than the instance waited for.
+shipped_packages="zient-wine zient-wine-runtimes zient-kernel-hwe python3-umu-launcher"
+os_release_readers=0
+for pkg in $shipped_packages; do
+  version=$(grep -A 8 -m1 "^Package: $pkg$" "$root/var/lib/dpkg/status" 2>/dev/null | sed -n 's/^Version: //p' | head -1)
+  if [ -z "$version" ]; then
+    echo "   $pkg: not installed on this disk"
+    continue
+  fi
+  echo "   $pkg $version"
+  list="$root/var/lib/dpkg/info/$pkg.list"
+  if [ ! -f "$list" ]; then
+    echo "      no file list at /var/lib/dpkg/info/$pkg.list, so its files were not read"
+    continue
+  fi
+  readers=0
+  deadline=$(( $(date +%s) + 90 ))
+  while IFS= read -r path; do
+    [ "$(date +%s)" -lt "$deadline" ] || { echo "      stopped after 90s; the rest of this package was not read"; break; }
+    case $path in
+      /usr/bin/*|/usr/sbin/*|/usr/lib/*|/usr/share/zient/*|/opt/zient/*|/etc/*) ;;
+      *) continue ;;
+    esac
+    f="$root$path"
+    [ -f "$f" ] || continue
+    timeout 5 grep -l --binary-files=without-match 'os-release' "$f" > /dev/null 2>&1 || continue
+    readers=$((readers + 1))
+    os_release_readers=$((os_release_readers + 1))
+    echo "      reads os-release: $path"
+    timeout 5 grep -n --binary-files=without-match -m 3 'os-release' "$f" 2>/dev/null | cut -c1-160 | sed 's/^/         /'
+    if timeout 5 grep -q --binary-files=without-match 'ID_LIKE' "$f" 2>/dev/null; then
+      echo "         it also mentions ID_LIKE"
+    else
+      echo "         it does not mention ID_LIKE, so our ID is all it will see"
+    fi
+  done < "$list"
+  [ "$readers" -eq 0 ] && echo "      no file in this package reads os-release"
+done
+echo "   files across those packages that read os-release: $os_release_readers"
 echo "## done"
 exit 0
