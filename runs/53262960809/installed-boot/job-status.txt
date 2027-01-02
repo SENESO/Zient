@@ -1,0 +1,6 @@
+run 200 (53262960809)
+commit db66c46
+this job: installed-boot success
+upstream: iso=failure,installed-facts=success,installed-game=failure
+run status: failure
+failed: iso (failure), installed-game (failure)
