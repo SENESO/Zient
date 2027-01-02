@@ -1252,6 +1252,58 @@ else
   ok "a publish that stages everything is refused, because it deletes the carried record"
 fi
 
+# --- the installed proof's three blind spots, all of them found by its first real
+# --- run. It printed the unit and the script and never the enable link, so a unit
+# --- that could never run looked like a slow proof for the full bound; it wrote its
+# --- first failure message into the share that had just failed to mount, so the
+# --- message went nowhere; and a poweroff was its only success signal, which is
+# --- indistinguishable from the harness stopping the machine at its timeout. The
+# --- disk log is the only channel that survives this proof's silence, because the
+# --- shipped image's zient-watch owns ttyS0 from about one second in.
+printf 'the installed proof can say which of three things happened\n'
+guest_inst=$here/../vm/game-on-installed.sh
+wrapper_inst=$here/../vm/zient-game-proof.sh
+if grep -Fq 'if [ ! -L "$link" ]' "$guest_inst" && grep -Fq '"$link" >> "$out"' "$guest_inst"; then
+  ok "the enable link is read back and the job stops when it is missing"
+else
+  no "the enable link is read back and the job stops when it is missing"
+fi
+sed '/if \[ ! -L "\$link" \]/d' "$guest_inst" > "$work/game-installed-no-link-check.sh"
+if grep -Fq 'if [ ! -L "$link" ]' "$work/game-installed-no-link-check.sh"; then
+  no "a job that writes the link and never reads it is refused"
+else
+  ok "a job that writes the link and never reads it is refused"
+fi
+opens_disk_log_first() { # the disk log must be opened before the share is touched
+  log_at=$(grep -n -F 'disk_log=/var/log/installed-game-proof.log' "$1" | head -1 | cut -d: -f1)
+  mount_at=$(grep -n -F 'mount -t 9p' "$1" | head -1 | cut -d: -f1)
+  [ -n "$log_at" ] && [ -n "$mount_at" ] && [ "$log_at" -lt "$mount_at" ]
+}
+if opens_disk_log_first "$wrapper_inst"; then
+  ok "the disk log is opened before anything that can fail"
+else
+  no "the disk log is opened before anything that can fail"
+fi
+awk -v a="$(grep -n -F 'disk_log=/var/log/installed-game-proof.log' "$wrapper_inst" | head -1 | cut -d: -f1)" \
+    -v b="$(grep -n -F 'mount -t 9p' "$wrapper_inst" | head -1 | cut -d: -f1)" \
+  'NR==a { keep=$0; next } NR==b { print; print keep; next } { print }' "$wrapper_inst" > "$work/wrapper-log-after-mount.sh"
+if opens_disk_log_first "$work/wrapper-log-after-mount.sh"; then
+  no "a wrapper that opens the disk log after the mount is refused"
+else
+  ok "a wrapper that opens the disk log after the mount is refused"
+fi
+if grep -Fq 'the guest script returned $rc at' "$wrapper_inst" && grep -Fq 'installed-game-proof.log, read back from the disk' "$guest_inst"; then
+  ok "the exit code goes to the disk, and the harness reads it back"
+else
+  no "the exit code goes to the disk, and the harness reads it back"
+fi
+sed '/the guest script returned \$rc at/d' "$wrapper_inst" > "$work/wrapper-no-exit-code.sh"
+if grep -Fq 'the guest script returned $rc at' "$work/wrapper-no-exit-code.sh"; then
+  no "a wrapper that leaves the exit code off the disk is refused"
+else
+  ok "a wrapper that leaves the exit code off the disk is refused"
+fi
+
 printf 'executable bits\n'
 not_exec() { git -C "$1" ls-files -s -- 'zient' 2>/dev/null | awk '$1 != "100755" && $4 ~ /\.sh$/ { print $4 }'; }
 miss=$(not_exec "$here/../..")

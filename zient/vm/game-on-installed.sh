@@ -111,8 +111,22 @@ say "the unit that runs the proof in the installed system"
 mkdir -p "$mnt/usr/local/sbin" "$mnt/etc/systemd/system/multi-user.target.wants"
 cp "$here/zient-game-proof.sh" "$mnt/usr/local/sbin/zient-game-proof.sh"
 cp "$here/zient-game-proof.service" "$mnt/etc/systemd/system/zient-game-proof.service"
-ln -sf /etc/systemd/system/zient-game-proof.service "$mnt/etc/systemd/system/multi-user.target.wants/zient-game-proof.service"
-ls -l "$mnt/usr/local/sbin/zient-game-proof.sh" "$mnt/etc/systemd/system/zient-game-proof.service" >> "$out" 2>&1 || true
+link=$mnt/etc/systemd/system/multi-user.target.wants/zient-game-proof.service
+ln -sf /etc/systemd/system/zient-game-proof.service "$link"
+# The enable link is the only thing that makes the unit run, and until now it was
+# the one part of this scaffolding that was written and never read back. Run 190
+# printed the script and the unit, the link was not there, and the run then waited
+# the full bound for a machine that had nothing to do: an hour of a queue spent on
+# a three-second check. So the link is listed with the other two files and the job
+# stops here if it is missing.
+ls -l "$mnt/usr/local/sbin/zient-game-proof.sh" "$mnt/etc/systemd/system/zient-game-proof.service" "$link" >> "$out" 2>&1 || true
+ls -l "$mnt/etc/systemd/system/multi-user.target.wants" >> "$out" 2>&1 || true
+if [ ! -L "$link" ]; then
+  for dir in dev/pts dev proc sys; do umount "$mnt/$dir" 2>/dev/null || true; done
+  umount "$mnt" 2>/dev/null || true
+  detach
+  fail "the enable link $link is not on the disk, so the unit would never run and the boot would be a silent wait for a machine with nothing to do. Nothing was booted"
+fi
 note "two files and one enable link, all named above; the shipped image does not carry them"
 for dir in dev/pts dev proc sys; do umount "$mnt/$dir" 2>/dev/null || true; done
 umount "$mnt" 2>/dev/null || true
@@ -164,6 +178,30 @@ if kill -0 "$(cat "$work/qemu-game.pid")" 2>/dev/null; then
   kill "$(cat "$work/qemu-game.pid")" 2>/dev/null || true
 fi
 sleep 5
+
+say "the disk's own log, which is the only channel that survives this proof's silence"
+# The installed system runs zient-watch, which owns ttyS0 from about one second in,
+# so this proof never sees its own boot messages on the console: a machine that
+# started the unit and a machine that never did look identical from here. The
+# wrapper writes to /var/log/installed-game-proof.log on the disk before it touches
+# the share, and this reads it back. Three states that were reported as one become
+# three records: no file at all (the unit never started), a file that stops at the
+# mount (the unit started and the share failed), and a file with the exit code (the
+# proof ran and said how it ended).
+attach "$copy"
+mkdir -p "$mnt"
+if mount -o ro "$part" "$mnt" 2>/dev/null || { umount "$mnt" 2>/dev/null || true; mount -o ro,subvol=@ "$part" "$mnt" 2>/dev/null; }; then
+  if [ -s "$mnt/var/log/installed-game-proof.log" ]; then
+    echo "   -- /var/log/installed-game-proof.log, read back from the disk" >> "$out"
+    sed 's/^/   | /' "$mnt/var/log/installed-game-proof.log" >> "$out"
+  else
+    note "the disk carries no /var/log/installed-game-proof.log, so the unit never started at all"
+  fi
+  umount "$mnt" 2>/dev/null || true
+else
+  note "the copy's root filesystem could not be mounted again, so the disk log was not read"
+fi
+detach
 
 say "what came back"
 for frame in frame1.png frame2.png; do

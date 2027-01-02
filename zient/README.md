@@ -58,3 +58,20 @@ Reading the greeter frames, so nobody mistakes a slow screen for a broken one:
   the screen.
 - The verdict that counts comes from words read out of the frame, never from its
   colour or its size. A frame the reader cannot read says so in its own words.
+
+Reading the installed proof, which is blind in a way the live one is not:
+
+- The shipped image runs `zient-watch` on the installed system and it owns
+  `ttyS0` from about one second in, so the installed proof never sees its own
+  boot messages on the console. A machine that started the proof's unit and one
+  that never did look identical from the harness's side of the serial port.
+- So the wrapper writes `/var/log/installed-game-proof.log` on the disk before it
+  touches the share, and the harness reads that file back afterwards. Three states
+  that used to be one blank record are now three: no file at all (the unit never
+  started), a file that stops at the mount (the unit started and the share
+  failed), and a file carrying the exit code (the proof ran and said how it
+  ended). A poweroff on its own is not a success signal: the harness stopping a
+  machine at its timeout looks the same from outside.
+- The enable link is part of the scaffolding that has to be read back. A unit and
+  its script with no link in `multi-user.target.wants` is a machine with nothing
+  to do, and the wait for it looks exactly like a slow proof.
