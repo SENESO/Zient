@@ -461,8 +461,11 @@ fi
 # the launcher runs, so an ownership mistake in this harness is named as the
 # harness's and not left to arrive as the launcher's own failure five minutes
 # later. Both directories the launcher and umu need are named.
-if su "$game_user" -c "mkdir -p '$game_home/.local/share/zient' '$game_home/.local/share/umu'" > /dev/null 2>&1; then
-  note "the game user can create both directories it needs under .local/share: zient for the launcher and umu for its runtime"
+# tmp is the third directory umu needs: it extracts the runtime through a temp
+# directory before moving the tree into place, and a temp directory on the live
+# medium's RAM overlay is the same 626 MB that was too small in the first place.
+if su "$game_user" -c "mkdir -p '$game_home/.local/share/zient' '$game_home/.local/share/umu' '$game_home/.local/share/tmp'" > /dev/null 2>&1; then
+  note "the game user can create the three directories it needs under .local/share: zient for the launcher, umu for its runtime, tmp for the extraction"
 else
   fail "the game user cannot create its own directories under $game_home/.local/share, so the launcher cannot keep its state: this is the harness's own ownership, not the image's, and scratch.log names who owns what"
 fi
@@ -473,7 +476,9 @@ note "free space under .local/share, where umu writes: $(df -h --output=avail "$
 
 game_log=$share/launcher.log
 : > "$game_log"
-su "$game_user" -c "HOME='$game_home' DISPLAY=:99 \
+# TMPDIR is named for the same reason the scratch disk is: umu extracts through a
+# temp directory, and the default one is on the live medium's RAM overlay.
+su "$game_user" -c "HOME='$game_home' TMPDIR='$game_home/.local/share/tmp' DISPLAY=:99 \
   zient-wine-run --proton '$share/game/chocolate-doom.exe' \
   -iwad '$share/game/freedoom1.wad' -nosound -nomouse -window" > "$game_log" 2>&1 &
 game_pid=$!

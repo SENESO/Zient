@@ -372,6 +372,21 @@ if grep -Fq 'mount "$scratch" "$game_home/.local/share/zient"' "$work/game-narro
 else
   no "a mount that covers only the launcher's directory is named"
 fi
+# umu also extracts through a temp directory before moving the tree into place, and
+# a TMPDIR on the live medium's RAM overlay is the same small space the scratch
+# disk exists to replace.
+tmp_on_scratch() { sed 's/#.*//' "$1" | grep -Eq "TMPDIR='?[^ ]*\.local/share/tmp"; }
+if tmp_on_scratch "$here/../vm/game-in-guest.sh"; then
+  ok "the launcher's temp directory is on the scratch disk too"
+else
+  no "the launcher's temp directory is on the scratch disk too"
+fi
+sed "s|TMPDIR='[^']*'|TMPDIR=/tmp|" "$here/../vm/game-in-guest.sh" > "$work/game-tmp-default.sh"
+if tmp_on_scratch "$work/game-tmp-default.sh"; then
+  no "a launcher left on the default TMPDIR is named"
+else
+  ok "a launcher left on the default TMPDIR is named"
+fi
 
 if room_for_runtime "$here/../vm/game-proof.sh" "$work/game-no-mount.sh"; then
   no "a guest that never mounts the scratch disk is refused"
