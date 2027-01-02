@@ -346,14 +346,33 @@ expect "a step that finishes at once prints no heartbeat" "$hb_quick" 'still in'
 printf 'the guest is given room for the runtime\n'
 room_for_runtime() { # room_for_runtime <game-proof.sh> <game-in-guest.sh>
   grep -q 'game-scratch.qcow2' "$1" && grep -q 'virtio-blk-pci,drive=scratch0' "$1" \
-    && grep -q 'mkfs.ext4' "$2" && grep -q 'mount "$scratch" "$game_home/.local/share/zient"' "$2"
+    && grep -q 'mkfs.ext4' "$2" && grep -q 'mount "$scratch" "$game_home/.local/share"' "$2"
 }
 if room_for_runtime "$here/../vm/game-proof.sh" "$here/../vm/game-in-guest.sh"; then
   ok "a scratch disk is attached, formatted and mounted where the launcher looks"
 else
   no "a scratch disk is attached, formatted and mounted where the launcher looks"
 fi
-sed 's#mount "$scratch" "$game_home/.local/share/zient"#true#' "$here/../vm/game-in-guest.sh" > "$work/game-no-mount.sh"
+sed 's#mount "$scratch" "$game_home/.local/share"#true#' "$here/../vm/game-in-guest.sh" > "$work/game-no-mount.sh"
+# Run 190 mounted the scratch disk at .local/share/zient, so our launcher had room
+# and umu did not: umu keeps its Steam runtime under .local/share/umu, its download
+# hit the live medium's RAM overlay, and the launcher died with "[Errno 28] No
+# space left on device" and then on the toolmanifest.vdf that download would have
+# written. A disk in the wrong directory answers the space question with another
+# directory's number, so the mount point has to be the parent both of them use.
+if grep -Fq 'mount "$scratch" "$game_home/.local/share"' "$here/../vm/game-in-guest.sh" \
+   && ! grep -Fq 'mount "$scratch" "$game_home/.local/share/zient"' "$here/../vm/game-in-guest.sh"; then
+  ok "the scratch disk carries both the launcher's directory and umu's runtime"
+else
+  no "the scratch disk carries both the launcher's directory and umu's runtime"
+fi
+sed 's#mount "$scratch" "$game_home/.local/share"#mount "$scratch" "$game_home/.local/share/zient"#' "$here/../vm/game-in-guest.sh" > "$work/game-narrow-mount.sh"
+if grep -Fq 'mount "$scratch" "$game_home/.local/share/zient"' "$work/game-narrow-mount.sh"; then
+  ok "a mount that covers only the launcher's directory is named"
+else
+  no "a mount that covers only the launcher's directory is named"
+fi
+
 if room_for_runtime "$here/../vm/game-proof.sh" "$work/game-no-mount.sh"; then
   no "a guest that never mounts the scratch disk is refused"
 else
@@ -843,7 +862,7 @@ guest=$here/../vm/game-in-guest.sh
 line_of() { grep -n -F -- "$2" "$1" | head -1 | cut -d: -f1; }
 owns_home_before_mount() {
   chown_at=$(line_of "$1" 'chown -R "$game_user:$game_user" "$game_home/.local"')
-  mount_at=$(line_of "$1" 'mount "$scratch" "$game_home/.local/share/zient"')
+  mount_at=$(line_of "$1" 'mount "$scratch" "$game_home/.local/share"')
   [ -n "$chown_at" ] && [ -n "$mount_at" ] && [ "$chown_at" -lt "$mount_at" ]
 }
 if owns_home_before_mount "$guest"; then
@@ -852,7 +871,7 @@ else
   no "the game user owns its home before the scratch disk is mounted into it"
 fi
 awk -v a="$(line_of "$guest" 'chown -R "$game_user:$game_user" "$game_home/.local"')" \
-    -v b="$(line_of "$guest" 'mount "$scratch" "$game_home/.local/share/zient"')" \
+    -v b="$(line_of "$guest" 'mount "$scratch" "$game_home/.local/share"')" \
   'NR==a { keep=$0; next } NR==b { print; print keep; next } { print }' "$guest" > "$work/guest-chown-after.sh"
 if owns_home_before_mount "$work/guest-chown-after.sh"; then
   no "a chown after the mount is refused"

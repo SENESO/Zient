@@ -426,7 +426,7 @@ note "free space before: $(df -h --output=avail "$game_home" 2>/dev/null | tail 
 scratch=/dev/disk/by-id/virtio-zientscratch
 [ -b "$scratch" ] || scratch=""
 if [ -n "$scratch" ]; then
-  mkdir -p "$game_home/.local/share/zient"
+  mkdir -p "$game_home/.local/share"
   # Before the mount, not after: mkdir -p above runs as root, so if .local or
   # .local/share did not exist yet they belong to root, and the launcher's own
   # mkdir of .local/share/umu is then refused. Run 185 died exactly there -
@@ -434,31 +434,42 @@ if [ -n "$scratch" ]; then
   # problem it was sent to fix. Chowning only the zient directory under them, as
   # this script did, leaves the parents root's and the launcher cannot run.
   chown -R "$game_user:$game_user" "$game_home/.local" 2>&1 || true
+  # The mount point is .local/share, not .local/share/zient. Run 190 showed why:
+  # our launcher keeps GE-Proton under .local/share/zient, but umu keeps its own
+  # Steam runtime under .local/share/umu, and with only the zient directory on the
+  # scratch disk umu's download hit the live medium's RAM overlay and died with
+  # "[Errno 28] No space left on device" while fetching steamrt4 - then failed on
+  # the missing toolmanifest.vdf that download would have written. Both live under
+  # .local/share, so that is what the scratch disk carries.
   {
     echo "== the scratch disk the harness attached: $scratch"
     mkfs.ext4 -q -F "$scratch" 2>&1 || echo "mkfs said no"
-    mount "$scratch" "$game_home/.local/share/zient" 2>&1 || echo "mount said no"
-    chown -R "$game_user:$game_user" "$game_home/.local/share/zient" 2>&1 || true
-    ls -ld "$game_home" "$game_home/.local" "$game_home/.local/share" "$game_home/.local/share/zient" 2>&1
-    df -h "$game_home/.local/share/zient" 2>&1
+    mount "$scratch" "$game_home/.local/share" 2>&1 || echo "mount said no"
+    chown -R "$game_user:$game_user" "$game_home/.local/share" 2>&1 || true
+    ls -ld "$game_home" "$game_home/.local" "$game_home/.local/share" 2>&1
+    df -h "$game_home/.local/share" 2>&1
   } > "$share/scratch.log" 2>&1
-  if mountpoint -q "$game_home/.local/share/zient" 2>/dev/null; then
-    note "the harness gave the guest $(df -h --output=avail "$game_home/.local/share/zient" 2>/dev/null | tail -1) at $game_home/.local/share/zient from $scratch, and the image does not ship that disk"
+  if mountpoint -q "$game_home/.local/share" 2>/dev/null; then
+    note "the harness gave the guest $(df -h --output=avail "$game_home/.local/share" 2>/dev/null | tail -1) at $game_home/.local/share from $scratch, and the image does not ship that disk; the launcher's own directory and umu's Steam runtime both live there"
   else
     note "the scratch disk $scratch could not be mounted, so the runtime has only the live medium's own space; its own words are in scratch.log"
   fi
 else
   note "no scratch disk was attached, so the runtime has only the live medium's own free space"
 fi
-# The launcher keeps its state beside the mount point, not on it. Whether it can
-# is asked as the game user, before the launcher runs, so an ownership mistake in
-# this harness is named as the harness's and not left to arrive as the launcher's
-# own failure five minutes later.
-if su "$game_user" -c "mkdir -p '$game_home/.local/share/zient-probe' && rmdir '$game_home/.local/share/zient-probe'" > /dev/null 2>&1; then
-  note "the game user can create its own directory beside the mount point, which is where the launcher keeps its state"
+# Whether the game user can write under .local/share is asked as that user, before
+# the launcher runs, so an ownership mistake in this harness is named as the
+# harness's and not left to arrive as the launcher's own failure five minutes
+# later. Both directories the launcher and umu need are named.
+if su "$game_user" -c "mkdir -p '$game_home/.local/share/zient' '$game_home/.local/share/umu'" > /dev/null 2>&1; then
+  note "the game user can create both directories it needs under .local/share: zient for the launcher and umu for its runtime"
 else
-  fail "the game user cannot write beside $game_home/.local/share, so the launcher cannot keep its state: this is the harness's own ownership, not the image's, and scratch.log names who owns what"
+  fail "the game user cannot create its own directories under $game_home/.local/share, so the launcher cannot keep its state: this is the harness's own ownership, not the image's, and scratch.log names who owns what"
 fi
+# The space question, asked where umu will actually write. A disk mounted in the
+# wrong place is worse than no disk: it answers the free-space question with a
+# number that belongs to another directory.
+note "free space under .local/share, where umu writes: $(df -h --output=avail "$game_home/.local/share" 2>/dev/null | tail -1)"
 
 game_log=$share/launcher.log
 : > "$game_log"
