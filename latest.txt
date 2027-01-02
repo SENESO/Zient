@@ -1,9 +1,9 @@
 run 200
 id 53262960809
 commit db66c46e3a062046829eaaeb4b2b5caa2797a2a2
-status failure
-job iso
-job_status failure
+status success
+job installed-boot
+job_status success
 run_status failure
-upstream none
+upstream iso=failure
 dir runs/53262960809
