@@ -1,0 +1,86 @@
+[2J[01;01H[=3h[2J[01;01H[2J[01;01H[=3h[2J[01;01H[2J[01;01H[=3h[2J[01;01HBdsDxe: loading Boot0001 "UEFI Misc Device" from PciRoot(0x0)/Pci(0x4,0x0)
+BdsDxe: starting Boot0001 "UEFI Misc Device" from PciRoot(0x0)/Pci(0x4,0x0)
+[0m[30m[40m[2J[01;01H[0m[37m[40mzient-watch: start script: #!/bin/sh|rm -rf /run/cosmic-greeter/cosmic/com.system76.CosmicSettingsDaemon/v1/* > /dev/null 2>&1|plymouth --quit > /dev/null 2>&1 || true|export LANG=C.UTF-8|{|  echo "--- greeter start $(date -Is)"|  echo "greeter env: HOME=${HOME:-unset} XDG_DATA_DIRS=${XDG_DATA_DIRS:-unset} XDG_RUNTIME_DIR=${XDG_RUNTIME_DIR:-unset} XDG_CONFIG_HOME=${XDG_CONFIG_HOME:-unset}"|  echo "plymouth: $(plymouth --ping > /dev/null 2>&1 && echo running || echo not-running)"|  echo "active vt: $(fgconsole 2>&1)"|  loginctl seat-status seat0 2>&1 | sed -n '1,12p'|} >> /var/log/zient-greeter.log|# The shipped start script now carries the renderer fallback (zient/identity.sh|# writes it into the image). This disk's script is a stand-in for that one, so|# it mirrors the fallback exactly - otherwise a run here would prove nothing|# about the thing the product actually does. A machine where llvmpipe works|# never meets the condition; this one does, which is why it is the place to|# watch the fallback happen.|zient_fallback=/run/cosmic-greeter/zient-softpipe|zient_greeter() {|  if [ "$1" = softpipe ]; then|    GALLIUM_DRIVER=softpipe RUST_LOG=${RUST_LOG:-info} cosmic-comp cosmic-greeter >> /var/log/zient-greeter.log 2>&1|  else|    RUST_LOG=${RUST_LOG:-info} cosmic-comp cosmic-greeter >> /var/log/zient-greeter.log 2>&1|  fi|}|if [ -e "$zient_fallback" ]; then|  echo "--- zient: softpipe was chosen earlier this boot" >> /var/log/zient-greeter.log|  zient_greeter softpipe|  rc=$?|else|  zient_greeter default|  rc=$?|  if [ "$rc" -eq 139 ]; then|    : > "$zient_fallback" 2>/dev/null || true|    echo "--- zient: the greeter exited rc=139 (SIGSEGV) on the renderer Mesa chose; this boot now uses GALLIUM_DRIVER=softpipe" >> /var/log/zient-greeter.log|    echo "$(date -Is) rc=139 on the renderer Mesa chose; this boot now uses GALLIUM_DRIVER=softpipe" >> /var/log/zient-greeter-fallback.log|    zient_greeter softpipe|    rc=$?|    echo "--- zient: the softpipe attempt exited rc=$rc" >> /var/log/zient-greeter.log|  fi|fi|echo "--- greeter exit: rc=$rc at $(date -Is) (rc=139 is SIGSEGV, 134 SIGABRT, 143 SIGTERM)" >> /var/log/zient-greeter.log|exit $rc|
+zient-watch: greetd config: [terminal]|vt = "1"||[general]|service = "cosmic-greeter"||[default_session]|command = "cosmic-greeter-start"|user = "cosmic-greeter"|
+zient-watch: plymouth when greetd starts: inactive active 
+zient-watch: this run's attempt: seatd enabled only if the disk carries it, LANG=C.UTF-8 in the greeter's environment, and the greeter's environment read from logind's own session leader
+zient-watch: greetd unit env:   
+zient-watch: greetd config files: total 8|-rw-r--r-- 1 root root 536 Dec 16 16:24 config.toml|-rw-r--r-- 1 root root 134 Dec 22 15:04 cosmic-greeter.toml|
+zient-watch: greetd journal, this boot: 
+zient-watch: greetd command: cosmic-greeter-start
+zient-watch: greetd command on disk: ls: cannot access 'cosmic-greeter-start': No such file or directory
+zient-watch: utmp: -rw-rw-r-- 1 root utmp 0 Jan  2 07:48 /run/utmp|-rw-rw---- 1 root utmp 0 Jan  2 04:57 /var/log/btmp|-rw-rw-r-- 1 root utmp 0 Jan  2 04:57 /var/log/wtmp|
+zient-watch: utmp tmpfiles rules: /usr/lib/tmpfiles.d/zient-utmp.conf 
+zient-watch: systemd-tmpfiles-setup: ActiveState=active Result=success 
+zient-watch: t+1s greetd restarts=0 sessions=0 comp=0
+0 app=0
+0
+zient-watch: t+1s seat: vt-active=tty1 seat0=Failed to connect to system scope bus via local transport: No such file or directory  greeter=Failed to connect to system scope bus via local transport: No such file or directory 
+zient-watch: t+1s painting: comps= ui= card0=
+zient-watch: t+1s where each one lives: 
+zient-watch: t+1s wayland peers: 0
+zient-watch: t+2s sessions=0 ()
+zient-watch: t+2s seat: vt-active=tty1 seat0=Failed to connect to system scope bus via local transport: No such file or directory  greeter=Failed to connect to system scope bus via local transport: No such file or directory 
+zient-watch: t+2s painting: comps= ui= card0=
+zient-watch: t+2s where each one lives: 
+zient-watch: t+2s wayland peers: 0
+zient-watch: t+3s seat: vt-active=tty1 seat0=Failed to connect to system scope bus via local transport: No such file or directory  greeter=Failed to connect to system scope bus via local transport: No such file or directory 
+zient-watch: t+3s painting: comps= ui= card0=
+zient-watch: t+3s where each one lives: 
+zient-watch: t+3s wayland peers: 0
+zient-watch: t+4s seat: vt-active=tty1 seat0=Failed to connect to system scope bus via local transport: No such file or directory  greeter=Failed to connect to system scope bus via local transport: No such file or directory 
+zient-watch: t+4s painting: comps= ui= card0=
+zient-watch: t+4s where each one lives: 
+zient-watch: t+4s wayland peers: 0
+zient-watch: t+5s seat: vt-active=tty1 seat0=Failed to connect to system scope bus via local transport: No such file or directory  greeter=Failed to connect to system scope bus via local transport: No such file or directory 
+zient-watch: t+5s painting: comps= ui= card0=
+zient-watch: t+5s where each one lives: 
+zient-watch: t+5s wayland peers: 0
+zient-watch: t+6s seat: vt-active=tty1 seat0=Failed to connect to system scope bus via local transport: No such file or directory  greeter=Failed to connect to system scope bus via local transport: No such file or directory 
+zient-watch: t+6s painting: comps= ui= card0=
+zient-watch: t+6s where each one lives: 
+zient-watch: t+6s wayland peers: 0
+zient-watch: t+7s seat: vt-active=tty1 seat0=Failed to connect to system scope bus via local transport: No such file or directory  greeter=Failed to connect to system scope bus via local transport: No such file or directory 
+zient-watch: t+7s painting: comps= ui= card0=
+zient-watch: t+7s where each one lives: 
+zient-watch: t+7s wayland peers: 0
+zient-watch: t+8s seat: vt-active=tty1 seat0=Failed to connect to system scope bus via local transport: No such file or directory  greeter=Failed to connect to system scope bus via local transport: No such file or directory 
+zient-watch: t+8s painting: comps= ui= card0=
+zient-watch: t+8s where each one lives: 
+zient-watch: t+8s wayland peers: 0
+zient-watch: t+9s seat: vt-active=tty1 seat0=Failed to connect to system scope bus via local transport: No such file or directory  greeter=Failed to connect to system scope bus via local transport: No such file or directory 
+zient-watch: t+9s painting: comps= ui= card0=
+zient-watch: t+9s where each one lives: 
+zient-watch: t+9s wayland peers: 0
+zient-watch: t+10s seat: vt-active=tty1 seat0=Failed to connect to system scope bus via local transport: No such file or directory  greeter=Failed to connect to system scope bus via local transport: No such file or directory 
+zient-watch: t+10s painting: comps= ui= card0=
+zient-watch: t+10s where each one lives: 
+zient-watch: t+10s wayland peers: 0
+zient-watch: t+11s seat: vt-active=tty1 seat0=Failed to connect to system scope bus via local transport: No such file or directory  greeter=Failed to connect to system scope bus via local transport: No such file or directory 
+zient-watch: t+11s painting: comps= ui= card0=
+zient-watch: t+11s where each one lives: 
+zient-watch: t+11s wayland peers: 0
+zient-watch: t+12s seat: vt-active=tty1 seat0=Failed to connect to system scope bus via local transport: No such file or directory  greeter=Failed to connect to system scope bus via local transport: No such file or directory 
+zient-watch: t+12s painting: comps= ui= card0=
+zient-watch: t+12s where each one lives: 
+zient-watch: t+12s wayland peers: 0
+zient-watch: t+13s seat: vt-active=tty1 seat0=Failed to connect to system scope bus via local transport: No such file or directory  greeter=Failed to connect to system scope bus via local transport: No such file or directory 
+zient-watch: t+13s painting: comps= ui= card0=
+zient-watch: t+13s where each one lives: 
+zient-watch: t+13s wayland peers: 0
+zient-watch: t+14s seat: vt-active=tty1 seat0=Failed to connect to system scope bus via local transport: No such file or directory  greeter=Failed to connect to system scope bus via local transport: No such file or directory 
+zient-watch: t+14s painting: comps= ui= card0=
+zient-watch: t+14s where each one lives: 
+zient-watch: t+14s wayland peers: 0
+zient-watch: t+15s seat: vt-active=tty1 seat0=seat0 Devices: n/a ├─/sys/devices/pci0000:00/0000:00:02.0/usb1 │ usb:usb1 │ └─/sys/devices/pci0000:00/0000:00:02.0/usb1/1-1 │ usb:1-1 │ ├─/sys/devices/pci0000:00/0000:00:02.0/usb1/1-1/1-1:1.0/0003:0627:0001.0001/hidraw/hidraw0 │ │ hidraw:hidraw0 │ └─/sys/devices/pci0000:00/0000:00:02.0/usb1/1-1/1-1: greeter=Failed to get path for session '': Could not activate remote peer 'org.freedesktop.login1': activation request failed: a concurrent deactivation request is already in progress 
+zient-watch: t+15s painting: comps= ui= card0=
+zient-watch: t+15s where each one lives: 
+zient-watch: t+15s wayland peers: 0
+zient-watch: t+16s seat: vt-active=tty1 seat0=Failed to connect to system scope bus via local transport: Connection refused  greeter=Failed to connect to system scope bus via local transport: Connection refused 
+zient-watch: t+16s painting: comps= ui= card0=
+zient-watch: t+16s where each one lives: 
+zient-watch: t+16s wayland peers: 0
+zient-watch: t+17s seat: vt-active=tty1 seat0=Failed to connect to system scope bus via local transport: Connection refused  greeter=Failed to connect to system scope bus via local transport: Connection refused 
+zient-watch: t+17s painting: comps= ui= card0=
+zient-watch: t+17s where each one lives: 
+zient-watch: t+17s wayland peers: 0

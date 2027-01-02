@@ -1,0 +1,121 @@
+## the EFI system partition on /dev/nbd0p1
+## every EFI image on it
+/EFI/pop/grubx64.efi 2828168 bytes
+/EFI/pop/shimx64.efi 966768 bytes
+/EFI/pop/mmx64.efi 856280 bytes
+/EFI/BOOT/BOOTX64.EFI 966768 bytes
+/EFI/BOOT/fbx64.efi 88344 bytes
+/EFI/BOOT/mmx64.efi 856280 bytes
+/EFI/BOOT/grubx64.efi 2828168 bytes
+## what each of them is, and who signed it, as far as its own bytes say
+-- /EFI/pop/grubx64.efi
+   PE32+ executable (EFI application) x86-64 (stripped to external PDB), for MS Windows, 5 sections
+   33e1d46cb68e41a293c767750078bbdb857ad7c1197a2206dea737bc9ccb8dbf  /mnt/esp/EFI/pop/grubx64.efi
+   signature 1
+   image signature issuers:
+    - /C=GB/ST=Isle of Man/L=Douglas/O=Canonical Ltd./CN=Canonical Ltd. Master Certificate Authority
+   image signature certificates:
+    - subject: /C=GB/ST=Isle of Man/O=Canonical Ltd./OU=Secure Boot/CN=Canonical Ltd. Secure Boot Signing (2022 v1)
+      issuer:  /C=GB/ST=Isle of Man/L=Douglas/O=Canonical Ltd./CN=Canonical Ltd. Master Certificate Authority
+   grub_update_mem_attrs
+   grub_get_mem_attrs
+   grub_disk_read(): Maximum recursion depth exceeded
+   grub_mod_init
+-- /EFI/pop/shimx64.efi
+   PE32+ executable (EFI application) x86-64 (stripped to external PDB), for MS Windows, 10 sections
+   4c89145e958cf592a6f16552eadf112ef2c1c525e2435c2761e6a99fa88188b3  /mnt/esp/EFI/pop/shimx64.efi
+   warning: data remaining[840696 vs 966768]: gaps between PE/COFF sections?
+   signature 1
+   image signature issuers:
+    - /C=US/ST=Washington/L=Redmond/O=Microsoft Corporation/CN=Microsoft Corporation UEFI CA 2011
+   image signature certificates:
+    - subject: /C=US/ST=Washington/L=Redmond/O=Microsoft Corporation/CN=Microsoft Windows UEFI Driver Publisher
+      issuer:  /C=US/ST=Washington/L=Redmond/O=Microsoft Corporation/CN=Microsoft Corporation UEFI CA 2011
+    - subject: /C=US/ST=Washington/L=Redmond/O=Microsoft Corporation/CN=Microsoft Corporation UEFI CA 2011
+      issuer:  /C=US/ST=Washington/L=Redmond/O=Microsoft Corporation/CN=Microsoft Corporation Third Party Marketplace Root
+   UEFI SHIM
+   shim,2
+   grub,3
+   grub.debian,4
+-- /EFI/pop/mmx64.efi
+   PE32+ executable (EFI application) x86-64 (stripped to external PDB), for MS Windows, 7 sections
+   5f9fc41db3dfe3b581fc20cae696af82c5ca21e96071ec9c4c28ee4a15f989d8  /mnt/esp/EFI/pop/mmx64.efi
+   warning: data remaining[738184 vs 856280]: gaps between PE/COFF sections?
+   signature 1
+   image signature issuers:
+    - /C=GB/ST=Isle of Man/L=Douglas/O=Canonical Ltd./CN=Canonical Ltd. Master Certificate Authority
+   image signature certificates:
+    - subject: /C=GB/ST=Isle of Man/O=Canonical Ltd./OU=Secure Boot/CN=Canonical Ltd. Secure Boot Signing (2022 v1)
+      issuer:  /C=GB/ST=Isle of Man/L=Douglas/O=Canonical Ltd./CN=Canonical Ltd. Master Certificate Authority
+   Microsoft Individual Code Signing
+   Microsoft Commercial Code Signing
+   Microsoft Trust List Signing
+   Microsoft Server Gated Crypto
+-- /EFI/BOOT/BOOTX64.EFI
+   PE32+ executable (EFI application) x86-64 (stripped to external PDB), for MS Windows, 10 sections
+   4c89145e958cf592a6f16552eadf112ef2c1c525e2435c2761e6a99fa88188b3  /mnt/esp/EFI/BOOT/BOOTX64.EFI
+   warning: data remaining[840696 vs 966768]: gaps between PE/COFF sections?
+   signature 1
+   image signature issuers:
+    - /C=US/ST=Washington/L=Redmond/O=Microsoft Corporation/CN=Microsoft Corporation UEFI CA 2011
+   image signature certificates:
+    - subject: /C=US/ST=Washington/L=Redmond/O=Microsoft Corporation/CN=Microsoft Windows UEFI Driver Publisher
+      issuer:  /C=US/ST=Washington/L=Redmond/O=Microsoft Corporation/CN=Microsoft Corporation UEFI CA 2011
+    - subject: /C=US/ST=Washington/L=Redmond/O=Microsoft Corporation/CN=Microsoft Corporation UEFI CA 2011
+      issuer:  /C=US/ST=Washington/L=Redmond/O=Microsoft Corporation/CN=Microsoft Corporation Third Party Marketplace Root
+   UEFI SHIM
+   shim,2
+   grub,3
+   grub.debian,4
+-- /EFI/BOOT/fbx64.efi
+   PE32+ executable (EFI application) x86-64 (stripped to external PDB), for MS Windows, 7 sections
+   396af1acd51bfa1348f4c71e572d7a1adbd8fbb52c844141e9efd255134afe0a  /mnt/esp/EFI/BOOT/fbx64.efi
+   warning: data remaining[74120 vs 88344]: gaps between PE/COFF sections?
+   signature 1
+   image signature issuers:
+    - /C=GB/ST=Isle of Man/L=Douglas/O=Canonical Ltd./CN=Canonical Ltd. Master Certificate Authority
+   image signature certificates:
+    - subject: /C=GB/ST=Isle of Man/O=Canonical Ltd./OU=Secure Boot/CN=Canonical Ltd. Secure Boot Signing (2022 v1)
+      issuer:  /C=GB/ST=Isle of Man/L=Douglas/O=Canonical Ltd./CN=Canonical Ltd. Master Certificate Authority
+   sbat,1,SBAT Version,sbat,1,https://github.com/rhboot/shim/blob/main/SBAT.md
+   shim,4,UEFI shim,shim,1,https://github.com/rhboot/shim
+   shim.ubuntu,1,Ubuntu,shim,15.8-0ubuntu2,https://www.ubuntu.com/
+   SHIM_LOCK_GUID
+-- /EFI/BOOT/mmx64.efi
+   PE32+ executable (EFI application) x86-64 (stripped to external PDB), for MS Windows, 7 sections
+   5f9fc41db3dfe3b581fc20cae696af82c5ca21e96071ec9c4c28ee4a15f989d8  /mnt/esp/EFI/BOOT/mmx64.efi
+   warning: data remaining[738184 vs 856280]: gaps between PE/COFF sections?
+   signature 1
+   image signature issuers:
+    - /C=GB/ST=Isle of Man/L=Douglas/O=Canonical Ltd./CN=Canonical Ltd. Master Certificate Authority
+   image signature certificates:
+    - subject: /C=GB/ST=Isle of Man/O=Canonical Ltd./OU=Secure Boot/CN=Canonical Ltd. Secure Boot Signing (2022 v1)
+      issuer:  /C=GB/ST=Isle of Man/L=Douglas/O=Canonical Ltd./CN=Canonical Ltd. Master Certificate Authority
+   Microsoft Individual Code Signing
+   Microsoft Commercial Code Signing
+   Microsoft Trust List Signing
+   Microsoft Server Gated Crypto
+-- /EFI/BOOT/grubx64.efi
+   PE32+ executable (EFI application) x86-64 (stripped to external PDB), for MS Windows, 5 sections
+   33e1d46cb68e41a293c767750078bbdb857ad7c1197a2206dea737bc9ccb8dbf  /mnt/esp/EFI/BOOT/grubx64.efi
+   signature 1
+   image signature issuers:
+    - /C=GB/ST=Isle of Man/L=Douglas/O=Canonical Ltd./CN=Canonical Ltd. Master Certificate Authority
+   image signature certificates:
+    - subject: /C=GB/ST=Isle of Man/O=Canonical Ltd./OU=Secure Boot/CN=Canonical Ltd. Secure Boot Signing (2022 v1)
+      issuer:  /C=GB/ST=Isle of Man/L=Douglas/O=Canonical Ltd./CN=Canonical Ltd. Master Certificate Authority
+   grub_update_mem_attrs
+   grub_get_mem_attrs
+   grub_disk_read(): Maximum recursion depth exceeded
+   grub_mod_init
+## what the firmware would have looked for
+   EFI/BOOT
+   EFI/pop
+## the removable-media fallback path, which is what a firmware with no
+## NVRAM entry of its own boots: EFI/BOOT/BOOTX64.EFI
+   total 4644
+   -rwxr-xr-x 1 root root  966768 Jan  2 06:10 BOOTX64.EFI
+   -rwxr-xr-x 1 root root   88344 Jan  2 06:10 fbx64.efi
+   -rwxr-xr-x 1 root root      51 Jan  2 06:10 grub.cfg
+   -rwxr-xr-x 1 root root 2828168 Jan  2 06:10 grubx64.efi
+   -rwxr-xr-x 1 root root  856280 Jan  2 06:10 mmx64.efi

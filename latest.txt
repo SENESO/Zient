@@ -1,9 +1,9 @@
 run 198
 id 53244407582
 commit 9670b7d453be5ee8fd795d09315674bc6605b02e
-status failure
-job iso
-job_status failure
+status success
+job installed-facts
+job_status success
 run_status failure
-upstream none
+upstream iso=failure,installed-boot=failure
 dir runs/53244407582
