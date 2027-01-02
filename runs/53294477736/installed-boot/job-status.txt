@@ -1,0 +1,6 @@
+run 204 (53294477736)
+commit fa2090531459d68b1508181be1d282c423edc974
+this job: installed-boot success
+upstream: iso=failure
+run status: failure
+failed: iso (failure)

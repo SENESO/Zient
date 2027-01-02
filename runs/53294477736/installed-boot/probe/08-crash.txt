@@ -1,0 +1,30 @@
+== where a core would be written ==
+|/usr/share/apport/apport -p%p -s%s -c%c -d%d -P%P -u%u -g%g -F%F -- %E
+== systemd-coredump ==
+coredumpctl is not installed
+== apport, which is what Ubuntu uses by default ==
+total 26864
+-rw-r----- 1 cosmic-greeter root 27506848 Jan  2 14:10 _usr_bin_cosmic-comp.984.crash
+-- /var/crash/_usr_bin_cosmic-comp.984.crash --
+== the versions that decide whether this is a known crash ==
++++-==============-============================-============-=========================================
+ii  cosmic-comp    0.1~1798052684~26.04~2b5c481 amd64        Wayland compositor of pop-os cosmic shell
+cosmic-comp:
+  Installed: 0.1~1798052684~26.04~2b5c481
+  Candidate: 0.1~1798052684~26.04~2b5c481
+  Version table:
+ *** 0.1~1798052684~26.04~2b5c481 1001
+       1001 http://apt.pop-os.org/release resolute/main amd64 Packages
++++-=====================-=================================-============-====================================================
+ii  libgl1-mesa-dri:amd64 26.3.2-2~1797495614~26.04~0bddcf6 amd64        free implementation of the OpenGL API -- DRI modules
+dpkg-query: no packages found matching libllvm*-1
+-- is the software-renderer shader fix in this cosmic-comp --
+== the kernel's own account of the segfault, with the library mapped ==
+Jan 02 14:07:04 runnervmdxvd2 kernel: llvmpipe-1[2144]: segfault at 70ddb4d88040 ip 000070dd80004421 sp 000070dd713fcee0 error 4 likely on CPU 0 (core 0, socket 0)
+Jan 02 14:09:41 runnervmdxvd2 kernel: llvmpipe-1[2825]: segfault at 7271aa4b0040 ip 0000727178ce70b3 sp 0000727169bfdd40 error 4 likely on CPU 0 (core 0, socket 0)
+/usr/lib/x86_64-linux-gnu/libLLVM-21.so 15 bytes 12dca1fc2d9f5d4f
+/usr/lib/x86_64-linux-gnu/libLLVM-22.so 15 bytes ec38027999722196
+/usr/lib/x86_64-linux-gnu/libLLVM.so.21.1 138567144 bytes 12dca1fc2d9f5d4f
+/usr/lib/x86_64-linux-gnu/libLLVM.so.22.1 149622136 bytes ec38027999722196
+/usr/lib/x86_64-linux-gnu/dri/swrast_dri.so 14 bytes ee1d2b7998633f71
+/usr/lib/x86_64-linux-gnu/libgallium-26.3.2-2~1797495614~26.04~0bddcf6.so 49968232 bytes 4295201b3a9361bc

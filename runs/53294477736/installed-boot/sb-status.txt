@@ -1,0 +1,28 @@
+firmware /usr/share/OVMF/OVMF_CODE_4M.secboot.fd
+firmware variables /usr/share/OVMF/OVMF_VARS_4M.ms.fd (Microsoft's keys enrolled)
+path tested: the removable-media fallback EFI/BOOT/BOOTX64.EFI, because these firmware variables carry Microsoft's keys and no boot entry of ours; the entry distinst writes is tested separately
+sb +10s: Display output is not active.
+sb +20s: Display output is not active.
+sb +30s: Display output is not active.
+sb +40s: Display output is not active.
+sb +50s: plymouth-read-urite.service Mounting proc-sys-fs-binfmt_misc.m.cutable File Formats File System... 1 Finished systemd-boot-update service - Automatic Boot Loader Update. systend-boot-update service 1] Mounted proc-sys-fs-binfmt_misc.mo.xecutable File Formats File System. [ c proc-sys-f' a c C c [ a i [ OK OK OK OK OK OK OK OK OK OK OK OK OK OK OK OK OK OK OK OK OK OK OK OK OK OK OK OK OK OK OK OK 
+sb +60s: systemd-logind.service OK Started chrony.service - chrony, an NIP client/server. chrony.service hrtimer: interrupt took 6969462 ns auditd_printk_skb: 3 callbacks suppressed OK Finished grub2-common.service - Record successful boot for GRUB. OK Started polkit.service - Authorization Manager . polkit.service OK Finished networking.service - Raise network interfaces. networking.service OK Started acc
+sb +70s: no words
+greeter start line seen at 70s with Secure Boot on
+sb +80s: no words
+sb +90s: no words
+sb +100s: no words
+sb +110s: no words
+sb +120s: no words
+sb +130s: no words
+sb +140s: no words
+sb +150s: no words
+sb +160s: no words
+sb +170s: no words
+sb +180s: no words
+sb +190s: no words
+sb +200s: no words
+sb +210s: no words
+-- verdict --
+the kernel booted and the greeter started with Secure Boot on
+no frame carried key-enrolment words, so nothing asked for a key on this path

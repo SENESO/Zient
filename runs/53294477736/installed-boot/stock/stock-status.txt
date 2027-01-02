@@ -1,0 +1,99 @@
+/dev/nbd0 disconnected
+their binary: -rwxr-xr-x 1 root root 38763744 Dec 22 15:04 /mnt/stock/usr/bin/cosmic-greeter.system
+forced-renderer lines stripped before this boot: 0
+0
+-- the script this boot uses --
+#!/bin/sh
+rm -rf /run/cosmic-greeter/cosmic/com.system76.CosmicSettingsDaemon/v1/* > /dev/null 2>&1
+plymouth --quit > /dev/null 2>&1 || true
+export LANG=C.UTF-8
+{
+  echo "--- greeter start $(date -Is)"
+  echo "greeter env: HOME=${HOME:-unset} XDG_DATA_DIRS=${XDG_DATA_DIRS:-unset} XDG_RUNTIME_DIR=${XDG_RUNTIME_DIR:-unset} XDG_CONFIG_HOME=${XDG_CONFIG_HOME:-unset}"
+  echo "plymouth: $(plymouth --ping > /dev/null 2>&1 && echo running || echo not-running)"
+  echo "active vt: $(fgconsole 2>&1)"
+  loginctl seat-status seat0 2>&1 | sed -n '1,12p'
+} >> /var/log/zient-greeter.log
+# The shipped start script now carries the renderer fallback (zient/identity.sh
+# writes it into the image). This disk's script is a stand-in for that one, so
+# it mirrors the fallback exactly - otherwise a run here would prove nothing
+# about the thing the product actually does. A machine where llvmpipe works
+# never meets the condition; this one does, which is why it is the place to
+# watch the fallback happen.
+zient_fallback=/run/cosmic-greeter/zient-softpipe
+zient_greeter() {
+  if [ "$1" = softpipe ]; then
+    GALLIUM_DRIVER=softpipe RUST_LOG=${RUST_LOG:-info} cosmic-comp /usr/bin/cosmic-greeter.system >> /var/log/zient-greeter.log 2>&1
+  else
+    RUST_LOG=${RUST_LOG:-info} cosmic-comp /usr/bin/cosmic-greeter.system >> /var/log/zient-greeter.log 2>&1
+  fi
+}
+if [ -e "$zient_fallback" ]; then
+  echo "--- zient: softpipe was chosen earlier this boot" >> /var/log/zient-greeter.log
+  zient_greeter softpipe
+  rc=$?
+else
+  zient_greeter default
+  rc=$?
+  if [ "$rc" -eq 139 ]; then
+    : > "$zient_fallback" 2>/dev/null || true
+    echo "--- zient: the greeter exited rc=139 (SIGSEGV) on the renderer Mesa chose; this boot now uses GALLIUM_DRIVER=softpipe" >> /var/log/zient-greeter.log
+    echo "$(date -Is) rc=139 on the renderer Mesa chose; this boot now uses GALLIUM_DRIVER=softpipe" >> /var/log/zient-greeter-fallback.log
+    zient_greeter softpipe
+    rc=$?
+    echo "--- zient: the softpipe attempt exited rc=$rc" >> /var/log/zient-greeter.log
+  fi
+fi
+echo "--- greeter exit: rc=$rc at $(date -Is) (rc=139 is SIGSEGV, 134 SIGABRT, 143 SIGTERM)" >> /var/log/zient-greeter.log
+exit $rc
+/dev/nbd0 disconnected
+stock +25s: not-yet (tesseract read no words at all out of this frame; a frame with visible text that reads as empty means the reading failed, not that the screen is blank - look at the frame itself)
+stock +50s: not-yet (no clock and no date read out of the frame; words: Display output is not active.)
+stock +75s: not-yet (no clock and no date read out of the frame; words: Display output is not active.)
+stock +100s: not-yet (no clock and no date read out of the frame; words: dracut-shutdown.service OK Started avahi-daemon.servi avahi-daemon.service OK Started cosmic-greeter-dae cosmic-greeter-daemon.service OK Started wpa_supplicant.ser wpa_supplicant.service OK Started distinst-v2.servic distinst-v2.service OK Started system76-power: vm.laptop_mode is d Starting)
+stock +125s: not-yet (tesseract read no words at all out of this frame; a frame with visible text that reads as empty means the reading failed, not that the screen is blank - look at the frame itself)
+stock +150s: not-yet (tesseract read no words at all out of this frame; a frame with visible text that reads as empty means the reading failed, not that the screen is blank - look at the frame itself)
+no words at /tmp/zient-greeter.log on this disk
+-- their greeter's words at /var/log/zient-greeter.log --
+         ├─/sys/devices/pci0000:00/0000:00:02.0/usb1
+         │ usb:usb1
+         │ └─/sys/devices/pci0000:00/0000:00:02.0/usb1/1-1
+         │   usb:1-1
+         │   ├─/sys/devices/pci0000:00/0000:00:02.0/usb1/1-1/1-1:1.0/0003:0627:0001.0001/hidraw/hidraw0
+         │   │ hidraw:hidraw0
+         │   └─/sys/devices/pci0000:00/0000:00:02.0/usb1/1-1/1-1:1.0/0003:0627:0001.0001/input/input4
+         │     input:input4 "QEMU QEMU USB Tablet"
+         ├─/sys/devices/pci0000:00/0000:00:02.0/usb2
+[2m2027-01-02T14:57:30.898822Z[0m [31mERROR[0m [2mi18n_embed::requester[0m[2m:[0m Unable to parse your locale: ParserError(InvalidLanguage)
+[2m2027-01-02T14:57:30.913278Z[0m [32m INFO[0m [2mi18n_embed::requester[0m[2m:[0m Current Locale: []
+[2m2027-01-02T14:57:30.916255Z[0m [32m INFO[0m [2mi18n_embed[0m[2m:[0m Selecting translations for domain "cosmic_comp"
+[2m2027-01-02T14:57:31.475553Z[0m [32m INFO[0m [2mlibseat::log_handler[0m[2m:[0m [libseat/backend/seatd.c:64] Could not connect to socket /run/seatd.sock: No such file or directory
+[2m2027-01-02T14:57:31.478686Z[0m [32m INFO[0m [2mlibseat::log_handler[0m[2m:[0m [libseat/libseat.c:76] Backend 'seatd' failed to open seat, skipping
+[2m2027-01-02T14:57:31.621469Z[0m [32m INFO[0m [2mlibseat::log_handler[0m[2m:[0m [libseat/libseat.c:73] Seat opened with backend 'logind'
+[2m2027-01-02T14:57:32.306798Z[0m [33m WARN[0m [2msmithay::backend::drm::device::fd[0m[2m:[0m Unable to become drm master, assuming unprivileged mode
+[2m2027-01-02T14:57:34.924221Z[0m [33m WARN[0m [2msmithay::backend::egl::error[0m[2m:[0m Erroneous EGL call didn't set EGLError
+[2m2027-01-02T14:57:36.902620Z[0m [33m WARN[0m [2msmithay::backend::egl::error[0m[2m:[0m Erroneous EGL call didn't set EGLError
+[2m2027-01-02T14:57:37.707322Z[0m [33m WARN[0m [2msmithay::backend::drm::compositor[0m[2m:[0m Preferred format AB30 not available: NoSupportedPlaneFormat
+[2m2027-01-02T14:57:37.708522Z[0m [33m WARN[0m [2msmithay::backend::drm::compositor[0m[2m:[0m Preferred format AR30 not available: NoSupportedPlaneFormat
+[2m2027-01-02T14:57:37.708756Z[0m [33m WARN[0m [2msmithay::backend::drm::compositor[0m[2m:[0m Preferred format AB24 not available: NoSupportedPlaneFormat
+[2027-01-02T14:57:57Z INFO  cosmic_osk] SeatAdded { seat: Seat("default") }
+[2027-01-02T14:57:57Z INFO  cosmic_osk] DeviceAdded { device: Device("virtual keyboard") }
+[2027-01-02T14:57:58Z INFO  cosmic_osk]   has keyboard
+[2m2027-01-02T14:57:58.383334Z[0m [32m INFO[0m [2mnotify::inotify[0m[2m:[0m unable to remove watch descriptor from inotify: Os { code: 22, kind: InvalidInput, message: "Invalid argument" }
+[2m2027-01-02T14:57:58.470643Z[0m [32m INFO[0m [2mnotify::inotify[0m[2m:[0m unable to remove watch descriptor from inotify: Os { code: 22, kind: InvalidInput, message: "Invalid argument" }
+[2m2027-01-02T14:57:58.508242Z[0m [32m INFO[0m [2mnotify::inotify[0m[2m:[0m unable to remove watch descriptor from inotify: Os { code: 22, kind: InvalidInput, message: "Invalid argument" }
+[2027-01-02T14:57:58Z INFO  cosmic_osk] DeviceAdded { device: Device("virtual pointer") }
+[2027-01-02T14:57:58Z INFO  cosmic_osk]   has button
+[2027-01-02T14:57:58Z INFO  cosmic_osk]   has pointer
+[2027-01-02T14:57:58Z INFO  cosmic_osk]   has scroll
+[2m2027-01-02T14:57:58.884457Z[0m [32m INFO[0m [2mnotify::inotify[0m[2m:[0m unable to remove watch descriptor from inotify: Os { code: 22, kind: InvalidInput, message: "Invalid argument" }
+[2m2027-01-02T14:57:58.957508Z[0m [32m INFO[0m [2mnotify::inotify[0m[2m:[0m unable to remove watch descriptor from inotify: Os { code: 22, kind: InvalidInput, message: "Invalid argument" }
+[2m2027-01-02T14:57:59.030510Z[0m [32m INFO[0m [2mnotify::inotify[0m[2m:[0m unable to remove watch descriptor from inotify: Os { code: 22, kind: InvalidInput, message: "Invalid argument" }
+[2027-01-02T14:58:07Z INFO  cosmic_osk] im active: true
+--- greeter start 2027-01-02T14:58:12+00:00
+greeter env: HOME=/var/lib/cosmic-greeter XDG_DATA_DIRS=/var/lib/flatpak/exports/share:/usr/local/share/:/usr/share/ XDG_RUNTIME_DIR=/run/user/984 XDG_CONFIG_HOME=unset
+plymouth: not-running
+active vt: Couldn't get a file descriptor referring to the console.
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               grep: /mnt/stock-log/tmp/zient-greeter.log: No such file or directory
+/mnt/stock-log/var/log/zient-greeter.log:1
+/dev/nbd0 disconnected
