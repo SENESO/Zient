@@ -1,0 +1,95 @@
+== the kernel's own answer about AppArmor
+   /sys/module/apparmor/parameters/enabled: Y
+   kernel: 7.0.0-56-generic
+== the profiles the kernel has loaded
+   profiles loaded: 216
+   /usr/bin/evince-thumbnailer (enforce)
+   /usr/bin/evince-previewer (enforce)
+   /usr/bin/evince-previewer//sanitized_helper (enforce)
+   /usr/bin/evince (enforce)
+   /usr/bin/evince//snap_browsers (enforce)
+   /usr/bin/evince//snap_browsers//systemctl (enforce)
+   /usr/bin/evince//snap_browsers//getent (enforce)
+   /usr/bin/evince//sanitized_helper (enforce)
+   znc (enforce)
+   wpcom (unconfined)
+== what systemd says about the unit
+   is-active: failed
+   is-enabled: enabled
+   × apparmor.service - Load AppArmor profiles
+        Loaded: loaded (/usr/lib/systemd/system/apparmor.service; enabled; preset: enabled)
+        Active: failed (Result: exit-code) since Sat 2027-01-02 06:16:26 UTC; 38s ago
+    Invocation: d08364602f37449ba47d1744617bd891
+          Docs: man:apparmor(7)
+                https://gitlab.com/apparmor/apparmor/wikis/home/
+       Process: 818 ExecStart=/lib/apparmor/apparmor.systemd reload (code=exited, status=1/FAILURE)
+      Main PID: 818 (code=exited, status=1/FAILURE)
+      Mem peak: 48.6M
+           CPU: 59.624s
+== the unit's own journal from this boot, which is where the reason is
+   Jan 02 06:15:17 runnervmdxvd2 systemd[1]: Starting apparmor.service - Load AppArmor profiles...
+   Jan 02 06:15:20 runnervmdxvd2 apparmor.systemd[818]: Restarting AppArmor
+   Jan 02 06:15:21 runnervmdxvd2 apparmor.systemd[818]: Reloading AppArmor profiles
+   Jan 02 06:16:23 runnervmdxvd2 apparmor.systemd[861]: There was an error while loading profiles from /etc/apparmor.d
+   Jan 02 06:16:26 runnervmdxvd2 apparmor.systemd[818]: Error: At least one profile failed to load
+   Jan 02 06:16:26 runnervmdxvd2 systemd[1]: apparmor.service: Main process exited, code=exited, status=1/FAILURE
+   Jan 02 06:16:26 runnervmdxvd2 systemd[1]: apparmor.service: Failed with result 'exit-code'.
+   Jan 02 06:16:26 runnervmdxvd2 systemd[1]: Failed to start apparmor.service - Load AppArmor profiles.
+   Jan 02 06:16:26 runnervmdxvd2 systemd[1]: apparmor.service: Consumed 59.624s CPU time over 1min 8.818s wall clock time, 48.6M memory peak.
+== the profiles this image carries, and what it disables
+   1password
+   Discord
+   MongoDB_Compass
+   QtWebEngineProcess
+   Xorg
+   abi
+   abstractions
+   alsamixer
+   apache2.d
+   babeld
+   balena-etcher
+   bfdd
+   bgpd
+   bin.ping
+   brave
+   buildah
+   bwrap-userns-restrict
+   bwrap-userns-restrict-umu
+   cam
+   ch-checkns
+   ch-run
+   chrome
+   chromium
+   code
+   crun
+   -- /etc/apparmor.d/disable:
+== the profile bwrap is confined by
+   ls: cannot access '/etc/apparmor.d/disable/bwrap-userns-restrict': No such file or directory
+   -rw-r--r-- 1 root root 3028 Jul 13 17:43 /etc/apparmor.d/bwrap-userns-restrict
+== aa-status
+   apparmor module is loaded.
+   216 profiles are loaded.
+   138 profiles are in enforce mode.
+      /usr/bin/evince
+      /usr/bin/evince-previewer
+      /usr/bin/evince-previewer//sanitized_helper
+      /usr/bin/evince-thumbnailer
+      /usr/bin/evince//sanitized_helper
+      /usr/bin/evince//snap_browsers
+      /usr/bin/evince//snap_browsers//getent
+      /usr/bin/evince//snap_browsers//systemctl
+      /usr/bin/man
+      /usr/lib/cups/backend/cups-pdf
+      /usr/sbin/chronyd
+      /usr/sbin/cups-browsed
+      /usr/sbin/cupsd
+      /usr/sbin/cupsd//third_party
+      :glycin:bwrap
+      :glycin:loaders
+      alsamixer
+== whether an unprivileged bwrap is confined at all
+   kernel.apparmor_restrict_unprivileged_userns = 1
+== which profile fails to load, asked of the parser rather than guessed
+   FAILS: usr.bin.evince
+      
+   profiles asked: 179, profiles that fail to compile: 1
