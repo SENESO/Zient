@@ -16,12 +16,43 @@ host=${1:-github.com}
 url=${2:-https://github.com/robots.txt}
 resolve=${NET_RESOLVE:-getent}
 fetch=${NET_FETCH:-curl}
+# NET_IP exists for the same reason NET_RESOLVE does: so the checks can feed a
+# machine with no NIC, a machine with a NIC and no route, and a machine with both,
+# without needing one of each.
+ipcmd=${NET_IP:-ip}
 
 # A guest that has only just reached multi-user has no upstream resolver yet:
 # run 172's check ran seconds after netplan-configured, resolv.conf was still
 # systemd-resolved's stub at 127.0.0.53 with nothing behind it, and the first
 # answer was "cannot resolve". The link comes up a few seconds later, so the
 # question is asked again, bounded, and the last answer is what fails the proof.
+# The system may still be coming up when this is asked. Run 204's debug prompt
+# appeared at console line 553, basic.target was not reached until line 640 and
+# NetworkManager started at line 654 - all inside the 120s this check was spending
+# - so it gave up while the system was still starting and the answer depended on
+# how fast TCG happened to boot that day. The budget starts after the system says
+# it is up, and the wait is bounded and says what it waited for.
+boot_wait=${NET_BOOT_WAIT:-120}
+if [ "$boot_wait" -gt 0 ] && command -v systemctl > /dev/null 2>&1; then
+    waited=0
+    reached=no
+    while [ "$waited" -lt "$boot_wait" ]; do
+        if systemctl is-active --quiet multi-user.target 2>/dev/null; then
+            reached=yes
+            break
+        fi
+        sleep 5
+        waited=$((waited + 5))
+    done
+    if [ "$reached" = yes ]; then
+        echo "the system reached multi-user.target after ${waited}s"
+    else
+        # A unit that is part of reaching multi-user.target cannot wait for it to
+        # be reached. Say so rather than pretend the wait succeeded.
+        echo "multi-user.target was still not active after ${boot_wait}s; asking anyway"
+    fi
+fi
+
 tries=${NET_RETRIES:-12}
 gap=${NET_GAP:-10}
 n=1
@@ -42,8 +73,8 @@ if [ "$n" -gt "$tries" ]; then
     # produce that same line. Which one it was is the whole question, so it is
     # answered from the interface, the route table and the resolver, here, rather
     # than guessed in the caller's failure message.
-    addr=$(timeout 10 ip -4 addr 2>&1)
-    route=$(timeout 10 ip route 2>&1)
+    addr=$(timeout 10 "$ipcmd" -4 addr 2>&1)
+    route=$(timeout 10 "$ipcmd" route 2>&1)
     dns=$(timeout 10 resolvectl dns 2>&1)
     # An address with no default route is what one manager writing a static
     # address while another waits for a lease looks like, so the link, the route
@@ -52,9 +83,18 @@ if [ "$n" -gt "$tries" ]; then
     # address on enp0s2 and no gateway and never recovered in 120 seconds, on the
     # same guest and the same qemu line - so the next run has to say which
     # manager took the interface rather than leave it to be guessed.
-    iface=$(printf '%s\n' "$addr" | awk '/inet /{for(i=1;i<=NF;i++) if($i=="inet"){print $(i-1); exit}}')
-    default=$(timeout 10 ip route show default 2>&1)
-    link=$(timeout 10 ip -o link show "${iface:-lo}" 2>&1)
+    # The interface name is on the "2: enp0s2: <...>" line, not on the inet line.
+    # This used to take the field before "inet", which on an indented inet line is
+    # field zero - the whole line - and passed that to ip link show as a device
+    # name, so run 204's block read 'Device "    inet 127.0.0.1/8 scope host lo"
+    # does not exist' and could not say whether the machine had a NIC at all.
+    all_ifaces=$(printf '%s\n' "$addr" | awk '/^[0-9]+: /{name=$2; sub(/:$/,"",name); print name}')
+    addrs=$(printf '%s\n' "$addr" | awk '/^[0-9]+: /{name=$2; sub(/:$/,"",name); next} /inet /{if (name != "") print name}')
+    iface=$(printf '%s\n' "$addrs" | grep -v '^lo$' | head -1)
+    [ -n "$iface" ] || iface=$(printf '%s\n' "$all_ifaces" | grep -v '^lo$' | head -1)
+    default=$(timeout 10 "$ipcmd" route show default 2>&1)
+    all_links=$(timeout 10 "$ipcmd" -o link show 2>&1)
+    link=$(timeout 10 "$ipcmd" -o link show "${iface:-lo}" 2>&1)
     netctl=$(timeout 15 networkctl status "${iface:-lo}" 2>&1)
     nmcli=$(timeout 15 nmcli device show "${iface:-lo}" 2>&1)
     managers=$(timeout 15 systemctl is-active NetworkManager systemd-networkd \
@@ -64,6 +104,8 @@ if [ "$n" -gt "$tries" ]; then
     printf '%s\n' "$addr" | sed 's/^/   | /'
     printf '%s\n' "$route" | sed 's/^/   | /'
     printf '%s\n' "$dns" | sed 's/^/   | /'
+    echo "--- every interface on this machine, with or without an address ---"
+    printf '%s\n' "$all_links" | sed 's/^/   | /'
     echo "--- the default route, asked for on its own ---"
     if [ -n "$default" ]; then printf '%s\n' "$default" | sed 's/^/   | /'; else echo "   | (no default route in the table)"; fi
     echo "--- the interface carrying the address: ${iface:-none} ---"
@@ -89,11 +131,11 @@ if [ "$n" -gt "$tries" ]; then
     # Loopback does not count. Run 188's "ip -4 addr" held only 127.0.0.1 on lo -
     # enp0s2 had no address at all - and this verdict read the loopback line as
     # "an address", then blamed the default route for a link that never got one.
-    ipv4_ifaces=$(printf '%s\n' "$addr" | awk '/inet /{for(i=1;i<=NF;i++) if($i=="inet"){print $(i-1)}}' | grep -v '^lo$' | tr '\n' ' ')
+    ipv4_ifaces=$(printf '%s\n' "$addrs" | grep -v '^lo$' | sort -u | tr '\n' ' ')
     [ -n "$ipv4_ifaces" ] && has_addr=yes
     case $route in *"default via"*) has_route=yes ;; esac
     if [ "$has_addr" = no ]; then
-        why="no IPv4 address on any interface except loopback (addresses found on: none)"
+        why="no IPv4 address on any interface except loopback (interfaces present: $(printf '%s' "${all_ifaces:-none}" | tr '\n' ' '); addresses on loopback only: $(printf '%s' "$addrs" | sort -u | tr '\n' ' '))"
     elif [ "$has_route" = no ]; then
         why="an address on ${ipv4_ifaces% } and no default route"
     else

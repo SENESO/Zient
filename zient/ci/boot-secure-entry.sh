@@ -60,7 +60,26 @@ copy=$work/disk-nvram.qcow2
 rm -f "$copy"
 cp "$work/disk.qcow2" "$copy" || fail "the copy of the installed disk could not be made"
 say "the copy is $copy; the disk the Secure Boot boot uses afterwards is not touched"
-attach() { modprobe nbd max_part=8 > /dev/null 2>&1 || true; qemu-nbd -c /dev/nbd0 "$1" >> "$out" 2>&1 || true; sleep 3; }
+# The attach is retried: run 200 failed here with "Failed to open /dev/nbd0:
+# Permission denied" seconds after another attach, which is the device not being
+# released yet rather than a permission problem. Three attempts, a second apart,
+# and the reason is written down if all three fail.
+attach() {
+  modprobe nbd max_part=8 > /dev/null 2>&1 || true
+  attempt=1
+  while [ "$attempt" -le 3 ]; do
+    if qemu-nbd -c /dev/nbd0 "$1" >> "$out" 2>&1; then
+      sleep 3
+      return 0
+    fi
+    echo "   attach attempt $attempt failed; the device may not be released yet" >> "$out"
+    qemu-nbd -d /dev/nbd0 >> "$out" 2>&1 || true
+    sleep 1
+    attempt=$((attempt + 1))
+  done
+  echo "   the copy could not be attached after three attempts, so nothing could be mounted" >> "$out"
+  return 1
+}
 detach() { qemu-nbd -d /dev/nbd0 >> "$out" 2>&1 || true; }
 mnt=/mnt/nvramdisk
 attach "$copy"
@@ -68,7 +87,11 @@ part=""
 for candidate in /dev/nbd0p1 /dev/nbd0p2 /dev/nbd0p3 /dev/nbd0p4; do
     [ -e "$candidate" ] || continue
     mkdir -p "$mnt"
-    mount -o rw "$candidate" "$mnt" 2>/dev/null || continue
+    # A filesystem the machine did not unmount cleanly will not mount without
+    # noload, and every one of these copies was stopped by killing qemu.
+    mount -o rw "$candidate" "$mnt" 2>/dev/null \
+      || mount -o rw,noload "$candidate" "$mnt" 2>/dev/null \
+      || continue
     if [ ! -d "$mnt/etc" ] && [ -d "$mnt/@/etc" ]; then
         umount "$mnt" || true
         mount -o rw,subvol=@ "$candidate" "$mnt" 2>/dev/null || true

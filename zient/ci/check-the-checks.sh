@@ -13,6 +13,11 @@
 # pass and once against one that should fail, and it fails loudly if the check
 # says the same thing both times.
 set -u
+# require-network.sh waits for multi-user.target before it spends its budget, and
+# this harness has no systemd: without this, every case that drives that script
+# would sit out the full wait. The wait itself is checked by reading the file.
+NET_BOOT_WAIT=0
+export NET_BOOT_WAIT
 here=$(cd "$(dirname "$0")" && pwd)
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
@@ -1481,6 +1486,87 @@ if log_channel_ok "$gi" "$work/game-no-ttyS1-writer.sh"; then
   no "a wrapper that writes its account only to the disk is refused"
 else
   ok "a wrapper that writes its account only to the disk is refused"
+fi
+
+# --- the network block's own words. It took the field before "inet" out of
+# --- "ip -4 addr" and passed it to "ip link show" as a device name, which on an
+# --- indented inet line is field zero - the whole line - so run 204's block read
+# --- 'Device "    inet 127.0.0.1/8 scope host lo" does not exist' and could not
+# --- say whether the machine had a NIC at all. Three shapes, fed through NET_IP:
+# --- no NIC but loopback (204), an address and no route (172, 188), and a name
+# --- that resolves. And the budget now starts after the system says it is up.
+printf 'the network block names the interface it is talking about\n'
+netfx=$work/net-fixtures
+mkdir -p "$netfx"
+cat > "$netfx/ip-loopback" <<'FIX'
+#!/bin/sh
+case "$*" in
+  "-4 addr") printf '1: lo: <LOOPBACK,UP,LOWER_UP> mtu 65536 qdisc noqueue state UNKNOWN group default qlen 1000\n    link/loopback 00:00:00:00:00:00 brd 00:00:00:00:00:00\n    inet 127.0.0.1/8 scope host lo\n       valid_lft forever preferred_lft forever\n' ;;
+  "-o link show") printf '1: lo: <LOOPBACK,UP,LOWER_UP> mtu 65536 qdisc noqueue state UNKNOWN mode DEFAULT group default qlen 1000\\    link/loopback 00:00:00:00:00:00 brd 00:00:00:00:00:00\n' ;;
+  *) printf '\n' ;;
+esac
+FIX
+cat > "$netfx/ip-noroute" <<'FIX'
+#!/bin/sh
+case "$*" in
+  "-4 addr") printf '1: lo: <LOOPBACK,UP,LOWER_UP> mtu 65536 qdisc noqueue state UNKNOWN group default qlen 1000\n    inet 127.0.0.1/8 scope host lo\n2: enp0s2: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1500 qdisc fq_codel state UP group default qlen 1000\n    inet 10.0.2.15/24 brd 10.0.2.255 scope global dynamic enp0s2\n' ;;
+  "-o link show") printf '2: enp0s2: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1500 qdisc fq_codel state UP mode DEFAULT group default qlen 1000\n' ;;
+  *) printf '\n' ;;
+esac
+FIX
+chmod +x "$netfx/ip-loopback" "$netfx/ip-noroute"
+net_run() {
+  NET_IP=$1 NET_RESOLVE=$work/bin/resolve-bad NET_RETRIES=1 NET_GAP=0 NET_BOOT_WAIT=0 \
+    sh "$here/../vm/require-network.sh" github.com https://example.test/x 2>&1
+}
+got=$(net_run "$netfx/ip-loopback")
+expect "a machine with only loopback says it has no address anywhere" "$got" 'no IPv4 address on any interface except loopback' present
+expect "and names the interfaces it did find" "$got" 'interfaces present: lo' present
+if printf '%s' "$got" | grep -q 'does not exist'; then
+  no "the block does not pass an inet line to ip link show as a device name"
+else
+  ok "the block does not pass an inet line to ip link show as a device name"
+fi
+got=$(net_run "$netfx/ip-noroute")
+expect "an address with no route names the interface" "$got" 'an address on enp0s2 and no default route' present
+expect "and prints every interface, address or not" "$got" 'every interface on this machine' present
+# --- the boot race: the budget must start after the system says it is up, and the
+# --- wait must come before the retry loop.
+boot_wait_first() {
+  awk '/multi-user.target/{w=NR} /^while \[ "\$n" -le "\$tries" \]/{r=NR} END{exit !(w && r && w < r)}' "$1"
+}
+if boot_wait_first "$here/../vm/require-network.sh"; then
+  ok "the network budget starts after the system says multi-user.target is up"
+else
+  no "the network budget starts after the system says multi-user.target is up"
+fi
+sed '/multi-user.target/d' "$here/../vm/require-network.sh" > "$work/require-network-noboot.sh"
+if boot_wait_first "$work/require-network-noboot.sh"; then
+  no "a check that spends its budget while the machine is still booting is refused"
+else
+  ok "a check that spends its budget while the machine is still booting is refused"
+fi
+# --- the nbd attach is retried, and a copy that was not cleanly unmounted is
+# --- mounted with noload.
+printf 'the copy is attached again before the readback, and mounted when it is dirty\n'
+nbd_retried() {
+  grep -Fq 'attach attempt $attempt failed' "$1" && grep -Fq 'rw,noload' "$1"
+}
+if nbd_retried "$here/boot-secure-entry.sh"; then
+  ok "the NVRAM entry test retries the attach and mounts a dirty copy"
+else
+  no "the NVRAM entry test retries the attach and mounts a dirty copy"
+fi
+sed 's/attach attempt \$attempt failed/attach failed/' "$here/boot-secure-entry.sh" > "$work/boot-secure-entry-noretry.sh"
+if nbd_retried "$work/boot-secure-entry-noretry.sh"; then
+  no "an attach that gives up after one attempt is refused"
+else
+  ok "an attach that gives up after one attempt is refused"
+fi
+if grep -Fq 'ro,noload' "$here/../vm/game-on-installed.sh"; then
+  ok "the installed proof's readback mounts a dirty copy too"
+else
+  no "the installed proof's readback mounts a dirty copy too"
 fi
 
 printf '\n'

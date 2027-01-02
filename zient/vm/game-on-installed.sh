@@ -66,7 +66,22 @@ note "the guest half, and the two readers it uses, are on the share the guest mo
 say "the scaffolding, installed into this copy before it boots"
 # In a chroot rather than in the running guest: it is faster, it needs no network
 # at boot, and it cannot be blocked by whatever holds the apt lock on that boot.
-attach() { modprobe nbd max_part=8 > /dev/null 2>&1 || true; qemu-nbd -c /dev/nbd0 "$1" >> "$out" 2>&1 || true; sleep 3; }
+attach() {
+  modprobe nbd max_part=8 > /dev/null 2>&1 || true
+  attempt=1
+  while [ "$attempt" -le 3 ]; do
+    if qemu-nbd -c /dev/nbd0 "$1" >> "$out" 2>&1; then
+      sleep 3
+      return 0
+    fi
+    echo "   attach attempt $attempt failed; the device may not be released yet" >> "$out"
+    qemu-nbd -d /dev/nbd0 >> "$out" 2>&1 || true
+    sleep 1
+    attempt=$((attempt + 1))
+  done
+  echo "   the copy could not be attached after three attempts, so nothing could be mounted" >> "$out"
+  return 1
+}
 detach() { qemu-nbd -d /dev/nbd0 >> "$out" 2>&1 || true; }
 mnt=/mnt/gamedisk
 attach "$copy"
@@ -207,7 +222,10 @@ say "the disk's own log, which is the only channel that survives this proof's si
 # proof ran and said how it ended).
 attach "$copy"
 mkdir -p "$mnt"
-if mount -o ro "$part" "$mnt" 2>/dev/null || { umount "$mnt" 2>/dev/null || true; mount -o ro,subvol=@ "$part" "$mnt" 2>/dev/null; }; then
+if mount -o ro "$part" "$mnt" 2>/dev/null \
+   || mount -o ro,noload "$part" "$mnt" 2>/dev/null \
+   || { umount "$mnt" 2>/dev/null || true; mount -o ro,subvol=@ "$part" "$mnt" 2>/dev/null; } \
+   || { umount "$mnt" 2>/dev/null || true; mount -o ro,noload,subvol=@ "$part" "$mnt" 2>/dev/null; }; then
   if [ -s "$mnt/var/log/installed-game-proof.log" ]; then
     echo "   -- /var/log/installed-game-proof.log, read back from the disk" >> "$out"
     sed 's/^/   | /' "$mnt/var/log/installed-game-proof.log" >> "$out"
