@@ -1,0 +1,118 @@
+== what this system says it is
+   Linux 7.0.0-56-generic x86_64
+   NAME="Zient"
+   zient-wine: 11.0-zient6
+   zient-wine-runtimes: 11.0-zient1
+   python3-umu-launcher: 1.4.4-1
+== the network this guest was given
+   resolv.conf:
+   | # This is /run/systemd/resolve/stub-resolv.conf managed by man:systemd-resolved(8).
+   | # Do not edit.
+   | #
+   | # This file might be symlinked as /etc/resolv.conf. If you're looking at
+   | # /etc/resolv.conf and seeing this text, you have followed the symlink.
+   | #
+   | # This is a dynamic resolv.conf file for connecting local clients to the
+   | # internal DNS stub resolver of systemd-resolved. This file lists all
+   | # configured search domains.
+   | #
+   | # Run "resolvectl status" to see details about the uplink DNS servers
+   | # currently in use.
+   | #
+   | # Third party programs should typically not access this file directly, but only
+   | # through the symlink at /etc/resolv.conf. To manage man:resolv.conf(5) in a
+   | # different way, replace this symlink by a static file or a different symlink.
+   | #
+   | # See man:systemd-resolved.service(8) for details about the supported modes of
+   | # operation for /etc/resolv.conf.
+   | 
+   | nameserver 127.0.0.53
+   | options edns0 trust-ad
+   | search .
+   resolved github.com: 140.82.112.3    github.com
+   fetched https://github.com/robots.txt
+   resolved github.com: 140.82.112.3    github.com
+== AppArmor in this guest, and what its absence would mean for the frame
+   AppArmor: 216 profiles loaded in this guest, so it is yes; the whole answer is in apparmor.log
+   product defect: apparmor.service is failed while 216 profiles are loaded anyway; the journal's own reason, and the profile that fails to compile, are in apparmor.log
+== the scaffolding this test needs, installed here and named as scaffolding
+   this guest's own bounds: 3060s (apt update 2 x (300 + 180), install 1200, frames 900)
+   the packagekit hook /etc/apt/apt.conf.d/20packagekit is dropped in this guest: the proof masks packagekit, and that hook makes apt exit 100 after an update that succeeded
+   apt update begins 02:14:04
+   | apt processes at this moment (pid ppid elapsed command):
+   | (nothing in this guest is running apt)
+   | running units whose name could be running apt:
+   | (no running unit is named for apt)
+   apt-get update (attempt 1) returned 0 after 60s
+   apt update finished cleanly on attempt 1 of 2; every attempt's own words are in apt.log, in order
+   apt install begins 02:15:22
+   still in the scaffolding install: 60s elapsed
+   the scaffolding install returned 0 after 121s
+   apt finished 02:17:23
+   scaffolding: Xvfb, ImageMagick, mesa-utils, x11-utils, unzip, file
+== the game, and its free content, from the host's share
+   total 28796
+   -rwxr-xr-x 1 root root   687616 Jan  2 02:09 chocolate-doom.exe
+   -rw-r--r-- 1 root root 28795076 Jan  2 02:09 freedoom1.wad
+   chocolate-doom.exe 08c06b45d3d3cc6b28130e3397eee18a01eed2f4ef8896964a79efdc27a8761f
+   freedoom1.wad 7323bcc168c5a45ff10749b339960e98314740a734c30d4b9f3337001f9e703d
+== a display with no GPU behind it
+   OpenGL vendor string: Mesa
+   OpenGL renderer string: llvmpipe (LLVM 22.1.2, 256 bits)
+   software rendering: llvmpipe, as glxinfo printed
+== start the game through the launcher's Proton path
+   the game runs as umu, with /home/umu as its home
+== room for the runtime, which this guest does not have of its own
+   free space before:  626M
+   the harness gave the guest  7.4G at /home/umu/.local/share/zient from /dev/disk/by-id/virtio-zientscratch, and the image does not ship that disk
+   the game user can create its own directory beside the mount point, which is where the launcher keeps its state
+   launcher started 02:17:50, pid 3009, its output in launcher.log
+== wait for a frame
+   t=15s: lit fraction 0
+   t=30s: lit fraction 0
+   t=45s: lit fraction 0
+   t=60s: lit fraction 0
+   t=75s: lit fraction 0
+   t=90s: lit fraction 0
+   the launcher exited before any frame was drawn; its output follows
+   |   File "/usr/lib/python3/dist-packages/apport/packaging_impl/__init__.py", line 28, in load_packaging_implementation
+   |     f"apport.packaging_impl.{determine_packaging_implementation()}"
+   |                              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^
+   |   File "/usr/lib/python3/dist-packages/apport/packaging_impl/__init__.py", line 19, in determine_packaging_implementation
+   |     raise RuntimeError(
+   |     ...<2 lines>...
+   |     )
+   | RuntimeError: Could not determine system package manager. Please file a bug and provide /etc/os-release!
+   | 
+   | Original exception was:
+   | Traceback (most recent call last):
+   |   File "/usr/bin/umu-run", line 8, in <module>
+   |     sys.exit(main())
+   |              ~~~~^^
+   |   File "/usr/lib/python3/dist-packages/umu/__main__.py", line 90, in main
+   |     return umu_run(args)
+   |   File "/usr/lib/python3/dist-packages/umu/umu_run.py", line 1046, in umu_run
+   |     command: tuple[str, ...] = build_command(env, layer, opts)
+   |                                ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^
+   |   File "/usr/lib/python3/dist-packages/umu/umu_run.py", line 380, in build_command
+   |     if (launch_client := layer.launch_client) and env.get("UMU_CONTAINER_NSENTER") == "1":
+   |                          ^^^^^^^^^^^^^^^^^^^
+   |   File "/usr/lib/python3/dist-packages/umu/umu_runtime.py", line 621, in launch_client
+   |     if self.runtime:
+   |        ^^^^^^^^^^^^
+   |   File "/usr/lib/python3/dist-packages/umu/umu_runtime.py", line 583, in runtime
+   |     self._runtime = self._resolve(self._shim)
+   |                     ~~~~~~~~~~~~~^^^^^^^^^^^^
+   |   File "/usr/lib/python3/dist-packages/umu/umu_runtime.py", line 576, in _resolve
+   |     return CompatLayer(self.required_runtime.path, shim)
+   |   File "/usr/lib/python3/dist-packages/umu/umu_runtime.py", line 553, in __init__
+   |     with Path(path).joinpath("toolmanifest.vdf").open(encoding="utf-8") as f:
+   |          ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^
+   |   File "/usr/lib/python3.14/pathlib/__init__.py", line 772, in open
+   |     return io.open(self, mode, buffering, encoding, errors, newline)
+   |            ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   | FileNotFoundError: [Errno 2] No such file or directory: '/home/umu/.local/share/umu/steamrt4/toolmanifest.vdf'
+   | zient-wine-run: the program failed
+   |   exit code 1
+   | ZIENT-WINE-4
+umu-game-proof: the game did not start (see launcher.log)
