@@ -1,0 +1,136 @@
+== the disk, and its own copy
+   this runs on /home/runner/work/Zient/Zient/work-game-installed/disk-game.qcow2, a copy of the installed disk
+   the disk the greeter and Secure Boot frames come from is not touched by this proof
+== the game, and its free content
+fetch-game: chocolate-doom.exe 08c06b45d3d3cc6b28130e3397eee18a01eed2f4ef8896964a79efdc27a8761f
+fetch-game: freedoom1.wad 7323bcc168c5a45ff10749b339960e98314740a734c30d4b9f3337001f9e703d
+   chocolate-doom.exe and freedoom1.wad are the pinned files
+   the guest half, and the two readers it uses, are on the share the guest mounts
+== the scaffolding, installed into this copy before it boots
+   root filesystem on /dev/nbd0p2, mounted read-write
+   the packages this copy will get: xvfb imagemagick x11-utils mesa-utils libgl1-mesa-dri unzip file ca-certificates
+Selecting previously unselected package imagemagick-7.q16.
+(Reading database ... (Reading database ... 5%(Reading database ... 10%(Reading database ... 15%(Reading database ... 20%(Reading database ... 25%(Reading database ... 30%(Reading database ... 35%(Reading database ... 40%(Reading database ... 45%(Reading database ... 50%(Reading database ... 55%(Reading database ... 60%(Reading database ... 65%(Reading database ... 70%(Reading database ... 75%(Reading database ... 80%(Reading database ... 85%(Reading database ... 90%(Reading database ... 95%(Reading database ... 100%(Reading database ... 239746 files and directories currently installed.)
+Preparing to unpack .../imagemagick-7.q16_8%3a7.1.2.18+dfsg1-1_amd64.deb ...
+Unpacking imagemagick-7.q16 (8:7.1.2.18+dfsg1-1) ...
+Selecting previously unselected package imagemagick.
+Preparing to unpack .../imagemagick_8%3a7.1.2.18+dfsg1-1_amd64.deb ...
+Unpacking imagemagick (8:7.1.2.18+dfsg1-1) ...
+Selecting previously unselected package mesa-utils-bin:amd64.
+Preparing to unpack .../mesa-utils-bin_9.0.0-2build1_amd64.deb ...
+Unpacking mesa-utils-bin:amd64 (9.0.0-2build1) ...
+Selecting previously unselected package xvfb.
+Preparing to unpack .../xvfb_2%3a21.1.22-1ubuntu1.3_amd64.deb ...
+Unpacking xvfb (2:21.1.22-1ubuntu1.3) ...
+Selecting previously unselected package mesa-utils.
+Preparing to unpack .../mesa-utils_9.0.0-2build1_amd64.deb ...
+Unpacking mesa-utils (9.0.0-2build1) ...
+Setting up imagemagick-7.q16 (8:7.1.2.18+dfsg1-1) ...
+update-alternatives: using /usr/bin/compare-im7.q16 to provide /usr/bin/compare (compare) in auto mode
+update-alternatives: using /usr/bin/compare-im7.q16 to provide /usr/bin/compare-im7 (compare-im7) in auto mode
+update-alternatives: using /usr/bin/animate-im7.q16 to provide /usr/bin/animate (animate) in auto mode
+update-alternatives: using /usr/bin/animate-im7.q16 to provide /usr/bin/animate-im7 (animate-im7) in auto mode
+update-alternatives: using /usr/bin/convert-im7.q16 to provide /usr/bin/convert (convert) in auto mode
+update-alternatives: using /usr/bin/convert-im7.q16 to provide /usr/bin/convert-im7 (convert-im7) in auto mode
+update-alternatives: using /usr/bin/composite-im7.q16 to provide /usr/bin/composite (composite) in auto mode
+update-alternatives: using /usr/bin/composite-im7.q16 to provide /usr/bin/composite-im7 (composite-im7) in auto mode
+update-alternatives: using /usr/bin/conjure-im7.q16 to provide /usr/bin/conjure (conjure) in auto mode
+update-alternatives: using /usr/bin/conjure-im7.q16 to provide /usr/bin/conjure-im7 (conjure-im7) in auto mode
+update-alternatives: using /usr/bin/import-im7.q16 to provide /usr/bin/import (import) in auto mode
+update-alternatives: using /usr/bin/import-im7.q16 to provide /usr/bin/import-im7 (import-im7) in auto mode
+update-alternatives: using /usr/bin/identify-im7.q16 to provide /usr/bin/identify (identify) in auto mode
+update-alternatives: using /usr/bin/identify-im7.q16 to provide /usr/bin/identify-im7 (identify-im7) in auto mode
+update-alternatives: using /usr/bin/stream-im7.q16 to provide /usr/bin/stream (stream) in auto mode
+update-alternatives: using /usr/bin/stream-im7.q16 to provide /usr/bin/stream-im7 (stream-im7) in auto mode
+update-alternatives: using /usr/bin/display-im7.q16 to provide /usr/bin/display (display) in auto mode
+update-alternatives: using /usr/bin/display-im7.q16 to provide /usr/bin/display-im7 (display-im7) in auto mode
+update-alternatives: using /usr/bin/montage-im7.q16 to provide /usr/bin/montage (montage) in auto mode
+update-alternatives: using /usr/bin/montage-im7.q16 to provide /usr/bin/montage-im7 (montage-im7) in auto mode
+update-alternatives: using /usr/bin/mogrify-im7.q16 to provide /usr/bin/mogrify (mogrify) in auto mode
+update-alternatives: using /usr/bin/mogrify-im7.q16 to provide /usr/bin/mogrify-im7 (mogrify-im7) in auto mode
+update-alternatives: using /usr/bin/magick-im7.q16 to provide /usr/bin/magick (magick) in auto mode
+update-alternatives: warning: skip creation of /usr/share/man/man1/magick.1.gz because associated file /usr/share/man/man1/magick-im7.q16.1.gz (of link group magick) does not exist
+update-alternatives: using /usr/bin/magick-im7.q16 to provide /usr/bin/magick-im7 (magick-im7) in auto mode
+update-alternatives: warning: skip creation of /usr/share/man/man1/magick-im7.1.gz because associated file /usr/share/man/man1/magick-im7.q16.1.gz (of link group magick-im7) does not exist
+update-alternatives: using /usr/bin/magick-script-im7.q16 to provide /usr/bin/magick-script (magick-script) in auto mode
+update-alternatives: warning: skip creation of /usr/share/man/man1/magick-script.1.gz because associated file /usr/share/man/man1/magick-script-im7.q16.1.gz (of link group magick-script) does not exist
+update-alternatives: using /usr/bin/magick-script-im7.q16 to provide /usr/bin/magick-script-im7 (magick-script-im7) in auto mode
+update-alternatives: warning: skip creation of /usr/share/man/man1/magick-script-im7.1.gz because associated file /usr/share/man/man1/magick-script-im7.q16.1.gz (of link group magick-script-im7) does not exist
+Setting up xvfb (2:21.1.22-1ubuntu1.3) ...
+Setting up mesa-utils-bin:amd64 (9.0.0-2build1) ...
+Setting up imagemagick (8:7.1.2.18+dfsg1-1) ...
+Setting up mesa-utils (9.0.0-2build1) ...
+Processing triggers for hicolor-icon-theme (0.18-2build1) ...
+Processing triggers for gnome-menus (3.38.1-1ubuntu1) ...
+Processing triggers for man-db (2.13.1-1build1) ...
+Processing triggers for desktop-file-utils (0.28-1build1) ...
+   the scaffolding is in the copy, checked by command -v inside its own chroot
+== the unit that runs the proof in the installed system
+lrwxrwxrwx 1 root root   44 Jan  2 11:11 /mnt/gamedisk/etc/systemd/system/multi-user.target.wants/zient-game-proof.service -> /etc/systemd/system/zient-game-proof.service
+-rw-r--r-- 1 root root  609 Jan  2 11:11 /mnt/gamedisk/etc/systemd/system/zient-game-proof.service
+-rwxr-xr-x 1 root root 2193 Jan  2 11:11 /mnt/gamedisk/usr/local/sbin/zient-game-proof.sh
+total 0
+lrwxrwxrwx 1 root root 44 Jan  2 08:52 ModemManager.service -> /usr/lib/systemd/system/ModemManager.service
+lrwxrwxrwx 1 root root 46 Jan  2 08:51 NetworkManager.service -> /usr/lib/systemd/system/NetworkManager.service
+lrwxrwxrwx 1 root root 38 Jan  2 08:52 apport.service -> /usr/lib/systemd/system/apport.service
+lrwxrwxrwx 1 root root 44 Jan  2 08:52 avahi-daemon.service -> /usr/lib/systemd/system/avahi-daemon.service
+lrwxrwxrwx 1 root root 38 Jan  2 08:48 chrony.service -> /usr/lib/systemd/system/chrony.service
+lrwxrwxrwx 1 root root 56 Jan  2 08:52 com.system76.PowerDaemon.service -> /usr/lib/systemd/system/com.system76.PowerDaemon.service
+lrwxrwxrwx 1 root root 54 Jan  2 08:52 com.system76.Scheduler.service -> /usr/lib/systemd/system/com.system76.Scheduler.service
+lrwxrwxrwx 1 root root 58 Jan  2 08:52 com.system76.SystemUpdater.service -> /usr/lib/systemd/system/com.system76.SystemUpdater.service
+lrwxrwxrwx 1 root root 45 Jan  2 08:48 console-setup.service -> /usr/lib/systemd/system/console-setup.service
+lrwxrwxrwx 1 root root 53 Jan  2 08:51 cosmic-greeter-daemon.service -> /usr/lib/systemd/system/cosmic-greeter-daemon.service
+lrwxrwxrwx 1 root root 36 Jan  2 08:48 cron.service -> /usr/lib/systemd/system/cron.service
+lrwxrwxrwx 1 root root 44 Jan  2 08:52 cups-browsed.service -> /usr/lib/systemd/system/cups-browsed.service
+lrwxrwxrwx 1 root root 33 Jan  2 08:52 cups.path -> /usr/lib/systemd/system/cups.path
+lrwxrwxrwx 1 root root 36 Jan  2 08:52 cups.service -> /usr/lib/systemd/system/cups.service
+lrwxrwxrwx 1 root root 43 Jan  2 08:55 distinst-v2.service -> /usr/lib/systemd/system/distinst-v2.service
+lrwxrwxrwx 1 root root 37 Jan  2 08:48 dmesg.service -> /usr/lib/systemd/system/dmesg.service
+lrwxrwxrwx 1 root root 40 Jan  2 08:48 e2scrub_reap.service -> /lib/systemd/system/e2scrub_reap.service
+lrwxrwxrwx 1 root root 52 Jan  2 08:49 grub-initrd-fallback.service -> /usr/lib/systemd/system/grub-initrd-fallback.service
+lrwxrwxrwx 1 root root 44 Jan  2 08:49 grub2-common.service -> /usr/lib/systemd/system/grub2-common.service
+lrwxrwxrwx 1 root root 45 Jan  2 08:51 iw-set-regdomain.path -> /usr/lib/systemd/system/iw-set-regdomain.path
+lrwxrwxrwx 1 root root 39 Jan  2 08:55 machines.target -> /usr/lib/systemd/system/machines.target
+lrwxrwxrwx 1 root root 51 Jan  2 08:48 networkd-dispatcher.service -> /usr/lib/systemd/system/networkd-dispatcher.service
+lrwxrwxrwx 1 root root 42 Jan  2 08:52 networking.service -> /usr/lib/systemd/system/networking.service
+lrwxrwxrwx 1 root root 39 Jan  2 08:51 openvpn.service -> /usr/lib/systemd/system/openvpn.service
+lrwxrwxrwx 1 root root 57 Jan  2 08:52 pop-default-settings-zram.service -> /usr/lib/systemd/system/pop-default-settings-zram.service
+lrwxrwxrwx 1 root root 40 Jan  2 08:48 remote-fs.target -> /usr/lib/systemd/system/remote-fs.target
+lrwxrwxrwx 1 root root 39 Jan  2 08:48 rsyslog.service -> /usr/lib/systemd/system/rsyslog.service
+lrwxrwxrwx 1 root root 45 Jan  2 08:52 secureboot-db.service -> /usr/lib/systemd/system/secureboot-db.service
+lrwxrwxrwx 1 root root 40 Jan  2 08:52 ssl-cert.service -> /usr/lib/systemd/system/ssl-cert.service
+lrwxrwxrwx 1 root root 40 Jan  2 08:49 thermald.service -> /usr/lib/systemd/system/thermald.service
+lrwxrwxrwx 1 root root 46 Jan  2 08:48 ua-reboot-cmds.service -> /usr/lib/systemd/system/ua-reboot-cmds.service
+lrwxrwxrwx 1 root root 48 Jan  2 08:48 ubuntu-advantage.service -> /usr/lib/systemd/system/ubuntu-advantage.service
+lrwxrwxrwx 1 root root 35 Jan  2 08:52 ufw.service -> /usr/lib/systemd/system/ufw.service
+lrwxrwxrwx 1 root root 46 Jan  2 08:52 wpa_supplicant.service -> /usr/lib/systemd/system/wpa_supplicant.service
+lrwxrwxrwx 1 root root 38 Jan  2 09:53 zient-diag.service -> /etc/systemd/system/zient-diag.service
+lrwxrwxrwx 1 root root 39 Jan  2 08:58 zient-facts.service -> /etc/systemd/system/zient-facts.service
+lrwxrwxrwx 1 root root 44 Jan  2 11:11 zient-game-proof.service -> /etc/systemd/system/zient-game-proof.service
+lrwxrwxrwx 1 root root 39 Jan  2 09:53 zient-probe.service -> /etc/systemd/system/zient-probe.service
+   two files and one enable link, all named above; the shipped image does not carry them
+/dev/nbd0 disconnected
+== boot the installed system with the share attached
+   qemu pid 10081, serial in serial-installed-game.log, the guest's own log growing in the share
+== wait for the guest to finish, up to 3600s
+   300s: still running; the last thing the guest wrote is ''
+   600s: still running; the last thing the guest wrote is ''
+   900s: still running; the last thing the guest wrote is ''
+   1200s: still running; the last thing the guest wrote is ''
+   1500s: still running; the last thing the guest wrote is ''
+   1800s: still running; the last thing the guest wrote is ''
+   2100s: still running; the last thing the guest wrote is ''
+   2400s: still running; the last thing the guest wrote is ''
+   2700s: still running; the last thing the guest wrote is ''
+   3000s: still running; the last thing the guest wrote is ''
+   3300s: still running; the last thing the guest wrote is ''
+   3600s: still running; the last thing the guest wrote is ''
+   the guest had not finished after 3600s, so the machine was stopped
+== the disk's own log, which is the only channel that survives this proof's silence
+   the copy's root filesystem could not be mounted again, so the disk log was not read
+/dev/nbd0 disconnected
+== what came back
+   frame1.png: absent
+   frame2.png: absent
+== verdict
+installed-game-proof: the guest did not report a game running; the reason is in game.log and guest-console.log above
