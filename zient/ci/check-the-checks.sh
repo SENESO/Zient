@@ -1417,6 +1417,37 @@ else
   ok "a publish that stays quiet about a log the game step never wrote is refused"
 fi
 
+# --- the Secure Boot frames. Run 200's status file said "the kernel booted and the
+# --- greeter started with Secure Boot on" and the record held no sb-*.png at all:
+# --- the frames were taken, the words were read out of them, and not one reached
+# --- the record. A boot that reached a greeter under Secure Boot with no
+# --- photograph is not evidence, and an absence that says nothing reads as a
+# --- screen with nothing on it.
+printf 'the Secure Boot boot keeps its frames, and names a set it never took\n'
+wf=$here/../../.github/workflows/build.yml
+sb_frames_kept() {
+  grep -Fq 'cp work/sb-*.ppm sb-frames/' "$1" \
+    && grep -Fq 'sb-convert-errors.txt' "$1" \
+    && grep -Fq 'no-sb-frames.txt' "$1"
+}
+if sb_frames_kept "$wf"; then
+  ok "the Secure Boot frames are copied out of work, and a missing set is named"
+else
+  no "the Secure Boot frames are copied out of work, and a missing set is named"
+fi
+sed '/cp work\/sb-\*\.ppm sb-frames\//d' "$wf" > "$work/build-no-sb-frames.yml"
+if sb_frames_kept "$work/build-no-sb-frames.yml"; then
+  no "a boot that keeps no frames is refused"
+else
+  ok "a boot that keeps no frames is refused"
+fi
+sed '/no-sb-frames.txt/d' "$wf" > "$work/build-no-sb-none.yml"
+if sb_frames_kept "$work/build-no-sb-none.yml"; then
+  no "a publish that stays quiet about a missing frame set is refused"
+else
+  ok "a publish that stays quiet about a missing frame set is refused"
+fi
+
 printf '\n'
 if [ "$bad" -eq 0 ]; then echo "check-the-checks: every check failed at least once, and passed when it should"; exit 0; fi
 echo "check-the-checks: $bad check(s) did not behave"; exit 1

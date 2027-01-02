@@ -1801,6 +1801,24 @@ jobs:
             || echo "some tool did not install; the status file below will say which"
           sh zient/ci/boot-secure.sh work || true
           cat work/sb-status.txt 2>/dev/null || echo "the Secure Boot boot wrote no status file"
+          # The frames are copied out of work/ the moment the boot is over. Run
+          # 200's status file said the greeter started with Secure Boot on and the
+          # record carried no picture of it at all - the frames were taken, the
+          # words were read out of them, and not one of them reached the record.
+          # A boot that reached a greeter under Secure Boot with no photograph is
+          # not evidence, so the pictures are moved somewhere no later step can
+          # take them and the count is written down.
+          mkdir -p sb-frames
+          cp work/sb-*.ppm sb-frames/ 2>/dev/null || true
+          cp work/sb-*.png sb-frames/ 2>/dev/null || true
+          cp work/sb-status.txt sb-frames/ 2>/dev/null || true
+          cp work/serial-sb.log sb-frames/ 2>/dev/null || true
+          cp work/qemu-sb.log sb-frames/ 2>/dev/null || true
+          {
+            echo "sb frames taken: $(ls sb-frames/*.ppm 2>/dev/null | wc -l) ppm, $(ls sb-frames/*.png 2>/dev/null | wc -l) png"
+            ls sb-frames/*.ppm 2>/dev/null | xargs -r -n1 basename
+          } > sb-frames/count.txt
+          cat sb-frames/count.txt
 
       - name: the entry the installer writes, and the boot a user's machine takes
         if: always()
@@ -2251,10 +2269,29 @@ jobs:
           done
           cp "$GITHUB_WORKSPACE/work/serial-nvram.log" . 2>/dev/null || true
           cp "$GITHUB_WORKSPACE/work/nvram-line.txt" . 2>/dev/null || true
-          for ppm in "$GITHUB_WORKSPACE"/work/sb-[0-9]*.ppm; do
+          # The Secure Boot frames, from the copy the boot step made, and every
+          # conversion failure named instead of swallowed: a frame that fails to
+          # convert used to leave an absence that read as a screen with nothing on
+          # it.
+          sb_converted=0
+          for ppm in "$GITHUB_WORKSPACE"/sb-frames/*.ppm; do
             [ -s "$ppm" ] || continue
-            python3 zient/ci/frame-png.py "$ppm" "sb-$(basename "${ppm%.ppm}").png" 2>/dev/null || true
+            out="sb-$(basename "${ppm%.ppm}").png"
+            if python3 zient/ci/frame-png.py "$ppm" "$out" 2>>sb-convert-errors.txt; then
+              sb_converted=$((sb_converted + 1))
+            else
+              echo "conversion failed: $ppm" >> sb-convert-errors.txt
+            fi
           done
+          echo "converted here: $sb_converted" >> sb-convert-errors.txt
+          cp "$GITHUB_WORKSPACE"/sb-frames/*.png . 2>/dev/null || true
+          cp "$GITHUB_WORKSPACE"/sb-frames/count.txt . 2>/dev/null || true
+          cp "$GITHUB_WORKSPACE"/sb-frames/serial-sb.log . 2>/dev/null || true
+          cp "$GITHUB_WORKSPACE"/sb-frames/qemu-sb.log . 2>/dev/null || true
+          # An absence has to say which absence it is.
+          if [ ! -s count.txt ]; then
+            echo "the Secure Boot boot left no frames in sb-frames/; nothing about that boot can be looked at" > no-sb-frames.txt
+          fi
           cp "$GITHUB_WORKSPACE/work/installed-line.txt" . 2>/dev/null || true
           cp "$GITHUB_WORKSPACE/work/serial-installed.log" . 2>/dev/null || true
           cp "$GITHUB_WORKSPACE/work/installed-greeter.log" . 2>/dev/null || true
