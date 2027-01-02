@@ -1,6 +1,0 @@
-run 156 (52924615595)
-commit 9b575c25f0b43e3b4b5c0867fe043ee7283ba339
-this job: installed-boot success
-upstream: iso=failure
-run status: failure
-failed: iso (failure)
