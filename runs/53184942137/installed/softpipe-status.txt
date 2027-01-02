@@ -1,0 +1,73 @@
+/dev/nbd0 disconnected
+root filesystem /dev/nbd0p2, mounted read-write for this diagnostic only
+greeter log lines before this boot: 234
+-- the start script as this boot will run it --
+export GALLIUM_DRIVER=softpipe
+#!/bin/sh
+rm -rf /run/cosmic-greeter/cosmic/com.system76.CosmicSettingsDaemon/v1/* > /dev/null 2>&1
+plymouth --quit > /dev/null 2>&1 || true
+/dev/nbd0 disconnected
+{"return": {}}
+softpipe 10s: not-yet (no clock and no date read out of the frame; words: Display output is not active.)
+{"return": {}}
+softpipe 20s: not-yet (no clock and no date read out of the frame; words: Display output is not active.)
+{"return": {}}
+softpipe 40s: not-yet (no clock and no date read out of the frame; words: Starting distinst-v2.service - Distribution Installer... Started dmesg.service - Save initial kernel messages after boot. Starting dpkg-db-backup.service - ..ily dpkg database backup service... Starting dracut-shutdoun.service)
+{"return": {}}
+softpipe 60s: not-yet (tesseract read no words at all out of this frame; a frame with visible text that reads as empty means the reading failed, not that the screen is blank - look at the frame itself)
+{"return": {}}
+softpipe 120s: not-yet (tesseract read no words at all out of this frame; a frame with visible text that reads as empty means the reading failed, not that the screen is blank - look at the frame itself)
+{"return": {}}
+softpipe 180s: not-yet (tesseract read no words at all out of this frame; a frame with visible text that reads as empty means the reading failed, not that the screen is blank - look at the frame itself)
+{"return": {}}
+softpipe 300s: desktop (read 'Saturday,' at y=47 of 800; words: Saturday, January 2 12:23AM Zient Person)
+{"return": {}}
+softpipe 420s: not-yet (tesseract read no words at all out of this frame; a frame with visible text that reads as empty means the reading failed, not that the screen is blank - look at the frame itself)
+{"return": {}}
+softpipe 600s: desktop (read 'Saturday,' at y=47 of 800; words: Saturday, January 2 12:26AM ZP Zient Person)
+/dev/nbd0 disconnected
+greeter log copied from /mnt/softpipe/var/log/zient-greeter.log
+greeter start markers in the log after this boot: 2
+the last start says: --- greeter start 2027-01-02T00:26:33+00:00
+lines from that start to the end: 51
+-- the renderer this boot actually used --
+-- greeter exits during the softpipe boot --
+      1 greeter exit: rc=1
+(no line above means the greeter never exited in that tail)
+-- every greeter start and exit in the log after this boot --
+--- greeter start 2027-01-02T00:26:07+00:00
+--- greeter start 2027-01-02T00:26:33+00:00
+      1 greeter exit: rc=1
+all exits in that log: 1
+-- segfaults the kernel recorded from 2027-01-02T00:19:21+00:00 on --
+0
+0
+-- the start script after the restore, read back from the disk --
+#!/bin/sh
+rm -rf /run/cosmic-greeter/cosmic/com.system76.CosmicSettingsDaemon/v1/* > /dev/null 2>&1
+GALLIUM_DRIVER lines left in the start script: 3
+/dev/nbd0 disconnected
+-- the serial console, kept for the boot's own text (the kernel's segfaults are not written here) --
+0
+-rw-r--r-- 1 runner runner    3448 Jan  2 00:30 work/softpipe-10s.png
+-rw-r--r-- 1 runner runner 3072016 Jan  2 00:19 work/softpipe-10s.ppm
+-rw-r--r-- 1 runner runner 1976729 Jan  2 00:30 work/softpipe-120s.png
+-rw-r--r-- 1 runner runner 3072016 Jan  2 00:22 work/softpipe-120s.ppm
+-rw-r--r-- 1 runner runner 1976881 Jan  2 00:30 work/softpipe-180s.png
+-rw-r--r-- 1 runner runner 3072016 Jan  2 00:23 work/softpipe-180s.ppm
+-rw-r--r-- 1 runner runner    3448 Jan  2 00:30 work/softpipe-20s.png
+-rw-r--r-- 1 runner runner 3072016 Jan  2 00:19 work/softpipe-20s.ppm
+-rw-r--r-- 1 runner runner  942749 Jan  2 00:30 work/softpipe-300s.png
+-rw-r--r-- 1 runner runner 3072016 Jan  2 00:25 work/softpipe-300s.ppm
+-rw-r--r-- 1 runner runner   31508 Jan  2 00:30 work/softpipe-40s.png
+-rw-r--r-- 1 runner runner 3072016 Jan  2 00:20 work/softpipe-40s.ppm
+-rw-r--r-- 1 runner runner 1977014 Jan  2 00:30 work/softpipe-420s.png
+-rw-r--r-- 1 runner runner 3072016 Jan  2 00:27 work/softpipe-420s.ppm
+-rw-r--r-- 1 runner runner  942788 Jan  2 00:30 work/softpipe-600s.png
+-rw-r--r-- 1 runner runner 3072016 Jan  2 00:30 work/softpipe-600s.ppm
+-rw-r--r-- 1 runner runner    4807 Jan  2 00:30 work/softpipe-60s.png
+-rw-r--r-- 1 runner runner 3072016 Jan  2 00:21 work/softpipe-60s.ppm
+-rw-r--r-- 1 runner runner    6034 Jan  2 00:30 work/softpipe-greeter-tail.log
+-rw-r--r-- 1 root   root     10541 Jan  2 00:30 work/softpipe-greeter.log
+-rw-r--r-- 1 runner runner     536 Jan  2 00:19 work/softpipe-line.txt
+-rw-r--r-- 1 runner runner    3085 Jan  2 00:30 work/softpipe-status.txt
