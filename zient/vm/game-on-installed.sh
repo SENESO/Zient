@@ -83,6 +83,32 @@ attach() {
   return 1
 }
 detach() { qemu-nbd -d /dev/nbd0 >> "$out" 2>&1 || true; }
+# qemu-nbd -d returns as soon as the device is detached, and the process behind it
+# can still hold the image for a moment after that. Run 204's boot then failed with
+# 'Failed to get "write" lock' on disk-game.qcow2 and the harness could only say
+# "qemu exited before the installed system started". So the image is waited for,
+# and when it is still held the holder is named instead of the question being asked.
+holder_of() {
+  if command -v fuser > /dev/null 2>&1; then
+    fuser -v "$1" 2>&1 | sed 's/^/   | /'
+  else
+    echo "   | no fuser on this runner, so the holder of $1 cannot be named"
+  fi
+}
+wait_released() {
+  waited=0
+  while [ "$waited" -lt "${2:-10}" ]; do
+    if ! fuser "$1" > /dev/null 2>&1; then
+      [ "$waited" -gt 0 ] && echo "   the image was released after ${waited}s" >> "$out"
+      return 0
+    fi
+    sleep 1
+    waited=$((waited + 1))
+  done
+  echo "   $1 is still held after ${2:-10}s; who holds it:" >> "$out"
+  holder_of "$1" >> "$out" 2>&1
+  return 1
+}
 mnt=/mnt/gamedisk
 attach "$copy"
 part=""
@@ -148,6 +174,7 @@ umount "$mnt" 2>/dev/null || true
 detach
 
 say "boot the installed system with the share attached"
+wait_released "$copy" 10 || note "the copy is still held; qemu may fail to take its lock, and who holds it is above"
 code=$(ls /usr/share/OVMF/OVMF_CODE_4M.fd 2>/dev/null || ls /usr/share/OVMF/OVMF_CODE.fd)
 cp "$(ls /usr/share/OVMF/OVMF_VARS_4M.fd 2>/dev/null || ls /usr/share/OVMF/OVMF_VARS.fd)" "$work/OVMF_VARS-game.fd"
 : > "$share/game.log"
@@ -168,6 +195,11 @@ sh -c "$boot" > "$work/qemu.log" 2>&1 &
 sleep 5
 if [ ! -s "$work/qemu-game.pid" ] || ! kill -0 "$(cat "$work/qemu-game.pid")" 2>/dev/null; then
   cat "$work/qemu.log" >> "$out" 2>&1 || true
+  # A lock failure says what failed and not who held it. Name the holder.
+  echo "   who holds $copy at the moment the boot failed:" >> "$out"
+  holder_of "$copy" >> "$out" 2>&1
+  echo "   who holds /dev/nbd0:" >> "$out"
+  holder_of /dev/nbd0 >> "$out" 2>&1
   fail "qemu exited before the installed system started"
 fi
 note "qemu pid $(cat "$work/qemu-game.pid"), serial in serial-installed-game.log, the guest's own log growing in the share"

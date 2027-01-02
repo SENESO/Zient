@@ -1593,6 +1593,60 @@ else
   ok "an experiment that does not say what serial it gave distinst is refused"
 fi
 
+# --- who holds the image. Run 204's installed-game never booted: qemu-nbd -d
+# --- returned as soon as the device detached while the process still held the
+# --- image, qemu then failed with 'Failed to get "write" lock' on
+# --- disk-game.qcow2, and the harness could only say "qemu exited before the
+# --- installed system started". Third resource-held-by-someone-else failure today,
+# --- after the apt lists lock and the nbd device, and each time the record said
+# --- what failed and not who held it.
+printf 'the harness waits for the image and names whoever holds it\n'
+gi=$here/../vm/game-on-installed.sh
+holds_named() {
+  grep -Fq 'wait_released "$copy"' "$1" && grep -Fq 'fuser -v' "$1" \
+    && awk '/wait_released\(\)/{d=NR} /say "boot the installed system/{b=NR} END{exit !(d && b && d < b)}' "$1"
+}
+if holds_named "$gi"; then
+  ok "the copy is waited for before the boot, and the holder is named when it is not released"
+else
+  no "the copy is waited for before the boot, and the holder is named when it is not released"
+fi
+sed '/wait_released "\$copy" 10/d' "$gi" > "$work/game-no-wait.sh"
+if holds_named "$work/game-no-wait.sh"; then
+  no "a boot that does not wait for the image is refused"
+else
+  ok "a boot that does not wait for the image is refused"
+fi
+if grep -Fq 'fuser -v /dev/nbd0' "$here/boot-secure-entry.sh"; then
+  ok "a failed nbd attach names the holder of the device"
+else
+  no "a failed nbd attach names the holder of the device"
+fi
+
+# --- the Secure Boot verdict and its picture. Run 204's frames held the Zient
+# --- wallpaper and nothing else - no account name, no password field, no date -
+# --- and the verdict still read "the greeter started", because a unit's start line
+# --- is not the same thing as its screen. The loop now keeps photographing until a
+# --- frame carries the login screen's own words, and the verdict says which of the
+# --- two it got.
+printf 'the Secure Boot verdict says whether the screen itself was the login screen\n'
+sb=$here/boot-secure.sh
+sb_words_kept() {
+  grep -Fq 'greeter_words=yes' "$1" && grep -Fq "no frame carried the login screen's own words" "$1" \
+    && awk '/greeter_words=yes/{g=NR} /\[ "\$start_line" = yes \] && \[ "\$i" -gt 20 \] && break/{exit 1} END{exit !g}' "$1"
+}
+if sb_words_kept "$sb"; then
+  ok "the boot keeps photographing until the login screen's own words appear"
+else
+  no "the boot keeps photographing until the login screen's own words appear"
+fi
+sed '/greeter_words=yes/d' "$sb" > "$work/boot-secure-nowords.sh"
+if sb_words_kept "$work/boot-secure-nowords.sh"; then
+  no "a verdict that calls a wallpaper a greeter is refused"
+else
+  ok "a verdict that calls a wallpaper a greeter is refused"
+fi
+
 printf '\n'
 if [ "$bad" -eq 0 ]; then echo "check-the-checks: every check failed at least once, and passed when it should"; exit 0; fi
 echo "check-the-checks: $bad check(s) did not behave"; exit 1

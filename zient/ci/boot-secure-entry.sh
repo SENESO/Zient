@@ -72,7 +72,8 @@ attach() {
       sleep 3
       return 0
     fi
-    echo "   attach attempt $attempt failed; the device may not be released yet" >> "$out"
+    echo "   attach attempt $attempt failed; the device may not be released yet. Who holds it:" >> "$out"
+    if command -v fuser > /dev/null 2>&1; then fuser -v /dev/nbd0 2>&1 | sed 's/^/   | /' >> "$out"; else echo "   | no fuser on this runner" >> "$out"; fi
     qemu-nbd -d /dev/nbd0 >> "$out" 2>&1 || true
     sleep 1
     attempt=$((attempt + 1))

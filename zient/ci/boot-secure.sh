@@ -75,6 +75,8 @@ fi
 i=0
 start_line=no
 key_words=""
+greeter_words=""
+greeter_at=""
 while [ "$i" -lt 90 ]; do
     i=$((i + 1))
     sleep 10
@@ -100,12 +102,25 @@ PY
                 key_words="$key_words $((i * 10))s"
                 ;;
         esac
+        # The greeter's own words, which no boot message and no wallpaper carries:
+        # the account name, the password field, or the date line. Run 204's frames
+        # held the wallpaper and nothing else, and the verdict still said the
+        # greeter started - because the unit's start line is not the same thing as
+        # its screen. So the loop keeps photographing until one of these appears.
+        case $words in
+            *Person*|*assword*|*January*|*February*|*March*|*April*|*June*|*July*|*August*|*September*|*October*|*November*|*December*)
+                greeter_words=yes
+                greeter_at=$((i * 10))
+                ;;
+        esac
     fi
     if [ "$start_line" = no ] && grep -q 'Started cosmic-greeter.service' "$work/serial-sb.log" 2>/dev/null; then
         start_line=yes
         echo "greeter start line seen at $((i * 10))s with Secure Boot on" >> "$out"
     fi
-    [ "$start_line" = yes ] && [ "$i" -gt 20 ] && break
+    # Stop early only when the screen itself has said it is the login screen.
+    [ "$start_line" = yes ] && [ "$greeter_words" = yes ] && break
+    [ "$i" -ge 45 ] && break
 done
 
 if grep -q 'Secure Boot' "$work/serial-sb.log" 2>/dev/null; then
@@ -118,6 +133,11 @@ sleep 3
 echo "-- verdict --" >> "$out"
 if [ -n "$key_words" ]; then
     echo "zient: a frame carried key-enrolment or verification words at:$key_words. Look at those frames." >> "$out"
+fi
+if [ "$greeter_words" = yes ]; then
+    echo "a frame carries the login screen's own words at ${greeter_at}s with Secure Boot on"
+elif [ "$start_line" = yes ]; then
+    echo "no frame carried the login screen's own words: the greeter's unit started, and the last frame at $((i * 10))s is what the screen showed"
 fi
 if [ "$start_line" = yes ]; then
     echo "the kernel booted and the greeter started with Secure Boot on" >> "$out"
