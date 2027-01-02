@@ -171,8 +171,10 @@ find "$run_dir" -type f -print0 | xargs -0 -r -n1 git add --
 # just added and the carried ones came in with the tree, so the index is the only
 # place that knows the whole run. Without this line the entry point would name the
 # run and leave the reader to guess what it can read there.
-run_jobs=$(git ls-files --stage "runs/$run_id" 2>/dev/null | awk '{print $4}' \
-             | cut -d/ -f3 | sort -u | tr '\n' ' ')
+# Directories only: a carried run from the older scheme also has job-status.txt at
+# its root, and that is a file, not a job.
+run_jobs=$(git ls-files --stage "runs/$run_id" 2>/dev/null | awk -F'\t' '{print $2}' \
+             | awk -F/ 'NF >= 4 {print $3}' | sort -u | tr '\n' ' ')
 printf 'run %s\nid %s\ncommit %s\nstatus %s\njob %s\njob_status %s\nrun_status %s\nupstream %s\ndir %s\njobs %s\n' \
   "${run_number:-unknown}" "$run_id" "${commit:-unknown}" "$status" \
   "${job:-unknown}" "$status" "$run_status" "${upstream:-none}" "$run_dir" \
