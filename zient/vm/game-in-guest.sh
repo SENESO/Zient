@@ -474,13 +474,29 @@ fi
 # number that belongs to another directory.
 note "free space under .local/share, where umu writes: $(df -h --output=avail "$game_home/.local/share" 2>/dev/null | tail -1)"
 
+say "the game on the guest's own disk, not on the share"
+# Proton refuses to launch from the share. Run 198's launcher log says it in its own
+# words: "Proton: Error: unable to use parent for game drive, path /mnt", then
+# "Executable is a unix path, launching with 'umu.exe'", then exit 247 with no wine
+# output at all. So the two files are copied onto the guest's disk - the scratch
+# disk, which has 7.4G - and the launcher is given that path. A proof about running
+# a game should not depend on a 9p mount in the first place.
+game_dir=$game_home/.local/share/game
+mkdir -p "$game_dir"
+cp "$share/game/chocolate-doom.exe" "$share/game/freedoom1.wad" "$game_dir"/ 2>&1 | sed 's/^/   /' >> "$share/game.log"
+chown -R "$game_user:$game_user" "$game_dir" 2>&1 || true
+if [ ! -s "$game_dir/chocolate-doom.exe" ] || [ ! -s "$game_dir/freedoom1.wad" ]; then
+  fail "the game could not be staged onto the guest's disk, so the launcher was not asked to run it"
+fi
+note "the game is staged at $game_dir on the guest's disk, with $(df -h --output=avail "$game_dir" 2>/dev/null | tail -1) free beside it"
+
 game_log=$share/launcher.log
 : > "$game_log"
 # TMPDIR is named for the same reason the scratch disk is: umu extracts through a
 # temp directory, and the default one is on the live medium's RAM overlay.
 su "$game_user" -c "HOME='$game_home' TMPDIR='$game_home/.local/share/tmp' DISPLAY=:99 \
-  zient-wine-run --proton '$share/game/chocolate-doom.exe' \
-  -iwad '$share/game/freedoom1.wad' -nosound -nomouse -window" > "$game_log" 2>&1 &
+  zient-wine-run --proton '$game_dir/chocolate-doom.exe' \
+  -iwad '$game_dir/freedoom1.wad' -nosound -nomouse -window" > "$game_log" 2>&1 &
 game_pid=$!
 note "launcher started $(date -u +%H:%M:%S), pid $game_pid, its output in launcher.log"
 
@@ -501,14 +517,40 @@ poll=$share/frame-poll.png
 rm -f "$frame1" "$frame2" "$poll"
 found=0
 frame1_lit=0
-# A defect in the launcher's own reporting path is its own line, not a traceback
-# for the reader to decode. umu keys its package-manager detection off os-release
-# ID and ignores ID_LIKE: our ID is zient and our ID_LIKE is "ubuntu pop", so it
-# cannot tell what package manager to use. Worse, the message arrives through
-# apport's excepthook, so a person whose game failed is shown the reporting
-# path's error - "Please file a bug and provide /etc/os-release!" - instead of
-# the reason their game failed, and is asked for a file they cannot fix. The fix
-# belongs in umu, by falling back to ID_LIKE; os-release keeps our real ID.
+# A defect in the reporting path is its own line, not a traceback for the reader to
+# decode. The cause was ours and it is fixed: apport reads os-release ID plus every
+# ID_LIKE token and answers apt_dpkg only when "debian" is among them, and our
+# ID_LIKE named only "ubuntu pop" while both of our parents name debian. umu never
+# reads os-release at all. With ID_LIKE="ubuntu pop debian" apport answers apt_dpkg
+# and this line should never appear again - it stays because a run built before the
+# fix can still show it, and because the words a person sees come from apport's
+# excepthook and replace the reason their game failed with a request for a file
+# they cannot fix.
+# Why a launcher failure is a fact and not a number. Run 198 exited 247 with no
+# wine output: that could be the unix-path launch failing exactly as Proton warned,
+# or the process being killed in a 4 GB emulated guest while it built a prefix. The
+# kernel says which when it kills something, memory says whether it was close, and
+# umu writes its own logs that this record did not carry at all.
+launcher_failure_evidence() {
+  {
+    echo "== the kernel's own record, which is where an out-of-memory kill names its victim"
+    dmesg 2>/dev/null | tail -40
+    echo "== memory at this moment"
+    free -m 2>/dev/null || head -5 /proc/meminfo 2>/dev/null
+    echo "== umu's own logs"
+    umu_logs=$(ls -1 "$game_home"/.local/share/umu/*.log 2>/dev/null || true)
+    if [ -n "$umu_logs" ]; then
+      for f in $umu_logs; do
+        echo "-- $f (last 60 lines)"
+        tail -60 "$f"
+      done
+    else
+      echo "(no log under $game_home/.local/share/umu)"
+    fi
+    echo "== the prefix Proton built, if it built one"
+    ls -1 "$game_home/.local/share/zient/wine/prefixes" 2>/dev/null || echo "(no prefix directory)"
+  } >> "$share/game.log" 2>&1
+}
 umu_defect_line() {
   [ -f "$game_log" ] || return 0
   grep -qi 'Could not determine system package manager' "$game_log" || return 0
@@ -518,6 +560,7 @@ for i in $(seq 1 $((frame_budget / 5))); do
   sleep 5
   if ! kill -0 "$game_pid" 2>/dev/null; then
     note "the launcher exited before any frame was drawn; its output follows"
+    launcher_failure_evidence
     umu_defect_line
     tail -40 "$game_log" | sed 's/^/   | /' >> "$share/game.log"
     rm -f "$poll"
@@ -535,6 +578,7 @@ for i in $(seq 1 $((frame_budget / 5))); do
   fi
 done
 if [ "$found" != 1 ]; then
+  launcher_failure_evidence
   umu_defect_line
   tail -60 "$game_log" | sed 's/^/   | /' >> "$share/game.log"
   rm -f "$poll"

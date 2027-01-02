@@ -1304,6 +1304,42 @@ else
   ok "a wrapper that leaves the exit code off the disk is refused"
 fi
 
+# --- the game runs from the guest's disk, not from the share, and a launcher
+# --- failure is a fact. Run 198 built a Proton prefix and then refused the share:
+# --- "Proton: Error: unable to use parent for game drive, path /mnt", "Executable
+# --- is a unix path", exit 247 with no wine output. And 247 alone could be that or
+# --- an out-of-memory kill in a 4 GB emulated guest, so the record has to carry the
+# --- kernel's own words and umu's logs.
+printf 'the game runs from the guest disk, and a 247 says which kind of failure it was\n'
+guest_game=$here/../vm/game-in-guest.sh
+stages_locally() {
+  grep -Fq 'game_dir=$game_home/.local/share/game' "$1" \
+    && grep -Fq "zient-wine-run --proton '\$game_dir/chocolate-doom.exe'" "$1"
+}
+if stages_locally "$guest_game"; then
+  ok "the game is copied onto the guest's disk and launched from there"
+else
+  no "the game is copied onto the guest's disk and launched from there"
+fi
+sed 's|game_dir=$game_home/.local/share/game|game_dir=$share/game|' "$guest_game" > "$work/game-from-share.sh"
+if stages_locally "$work/game-from-share.sh"; then
+  no "a launcher pointed at the share is refused"
+else
+  ok "a launcher pointed at the share is refused"
+fi
+if grep -Fq 'launcher_failure_evidence()' "$guest_game" && grep -Fq 'dmesg 2>/dev/null | tail -40' "$guest_game" \
+   && grep -Fq 'free -m' "$guest_game" && grep -Fq '.local/share/umu/*.log' "$guest_game"; then
+  ok "a launcher failure carries dmesg, memory and umu's own logs"
+else
+  no "a launcher failure carries dmesg, memory and umu's own logs"
+fi
+sed '/dmesg 2>\/dev\/null | tail -40/d' "$guest_game" > "$work/game-no-dmesg.sh"
+if grep -Fq 'dmesg 2>/dev/null | tail -40' "$work/game-no-dmesg.sh"; then
+  no "a failure block without the kernel's record is refused"
+else
+  ok "a failure block without the kernel's record is refused"
+fi
+
 printf 'executable bits\n'
 not_exec() { git -C "$1" ls-files -s -- 'zient' 2>/dev/null | awk '$1 != "100755" && $4 ~ /\.sh$/ { print $4 }'; }
 miss=$(not_exec "$here/../..")
