@@ -66,9 +66,16 @@ timeout 60 distinst --help 2>&1 | head -80 | sed 's/^/   /' | tee -a /mnt/esp.lo
 
 say "the alongside attempt, partitioning stage only"
 # distinst's own usage line requires --hostname, --remove and --squashfs even
-# with --test. Run 188 left them out, distinst answered "The following required
-# arguments were not provided", and the partitioning stage was never reached.
-# The arguments here are the ones its help names; whatever it says is the record.
+# with --test, and its argument formats are not what they look like. From its
+# source, cli/src/configure/reuse.rs wants block:part:fs[:mount=...] with three
+# to five fields, and configure/new.rs wants block:kind:start:end:fs[:mount=...]
+# with five to seven. Run 190 passed "-u /dev/vda:1" and "-n /dev/vda:8G:...",
+# and distinst answered "invalid number of arguments supplied to --use" after it
+# had already configured the table and the removed partitions.
+#
+# No --new-table this time. A new table is the erase-everything path; the
+# question is the alongside one, which reuses the existing ESP and puts a root in
+# the free space beside it.
 squashfs=$(ls -1 /run/live/medium/*/filesystem.squashfs /cdrom/*/filesystem.squashfs 2>/dev/null | head -1)
 [ -n "$squashfs" ] || squashfs=$(find / -maxdepth 4 -name 'filesystem.squashfs' 2>/dev/null | head -1)
 if [ -n "$squashfs" ]; then
@@ -81,8 +88,23 @@ note "the remove manifest given to distinst: /dev/null, which removes nothing"
 if [ -z "$test_disk" ]; then
   note "DISTINST-RAN no: no test disk was visible, so the partitioning stage was not asked"
 else
-  set -- --test -b "$test_disk" -t "$test_disk:gpt" -u "$test_disk:1" \
-         -n "$test_disk:8G:ext4:zient" --hostname zient --remove /dev/null --squashfs "$squashfs"
+  # The free space starts where the ESP ends. Read from sysfs rather than
+  # assumed: the test disk's ESP is partition 1, and its start and size in
+  # 512-byte sectors are the only two numbers the new partition needs.
+  base=$(basename "$test_disk")
+  esp_start=$(cat "/sys/class/block/${base}1/start" 2>/dev/null || echo "")
+  esp_size=$(cat "/sys/class/block/${base}1/size" 2>/dev/null || echo "")
+  case $esp_start$esp_size in
+    ''|*[!0-9]*) new_start=1050624; new_end=17827839
+                 note "the partition's own sectors could not be read from sysfs, so the new partition gets sectors 1050624 to 17827839, which is 8 GiB starting where a 512 MiB ESP ends" ;;
+    *) new_start=$((esp_start + esp_size))
+       new_end=$((new_start + 16777216 - 1))
+       note "the ESP is partition 1 at sector $esp_start for $esp_size sectors, so the new root goes at sectors $new_start to $new_end" ;;
+  esac
+  set -- --test -b "$test_disk" \
+         -u "$test_disk:1:reuse:mount=/boot/efi" \
+         -n "$test_disk:primary:$new_start:$new_end:ext4:mount=/" \
+         --hostname zient --remove /dev/null --squashfs "$squashfs"
   note "distinst $*"
   timeout 900 distinst "$@" > /mnt/distinst.out 2>&1
   distinst_rc=$?

@@ -470,6 +470,42 @@ if grep -Fq 'DISTINST-RAN' "$esp_guest" && grep -Fq 'DISTINST-RAN' "$esp_host"; 
 else
   no "the guest says whether the partitioning stage ran, and the verdict reads it"
 fi
+# Run 190 ran distinst with "-u /dev/vda:1" and "-n /dev/vda:8G:ext4:zient", and
+# distinst's own source wants three to five colon fields for --use and five to
+# seven for --new, so it answered "invalid number of arguments supplied to --use".
+# The formats are checked here against the forms its source parses, and the
+# alongside attempt must not pass --new-table, which is the erase-everything path
+# and not the question.
+esp_use_form() { grep -Fq -- '-u "$test_disk:1:reuse:mount=/boot/efi"' "$1"; }
+esp_new_form() { grep -Fq -- '-n "$test_disk:primary:$new_start:$new_end:ext4:mount=/"' "$1"; }
+if esp_use_form "$esp_guest" && esp_new_form "$esp_guest"; then
+  ok "the reuse and new arguments are in the forms distinst's source parses"
+else
+  no "the reuse and new arguments are in the forms distinst's source parses"
+fi
+sed 's|-u "$test_disk:1:reuse:mount=/boot/efi"|-u "$test_disk:1"|' "$esp_guest" > "$work/esp-guest-two-fields.sh"
+if esp_use_form "$work/esp-guest-two-fields.sh"; then
+  no "a reuse argument with two fields is refused"
+else
+  ok "a reuse argument with two fields is refused"
+fi
+sed 's|-n "$test_disk:primary:$new_start:$new_end:ext4:mount=/"|-n "$test_disk:8G:ext4:zient"|' "$esp_guest" > "$work/esp-guest-four-fields.sh"
+if esp_new_form "$work/esp-guest-four-fields.sh"; then
+  no "a new-partition argument with four fields is refused"
+else
+  ok "a new-partition argument with four fields is refused"
+fi
+if sed 's/#.*//' "$esp_guest" | grep -Fq -- '--new-table'; then
+  no "the alongside attempt does not pass --new-table"
+else
+  ok "the alongside attempt does not pass --new-table"
+fi
+printf 'set -- --test -b "$test_disk" -t "$test_disk:gpt"\n' > "$work/esp-with-table.sh"
+if grep -Fq -- '--new-table' "$work/esp-with-table.sh" || grep -Fq -- ' -t "$test_disk:gpt"' "$work/esp-with-table.sh"; then
+  ok "an attempt that passes a new table is named"
+else
+  no "an attempt that passes a new table is named"
+fi
 
 # --- the removable path, and the path a user's machine takes. Run 185's ESP
 # --- listing shows EFI/BOOT/BOOTX64.EFI byte for byte equal to EFI/pop/grubx64.efi,

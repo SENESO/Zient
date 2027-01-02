@@ -181,13 +181,14 @@ say "before and after, side by side"
 # and the guest had never even found the disk. The guest writes this line; the
 # verdict reads it before it says anything about the installer's behaviour.
 ran=$(sed -n 's/^   DISTINST-RAN //p' "$share/esp.log" 2>/dev/null | tail -1)
+ran_reason=${ran#no }
 if [ "$esp_uuid_before" = "$esp_uuid_after" ] && [ "$part_before" = "$part_after" ]; then
   case "$ran" in
     yes*)
       note "the ESP is byte for byte what it was, and the installer's partitioning stage ran to completion: it did not write to it"
       exit 0 ;;
     *)
-      note "the ESP is byte for byte what it was because the installer's partitioning stage did not run (${ran:-the guest reported no run}); nothing is proved here about what the installer does to an existing ESP"
+      note "the ESP is byte for byte what it was because the installer's partitioning stage did not run (${ran_reason:-the guest reported no run}); nothing is proved here about what the installer does to an existing ESP"
       exit 2 ;;
   esac
 fi
