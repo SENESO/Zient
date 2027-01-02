@@ -1,0 +1,6 @@
+run 198 (53244407582)
+commit 9670b7d
+this job: installed-facts success
+upstream: iso=failure,installed-game=failure
+run status: failure
+failed: iso (failure), installed-game (failure)

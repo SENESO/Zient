@@ -1,10 +1,10 @@
 run 198
 id 53244407582
 commit 9670b7d
-status failure
-job iso
-job_status failure
+status success
+job installed-facts
+job_status success
 run_status failure
-upstream installed-game=failure
-dir runs/53244407582/iso
-jobs installed-game iso job-status.txt 
+upstream iso=failure,installed-game=failure
+dir runs/53244407582/installed-facts
+jobs installed-facts installed-game iso job-status.txt 
