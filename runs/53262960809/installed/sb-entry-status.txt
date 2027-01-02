@@ -1,8 +1,0 @@
-firmware for the prepare boot: /usr/share/OVMF/OVMF_CODE_4M.fd (Secure Boot off, so efibootmgr can write)
-firmware for the test boot: /usr/share/OVMF/OVMF_CODE_4M.secboot.fd
-firmware variables: /usr/share/OVMF/OVMF_VARS_4M.ms.fd, Microsoft's keys enrolled, no entry of ours in it
-the entry, written by the installed system on a copy of the disk
-the copy is work/disk-nvram.qcow2; the disk the Secure Boot boot uses afterwards is not touched
-qemu-nbd: Failed to open /dev/nbd0: Permission denied
-qemu-nbd: Cannot open /dev/nbd0: Permission denied
-the copy has no root filesystem this script could mount, so the entry was not written and nothing was tested

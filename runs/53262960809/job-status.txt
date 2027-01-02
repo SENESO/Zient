@@ -1,6 +1,6 @@
 run 200 (53262960809)
 commit db66c46e3a062046829eaaeb4b2b5caa2797a2a2
-this job: installed-boot success
-upstream: iso=failure
+this job: installed-facts success
+upstream: iso=failure,installed-boot=success
 run status: failure
 failed: iso (failure)
