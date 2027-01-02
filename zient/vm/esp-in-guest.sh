@@ -101,6 +101,19 @@ else
        new_end=$((new_start + 16777216 - 1))
        note "the ESP is partition 1 at sector $esp_start for $esp_size sectors, so the new root goes at sectors $new_start to $new_end" ;;
   esac
+  # distinst compares the disk's udev serial when it configures with the one it
+  # reads when it writes, and run 200 and run 204 both failed with "an I/O error
+  # occurred: serial model does not match" after the disk was given
+  # serial=zientesptest on the qemu line. Which serial udev actually reports here
+  # has never been written down, so it is now, before the attempt and after it.
+  serial_now() {
+    if command -v udevadm > /dev/null 2>&1; then
+      udevadm info --query=all --name="$1" 2>&1 | grep -E '^E: (ID_SERIAL|ID_MODEL)=' | tr '\n' ' '
+    else
+      echo "no udevadm on this medium"
+    fi
+  }
+  note "the serial and model udev reports for $test_disk before the attempt: $(serial_now "$test_disk")"
   set -- --test -b "$test_disk" \
          -u "$test_disk:1:reuse:mount=/boot/efi" \
          -n "$test_disk:primary:$new_start:$new_end:ext4:mount=/" \
@@ -110,6 +123,8 @@ else
   distinst_rc=$?
   tail -40 /mnt/distinst.out | sed 's/^/   | /' | tee -a /mnt/esp.log
   note "distinst returned $distinst_rc"
+  note "the serial and model udev reports for $test_disk after the attempt: $(serial_now "$test_disk")"
+  note "what the kernel calls the disk: $(cat "/sys/class/block/$base/device/serial" 2>/dev/null || echo 'no serial attribute in sysfs') $(cat "/sys/class/block/$base/device/model" 2>/dev/null || echo 'no model attribute in sysfs')"
   if [ "$distinst_rc" -eq 0 ]; then
     note "DISTINST-RAN yes rc=0"
   else

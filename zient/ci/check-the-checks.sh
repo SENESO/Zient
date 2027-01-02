@@ -1569,6 +1569,30 @@ else
   no "the installed proof's readback mounts a dirty copy too"
 fi
 
+# --- the serial distinst compares. Runs 200 and 204 both failed with "an I/O
+# --- error occurred: serial model does not match" after the test disk was given
+# --- serial=zientesptest on the qemu line, and nothing in the record said what
+# --- serial udev reports inside the guest, so nobody could tell whether we give it
+# --- nothing, something else, or the same thing twice. It is written down now,
+# --- before the attempt and after it.
+printf 'the ESP experiment writes down the serial distinst compares\n'
+esp=$here/../vm/esp-in-guest.sh
+serial_written() {
+  [ "$(grep -c 'the serial and model udev reports' "$1")" -ge 2 ] \
+    && grep -Fq 'device/serial' "$1"
+}
+if serial_written "$esp"; then
+  ok "the serial is read before the attempt and after it, and the kernel's own value too"
+else
+  no "the serial is read before the attempt and after it, and the kernel's own value too"
+fi
+sed '/before the attempt/d' "$esp" > "$work/esp-no-serial-before.sh"
+if serial_written "$work/esp-no-serial-before.sh"; then
+  no "an experiment that does not say what serial it gave distinst is refused"
+else
+  ok "an experiment that does not say what serial it gave distinst is refused"
+fi
+
 printf '\n'
 if [ "$bad" -eq 0 ]; then echo "check-the-checks: every check failed at least once, and passed when it should"; exit 0; fi
 echo "check-the-checks: $bad check(s) did not behave"; exit 1
