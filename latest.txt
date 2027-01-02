@@ -1,9 +1,9 @@
 run 188
 id 53184942137
 commit 30b4341a521ac9ceda37090b6adcde8fc2c73258
-status failure
-job installed-game
-job_status failure
+status success
+job installed-facts
+job_status success
 run_status failure
 upstream iso=failure,installed-boot=success
 dir runs/53184942137
