@@ -34,7 +34,7 @@ cat > "$CHROOT/etc/os-release" <<'RELEASE'
 NAME="Zient"
 VERSION="26.04 LTS"
 ID=zient
-ID_LIKE="ubuntu pop"
+ID_LIKE="ubuntu pop debian"
 PRETTY_NAME="Zient 26.04 LTS"
 VERSION_ID="26.04"
 VERSION_CODENAME=resolute
@@ -42,6 +42,32 @@ HOME_URL="https://zient.os/"
 SUPPORT_URL="https://zient.os/support"
 BUG_REPORT_URL="https://zient.os/issues"
 RELEASE
+
+# The regression this line exists for, checked with apport's own code rather than
+# with a grep for a token. apport builds the set {ID} plus every ID_LIKE token and
+# answers apt_dpkg only when "debian" is in it. Ubuntu ships ID_LIKE=debian and Pop
+# ships ID_LIKE="ubuntu debian"; we kept the parent's tokens and lost the one both
+# of them carry, so on a Zient system apport could not name a package manager and a
+# user whose game failed was shown "Please file a bug and provide /etc/os-release"
+# instead of the reason their game failed. A grep for "debian" here would test our
+# assumption, and the assumption is what was wrong - so the check runs apport.
+if [ -x "$CHROOT/usr/bin/python3" ]; then
+  apport_impl=$(chroot "$CHROOT" /usr/bin/env -i     PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin     python3 -c 'from apport.packaging_impl import determine_packaging_implementation as d; print(d())' 2>&1) || true
+  case $apport_impl in
+    apt_dpkg)
+      printf 'identity: apport reads the package manager from this os-release: %s\n' "$apport_impl" ;;
+    *ImportError*|*ModuleNotFoundError*)
+      # An older apport has no such function. That is not a verdict on our
+      # os-release, and saying it was would be the same mistake in the other
+      # direction, so it says which it is.
+      printf 'identity: this base'"'"'s apport has no determine_packaging_implementation, so its own reading of os-release was not exercised here\n' ;;
+    *)
+      printf 'identity: apport cannot read a package manager from this os-release, and a user whose program fails would be told to provide /etc/os-release instead of being told why it failed. apport'"'"'s own answer was: %s\n' "$apport_impl" >&2
+      exit 1 ;;
+  esac
+else
+  printf 'identity: no python3 in this chroot, so apport'"'"'s own reading of os-release was not exercised\n'
+fi
 
 echo "identity: mark"
 install -Dm644 "$HERE/branding/zient-mark.svg" "$CHROOT/usr/share/pixmaps/zient-mark.svg"

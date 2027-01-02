@@ -512,7 +512,7 @@ frame1_lit=0
 umu_defect_line() {
   [ -f "$game_log" ] || return 0
   grep -qi 'Could not determine system package manager' "$game_log" || return 0
-  note "product defect, and not the game's: umu cannot identify this system's package manager because it reads os-release ID and ignores ID_LIKE (ID=zient, ID_LIKE=\"ubuntu pop\"). The words a person sees come from apport's excepthook, so the reporting path's failure replaces the reason their game failed and asks them for /etc/os-release, which they cannot fix"
+  note "product defect, and not the game's: apport cannot name this system's package manager from /etc/os-release, so when the launcher fails the reporting path fails too and the words a person sees ask them to supply /etc/os-release - a file they cannot fix - instead of saying why their game failed. apport reads ID plus every ID_LIKE token and wants \"debian\" among them; our ID_LIKE is \"ubuntu pop debian\" since the identity fix, so a run that still shows this is on an image built before it"
 }
 for i in $(seq 1 $((frame_budget / 5))); do
   sleep 5

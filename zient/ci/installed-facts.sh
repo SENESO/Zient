@@ -132,12 +132,14 @@ echo "   3. AppArmor: $apparmor_state"
 
 echo
 echo "## the packages we ship, read for os-release ID without ID_LIKE"
-# A derivative distro keeps its own ID and declares its lineage in ID_LIKE, so a
-# consumer that reads ID and ignores ID_LIKE is the one with the bug: umu keys its
-# package manager off ID and answers a Zient user with "Please file a bug and
-# provide /etc/os-release". The next one will not crash - it will pick the wrong
-# repository or the wrong dependency set, which is harder to see - so the class is
-# searched here rather than the instance waited for.
+# A derivative distro keeps its own ID and declares its lineage in ID_LIKE, and a
+# consumer that reads ID and ignores ID_LIKE is the one with the bug. The instance
+# that bit us was the other way round: apport reads both, and could not name a
+# package manager because our ID_LIKE was missing the token both of our parents
+# carry - so it answered a Zient user with "Please file a bug and provide
+# /etc/os-release". The next one will not crash: it will pick the wrong repository
+# or the wrong dependency set, which is harder to see. So the class is searched
+# here rather than the next symptom waited for.
 shipped_packages="zient-wine zient-wine-runtimes zient-kernel-hwe python3-umu-launcher"
 os_release_readers=0
 for pkg in $shipped_packages; do

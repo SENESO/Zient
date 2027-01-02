@@ -382,6 +382,36 @@ tmp_on_scratch() { sed 's/#.*//' "$1" | grep -Eq "TMPDIR='?[^ ]*\.local/share/tm
 # cannot fix. That is a product defect with its own line in the record, detected
 # from the launcher's own words rather than asserted.
 umu_line_named() { sed 's/#.*//' "$1" | grep -Fq 'Could not determine system package manager'; }
+# The cause of that defect was ours, not umu's: apport builds the set {ID} plus
+# every ID_LIKE token and answers apt_dpkg only when "debian" is in it. Ubuntu
+# ships ID_LIKE=debian and Pop ships ID_LIKE="ubuntu debian"; our os-release kept
+# the parents' tokens and dropped the one both carry. The regression check is
+# apport's own function run against the image's os-release, not a grep for a
+# token - a grep would test our assumption, and the assumption is what was wrong.
+printf "our os-release names the lineage both parents carry\n"
+if grep -Fq 'ID_LIKE="ubuntu pop debian"' "$here/../identity.sh"; then
+  ok "os-release declares debian in ID_LIKE, so apport can name a package manager"
+else
+  no "os-release declares debian in ID_LIKE, so apport can name a package manager"
+fi
+sed 's/^ID_LIKE="ubuntu pop debian"$/ID_LIKE="ubuntu pop"/' "$here/../identity.sh" > "$work/identity-no-debian.sh"
+if grep -Fq 'ID_LIKE="ubuntu pop debian"' "$work/identity-no-debian.sh"; then
+  no "an os-release that drops debian from ID_LIKE is refused"
+else
+  ok "an os-release that drops debian from ID_LIKE is refused"
+fi
+if grep -Fq 'determine_packaging_implementation' "$here/../identity.sh"; then
+  ok "the check is apport's own function, not a grep for a token"
+else
+  no "the check is apport's own function, not a grep for a token"
+fi
+sed '/determine_packaging_implementation/d' "$here/../identity.sh" > "$work/identity-no-apport-check.sh"
+if grep -Fq 'determine_packaging_implementation' "$work/identity-no-apport-check.sh"; then
+  no "an identity script that asserts the token instead of asking apport is refused"
+else
+  ok "an identity script that asserts the token instead of asking apport is refused"
+fi
+
 if umu_line_named "$here/../vm/game-in-guest.sh" && grep -Fq 'ID_LIKE' "$here/../vm/game-in-guest.sh"; then
   ok "the launcher's package-manager defect is named from its own words"
 else
