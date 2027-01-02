@@ -1211,6 +1211,47 @@ mk_repo "$work/repo-none" no no
 # --- installed" over an image that had the package, and run 164's pre-flight
 # --- failed on require-provider.sh for the same reason. The worktree lies about
 # --- this; git does not.
+# --- the record branch. Every publish carries the branch as it stands, and it held
+# --- 2236 frames and 1.1 GB: fetching those blobs is what made run 190's publish
+# --- step run for two hours and get cut off. The publish now takes the trees
+# --- without the blobs and never checks the branch out, so it adds its own
+# --- directory and nothing else - which also means a bare "git add -A" would
+# --- stage every carried file as deleted. Both halves are checked here, the
+# --- second by running the real script twice against a throwaway repository.
+printf 'the record carries the branch without its blobs\n'
+rec=$work/record-repo.git
+rm -rf "$rec"
+git init -q --bare "$rec"
+for n in 1 2 3; do
+  mkdir -p "$work/rec$n"
+  echo "run$n" > "$work/rec$n/f$n.txt"
+  bash "$here/record.sh" --branch rec --staging "$work/rec$n" --repo-url "$rec" \
+    --run-id 100$n --run-number $n --commit abc$n --status success --job iso --keep 2 > /dev/null 2>&1 || true
+done
+held=$(git -C "$rec" ls-tree -r --name-only rec 2>/dev/null | tr '\n' ' ')
+expect "the newest runs are on the branch" "$held" 'runs/1003/f3.txt' present
+expect "the run carried over from the last publish is still there" "$held" 'runs/1002/f2.txt' present
+expect "the run past the keep count is dropped" "$held" 'runs/1001' absent
+if grep -Fq -- '--filter=blob:none' "$here/record.sh" && ! grep -Fq 'git checkout -q -B' "$here/record.sh"; then
+  ok "the branch is carried without fetching its blobs or checking it out"
+else
+  no "the branch is carried without fetching its blobs or checking it out"
+fi
+sed 's|git add -- "$run_dir"|git add -A|' "$here/record.sh" > "$work/record-add-all.sh"
+rec2=$work/record-repo-add-all.git
+rm -rf "$rec2"
+git init -q --bare "$rec2"
+for n in 1 2; do
+  bash "$work/record-add-all.sh" --branch rec --staging "$work/rec$n" --repo-url "$rec2" \
+    --run-id 200$n --run-number $n --commit def$n --status success --job iso --keep 5 > /dev/null 2>&1 || true
+done
+held2=$(git -C "$rec2" ls-tree -r --name-only rec 2>/dev/null | tr '\n' ' ')
+if printf '%s' "$held2" | grep -q 'runs/2001/f1.txt'; then
+  no "a publish that stages everything is refused, because it deletes the carried record"
+else
+  ok "a publish that stages everything is refused, because it deletes the carried record"
+fi
+
 printf 'executable bits\n'
 not_exec() { git -C "$1" ls-files -s -- 'zient' 2>/dev/null | awk '$1 != "100755" && $4 ~ /\.sh$/ { print $4 }'; }
 miss=$(not_exec "$here/../..")

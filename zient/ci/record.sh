@@ -64,11 +64,24 @@ git remote add origin "$repo_url"
 # Carry the branch as it stands, so this run is added to the last twenty rather
 # than replacing them. A branch that does not exist yet is not an error: the
 # first run creates it.
-if git fetch -q --depth 1 origin "$branch" 2>/dev/null; then
-  git checkout -q -B "$branch" FETCH_HEAD
-  echo "record: carried $branch at $(git rev-parse --short HEAD)"
+#
+# The blobs are not fetched. This branch holds every frame of every recent run -
+# 2236 pictures and 1.1 GB at the time of writing - and a publish only needs to
+# add one directory to the tree that already references them. Downloading them
+# was the whole cost of a publish: run 190's publish step ran for two hours and
+# was still going when the job was cut off. With --filter=blob:none the trees
+# come down (about 200 KB) and the blobs stay on the remote, which already has
+# them. The index is built from the fetched tree with read-tree instead of a
+# checkout, so nothing is materialised and no blob is asked for.
+have_branch=no
+if git fetch -q --depth 1 --filter=blob:none origin "$branch" 2>/dev/null; then
+  have_branch=yes
+  git symbolic-ref HEAD "refs/heads/$branch"
+  git update-ref "refs/heads/$branch" FETCH_HEAD
+  git read-tree FETCH_HEAD
+  echo "record: carried $branch at $(git rev-parse --short FETCH_HEAD), without its blobs"
 else
-  git checkout -q -b "$branch"
+  git symbolic-ref HEAD "refs/heads/$branch"
   echo "record: $branch did not exist; this run creates it"
 fi
 
@@ -79,14 +92,16 @@ fi
 # at the root except the record directory and the pointer, and leaves a marker so
 # it never does it again.
 marker=".record-scheme"
-if [ ! -f "$marker" ]; then
+# The marker is looked for in the index, not the worktree: this publish never
+# checks the branch out, so a carried marker is in the index and nowhere else.
+if ! git ls-files --error-unmatch "$marker" > /dev/null 2>&1; then
   echo "record: first run of the per-run scheme on $branch; dropping the old root-level names"
-  for entry in $(git ls-tree --name-only HEAD 2>/dev/null || true); do
+  for entry in $(git ls-tree --name-only FETCH_HEAD 2>/dev/null || true); do
     case "$entry" in
       runs|latest.txt|"$marker") continue ;;
     esac
     echo "record: dropping old $entry"
-    git rm -r -q --ignore-unmatch "$entry"
+    git rm -r -q --cached --ignore-unmatch "$entry"
   done
   printf 'one directory per run under runs/<run id>/; latest.txt names the newest\n' > "$marker"
 fi
@@ -137,13 +152,23 @@ printf 'run %s\nid %s\ncommit %s\nstatus %s\njob %s\njob_status %s\nrun_status %
   "${run_number:-unknown}" "$run_id" "${commit:-unknown}" "$status" \
   "${job:-unknown}" "$status" "$run_status" "${upstream:-none}" "$run_dir" > latest.txt
 
-git add -A
+# Only this run's own paths are added. A bare "git add -A" would stage every
+# carried file as deleted, because the worktree holds nothing but this run - the
+# rest of the branch exists only in the index.
+git add -- "$run_dir"
+[ -f latest.txt ] && git add -- latest.txt
+[ -f "$marker" ] && git add -- "$marker"
 # Drop everything older than the newest $keep runs. Run ids are numeric and grow,
 # so a version sort is the right order; a branch with fewer runs keeps them all.
-if [ -d runs ]; then
-  ls -1d runs/*/ 2>/dev/null | sort -V | head -n -"$keep" | while read -r old; do
+# --cached because those files are in the index and not in the worktree.
+if [ "$have_branch" = yes ]; then
+  # Read from the index, which now holds this run as well as the carried ones: the
+  # carried tree alone is one run short, and pruning from it leaves one run more
+  # than $keep on the branch every time.
+  for old in $(git ls-files --stage runs/ 2>/dev/null | awk '{print $4}' \
+                 | cut -d/ -f1-2 | sort -uV | head -n -"$keep"); do
     echo "record: dropping $old"
-    git rm -r -q "$old"
+    git rm -r -q --cached "$old"
   done
 fi
 

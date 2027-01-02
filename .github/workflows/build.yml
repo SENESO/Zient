@@ -519,7 +519,7 @@ jobs:
           : > work/convert-errors.txt
           for ppm in work/frame-*.ppm; do
             [ -s "$ppm" ] || continue
-            python3 -c 'import sys; from PIL import Image; Image.open(sys.argv[1]).save(sys.argv[1][:-4] + ".png")' "$ppm" 2>>work/convert-errors.txt || true
+            python3 zient/ci/frame-png.py "$ppm" "${ppm%.ppm}.png" 2>>work/convert-errors.txt || true
           done
           echo "ppm: $(ls work/frame-*.ppm 2>/dev/null | wc -l) png: $(ls work/frame-*.png 2>/dev/null | wc -l)" >> work/convert-errors.txt
           ls -l work/
@@ -1477,7 +1477,7 @@ jobs:
           # frames of a text console from the first minute of boot.
           for ppm in $(ls "$GITHUB_WORKSPACE"/work/walk-*.ppm 2>/dev/null | tail -12); do
             [ -s "$ppm" ] || continue
-            python3 -c 'import sys; from PIL import Image; Image.open(sys.argv[1]).save(sys.argv[2])' "$ppm" "install-frames/$(basename "${ppm%.ppm}").png" 2>/dev/null || true
+            python3 zient/ci/frame-png.py "$ppm" "install-frames/$(basename "${ppm%.ppm}").png" 2>/dev/null || true
           done
           echo "install frames published: $(ls install-frames 2>/dev/null | wc -l)" > install-frames/count.txt
           cp "$GITHUB_WORKSPACE/apt-proof.txt" . 2>/dev/null || true
@@ -1504,7 +1504,7 @@ jobs:
           for ppm in "$GITHUB_WORKSPACE"/work/frame-*.ppm; do
             [ -s "$ppm" ] || continue
             out="frames/$(basename "${ppm%.ppm}").png"
-            python3 -c 'import sys; from PIL import Image; Image.open(sys.argv[1]).save(sys.argv[2])' "$ppm" "$out" 2>>frames/convert-errors.txt && converted=$((converted + 1))
+            python3 zient/ci/frame-png.py "$ppm" "$out" 2>>frames/convert-errors.txt && converted=$((converted + 1))
           done
           echo "converted here: $converted" >> frames/convert-errors.txt
           cp "$GITHUB_WORKSPACE"/work/frame-*.png frames/ 2>/dev/null || true
@@ -1952,7 +1952,7 @@ jobs:
           grep -i -c 'segfault' work/serial-softpipe.log >> work/softpipe-status.txt 2>&1 || true
           for ppm in work/softpipe-*.ppm; do
             [ -s "$ppm" ] || continue
-            python3 -c 'import sys; from PIL import Image; Image.open(sys.argv[1]).save(sys.argv[1][:-4] + ".png")' "$ppm" >> work/softpipe-status.txt 2>&1 || true
+            python3 zient/ci/frame-png.py "$ppm" "${ppm%.ppm}.png" >> work/softpipe-status.txt 2>&1 || true
           done
           ls -l work/softpipe-* >> work/softpipe-status.txt 2>&1 || true
           cat work/softpipe-status.txt
@@ -2220,13 +2220,13 @@ jobs:
           cp "$GITHUB_WORKSPACE/work/sb-entry-status.txt" installed/ 2>/dev/null || true
           for ppm in "$GITHUB_WORKSPACE"/work/sb-entry-*.ppm; do
             [ -s "$ppm" ] || continue
-            python3 -c 'import sys; from PIL import Image; Image.open(sys.argv[1]).save(sys.argv[2])' "$ppm" "installed/$(basename "${ppm%.ppm}").png" 2>/dev/null || true
+            python3 zient/ci/frame-png.py "$ppm" "installed/$(basename "${ppm%.ppm}").png" 2>/dev/null || true
           done
           cp "$GITHUB_WORKSPACE/work/serial-nvram.log" installed/ 2>/dev/null || true
           cp "$GITHUB_WORKSPACE/work/nvram-line.txt" installed/ 2>/dev/null || true
           for ppm in "$GITHUB_WORKSPACE"/work/sb-[0-9]*.ppm; do
             [ -s "$ppm" ] || continue
-            python3 -c 'import sys; from PIL import Image; Image.open(sys.argv[1]).save(sys.argv[2])' "$ppm" "installed/sb-$(basename "${ppm%.ppm}").png" 2>/dev/null || true
+            python3 zient/ci/frame-png.py "$ppm" "installed/sb-$(basename "${ppm%.ppm}").png" 2>/dev/null || true
           done
           cp "$GITHUB_WORKSPACE/work/installed-line.txt" installed/ 2>/dev/null || true
           cp "$GITHUB_WORKSPACE/work/serial-installed.log" installed/ 2>/dev/null || true
@@ -2250,7 +2250,7 @@ jobs:
           cp "$GITHUB_WORKSPACE/work/softpipe-line.txt" installed/ 2>/dev/null || true
           for ppm in "$GITHUB_WORKSPACE"/work/stock-[0-9]*.ppm; do
             [ -s "$ppm" ] || continue
-            python3 -c 'import sys; from PIL import Image; Image.open(sys.argv[1]).save(sys.argv[2])' "$ppm" "stock/$(basename "${ppm%.ppm}").png" 2>>stock/convert-errors.txt || true
+            python3 zient/ci/frame-png.py "$ppm" "stock/$(basename "${ppm%.ppm}").png" 2>>stock/convert-errors.txt || true
           done
           cp "$GITHUB_WORKSPACE/work/facts-live.txt" installed/ 2>/dev/null || true
           cp "$GITHUB_WORKSPACE/work/facts-installed.txt" installed/ 2>/dev/null || true
@@ -2260,7 +2260,7 @@ jobs:
           for ppm in "$GITHUB_WORKSPACE"/work/installed-*.ppm; do
             [ -s "$ppm" ] || continue
             out="installed/$(basename "${ppm%.ppm}").png"
-            python3 -c 'import sys; from PIL import Image; Image.open(sys.argv[1]).save(sys.argv[2])' "$ppm" "$out" 2>>installed/convert-errors.txt && converted=$((converted + 1))
+            python3 zient/ci/frame-png.py "$ppm" "$out" 2>>installed/convert-errors.txt && converted=$((converted + 1))
           done
           echo "converted here: $converted" >> installed/convert-errors.txt
           # The autologin photograph, in its own directory with its own label, so
@@ -2272,7 +2272,7 @@ jobs:
           for ppm in "$GITHUB_WORKSPACE"/work/desktop-[0-9]*.ppm; do
             [ -s "$ppm" ] || continue
             out="desktop/$(basename "${ppm%.ppm}").png"
-            python3 -c 'import sys; from PIL import Image; Image.open(sys.argv[1]).save(sys.argv[2])' "$ppm" "$out" 2>>desktop/convert-errors.txt || true
+            python3 zient/ci/frame-png.py "$ppm" "$out" 2>>desktop/convert-errors.txt || true
           done
           {
             echo 'These frames come from the same installed disk as installed/, booted a second'
