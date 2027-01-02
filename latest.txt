@@ -1,9 +1,9 @@
 run 198
 id 53244407582
 commit 9670b7d453be5ee8fd795d09315674bc6605b02e
-status success
-job installed-facts
-job_status success
+status failure
+job installed-game
+job_status failure
 run_status failure
 upstream iso=failure,installed-boot=failure
 dir runs/53244407582

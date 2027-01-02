@@ -1,0 +1,93 @@
+== the disk, and its own copy
+   this runs on /home/runner/work/Zient/Zient/work-game-installed/disk-game.qcow2, a copy of the installed disk
+   the disk the greeter and Secure Boot frames come from is not touched by this proof
+== the game, and its free content
+fetch-game: chocolate-doom.exe 08c06b45d3d3cc6b28130e3397eee18a01eed2f4ef8896964a79efdc27a8761f
+fetch-game: freedoom1.wad 7323bcc168c5a45ff10749b339960e98314740a734c30d4b9f3337001f9e703d
+   chocolate-doom.exe and freedoom1.wad are the pinned files
+   the guest half, and the two readers it uses, are on the share the guest mounts
+== the scaffolding, installed into this copy before it boots
+   root filesystem on /dev/nbd0p2, mounted read-write
+   the packages this copy will get: xvfb imagemagick x11-utils mesa-utils libgl1-mesa-dri unzip file ca-certificates
+Selecting previously unselected package imagemagick-7.q16.
+(Reading database ... (Reading database ... 5%(Reading database ... 10%(Reading database ... 15%(Reading database ... 20%(Reading database ... 25%(Reading database ... 30%(Reading database ... 35%(Reading database ... 40%(Reading database ... 45%(Reading database ... 50%(Reading database ... 55%(Reading database ... 60%(Reading database ... 65%(Reading database ... 70%(Reading database ... 75%(Reading database ... 80%(Reading database ... 85%(Reading database ... 90%(Reading database ... 95%(Reading database ... 100%(Reading database ... 239746 files and directories currently installed.)
+Preparing to unpack .../imagemagick-7.q16_8%3a7.1.2.18+dfsg1-1_amd64.deb ...
+Unpacking imagemagick-7.q16 (8:7.1.2.18+dfsg1-1) ...
+Selecting previously unselected package imagemagick.
+Preparing to unpack .../imagemagick_8%3a7.1.2.18+dfsg1-1_amd64.deb ...
+Unpacking imagemagick (8:7.1.2.18+dfsg1-1) ...
+Selecting previously unselected package mesa-utils-bin:amd64.
+Preparing to unpack .../mesa-utils-bin_9.0.0-2build1_amd64.deb ...
+Unpacking mesa-utils-bin:amd64 (9.0.0-2build1) ...
+Selecting previously unselected package xvfb.
+Preparing to unpack .../xvfb_2%3a21.1.22-1ubuntu1.3_amd64.deb ...
+Unpacking xvfb (2:21.1.22-1ubuntu1.3) ...
+Selecting previously unselected package mesa-utils.
+Preparing to unpack .../mesa-utils_9.0.0-2build1_amd64.deb ...
+Unpacking mesa-utils (9.0.0-2build1) ...
+Setting up imagemagick-7.q16 (8:7.1.2.18+dfsg1-1) ...
+update-alternatives: using /usr/bin/compare-im7.q16 to provide /usr/bin/compare (compare) in auto mode
+update-alternatives: using /usr/bin/compare-im7.q16 to provide /usr/bin/compare-im7 (compare-im7) in auto mode
+update-alternatives: using /usr/bin/animate-im7.q16 to provide /usr/bin/animate (animate) in auto mode
+update-alternatives: using /usr/bin/animate-im7.q16 to provide /usr/bin/animate-im7 (animate-im7) in auto mode
+update-alternatives: using /usr/bin/convert-im7.q16 to provide /usr/bin/convert (convert) in auto mode
+update-alternatives: using /usr/bin/convert-im7.q16 to provide /usr/bin/convert-im7 (convert-im7) in auto mode
+update-alternatives: using /usr/bin/composite-im7.q16 to provide /usr/bin/composite (composite) in auto mode
+update-alternatives: using /usr/bin/composite-im7.q16 to provide /usr/bin/composite-im7 (composite-im7) in auto mode
+update-alternatives: using /usr/bin/conjure-im7.q16 to provide /usr/bin/conjure (conjure) in auto mode
+update-alternatives: using /usr/bin/conjure-im7.q16 to provide /usr/bin/conjure-im7 (conjure-im7) in auto mode
+update-alternatives: using /usr/bin/import-im7.q16 to provide /usr/bin/import (import) in auto mode
+update-alternatives: using /usr/bin/import-im7.q16 to provide /usr/bin/import-im7 (import-im7) in auto mode
+update-alternatives: using /usr/bin/identify-im7.q16 to provide /usr/bin/identify (identify) in auto mode
+update-alternatives: using /usr/bin/identify-im7.q16 to provide /usr/bin/identify-im7 (identify-im7) in auto mode
+update-alternatives: using /usr/bin/stream-im7.q16 to provide /usr/bin/stream (stream) in auto mode
+update-alternatives: using /usr/bin/stream-im7.q16 to provide /usr/bin/stream-im7 (stream-im7) in auto mode
+update-alternatives: using /usr/bin/display-im7.q16 to provide /usr/bin/display (display) in auto mode
+update-alternatives: using /usr/bin/display-im7.q16 to provide /usr/bin/display-im7 (display-im7) in auto mode
+update-alternatives: using /usr/bin/montage-im7.q16 to provide /usr/bin/montage (montage) in auto mode
+update-alternatives: using /usr/bin/montage-im7.q16 to provide /usr/bin/montage-im7 (montage-im7) in auto mode
+update-alternatives: using /usr/bin/mogrify-im7.q16 to provide /usr/bin/mogrify (mogrify) in auto mode
+update-alternatives: using /usr/bin/mogrify-im7.q16 to provide /usr/bin/mogrify-im7 (mogrify-im7) in auto mode
+update-alternatives: using /usr/bin/magick-im7.q16 to provide /usr/bin/magick (magick) in auto mode
+update-alternatives: warning: skip creation of /usr/share/man/man1/magick.1.gz because associated file /usr/share/man/man1/magick-im7.q16.1.gz (of link group magick) does not exist
+update-alternatives: using /usr/bin/magick-im7.q16 to provide /usr/bin/magick-im7 (magick-im7) in auto mode
+update-alternatives: warning: skip creation of /usr/share/man/man1/magick-im7.1.gz because associated file /usr/share/man/man1/magick-im7.q16.1.gz (of link group magick-im7) does not exist
+update-alternatives: using /usr/bin/magick-script-im7.q16 to provide /usr/bin/magick-script (magick-script) in auto mode
+update-alternatives: warning: skip creation of /usr/share/man/man1/magick-script.1.gz because associated file /usr/share/man/man1/magick-script-im7.q16.1.gz (of link group magick-script) does not exist
+update-alternatives: using /usr/bin/magick-script-im7.q16 to provide /usr/bin/magick-script-im7 (magick-script-im7) in auto mode
+update-alternatives: warning: skip creation of /usr/share/man/man1/magick-script-im7.1.gz because associated file /usr/share/man/man1/magick-script-im7.q16.1.gz (of link group magick-script-im7) does not exist
+Setting up xvfb (2:21.1.22-1ubuntu1.3) ...
+Setting up mesa-utils-bin:amd64 (9.0.0-2build1) ...
+Setting up imagemagick (8:7.1.2.18+dfsg1-1) ...
+Setting up mesa-utils (9.0.0-2build1) ...
+Processing triggers for hicolor-icon-theme (0.18-2build1) ...
+Processing triggers for gnome-menus (3.38.1-1ubuntu1) ...
+Processing triggers for man-db (2.13.1-1build1) ...
+Processing triggers for desktop-file-utils (0.28-1build1) ...
+   the scaffolding is in the copy, checked by command -v inside its own chroot
+== the unit that runs the proof in the installed system
+-rw-r--r-- 1 root root 609 Jan  2 07:41 /mnt/gamedisk/etc/systemd/system/zient-game-proof.service
+-rwxr-xr-x 1 root root 946 Jan  2 07:41 /mnt/gamedisk/usr/local/sbin/zient-game-proof.sh
+   two files and one enable link, all named above; the shipped image does not carry them
+/dev/nbd0 disconnected
+== boot the installed system with the share attached
+   qemu pid 9479, serial in serial-installed-game.log, the guest's own log growing in the share
+== wait for the guest to finish, up to 3600s
+   300s: still running; the last thing the guest wrote is ''
+   600s: still running; the last thing the guest wrote is ''
+   900s: still running; the last thing the guest wrote is ''
+   1200s: still running; the last thing the guest wrote is ''
+   1500s: still running; the last thing the guest wrote is ''
+   1800s: still running; the last thing the guest wrote is ''
+   2100s: still running; the last thing the guest wrote is ''
+   2400s: still running; the last thing the guest wrote is ''
+   2700s: still running; the last thing the guest wrote is ''
+   3000s: still running; the last thing the guest wrote is ''
+   3300s: still running; the last thing the guest wrote is ''
+   3600s: still running; the last thing the guest wrote is ''
+   the guest had not finished after 3600s, so the machine was stopped
+== what came back
+   frame1.png: absent
+   frame2.png: absent
+== verdict
+installed-game-proof: the guest did not report a game running; the reason is in game.log and guest-console.log above

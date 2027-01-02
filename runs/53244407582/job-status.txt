@@ -1,6 +1,6 @@
 run 198 (53244407582)
 commit 9670b7d453be5ee8fd795d09315674bc6605b02e
-this job: installed-facts success
+this job: installed-game failure
 upstream: iso=failure,installed-boot=failure
 run status: failure
-failed: iso (failure), installed-boot (failure)
+failed: installed-game (failure), iso (failure), installed-boot (failure)
