@@ -1,0 +1,16 @@
+## this boot does not measure the disk the frames came from
+It runs on disk-facts.qcow2, a copy made here from the installed disk.
+That copy carries two files the shipped image does not:
+  /usr/local/sbin/zient-vm-facts.sh
+  /etc/systemd/system/zient-vm-facts.service, enabled in multi-user.target.wants
+They write /var/log/zient-vm-facts.txt at boot, sync, and power the copy off.
+They change nothing else. No greeter, Secure Boot, desktop or game frame is
+taken from this copy, and no other boot in this job reuses it.
+root filesystem on /dev/nbd0p2, mounted read-write to put the two files on it
+lrwxrwxrwx 1 root root   42 Jan  2 07:47 /mnt/instfacts/etc/systemd/system/multi-user.target.wants/zient-vm-facts.service -> /etc/systemd/system/zient-vm-facts.service
+-rw-r--r-- 1 root root  585 Jan  2 07:47 /mnt/instfacts/etc/systemd/system/zient-vm-facts.service
+-rwxr-xr-x 1 root root 1854 Jan  2 07:47 /mnt/instfacts/usr/local/sbin/zient-vm-facts.sh
+/dev/nbd0 disconnected
+booting the copy; it is expected to write its facts and power itself off
+/dev/nbd0 disconnected
+the facts read back are in installed-facts.txt

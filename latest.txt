@@ -7,4 +7,4 @@ job_status success
 run_status failure
 upstream iso=failure,installed-game=failure
 dir runs/53244407582/installed-facts
-jobs installed-facts installed-game iso job-status.txt 
+jobs installed-facts installed-game iso 
