@@ -1,0 +1,174 @@
+## what this disk is
+NAME="Zient"
+VERSION="26.04 LTS"
+ID=zient
+   kernel: /boot/vmlinuz-7.0.0-14-generic
+   kernel: /boot/vmlinuz-7.0.0-56-generic
+   the root filesystem: /mnt/instfacts
+
+## the runtime facts this disk wrote at its own boot
+   == boot at 2027-01-02T03:57:44Z
+   == this system
+   7.0.0-56-generic
+   NAME="Zient"
+   VERSION="26.04 LTS"
+   == apparmor.service
+   is-active: failed
+   is-enabled: enabled
+   × apparmor.service - Load AppArmor profiles
+        Loaded: loaded (/usr/lib/systemd/system/apparmor.service; enabled; preset: enabled)
+        Active: failed (Result: exit-code) since Sat 2027-01-02 03:57:39 UTC; 10s ago
+    Invocation: 7dd09140218f4d91b1e4ee11d47a5256
+          Docs: man:apparmor(7)
+                https://gitlab.com/apparmor/apparmor/wikis/home/
+       Process: 442 ExecStart=/lib/apparmor/apparmor.systemd reload (code=exited, status=1/FAILURE)
+      Main PID: 442 (code=exited, status=1/FAILURE)
+      Mem peak: 46.8M
+           CPU: 50.044s
+   == the kernel's own AppArmor switch
+   Y
+   == aa-status --enabled
+   aa-status --enabled returned 0
+   == profiles the kernel has loaded
+   216
+   == whether an unprivileged bwrap is confined
+   kernel.apparmor_restrict_unprivileged_userns = 1
+   == the unit's own journal from this boot
+   Jan 02 03:56:44 runnervmdxvd2 systemd[1]: Starting apparmor.service - Load AppArmor profiles...
+   Jan 02 03:56:45 runnervmdxvd2 apparmor.systemd[442]: Restarting AppArmor
+   Jan 02 03:56:45 runnervmdxvd2 apparmor.systemd[442]: Reloading AppArmor profiles
+   Jan 02 03:57:36 runnervmdxvd2 apparmor.systemd[483]: There was an error while loading profiles from /etc/apparmor.d
+   Jan 02 03:57:39 runnervmdxvd2 apparmor.systemd[442]: Error: At least one profile failed to load
+   Jan 02 03:57:39 runnervmdxvd2 systemd[1]: apparmor.service: Main process exited, code=exited, status=1/FAILURE
+   Jan 02 03:57:39 runnervmdxvd2 systemd[1]: apparmor.service: Failed with result 'exit-code'.
+   Jan 02 03:57:39 runnervmdxvd2 systemd[1]: Failed to start apparmor.service - Load AppArmor profiles.
+   Jan 02 03:57:39 runnervmdxvd2 systemd[1]: apparmor.service: Consumed 50.044s CPU time over 55.376s wall clock time, 46.8M memory peak.
+   == done
+
+## AppArmor, from the disk's own files
+   profiles in /etc/apparmor.d: 188
+   1password
+   Discord
+   MongoDB_Compass
+   QtWebEngineProcess
+   Xorg
+   abi
+   abstractions
+   alsamixer
+   apache2.d
+   babeld
+   balena-etcher
+   bfdd
+   bgpd
+   bin.ping
+   brave
+   buildah
+   bwrap-userns-restrict
+   bwrap-userns-restrict-umu
+   cam
+   ch-checkns
+   disabled: 
+   -rw-r--r-- 1 root root 3028 Jul 13 17:43 /mnt/instfacts/etc/apparmor.d/bwrap-userns-restrict
+   the unit, and whether the disk enables it:
+   -rw-r--r-- 1 root root 1191 Jul 13 17:43 /mnt/instfacts/usr/lib/systemd/system/apparmor.service
+   ls: cannot access '/mnt/instfacts/etc/systemd/system/multi-user.target.wants/apparmor.service': No such file or directory
+   lrwxrwxrwx 1 root root 40 Jan  2 01:02 /mnt/instfacts/etc/systemd/system/sysinit.target.wants/apparmor.service -> /usr/lib/systemd/system/apparmor.service
+   the packages:
+   apparmor 3.20251202.1ubuntu2
+   apparmor-profiles 5.0.2-0ubuntu1~26.04.1
+   libapparmor1 3.13.1-2ubuntu0.1
+
+## the boot menu's own settings, and whether another operating system can appear in it
+   # If you change this file or any /etc/default/grub.d/*.cfg file,
+   # run 'update-grub' afterwards to update /boot/grub/grub.cfg.
+   # For full documentation of the options in these files, see:
+   #   info -f grub -n 'Simple configuration'
+   
+   GRUB_DEFAULT=0
+   GRUB_TIMEOUT_STYLE=hidden
+   GRUB_TIMEOUT=0
+   GRUB_DISTRIBUTOR=`( . /etc/os-release && echo ${NAME} )`
+   GRUB_CMDLINE_LINUX_DEFAULT="quiet splash"
+   GRUB_CMDLINE_LINUX=""
+   
+   # If your computer has multiple operating systems installed, then you
+   # probably want to run os-prober. However, if your computer is a host
+   # for guest OSes installed via LVM or raw disk devices, running
+   # os-prober can cause damage to those guest OSes as it mounts
+   # filesystems to look for things.
+   #GRUB_DISABLE_OS_PROBER=false
+   
+   # Uncomment to enable BadRAM filtering, modify to suit your needs
+   # This works with Linux (no patch required) and with any kernel that obtains
+   # the memory map information from GRUB (GNU Mach, kernel of FreeBSD ...)
+   #GRUB_BADRAM="0x01234567,0xfefefefe,0x89abcdef,0xefefefef"
+   
+   # Uncomment to disable graphical terminal
+   #GRUB_TERMINAL=console
+   
+   # The resolution used on graphical terminal
+   # note that you can use only modes which your graphic card supports via VBE/GOP/UGA
+   # you can see them in real GRUB with the command `videoinfo'
+   #GRUB_GFXMODE=640x480
+   
+   # Uncomment if you don't want GRUB to pass "root=UUID=xxx" parameter to Linux
+   #GRUB_DISABLE_LINUX_UUID=true
+   
+   # Uncomment to disable generation of recovery mode menu entries
+   #GRUB_DISABLE_RECOVERY="true"
+   
+   # Uncomment to get a beep at grub start
+   #GRUB_INIT_TUNE="480 440 1"
+   os-prober: present in the image
+   grub-efi-amd64-signed 2.14-2ubuntu1
+   os-prober 50.3-0ubuntu0.1
+   shim-signed 2.4-5build3
+
+## the kernel this disk boots, and its AppArmor settings
+-- /boot/config-7.0.0-14-generic
+   CONFIG_SECURITY_APPARMOR=y
+   # CONFIG_SECURITY_APPARMOR_DEBUG is not set
+   CONFIG_SECURITY_APPARMOR_INTROSPECT_POLICY=y
+   CONFIG_SECURITY_APPARMOR_HASH=y
+   CONFIG_SECURITY_APPARMOR_HASH_DEFAULT=y
+   CONFIG_SECURITY_APPARMOR_EXPORT_BINARY=y
+   CONFIG_SECURITY_APPARMOR_PARANOID_LOAD=y
+   # CONFIG_SECURITY_APPARMOR_RESTRICT_USERNS is not set
+   # CONFIG_SECURITY_APPARMOR_PACKET_MEDIATION_ENABLED is not set
+   CONFIG_LSM="landlock,lockdown,yama,integrity,apparmor"
+-- /boot/config-7.0.0-56-generic
+   CONFIG_SECURITY_APPARMOR=y
+   # CONFIG_SECURITY_APPARMOR_DEBUG is not set
+   CONFIG_SECURITY_APPARMOR_INTROSPECT_POLICY=y
+   CONFIG_SECURITY_APPARMOR_HASH=y
+   CONFIG_SECURITY_APPARMOR_HASH_DEFAULT=y
+   CONFIG_SECURITY_APPARMOR_EXPORT_BINARY=y
+   CONFIG_SECURITY_APPARMOR_PARANOID_LOAD=y
+   # CONFIG_SECURITY_APPARMOR_RESTRICT_USERNS is not set
+   # CONFIG_SECURITY_APPARMOR_PACKET_MEDIATION_ENABLED is not set
+   CONFIG_LSM="landlock,lockdown,yama,integrity,apparmor,bpf"
+   sysctl settings on the disk that name apparmor:
+
+## the installed system's own journal, when it keeps one
+   IDX BOOT ID                          FIRST ENTRY                 LAST ENTRY
+     0 1c037d3a39544d8e8c577db81abbce3a Sat 2027-01-02 03:56:15 UTC Sat 2027-01-02 03:58:09 UTC
+   -- apparmor.service, all boots in that journal
+   Jan 02 03:56:44 runnervmdxvd2 systemd[1]: Starting apparmor.service - Load AppArmor profiles...
+   Jan 02 03:56:45 runnervmdxvd2 apparmor.systemd[442]: Restarting AppArmor
+   Jan 02 03:56:45 runnervmdxvd2 apparmor.systemd[442]: Reloading AppArmor profiles
+   Jan 02 03:57:36 runnervmdxvd2 apparmor.systemd[483]: There was an error while loading profiles from /etc/apparmor.d
+   Jan 02 03:57:39 runnervmdxvd2 apparmor.systemd[442]: Error: At least one profile failed to load
+   Jan 02 03:57:39 runnervmdxvd2 systemd[1]: apparmor.service: Main process exited, code=exited, status=1/FAILURE
+   Jan 02 03:57:39 runnervmdxvd2 systemd[1]: apparmor.service: Failed with result 'exit-code'.
+   Jan 02 03:57:39 runnervmdxvd2 systemd[1]: Failed to start apparmor.service - Load AppArmor profiles.
+   Jan 02 03:57:39 runnervmdxvd2 systemd[1]: apparmor.service: Consumed 50.044s CPU time over 55.376s wall clock time, 46.8M memory peak.
+
+## how this disk differs from the guest the game proof runs in
+   1. the guest boots the ISO's squashfs with a writable overlay on the ISO's own kernel;
+      this disk boots its own root filesystem and its own kernel, which is the one listed above.
+      A green frame in the guest is about the ISO's kernel and a throwaway overlay, not about this disk.
+   2. the guest reaches the network through QEMU user-mode NAT; an installed system uses the DHCP
+      path its own network stack brings up, so a green network check in the guest says nothing
+      about DHCP on an installed system.
+   3. AppArmor: apparmor.service is-active=failed, profiles loaded=216
+## done

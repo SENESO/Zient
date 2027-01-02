@@ -1,6 +1,6 @@
 run 190 (53218913802)
 commit ef6b98b1e32fe31d85b7e9209c817e1c54d35a17
-this job: installed-boot success
-upstream: iso=failure
+this job: installed-facts success
+upstream: iso=failure,installed-boot=success
 run status: failure
 failed: iso (failure)

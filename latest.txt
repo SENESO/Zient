@@ -2,8 +2,8 @@ run 190
 id 53218913802
 commit ef6b98b1e32fe31d85b7e9209c817e1c54d35a17
 status success
-job installed-boot
+job installed-facts
 job_status success
 run_status failure
-upstream iso=failure
+upstream iso=failure,installed-boot=success
 dir runs/53218913802
