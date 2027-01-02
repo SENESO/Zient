@@ -1,0 +1,6 @@
+the game step started: 2027-01-02T17:22:36+00:00
+head: cf23bcd
+gate exit: 0
+find exit: 0
+iso: build/pop-os/26.04/amd64/pop-os_26.04_amd64.iso
+the game proof exited 1

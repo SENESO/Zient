@@ -1,0 +1,123 @@
+== what this medium carries for installing
+   distinst: /usr/bin/distinst (4212008 bytes)
+   pop-installer: not on PATH
+   installer: not on PATH
+   ls: cannot access '/usr/sbin/distinst': No such file or directory
+   ls: cannot access '/usr/lib/pop-installer': No such file or directory
+   ls: cannot access '/usr/lib/installer': No such file or directory
+   -rwxr-xr-x 1 root root 4212008 Nov 23 19:36 /usr/bin/distinst
+   package: pop-installer 0.0.1~1797848386~26.04~c6f0cc7
+   package: distinst 0.3.2~1795462566~26.04~19fa0d4
+== the test disk the harness attached
+   the test disk is /dev/vda, found as /dev/disk/by-id/virtio-zientesptest
+   size: 12884901888 bytes
+   sgdisk is not on this medium, so the partition table is read by the host instead
+== what the installer's own command line offers
+   distinst 
+   distinst 
+   
+   USAGE:
+       distinst [FLAGS] [OPTIONS] --block <disk>... --hostname <hostname> --remove <remove> --squashfs <squashfs>
+   
+   FLAGS:
+           --force-bios            performs a BIOS installation even if the running system is EFI
+           --force-efi             performs an EFI installation even if the running system is BIOS
+           --hardware-support      install hardware support packages based on detected hardware
+           --help                  Prints help information
+           --modify-boot           modify the boot order after installing
+           --no-efi-vars           disables mounting of the efivars directory
+           --run-ubuntu-drivers    use ubuntu-drivers to find drivers then install in the chroot, some may have proprietary
+                                   licenses
+           --test                  simply test whether the provided arguments pass the partitioning stage
+       -V, --version               Prints version information
+   
+   OPTIONS:
+           --decrypt <decrypt>...                       decrypts an existing LUKS partition
+       -d, --delete <delete>...                         defines to delete the specified partitions
+       -b, --block <disk>...                            defines a disk that will be manipulated in the installation process
+       -h, --hostname <hostname>                        define the hostname that the new system will have
+       -k, --keyboard <keyboard>                        define the keyboard configuration to use [default: us]
+       -l, --lang <lang>
+               define the locale that the new system will use [default: en_US.UTF-8]
+   
+           --logical <logical>...                       creates a partition on a LVM volume group
+           --logical-modify <logical-modify>...         modifies an existing LVM volume group
+           --logical-remove <logical-remove>...         removes an existing LVM logical volume
+           --logical-remove-all <logical-remove-all>    TODO
+       -m, --move <move>...                             defines to move and/or resize an existing partition
+       -n, --new <new>...                               defines a new partition that will be created on the disk
+           --password <password>                        set the password for the username
+           --profile_icon <profile_icon>                path to icon for user profile
+           --realname <realname>                        the full name of user to create
+       -r, --remove <remove>
+               defines the manifest file that contains the packages to remove post-install
+   
+       -s, --squashfs <squashfs>                        define the squashfs image which will be installed
+       -t, --new-table <table>...
+               defines a new partition table to apply to the disk, clobbering it in the process
+   
+           --tz <timezone>                              the timezone to set for the new install
+       -u, --use <use>...                               defines to reuse an existing partition on the disk
+           --username <username>                        specifies a default user account to create
+== the alongside attempt, partitioning stage only
+   the squashfs path given to distinst: /cdrom/casper/filesystem.squashfs
+   the remove manifest given to distinst: /dev/null, which removes nothing
+   the ESP is partition 1 at sector 2048 for 1048576 sectors, so the new root goes at sectors 1050624 to 17827839
+   the serial and model udev reports for /dev/vda before the attempt: 
+   distinst --test -b /dev/vda -u /dev/vda:1:reuse:mount=/boot/efi -n /dev/vda:primary:1050624:17827839:ext4:mount=/ --hostname zient --remove /dev/null --squashfs /cdrom/casper/filesystem.squashfs
+   |             part_type: Primary,
+   |             filesystem: Some(
+   |                 Ext4,
+   |             ),
+   |             flags: [],
+   |             name: None,
+   |             device_path: "",
+   |             mount_point: None,
+   |             target: Some(
+   |                 "/",
+   |             ),
+   |             original_vg: None,
+   |             volume_group: None,
+   |             key_id: None,
+   |             identifiers: PartitionIdentifiers {
+   |                 id: None,
+   |                 label: None,
+   |                 part_label: None,
+   |                 part_uuid: None,
+   |                 path: None,
+   |                 uuid: None,
+   |             },
+   |         },
+   |     ],
+   | }
+   | [INFO distinst:crates/disk-ops/src/parted.rs:8] getting device at /dev/vda
+   | [INFO distinst:crates/disks/src/config/disk.rs:161] obtaining disk information from /dev/vda
+   | [INFO distinst:crates/disks/src/serial.rs:14] obtaining serial model from /dev/vda
+   | [INFO distinst:crates/disk-ops/src/parted.rs:31] opening disk at /dev/vda
+   | [INFO distinst:crates/disks/src/config/partitions/mod.rs:119] obtaining partition information from /dev/vda1
+   | [INFO distinst:crates/disks/src/config/disks.rs:596] probed "/dev/vda"
+   | [INFO distinst:crates/disks/src/config/disk.rs:161] obtaining disk information from /dev/vda
+   | [INFO distinst:crates/disks/src/serial.rs:14] obtaining serial model from /dev/vda
+   | [INFO distinst:crates/disk-ops/src/parted.rs:31] opening disk at /dev/vda
+   | [INFO distinst:crates/disks/src/config/partitions/mod.rs:119] obtaining partition information from /dev/vda1
+   | [ERROR distinst:src/installer/state.rs:37] partitioning error: disk commit error: serial model does not match
+   | Partitioning disk [==================================================] 100.00 % 
+   | Error: Error { step: Partition, err: Custom { kind: Other, error: "disk commit error: serial model does not match" } }
+   | [ERROR distinst:src/installer/mod.rs:300] errored while installing system: disk commit error: serial model does not match
+   | install failed: disk commit error: serial model does not match
+   distinst returned 1
+   the serial and model udev reports for /dev/vda after the attempt: E: ID_SERIAL=zientesptest 
+   what the kernel calls the disk: no serial attribute in sysfs no model attribute in sysfs
+   DISTINST-RAN no rc=1: the partitioning stage did not complete, so an unchanged ESP says nothing about what the installer would do
+== the ESP as it stands after the attempt, read from inside
+   /dev/vda1: LABEL_FATBOOT="ZIENTTEST" LABEL="ZIENTTEST" UUID="5654-8777" BLOCK_SIZE="512" TYPE="vfat" PARTLABEL="EFI" PARTUUID="e5dc2a23-793c-4789-83a1-d7b0fab2a3a4"
+   /mnt/espcheck
+   /mnt/espcheck/EFI
+   /mnt/espcheck/EFI/Microsoft
+   /mnt/espcheck/EFI/Microsoft/Boot
+   /mnt/espcheck/EFI/Microsoft/Boot/bootmgfw.efi
+   /mnt/espcheck/EFI/BOOT
+   /mnt/espcheck/EFI/BOOT/zient-marker.txt
+   4ac7796d61e2d47fe5d210bada9bcdd6f7d2898349e336fcb55d49bc419b9291  /mnt/espcheck/EFI/Microsoft/Boot/bootmgfw.efi
+   e2198365bf5196db14abf2d2aa881f8d08edb670ddc69a4778dc8633528ae08c  /mnt/espcheck/EFI/BOOT/zient-marker.txt
+ESP-ALONGSIDE-END

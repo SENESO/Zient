@@ -1,0 +1,173 @@
+== what this system says it is
+   Linux 7.0.0-56-generic x86_64
+   NAME="Zient"
+   zient-wine: 11.0-zient6
+   zient-wine-runtimes: 11.0-zient1
+   python3-umu-launcher: 1.4.4-1
+== the network this guest was given
+   resolv.conf:
+   | # This is /run/systemd/resolve/stub-resolv.conf managed by man:systemd-resolved(8).
+   | # Do not edit.
+   | #
+   | # This file might be symlinked as /etc/resolv.conf. If you're looking at
+   | # /etc/resolv.conf and seeing this text, you have followed the symlink.
+   | #
+   | # This is a dynamic resolv.conf file for connecting local clients to the
+   | # internal DNS stub resolver of systemd-resolved. This file lists all
+   | # configured search domains.
+   | #
+   | # Run "resolvectl status" to see details about the uplink DNS servers
+   | # currently in use.
+   | #
+   | # Third party programs should typically not access this file directly, but only
+   | # through the symlink at /etc/resolv.conf. To manage man:resolv.conf(5) in a
+   | # different way, replace this symlink by a static file or a different symlink.
+   | #
+   | # See man:systemd-resolved.service(8) for details about the supported modes of
+   | # operation for /etc/resolv.conf.
+   | 
+   | nameserver 127.0.0.53
+   | options edns0 trust-ad
+   | search .
+   multi-user.target was still not active after 120s; asking anyway
+   resolved github.com: 140.82.113.3    github.com
+   fetched https://github.com/robots.txt
+   multi-user.target was still not active after 120s; asking anyway
+== AppArmor in this guest, and what its absence would mean for the frame
+   AppArmor: 216 profiles loaded in this guest, so it is yes; the whole answer is in apparmor.log
+   product defect: apparmor.service is failed while 216 profiles are loaded anyway; the journal's own reason, and the profile that fails to compile, are in apparmor.log
+== the scaffolding this test needs, installed here and named as scaffolding
+   this guest's own bounds: 3060s (apt update 2 x (300 + 180), install 1200, frames 900)
+   the packagekit hook /etc/apt/apt.conf.d/20packagekit is dropped in this guest: the proof masks packagekit, and that hook makes apt exit 100 after an update that succeeded
+   apt update begins 17:27:46
+   | apt processes at this moment (pid ppid elapsed command):
+   | (nothing in this guest is running apt)
+   | running units whose name could be running apt:
+   | (no running unit is named for apt)
+   apt-get update (attempt 1) returned 0 after 61s
+   apt update finished cleanly on attempt 1 of 2; every attempt's own words are in apt.log, in order
+   apt install begins 17:29:04
+   still in the scaffolding install: 60s elapsed
+   the scaffolding install returned 0 after 120s
+   apt finished 17:31:05
+   scaffolding: Xvfb, ImageMagick, mesa-utils, x11-utils, unzip, file
+== the game, and its free content, from the host's share
+   total 28796
+   -rwxr-xr-x 1 root root   687616 Jan  2 17:22 chocolate-doom.exe
+   -rw-r--r-- 1 root root 28795076 Jan  2 17:22 freedoom1.wad
+   chocolate-doom.exe 08c06b45d3d3cc6b28130e3397eee18a01eed2f4ef8896964a79efdc27a8761f
+   freedoom1.wad 7323bcc168c5a45ff10749b339960e98314740a734c30d4b9f3337001f9e703d
+== a display with no GPU behind it
+   OpenGL vendor string: Mesa
+   OpenGL renderer string: llvmpipe (LLVM 22.1.2, 256 bits)
+   software rendering: llvmpipe, as glxinfo printed
+== start the game through the launcher's Proton path
+   the game runs as umu, with /home/umu as its home
+== room for the runtime, which this guest does not have of its own
+   free space before:  626M
+   the harness gave the guest  7.4G at /home/umu/.local/share from /dev/disk/by-id/virtio-zientscratch, and the image does not ship that disk; the launcher's own directory and umu's Steam runtime both live there
+   the game user can create the three directories it needs under .local/share: zient for the launcher, umu for its runtime, tmp for the extraction
+   free space under .local/share, where umu writes:  7.4G
+== the game on the guest's own disk, not on the share
+   the game is staged at /home/umu/.local/share/game on the guest's disk, with  7.4G free beside it
+   launcher started 17:31:35, pid 3058, its output in launcher.log
+== wait for a frame
+   t=15s: lit fraction 0
+   t=30s: lit fraction 0
+   t=45s: lit fraction 0
+   t=60s: lit fraction 0
+   t=75s: lit fraction 0
+   t=90s: lit fraction 0
+   t=105s: lit fraction 0
+   t=120s: lit fraction 0
+   the launcher exited before any frame was drawn; its output follows
+== the kernel's own record, which is where an out-of-memory kill names its victim
+[  748.537550] FS:  00007bb53760d740(0000) GS:ff40d8262b0f6000(0000) knlGS:000000007ffc0000
+[  748.537580] CS:  0033 DS: 0000 ES: 0000 CR0: 0000000080050033
+[  748.537591] CR2: 00000001000ffab0 CR3: 000000010778c000 CR4: 0000000000751ef0
+[  748.537701] PKRU: 55555554
+[  748.537771] note: wineboot.exe[3407] exited with irqs disabled
+[  748.602000] BUG: unable to handle page fault for address: 00000001000ffab0
+[  748.602535] #PF: supervisor read access in user mode
+[  748.602744] #PF: error_code(0x0001) - permissions violation
+[  748.602949] IDT: 0xfffffe0000000000 (limit=0xfff) GDT: 0xfffffe01bb4ae000 (limit=0x7f)
+[  748.603244] LDTR: NULL
+[  748.603350] TR: 0x40 -- base=0xfffffe01bb4b0000 limit=0x4087
+[  748.603666] PGD 14d40f067 P4D 14d418067 PUD 140b2a067 PMD 140b29067 PTE 800000012a3d2867
+[  748.603991] Oops: Oops: 0001 [#2] SMP NOPTI
+[  748.604270] CPU: 1 UID: 1001 PID: 3403 Comm: umu.exe Tainted: G      D             7.0.0-56-generic #56-Ubuntu PREEMPT(lazy) 
+[  748.604980] Tainted: [D]=DIE
+[  748.605102] Hardware name: QEMU Standard PC (Q35 + ICH9, 2009), BIOS 1.16.3-debian-1.16.3-2 04/01/2014
+[  748.605483] RIP: 0033:0x76d813a6878b
+[  748.605663] Code: ff ff 9d 48 cf 48 8b 01 48 8b 51 18 4c 8b 41 30 4c 8b 49 38 4c 8b 51 40 4c 8b 59 48 48 8b 49 10 9c 48 81 24 24 ff bf ff ff 9d <48> cf 65 4c 8b 14 25 30 03 00 00 4d 8b 12 4d 85 d2 74 97 f7 c2 02
+[  748.606301] RSP: 002b:00000001000ffab0 EFLAGS: 00000202
+[  748.606628] RAX: 0000000000000000 RBX: 0000000000000000 RCX: 00000000006ffb00
+[  748.606913] RDX: 000000007ffd0000 RSI: 0000000000000000 RDI: 0000000000000000
+[  748.607179] RBP: 0000000000000000 R08: 0000000000000000 R09: 0000000000000000
+[  748.607476] R10: 0000000000000000 R11: 0000000000000000 R12: 0000000000000000
+[  748.607791] R13: 0000000000000000 R14: 0000000000000000 R15: 0000000000000000
+[  748.608085] FS:  000076d813b0d740 GS:  000000007ffc0000
+[  748.608340] Modules linked in: qrtr zram 842_decompress 842_compress lz4hc_compress lz4_compress kvm_amd ccp joydev kvm irqbypass i2c_i801 i2c_smbus i2c_mux lpc_ich parport_pc input_leds mac_hid bfq binfmt_misc 9p sch_fq_codel lp ppdev parport efi_pstore vmw_vsock_virtio_transport vmw_vsock_virtio_transport_common vsock overlay isofs hid_generic usbhid 9pnet_virtio 9pnet hid ghash_clmulni_intel netfs ahci psmouse libahci bochs serio_raw dm_mirror dm_region_hash dm_log ntsync kyber_iosched msr dmi_sysfs qemu_fw_cfg virtiofs autofs4 aesni_intel
+[  748.610503] CR2: 00000001000ffab0
+[  748.610690] ---[ end trace 0000000000000000 ]---
+[  748.610873] RIP: 0033:0x7bb53756878b
+[  748.610893] RSP: 002b:00000001000ffab0 EFLAGS: 00000202
+[  748.610903] RAX: 0000000000000000 RBX: 0000000000000000 RCX: 00000000006ffb00
+[  748.610909] RDX: 000000007ffd0000 RSI: 0000000000000000 RDI: 0000000000000000
+[  748.610915] RBP: 0000000000000000 R08: 0000000000000000 R09: 0000000000000000
+[  748.610920] R10: 0000000000000000 R11: 0000000000000000 R12: 0000000000000000
+[  748.610925] R13: 0000000000000000 R14: 0000000000000000 R15: 0000000000000000
+[  748.610933] FS:  000076d813b0d740(0000) GS:ff40d8262b0f6000(0000) knlGS:000000007ffc0000
+[  748.610940] CS:  0033 DS: 0000 ES: 0000 CR0: 0000000080050033
+[  748.610947] CR2: 00000001000ffab0 CR3: 000000014d40e000 CR4: 0000000000751ef0
+[  748.610956] PKRU: 55555554
+[  748.610963] note: umu.exe[3403] exited with irqs disabled
+== memory at this moment
+               total        used        free      shared  buff/cache   available
+Mem:            3909         840         295         165        3308        3068
+Swap:           3909           2        3907
+== umu's own logs
+(no log under /home/umu/.local/share/umu)
+== the prefix Proton built, if it built one
+proton
+   | CRITICAL: Could not find steamrt4_platform_* in '/home/umu/.local/share/umu/steamrt4'
+   | INFO: Setting up Unified Launcher for Windows Games on Linux...
+   | INFO: Downloading steamrt4 (4.0.20261209.273066), please wait...
+   | INFO: SteamLinuxRuntime_4.tar.xz: SHA256 is OK
+   | INFO: Verifying integrity of steamrt4_platform_4.0.20261209.273066...
+   | INFO: steamrt4_platform_4.0.20261209.273066: mtree is OK
+   | INFO: Using steamrt4 (latest)
+   | INFO: Running 'GE-Proton11-20-x86_64' using runtime 'steamrt4'
+   | INFO: Running 'steamrt4' using runtime 'host'
+   | pressure-vessel-wrap[3290]: W: Cannot determine ld.so for i386-linux-gnu: Failed to execute child process “/home/umu/.local/share/umu/steamrt4/pressure-vessel/libexec/steam-runtime-tools-0/i386-linux-gnu-capsule-capture-libs” (No such file or directory)
+   | pressure-vessel-wrap[3290]: W: Unable to share "/" with container: Path "/.flatpak-info" is reserved by the container framework
+   | ProtonFixes[3389] INFO: Running protonfixes on "GE-Proton11-20", build at 2026-12-26 02:34:51+00:00.
+   | ProtonFixes[3389] INFO: Running checks
+   | ProtonFixes[3389] INFO: All checks successful
+   | ProtonFixes[3389] WARN: Game title not found in CSV
+   | ProtonFixes[3389] INFO: Non-steam game UNKNOWN (chocolate-doom)
+   | ProtonFixes[3389] INFO: No store specified, using UMU database
+   | ProtonFixes[3389] INFO: Using early stage global defaults for UNKNOWN (chocolate-doom)
+   | ProtonFixes[3389] INFO: Non-steam game UNKNOWN (chocolate-doom)
+   | ProtonFixes[3389] INFO: No store specified, using UMU database
+   | ProtonFixes[3389] INFO: No early stage global protonfix found for UNKNOWN (chocolate-doom)
+   | Proton: Upgrading prefix from None to 11.0-100 with GE-Proton11-20 (/home/umu/.local/share/zient/wine/prefixes/proton/chocolate-doom/)
+   | Proton: Error: unable to use parent for game drive, path /home/umu/.local/share
+   | ProtonFixes[3389] INFO: Cleaning streamline files.
+   | ProtonFixes[3389] WARN: Error while reading version file "/home/umu/.local/share/zient/wine/prefixes/proton/chocolate-doom/upscaler_files"
+   | ProtonFixes[3389] INFO: Running protonfixes on "GE-Proton11-20", build at 2026-12-26 02:34:51+00:00.
+   | ProtonFixes[3389] INFO: Running checks
+   | ProtonFixes[3389] INFO: All checks successful
+   | ProtonFixes[3389] INFO: Non-steam game UNKNOWN (chocolate-doom)
+   | ProtonFixes[3389] INFO: No store specified, using UMU database
+   | ProtonFixes[3389] INFO: Using main stage global defaults for UNKNOWN (chocolate-doom)
+   | ProtonFixes[3389] INFO: Non-steam game UNKNOWN (chocolate-doom)
+   | ProtonFixes[3389] INFO: No store specified, using UMU database
+   | ProtonFixes[3389] INFO: No main stage global protonfix found for UNKNOWN (chocolate-doom)
+   | Proton: /home/umu/.local/share/game/chocolate-doom.exe
+   | Proton: Executable is a unix path, launching with 'umu.exe'.
+   | ntsync: up and running.
+   | zient-wine-run: the program failed
+   |   exit code 247
+   | ZIENT-WINE-4
+umu-game-proof: the game did not start (see launcher.log)

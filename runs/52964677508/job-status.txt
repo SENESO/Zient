@@ -1,5 +1,0 @@
-run 158 (52964677508)
-commit 66461cc7686ebeaec807afe1ba4e393142fd09fb
-this job: installed-boot success
-upstream: iso=success
-run status: success

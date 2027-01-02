@@ -1,0 +1,6 @@
+== the scratch disk the harness attached: /dev/disk/by-id/virtio-zientscratch
+drwxr-x--- 3 umu umu  120 Jan  2 17:31 /home/umu
+drwxr-xr-x 3 umu umu   60 Jan  2 17:31 /home/umu/.local
+drwxr-xr-x 3 umu umu 4096 Jan  2 17:31 /home/umu/.local/share
+Filesystem      Size  Used Avail Use% Mounted on
+/dev/vda        7.8G  2.1M  7.4G   1% /home/umu/.local/share
